@@ -42,7 +42,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
   const labels = integers(AXIS.labels).map(i => text(near(i), AXIS.y + 6.6, i < 0 ? `−${-i}` : `${i}`, `lm-small lm-mid lm-label${i === 0 ? ' lm-zero' : ' lm-far'}`)).join('')
   const rows = TESTS.map((t, j) => `<g class="lm-row"><g class="lm-call">${text(R, ROW_Y(j), 'count(', 'lm-code')}${text(R + 7 * MONO, ROW_Y(j), ')', 'lm-code')}</g>
     <g class="lm-result">${text(R + 26, ROW_Y(j), 'returns', 'lm-body lm-muted')}${text(R + 41, ROW_Y(j), '0', 'lm-code')}</g>${check(R + 48, ROW_Y(j) - 0.2)}</g>`).join('')
-  const flying = TESTS.map(t => `<g class="lm-fly"><text class="lm-code">${t}</text></g>`).join('')
+  const flying = TESTS.map(t => `<g class="lm-fly" data-behind><text class="lm-code">${t}</text></g>`).join('')
   const trace = TRACE.map((v, i) => `<g class="lm-step"><rect class="lm-chip" x="${CHIP.x(i)}" y="${CHIP.y}" width="${CHIP.w}" height="${CHIP.h}" rx="1.4"/>${text(CHIP.x(i) + CHIP.w / 2, CHIP.y + 6, `${v}`, 'lm-code lm-mid')}</g>`
     + (i === 0 ? '' : `<g class="lm-dec">${text(CHIP.x(i) - 7.3, CHIP.y + 3, 'input--', 'lm-mono lm-mid')}<path class="lm-arrow" d="M${CHIP.x(i) - 13.4} ${CHIP.y + 5.4}H${CHIP.x(i) - 2.4}"/>${head(CHIP.x(i) - 1, CHIP.y + 5.4)}</g>`)).join('')
   const outX = CHIP.x(3) + CHIP.w / 2
