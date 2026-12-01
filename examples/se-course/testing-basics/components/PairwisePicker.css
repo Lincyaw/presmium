@@ -1,0 +1,106 @@
+.pwp { position: relative; width: 100%; font-family: var(--pm-font-sans); }
+.pwp-svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 76; overflow: visible; user-select: none; }
+.pwp--document { display: flex; flex-direction: column; gap: 1.5rem; container-type: inline-size; }
+.pwp-cols { display: flex; flex-wrap: wrap; gap: 1rem 0.5%; }
+.pwp--document .pwp-svg--list { flex: 62 1 0; width: auto; min-width: 0; aspect-ratio: 62 / 76; }
+.pwp--document .pwp-svg--board { flex: 96 1 0; width: auto; min-width: 0; aspect-ratio: 96 / 76; }
+.pwp--document .pwp-svg--growth-narrow { display: none; }
+/* A narrow page: list, board and chart below each other, no label under 12 px down to a 288 px column. */
+@container (max-width: 711px) {
+  .pwp--document .pwp-svg--list { flex: 1 1 100%; max-width: 28rem; aspect-ratio: 62 / 76; }
+  .pwp--document .pwp-svg--board { flex: 1 1 100%; max-width: 36rem; aspect-ratio: 96 / 76; }
+  .pwp--document .pwp-svg--board :is(.pwp-param, .pwp-caption, .pwp-reset text) { font-size: 4.2px; }
+  .pwp--document .pwp-svg--growth { display: none; }
+  .pwp--document .pwp-svg--growth-narrow { display: block; max-width: 28rem; aspect-ratio: 64 / 83; }
+}
+.pwp-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.pwp text { font-family: var(--pm-font-sans); font-variant-numeric: tabular-nums; }
+.pwp .pwp-strong { fill: var(--pm-color-ink); font-weight: 700; }
+.pwp .pwp-ink { fill: var(--pm-color-ink); font-weight: 500; }
+.pwp .pwp-muted { fill: var(--pm-color-muted); font-weight: 500; }
+.pwp .pwp-muted-text { fill: var(--pm-color-ink); font-weight: 500; }
+.pwp .pwp-accent { fill: var(--pm-color-accent); font-weight: 700; }
+.pwp-param { fill: var(--pm-color-ink); font-weight: 700; }
+
+/* Layers: one is shown, the other waits. */
+/* A change of step: what leaves is gone before what comes is drawn. */
+.pwp-layer, .pwp-explodeLayer, .pwp-side, .pwp-strip { transition: opacity 160ms ease, visibility 0s linear 160ms; opacity: 0; visibility: hidden; pointer-events: none; }
+.pwp-layer[data-on], .pwp-explodeLayer[data-on], .pwp-side[data-on], .pwp-strip[data-on] { opacity: 1; visibility: inherit; pointer-events: auto; transition: opacity 260ms ease 180ms, visibility 0s linear 180ms; }
+
+/* The 16 tests. */
+.pwp-row__box { fill: var(--pm-color-surface); stroke: var(--pm-color-line); stroke-width: 0.35; transition: fill 240ms ease, stroke 240ms ease, stroke-width 240ms ease; }
+.pwp-row__number { fill: var(--pm-color-muted); font-weight: 500; transition: fill 240ms ease; }
+.pwp-value { fill: var(--pm-color-ink); transition: fill 400ms ease; }
+.pwp-value.is-T { font-weight: 700; }
+.pwp-value.is-F { font-weight: 400; }
+.pwp-row__ring { fill: none; stroke: none; pointer-events: none; }
+.pwp-row.is-on .pwp-row__box { fill: var(--pm-color-accent-soft); stroke: var(--pm-color-accent); stroke-width: 0.6; }
+.pwp-row.is-on .pwp-row__number { fill: var(--pm-color-accent); font-weight: 700; }
+.pwp-row[role='button'] { cursor: pointer; }
+.pwp .pwp-row:focus, .pwp .pwp-reset:focus, .pwp .pwp-row:focus-visible, .pwp .pwp-reset:focus-visible { outline: none !important; box-shadow: none !important; }
+.pwp-row[role='button']:hover .pwp-row__box { stroke: var(--pm-color-accent); }
+.pwp-row:focus-visible .pwp-row__ring, .pwp-reset:focus-visible .pwp-reset__ring { stroke: var(--pm-color-accent); stroke-width: 0.6; }
+.pwp-row.is-example .pwp-row__box { fill: var(--pm-color-accent-soft); stroke: var(--pm-color-accent); stroke-width: 0.8; }
+.pwp-row.is-example .pwp-row__number { fill: var(--pm-color-accent); font-weight: 700; }
+.pwp[data-phase='pairs'] .pwp-row:not(.is-example) .pwp-value { fill: var(--pm-color-muted); }
+.pwp-row.is-entering { animation: pwp-row-in 400ms ease calc(800ms + var(--pwp-i) * 65ms) backwards; }
+.pwp-row.is-marking.is-example .pwp-row__box { animation: pwp-mark 500ms ease backwards; }
+
+/* The 24 pairs. */
+.pwp-cell__box { fill: var(--pm-color-sunk); stroke: var(--pm-color-line); stroke-width: 0.35; transform-box: fill-box; transform-origin: center; transition: fill 260ms ease 140ms, stroke 260ms ease 140ms; }
+.pwp-cell__letter { fill: var(--pm-color-muted); transition: fill 260ms ease 140ms; }
+.pwp-cell.is-hot * { transition-delay: 0s; }
+.pwp-cell__letter.is-T { font-weight: 700; }
+.pwp-cell__letter.is-F { font-weight: 400; }
+.pwp-cell.is-lit .pwp-cell__box { fill: var(--pm-color-accent); stroke: var(--pm-color-accent); }
+.pwp-cell.is-lit .pwp-cell__letter { fill: var(--pm-color-on-accent); }
+.pwp-cell.is-hot .pwp-cell__box { fill: var(--pm-color-accent-soft); stroke: var(--pm-color-accent); stroke-width: 0.9; }
+.pwp-cell.is-hot .pwp-cell__letter { fill: var(--pm-color-ink); }
+.pwp-cell.is-hot.is-lit .pwp-cell__box { fill: var(--pm-color-accent); stroke: var(--pm-color-ink); }
+.pwp-cell.is-hot.is-lit .pwp-cell__letter { fill: var(--pm-color-on-accent); }
+.pwp-cell.is-pulse-0 .pwp-cell__box { animation: pwp-pulse-a 640ms ease-out 140ms; }
+.pwp-cell.is-pulse-1 .pwp-cell__box { animation: pwp-pulse-b 640ms ease-out 140ms; }
+
+/* `pairs`: the example's values fly from its row to the board, one pair at a time. */
+.is-header-in { animation: pwp-appear 300ms ease 500ms backwards; }
+.pwp-cell.is-flying .pwp-cell__letter { animation: pwp-fly 450ms cubic-bezier(0.4, 0, 0.2, 1) calc(600ms + var(--pwp-i) * 450ms) backwards; }
+.pwp-cell.is-flying .pwp-cell__box { animation: pwp-appear 200ms ease calc(930ms + var(--pwp-i) * 450ms) backwards; }
+.pwp-cell.is-late { animation: pwp-appear 400ms ease 3350ms backwards; }
+.is-total-in { animation: pwp-appear 400ms ease 3700ms backwards; }
+.pwp[data-phase='five'] .is-total-in { animation-delay: 3500ms; }
+
+/* Explode: the parameters, the product, then the total. */
+.pwp-chip__box { fill: var(--pm-color-surface); stroke: var(--pm-color-accent); stroke-width: 0.5; }
+.pwp-explode.is-entering .pwp-chip { animation: pwp-rise 450ms ease calc(100ms + var(--pwp-i) * 160ms) backwards; }
+.pwp-explode.is-entering .pwp-total { animation: pwp-appear 450ms ease 2300ms backwards; }
+
+/* Reset. */
+.pwp-reset { cursor: pointer; }
+.pwp-reset__box { fill: var(--pm-color-surface); stroke: var(--pm-color-line-strong); stroke-width: 0.4; transition: fill 160ms ease; }
+.pwp-reset:hover .pwp-reset__box { fill: var(--pm-color-sunk); }
+.pwp-reset__ring { fill: none; stroke: none; pointer-events: none; }
+.pwp-reset[data-idle] { cursor: default; }
+.pwp .pwp-reset[data-idle] .pwp-strong { fill: var(--pm-color-muted); font-weight: 500; }
+
+/* Growth. */
+.pwp-tick { stroke: var(--pm-color-line); stroke-width: 0.25; }
+.pwp-swatch-all, .pwp-bar--all { fill: var(--pm-color-line-strong); }
+.pwp-swatch-pair, .pwp-bar--pair { fill: var(--pm-color-accent); }
+.pwp-bar { transform-box: fill-box; transform-origin: left center; }
+.pwp-growth.is-entering .pwp-bar { animation: pwp-grow 450ms cubic-bezier(0.3, 0, 0.1, 1) calc(850ms + var(--pwp-i) * 450ms) backwards; }
+.pwp-growth.is-entering .pwp-bar-label { animation: pwp-appear 250ms ease calc(1200ms + var(--pwp-i) * 450ms) backwards; }
+.pwp-bar-label { font-weight: 700; }
+
+@keyframes pwp-appear { from { opacity: 0 } }
+@keyframes pwp-rise { from { opacity: 0; transform: translateY(2px) } }
+@keyframes pwp-row-in { from { opacity: 0; transform: translateX(-2px) } }
+@keyframes pwp-mark { from { fill: var(--pm-color-surface); stroke: var(--pm-color-line) } }
+@keyframes pwp-grow { from { transform: scaleX(0) } }
+@keyframes pwp-fly { from { opacity: 0; transform: translate(var(--pwp-dx), var(--pwp-dy)); fill: var(--pm-color-accent) } 8% { opacity: 1 } 85% { transform: none; fill: var(--pm-color-accent) } }
+@keyframes pwp-pulse-a { 25% { stroke: var(--pm-color-ink); stroke-width: 1.2; transform: scale(1.08) } }
+@keyframes pwp-pulse-b { 25% { stroke: var(--pm-color-ink); stroke-width: 1.2; transform: scale(1.08) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pwp *, .pwp { animation: none !important; transition: none !important; }
+}

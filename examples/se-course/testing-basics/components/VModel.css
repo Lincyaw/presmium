@@ -1,0 +1,305 @@
+.vmd {
+  position: relative;
+  width: 100%;
+  font-family: var(--pm-font-sans);
+  color: var(--pm-color-ink);
+}
+
+.vmd-stage {
+  position: relative;
+  container-type: inline-size;
+}
+
+.vmd-svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 160 / 76;
+  overflow: visible;
+  user-select: none;
+}
+
+.vmd-svg * {
+  pointer-events: none;
+}
+
+.vmd text {
+  font-family: var(--pm-font-sans);
+}
+
+.vmd-text {
+  fill: var(--pm-color-ink);
+  font-weight: 600;
+}
+
+.vmd-strong {
+  font-weight: 600;
+}
+
+.vmd-goal {
+  fill: var(--pm-color-muted);
+}
+
+/* Kinds: what the code and the design say (neutral), what tests (accent). */
+.vmd-box {
+  fill: var(--pm-color-surface);
+  stroke: var(--pm-color-ink);
+  stroke-width: 0.5px;
+}
+
+.vmd-v .vmd-box {
+  transition: stroke-width var(--vmd-cam) ease var(--vmd-cam-delay);
+}
+
+.is-test .vmd-box {
+  fill: var(--pm-color-accent-soft);
+  stroke: var(--pm-color-accent);
+}
+
+.vmd-box--code {
+  fill: var(--pm-color-sunk);
+  stroke: var(--pm-color-line-strong);
+}
+
+.vmd-box--stage {
+  fill: var(--pm-color-surface);
+  stroke: var(--pm-color-accent);
+}
+
+.vmd-v[data-map] .vmd-box {
+  stroke-width: 1.4px;
+}
+
+/* Lines. */
+.vmd-line {
+  fill: none;
+  stroke: var(--pm-color-ink);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+  stroke-dasharray: 1.04 1.04;
+}
+
+.vmd-thick .vmd-line {
+  stroke-width: 0.8px;
+}
+
+.vmd-head {
+  fill: var(--pm-color-ink);
+}
+
+.vmd-arm .vmd-line {
+  stroke-width: 0.8px;
+  transition: stroke-width var(--vmd-cam) ease var(--vmd-cam-delay);
+}
+
+.vmd-v[data-map] .vmd-arm .vmd-line {
+  stroke-width: 1.7px;
+}
+
+.vmd-link .vmd-dash {
+  fill: none;
+  stroke: var(--pm-color-muted);
+  stroke-width: 0.6px;
+  stroke-dasharray: 2 1.5;
+}
+
+.vmd-link .vmd-head {
+  fill: var(--pm-color-muted);
+}
+
+.vmd-v[data-map] .vmd-link .vmd-dash {
+  stroke-width: 1.4px;
+}
+
+.vmd-marklink path {
+  fill: none;
+  stroke: var(--pm-color-accent);
+  stroke-width: 1.8px;
+}
+
+.vmd-marklink rect {
+  fill: none;
+  stroke: var(--pm-color-accent);
+  stroke-width: 1.8px;
+}
+
+.vmd-panel {
+  fill: var(--pm-color-sunk);
+  stroke: var(--pm-color-line);
+  stroke-width: 1px;
+}
+
+.vmd-mark rect {
+  fill: var(--pm-color-accent);
+}
+
+.vmd-frame {
+  fill: var(--pm-color-accent-soft);
+}
+
+/* Controls. */
+.vmd-hit {
+  fill: transparent;
+}
+
+.vmd-node[role='button'] .vmd-hit,
+.vmd-twin[role='button'] .vmd-box {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.vmd-node[role='button']:hover .vmd-box {
+  stroke-width: 1.1px;
+}
+
+.vmd-v[data-map] .vmd-node[role='button']:hover .vmd-box {
+  stroke-width: 3px;
+}
+
+.vmd-ring {
+  fill: none;
+  stroke: none;
+}
+
+.vmd .vmd-svg [role='button']:focus,
+.vmd .vmd-svg [role='button']:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.vmd-node:focus-visible .vmd-ring,
+.vmd-twin:focus-visible .vmd-ring {
+  stroke: var(--pm-color-accent);
+  stroke-width: 0.6px;
+}
+
+.vmd-v[data-map] .vmd-node:focus-visible .vmd-ring {
+  stroke: var(--pm-color-ink);
+  stroke-width: 2px;
+}
+
+.vmd-buttons {
+  position: absolute;
+  bottom: calc(1 / 160 * 100cqw);
+  left: calc(1 / 160 * 100cqw);
+  display: flex;
+  gap: calc(2 / 160 * 100cqw);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.vmd-buttons[data-on] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.vmd-buttons button {
+  box-sizing: border-box;
+  min-width: calc(21 / 160 * 100cqw);
+  height: calc(7.6 / 160 * 100cqw);
+  padding: 0 calc(1.6 / 160 * 100cqw);
+  font: 600 calc(3.2 / 160 * 100cqw) / 1 var(--pm-font-sans);
+  color: var(--pm-color-ink);
+  cursor: pointer;
+  background: var(--pm-color-surface);
+  border: 1px solid var(--pm-color-line-strong);
+  border-radius: var(--pm-radius-control);
+}
+
+.vmd-buttons button:hover:not([aria-disabled='true']) {
+  background: var(--pm-color-sunk);
+}
+
+.vmd-buttons button[aria-disabled='true'] {
+  color: var(--pm-color-muted);
+  cursor: default;
+  background: transparent;
+  border-color: var(--pm-color-line);
+}
+
+.vmd-buttons button:focus-visible,
+.vmd-tabs button:focus-visible {
+  outline: 2px solid var(--pm-color-accent);
+  outline-offset: 2px;
+}
+
+.vmd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pm-space-2);
+  margin-bottom: var(--pm-space-4);
+}
+
+.vmd-tabs button {
+  min-height: var(--pm-size-touch);
+  padding: 0 var(--pm-space-3);
+  font: 500 var(--pm-text-md) / 1 var(--pm-font-sans);
+  color: var(--pm-color-ink);
+  cursor: pointer;
+  background: var(--pm-color-surface);
+  border: 1px solid var(--pm-color-line);
+  border-radius: var(--pm-radius-control);
+}
+
+.vmd-tabs button[aria-pressed='true'] {
+  color: var(--pm-color-on-accent);
+  background: var(--pm-color-accent);
+  border-color: var(--pm-color-accent);
+}
+
+.vmd-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The first step: the left arm, arrow by arrow. */
+.vmd-enter-rise {
+  animation: vmd-rise 320ms ease backwards;
+}
+
+.vmd-enter {
+  animation: vmd-appear 120ms ease backwards;
+}
+
+.vmd-enter-line {
+  animation: vmd-draw 360ms cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+
+@keyframes vmd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes vmd-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vmd-draw {
+  from {
+    stroke-dashoffset: 1.04;
+  }
+}
+
+@media (width <= 40rem) {
+  .vmd-scroll {
+    overflow-x: auto;
+  }
+
+  .vmd-scroll .vmd-stage {
+    width: 45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vmd * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

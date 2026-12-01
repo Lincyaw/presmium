@@ -1,0 +1,28 @@
+{
+  "name": "presmium-se-course",
+  "private": true,
+  "type": "module",
+  "description": "Software Engineering course converted from PDF slides: English lectures presented in the browser",
+  "scripts": {
+    "serve": "presmium serve .",
+    "check": "presmium check testing-basics",
+    "build": "presmium build .",
+    "preview": "sh tools/build-preview.sh",
+    "check:slides": "node tools/check-slides.mjs",
+    "check:transitions": "node tools/check-transitions.mjs"
+  },
+  "dependencies": {
+    "@lincyaw/addon-guide": "workspace:*",
+    "@lincyaw/addon-motion": "workspace:*",
+    "@lincyaw/addon-stage": "workspace:*",
+    "@lincyaw/cli": "workspace:*",
+    "@lincyaw/host": "workspace:*",
+    "@lincyaw/kernel": "workspace:*",
+    "@lincyaw/presmium": "workspace:*",
+    "@lincyaw/render-slides": "workspace:*",
+    "@lincyaw/viewer": "workspace:*",
+    "@lincyaw/web": "workspace:*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

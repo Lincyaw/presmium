@@ -1,0 +1,103 @@
+.utx { position: relative; width: 100%; font-family: var(--pm-font-sans); color: var(--pm-color-ink); }
+.utx-svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 76; overflow: visible; user-select: none; font-variant-numeric: tabular-nums; }
+.utx-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.utx--document { container-type: inline-size; }
+.utx text { font-family: var(--pm-font-sans); }
+.utx .utx-strong { fill: var(--pm-color-ink); font-weight: 700; }
+.utx .utx-ink { fill: var(--pm-color-ink); font-weight: 500; }
+.utx .utx-muted { fill: var(--pm-color-muted); font-weight: 400; }
+.utx .utx-missed { fill: var(--pm-color-warn); font-weight: 700; }
+.utx .utx-mono, .utx .utx-code { font-family: var(--pm-font-mono); }
+
+/* The code column. */
+.utx-classblock, .utx-block { fill: var(--pm-color-surface); stroke: var(--pm-color-line-strong); stroke-width: 0.4; transition: stroke 300ms ease, fill 300ms ease; }
+/* The box of the class moves with its lines. */
+.utx-classblock { transition: width 450ms cubic-bezier(0.4, 0, 0.2, 1) 140ms, height 450ms cubic-bezier(0.4, 0, 0.2, 1) 140ms; }
+.utx[data-phase='faults'] .utx-classblock { transition: width 200ms ease, height 500ms cubic-bezier(0.4, 0, 0.2, 1) 120ms; }
+.utx-tail { transition: opacity 180ms ease 200ms; }
+.utx-tail.is-closed { opacity: 0; transition: opacity 130ms ease; }
+.utx-code { fill: var(--pm-color-ink); white-space: pre; }
+.utx-code.is-muted { fill: var(--pm-color-muted); }
+.utx-code.is-struck { fill: var(--pm-color-muted); text-decoration: line-through; }
+.utx-key { font-weight: 700; }
+.utx .utx-was { fill: var(--pm-color-muted); }
+.utx-mark { fill: var(--pm-color-warn-soft); stroke: var(--pm-color-warn); stroke-width: 0.35; }
+.utx-testline .utx-mark { fill: var(--pm-color-accent-soft); stroke: var(--pm-color-accent); }
+/* A change of step: what leaves is gone before what comes is drawn. */
+.utx-line { transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1) 140ms, opacity 180ms ease 200ms; }
+.utx-line.is-closed { opacity: 0; pointer-events: none; transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1) 140ms, opacity 130ms ease; }
+.utx-line.is-open { opacity: 1; }
+.utx[data-phase='faults'] .utx-line { transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1) 120ms; }
+.utx[data-phase='faults'] .utx-line.is-open { transition: opacity 260ms ease 560ms; }
+.utx[data-phase='faults'] .utx-line.is-closed { transition: opacity 130ms ease; }
+.utx-testblock { opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s linear 160ms; }
+.utx-testblock[data-on] { opacity: 1; visibility: visible; transition: opacity 260ms ease 560ms, visibility 0s linear 560ms; }
+.utx-late { opacity: 0; transition: opacity 140ms ease; }
+.utx-late[data-on] { opacity: 1; transition: opacity 260ms ease 560ms; }
+.utx-block[data-active] { stroke: var(--pm-color-accent); stroke-width: 0.6; fill: var(--pm-color-accent-soft); }
+.utx-cursor { opacity: 0; transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms ease; fill: var(--pm-color-accent); }
+.utx-cursor[data-on] { opacity: 1; }
+.utx[data-phase='data'] .utx-testline.is-now .utx-mark, .utx[data-phase='oracle'] .utx-testline.is-now .utx-mark { stroke-width: 0.6; }
+.utx[data-play='data'] .utx-testline.is-now .utx-mark, .utx[data-play='oracle'] .utx-testline.is-now .utx-mark { animation: utx-ring 700ms ease 150ms backwards; }
+.utx-testline .utx-mark { transition: stroke 300ms ease; }
+
+/* The right-hand panel. */
+.utx-card { opacity: 0; transition: opacity 400ms ease; }
+.utx-card[data-on] { opacity: 1; }
+.utx-cards { opacity: 0; transition: opacity 160ms ease; pointer-events: none; }
+.utx-cards[data-on] { opacity: 1; transition: opacity 260ms ease 180ms; }
+.utx-card__box { fill: var(--pm-color-surface); stroke: var(--pm-color-line); stroke-width: 0.35; transition: stroke 300ms ease, fill 300ms ease; }
+.utx-card[data-active] .utx-card__box { stroke: var(--pm-color-accent); stroke-width: 0.6; fill: var(--pm-color-accent-soft); }
+.utx[data-play] .utx-card[data-fresh] .utx-card__body { animation: utx-rise 450ms ease 250ms backwards; }
+.utx-illustration { opacity: 0; transition: opacity 130ms ease; }
+.utx-illustration[data-on] { opacity: 1; transition: opacity 260ms ease 560ms; }
+.utx-illustration line { stroke: var(--pm-color-muted); stroke-width: 0.35; stroke-dasharray: 1 0.8; }
+.utx-baseline { opacity: 0; transition: opacity 140ms ease; }
+.utx-baseline[data-on] { opacity: 1; transition: opacity 260ms ease 560ms; }
+.utx-run { opacity: 0; transition: opacity 160ms ease; }
+.utx-run[data-on] { opacity: 1; transition: opacity 260ms ease 180ms; }
+.utx-verdict { opacity: 0; }
+.utx-verdict[data-on] { opacity: 1; transition: opacity 300ms ease; }
+.utx-matrix { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 160ms ease, visibility 0s linear 160ms; }
+.utx-matrix[data-on] { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 280ms ease 220ms, visibility 0s linear 220ms; }
+.utx-glyph { fill: none; stroke: var(--pm-color-surface); stroke-width: 0.38px; stroke-linecap: round; stroke-linejoin: round; }
+.utx-pass { fill: var(--pm-color-ok); }
+.utx-fail { fill: var(--pm-color-danger); }
+.utx-empty { fill: var(--pm-color-line-strong); }
+.utx-rule { stroke: var(--pm-color-line); stroke-width: 0.35; }
+.utx-check { fill: var(--pm-color-surface); stroke: var(--pm-color-line-strong); stroke-width: 0.35; }
+.utx-check.is-on { fill: var(--pm-color-accent); stroke: var(--pm-color-accent); }
+.utx-tick { fill: none; stroke: var(--pm-color-on-accent); stroke-width: 0.55; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Controls. */
+.utx-button { cursor: pointer; }
+.utx-button__box { fill: transparent; stroke: transparent; stroke-width: 0.4; transition: fill 160ms ease, stroke 160ms ease; }
+.utx-fault .utx-button__box { fill: var(--pm-color-surface); stroke: var(--pm-color-line-strong); }
+.utx-fault[data-pressed] .utx-button__box { fill: var(--pm-color-warn-soft); stroke: var(--pm-color-warn); }
+.utx-test:hover .utx-button__box, .utx-reset:hover .utx-button__box { fill: var(--pm-color-sunk); }
+.utx .utx-copy { fill: var(--pm-color-warn); font-weight: 700; }
+.utx-show[data-pressed] .utx-button__box { fill: var(--pm-color-warn-soft); stroke: var(--pm-color-warn); }
+.utx-show:hover .utx-button__box { fill: var(--pm-color-sunk); }
+.utx-reset .utx-button__box { fill: var(--pm-color-surface); stroke: var(--pm-color-line-strong); }
+.utx-reset[data-idle] { cursor: default; }
+.utx .utx-reset[data-idle] text { fill: var(--pm-color-muted); }
+.utx-button__ring { fill: none; stroke: none; }
+.utx .utx-button:focus, .utx .utx-button:focus-visible { outline: none !important; box-shadow: none !important; }
+.utx-button:focus-visible .utx-button__ring { stroke: var(--pm-color-accent); stroke-width: 0.6; }
+.utx-track { fill: var(--pm-color-sunk); stroke: var(--pm-color-line-strong); stroke-width: 0.3; }
+.utx-fault[data-pressed] .utx-track { fill: var(--pm-color-warn); stroke: var(--pm-color-warn); }
+.utx-knob { fill: var(--pm-color-muted); transition: cx 180ms ease; }
+.utx-fault[data-pressed] .utx-knob { fill: var(--pm-color-surface); }
+.utx-cell { transition: opacity 200ms ease; }
+
+/* Web page. */
+.utx-tabs { display: flex; flex-wrap: wrap; gap: var(--pm-space-2); margin-bottom: var(--pm-space-4); }
+.utx-tabs button { min-height: var(--pm-size-touch); padding: 0 var(--pm-space-3); font: 500 var(--pm-text-md) / 1 var(--pm-font-sans); color: var(--pm-color-ink); cursor: pointer; background: var(--pm-color-surface); border: 1px solid var(--pm-color-line); border-radius: var(--pm-radius-control); }
+.utx-tabs button[aria-pressed='true'] { color: var(--pm-color-on-accent); background: var(--pm-color-accent); border-color: var(--pm-color-accent); }
+.utx-tabs button:focus-visible { outline: 2px solid var(--pm-color-accent); outline-offset: 2px; }
+@container (width < 45rem) { .utx-scroll { overflow-x: auto; } .utx-stage { width: 45rem; } }
+
+@keyframes utx-appear { from { opacity: 0 } }
+@keyframes utx-rise { from { opacity: 0; transform: translateY(1.5px) } }
+@keyframes utx-ring { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .utx * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,4616 @@
+{
+ "schemaVersion": 2,
+ "id": "se-testing-basics",
+ "placement": {
+  "parent": null,
+  "rank": "a0"
+ },
+ "metadata": {
+  "title": "Testing Basics",
+  "lang": "en",
+  "description": "Testing Basics: why software has bugs, what testing can and cannot show, test stages, and how to choose the few inputs that stand for the rest.",
+  "plugins": [
+   "@lincyaw/addon-motion",
+   "@lincyaw/addon-guide",
+   "@lincyaw/addon-stage",
+   "../plugins/slide-fit"
+  ],
+  "renderers": {
+   "web": {},
+   "slides": {}
+  }
+ },
+ "sectionOrder": [
+  "cover",
+  "what",
+  "patriot",
+  "why-bugs",
+  "eras",
+  "testing-analysis",
+  "limits",
+  "v-model",
+  "harness",
+  "unit-test",
+  "fowler",
+  "who-tests",
+  "test-steps",
+  "strategies",
+  "equivalence-class",
+  "boundary",
+  "combinatorial",
+  "pairwise",
+  "summary"
+ ],
+ "sections": {
+  "strategies": {
+   "id": "strategies",
+   "title": "Four ways to choose inputs",
+   "level": 1,
+   "children": [
+    "strategies-read-1",
+    "strategies-scene",
+    "strategies-read-2"
+   ],
+   "stepOrder": [
+    "strategies-space",
+    "strategies-exhaustive",
+    "strategies-random",
+    "strategies-functional",
+    "strategies-structural",
+    "strategies-compare"
+   ],
+   "layout": {
+    "type": "stack",
+    "renderers": {
+     "slides": {
+      "layout": "default"
+     }
+    }
+   }
+  },
+  "equivalence-class": {
+   "id": "equivalence-class",
+   "title": "Where do failures hide?",
+   "level": 1,
+   "children": [
+    "equivalence-class-read-1",
+    "equivalence-class-view",
+    "equivalence-class-read-2"
+   ],
+   "stepOrder": [
+    "equivalence-class-guess",
+    "equivalence-class-reveal",
+    "equivalence-class-partition",
+    "equivalence-class-pick",
+    "equivalence-class-why"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "pairwise": {
+   "id": "pairwise",
+   "title": "Do we need all 16 combinations?",
+   "level": 1,
+   "children": [
+    "pairwise-read-1",
+    "pairwise-view",
+    "pairwise-read-2"
+   ],
+   "stepOrder": [
+    "pairwise-explode",
+    "pairwise-pairs",
+    "pairwise-try",
+    "pairwise-five",
+    "pairwise-grow"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "patriot": {
+   "id": "patriot",
+   "title": "0.1 second does not fit in 24 bits",
+   "level": 1,
+   "children": [
+    "patriot-read-1",
+    "patriot-view",
+    "patriot-read-2"
+   ],
+   "stepOrder": [
+    "patriot-story",
+    "patriot-register",
+    "patriot-drift",
+    "patriot-miss"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "why-bugs": {
+   "id": "why-bugs",
+   "title": "Bugs: where they come from, what they cost",
+   "level": 1,
+   "children": [
+    "why-bugs-read-1",
+    "why-bugs-view",
+    "why-bugs-read-2"
+   ],
+   "stepOrder": [
+    "why-bugs-logbook",
+    "why-bugs-demos",
+    "why-bugs-costs",
+    "why-bugs-reasons"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "eras": {
+   "id": "eras",
+   "title": "Five eras of testing",
+   "level": 1,
+   "children": [
+    "eras-read-1",
+    "eras-scene",
+    "eras-read-2"
+   ],
+   "stepOrder": [
+    "eras-debugging",
+    "eras-demonstration",
+    "eras-destruction",
+    "eras-evaluation",
+    "eras-prevention"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "testing-analysis": {
+   "id": "testing-analysis",
+   "title": "Two ways to verify a program",
+   "level": 1,
+   "children": [
+    "testing-analysis-read-1",
+    "testing-analysis-scene"
+   ],
+   "stepOrder": [
+    "testing-analysis-verify",
+    "testing-analysis-ways",
+    "testing-analysis-matrix"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "limits": {
+   "id": "limits",
+   "title": "Testing cannot prove the absence of bugs",
+   "level": 1,
+   "children": [
+    "limits-read-1",
+    "limits-scene"
+   ],
+   "stepOrder": [
+    "limits-code",
+    "limits-tests",
+    "limits-infinite",
+    "limits-branch",
+    "limits-analysis"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "v-model": {
+   "id": "v-model",
+   "title": "Every level of development has a test level",
+   "level": 1,
+   "children": [
+    "v-model-read-1",
+    "v-model-view",
+    "v-model-read-2"
+   ],
+   "stepOrder": [
+    "v-model-down",
+    "v-model-up",
+    "v-model-links",
+    "v-model-unit",
+    "v-model-integration",
+    "v-model-system",
+    "v-model-stages"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "harness": {
+   "id": "harness",
+   "title": "A harness runs a unit on its own",
+   "level": 1,
+   "children": [
+    "harness-read-1",
+    "harness-view"
+   ],
+   "stepOrder": [
+    "harness-uut",
+    "harness-driver",
+    "harness-stubs",
+    "harness-break"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "unit-test": {
+   "id": "unit-test",
+   "title": "A unit test: driver, data, oracle",
+   "level": 1,
+   "children": [
+    "unit-test-read-1",
+    "unit-test-view",
+    "unit-test-read-2"
+   ],
+   "stepOrder": [
+    "unit-test-code",
+    "unit-test-driver",
+    "unit-test-data",
+    "unit-test-oracle",
+    "unit-test-run",
+    "unit-test-faults"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "fowler": {
+   "id": "fowler",
+   "title": "Eight rules of testing",
+   "level": 1,
+   "children": [
+    "fowler-read-1",
+    "fowler-view",
+    "fowler-read-2"
+   ],
+   "stepOrder": [
+    "fowler-first",
+    "fowler-all"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "who-tests": {
+   "id": "who-tests",
+   "title": "Who tests, where, and against what",
+   "level": 1,
+   "children": [
+    "who-tests-read-1",
+    "who-tests-view",
+    "who-tests-read-2"
+   ],
+   "stepOrder": [
+    "who-tests-functional",
+    "who-tests-acceptance",
+    "who-tests-alphabeta",
+    "who-tests-independent"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "test-steps": {
+   "id": "test-steps",
+   "title": "Four decisions behind a test",
+   "level": 1,
+   "children": [
+    "test-steps-read-1",
+    "test-steps-scene"
+   ],
+   "stepOrder": [
+    "test-steps-what",
+    "test-steps-strategy",
+    "test-steps-cases",
+    "test-steps-oracle"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "boundary": {
+   "id": "boundary",
+   "title": "Many errors sit at the edges",
+   "level": 1,
+   "children": [
+    "boundary-read-1",
+    "boundary-view",
+    "boundary-read-2"
+   ],
+   "stepOrder": [
+    "boundary-values",
+    "boundary-abs",
+    "boundary-try",
+    "boundary-ring",
+    "boundary-edges"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "combinatorial": {
+   "id": "combinatorial",
+   "title": "Constraints prune the combinations",
+   "level": 1,
+   "children": [
+    "combinatorial-read-1",
+    "combinatorial-scene",
+    "combinatorial-read-2"
+   ],
+   "stepOrder": [
+    "combinatorial-explode",
+    "combinatorial-reduce",
+    "combinatorial-spec",
+    "combinatorial-sample",
+    "combinatorial-table",
+    "combinatorial-counts"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "summary": {
+   "id": "summary",
+   "title": "From requirements to test cases",
+   "level": 1,
+   "children": [
+    "summary-read-1",
+    "summary-scene"
+   ],
+   "stepOrder": [
+    "summary-feature",
+    "summary-values",
+    "summary-spec",
+    "summary-cases",
+    "summary-claim"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "cover": {
+   "id": "cover",
+   "title": "Testing Basics",
+   "level": 1,
+   "children": [
+    "cover-sub"
+   ],
+   "stepOrder": [
+    "cover-step"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  },
+  "what": {
+   "id": "what",
+   "title": "What is software testing?",
+   "level": 1,
+   "children": [
+    "what-view"
+   ],
+   "stepOrder": [
+    "what-definition",
+    "what-aim"
+   ],
+   "layout": {
+    "type": "stack"
+   }
+  }
+ },
+ "blocks": {
+  "strategies-read-1": {
+   "id": "strategies-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "strategies-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Testing cannot try every input, so a strategy decides which inputs to choose. Each dot is one possible input. Exhaustive testing checks all of them and is not feasible even for trivial programs; two int parameters already give 2^64 inputs."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "strategies-read-2": {
+   "id": "strategies-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "strategies-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Random testing selects inputs uniformly. Functional testing derives them from the requirements and treats the program as a black box. Structural testing derives them from the code's structure and is suited to unit testing."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "strategies-scene": {
+   "id": "strategies-scene",
+   "type": "component",
+   "definitionId": "strategies-scene-definition",
+   "parameters": {
+    "aspect": "160/76"
+   }
+  },
+  "equivalence-class-read-1": {
+   "id": "equivalence-class-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "equivalence-class-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Failures are usually clustered, because a fault affects a range of inputs. Uniform random selection spends most of its tests where nothing fails. Dividing the inputs into equivalence classes, guided by the requirements, and testing a representative of each class gives each region a chance to fail."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "equivalence-class-read-2": {
+   "id": "equivalence-class-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "equivalence-class-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Every input belongs to exactly one class. The classes differ in failure density: in the example one class fails on all 10 of its inputs because a requirement was not implemented, one fails on 7 of 32 because a requirement was implemented incorrectly, and one fails on none of 63 because it was implemented correctly."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "equivalence-class-view": {
+   "id": "equivalence-class-view",
+   "type": "component",
+   "definitionId": "equivalence-class-view-definition",
+   "parameters": {
+    "phase": "guess"
+   }
+  },
+  "pairwise-read-1": {
+   "id": "pairwise-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "pairwise-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Combinatorial testing tries every combination of values, and the number grows exponentially. Pairwise testing requires only that every combination of values of every two parameters appears in some test."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "pairwise-read-2": {
+   "id": "pairwise-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "pairwise-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Four Boolean parameters have 16 combinations and 24 pairs of values. Five tests, TTTT, TFFF, FTFF, FFTF and FFFT, cover all 24; no four rows do. For n parameters with d values each, the number of tests grows logarithmically in n and quadratically in d."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "pairwise-view": {
+   "id": "pairwise-view",
+   "type": "component",
+   "definitionId": "pairwise-view-definition",
+   "parameters": {
+    "phase": "explode"
+   }
+  },
+  "patriot-read-1": {
+   "id": "patriot-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "patriot-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "The Patriot system tracked and intercepted incoming missiles. On 25 February 1991 it ignored an incoming Scud: 28 soldiers died and 98 were injured. Its tracking algorithm measured time in units of 1/10 second, held in a 24-bit register."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "patriot-read-2": {
+   "id": "patriot-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "patriot-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "The binary fraction of 1/10 does not end, so the register keeps a truncated value and each tick is about 0.000000095 s too short. After 100 hours of operation the clock is 0.34 s behind. A Scud moves about 1.7 km each second, so this is more than 0.5 km: the radar looked in the wrong place."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "patriot-view": {
+   "id": "patriot-view",
+   "type": "component",
+   "definitionId": "patriot-view-definition",
+   "parameters": {
+    "phase": "story"
+   }
+  },
+  "why-bugs-read-1": {
+   "id": "why-bugs-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "why-bugs-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Flaws in software are called bugs after the 1947 logbook page of the Mark II Aiken Relay Calculator, where a moth was taped to the page. Software bugs cost money, such as the Mt. Gox Bitcoin losses in 2011 and 2014 and Knight's trades in 2012, and they cost lives and secrets."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "why-bugs-read-2": {
+   "id": "why-bugs-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "why-bugs-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Software contains bugs for two reasons. Our ability to predict code behavior is limited, because software is extremely complex and no developer understands the whole system. And we make mistakes: unclear requirements, wrong assumptions, design errors and coding errors."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "why-bugs-view": {
+   "id": "why-bugs-view",
+   "type": "component",
+   "definitionId": "why-bugs-view-definition",
+   "parameters": {
+    "phase": "logbook"
+   }
+  },
+  "eras-read-1": {
+   "id": "eras-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "eras-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Testing has changed its purpose over time. In the debugging era of the early 1950s it was not separated from debugging. In the demonstration era, 1957 to 1978, it was a separate activity that checked whether requirements were satisfied. In the destruction era, 1979 to 1982, it tried to break the code and find errors."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "eras-read-2": {
+   "id": "eras-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "eras-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "In the evaluation era, 1983 to 1987, it measured quality and asked when to stop. In the prevention era, 1988 to 2000, it distinguished testable from non-testable code and identified testing techniques."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "eras-scene": {
+   "id": "eras-scene",
+   "type": "component",
+   "definitionId": "eras-scene-definition",
+   "parameters": {
+    "aspect": "160/76"
+   }
+  },
+  "testing-analysis-read-1": {
+   "id": "testing-analysis-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "testing-analysis-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Verification checks whether your intents were expressed correctly computationally. Testing runs the program and observes the result. Analysis reasons about the program with logic. Either can be manual or automatic."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "testing-analysis-scene": {
+   "id": "testing-analysis-scene",
+   "type": "component",
+   "definitionId": "testing-analysis-scene-definition",
+   "parameters": {
+    "aspect": "160/76"
+   }
+  },
+  "limits-read-1": {
+   "id": "limits-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "limits-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Testing cannot prove that a program has no bugs, because the number of possible inputs can be infinite and each test runs only one path. Analysis uses logic to divide the possible states of the input by their effect on the program's behavior, as in symbolic execution. Writing a program that does this is program analysis; doing it by hand is code review."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "limits-scene": {
+   "id": "limits-scene",
+   "type": "component",
+   "definitionId": "limits-scene-definition",
+   "parameters": {
+    "aspect": "160/76"
+   }
+  },
+  "v-model-read-1": {
+   "id": "v-model-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "v-model-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "The V model pairs each design level with a test level: requirements elicitation with system test, system design with integration test and detailed design with unit test. Unit testing confirms that units are correct. Integration testing checks the interfaces between subsystems. System testing determines whether the entire system meets its functional and non-functional requirements."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "v-model-read-2": {
+   "id": "v-model-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "v-model-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "System testing proceeds in stages, each measured against something different: functional testing against the functional requirements, performance testing against the non-functional requirements, acceptance testing against the client's view of the requirements, and installation testing against the user environment."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "v-model-view": {
+   "id": "v-model-view",
+   "type": "component",
+   "definitionId": "v-model-view-definition",
+   "parameters": {
+    "phase": "down"
+   }
+  },
+  "harness-read-1": {
+   "id": "harness-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "harness-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "A unit under test is run by a test harness. A test driver applies the tests, including setup and clean-up. A test stub is a partial, temporary implementation of a component that the unit uses, and it mocks a missing component with fake data."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "harness-view": {
+   "id": "harness-view",
+   "type": "component",
+   "definitionId": "harness-view-definition",
+   "parameters": {
+    "phase": "uut"
+   }
+  },
+  "unit-test-read-1": {
+   "id": "unit-test-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "unit-test-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Unit testing tests individual units. A unit test has a driver that sets up the unit and calls it, test data and an oracle, the expected result. In the example the test deposits 300, withdraws 100 and expects a balance of 200. Executing it compares the actual balance with the expected one."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "unit-test-read-2": {
+   "id": "unit-test-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "unit-test-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "A single test can miss faults. The example's original test detects a fault that adds instead of subtracting, but not a missing balance check or a wrong comparison. Adding a test that withdraws more than the balance and one that withdraws the whole balance detects all three."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "unit-test-view": {
+   "id": "unit-test-view",
+   "type": "component",
+   "definitionId": "unit-test-view-definition",
+   "parameters": {
+    "phase": "code"
+   }
+  },
+  "fowler-read-1": {
+   "id": "fowler-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "fowler-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Martin Fowler gives eight rules of testing. Make sure all tests are fully automatic and check their own results. A test suite is a powerful bug detector that reduces the time to find bugs. Run tests frequently, every test at least once a day. When you get a bug report, start by writing a unit test to expose the bug."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "fowler-read-2": {
+   "id": "fowler-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "fowler-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "It is better to write and run incomplete tests than not to run complete tests. Concentrate your tests on boundary conditions. Don't forget to test raised exceptions when things are expected to go wrong. Do not let the fear that testing can't catch all bugs stop you from writing tests that will catch most bugs."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "fowler-view": {
+   "id": "fowler-view",
+   "type": "component",
+   "definitionId": "fowler-view-definition",
+   "parameters": {
+    "phase": "first"
+   }
+  },
+  "who-tests-read-1": {
+   "id": "who-tests-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "who-tests-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Functional testing checks the functionality of the system, which it treats as a black box. Its test cases come from the requirements: from use cases, or from the user manual as an alternative. A test case describes the input data, the flow of events and the results to check."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "who-tests-read-2": {
+   "id": "who-tests-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "who-tests-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Acceptance testing demonstrates that the system meets the customer's requirements and is performed by the client. In an alpha test the client uses the software at the developer's site, in a controlled setting with developers ready to fix bugs. In a beta test the software gets a realistic workout at the client's site without the developer. Testing is done best by independent testers, because programmers find it hard to accept that they made a mistake."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "who-tests-view": {
+   "id": "who-tests-view",
+   "type": "component",
+   "definitionId": "who-tests-view-definition",
+   "parameters": {
+    "phase": "functional"
+   }
+  },
+  "test-steps-read-1": {
+   "id": "test-steps-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "test-steps-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "A test rests on four decisions, made in order. Select what will be tested. Select the test strategy. Define the test cases. Create the test oracle, which states the expected results before executing the tests."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "test-steps-scene": {
+   "id": "test-steps-scene",
+   "type": "component",
+   "definitionId": "test-steps-scene-definition",
+   "parameters": {
+    "aspect": "160/76"
+   }
+  },
+  "boundary-read-1": {
+   "id": "boundary-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "boundary-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Once the inputs are partitioned into equivalence classes, concrete values must be selected for the tests of each class: below, within and above a range, and the values at and just beside its edges; valid and invalid values of a discrete set; instances of each subclass."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "boundary-read-2": {
+   "id": "boundary-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "boundary-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Many errors occur at the boundaries of the input domain, such as overflows, wrong comparisons, missing emptiness checks and wrong numbers of iterations. The absolute value of Integer.MIN_VALUE, -2147483648, is itself negative in 32-bit arithmetic, because 2147483648 does not fit."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "boundary-view": {
+   "id": "boundary-view",
+   "type": "component",
+   "definitionId": "boundary-view-definition",
+   "parameters": {
+    "phase": "values"
+   }
+  },
+  "combinatorial-read-1": {
+   "id": "combinatorial-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "combinatorial-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Equivalence classes and boundary testing give many input values, and testing every combination leads to a combinatorial explosion. Random selection, semantic constraints and combinatorial selection reduce the number of test cases."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "combinatorial-read-2": {
+   "id": "combinatorial-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "combinatorial-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "In the example, solving ax^2 + bx + c = 0 for values of a, b and c from -3 to 3 gives 343 combinations. The problem's meaning sorts them into cells: linear equations with one or no solution, quadratic equations with two, one or no solutions, and the invalid input a = b = c = 0. A test for each cell stands for all the combinations in it."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "combinatorial-scene": {
+   "id": "combinatorial-scene",
+   "type": "component",
+   "definitionId": "combinatorial-scene-definition",
+   "parameters": {
+    "aspect": "160/76"
+   }
+  },
+  "summary-read-1": {
+   "id": "summary-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "summary-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Functional testing goes from requirements to test cases: take an independently testable feature, find representative values with equivalence classes and boundary testing, and write test case specifications by exhaustive enumeration, semantic constraints or pairwise combinations. Recommended reading: Cooperative Software Design, chapters on verification and testing, at andrewbegel.com/info461/readings/index.html."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "summary-scene": {
+   "id": "summary-scene",
+   "type": "component",
+   "definitionId": "summary-scene-definition",
+   "parameters": {
+    "aspect": "160/76"
+   }
+  },
+  "cover-sub": {
+   "id": "cover-sub",
+   "type": "text",
+   "content": [
+    {
+     "id": "cover-sub-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Which few inputs would you try?"
+      }
+     ]
+    }
+   ]
+  },
+  "what-view": {
+   "id": "what-view",
+   "type": "component",
+   "definitionId": "what-view-definition",
+   "parameters": {
+    "phase": "definition"
+   }
+  }
+ },
+ "steps": {
+  "strategies-space": {
+   "id": "strategies-space",
+   "sectionId": "strategies",
+   "title": "space",
+   "visuals": [
+    {
+     "blockId": "strategies-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-scene",
+     "visible": true,
+     "state": "space"
+    }
+   ],
+   "narrationIds": [
+    "strategies-space-n"
+   ]
+  },
+  "strategies-exhaustive": {
+   "id": "strategies-exhaustive",
+   "sectionId": "strategies",
+   "title": "exhaustive",
+   "visuals": [
+    {
+     "blockId": "strategies-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-scene",
+     "visible": true,
+     "state": "exhaustive"
+    }
+   ],
+   "narrationIds": [
+    "strategies-exhaustive-n"
+   ]
+  },
+  "strategies-random": {
+   "id": "strategies-random",
+   "sectionId": "strategies",
+   "title": "random",
+   "visuals": [
+    {
+     "blockId": "strategies-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-scene",
+     "visible": true,
+     "state": "random"
+    }
+   ],
+   "narrationIds": [
+    "strategies-random-n"
+   ]
+  },
+  "strategies-functional": {
+   "id": "strategies-functional",
+   "sectionId": "strategies",
+   "title": "functional",
+   "visuals": [
+    {
+     "blockId": "strategies-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-scene",
+     "visible": true,
+     "state": "functional"
+    }
+   ],
+   "narrationIds": [
+    "strategies-functional-n"
+   ]
+  },
+  "strategies-structural": {
+   "id": "strategies-structural",
+   "sectionId": "strategies",
+   "title": "structural",
+   "visuals": [
+    {
+     "blockId": "strategies-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-scene",
+     "visible": true,
+     "state": "structural"
+    }
+   ],
+   "narrationIds": [
+    "strategies-structural-n"
+   ]
+  },
+  "strategies-compare": {
+   "id": "strategies-compare",
+   "sectionId": "strategies",
+   "title": "compare",
+   "visuals": [
+    {
+     "blockId": "strategies-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "strategies-scene",
+     "visible": true,
+     "state": "compare"
+    }
+   ],
+   "narrationIds": [
+    "strategies-compare-n"
+   ]
+  },
+  "equivalence-class-guess": {
+   "id": "equivalence-class-guess",
+   "sectionId": "equivalence-class",
+   "title": "guess",
+   "visuals": [
+    {
+     "blockId": "equivalence-class-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-view",
+     "visible": true,
+     "parameters": {
+      "phase": "guess"
+     }
+    }
+   ],
+   "narrationIds": [
+    "equivalence-class-guess-n"
+   ]
+  },
+  "equivalence-class-reveal": {
+   "id": "equivalence-class-reveal",
+   "sectionId": "equivalence-class",
+   "title": "reveal",
+   "visuals": [
+    {
+     "blockId": "equivalence-class-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-view",
+     "visible": true,
+     "parameters": {
+      "phase": "reveal"
+     }
+    }
+   ],
+   "narrationIds": [
+    "equivalence-class-reveal-n"
+   ]
+  },
+  "equivalence-class-partition": {
+   "id": "equivalence-class-partition",
+   "sectionId": "equivalence-class",
+   "title": "partition",
+   "visuals": [
+    {
+     "blockId": "equivalence-class-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-view",
+     "visible": true,
+     "parameters": {
+      "phase": "partition"
+     }
+    }
+   ],
+   "narrationIds": [
+    "equivalence-class-partition-n"
+   ]
+  },
+  "equivalence-class-pick": {
+   "id": "equivalence-class-pick",
+   "sectionId": "equivalence-class",
+   "title": "pick",
+   "visuals": [
+    {
+     "blockId": "equivalence-class-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-view",
+     "visible": true,
+     "parameters": {
+      "phase": "pick"
+     }
+    }
+   ],
+   "narrationIds": [
+    "equivalence-class-pick-n"
+   ]
+  },
+  "equivalence-class-why": {
+   "id": "equivalence-class-why",
+   "sectionId": "equivalence-class",
+   "title": "why",
+   "visuals": [
+    {
+     "blockId": "equivalence-class-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "equivalence-class-view",
+     "visible": true,
+     "parameters": {
+      "phase": "why"
+     }
+    }
+   ],
+   "narrationIds": [
+    "equivalence-class-why-n"
+   ]
+  },
+  "pairwise-explode": {
+   "id": "pairwise-explode",
+   "sectionId": "pairwise",
+   "title": "explode",
+   "visuals": [
+    {
+     "blockId": "pairwise-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-view",
+     "visible": true,
+     "parameters": {
+      "phase": "explode"
+     }
+    }
+   ],
+   "narrationIds": [
+    "pairwise-explode-n"
+   ]
+  },
+  "pairwise-pairs": {
+   "id": "pairwise-pairs",
+   "sectionId": "pairwise",
+   "title": "pairs",
+   "visuals": [
+    {
+     "blockId": "pairwise-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-view",
+     "visible": true,
+     "parameters": {
+      "phase": "pairs"
+     }
+    }
+   ],
+   "narrationIds": [
+    "pairwise-pairs-n"
+   ]
+  },
+  "pairwise-try": {
+   "id": "pairwise-try",
+   "sectionId": "pairwise",
+   "title": "try",
+   "visuals": [
+    {
+     "blockId": "pairwise-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-view",
+     "visible": true,
+     "parameters": {
+      "phase": "try"
+     }
+    }
+   ],
+   "narrationIds": [
+    "pairwise-try-n"
+   ]
+  },
+  "pairwise-five": {
+   "id": "pairwise-five",
+   "sectionId": "pairwise",
+   "title": "five",
+   "visuals": [
+    {
+     "blockId": "pairwise-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-view",
+     "visible": true,
+     "parameters": {
+      "phase": "five"
+     }
+    }
+   ],
+   "narrationIds": [
+    "pairwise-five-n"
+   ]
+  },
+  "pairwise-grow": {
+   "id": "pairwise-grow",
+   "sectionId": "pairwise",
+   "title": "grow",
+   "visuals": [
+    {
+     "blockId": "pairwise-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "pairwise-view",
+     "visible": true,
+     "parameters": {
+      "phase": "grow"
+     }
+    }
+   ],
+   "narrationIds": [
+    "pairwise-grow-n"
+   ]
+  },
+  "patriot-story": {
+   "id": "patriot-story",
+   "sectionId": "patriot",
+   "title": "story",
+   "visuals": [
+    {
+     "blockId": "patriot-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "patriot-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "patriot-view",
+     "visible": true,
+     "parameters": {
+      "phase": "story"
+     }
+    }
+   ],
+   "narrationIds": [
+    "patriot-story-n"
+   ]
+  },
+  "patriot-register": {
+   "id": "patriot-register",
+   "sectionId": "patriot",
+   "title": "register",
+   "visuals": [
+    {
+     "blockId": "patriot-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "patriot-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "patriot-view",
+     "visible": true,
+     "parameters": {
+      "phase": "register"
+     }
+    }
+   ],
+   "narrationIds": [
+    "patriot-register-n"
+   ]
+  },
+  "patriot-drift": {
+   "id": "patriot-drift",
+   "sectionId": "patriot",
+   "title": "drift",
+   "visuals": [
+    {
+     "blockId": "patriot-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "patriot-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "patriot-view",
+     "visible": true,
+     "parameters": {
+      "phase": "drift"
+     }
+    }
+   ],
+   "narrationIds": [
+    "patriot-drift-n"
+   ]
+  },
+  "patriot-miss": {
+   "id": "patriot-miss",
+   "sectionId": "patriot",
+   "title": "miss",
+   "visuals": [
+    {
+     "blockId": "patriot-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "patriot-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "patriot-view",
+     "visible": true,
+     "parameters": {
+      "phase": "miss"
+     }
+    }
+   ],
+   "narrationIds": [
+    "patriot-miss-n"
+   ]
+  },
+  "why-bugs-logbook": {
+   "id": "why-bugs-logbook",
+   "sectionId": "why-bugs",
+   "title": "logbook",
+   "visuals": [
+    {
+     "blockId": "why-bugs-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "why-bugs-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "why-bugs-view",
+     "visible": true,
+     "parameters": {
+      "phase": "logbook"
+     }
+    }
+   ],
+   "narrationIds": [
+    "why-bugs-logbook-n"
+   ]
+  },
+  "why-bugs-demos": {
+   "id": "why-bugs-demos",
+   "sectionId": "why-bugs",
+   "title": "demos",
+   "visuals": [
+    {
+     "blockId": "why-bugs-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "why-bugs-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "why-bugs-view",
+     "visible": true,
+     "parameters": {
+      "phase": "demos"
+     }
+    }
+   ],
+   "narrationIds": [
+    "why-bugs-demos-n"
+   ]
+  },
+  "why-bugs-costs": {
+   "id": "why-bugs-costs",
+   "sectionId": "why-bugs",
+   "title": "costs",
+   "visuals": [
+    {
+     "blockId": "why-bugs-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "why-bugs-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "why-bugs-view",
+     "visible": true,
+     "parameters": {
+      "phase": "costs"
+     }
+    }
+   ],
+   "narrationIds": [
+    "why-bugs-costs-n"
+   ]
+  },
+  "why-bugs-reasons": {
+   "id": "why-bugs-reasons",
+   "sectionId": "why-bugs",
+   "title": "reasons",
+   "visuals": [
+    {
+     "blockId": "why-bugs-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "why-bugs-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "why-bugs-view",
+     "visible": true,
+     "parameters": {
+      "phase": "reasons"
+     }
+    }
+   ],
+   "narrationIds": [
+    "why-bugs-reasons-n"
+   ]
+  },
+  "eras-debugging": {
+   "id": "eras-debugging",
+   "sectionId": "eras",
+   "title": "debugging",
+   "visuals": [
+    {
+     "blockId": "eras-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "eras-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "eras-scene",
+     "visible": true,
+     "state": "debugging"
+    }
+   ],
+   "narrationIds": [
+    "eras-debugging-n"
+   ]
+  },
+  "eras-demonstration": {
+   "id": "eras-demonstration",
+   "sectionId": "eras",
+   "title": "demonstration",
+   "visuals": [
+    {
+     "blockId": "eras-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "eras-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "eras-scene",
+     "visible": true,
+     "state": "demonstration"
+    }
+   ],
+   "narrationIds": [
+    "eras-demonstration-n"
+   ]
+  },
+  "eras-destruction": {
+   "id": "eras-destruction",
+   "sectionId": "eras",
+   "title": "destruction",
+   "visuals": [
+    {
+     "blockId": "eras-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "eras-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "eras-scene",
+     "visible": true,
+     "state": "destruction"
+    }
+   ],
+   "narrationIds": [
+    "eras-destruction-n"
+   ]
+  },
+  "eras-evaluation": {
+   "id": "eras-evaluation",
+   "sectionId": "eras",
+   "title": "evaluation",
+   "visuals": [
+    {
+     "blockId": "eras-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "eras-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "eras-scene",
+     "visible": true,
+     "state": "evaluation"
+    }
+   ],
+   "narrationIds": [
+    "eras-evaluation-n"
+   ]
+  },
+  "eras-prevention": {
+   "id": "eras-prevention",
+   "sectionId": "eras",
+   "title": "prevention",
+   "visuals": [
+    {
+     "blockId": "eras-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "eras-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "eras-scene",
+     "visible": true,
+     "state": "prevention"
+    }
+   ],
+   "narrationIds": [
+    "eras-prevention-n"
+   ]
+  },
+  "testing-analysis-verify": {
+   "id": "testing-analysis-verify",
+   "sectionId": "testing-analysis",
+   "title": "verify",
+   "visuals": [
+    {
+     "blockId": "testing-analysis-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "testing-analysis-scene",
+     "visible": true,
+     "state": "verify"
+    }
+   ],
+   "narrationIds": [
+    "testing-analysis-verify-n"
+   ]
+  },
+  "testing-analysis-ways": {
+   "id": "testing-analysis-ways",
+   "sectionId": "testing-analysis",
+   "title": "ways",
+   "visuals": [
+    {
+     "blockId": "testing-analysis-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "testing-analysis-scene",
+     "visible": true,
+     "state": "ways"
+    }
+   ],
+   "narrationIds": [
+    "testing-analysis-ways-n"
+   ]
+  },
+  "testing-analysis-matrix": {
+   "id": "testing-analysis-matrix",
+   "sectionId": "testing-analysis",
+   "title": "matrix",
+   "visuals": [
+    {
+     "blockId": "testing-analysis-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "testing-analysis-scene",
+     "visible": true,
+     "state": "matrix"
+    }
+   ],
+   "narrationIds": [
+    "testing-analysis-matrix-n"
+   ]
+  },
+  "limits-code": {
+   "id": "limits-code",
+   "sectionId": "limits",
+   "title": "code",
+   "visuals": [
+    {
+     "blockId": "limits-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "limits-scene",
+     "visible": true,
+     "state": "code"
+    }
+   ],
+   "narrationIds": [
+    "limits-code-n"
+   ]
+  },
+  "limits-tests": {
+   "id": "limits-tests",
+   "sectionId": "limits",
+   "title": "tests",
+   "visuals": [
+    {
+     "blockId": "limits-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "limits-scene",
+     "visible": true,
+     "state": "tests"
+    }
+   ],
+   "narrationIds": [
+    "limits-tests-n"
+   ]
+  },
+  "limits-infinite": {
+   "id": "limits-infinite",
+   "sectionId": "limits",
+   "title": "infinite",
+   "visuals": [
+    {
+     "blockId": "limits-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "limits-scene",
+     "visible": true,
+     "state": "infinite"
+    }
+   ],
+   "narrationIds": [
+    "limits-infinite-n"
+   ]
+  },
+  "limits-branch": {
+   "id": "limits-branch",
+   "sectionId": "limits",
+   "title": "branch",
+   "visuals": [
+    {
+     "blockId": "limits-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "limits-scene",
+     "visible": true,
+     "state": "branch"
+    }
+   ],
+   "narrationIds": [
+    "limits-branch-n"
+   ]
+  },
+  "limits-analysis": {
+   "id": "limits-analysis",
+   "sectionId": "limits",
+   "title": "analysis",
+   "visuals": [
+    {
+     "blockId": "limits-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "limits-scene",
+     "visible": true,
+     "state": "analysis"
+    }
+   ],
+   "narrationIds": [
+    "limits-analysis-n"
+   ]
+  },
+  "v-model-down": {
+   "id": "v-model-down",
+   "sectionId": "v-model",
+   "title": "down",
+   "visuals": [
+    {
+     "blockId": "v-model-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-view",
+     "visible": true,
+     "parameters": {
+      "phase": "down"
+     }
+    }
+   ],
+   "narrationIds": [
+    "v-model-down-n"
+   ]
+  },
+  "v-model-up": {
+   "id": "v-model-up",
+   "sectionId": "v-model",
+   "title": "up",
+   "visuals": [
+    {
+     "blockId": "v-model-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-view",
+     "visible": true,
+     "parameters": {
+      "phase": "up"
+     }
+    }
+   ],
+   "narrationIds": [
+    "v-model-up-n"
+   ]
+  },
+  "v-model-links": {
+   "id": "v-model-links",
+   "sectionId": "v-model",
+   "title": "links",
+   "visuals": [
+    {
+     "blockId": "v-model-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-view",
+     "visible": true,
+     "parameters": {
+      "phase": "links"
+     }
+    }
+   ],
+   "narrationIds": [
+    "v-model-links-n"
+   ]
+  },
+  "v-model-unit": {
+   "id": "v-model-unit",
+   "sectionId": "v-model",
+   "title": "unit",
+   "visuals": [
+    {
+     "blockId": "v-model-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-view",
+     "visible": true,
+     "parameters": {
+      "phase": "unit"
+     }
+    }
+   ],
+   "narrationIds": [
+    "v-model-unit-n"
+   ]
+  },
+  "v-model-integration": {
+   "id": "v-model-integration",
+   "sectionId": "v-model",
+   "title": "integration",
+   "visuals": [
+    {
+     "blockId": "v-model-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-view",
+     "visible": true,
+     "parameters": {
+      "phase": "integration"
+     }
+    }
+   ],
+   "narrationIds": [
+    "v-model-integration-n"
+   ]
+  },
+  "v-model-system": {
+   "id": "v-model-system",
+   "sectionId": "v-model",
+   "title": "system",
+   "visuals": [
+    {
+     "blockId": "v-model-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-view",
+     "visible": true,
+     "parameters": {
+      "phase": "system"
+     }
+    }
+   ],
+   "narrationIds": [
+    "v-model-system-n"
+   ]
+  },
+  "v-model-stages": {
+   "id": "v-model-stages",
+   "sectionId": "v-model",
+   "title": "stages",
+   "visuals": [
+    {
+     "blockId": "v-model-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "v-model-view",
+     "visible": true,
+     "parameters": {
+      "phase": "stages"
+     }
+    }
+   ],
+   "narrationIds": [
+    "v-model-stages-n"
+   ]
+  },
+  "harness-uut": {
+   "id": "harness-uut",
+   "sectionId": "harness",
+   "title": "uut",
+   "visuals": [
+    {
+     "blockId": "harness-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "harness-view",
+     "visible": true,
+     "parameters": {
+      "phase": "uut"
+     }
+    }
+   ],
+   "narrationIds": [
+    "harness-uut-n"
+   ]
+  },
+  "harness-driver": {
+   "id": "harness-driver",
+   "sectionId": "harness",
+   "title": "driver",
+   "visuals": [
+    {
+     "blockId": "harness-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "harness-view",
+     "visible": true,
+     "parameters": {
+      "phase": "driver"
+     }
+    }
+   ],
+   "narrationIds": [
+    "harness-driver-n"
+   ]
+  },
+  "harness-stubs": {
+   "id": "harness-stubs",
+   "sectionId": "harness",
+   "title": "stubs",
+   "visuals": [
+    {
+     "blockId": "harness-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "harness-view",
+     "visible": true,
+     "parameters": {
+      "phase": "stubs"
+     }
+    }
+   ],
+   "narrationIds": [
+    "harness-stubs-n"
+   ]
+  },
+  "harness-break": {
+   "id": "harness-break",
+   "sectionId": "harness",
+   "title": "break",
+   "visuals": [
+    {
+     "blockId": "harness-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "harness-view",
+     "visible": true,
+     "parameters": {
+      "phase": "break"
+     }
+    }
+   ],
+   "narrationIds": [
+    "harness-break-n"
+   ]
+  },
+  "unit-test-code": {
+   "id": "unit-test-code",
+   "sectionId": "unit-test",
+   "title": "code",
+   "visuals": [
+    {
+     "blockId": "unit-test-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-view",
+     "visible": true,
+     "parameters": {
+      "phase": "code"
+     }
+    }
+   ],
+   "narrationIds": [
+    "unit-test-code-n"
+   ]
+  },
+  "unit-test-driver": {
+   "id": "unit-test-driver",
+   "sectionId": "unit-test",
+   "title": "driver",
+   "visuals": [
+    {
+     "blockId": "unit-test-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-view",
+     "visible": true,
+     "parameters": {
+      "phase": "driver"
+     }
+    }
+   ],
+   "narrationIds": [
+    "unit-test-driver-n"
+   ]
+  },
+  "unit-test-data": {
+   "id": "unit-test-data",
+   "sectionId": "unit-test",
+   "title": "data",
+   "visuals": [
+    {
+     "blockId": "unit-test-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-view",
+     "visible": true,
+     "parameters": {
+      "phase": "data"
+     }
+    }
+   ],
+   "narrationIds": [
+    "unit-test-data-n"
+   ]
+  },
+  "unit-test-oracle": {
+   "id": "unit-test-oracle",
+   "sectionId": "unit-test",
+   "title": "oracle",
+   "visuals": [
+    {
+     "blockId": "unit-test-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-view",
+     "visible": true,
+     "parameters": {
+      "phase": "oracle"
+     }
+    }
+   ],
+   "narrationIds": [
+    "unit-test-oracle-n"
+   ]
+  },
+  "unit-test-run": {
+   "id": "unit-test-run",
+   "sectionId": "unit-test",
+   "title": "run",
+   "visuals": [
+    {
+     "blockId": "unit-test-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-view",
+     "visible": true,
+     "parameters": {
+      "phase": "run"
+     }
+    }
+   ],
+   "narrationIds": [
+    "unit-test-run-n"
+   ]
+  },
+  "unit-test-faults": {
+   "id": "unit-test-faults",
+   "sectionId": "unit-test",
+   "title": "faults",
+   "visuals": [
+    {
+     "blockId": "unit-test-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "unit-test-view",
+     "visible": true,
+     "parameters": {
+      "phase": "faults"
+     }
+    }
+   ],
+   "narrationIds": [
+    "unit-test-faults-n"
+   ]
+  },
+  "fowler-first": {
+   "id": "fowler-first",
+   "sectionId": "fowler",
+   "title": "first",
+   "visuals": [
+    {
+     "blockId": "fowler-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "fowler-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "fowler-view",
+     "visible": true,
+     "parameters": {
+      "phase": "first"
+     }
+    }
+   ],
+   "narrationIds": [
+    "fowler-first-n"
+   ]
+  },
+  "fowler-all": {
+   "id": "fowler-all",
+   "sectionId": "fowler",
+   "title": "all",
+   "visuals": [
+    {
+     "blockId": "fowler-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "fowler-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "fowler-view",
+     "visible": true,
+     "parameters": {
+      "phase": "all"
+     }
+    }
+   ],
+   "narrationIds": [
+    "fowler-all-n"
+   ]
+  },
+  "who-tests-functional": {
+   "id": "who-tests-functional",
+   "sectionId": "who-tests",
+   "title": "functional",
+   "visuals": [
+    {
+     "blockId": "who-tests-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "who-tests-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "who-tests-view",
+     "visible": true,
+     "parameters": {
+      "phase": "functional"
+     }
+    }
+   ],
+   "narrationIds": [
+    "who-tests-functional-n"
+   ]
+  },
+  "who-tests-acceptance": {
+   "id": "who-tests-acceptance",
+   "sectionId": "who-tests",
+   "title": "acceptance",
+   "visuals": [
+    {
+     "blockId": "who-tests-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "who-tests-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "who-tests-view",
+     "visible": true,
+     "parameters": {
+      "phase": "acceptance"
+     }
+    }
+   ],
+   "narrationIds": [
+    "who-tests-acceptance-n"
+   ]
+  },
+  "who-tests-alphabeta": {
+   "id": "who-tests-alphabeta",
+   "sectionId": "who-tests",
+   "title": "alphabeta",
+   "visuals": [
+    {
+     "blockId": "who-tests-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "who-tests-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "who-tests-view",
+     "visible": true,
+     "parameters": {
+      "phase": "alphabeta"
+     }
+    }
+   ],
+   "narrationIds": [
+    "who-tests-alphabeta-n"
+   ]
+  },
+  "who-tests-independent": {
+   "id": "who-tests-independent",
+   "sectionId": "who-tests",
+   "title": "independent",
+   "visuals": [
+    {
+     "blockId": "who-tests-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "who-tests-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "who-tests-view",
+     "visible": true,
+     "parameters": {
+      "phase": "independent"
+     }
+    }
+   ],
+   "narrationIds": [
+    "who-tests-independent-n"
+   ]
+  },
+  "test-steps-what": {
+   "id": "test-steps-what",
+   "sectionId": "test-steps",
+   "title": "what",
+   "visuals": [
+    {
+     "blockId": "test-steps-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "test-steps-scene",
+     "visible": true,
+     "state": "what"
+    }
+   ],
+   "narrationIds": [
+    "test-steps-what-n"
+   ]
+  },
+  "test-steps-strategy": {
+   "id": "test-steps-strategy",
+   "sectionId": "test-steps",
+   "title": "strategy",
+   "visuals": [
+    {
+     "blockId": "test-steps-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "test-steps-scene",
+     "visible": true,
+     "state": "strategy"
+    }
+   ],
+   "narrationIds": [
+    "test-steps-strategy-n"
+   ]
+  },
+  "test-steps-cases": {
+   "id": "test-steps-cases",
+   "sectionId": "test-steps",
+   "title": "cases",
+   "visuals": [
+    {
+     "blockId": "test-steps-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "test-steps-scene",
+     "visible": true,
+     "state": "cases"
+    }
+   ],
+   "narrationIds": [
+    "test-steps-cases-n"
+   ]
+  },
+  "test-steps-oracle": {
+   "id": "test-steps-oracle",
+   "sectionId": "test-steps",
+   "title": "oracle",
+   "visuals": [
+    {
+     "blockId": "test-steps-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "test-steps-scene",
+     "visible": true,
+     "state": "oracle"
+    }
+   ],
+   "narrationIds": [
+    "test-steps-oracle-n"
+   ]
+  },
+  "boundary-values": {
+   "id": "boundary-values",
+   "sectionId": "boundary",
+   "title": "values",
+   "visuals": [
+    {
+     "blockId": "boundary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-view",
+     "visible": true,
+     "parameters": {
+      "phase": "values"
+     }
+    }
+   ],
+   "narrationIds": [
+    "boundary-values-n"
+   ]
+  },
+  "boundary-abs": {
+   "id": "boundary-abs",
+   "sectionId": "boundary",
+   "title": "abs",
+   "visuals": [
+    {
+     "blockId": "boundary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-view",
+     "visible": true,
+     "parameters": {
+      "phase": "abs"
+     }
+    }
+   ],
+   "narrationIds": [
+    "boundary-abs-n"
+   ]
+  },
+  "boundary-ring": {
+   "id": "boundary-ring",
+   "sectionId": "boundary",
+   "title": "ring",
+   "visuals": [
+    {
+     "blockId": "boundary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-view",
+     "visible": true,
+     "parameters": {
+      "phase": "ring"
+     }
+    }
+   ],
+   "narrationIds": [
+    "boundary-ring-n"
+   ]
+  },
+  "boundary-try": {
+   "id": "boundary-try",
+   "sectionId": "boundary",
+   "title": "try",
+   "visuals": [
+    {
+     "blockId": "boundary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-view",
+     "visible": true,
+     "parameters": {
+      "phase": "try"
+     }
+    }
+   ],
+   "narrationIds": [
+    "boundary-try-n"
+   ]
+  },
+  "boundary-edges": {
+   "id": "boundary-edges",
+   "sectionId": "boundary",
+   "title": "edges",
+   "visuals": [
+    {
+     "blockId": "boundary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "boundary-view",
+     "visible": true,
+     "parameters": {
+      "phase": "edges"
+     }
+    }
+   ],
+   "narrationIds": [
+    "boundary-edges-n"
+   ]
+  },
+  "combinatorial-explode": {
+   "id": "combinatorial-explode",
+   "sectionId": "combinatorial",
+   "title": "explode",
+   "visuals": [
+    {
+     "blockId": "combinatorial-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-scene",
+     "visible": true,
+     "state": "explode"
+    }
+   ],
+   "narrationIds": [
+    "combinatorial-explode-n"
+   ]
+  },
+  "combinatorial-reduce": {
+   "id": "combinatorial-reduce",
+   "sectionId": "combinatorial",
+   "title": "reduce",
+   "visuals": [
+    {
+     "blockId": "combinatorial-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-scene",
+     "visible": true,
+     "state": "reduce"
+    }
+   ],
+   "narrationIds": [
+    "combinatorial-reduce-n"
+   ]
+  },
+  "combinatorial-spec": {
+   "id": "combinatorial-spec",
+   "sectionId": "combinatorial",
+   "title": "spec",
+   "visuals": [
+    {
+     "blockId": "combinatorial-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-scene",
+     "visible": true,
+     "state": "spec"
+    }
+   ],
+   "narrationIds": [
+    "combinatorial-spec-n"
+   ]
+  },
+  "combinatorial-sample": {
+   "id": "combinatorial-sample",
+   "sectionId": "combinatorial",
+   "title": "sample",
+   "visuals": [
+    {
+     "blockId": "combinatorial-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-scene",
+     "visible": true,
+     "state": "sample"
+    }
+   ],
+   "narrationIds": [
+    "combinatorial-sample-n"
+   ]
+  },
+  "combinatorial-table": {
+   "id": "combinatorial-table",
+   "sectionId": "combinatorial",
+   "title": "table",
+   "visuals": [
+    {
+     "blockId": "combinatorial-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-scene",
+     "visible": true,
+     "state": "table"
+    }
+   ],
+   "narrationIds": [
+    "combinatorial-table-n"
+   ]
+  },
+  "combinatorial-counts": {
+   "id": "combinatorial-counts",
+   "sectionId": "combinatorial",
+   "title": "counts",
+   "visuals": [
+    {
+     "blockId": "combinatorial-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-read-2",
+     "visible": true
+    },
+    {
+     "blockId": "combinatorial-scene",
+     "visible": true,
+     "state": "counts"
+    }
+   ],
+   "narrationIds": [
+    "combinatorial-counts-n"
+   ]
+  },
+  "summary-feature": {
+   "id": "summary-feature",
+   "sectionId": "summary",
+   "title": "feature",
+   "visuals": [
+    {
+     "blockId": "summary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "summary-scene",
+     "visible": true,
+     "state": "feature"
+    }
+   ],
+   "narrationIds": [
+    "summary-feature-n"
+   ]
+  },
+  "summary-values": {
+   "id": "summary-values",
+   "sectionId": "summary",
+   "title": "values",
+   "visuals": [
+    {
+     "blockId": "summary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "summary-scene",
+     "visible": true,
+     "state": "values"
+    }
+   ],
+   "narrationIds": [
+    "summary-values-n"
+   ]
+  },
+  "summary-spec": {
+   "id": "summary-spec",
+   "sectionId": "summary",
+   "title": "spec",
+   "visuals": [
+    {
+     "blockId": "summary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "summary-scene",
+     "visible": true,
+     "state": "spec"
+    }
+   ],
+   "narrationIds": [
+    "summary-spec-n"
+   ]
+  },
+  "summary-cases": {
+   "id": "summary-cases",
+   "sectionId": "summary",
+   "title": "cases",
+   "visuals": [
+    {
+     "blockId": "summary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "summary-scene",
+     "visible": true,
+     "state": "cases"
+    }
+   ],
+   "narrationIds": [
+    "summary-cases-n"
+   ]
+  },
+  "summary-claim": {
+   "id": "summary-claim",
+   "sectionId": "summary",
+   "title": "claim",
+   "visuals": [
+    {
+     "blockId": "summary-read-1",
+     "visible": true
+    },
+    {
+     "blockId": "summary-scene",
+     "visible": true,
+     "state": "claim"
+    }
+   ],
+   "narrationIds": [
+    "summary-claim-n"
+   ]
+  },
+  "cover-step": {
+   "id": "cover-step",
+   "sectionId": "cover",
+   "title": "cover",
+   "visuals": [
+    {
+     "blockId": "cover-sub",
+     "visible": true
+    }
+   ],
+   "narrationIds": [
+    "cover-n"
+   ]
+  },
+  "what-definition": {
+   "id": "what-definition",
+   "sectionId": "what",
+   "title": "definition",
+   "visuals": [
+    {
+     "blockId": "what-view",
+     "visible": true,
+     "parameters": {
+      "phase": "definition"
+     }
+    }
+   ],
+   "narrationIds": [
+    "what-definition-n"
+   ]
+  },
+  "what-aim": {
+   "id": "what-aim",
+   "sectionId": "what",
+   "title": "aim",
+   "visuals": [
+    {
+     "blockId": "what-view",
+     "visible": true,
+     "parameters": {
+      "phase": "aim"
+     }
+    }
+   ],
+   "narrationIds": [
+    "what-aim-n"
+   ]
+  }
+ },
+ "narrations": {
+  "strategies-space-n": {
+   "id": "strategies-space-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Every dot is one possible input. Testing means choosing which dots to try."
+    }
+   ]
+  },
+  "strategies-exhaustive-n": {
+   "id": "strategies-exhaustive-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Exhaustive testing tries all of them. Here that is 198 runs. A method with two int parameters has 2 to the 64 inputs; at a billion runs per second that is about 585 years. So exhaustive testing is not feasible, even for such a small program."
+    }
+   ]
+  },
+  "strategies-random-n": {
+   "id": "strategies-random-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Random testing draws inputs uniformly. It needs no knowledge of the program."
+    }
+   ]
+  },
+  "strategies-functional-n": {
+   "id": "strategies-functional-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Functional testing uses the requirements. Each requirement groups inputs that should behave alike, so we choose from each group. The program is a black box."
+    }
+   ]
+  },
+  "strategies-structural-n": {
+   "id": "strategies-structural-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Structural testing uses the code. We choose inputs that make every branch run. This is white-box testing. The code shown is an illustration."
+    }
+   ]
+  },
+  "strategies-compare-n": {
+   "id": "strategies-compare-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Three strategies remain, because exhaustive testing is not feasible. Functional and random testing suit every stage; structural testing suits unit testing. The goals are the slides’ own."
+    }
+   ]
+  },
+  "equivalence-class-guess-n": {
+   "id": "equivalence-class-guess-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Ten picks. Where would you test? Ask the class to call out positions, click them, and watch the score."
+    }
+   ]
+  },
+  "equivalence-class-reveal-n": {
+   "id": "equivalence-class-reveal-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Now reveal every failure. Failures are not evenly spread; in one part of the space every input fails. Ten uniform random picks find 1.1 failures on average, and 30 percent of the time they find none."
+    }
+   ]
+  },
+  "equivalence-class-partition-n": {
+   "id": "equivalence-class-partition-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Divide the inputs into equivalence classes. Every input belongs to exactly one class, and the requirements tell us how to draw the lines. A class is a hypothesis: its inputs are expected to behave alike, and the next step shows where that holds."
+    }
+   ]
+  },
+  "equivalence-class-pick-n": {
+   "id": "equivalence-class-pick-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Choose one representative per class, here the middle input of each class. Class C fails on every input, so any pick from it finds a failure; the middle of E happens to fail as well. One random pick per class finds 1.43 failures on average, against 0.78 for seven random inputs."
+    }
+   ]
+  },
+  "equivalence-class-why-n": {
+   "id": "equivalence-class-why-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Why do classes differ? In one the requirement was not implemented, in another it was implemented incorrectly, and in the third it was implemented correctly."
+    }
+   ]
+  },
+  "pairwise-explode-n": {
+   "id": "pairwise-explode-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "A method with four Boolean parameters has 16 combinations. Testing all of them is what the slides call combinatorial testing."
+    }
+   ]
+  },
+  "pairwise-pairs-n": {
+   "id": "pairwise-pairs-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Pairwise testing assumes that many faults need only two parameters to interact, so it can miss a fault that needs three. Each test covers six pairs of values, one for each pair of parameters."
+    }
+   ]
+  },
+  "pairwise-try-n": {
+   "id": "pairwise-try-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "There are 24 pairs of values. Ask the class how few rows cover all of them, then click rows and watch the count."
+    }
+   ]
+  },
+  "pairwise-five-n": {
+   "id": "pairwise-five-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Five rows cover all 24 pairs. Four cannot: all 1,820 ways to choose four rows have been checked."
+    }
+   ]
+  },
+  "pairwise-grow-n": {
+   "id": "pairwise-grow-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Ten Boolean parameters need 1,024 combinations but only six tests for every pair. Twenty need more than a million, but only eight."
+    }
+   ]
+  },
+  "patriot-story-n": {
+   "id": "patriot-story-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "On 25 February 1991 a Patriot missile defense system ignored an incoming Scud, a ballistic missile. Twenty-eight soldiers died and ninety-eight were injured."
+    }
+   ]
+  },
+  "patriot-register-n": {
+   "id": "patriot-register-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "The system measures time in tenths of a second and stores the count's unit in a 24-bit register. One tenth has no finite binary form, so the digits that do not fit are dropped. The error is about 0.000000095 seconds each tick."
+    }
+   ]
+  },
+  "patriot-drift-n": {
+   "id": "patriot-drift-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "The error accumulates. Move the slider to the hours since start-up. After 100 hours the clock is 0.34 seconds off."
+    }
+   ]
+  },
+  "patriot-miss-n": {
+   "id": "patriot-miss-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "A Scud travels about 1.7 kilometres per second, so in 0.34 seconds it moves more than half a kilometre. The radar looked in the wrong place."
+    }
+   ]
+  },
+  "why-bugs-logbook-n": {
+   "id": "why-bugs-logbook-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Why do we call flaws in software bugs? The logbook of the Mark II Aiken Relay Calculator from 1947 shows a moth taped to the page, with the note that this was the first actual case of a bug being found. The slide credits Grace Hopper with the record."
+    }
+   ]
+  },
+  "why-bugs-demos-n": {
+   "id": "why-bugs-demos-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Two demonstrations that failed on stage, fourteen years apart. Click a still to play the video."
+    }
+   ]
+  },
+  "why-bugs-costs-n": {
+   "id": "why-bugs-costs-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Bugs are costly: money, human life and leaked passwords."
+    }
+   ]
+  },
+  "why-bugs-reasons-n": {
+   "id": "why-bugs-reasons-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "There are two reasons. Our ability to predict what code does is limited, and people make mistakes."
+    }
+   ]
+  },
+  "eras-debugging-n": {
+   "id": "eras-debugging-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "In the early 1950s there was no distinction between testing and debugging. The focus was on fixing bugs."
+    }
+   ]
+  },
+  "eras-demonstration-n": {
+   "id": "eras-demonstration-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "From 1957 to 1978 testing became a separate activity that showed the requirements were satisfied."
+    }
+   ]
+  },
+  "eras-destruction-n": {
+   "id": "eras-destruction-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "From 1979 to 1982 the aim was to break the code and find errors, and testing was separated from debugging."
+    }
+   ]
+  },
+  "eras-evaluation-n": {
+   "id": "eras-evaluation-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "From 1983 to 1987 testing evaluated and measured quality. When should testing stop?"
+    }
+   ]
+  },
+  "eras-prevention-n": {
+   "id": "eras-prevention-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "From 1988 to 2000 the focus was on testable and non-testable code, and the key was to identify testing techniques."
+    }
+   ]
+  },
+  "testing-analysis-verify-n": {
+   "id": "testing-analysis-verify-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Verification asks whether the intent was expressed correctly as a computation."
+    }
+   ]
+  },
+  "testing-analysis-ways-n": {
+   "id": "testing-analysis-ways-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Testing runs the program and looks. Analysis examines it with logic."
+    }
+   ]
+  },
+  "testing-analysis-matrix-n": {
+   "id": "testing-analysis-matrix-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Both can be manual or automatic: manual testing, automated testing, inspection and program analysis."
+    }
+   ]
+  },
+  "limits-code-n": {
+   "id": "limits-code-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "This function counts down to zero and returns the result."
+    }
+   ]
+  },
+  "limits-tests-n": {
+   "id": "limits-tests-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Suppose count should return 0. Three tested inputs do, so three tests pass."
+    }
+   ]
+  },
+  "limits-infinite-n": {
+   "id": "limits-infinite-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "There can be infinitely many possible inputs, so passing tests prove little. Testing cannot prove that a program has no bugs."
+    }
+   ]
+  },
+  "limits-branch-n": {
+   "id": "limits-branch-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "A single test also runs only one branch of a choice."
+    }
+   ]
+  },
+  "limits-analysis-n": {
+   "id": "limits-analysis-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Analysis divides the inputs by logic. For every integer above zero the result is zero; for every other integer the function returns the input. Two regions cover every integer input. Dividing inputs this way is symbolic execution, one kind of analysis. A program that does it automatically is program analysis; a person who does it by hand does a code review."
+    }
+   ]
+  },
+  "v-model-down-n": {
+   "id": "v-model-down-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Design goes from requirements to system design, detailed design and implementation."
+    }
+   ]
+  },
+  "v-model-up-n": {
+   "id": "v-model-up-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Testing goes from unit test to integration test and system test."
+    }
+   ]
+  },
+  "v-model-links-n": {
+   "id": "v-model-links-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Each design level has the test level that checks it."
+    }
+   ]
+  },
+  "v-model-unit-n": {
+   "id": "v-model-unit-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Unit testing confirms that a unit is correct and meets its intended functionality. It uses the subsystem's code and the detailed design model."
+    }
+   ]
+  },
+  "v-model-integration-n": {
+   "id": "v-model-integration-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Integration testing exercises groups of subsystems and, in the end, the whole system. The goal is to test the interfaces between subsystems."
+    }
+   ]
+  },
+  "v-model-system-n": {
+   "id": "v-model-system-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "System testing exercises the entire system to determine whether it meets the requirements, functional and non-functional."
+    }
+   ]
+  },
+  "v-model-stages-n": {
+   "id": "v-model-stages-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "System testing has its own stages: functional, performance, acceptance and installation testing."
+    }
+   ]
+  },
+  "harness-uut-n": {
+   "id": "harness-uut-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "The unit under test needs other components, which may not exist yet."
+    }
+   ]
+  },
+  "harness-driver-n": {
+   "id": "harness-driver-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "A test driver applies tests to the unit, including setup and clean-up."
+    }
+   ]
+  },
+  "harness-stubs-n": {
+   "id": "harness-stubs-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "A test stub is a partial, temporary implementation of a component the unit uses. It returns fake data."
+    }
+   ]
+  },
+  "harness-break-n": {
+   "id": "harness-break-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Switch off a part and watch which call breaks. The unit needs its driver to be called and each stub to answer; with any of them off, the test cannot run."
+    }
+   ]
+  },
+  "unit-test-code-n": {
+   "id": "unit-test-code-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "A class SavingsAccount and a test for withdraw."
+    }
+   ]
+  },
+  "unit-test-driver-n": {
+   "id": "unit-test-driver-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "The test method is the test driver."
+    }
+   ]
+  },
+  "unit-test-data-n": {
+   "id": "unit-test-data-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "The deposited amount and the withdrawn amount are the test data."
+    }
+   ]
+  },
+  "unit-test-oracle-n": {
+   "id": "unit-test-oracle-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "The expected balance, 200, is the test oracle."
+    }
+   ]
+  },
+  "unit-test-run-n": {
+   "id": "unit-test-run-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Executing the test compares the actual balance with the oracle."
+    }
+   ]
+  },
+  "unit-test-faults-n": {
+   "id": "unit-test-faults-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Inject a fault and ask which tests detect it. The original test finds one of the three faults: it detects the fault that adds instead of subtracting, but not the missing balance check or the wrong comparison. With all three tests, every fault is found. The body of withdraw shown here is an illustration."
+    }
+   ]
+  },
+  "fowler-first-n": {
+   "id": "fowler-first-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Martin Fowler’s rules. Click a card for the full rule. 1 Make sure all tests are fully automatic and check their own results. 2 A test suite is a powerful bug detector that reduces the time to find bugs. 3 Run tests frequently, every test at least once a day. 4 When you get a bug report, start by writing a unit test to expose the bug."
+    }
+   ]
+  },
+  "fowler-all-n": {
+   "id": "fowler-all-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "5 Better to write and run incomplete tests than not run complete tests. 6 Concentrate your tests on boundary conditions. 7 Don’t forget to test raised exceptions when things are expected to go wrong. 8 Do not let the fear that testing can’t catch all bugs stop you from writing tests that will catch most bugs."
+    }
+   ]
+  },
+  "who-tests-functional-n": {
+   "id": "who-tests-functional-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Functional testing checks the system's functionality from outside, as a black box, using test cases designed from the requirements."
+    }
+   ]
+  },
+  "who-tests-acceptance-n": {
+   "id": "who-tests-acceptance-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Acceptance testing shows that the system meets the customer's requirements. The client performs it."
+    }
+   ]
+  },
+  "who-tests-alphabeta-n": {
+   "id": "who-tests-alphabeta-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Alpha testing happens at the developer's site, beta testing at the client's site."
+    }
+   ]
+  },
+  "who-tests-independent-n": {
+   "id": "who-tests-independent-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "It is hard for programmers to accept that they made a mistake, and they have a vested interest in not finding any. Designing and programming are constructive, and testers must try to break the software. Testing is done best by independent testers."
+    }
+   ]
+  },
+  "test-steps-what-n": {
+   "id": "test-steps-what-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "First, select what will be tested: which parts and which aspects of the system."
+    }
+   ]
+  },
+  "test-steps-strategy-n": {
+   "id": "test-steps-strategy-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Second, select the test strategy: how the parts are integrated and how the test data is determined."
+    }
+   ]
+  },
+  "test-steps-cases-n": {
+   "id": "test-steps-cases-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Third, define the test cases: what the test data are and how the test is carried out."
+    }
+   ]
+  },
+  "test-steps-oracle-n": {
+   "id": "test-steps-oracle-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Fourth, create the test oracle: the expected results, defined before the tests run."
+    }
+   ]
+  },
+  "boundary-values-n": {
+   "id": "boundary-values-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Once the inputs are partitioned, each class needs concrete values. For a range, test below, within and above it, and take the values at its edges and just beside them. For a set, test valid and invalid values. For subclasses, test an instance of each."
+    }
+   ]
+  },
+  "boundary-abs-n": {
+   "id": "boundary-abs-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Determine the absolute value of an integer x. Is this program correct?"
+    }
+   ]
+  },
+  "boundary-ring-n": {
+   "id": "boundary-ring-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Integers of 32 bits form a ring. Negation mirrors a value across the axis. Zero and the minimum are their own mirror images, so for the minimum the result stays negative. The code is Java."
+    }
+   ]
+  },
+  "boundary-try-n": {
+   "id": "boundary-try-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Type a value. Ask the class for an x whose absolute value is negative: the minimum, Integer.MIN_VALUE, is the one. The result of every other 32-bit integer is not negative."
+    }
+   ]
+  },
+  "boundary-edges-n": {
+   "id": "boundary-edges-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Errors gather at boundaries: overflows, comparisons, missing emptiness checks and wrong numbers of iterations."
+    }
+   ]
+  },
+  "combinatorial-explode-n": {
+   "id": "combinatorial-explode-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Each parameter has several values, from equivalence classes and boundary testing. Testing all combinations of the parameters leads to a combinatorial explosion."
+    }
+   ]
+  },
+  "combinatorial-reduce-n": {
+   "id": "combinatorial-reduce-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "There are three ways to reduce the test cases: random selection, semantic constraints and combinatorial selection. Combinatorial selection keeps only some combinations, as pairwise testing does."
+    }
+   ]
+  },
+  "combinatorial-spec-n": {
+   "id": "combinatorial-spec-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Given three values a, b and c, compute all solutions of the quadratic equation, and report an error if all three values are zero."
+    }
+   ]
+  },
+  "combinatorial-sample-n": {
+   "id": "combinatorial-sample-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let each value run from minus three to three. That gives 343 combinations, shown as cubes."
+    }
+   ]
+  },
+  "combinatorial-table-n": {
+   "id": "combinatorial-table-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "The meaning of the problem sorts them into cells: linear and quadratic equations, with two, one or no solutions."
+    }
+   ]
+  },
+  "combinatorial-counts-n": {
+   "id": "combinatorial-counts-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Six cells hold combinations, and the invalid input is one of them. A test for each cell stands for all the combinations in it."
+    }
+   ]
+  },
+  "summary-feature-n": {
+   "id": "summary-feature-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Functional testing starts from a functional requirement and an independently testable feature."
+    }
+   ]
+  },
+  "summary-values-n": {
+   "id": "summary-values-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Find representative values with equivalence classes and boundary testing."
+    }
+   ]
+  },
+  "summary-spec-n": {
+   "id": "summary-spec-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Specify test cases by enumerating exhaustively, with semantic constraints, or with pairwise combinations."
+    }
+   ]
+  },
+  "summary-cases-n": {
+   "id": "summary-cases-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "The result is the test cases."
+    }
+   ]
+  },
+  "summary-claim-n": {
+   "id": "summary-claim-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Testing tries a few inputs out of very many, so the skill is choosing inputs that stand for the rest."
+    }
+   ]
+  },
+  "cover-n": {
+   "id": "cover-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "Testing Basics. The question for today: which few inputs would you try?"
+    }
+   ]
+  },
+  "what-definition-n": {
+   "id": "what-definition-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "IBM defines software testing as evaluating and verifying that a product does what it is supposed to do."
+    }
+   ]
+  },
+  "what-aim-n": {
+   "id": "what-aim-n",
+   "content": [
+    {
+     "type": "text",
+     "text": "In plain words: find as many bugs as possible."
+    }
+   ]
+  }
+ },
+ "assets": {},
+ "definitions": {
+  "strategies-scene-definition": {
+   "id": "strategies-scene-definition",
+   "kind": "scene",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "scenes/strategies.ts"
+   },
+   "parameterSchema": {
+    "type": "object"
+   },
+   "states": [
+    {
+     "id": "space"
+    },
+    {
+     "id": "exhaustive"
+    },
+    {
+     "id": "random"
+    },
+    {
+     "id": "functional"
+    },
+    {
+     "id": "structural"
+    },
+    {
+     "id": "compare"
+    }
+   ],
+   "data": {
+    "plugin": "presmium.motion",
+    "name": "PmScene",
+    "durations": [
+     2600,
+     2600,
+     2600,
+     2600,
+     2600,
+     2600
+    ],
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Four ways to choose inputs from the same space. Testing cannot try every input, so a strategy decides which inputs to choose. Each dot is one possible input. Exhaustive testing checks all of them and is not feasible even for trivial programs; two int parameters already give 2^64 inputs."
+        }
+       ]
+      }
+     ]
+    },
+    "language": "typescript"
+   }
+  },
+  "equivalence-class-view-definition": {
+   "id": "equivalence-class-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/EquivalenceGrid.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "guess",
+       "reveal",
+       "partition",
+       "pick",
+       "why"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Where do failures hide?. Failures are usually clustered, because a fault affects a range of inputs. Uniform random selection spends most of its tests where nothing fails. Dividing the inputs into equivalence classes, guided by the requirements, and testing a representative of each class gives each region a chance to fail."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "pairwise-view-definition": {
+   "id": "pairwise-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/PairwisePicker.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "explode",
+       "pairs",
+       "try",
+       "five",
+       "grow"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Do we need all 16 combinations?. Combinatorial testing tries every combination of values, and the number grows exponentially. Pairwise testing requires only that every combination of values of every two parameters appears in some test."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "patriot-view-definition": {
+   "id": "patriot-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/Patriot.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "story",
+       "register",
+       "drift",
+       "miss"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "0.1 second does not fit in 24 bits. The Patriot system tracked and intercepted incoming missiles. On 25 February 1991 it ignored an incoming Scud: 28 soldiers died and 98 were injured. Its tracking algorithm measured time in units of 1/10 second, held in a 24-bit register."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "why-bugs-view-definition": {
+   "id": "why-bugs-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/WhyBugs.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "logbook",
+       "demos",
+       "costs",
+       "reasons"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Bugs: where they come from, what they cost. Flaws in software are called bugs after a moth found in a relay of the Mark II in 1947. Software bugs cost money, such as the Mt. Gox Bitcoin losses in 2011 and 2014 and Knight's trades in 2012, and they cost lives and secrets."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "eras-scene-definition": {
+   "id": "eras-scene-definition",
+   "kind": "scene",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "scenes/eras.ts"
+   },
+   "parameterSchema": {
+    "type": "object"
+   },
+   "states": [
+    {
+     "id": "debugging"
+    },
+    {
+     "id": "demonstration"
+    },
+    {
+     "id": "destruction"
+    },
+    {
+     "id": "evaluation"
+    },
+    {
+     "id": "prevention"
+    }
+   ],
+   "data": {
+    "plugin": "presmium.motion",
+    "name": "PmScene",
+    "durations": [
+     2600,
+     2600,
+     2600,
+     2600,
+     2600
+    ],
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Five eras of testing. Testing has changed its purpose over time. In the debugging era of the early 1950s it was not separated from debugging. In the demonstration era, 1957 to 1978, it was a separate activity that checked whether requirements were satisfied. In the destruction era, 1979 to 1982, it tried to break the code and find errors."
+        }
+       ]
+      }
+     ]
+    },
+    "language": "typescript"
+   }
+  },
+  "testing-analysis-scene-definition": {
+   "id": "testing-analysis-scene-definition",
+   "kind": "scene",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "scenes/testing-analysis.ts"
+   },
+   "parameterSchema": {
+    "type": "object"
+   },
+   "states": [
+    {
+     "id": "verify"
+    },
+    {
+     "id": "ways"
+    },
+    {
+     "id": "matrix"
+    }
+   ],
+   "data": {
+    "plugin": "presmium.motion",
+    "name": "PmScene",
+    "durations": [
+     2600,
+     2600,
+     2600
+    ],
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Two ways to verify a program. Verification checks whether your intents were expressed correctly computationally. Testing runs the program and observes the result. Analysis reasons about the program with logic. Either can be manual or automatic."
+        }
+       ]
+      }
+     ]
+    },
+    "language": "typescript"
+   }
+  },
+  "limits-scene-definition": {
+   "id": "limits-scene-definition",
+   "kind": "scene",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "scenes/limits.ts"
+   },
+   "parameterSchema": {
+    "type": "object"
+   },
+   "states": [
+    {
+     "id": "code"
+    },
+    {
+     "id": "tests"
+    },
+    {
+     "id": "infinite"
+    },
+    {
+     "id": "branch"
+    },
+    {
+     "id": "analysis"
+    }
+   ],
+   "data": {
+    "plugin": "presmium.motion",
+    "name": "PmScene",
+    "durations": [
+     2600,
+     2600,
+     2600,
+     2600,
+     2600
+    ],
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Testing cannot prove the absence of bugs. Testing cannot prove that a program has no bugs, because the number of possible inputs can be infinite and each test runs only one path. Analysis uses logic to divide the possible states of the input by their effect on the program's behavior, as in symbolic execution. Writing a program that does this is program analysis; doing it by hand is code review."
+        }
+       ]
+      }
+     ]
+    },
+    "language": "typescript"
+   }
+  },
+  "v-model-view-definition": {
+   "id": "v-model-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/VModel.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "down",
+       "up",
+       "links",
+       "unit",
+       "integration",
+       "system",
+       "stages"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Every level of development has a test level. The V model pairs each design level with a test level: requirements elicitation with system test, system design with integration test and detailed design with unit test. Unit testing confirms that units are correct. Integration testing checks the interfaces between subsystems. System testing determines whether the entire system meets its functional and non-functional requirements."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "harness-view-definition": {
+   "id": "harness-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/Harness.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "uut",
+       "driver",
+       "stubs",
+       "break"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "A harness runs a unit on its own. A unit under test is run by a test harness. A test driver applies the tests, including setup and clean-up. A test stub is a partial, temporary implementation of a component that the unit uses, and it mocks a missing component with fake data."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "unit-test-view-definition": {
+   "id": "unit-test-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/UnitTest.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "code",
+       "driver",
+       "data",
+       "oracle",
+       "run",
+       "faults"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "A unit test: driver, data, oracle. Unit testing tests individual units. A unit test has a driver that sets up the unit and calls it, test data and an oracle, the expected result. In the example the test deposits 300, withdraws 100 and expects a balance of 200. Executing it compares the actual balance with the expected one."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "fowler-view-definition": {
+   "id": "fowler-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/Fowler.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "first",
+       "all"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Eight rules of testing. Martin Fowler gives eight rules of testing. Make sure all tests are fully automatic and check their own results. A test suite is a powerful bug detector that reduces the time to find bugs. Run tests frequently, every test at least once a day. When you get a bug report, start by writing a unit test to expose the bug."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "who-tests-view-definition": {
+   "id": "who-tests-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/WhoTests.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "functional",
+       "acceptance",
+       "alphabeta",
+       "independent"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Who tests, where, and against what. Functional testing checks the functionality of the system, which it treats as a black box. Its test cases come from the requirements: from use cases, or from the user manual as an alternative. A test case describes the input data, the flow of events and the results to check."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "test-steps-scene-definition": {
+   "id": "test-steps-scene-definition",
+   "kind": "scene",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "scenes/test-steps.ts"
+   },
+   "parameterSchema": {
+    "type": "object"
+   },
+   "states": [
+    {
+     "id": "what"
+    },
+    {
+     "id": "strategy"
+    },
+    {
+     "id": "cases"
+    },
+    {
+     "id": "oracle"
+    }
+   ],
+   "data": {
+    "plugin": "presmium.motion",
+    "name": "PmScene",
+    "durations": [
+     2600,
+     2600,
+     2600,
+     2600
+    ],
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Four decisions behind a test. A test rests on four decisions, made in order. Select what will be tested. Select the test strategy. Define the test cases. Create the test oracle, which states the expected results before executing the tests."
+        }
+       ]
+      }
+     ]
+    },
+    "language": "typescript"
+   }
+  },
+  "boundary-view-definition": {
+   "id": "boundary-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/Boundary.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "values",
+       "abs",
+       "ring",
+       "try",
+       "edges"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Many errors sit at the edges. Once the inputs are partitioned into equivalence classes, concrete values must be selected for the tests of each class: below, within and above a range; valid and invalid values of a discrete set; instances of each subclass."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "combinatorial-scene-definition": {
+   "id": "combinatorial-scene-definition",
+   "kind": "scene",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "scenes/combinatorial.ts"
+   },
+   "parameterSchema": {
+    "type": "object"
+   },
+   "states": [
+    {
+     "id": "explode"
+    },
+    {
+     "id": "reduce"
+    },
+    {
+     "id": "spec"
+    },
+    {
+     "id": "sample"
+    },
+    {
+     "id": "table"
+    },
+    {
+     "id": "counts"
+    }
+   ],
+   "data": {
+    "plugin": "presmium.motion",
+    "name": "PmScene",
+    "durations": [
+     2600,
+     2600,
+     2600,
+     2600,
+     2600,
+     2600
+    ],
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Constraints prune the combinations. Equivalence classes and boundary testing give many input values, and testing every combination leads to a combinatorial explosion. Random selection, semantic constraints and combinatorial selection reduce the number of test cases."
+        }
+       ]
+      }
+     ]
+    },
+    "language": "typescript"
+   }
+  },
+  "summary-scene-definition": {
+   "id": "summary-scene-definition",
+   "kind": "scene",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "scenes/summary.ts"
+   },
+   "parameterSchema": {
+    "type": "object"
+   },
+   "states": [
+    {
+     "id": "feature"
+    },
+    {
+     "id": "values"
+    },
+    {
+     "id": "spec"
+    },
+    {
+     "id": "cases"
+    },
+    {
+     "id": "claim"
+    }
+   ],
+   "data": {
+    "plugin": "presmium.motion",
+    "name": "PmScene",
+    "durations": [
+     2600,
+     2600,
+     2600,
+     2600,
+     2600
+    ],
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "From requirements to test cases. Functional testing goes from requirements to test cases: take an independently testable feature, find representative values with equivalence classes and boundary testing, and write test case specifications by exhaustive enumeration, semantic constraints or pairwise combinations. Recommended reading: Cooperative Software Design, chapters on verification and testing, at andrewbegel.com/info461/readings/index.html."
+        }
+       ]
+      }
+     ]
+    },
+    "language": "typescript"
+   }
+  },
+  "what-view-definition": {
+   "id": "what-view-definition",
+   "kind": "component",
+   "schemaVersion": 1,
+   "implementation": {
+    "type": "file",
+    "path": "components/What.tsx"
+   },
+   "parameterSchema": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "enum": [
+       "definition",
+       "aim"
+      ]
+     }
+    }
+   },
+   "states": [],
+   "data": {
+    "fallback": {
+     "type": "root",
+     "children": [
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "Software testing is the process of evaluating and verifying that a software product or application does what it is supposed to do (IBM). In plain words: find as many bugs as possible."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "production": {
+  "defaults": {
+   "captionVisible": false
+  },
+  "stepOverrides": {},
+  "mediaClips": []
+ }
+}

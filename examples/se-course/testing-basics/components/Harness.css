@@ -1,0 +1,92 @@
+.hrn { position: relative; width: 100%; font-family: var(--pm-font-sans); color: var(--hrn-ink); }
+.hrn--document { container-type: inline-size; }
+.hrn-svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 76; overflow: visible; user-select: none; }
+.hrn-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hrn text { font-family: var(--pm-font-sans); }
+.hrn .hrn-strong { fill: var(--hrn-ink); font-weight: 700; }
+.hrn .hrn-ink { fill: var(--hrn-ink); font-weight: 400; }
+.hrn .hrn-muted { fill: var(--hrn-muted); font-weight: 400; }
+.hrn .hrn-gone { fill: var(--hrn-failure); font-weight: 500; }
+.hrn .hrn-semi { font-weight: 600; }
+.hrn .hrn-accent { fill: var(--hrn-chosen); font-weight: 600; }
+
+.hrn-uut__box { fill: color-mix(in srgb, var(--hrn-chosen) 10%, var(--hrn-surface)); stroke: var(--hrn-chosen); stroke-width: 0.6; }
+.hrn-box { fill: var(--hrn-surface); stroke: var(--hrn-ink); stroke-width: 0.45; transition: opacity 400ms ease; }
+.hrn-missing { fill: none; stroke: var(--hrn-failure); stroke-width: 0.4; stroke-dasharray: 1.6 1.2; transition: opacity 400ms ease; }
+.hrn-when-missing, .hrn-when-there { transition: opacity 300ms ease; }
+.hrn-part[data-state='missing'] :is(.hrn-box, .hrn-when-there), .hrn-part[data-state='there'] :is(.hrn-missing, .hrn-when-missing), .hrn-part[data-state='absent'] { opacity: 0; }
+.hrn-part { transition: opacity 400ms ease; }
+.hrn-dot { fill: var(--hrn-chosen); }
+
+/* The frame of the harness: from `stubs` on, drawn once both stubs are there. */
+.hrn-frame { opacity: 0; transition: opacity 300ms ease; }
+.hrn-frame[data-on] { opacity: 1; }
+.hrn-frame__area { fill: var(--hrn-sunk); }
+.hrn-frame__line { fill: none; stroke: var(--hrn-muted); stroke-width: 0.5; }
+.hrn[data-play='stubs'] .hrn-frame { transition-delay: 2300ms; }
+.hrn[data-play='stubs'] .hrn-frame__line { stroke-dasharray: 1.02 1.02; animation: hrn-draw 800ms ease 2300ms backwards; }
+
+/* The calls: drawn to the break, then joined when the part it needs is there. */
+.hrn-call line { stroke: var(--hrn-ink); stroke-width: 0.55; transition: opacity 300ms ease, stroke 300ms ease; }
+.hrn-call__head { fill: var(--hrn-ink); transition: opacity 300ms ease; }
+.hrn-call__break path { fill: none; stroke: var(--hrn-failure); stroke-width: 0.9; stroke-linecap: round; }
+.hrn-call__break { transition: opacity 250ms ease; }
+.hrn-call text { transition: opacity 300ms ease; }
+.hrn-call { transition: opacity 200ms ease; }
+.hrn-call[data-state='none'] { opacity: 0; }
+.hrn-call[data-state='broken'] :is(.hrn-call__joint, .hrn-call__second, .hrn-call__head) { opacity: 0.25; }
+.hrn-call[data-state='broken'] .hrn-call__joint { opacity: 0; }
+.hrn-call[data-state='broken'] :is(.hrn-call__first, .hrn-call__second) { stroke: var(--hrn-failure); }
+.hrn-call[data-state='whole'] .hrn-call__break { opacity: 0; }
+
+/* Motion of a step forward. */
+.hrn[data-play='uut'] .hrn-uut { animation: hrn-rise 450ms ease 100ms backwards; }
+.hrn[data-play='uut'] .hrn-part[data-part='a'] { animation: hrn-appear 400ms ease 500ms backwards; }
+.hrn[data-play='uut'] .hrn-part[data-part='b'] { animation: hrn-appear 400ms ease 1300ms backwards; }
+.hrn[data-play='uut'] .hrn-call[data-call='a'] { animation: hrn-appear 400ms ease 900ms backwards; }
+.hrn[data-play='uut'] .hrn-call[data-call='b'] { animation: hrn-appear 400ms ease 1700ms backwards; }
+.hrn[data-play='uut'] .hrn-call__break { animation: hrn-pop 450ms ease calc(var(--hrn-delay) + 350ms) backwards; }
+.hrn[data-play='driver'] .hrn-driver { animation: hrn-rise 500ms ease 100ms backwards; }
+.hrn[data-play='driver'] .hrn-task { animation: hrn-appear 350ms ease calc(1100ms + var(--hrn-i) * 400ms) backwards; }
+.hrn[data-play='driver'] .hrn-call[data-call='driver'] { animation: hrn-appear 400ms ease 650ms backwards; }
+.hrn[data-play='stubs'] .hrn-call__break { transition-delay: var(--hrn-delay); }
+.hrn[data-play='stubs'] .hrn-call line, .hrn[data-play='stubs'] .hrn-call__head { transition-delay: var(--hrn-delay); }
+.hrn-part[data-state='missing'] .hrn-when-missing, .hrn-part[data-state='there'] .hrn-when-there { transition-delay: 220ms; }
+.hrn[data-play='stubs'] .hrn-part[data-part='a'] .hrn-box, .hrn[data-play='stubs'] .hrn-part[data-part='a'] :is(.hrn-when-there, .hrn-missing, .hrn-when-missing) { transition-delay: 500ms; }
+.hrn[data-play='stubs'] .hrn-part[data-part='a'] .hrn-when-there { transition-delay: 820ms; }
+.hrn[data-play='stubs'] .hrn-part[data-part='b'] .hrn-when-there { transition-delay: 1620ms; }
+.hrn[data-play='stubs'] .hrn-part[data-part='b'] :is(.hrn-box, .hrn-missing, .hrn-when-missing) { transition-delay: 1300ms; }
+
+.hrn-status, .hrn-controls { opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s linear 160ms; }
+.hrn-status[data-on], .hrn-controls[data-on] { opacity: 1; visibility: visible; transition: opacity 260ms ease 160ms, visibility 0s linear 160ms; }
+.hrn-status__dot { fill: var(--hrn-failure); transition: fill 250ms ease; }
+.hrn-status[data-runs] .hrn-status__dot { fill: var(--hrn-pass); }
+.hrn-status__glyph { fill: none; stroke: var(--hrn-surface); stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Controls. */
+.hrn-switch, .hrn-reset { cursor: pointer; }
+.hrn-switch__hit { fill: transparent; }
+.hrn-switch:hover .hrn-switch__hit { fill: var(--hrn-sunk); }
+.hrn-switch__ring { fill: none; stroke: none; pointer-events: none; }
+.hrn .hrn-switch:focus, .hrn .hrn-switch:focus-visible, .hrn .hrn-reset:focus, .hrn .hrn-reset:focus-visible { outline: none !important; box-shadow: none !important; }
+.hrn-switch:focus-visible .hrn-switch__ring, .hrn-reset:focus-visible .hrn-switch__ring { stroke: var(--hrn-chosen); stroke-width: 0.6; }
+.hrn-switch__track { fill: var(--hrn-sunk); stroke: var(--hrn-line); stroke-width: 0.35; transition: fill 200ms ease; }
+.hrn-switch[data-checked] .hrn-switch__track { fill: var(--hrn-chosen); stroke: var(--hrn-chosen); }
+.hrn-switch__knob { fill: var(--hrn-muted); transition: cx 200ms ease; }
+.hrn-switch[data-checked] .hrn-switch__knob { fill: var(--hrn-surface); }
+.hrn-reset__box { fill: var(--hrn-surface); stroke: var(--hrn-line); stroke-width: 0.4; }
+.hrn-reset:hover .hrn-reset__box { fill: var(--hrn-sunk); }
+.hrn .hrn-reset[data-idle] { cursor: default; }
+.hrn .hrn-reset[data-idle] text { fill: var(--hrn-muted); }
+
+.hrn-tabs { display: flex; flex-wrap: wrap; gap: var(--pm-space-2); margin-bottom: var(--pm-space-4); }
+.hrn-tabs button { min-height: var(--pm-size-touch); padding: 0 var(--pm-space-3); font: 500 var(--pm-text-md) / 1 var(--pm-font-sans); color: var(--pm-color-ink); cursor: pointer; background: var(--pm-color-surface); border: 1px solid var(--pm-color-line); border-radius: var(--pm-radius-control); }
+.hrn-tabs button[aria-pressed='true'] { color: var(--pm-color-on-accent); background: var(--pm-color-accent); border-color: var(--pm-color-accent); }
+.hrn-tabs button:focus-visible { outline: 2px solid var(--pm-color-accent); outline-offset: 2px; }
+@container (width < 45rem) { .hrn-scroll { overflow-x: auto; } .hrn-stage { width: 45rem; } }
+
+@keyframes hrn-draw { from { stroke-dashoffset: 1.02 } to { stroke-dashoffset: 0 } }
+@keyframes hrn-appear { from { opacity: 0 } }
+@keyframes hrn-rise { from { opacity: 0; transform: translateY(2px) } }
+@keyframes hrn-pop { 0% { opacity: 0; } 60% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .hrn * { transition: none !important; animation: none !important; } }

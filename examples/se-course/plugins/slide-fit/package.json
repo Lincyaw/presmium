@@ -1,0 +1,8 @@
+{
+  "name": "presmium-plugin-slide-fit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Slides of a course never scroll: what does not fit its box is cut, and tools/check-slides.mjs reports it",
+  "type": "module",
+  "exports": { "./presmium": "./src/node/presmium.ts", "./package.json": "./package.json" }
+}

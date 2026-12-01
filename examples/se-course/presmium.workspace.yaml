@@ -1,0 +1,9 @@
+# Software Engineering course: each document is one lecture (index.pmd), presented in the browser as slides.
+title: Software Engineering
+defaults:
+  lang: en
+site:
+  lang: en
+  theme: course
+  head:
+    description: A Software Engineering course converted from PDF slides into lectures presented in the browser, with animations and on-stage interaction.

@@ -1,0 +1,271 @@
+.fwl {
+  position: relative;
+  width: 100%;
+  font-family: var(--pm-font-sans);
+  color: var(--pm-color-ink);
+}
+
+.fwl-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 160 / 76;
+  container-type: inline-size;
+}
+
+.fwl-board,
+.fwl-bar {
+  --fwl-u: calc(100cqw / 160);
+}
+
+.fwl-board {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.fwl-card {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: var(--pm-color-surface);
+  border: calc(0.4 * var(--fwl-u)) solid var(--pm-color-line-strong);
+  border-radius: calc(1.8 * var(--fwl-u));
+  transition: border-color 160ms ease, background-color 240ms ease;
+}
+
+button.fwl-card {
+  cursor: pointer;
+}
+
+button.fwl-card:hover {
+  border-color: var(--pm-color-accent);
+}
+
+button.fwl-card.is-open {
+  background: var(--pm-color-accent-soft);
+  border-color: var(--pm-color-accent);
+}
+
+/* The ring lies inside the control: the slide's body clips what stands outside it. */
+.fwl .fwl-stage .fwl-card:focus-visible,
+.fwl .fwl-stage .fwl-close:focus-visible {
+  outline: 2px solid var(--pm-color-accent);
+  outline-offset: -6px;
+}
+
+.fwl-sign {
+  position: absolute;
+  right: calc(2.2 * var(--fwl-u));
+  bottom: calc(2.2 * var(--fwl-u));
+  width: calc(3 * var(--fwl-u));
+  height: calc(3 * var(--fwl-u));
+  background:
+    linear-gradient(var(--pm-color-muted), var(--pm-color-muted)) center / 100% calc(0.45 * var(--fwl-u)) no-repeat,
+    linear-gradient(var(--pm-color-muted), var(--pm-color-muted)) center / calc(0.45 * var(--fwl-u)) 100% no-repeat;
+}
+
+.is-open > .fwl-sign {
+  display: none;
+}
+
+.fwl-ghost {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--pm-color-line);
+}
+
+.fwl-num {
+  position: absolute;
+  top: calc(1.4 * var(--fwl-u));
+  right: calc(2.2 * var(--fwl-u));
+  font-size: calc(3.2 * var(--fwl-u));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--pm-color-muted);
+}
+
+.is-open > .fwl-num {
+  color: var(--pm-color-accent);
+}
+
+/* The keyword sits in the middle of a closed card and moves to its top when the card opens; only its place and scale change, so its lines do not. */
+.fwl-key {
+  position: absolute;
+  top: 50%;
+  left: calc(2.2 * var(--fwl-u));
+  width: calc(32 * var(--fwl-u));
+  font-size: calc(4.6 * var(--fwl-u));
+  font-weight: 700;
+  line-height: 1.15;
+  transform: translateY(-50%);
+  transform-origin: left top;
+  transition: top 420ms cubic-bezier(0.4, 0, 0.2, 1), transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.is-open > .fwl-key {
+  top: calc(1.8 * var(--fwl-u));
+  transform: scale(0.76);
+}
+
+.fwl-rule {
+  position: absolute;
+  top: calc(11 * var(--fwl-u));
+  left: calc(2.2 * var(--fwl-u));
+  width: calc(33.6 * var(--fwl-u));
+  font-size: calc(2.85 * var(--fwl-u));
+  line-height: 1.2;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms ease, visibility 0s linear 200ms;
+}
+
+.is-open > .fwl-rule {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 260ms ease 240ms, visibility 0s;
+}
+
+.fwl-rule > span {
+  display: block;
+}
+
+.fwl-rule > span::first-letter {
+  text-transform: uppercase;
+}
+
+.fwl-bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(6 * var(--fwl-u));
+}
+
+.fwl-credit {
+  font-size: calc(2.8 * var(--fwl-u));
+  color: var(--pm-color-muted);
+}
+
+.fwl-close {
+  box-sizing: border-box;
+  height: calc(6 * var(--fwl-u));
+  padding: 0 calc(3 * var(--fwl-u));
+  font: 600 calc(2.9 * var(--fwl-u)) / 1 var(--pm-font-sans);
+  color: var(--pm-color-ink);
+  cursor: pointer;
+  background: var(--pm-color-surface);
+  border: 1px solid var(--pm-color-line-strong);
+  border-radius: var(--pm-radius-control);
+}
+
+.fwl-close:hover:not([aria-disabled='true']) {
+  background: var(--pm-color-sunk);
+}
+
+.fwl-close[aria-disabled='true'] {
+  color: var(--pm-color-muted);
+  cursor: default;
+  background: transparent;
+  border-color: var(--pm-color-line);
+}
+
+/* A step forward deals the new cards, one after another; the slots under them stay. */
+.fwl[data-entering] button.is-new { animation: fwl-in 400ms ease calc(100ms + var(--fwl-d) * 160ms) backwards; }
+
+/* A card that lands on a slot carries the slot's number from the start: the number stands still while the card comes up, so the digit is never seen twice. */
+.fwl[data-entering][data-phase='all'] button.is-new > .fwl-num { animation: fwl-hold 400ms ease calc(100ms + var(--fwl-d) * 160ms) backwards; }
+
+@keyframes fwl-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(2 * var(--fwl-u)));
+  }
+}
+
+@keyframes fwl-hold {
+  from {
+    transform: translateY(calc(-2 * var(--fwl-u)));
+  }
+}
+
+/* The web page: flowing cards in rows, at the page's text sizes. */
+.fwl--document .fwl-stage {
+  aspect-ratio: auto;
+  container-type: normal;
+}
+
+.fwl--document .fwl-board {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--pm-space-3);
+}
+
+.fwl--document .fwl-card {
+  position: relative;
+  min-height: 4.5rem;
+  padding: var(--pm-space-3) var(--pm-space-4) var(--pm-space-3) var(--pm-space-3);
+  border: 1px solid var(--pm-color-line-strong);
+  border-radius: var(--pm-radius-card);
+}
+
+.fwl--document .fwl-num {
+  top: var(--pm-space-2);
+  right: var(--pm-space-3);
+  font-size: var(--pm-text-md);
+}
+
+.fwl--document .fwl-sign {
+  display: none;
+}
+
+.fwl--document .fwl-key,
+.fwl--document .is-open > .fwl-key {
+  position: static;
+  display: block;
+  width: auto;
+  padding-right: var(--pm-space-5);
+  font-size: var(--pm-text-lg);
+  transform: none;
+}
+
+.fwl--document .fwl-rule {
+  position: static;
+  display: none;
+  width: auto;
+  margin-top: var(--pm-space-2);
+  font-size: var(--pm-text-md);
+  line-height: 1.45;
+}
+
+.fwl--document .is-open > .fwl-rule {
+  display: block;
+}
+
+.fwl--document .fwl-bar {
+  position: static;
+  height: auto;
+  margin-top: var(--pm-space-3);
+}
+
+.fwl--document .fwl-credit {
+  font-size: var(--pm-text-md);
+}
+
+.fwl--document .fwl-close {
+  height: auto;
+  min-height: var(--pm-size-touch);
+  padding: 0 var(--pm-space-4);
+  font-size: var(--pm-text-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fwl,
+  .fwl * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

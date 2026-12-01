@@ -1,0 +1,7 @@
+/* Slides never scroll. The viewer gives every block `overflow-x: auto`, which makes `overflow-y` auto as well, so a
+   component one pixel taller than its box shows a slider, and a slide body shrinking below 70% scrolls. On slides a
+   block is cut at its box instead. tools/check-slides.mjs finds what would be cut. The reading page is not touched. */
+.pm-slide .pm-block { overflow-y: hidden; }
+.pm-slide .pm-block--component { overflow: clip; overflow-clip-margin: 2px; }
+.pm-slide .pm-slide__body--scrolls { overflow: hidden !important; }
+.pm-slide .pm-slide__more { display: none !important; }

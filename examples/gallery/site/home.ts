@@ -10,7 +10,7 @@ type Locale = 'zh-CN' | 'en'
 const messages = {
   'zh-CN': {
     title: '把复杂的内容讲清楚', description: 'Presmium 是开源的演示工具：同一份文稿既能用于课堂讲授，也能发布为网站或导出为视频。',
-    nav: ['功能', '影片', '示例', 'GitHub'], mainNav: '主导航', menu: '打开菜单', closeMenu: '关闭菜单', ready: '准备就绪', start: '开始使用',
+    nav: ['功能', '影片', '示例', '软件工程课', 'GitHub'], mainNav: '主导航', menu: '打开菜单', closeMenu: '关闭菜单', ready: '准备就绪', start: '开始使用',
     eyebrow: '为需要讲解的人而做', hero: '一份文稿，\n讲课、建站、出片',
     lead: '课程、论文报告、技术分享与产品发布，都可以把公式、代码、数据和动画写进同一份文稿；需要修改时，圈出段落交给 AI。\n课上逐步讲解，课后发布为网站或导出为视频。',
     watch: '观看 60 秒影片', source: '打开示例文稿', sourceLabel: '一份文稿，三种用途',
@@ -53,7 +53,7 @@ const messages = {
   },
   en: {
     title: 'Make complex things clear', description: 'Write one document and present it live, publish it as a website, or export it as a video. Presmium is an open-source presentation tool.',
-    nav: ['Features', 'Watch the film', 'Examples', 'GitHub'], mainNav: 'Main navigation', menu: 'Open menu', closeMenu: 'Close menu', ready: 'Ready to present', start: 'Get started',
+    nav: ['Features', 'Watch the film', 'Examples', 'Course', 'GitHub'], mainNav: 'Main navigation', menu: 'Open menu', closeMenu: 'Close menu', ready: 'Ready to present', start: 'Get started',
     eyebrow: 'For anyone with something to explain', hero: 'Write it once.\nPresent it anywhere.',
     lead: 'Lectures, paper talks, tech talks, product launches. Equations, code, data and animation live in one document; to change something, mark it and tell the AI.\nPresent it step by step, then share it as a website or a video.',
     watch: 'Watch the 60-second film', source: 'Open the example', sourceLabel: 'One document, three ways to use it',
@@ -176,7 +176,7 @@ function render() {
     <a class="skip pm-ui-link" href="#main">${t.skip}</a>
     <div class="ambient" aria-hidden="true"><img class="ambient-blue" src="${new URL('./assets/ambient-blue.svg', import.meta.url)}" alt=""><img class="ambient-teal" src="${new URL('./assets/ambient-teal.svg', import.meta.url)}" alt=""><img class="ambient-violet" src="${new URL('./assets/ambient-violet.svg', import.meta.url)}" alt=""></div>
     <header class="topbar"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a>
-      <nav id="site-nav" aria-label="${t.mainNav}"><a href="#features">${t.nav[0]}</a><a href="#film">${t.nav[1]}</a><a href="#/examples"${view.gallery ? ' aria-current="page"' : ''}>${t.nav[2]}</a><a href="${repoUrl}" target="_blank" rel="noopener">${t.nav[3]}</a></nav>
+      <nav id="site-nav" aria-label="${t.mainNav}"><a href="#features">${t.nav[0]}</a><a href="#film">${t.nav[1]}</a><a href="#/examples"${view.gallery ? ' aria-current="page"' : ''}>${t.nav[2]}</a><a href="https://profile.aoyangfang.top/presmium/se-course/testing-basics/slides/">${t.nav[3]}</a><a href="${repoUrl}" target="_blank" rel="noopener">${t.nav[4]}</a></nav>
       <div class="nav-actions"><button class="pm-ui-icon-button pm-ui-icon-button--ghost" id="appearance" aria-label="${t.appearance}">${icon('contrast')}</button><button class="pm-ui-button pm-ui-button--ghost" id="language">${t.language}</button>${button('#start',t.start,true)}<button class="pm-ui-icon-button pm-ui-icon-button--ghost menu-button" id="menu" aria-label="${t.menu}" aria-expanded="false" aria-controls="site-nav">${icon('menu')}</button></div>
     </header>
     <main id="main">${view.gallery ? gallery(view.category) : home()}</main><footer class="wrap"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a><p>${t.footer}</p><a class="pm-ui-link" href="https://github.com/Lincyaw/presmium">GitHub ${icon('external')}</a></footer>`

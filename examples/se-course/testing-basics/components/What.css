@@ -1,0 +1,48 @@
+.what-box { width: 100%; container-type: inline-size; }
+.what-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 160 / 76;
+  overflow: hidden;
+}
+.what-quote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12%;
+  margin: 0;
+  padding-left: 1.1em;
+  border-left: 4px solid var(--pm-color-accent);
+  font: 400 30px / 1.4 var(--pm-font-serif);
+  color: var(--pm-color-ink);
+  transform-origin: 0 0;
+  transition: transform 600ms ease-out, opacity 600ms ease-out;
+}
+.what-quote b { color: var(--pm-color-accent); font-weight: 600; }
+.what-quote cite { display: block; margin-top: 0.6em; font: 500 21px / 1.3 var(--pm-font-sans); color: var(--pm-color-muted); }
+.what-quote a { color: inherit; }
+.what-aim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14%;
+  margin: 0;
+  text-align: center;
+  font: 600 46px / 1.2 var(--pm-font-serif);
+  color: var(--pm-color-ink);
+  opacity: 0;
+  transform: translateY(0.4em);
+  transition: opacity 500ms ease-out 250ms, transform 500ms ease-out 250ms;
+}
+.what-aim b { color: var(--pm-color-danger); font-weight: 600; }
+.what-page[data-phase='aim'] .what-quote { transform: scale(0.72); opacity: 0.75; }
+.what-page[data-phase='aim'] .what-aim { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .what-quote, .what-aim { transition: none; }
+}
+/* Narrow reading page: the two statements one above the other, at a readable size, instead of stacked in a fixed box. */
+@container (max-width: 640px) {
+  .what-page { aspect-ratio: auto; }
+  .what-quote, .what-page[data-phase='aim'] .what-quote { position: static; transform: none; opacity: 1; font-size: 20px; }
+  .what-aim, .what-page[data-phase='aim'] .what-aim { position: static; transform: none; opacity: 1; margin-top: 1em; text-align: left; font-size: 24px; }
+}

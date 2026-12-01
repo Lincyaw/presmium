@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build the examples and papers
+    name: Build the examples, papers and course
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -35,7 +35,7 @@ jobs:
         run: |
           node --input-type=module -e "
             import { readFileSync, writeFileSync } from 'node:fs'
-            for (const [directory, suffix] of [['gallery', ''], ['papers', 'papers/']]) {
+            for (const [directory, suffix] of [['gallery', ''], ['papers', 'papers/'], ['se-course', 'se-course/']]) {
               const path = 'examples/' + directory + '/presmium.workspace.yaml'
               const text = readFileSync(path, 'utf8')
               if (!/^site:$/m.test(text)) throw new Error('missing site configuration: ' + path)
@@ -46,8 +46,12 @@ jobs:
       - run: pnpm demo:build
       - run: pnpm --filter presmium-papers check
       - run: pnpm --filter presmium-papers build
-      - name: Include papers in the Pages site
-        run: cp -R examples/papers/dist/web examples/gallery/dist/web/papers
+      - run: pnpm --filter presmium-se-course check
+      - run: pnpm --filter presmium-se-course build
+      - name: Include papers and the course in the Pages site
+        run: |
+          cp -R examples/papers/dist/web examples/gallery/dist/web/papers
+          cp -R examples/se-course/dist/web examples/gallery/dist/web/se-course
       - name: Record the source CLI and revision
         run: |
           node --input-type=module -e "

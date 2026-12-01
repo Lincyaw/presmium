@@ -1,0 +1,111 @@
+.ptr { position: relative; width: 100%; font-family: var(--pm-font-sans); color: var(--pm-color-ink); }
+.ptr-svg { display: block; width: 100%; max-width: none; aspect-ratio: 160 / 76; overflow: visible; user-select: none; }
+.ptr text { font-family: var(--pm-font-sans); font-variant-numeric: tabular-nums; pointer-events: none; }
+.ptr-ink { fill: var(--pm-color-ink); font-weight: 500; }
+.ptr-strong { fill: var(--pm-color-ink); font-weight: 700; }
+.ptr-muted { fill: var(--pm-color-muted); font-weight: 500; }
+.ptr-danger { fill: var(--pm-color-danger); font-weight: 700; }
+.ptr-accent { fill: var(--pm-color-accent); font-weight: 700; }
+.ptr-halo { paint-order: stroke; stroke: var(--pm-color-surface); stroke-width: 1.2px; stroke-linejoin: round; }
+
+/* One layer is shown; the leaving one goes before the arriving one comes. */
+.ptr-layer { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 180ms ease, visibility 0s linear 180ms; }
+.ptr-layer[data-on] { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 260ms ease 160ms, visibility 0s linear 160ms; }
+.ptr-layer--controls[data-on] { transition: opacity 260ms ease 160ms, visibility 0s linear 160ms; }
+
+/* The photo, whole and in its own proportions. It comes and goes with the story's layer. */
+.ptr-stage { position: relative; }
+.ptr .ptr-photo { position: absolute; display: block; height: auto; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; aspect-ratio: 632 / 732; object-fit: contain; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 180ms ease, visibility 0s linear 180ms; }
+.ptr .ptr-photo[data-on] { opacity: 1; visibility: visible; transition: opacity 260ms ease 160ms, visibility 0s linear 160ms; }
+
+/* The picture of the story and the miss. */
+.ptr-ground, .ptr-axis { stroke: var(--pm-color-line-strong); stroke-width: 0.4; }
+.ptr-battery { fill: var(--pm-color-ink); }
+.ptr-scud { fill: var(--pm-color-ink); }
+.ptr-sector { fill: var(--pm-color-accent-soft); stroke: var(--pm-color-accent); stroke-width: 0.4; stroke-dasharray: 1.6 1; }
+.ptr-path { stroke: var(--pm-color-line-strong); stroke-width: 0.5; stroke-dasharray: 1.2 1.2; }
+.ptr-rule { stroke: var(--pm-color-line); stroke-width: 0.3; }
+.ptr-beam { stroke: var(--pm-color-accent); stroke-width: 0.5; stroke-dasharray: 1.6 1; opacity: 0.8; }
+.ptr-cross { fill: none; stroke: var(--pm-color-accent); stroke-width: 0.5; }
+.ptr-gap { stroke: var(--pm-color-danger); stroke-width: 0.6; fill: none; }
+.ptr-bar { stroke: var(--pm-color-ink); stroke-width: 0.5; fill: none; }
+
+/* The register. */
+.ptr-bracket { fill: none; stroke: var(--pm-color-muted); stroke-width: 0.3; }
+.ptr-register-box { fill: var(--pm-color-surface); stroke: var(--pm-color-ink); stroke-width: 0.5; }
+.ptr-cell-line { stroke: var(--pm-color-line-strong); stroke-width: 0.25; opacity: 0.6; }
+.ptr-fall { fill: var(--pm-color-ink); font-weight: 700; }
+.ptr-edge { stroke: var(--pm-color-danger); stroke-width: 0.5; stroke-dasharray: 1.2 1; }
+
+/* The drift chart. */
+.ptr-grid { stroke: var(--pm-color-line); stroke-width: 0.25; }
+.ptr-all { stroke: var(--pm-color-danger); stroke-width: 0.4; stroke-dasharray: 1 1; opacity: 0.45; }
+.ptr-drop-line { stroke: var(--pm-color-line-strong); stroke-width: 0.3; stroke-dasharray: 0.9 0.9; }
+.ptr-done { stroke: var(--pm-color-danger); stroke-width: 0.9; }
+.ptr-point { fill: var(--pm-color-danger); stroke: var(--pm-color-surface); stroke-width: 0.5; }
+
+/* Panel and slider. */
+.ptr-row3 { opacity: 0; transition: opacity 260ms ease; }
+.ptr-row3[data-on] { opacity: 1; }
+.ptr-hit { fill: transparent; cursor: pointer; }
+.ptr-slider { touch-action: none; cursor: pointer; outline: none !important; box-shadow: none !important; }
+.ptr-slider * { cursor: pointer; }
+.ptr-rail { stroke: var(--pm-color-line-strong); stroke-width: 0.9; stroke-linecap: round; }
+.ptr-fill { stroke: var(--pm-color-accent); stroke-width: 0.9; stroke-linecap: round; }
+.ptr-tick { stroke: var(--pm-color-line-strong); stroke-width: 0.3; }
+.ptr-thumb { fill: var(--pm-color-accent); stroke: var(--pm-color-surface); stroke-width: 0.5; }
+.ptr-thumb-ring { fill: none; stroke: none; }
+.ptr-slider:focus-visible .ptr-thumb-ring { stroke: var(--pm-color-accent); stroke-width: 0.6; }
+.ptr-slider:focus-visible .ptr-thumb { stroke: var(--pm-color-ink); }
+.ptr-reset { cursor: pointer; outline: none !important; box-shadow: none !important; }
+.ptr-reset__box { fill: var(--pm-color-surface); stroke: var(--pm-color-line-strong); stroke-width: 0.4; transition: fill 160ms ease; }
+.ptr-reset:hover .ptr-reset__box { fill: var(--pm-color-sunk); }
+.ptr-reset__ring { fill: none; stroke: none; pointer-events: none; }
+.ptr-reset:focus-visible .ptr-reset__ring { stroke: var(--pm-color-accent); stroke-width: 0.6; }
+.ptr-reset[aria-disabled] { cursor: default; }
+.ptr-reset[aria-disabled] text { fill: var(--pm-color-muted); font-weight: 500; }
+
+/* Entrances: only a step forward plays them. */
+.is-entering .ptr-in { animation: ptr-appear 400ms ease calc(200ms + var(--i) * 90ms) backwards; }
+.ptr-story.is-entering .ptr-ignored { animation: ptr-appear 300ms ease 1500ms backwards; }
+.ptr-story.is-entering .ptr-toll { animation: ptr-appear 400ms ease 2000ms backwards; }
+.ptr-story.is-entering .ptr-scud-move { animation: ptr-fly 900ms cubic-bezier(0.3, 0, 0.3, 1) 500ms backwards; }
+.ptr-register.is-entering .ptr-stream { animation: ptr-appear 300ms ease 100ms backwards; }
+.ptr-register.is-entering .ptr-fall { animation: ptr-fall 420ms cubic-bezier(0.4, 0, 0.3, 1) calc(400ms + var(--i) * 60ms) backwards; }
+.ptr-register.is-entering .ptr-drop { animation: ptr-drop 700ms cubic-bezier(0.5, 0, 0.6, 1) calc(2300ms + var(--i) * 120ms) backwards; }
+.ptr-register.is-entering .ptr-in { animation-delay: calc(400ms + var(--i) * 100ms); }
+.ptr-register.is-entering .ptr-edge { animation: ptr-appear 300ms ease 300ms backwards; }
+.ptr-drift.is-entering .ptr-done { stroke-dasharray: 1 2; animation: ptr-draw 900ms ease 600ms backwards; }
+.ptr-drift.is-entering .ptr-marker { animation: ptr-appear 250ms ease 1500ms backwards; }
+.ptr-drift.is-entering .ptr-drop-line { animation: ptr-appear 250ms ease 1500ms backwards; }
+.ptr-panel.is-drift .ptr-row { animation: ptr-appear 300ms ease calc(300ms + var(--i) * 1250ms) backwards; }
+.ptr-panel.is-miss .ptr-row3[data-on] { animation: ptr-appear 300ms ease 2100ms backwards; }
+.ptr-miss.is-entering .ptr-slide { animation: ptr-fly 900ms cubic-bezier(0.4, 0, 0.2, 1) 600ms backwards; }
+.ptr-miss.is-entering .ptr-late { animation: ptr-appear 300ms ease calc(1300ms + var(--i) * 260ms) backwards; }
+.ptr-miss.is-entering .ptr-in { animation: ptr-appear 300ms ease 250ms backwards; }
+
+@keyframes ptr-appear { from { opacity: 0 } }
+@keyframes ptr-fly { from { transform: translate(var(--dx), var(--dy)) } }
+@keyframes ptr-fall { from { transform: translateY(var(--dy)); opacity: 0 } 15% { opacity: 1 } }
+@keyframes ptr-drop { from { transform: translate(var(--dx), var(--dy)); opacity: 0 } 12% { opacity: 1 } }
+@keyframes ptr-draw { from { stroke-dashoffset: 1 } }
+
+/* A web page: tabs for the steps. */
+.ptr-tabs { display: flex; flex-wrap: wrap; gap: var(--pm-space-2); margin-bottom: var(--pm-space-4); }
+.ptr-tabs button {
+  min-height: var(--pm-size-touch);
+  padding: 0 var(--pm-space-3);
+  font: 500 var(--pm-text-md) / 1 var(--pm-font-sans);
+  color: var(--pm-color-ink);
+  cursor: pointer;
+  background: var(--pm-color-surface);
+  border: 1px solid var(--pm-color-line);
+  border-radius: var(--pm-radius-control);
+}
+.ptr-tabs button[aria-pressed='true'] { color: var(--pm-color-on-accent); background: var(--pm-color-accent); border-color: var(--pm-color-accent); }
+.ptr-tabs button:focus-visible { outline: 2px solid var(--pm-color-accent); outline-offset: 2px; }
+@media (width <= 40rem) { .ptr-scroll { overflow-x: auto; } .ptr-scroll .ptr-stage { width: 45rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ptr * { animation: none !important; transition: none !important; }
+}

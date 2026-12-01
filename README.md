@@ -9,6 +9,8 @@ Presmium is an open-source presentation toolkit for teaching and technical commu
 
 The [paper explainers](examples/papers/README.md) live in `examples/papers/`, with each paper under `papers/`. CI checks and builds them, and the Pages workflow publishes their website under `/papers/` alongside the gallery.
 
+The [Software Engineering course](examples/se-course/README.md) in `examples/se-course/` is a university course converted from PDF slides into lectures presented in the browser, with animations and on-stage interaction. Its first lecture, Testing Basics, is presented at [profile.aoyangfang.top/presmium/se-course](https://profile.aoyangfang.top/presmium/se-course/testing-basics/slides/) ([reading page](https://profile.aoyangfang.top/presmium/se-course/testing-basics/)), and [SOP.md](examples/se-course/SOP.md) describes the conversion.
+
 ## Quick start
 
 Presmium requires Node.js 24.22.3 or later in the 24.x series, or 26.13.1 or later and pnpm (`corepack enable pnpm`).

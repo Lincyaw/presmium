@@ -1,0 +1,81 @@
+.bdy { position: relative; width: 100%; font-family: var(--pm-font-sans); color: var(--pm-color-ink); }
+.bdy-stage { position: relative; container-type: inline-size; }
+.bdy-svg { display: block; width: 100%; aspect-ratio: 160 / 76; overflow: visible; font-variant-numeric: tabular-nums; user-select: none; }
+.bdy-svg * { pointer-events: none; }
+.bdy .bdy-mono { font-family: var(--pm-font-mono); }
+
+.bdy-line, .bdy-rule, .bdy-axis { fill: none; stroke: var(--pm-color-line-strong); stroke-width: 0.32px; }
+.bdy-rule { stroke: var(--pm-color-line); stroke-width: 0.25px; }
+.bdy-axis { stroke-dasharray: 1.2 1.2; }
+.bdy-zone { fill: var(--pm-color-accent-soft); stroke: var(--pm-color-ink); stroke-width: 0.42px; }
+.bdy-box { fill: none; stroke: var(--pm-color-ink); stroke-width: 0.42px; }
+.bdy-empty { fill: none; stroke: var(--pm-color-danger); stroke-width: 0.6px; stroke-dasharray: 1.6 1.2; }
+.bdy-dot { fill: var(--pm-color-accent); }
+.bdy-miss { fill: var(--pm-color-surface); stroke: var(--pm-color-danger); stroke-width: 0.8px; }
+.bdy-span { stroke: var(--pm-color-ink); stroke-width: 1px; }
+.bdy-hop { fill: none; stroke: var(--pm-color-ink); stroke-width: 0.45px; }
+.bdy-hop--far { stroke: var(--pm-color-danger); }
+.bdy-head { fill: var(--pm-color-ink); }
+.bdy-far .bdy-head { fill: var(--pm-color-danger); }
+.bdy-card { fill: var(--pm-color-surface); stroke: var(--pm-color-line-strong); stroke-width: 0.42px; }
+.bdy-question { font-weight: 700; fill: var(--pm-color-accent); }
+.bdy-branch { fill: var(--pm-color-accent-soft); }
+
+.bdy-arc { fill: none; stroke: var(--pm-color-ink); stroke-width: 1px; stroke-dasharray: 1.04 1.04; }
+.bdy-arc--negative { stroke: var(--pm-color-line-strong); }
+.bdy-value { fill: var(--pm-color-surface); stroke: var(--pm-color-ink); stroke-width: 0.6px; }
+.bdy-chord { stroke: var(--pm-color-ink); stroke-width: 0.45px; }
+.bdy-loop { fill: none; stroke: var(--pm-color-ink); stroke-width: 0.55px; stroke-dasharray: 1.04 1.04; }
+.bdy-chord--run { stroke-dasharray: 1.04 1.04; }
+.bdy-x { fill: var(--pm-color-surface); stroke: var(--pm-color-accent); stroke-width: 0.7px; }
+.bdy-halo { fill: var(--pm-color-surface); stroke: var(--pm-color-accent); stroke-width: 0.42px; }
+.bdy-glyph { fill: none; stroke: var(--pm-color-surface); stroke-width: 0.38px; stroke-linecap: round; stroke-linejoin: round; }
+
+/* values: the tests drop into their zones, one after another. */
+.is-entering .bdy-drop { animation: bdy-drop 420ms cubic-bezier(0.3, 0, 0.2, 1) calc(350ms + var(--bdy-i) * 150ms) backwards; }
+
+/* try: from the field to the ring, across the axis, then the verdict. */
+.is-live .bdy-flight { animation: bdy-flight 640ms cubic-bezier(0.45, 0, 0.2, 1) both; }
+.is-live .bdy-x { animation: bdy-appear 1ms linear 640ms backwards; }
+.bdy-cross { opacity: 0; }
+.is-live .bdy-cross { animation: bdy-cross 620ms cubic-bezier(0.45, 0, 0.2, 1) 960ms forwards; }
+.is-live .bdy-chord--run { animation: bdy-draw 620ms cubic-bezier(0.45, 0, 0.2, 1) 960ms backwards; }
+
+.is-live .bdy-verdict { animation: bdy-pop 280ms cubic-bezier(0.2, 0.9, 0.3, 1.25) var(--bdy-arrive) backwards; }
+.bdy-answer.is-live { animation: bdy-appear 240ms ease var(--bdy-arrive) backwards; }
+.bdy-branch.is-live { animation: bdy-appear 200ms ease 680ms backwards; }
+@keyframes bdy-appear { from { opacity: 0; } }
+@keyframes bdy-drop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes bdy-pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes bdy-draw { from { stroke-dashoffset: 1.04; } }
+@keyframes bdy-flight { 0% { transform: var(--bdy-from); opacity: 1; } 98% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bdy-cross { 0% { transform: var(--bdy-x); opacity: 1; } 98% { opacity: 1; } 100% { opacity: 0; } }
+
+/* One unit of the layer: 100cqw / 160. */
+.bdy-form { position: absolute; inset: 0; pointer-events: none; }
+.bdy-form > *, .bdy-presets > * { pointer-events: auto; }
+.bdy-form button, .bdy-field { box-sizing: border-box; font: 600 calc(3.2 / 160 * 100cqw) / 1 var(--pm-font-sans); color: var(--pm-color-ink); background: var(--pm-color-surface); border: 1px solid var(--pm-color-line-strong); border-radius: var(--pm-radius-control); }
+.bdy-form button { padding: 0; cursor: pointer; }
+.bdy-form button:hover:not([aria-disabled='true']) { background: var(--pm-color-sunk); }
+.bdy-field { position: absolute; top: calc(40.6 / 160 * 100cqw); left: calc(11.5 / 160 * 100cqw); width: calc(33.5 / 160 * 100cqw); height: calc(8 / 160 * 100cqw); padding: 0 calc(1.8 / 160 * 100cqw); font: 500 calc(4.2 / 160 * 100cqw) / 1 var(--pm-font-mono); }
+.bdy-field[aria-invalid='true'] { border-color: var(--pm-color-danger); }
+.bdy-go { position: absolute; top: calc(40.6 / 160 * 100cqw); left: calc(46.5 / 160 * 100cqw); width: calc(11.6 / 160 * 100cqw); height: calc(8 / 160 * 100cqw); }
+.bdy-presets { position: absolute; top: calc(50.6 / 160 * 100cqw); left: calc(0.5 / 160 * 100cqw); display: flex; gap: calc(1.1 / 160 * 100cqw); width: calc(57.6 / 160 * 100cqw); pointer-events: none; }
+.bdy .bdy-presets button { flex: 1 1 auto; height: calc(7 / 160 * 100cqw); padding: 0 calc(0.9 / 160 * 100cqw); font: 500 calc(2.7 / 160 * 100cqw) / 1 var(--pm-font-mono); }
+.bdy .bdy-presets button[aria-pressed='true'] { color: var(--pm-color-accent); border-color: var(--pm-color-accent); }
+.bdy-reset { position: absolute; top: calc(59.6 / 160 * 100cqw); left: calc(46.5 / 160 * 100cqw); width: calc(11.6 / 160 * 100cqw); height: calc(7 / 160 * 100cqw); }
+.bdy .bdy-reset[aria-disabled='true'] { color: var(--pm-color-muted); cursor: default; background: transparent; border-color: var(--pm-color-line); }
+.bdy-form button:focus-visible, .bdy-field:focus-visible, .bdy-tabs button:focus-visible { outline: 2px solid var(--pm-color-accent); outline-offset: 1px; }
+
+.bdy-tabs { display: flex; flex-wrap: wrap; gap: var(--pm-space-2); margin-bottom: var(--pm-space-4); }
+.bdy-tabs button { min-height: var(--pm-size-touch); padding: 0 var(--pm-space-3); font: 500 var(--pm-text-md) / 1 var(--pm-font-sans); color: var(--pm-color-ink); cursor: pointer; background: var(--pm-color-surface); border: 1px solid var(--pm-color-line); border-radius: var(--pm-radius-control); }
+.bdy-tabs button[aria-pressed='true'] { color: var(--pm-color-on-accent); background: var(--pm-color-accent); border-color: var(--pm-color-accent); }
+.bdy-live { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (width <= 40rem) {
+  .bdy-scroll { overflow-x: auto; }
+  .bdy-scroll .bdy-stage { width: 45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bdy * { transition: none !important; animation: none !important; }
+}
