@@ -1,5 +1,11 @@
 # @lincyaw/kernel
 
+## 1.0.0-rc.141
+
+### Patch Changes
+
+- 017dcb0: Accelerate document validation with a standalone schema validator, preserving diagnostic fallback, graph checks, and environments that prohibit dynamic code generation.
+
 ## 1.0.0-rc.140
 
 ### Patch Changes

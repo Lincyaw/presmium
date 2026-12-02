@@ -1,5 +1,9 @@
 # @lincyaw/addon-exec
 
+## 1.0.0-rc.141
+
+No changes in this release.
+
 ## 1.0.0-rc.140
 
 No changes in this release.
