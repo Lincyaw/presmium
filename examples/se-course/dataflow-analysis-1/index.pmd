@@ -1,0 +1,3686 @@
+{
+  "schemaVersion": 2,
+  "id": "se-dataflow-analysis-1",
+  "placement": {
+    "parent": null,
+    "rank": "a2"
+  },
+  "metadata": {
+    "title": "Dataflow Analysis 1",
+    "lang": "en",
+    "description": "Static analysis, soundness and approximation explained through animated sign analysis and control-flow graphs.",
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-stage",
+      "../plugins/slide-fit"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    }
+  },
+  "sectionOrder": [
+    "before-running",
+    "testing-analysis",
+    "rice",
+    "behavior-sets",
+    "safe-cast",
+    "precision",
+    "abstraction",
+    "addition",
+    "division",
+    "worked-signs",
+    "warnings",
+    "control-flow",
+    "merge",
+    "anatomy",
+    "may-must",
+    "design-analysis",
+    "summary"
+  ],
+  "sections": {
+    "before-running": {
+      "id": "before-running",
+      "title": "Find errors before running the program",
+      "level": 1,
+      "children": [
+        "before-running-scene",
+        "before-running-reading"
+      ],
+      "stepOrder": [
+        "before-running-question",
+        "before-running-analyze",
+        "before-running-route"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "testing-analysis": {
+      "id": "testing-analysis",
+      "title": "Testing observes; analysis reasons",
+      "level": 1,
+      "children": [
+        "testing-analysis-scene",
+        "testing-analysis-reading"
+      ],
+      "stepOrder": [
+        "testing-analysis-run",
+        "testing-analysis-reason",
+        "testing-analysis-matrix"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "rice": {
+      "id": "rice",
+      "title": "No exact decider handles every program",
+      "level": 1,
+      "children": [
+        "rice-scene",
+        "rice-reading"
+      ],
+      "stepOrder": [
+        "rice-wish",
+        "rice-scope",
+        "rice-limit"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "behavior-sets": {
+      "id": "behavior-sets",
+      "title": "Soundness keeps every possible behavior",
+      "level": 1,
+      "children": [
+        "behavior-sets-scene",
+        "behavior-sets-reading"
+      ],
+      "stepOrder": [
+        "behavior-sets-truth",
+        "behavior-sets-sound",
+        "behavior-sets-complete",
+        "behavior-sets-tradeoff"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "safe-cast": {
+      "id": "safe-cast",
+      "title": "A safe cast must cover both assignments",
+      "level": 1,
+      "children": [
+        "safe-cast-scene",
+        "safe-cast-reading"
+      ],
+      "stepOrder": [
+        "safe-cast-assign-b",
+        "safe-cast-assign-c",
+        "safe-cast-unsound",
+        "safe-cast-sound"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "precision": {
+      "id": "precision",
+      "title": "Precision costs analysis effort",
+      "level": 1,
+      "children": [
+        "precision-scene",
+        "precision-reading"
+      ],
+      "stepOrder": [
+        "precision-question",
+        "precision-paths",
+        "precision-merge"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "abstraction": {
+      "id": "abstraction",
+      "title": "Many integers share one sign",
+      "level": 1,
+      "children": [
+        "abstraction-scene",
+        "abstraction-reading"
+      ],
+      "stepOrder": [
+        "abstraction-values",
+        "abstraction-signs",
+        "abstraction-unknown",
+        "abstraction-undefined",
+        "abstraction-domain"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "addition": {
+      "id": "addition",
+      "title": "Transfer functions compute on signs",
+      "level": 1,
+      "children": [
+        "addition-scene",
+        "addition-reading"
+      ],
+      "stepOrder": [
+        "addition-statement",
+        "addition-same-sign",
+        "addition-zero",
+        "addition-mixed"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "division": {
+      "id": "division",
+      "title": "Division by zero is undefined",
+      "level": 1,
+      "children": [
+        "division-scene",
+        "division-reading"
+      ],
+      "stepOrder": [
+        "division-question",
+        "division-nonzero",
+        "division-zero-numerator",
+        "division-zero-denominator"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "worked-signs": {
+      "id": "worked-signs",
+      "title": "Signs propagate through the example",
+      "level": 1,
+      "children": [
+        "worked-signs-scene",
+        "worked-signs-reading"
+      ],
+      "stepOrder": [
+        "worked-signs-constants",
+        "worked-signs-a",
+        "worked-signs-b",
+        "worked-signs-c",
+        "worked-signs-indices"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "warnings": {
+      "id": "warnings",
+      "title": "An unknown sign can create a false alarm",
+      "level": 1,
+      "children": [
+        "warnings-scene",
+        "warnings-reading"
+      ],
+      "stepOrder": [
+        "warnings-question",
+        "warnings-division",
+        "warnings-negative",
+        "warnings-false-positive"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "control-flow": {
+      "id": "control-flow",
+      "title": "Branches become paths in a CFG",
+      "level": 1,
+      "children": [
+        "control-flow-scene",
+        "control-flow-reading"
+      ],
+      "stepOrder": [
+        "control-flow-code",
+        "control-flow-nodes",
+        "control-flow-edges"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "merge": {
+      "id": "merge",
+      "title": "Merging keeps both incoming possibilities",
+      "level": 1,
+      "children": [
+        "merge-scene",
+        "merge-reading"
+      ],
+      "stepOrder": [
+        "merge-branches",
+        "merge-travel",
+        "merge-joined",
+        "merge-use"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "anatomy": {
+      "id": "anatomy",
+      "title": "Dataflow analysis has three moving parts",
+      "level": 1,
+      "children": [
+        "anatomy-scene",
+        "anatomy-reading"
+      ],
+      "stepOrder": [
+        "anatomy-data",
+        "anatomy-transfer",
+        "anatomy-flow",
+        "anatomy-join"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "may-must": {
+      "id": "may-must",
+      "title": "Safety depends on the question being asked",
+      "level": 1,
+      "children": [
+        "may-must-scene",
+        "may-must-reading"
+      ],
+      "stepOrder": [
+        "may-must-question",
+        "may-must-may",
+        "may-must-must"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "design-analysis": {
+      "id": "design-analysis",
+      "title": "Choose the data and the propagation rules",
+      "level": 1,
+      "children": [
+        "design-analysis-scene",
+        "design-analysis-reading"
+      ],
+      "stepOrder": [
+        "design-analysis-question",
+        "design-analysis-abstract",
+        "design-analysis-transfer",
+        "design-analysis-merge"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "summary": {
+      "id": "summary",
+      "title": "Abstract values, then propagate them safely",
+      "level": 1,
+      "children": [
+        "summary-scene",
+        "summary-reading"
+      ],
+      "stepOrder": [
+        "summary-recall",
+        "summary-propagate",
+        "summary-conclude"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "before-running-scene": {
+      "id": "before-running-scene",
+      "type": "component",
+      "definitionId": "before-running-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "before-running-reading": {
+      "id": "before-running-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "before-running-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Static analysis reasons about a program before execution. This lecture uses sign analysis to connect useful error reports with abstraction, transfer functions and control-flow handling."
+            }
+          ]
+        },
+        {
+          "id": "before-running-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 3, 5, 29, 55. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "testing-analysis-scene": {
+      "id": "testing-analysis-scene",
+      "type": "component",
+      "definitionId": "testing-analysis-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "testing-analysis-reading": {
+      "id": "testing-analysis-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "testing-analysis-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Testing obtains evidence by executing a program. Analysis reasons logically about its behavior. Both may be manual or automated: manual testing and automated testing are empirical; inspection and program analysis are analytical."
+            }
+          ]
+        },
+        {
+          "id": "testing-analysis-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 3–4. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "rice-scene": {
+      "id": "rice-scene",
+      "type": "component",
+      "definitionId": "rice-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "rice-reading": {
+      "id": "rice-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "rice-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Rice’s theorem rules out a general decider for any non-trivial semantic property of a program’s computed behavior in a Turing-complete setting. A non-trivial property holds for some programs and fails for others. The source uses r.e. to mean Turing-machine recognizable. This limits a universal exact decision procedure; useful approximations remain possible."
+            }
+          ]
+        },
+        {
+          "id": "rice-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 6–12, 16. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "behavior-sets-scene": {
+      "id": "behavior-sets-scene",
+      "type": "component",
+      "definitionId": "behavior-sets-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "behavior-sets-reading": {
+      "id": "behavior-sets-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "behavior-sets-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "In the source’s behavior-set picture, soundness means that the estimate includes all actual behaviors. Extra reported possibilities are false positives. An estimate contained in truth omits no impossible behaviors, but may miss actual ones, producing false negatives. The source favors sound estimates of possible behaviors that trade precision for useful results."
+            }
+          ]
+        },
+        {
+          "id": "behavior-sets-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 13–19. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "safe-cast-scene": {
+      "id": "safe-cast-scene",
+      "type": "component",
+      "definitionId": "safe-cast-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "safe-cast-reading": {
+      "id": "safe-cast-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "safe-cast-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source’s field example has B and C extending A. Alternative assignments can put a B or a C into a.fld before a later cast to B. An analysis that ignores the C possibility may wrongly call the cast safe. A sound analysis keeps both possibilities and rejects a universal safety claim."
+            }
+          ]
+        },
+        {
+          "id": "safe-cast-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 20–23. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "precision-scene": {
+      "id": "precision-scene",
+      "type": "component",
+      "definitionId": "precision-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "precision-reading": {
+      "id": "precision-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "precision-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For the source branch, a path-sensitive result records input=true implies x=1 and input=false implies x=0. A merged result retains x∈{0,1}, losing the relation to input. Both cover the possible values; preserving the path relation requires more analysis effort."
+            }
+          ]
+        },
+        {
+          "id": "precision-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 24–28. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "abstraction-scene": {
+      "id": "abstraction-scene",
+      "type": "component",
+      "definitionId": "abstraction-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "abstraction-reading": {
+      "id": "abstraction-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "abstraction-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Abstraction represents concrete values using selected properties. The concrete domain here is integers; the abstract domain uses +, −, 0, ⊤ and ⊥. In this source, ⊤ means an unknown sign and ⊥ marks an undefined result such as division by zero."
+            }
+          ]
+        },
+        {
+          "id": "abstraction-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 29–33. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "addition-scene": {
+      "id": "addition-scene",
+      "type": "component",
+      "definitionId": "addition-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "addition-reading": {
+      "id": "addition-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "addition-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A transfer function evaluates a statement using abstract values. Same-sign addition preserves a known sign; adding opposite signs may produce positive, negative or zero, so this domain returns ⊤. Arithmetic follows the source’s idealized sign model. Its division rules do not model truncation or overflow in machine arithmetic."
+            }
+          ]
+        },
+        {
+          "id": "addition-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 34–38. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "division-scene": {
+      "id": "division-scene",
+      "type": "component",
+      "definitionId": "division-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "division-reading": {
+      "id": "division-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "division-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source sign model gives +/+→+, −/−→+, +/−→− and 0/−→0. A zero denominator produces ⊥, including when the numerator is unknown. The denominator check is essential for reporting division by zero."
+            }
+          ]
+        },
+        {
+          "id": "division-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 35–39. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "worked-signs-scene": {
+      "id": "worked-signs-scene",
+      "type": "component",
+      "definitionId": "worked-signs-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "worked-signs-reading": {
+      "id": "worked-signs-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "worked-signs-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator and is undefined. The later array expressions are independent source-level checks; the lecture does not infer array element signs or runtime continuation after an exception."
+            }
+          ]
+        },
+        {
+          "id": "worked-signs-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 40–46. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "warnings-scene": {
+      "id": "warnings-scene",
+      "type": "component",
+      "definitionId": "warnings-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "warnings-reading": {
+      "id": "warnings-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "warnings-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The sign example exposes a zero denominator at a/b and a negative index at arr[y]. It may also report a negative index at arr[a], because a is abstractly unknown. Concrete arithmetic gives a=10+(−1)=9, so this third negative-index warning is a false positive. Array lengths and other bounds are unspecified."
+            }
+          ]
+        },
+        {
+          "id": "warnings-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 47–50. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "control-flow-scene": {
+      "id": "control-flow-scene",
+      "type": "component",
+      "definitionId": "control-flow-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "control-flow-reading": {
+      "id": "control-flow-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "control-flow-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A control-flow graph, or CFG, represents statements or basic blocks as nodes and possible control transfers as edges. The source branch sets x=1, then assigns y=10 or y=−1, then computes z=x+y. The two incoming paths converge before the final computation."
+            }
+          ]
+        },
+        {
+          "id": "control-flow-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 51. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "merge-scene": {
+      "id": "merge-scene",
+      "type": "component",
+      "definitionId": "merge-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "merge-reading": {
+      "id": "merge-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "merge-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "At the source branch, the incoming signs for y are positive and negative. Merging retains both possibilities, represented by ⊤ in the single-sign domain. The subsequent computation with x=+ produces z=⊤. Flow merging avoids retaining every path separately but loses precision."
+            }
+          ]
+        },
+        {
+          "id": "merge-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 52–54. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "anatomy-scene": {
+      "id": "anatomy-scene",
+      "type": "component",
+      "definitionId": "anatomy-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "anatomy-reading": {
+      "id": "anatomy-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "anatomy-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Dataflow analysis propagates application-specific abstract information through a CFG. Abstraction chooses the information; transfer functions update it at statements; control-flow handling propagates and combines it along edges and at merges. The sign example instantiates each of these choices."
+            }
+          ]
+        },
+        {
+          "id": "anatomy-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 55–61, 64–68. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "may-must-scene": {
+      "id": "may-must-scene",
+      "type": "component",
+      "definitionId": "may-must-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "may-must-reading": {
+      "id": "may-must-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "may-must-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A may analysis reports facts that may hold and safely over-approximates possible facts. A must analysis reports guaranteed facts and safely under-approximates those guaranteed facts. The small fact-set diagram is illustrative. These approximation directions depend on the question; they are not interchangeable claims about covering all program behaviors."
+            }
+          ]
+        },
+        {
+          "id": "may-must-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 62–63. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "design-analysis-scene": {
+      "id": "design-analysis-scene",
+      "type": "component",
+      "definitionId": "design-analysis-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "design-analysis-reading": {
+      "id": "design-analysis-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "design-analysis-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Designing a dataflow analysis requires an abstraction for its data, transfer functions for statements, and control-flow handling for propagation and merges. Different applications make different choices. The sign analysis uses five abstract symbols and merges differing known signs into unknown."
+            }
+          ]
+        },
+        {
+          "id": "design-analysis-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 64–70. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "summary-scene": {
+      "id": "summary-scene",
+      "type": "component",
+      "definitionId": "summary-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "summary-reading": {
+      "id": "summary-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "summary-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Static analysis can report useful errors before execution by abstracting values and applying safe propagation rules. In the sign example, transfer functions operate at statements and merges combine control-flow possibilities. Soundness, precision and analysis speed guide the choices."
+            }
+          ]
+        },
+        {
+          "id": "summary-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis1.pdf, pp. 27–29, 63, 69–70. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "before-running-question": {
+      "id": "before-running-question",
+      "sectionId": "before-running",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "before-running-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "before-running-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "before-running-question-n"
+      ]
+    },
+    "before-running-analyze": {
+      "id": "before-running-analyze",
+      "sectionId": "before-running",
+      "title": "analyze",
+      "visuals": [
+        {
+          "blockId": "before-running-scene",
+          "visible": true,
+          "state": "analyze"
+        },
+        {
+          "blockId": "before-running-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "before-running-analyze-n"
+      ]
+    },
+    "before-running-route": {
+      "id": "before-running-route",
+      "sectionId": "before-running",
+      "title": "route",
+      "visuals": [
+        {
+          "blockId": "before-running-scene",
+          "visible": true,
+          "state": "route"
+        },
+        {
+          "blockId": "before-running-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "before-running-route-n"
+      ]
+    },
+    "testing-analysis-run": {
+      "id": "testing-analysis-run",
+      "sectionId": "testing-analysis",
+      "title": "run",
+      "visuals": [
+        {
+          "blockId": "testing-analysis-scene",
+          "visible": true,
+          "state": "run"
+        },
+        {
+          "blockId": "testing-analysis-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "testing-analysis-run-n"
+      ]
+    },
+    "testing-analysis-reason": {
+      "id": "testing-analysis-reason",
+      "sectionId": "testing-analysis",
+      "title": "reason",
+      "visuals": [
+        {
+          "blockId": "testing-analysis-scene",
+          "visible": true,
+          "state": "reason"
+        },
+        {
+          "blockId": "testing-analysis-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "testing-analysis-reason-n"
+      ]
+    },
+    "testing-analysis-matrix": {
+      "id": "testing-analysis-matrix",
+      "sectionId": "testing-analysis",
+      "title": "matrix",
+      "visuals": [
+        {
+          "blockId": "testing-analysis-scene",
+          "visible": true,
+          "state": "matrix"
+        },
+        {
+          "blockId": "testing-analysis-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "testing-analysis-matrix-n"
+      ]
+    },
+    "rice-wish": {
+      "id": "rice-wish",
+      "sectionId": "rice",
+      "title": "wish",
+      "visuals": [
+        {
+          "blockId": "rice-scene",
+          "visible": true,
+          "state": "wish"
+        },
+        {
+          "blockId": "rice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "rice-wish-n"
+      ]
+    },
+    "rice-scope": {
+      "id": "rice-scope",
+      "sectionId": "rice",
+      "title": "scope",
+      "visuals": [
+        {
+          "blockId": "rice-scene",
+          "visible": true,
+          "state": "scope"
+        },
+        {
+          "blockId": "rice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "rice-scope-n"
+      ]
+    },
+    "rice-limit": {
+      "id": "rice-limit",
+      "sectionId": "rice",
+      "title": "limit",
+      "visuals": [
+        {
+          "blockId": "rice-scene",
+          "visible": true,
+          "state": "limit"
+        },
+        {
+          "blockId": "rice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "rice-limit-n"
+      ]
+    },
+    "behavior-sets-truth": {
+      "id": "behavior-sets-truth",
+      "sectionId": "behavior-sets",
+      "title": "truth",
+      "visuals": [
+        {
+          "blockId": "behavior-sets-scene",
+          "visible": true,
+          "state": "truth"
+        },
+        {
+          "blockId": "behavior-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "behavior-sets-truth-n"
+      ]
+    },
+    "behavior-sets-sound": {
+      "id": "behavior-sets-sound",
+      "sectionId": "behavior-sets",
+      "title": "sound",
+      "visuals": [
+        {
+          "blockId": "behavior-sets-scene",
+          "visible": true,
+          "state": "sound"
+        },
+        {
+          "blockId": "behavior-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "behavior-sets-sound-n"
+      ]
+    },
+    "behavior-sets-complete": {
+      "id": "behavior-sets-complete",
+      "sectionId": "behavior-sets",
+      "title": "complete",
+      "visuals": [
+        {
+          "blockId": "behavior-sets-scene",
+          "visible": true,
+          "state": "complete"
+        },
+        {
+          "blockId": "behavior-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "behavior-sets-complete-n"
+      ]
+    },
+    "behavior-sets-tradeoff": {
+      "id": "behavior-sets-tradeoff",
+      "sectionId": "behavior-sets",
+      "title": "tradeoff",
+      "visuals": [
+        {
+          "blockId": "behavior-sets-scene",
+          "visible": true,
+          "state": "tradeoff"
+        },
+        {
+          "blockId": "behavior-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "behavior-sets-tradeoff-n"
+      ]
+    },
+    "safe-cast-assign-b": {
+      "id": "safe-cast-assign-b",
+      "sectionId": "safe-cast",
+      "title": "assign-b",
+      "visuals": [
+        {
+          "blockId": "safe-cast-scene",
+          "visible": true,
+          "state": "assign-b"
+        },
+        {
+          "blockId": "safe-cast-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "safe-cast-assign-b-n"
+      ]
+    },
+    "safe-cast-assign-c": {
+      "id": "safe-cast-assign-c",
+      "sectionId": "safe-cast",
+      "title": "assign-c",
+      "visuals": [
+        {
+          "blockId": "safe-cast-scene",
+          "visible": true,
+          "state": "assign-c"
+        },
+        {
+          "blockId": "safe-cast-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "safe-cast-assign-c-n"
+      ]
+    },
+    "safe-cast-unsound": {
+      "id": "safe-cast-unsound",
+      "sectionId": "safe-cast",
+      "title": "unsound",
+      "visuals": [
+        {
+          "blockId": "safe-cast-scene",
+          "visible": true,
+          "state": "unsound"
+        },
+        {
+          "blockId": "safe-cast-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "safe-cast-unsound-n"
+      ]
+    },
+    "safe-cast-sound": {
+      "id": "safe-cast-sound",
+      "sectionId": "safe-cast",
+      "title": "sound",
+      "visuals": [
+        {
+          "blockId": "safe-cast-scene",
+          "visible": true,
+          "state": "sound"
+        },
+        {
+          "blockId": "safe-cast-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "safe-cast-sound-n"
+      ]
+    },
+    "precision-question": {
+      "id": "precision-question",
+      "sectionId": "precision",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "precision-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "precision-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "precision-question-n"
+      ]
+    },
+    "precision-paths": {
+      "id": "precision-paths",
+      "sectionId": "precision",
+      "title": "paths",
+      "visuals": [
+        {
+          "blockId": "precision-scene",
+          "visible": true,
+          "state": "paths"
+        },
+        {
+          "blockId": "precision-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "precision-paths-n"
+      ]
+    },
+    "precision-merge": {
+      "id": "precision-merge",
+      "sectionId": "precision",
+      "title": "merge",
+      "visuals": [
+        {
+          "blockId": "precision-scene",
+          "visible": true,
+          "state": "merge"
+        },
+        {
+          "blockId": "precision-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "precision-merge-n"
+      ]
+    },
+    "abstraction-values": {
+      "id": "abstraction-values",
+      "sectionId": "abstraction",
+      "title": "values",
+      "visuals": [
+        {
+          "blockId": "abstraction-scene",
+          "visible": true,
+          "state": "values"
+        },
+        {
+          "blockId": "abstraction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "abstraction-values-n"
+      ]
+    },
+    "abstraction-signs": {
+      "id": "abstraction-signs",
+      "sectionId": "abstraction",
+      "title": "signs",
+      "visuals": [
+        {
+          "blockId": "abstraction-scene",
+          "visible": true,
+          "state": "signs"
+        },
+        {
+          "blockId": "abstraction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "abstraction-signs-n"
+      ]
+    },
+    "abstraction-unknown": {
+      "id": "abstraction-unknown",
+      "sectionId": "abstraction",
+      "title": "unknown",
+      "visuals": [
+        {
+          "blockId": "abstraction-scene",
+          "visible": true,
+          "state": "unknown"
+        },
+        {
+          "blockId": "abstraction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "abstraction-unknown-n"
+      ]
+    },
+    "abstraction-undefined": {
+      "id": "abstraction-undefined",
+      "sectionId": "abstraction",
+      "title": "undefined",
+      "visuals": [
+        {
+          "blockId": "abstraction-scene",
+          "visible": true,
+          "state": "undefined"
+        },
+        {
+          "blockId": "abstraction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "abstraction-undefined-n"
+      ]
+    },
+    "abstraction-domain": {
+      "id": "abstraction-domain",
+      "sectionId": "abstraction",
+      "title": "domain",
+      "visuals": [
+        {
+          "blockId": "abstraction-scene",
+          "visible": true,
+          "state": "domain"
+        },
+        {
+          "blockId": "abstraction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "abstraction-domain-n"
+      ]
+    },
+    "addition-statement": {
+      "id": "addition-statement",
+      "sectionId": "addition",
+      "title": "statement",
+      "visuals": [
+        {
+          "blockId": "addition-scene",
+          "visible": true,
+          "state": "statement"
+        },
+        {
+          "blockId": "addition-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "addition-statement-n"
+      ]
+    },
+    "addition-same-sign": {
+      "id": "addition-same-sign",
+      "sectionId": "addition",
+      "title": "same-sign",
+      "visuals": [
+        {
+          "blockId": "addition-scene",
+          "visible": true,
+          "state": "same-sign"
+        },
+        {
+          "blockId": "addition-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "addition-same-sign-n"
+      ]
+    },
+    "addition-zero": {
+      "id": "addition-zero",
+      "sectionId": "addition",
+      "title": "zero",
+      "visuals": [
+        {
+          "blockId": "addition-scene",
+          "visible": true,
+          "state": "zero"
+        },
+        {
+          "blockId": "addition-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "addition-zero-n"
+      ]
+    },
+    "addition-mixed": {
+      "id": "addition-mixed",
+      "sectionId": "addition",
+      "title": "mixed",
+      "visuals": [
+        {
+          "blockId": "addition-scene",
+          "visible": true,
+          "state": "mixed"
+        },
+        {
+          "blockId": "addition-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "addition-mixed-n"
+      ]
+    },
+    "division-question": {
+      "id": "division-question",
+      "sectionId": "division",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "division-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "division-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "division-question-n"
+      ]
+    },
+    "division-nonzero": {
+      "id": "division-nonzero",
+      "sectionId": "division",
+      "title": "nonzero",
+      "visuals": [
+        {
+          "blockId": "division-scene",
+          "visible": true,
+          "state": "nonzero"
+        },
+        {
+          "blockId": "division-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "division-nonzero-n"
+      ]
+    },
+    "division-zero-numerator": {
+      "id": "division-zero-numerator",
+      "sectionId": "division",
+      "title": "zero-numerator",
+      "visuals": [
+        {
+          "blockId": "division-scene",
+          "visible": true,
+          "state": "zero-numerator"
+        },
+        {
+          "blockId": "division-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "division-zero-numerator-n"
+      ]
+    },
+    "division-zero-denominator": {
+      "id": "division-zero-denominator",
+      "sectionId": "division",
+      "title": "zero-denominator",
+      "visuals": [
+        {
+          "blockId": "division-scene",
+          "visible": true,
+          "state": "zero-denominator"
+        },
+        {
+          "blockId": "division-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "division-zero-denominator-n"
+      ]
+    },
+    "worked-signs-constants": {
+      "id": "worked-signs-constants",
+      "sectionId": "worked-signs",
+      "title": "constants",
+      "visuals": [
+        {
+          "blockId": "worked-signs-scene",
+          "visible": true,
+          "state": "constants"
+        },
+        {
+          "blockId": "worked-signs-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "worked-signs-constants-n"
+      ]
+    },
+    "worked-signs-a": {
+      "id": "worked-signs-a",
+      "sectionId": "worked-signs",
+      "title": "a",
+      "visuals": [
+        {
+          "blockId": "worked-signs-scene",
+          "visible": true,
+          "state": "a"
+        },
+        {
+          "blockId": "worked-signs-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "worked-signs-a-n"
+      ]
+    },
+    "worked-signs-b": {
+      "id": "worked-signs-b",
+      "sectionId": "worked-signs",
+      "title": "b",
+      "visuals": [
+        {
+          "blockId": "worked-signs-scene",
+          "visible": true,
+          "state": "b"
+        },
+        {
+          "blockId": "worked-signs-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "worked-signs-b-n"
+      ]
+    },
+    "worked-signs-c": {
+      "id": "worked-signs-c",
+      "sectionId": "worked-signs",
+      "title": "c",
+      "visuals": [
+        {
+          "blockId": "worked-signs-scene",
+          "visible": true,
+          "state": "c"
+        },
+        {
+          "blockId": "worked-signs-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "worked-signs-c-n"
+      ]
+    },
+    "worked-signs-indices": {
+      "id": "worked-signs-indices",
+      "sectionId": "worked-signs",
+      "title": "indices",
+      "visuals": [
+        {
+          "blockId": "worked-signs-scene",
+          "visible": true,
+          "state": "indices"
+        },
+        {
+          "blockId": "worked-signs-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "worked-signs-indices-n"
+      ]
+    },
+    "warnings-question": {
+      "id": "warnings-question",
+      "sectionId": "warnings",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "warnings-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "warnings-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "warnings-question-n"
+      ]
+    },
+    "warnings-division": {
+      "id": "warnings-division",
+      "sectionId": "warnings",
+      "title": "division",
+      "visuals": [
+        {
+          "blockId": "warnings-scene",
+          "visible": true,
+          "state": "division"
+        },
+        {
+          "blockId": "warnings-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "warnings-division-n"
+      ]
+    },
+    "warnings-negative": {
+      "id": "warnings-negative",
+      "sectionId": "warnings",
+      "title": "negative",
+      "visuals": [
+        {
+          "blockId": "warnings-scene",
+          "visible": true,
+          "state": "negative"
+        },
+        {
+          "blockId": "warnings-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "warnings-negative-n"
+      ]
+    },
+    "warnings-false-positive": {
+      "id": "warnings-false-positive",
+      "sectionId": "warnings",
+      "title": "false-positive",
+      "visuals": [
+        {
+          "blockId": "warnings-scene",
+          "visible": true,
+          "state": "false-positive"
+        },
+        {
+          "blockId": "warnings-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "warnings-false-positive-n"
+      ]
+    },
+    "control-flow-code": {
+      "id": "control-flow-code",
+      "sectionId": "control-flow",
+      "title": "code",
+      "visuals": [
+        {
+          "blockId": "control-flow-scene",
+          "visible": true,
+          "state": "code"
+        },
+        {
+          "blockId": "control-flow-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "control-flow-code-n"
+      ]
+    },
+    "control-flow-nodes": {
+      "id": "control-flow-nodes",
+      "sectionId": "control-flow",
+      "title": "nodes",
+      "visuals": [
+        {
+          "blockId": "control-flow-scene",
+          "visible": true,
+          "state": "nodes"
+        },
+        {
+          "blockId": "control-flow-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "control-flow-nodes-n"
+      ]
+    },
+    "control-flow-edges": {
+      "id": "control-flow-edges",
+      "sectionId": "control-flow",
+      "title": "edges",
+      "visuals": [
+        {
+          "blockId": "control-flow-scene",
+          "visible": true,
+          "state": "edges"
+        },
+        {
+          "blockId": "control-flow-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "control-flow-edges-n"
+      ]
+    },
+    "merge-branches": {
+      "id": "merge-branches",
+      "sectionId": "merge",
+      "title": "branches",
+      "visuals": [
+        {
+          "blockId": "merge-scene",
+          "visible": true,
+          "state": "branches"
+        },
+        {
+          "blockId": "merge-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "merge-branches-n"
+      ]
+    },
+    "merge-travel": {
+      "id": "merge-travel",
+      "sectionId": "merge",
+      "title": "travel",
+      "visuals": [
+        {
+          "blockId": "merge-scene",
+          "visible": true,
+          "state": "travel"
+        },
+        {
+          "blockId": "merge-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "merge-travel-n"
+      ]
+    },
+    "merge-joined": {
+      "id": "merge-joined",
+      "sectionId": "merge",
+      "title": "joined",
+      "visuals": [
+        {
+          "blockId": "merge-scene",
+          "visible": true,
+          "state": "joined"
+        },
+        {
+          "blockId": "merge-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "merge-joined-n"
+      ]
+    },
+    "merge-use": {
+      "id": "merge-use",
+      "sectionId": "merge",
+      "title": "use",
+      "visuals": [
+        {
+          "blockId": "merge-scene",
+          "visible": true,
+          "state": "use"
+        },
+        {
+          "blockId": "merge-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "merge-use-n"
+      ]
+    },
+    "anatomy-data": {
+      "id": "anatomy-data",
+      "sectionId": "anatomy",
+      "title": "data",
+      "visuals": [
+        {
+          "blockId": "anatomy-scene",
+          "visible": true,
+          "state": "data"
+        },
+        {
+          "blockId": "anatomy-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "anatomy-data-n"
+      ]
+    },
+    "anatomy-transfer": {
+      "id": "anatomy-transfer",
+      "sectionId": "anatomy",
+      "title": "transfer",
+      "visuals": [
+        {
+          "blockId": "anatomy-scene",
+          "visible": true,
+          "state": "transfer"
+        },
+        {
+          "blockId": "anatomy-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "anatomy-transfer-n"
+      ]
+    },
+    "anatomy-flow": {
+      "id": "anatomy-flow",
+      "sectionId": "anatomy",
+      "title": "flow",
+      "visuals": [
+        {
+          "blockId": "anatomy-scene",
+          "visible": true,
+          "state": "flow"
+        },
+        {
+          "blockId": "anatomy-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "anatomy-flow-n"
+      ]
+    },
+    "anatomy-join": {
+      "id": "anatomy-join",
+      "sectionId": "anatomy",
+      "title": "join",
+      "visuals": [
+        {
+          "blockId": "anatomy-scene",
+          "visible": true,
+          "state": "join"
+        },
+        {
+          "blockId": "anatomy-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "anatomy-join-n"
+      ]
+    },
+    "may-must-question": {
+      "id": "may-must-question",
+      "sectionId": "may-must",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "may-must-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "may-must-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "may-must-question-n"
+      ]
+    },
+    "may-must-may": {
+      "id": "may-must-may",
+      "sectionId": "may-must",
+      "title": "may",
+      "visuals": [
+        {
+          "blockId": "may-must-scene",
+          "visible": true,
+          "state": "may"
+        },
+        {
+          "blockId": "may-must-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "may-must-may-n"
+      ]
+    },
+    "may-must-must": {
+      "id": "may-must-must",
+      "sectionId": "may-must",
+      "title": "must",
+      "visuals": [
+        {
+          "blockId": "may-must-scene",
+          "visible": true,
+          "state": "must"
+        },
+        {
+          "blockId": "may-must-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "may-must-must-n"
+      ]
+    },
+    "design-analysis-question": {
+      "id": "design-analysis-question",
+      "sectionId": "design-analysis",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "design-analysis-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "design-analysis-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "design-analysis-question-n"
+      ]
+    },
+    "design-analysis-abstract": {
+      "id": "design-analysis-abstract",
+      "sectionId": "design-analysis",
+      "title": "abstract",
+      "visuals": [
+        {
+          "blockId": "design-analysis-scene",
+          "visible": true,
+          "state": "abstract"
+        },
+        {
+          "blockId": "design-analysis-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "design-analysis-abstract-n"
+      ]
+    },
+    "design-analysis-transfer": {
+      "id": "design-analysis-transfer",
+      "sectionId": "design-analysis",
+      "title": "transfer",
+      "visuals": [
+        {
+          "blockId": "design-analysis-scene",
+          "visible": true,
+          "state": "transfer"
+        },
+        {
+          "blockId": "design-analysis-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "design-analysis-transfer-n"
+      ]
+    },
+    "design-analysis-merge": {
+      "id": "design-analysis-merge",
+      "sectionId": "design-analysis",
+      "title": "merge",
+      "visuals": [
+        {
+          "blockId": "design-analysis-scene",
+          "visible": true,
+          "state": "merge"
+        },
+        {
+          "blockId": "design-analysis-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "design-analysis-merge-n"
+      ]
+    },
+    "summary-recall": {
+      "id": "summary-recall",
+      "sectionId": "summary",
+      "title": "recall",
+      "visuals": [
+        {
+          "blockId": "summary-scene",
+          "visible": true,
+          "state": "recall"
+        },
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-recall-n"
+      ]
+    },
+    "summary-propagate": {
+      "id": "summary-propagate",
+      "sectionId": "summary",
+      "title": "propagate",
+      "visuals": [
+        {
+          "blockId": "summary-scene",
+          "visible": true,
+          "state": "propagate"
+        },
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-propagate-n"
+      ]
+    },
+    "summary-conclude": {
+      "id": "summary-conclude",
+      "sectionId": "summary",
+      "title": "conclude",
+      "visuals": [
+        {
+          "blockId": "summary-scene",
+          "visible": true,
+          "state": "conclude"
+        },
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-conclude-n"
+      ]
+    }
+  },
+  "narrations": {
+    "before-running-question-n": {
+      "id": "before-running-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Can we determine whether this division has a zero denominator before running the program? Keep that question in mind as we follow the values through the code."
+        }
+      ]
+    },
+    "before-running-analyze-n": {
+      "id": "before-running-analyze-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Static analysis reasons about program behavior before execution. It can check properties such as division safety without selecting one concrete input and running the program."
+        }
+      ]
+    },
+    "before-running-route-n": {
+      "id": "before-running-route-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "We will first see why useful analysis needs approximation, then compute with signs, and finally follow those signs through control flow. These are the pieces of dataflow analysis."
+        }
+      ]
+    },
+    "testing-analysis-run-n": {
+      "id": "testing-analysis-run-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Testing runs the program on concrete inputs and observes its result. The empirical evidence comes from that execution."
+        }
+      ]
+    },
+    "testing-analysis-reason-n": {
+      "id": "testing-analysis-reason-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Analysis starts from the program and uses logic to reason about behavior. The analytical route can be followed without executing the program."
+        }
+      ]
+    },
+    "testing-analysis-matrix-n": {
+      "id": "testing-analysis-matrix-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Both routes can be manual or automatic. The four combinations are manual testing, automated testing, inspection, and program analysis."
+        }
+      ]
+    },
+    "rice-wish-n": {
+      "id": "rice-wish-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Imagine an analyzer that always gives an exact yes-or-no answer to a behavior question for every program. This is the perfect static-analysis goal in the source."
+        }
+      ]
+    },
+    "rice-scope-n": {
+      "id": "rice-scope-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The question concerns a non-trivial semantic property in a Turing-complete setting. Such a property holds for some programs and fails for others."
+        }
+      ]
+    },
+    "rice-limit-n": {
+      "id": "rice-limit-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Rice’s theorem rules out that universal exact decider. Useful static analysis therefore uses approximation, choosing how to preserve safety while controlling precision and analysis cost."
+        }
+      ]
+    },
+    "behavior-sets-truth-n": {
+      "id": "behavior-sets-truth-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The fixed inner region represents the true program behaviors. The outlines are illustrative sets; their areas do not represent measured numbers."
+        }
+      ]
+    },
+    "behavior-sets-sound-n": {
+      "id": "behavior-sets-sound-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A sound estimate of possible behaviors contains every true behavior. It can also contain extra possibilities. Those extra possibilities are false positives."
+        }
+      ]
+    },
+    "behavior-sets-complete-n": {
+      "id": "behavior-sets-complete-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The smaller estimate contains only actual behaviors, the source’s completeness picture. Its missing true behaviors are false negatives, so it fails to cover all possible behaviors."
+        }
+      ]
+    },
+    "behavior-sets-tradeoff-n": {
+      "id": "behavior-sets-tradeoff-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source usually preserves soundness and accepts false positives. Covering all possibilities matters when the result will justify a program transformation or a verification claim."
+        }
+      ]
+    },
+    "safe-cast-assign-b-n": {
+      "id": "safe-cast-assign-b-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B and C extend A. On one possible path, a.fld receives a B object. That path alone makes a later cast to B appear safe."
+        }
+      ]
+    },
+    "safe-cast-assign-c-n": {
+      "id": "safe-cast-assign-c-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Another possible assignment puts a C object into the same field. Both assignments feed the later cast; they are alternative possibilities in the source picture."
+        }
+      ]
+    },
+    "safe-cast-unsound-n": {
+      "id": "safe-cast-unsound-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "If the analysis follows only the B possibility, it may report a safe cast. That conclusion misses the C possibility and can justify an invalid optimization."
+        }
+      ]
+    },
+    "safe-cast-sound-n": {
+      "id": "safe-cast-sound-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A sound analysis retains B and C. The later cast to B is therefore not safe for every possible field value. The warning follows from preserving both paths."
+        }
+      ]
+    },
+    "precision-question-n": {
+      "id": "precision-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "After this branch, what can we say about x? The assignments are one on the true branch and zero on the false branch."
+        }
+      ]
+    },
+    "precision-paths-n": {
+      "id": "precision-paths-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A precise result keeps the conditions: when input is true, x is one; when input is false, x is zero. The pairing remains visible."
+        }
+      ]
+    },
+    "precision-merge-n": {
+      "id": "precision-merge-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A cheaper result merges the possibilities into zero or one. It remains sound, but loses the relation between input and x. Precision and analysis effort trade off."
+        }
+      ]
+    },
+    "abstraction-values-n": {
+      "id": "abstraction-values-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The concrete domain contains integer values such as one thousand, one, minus one and zero. Our analysis question asks only for the sign."
+        }
+      ]
+    },
+    "abstraction-signs-n": {
+      "id": "abstraction-signs-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Abstraction maps one thousand and one to positive, minus one to negative, and zero to zero. Many concrete values share a single abstract sign."
+        }
+      ]
+    },
+    "abstraction-unknown-n": {
+      "id": "abstraction-unknown-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A conditional expression can produce positive one or negative one. The single-sign domain records this uncertainty as top, written ⊤, meaning unknown sign."
+        }
+      ]
+    },
+    "abstraction-undefined-n": {
+      "id": "abstraction-undefined-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dividing by zero has an undefined result in this example. The source writes that result as bottom, ⊥. Bottom and unknown have different meanings."
+        }
+      ]
+    },
+    "abstraction-domain-n": {
+      "id": "abstraction-domain-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The abstract domain now contains positive, negative, zero, unknown and undefined. We keep these properties while discarding the exact integer values."
+        }
+      ]
+    },
+    "addition-statement-n": {
+      "id": "addition-statement-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A transfer function describes how a statement transforms abstract values. For a equals x plus y, we combine the abstract signs of x and y."
+        }
+      ]
+    },
+    "addition-same-sign-n": {
+      "id": "addition-same-sign-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Positive plus positive yields positive. Negative plus negative yields negative. These are rules of the source’s idealized sign arithmetic, which sets aside machine truncation and overflow."
+        }
+      ]
+    },
+    "addition-zero-n": {
+      "id": "addition-zero-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Zero plus zero yields zero. The transfer function can preserve a precise abstract result when every represented concrete calculation has that result."
+        }
+      ]
+    },
+    "addition-mixed-n": {
+      "id": "addition-mixed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Positive plus negative can be positive, negative or zero. Since this domain stores one sign, the safe result is unknown, ⊤. Exact magnitudes have been discarded."
+        }
+      ]
+    },
+    "division-question-n": {
+      "id": "division-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Division needs the signs of both numerator and denominator. Before revealing the result, identify which operand determines whether division by zero is possible."
+        }
+      ]
+    },
+    "division-nonzero-n": {
+      "id": "division-nonzero-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In the source model, positive divided by positive is positive, negative divided by negative is positive, and positive divided by negative is negative."
+        }
+      ]
+    },
+    "division-zero-numerator-n": {
+      "id": "division-zero-numerator-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Zero divided by a known negative value yields zero. Here the denominator is nonzero, so the operation has a defined result."
+        }
+      ]
+    },
+    "division-zero-denominator-n": {
+      "id": "division-zero-denominator-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An unknown numerator divided by zero yields undefined, ⊥. The zero denominator is the cause; the undefined result and error report follow from it."
+        }
+      ]
+    },
+    "worked-signs-constants-n": {
+      "id": "worked-signs-constants-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "First abstract the constant assignments: x is positive, y is negative, and z is zero. The program stays fixed while its sign column is filled."
+        }
+      ]
+    },
+    "worked-signs-a-n": {
+      "id": "worked-signs-a-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For a equals x plus y, the abstract inputs are positive and negative. The addition rule produces unknown, so a receives ⊤."
+        }
+      ]
+    },
+    "worked-signs-b-n": {
+      "id": "worked-signs-b-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For b equals z divided by y, the inputs are zero and negative. The division rule gives zero, so b receives zero."
+        }
+      ]
+    },
+    "worked-signs-c-n": {
+      "id": "worked-signs-c-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now b is the denominator of a divided by b. Its sign is exactly zero, so c’s expression has the undefined result ⊥."
+        }
+      ]
+    },
+    "worked-signs-indices-n": {
+      "id": "worked-signs-indices-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source also checks array indices independently: y is negative, while a has unknown sign. These index properties will produce different kinds of warning."
+        }
+      ]
+    },
+    "warnings-question-n": {
+      "id": "warnings-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source flags three places: division by b, indexing by y, and indexing by a. Which warnings follow from concrete values, and which might be false positives?"
+        }
+      ]
+    },
+    "warnings-division-n": {
+      "id": "warnings-division-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For a divided by b, b equals zero. The zero-denominator warning is supported by the concrete calculation as well as the abstract result."
+        }
+      ]
+    },
+    "warnings-negative-n": {
+      "id": "warnings-negative-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For arr[y], y equals minus one. The negative-index warning is also supported by the concrete value."
+        }
+      ]
+    },
+    "warnings-false-positive-n": {
+      "id": "warnings-false-positive-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For arr[a], the sign analysis knows only unknown. Yet concrete a is nine. This negative-index warning is a false positive caused by losing magnitude information."
+        }
+      ]
+    },
+    "control-flow-code-n": {
+      "id": "control-flow-code-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The running branch sets x to one, chooses ten or minus one for y, then computes z. We now represent where control can go."
+        }
+      ]
+    },
+    "control-flow-nodes-n": {
+      "id": "control-flow-nodes-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A control-flow graph, or CFG, represents statements or basic blocks as nodes. The assignment nodes retain their source code labels."
+        }
+      ]
+    },
+    "control-flow-edges-n": {
+      "id": "control-flow-edges-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Edges represent possible control transfers. The true branch goes left, the false branch goes right, and both paths reach the final computation."
+        }
+      ]
+    },
+    "merge-branches-n": {
+      "id": "merge-branches-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "On the true branch, y has positive sign. On the false branch, y has negative sign. Both possibilities can reach the same later statement."
+        }
+      ]
+    },
+    "merge-travel-n": {
+      "id": "merge-travel-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow the positive and negative sign tokens along their incoming edges. A merge must account for both arrivals before producing its result."
+        }
+      ]
+    },
+    "merge-joined-n": {
+      "id": "merge-joined-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The merge combines both incoming possibilities. This single-sign domain records their combination as unknown, ⊤, while discarding which branch supplied each sign."
+        }
+      ]
+    },
+    "merge-use-n": {
+      "id": "merge-use-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The final assignment combines positive x with unknown y, giving unknown z. Merging reduces the need to retain every path, at a cost in precision."
+        }
+      ]
+    },
+    "anatomy-data-n": {
+      "id": "anatomy-data-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In this analysis, the data are abstract signs attached to the program. Abstraction determines what information travels through the control-flow graph."
+        }
+      ]
+    },
+    "anatomy-transfer-n": {
+      "id": "anatomy-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At a statement, a transfer function computes the outgoing abstract information. The assignment x equals one produces the positive sign."
+        }
+      ]
+    },
+    "anatomy-flow-n": {
+      "id": "anatomy-flow-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Control-flow edges carry the abstract information to later statements. Follow the same sign token from its source node along the graph."
+        }
+      ]
+    },
+    "anatomy-join-n": {
+      "id": "anatomy-join-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At a merge, control-flow handling combines incoming information. Positive and negative y become unknown. This connects abstraction, transfer function and control-flow handling."
+        }
+      ]
+    },
+    "may-must-question-n": {
+      "id": "may-must-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Consider two paths with one shared fact and one path-specific fact each. This illustrative fact-set picture asks two different questions about those paths."
+        }
+      ]
+    },
+    "may-must-may-n": {
+      "id": "may-must-may-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "May analysis asks which facts may hold on some path. The union retains every possible fact; a safe may approximation can include extra possibilities."
+        }
+      ]
+    },
+    "may-must-must-n": {
+      "id": "may-must-must-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Must analysis asks which facts are guaranteed across the paths. Only the shared fact qualifies. A safe must approximation reports only guaranteed facts, an under-approximation."
+        }
+      ]
+    },
+    "design-analysis-question-n": {
+      "id": "design-analysis-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "To design a dataflow analysis, answer three questions on this same graph: what data travel, how statements transform them, and how control flow combines them."
+        }
+      ]
+    },
+    "design-analysis-abstract-n": {
+      "id": "design-analysis-abstract-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose the data abstraction. Our example replaces integers with positive, negative, zero, unknown and undefined, matching the properties we want to check."
+        }
+      ]
+    },
+    "design-analysis-transfer-n": {
+      "id": "design-analysis-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose transfer functions from the statement semantics. For example, adding two positive values produces a positive abstract result."
+        }
+      ]
+    },
+    "design-analysis-merge-n": {
+      "id": "design-analysis-merge-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose control-flow handling. Here, merging positive and negative gives unknown. Other applications use different data and different safe propagation rules."
+        }
+      ]
+    },
+    "summary-recall-n": {
+      "id": "summary-recall-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "We began with a division-safety question. Abstraction replaced concrete integers with signs so that the analysis could reason about the relevant property."
+        }
+      ]
+    },
+    "summary-propagate-n": {
+      "id": "summary-propagate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Transfer functions compute at statements, and control-flow handling carries and merges the results. The same sign tokens connect the data with the program graph."
+        }
+      ]
+    },
+    "summary-conclude-n": {
+      "id": "summary-conclude-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dataflow analysis combines abstraction with safe approximation. It can expose errors before execution while trading precision against analysis effort. That is the answer to our opening question."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "before-running-definition": {
+      "id": "before-running-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/before-running.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "analyze"
+        },
+        {
+          "id": "route"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Static analysis reasons about a program before execution. This lecture uses sign analysis to connect useful error reports with abstraction, transfer functions and control-flow handling."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "testing-analysis-definition": {
+      "id": "testing-analysis-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/testing-analysis.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "run"
+        },
+        {
+          "id": "reason"
+        },
+        {
+          "id": "matrix"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Testing obtains evidence by executing a program. Analysis reasons logically about its behavior. Both may be manual or automated: manual testing and automated testing are empirical; inspection and program analysis are analytical."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "rice-definition": {
+      "id": "rice-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/rice.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "wish"
+        },
+        {
+          "id": "scope"
+        },
+        {
+          "id": "limit"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Rice’s theorem states the undecidability of non-trivial semantic properties of programs in a recursively enumerable language. Here r.e. means recognizable by a Turing machine. A non-trivial property holds for some programs and fails for others. This limits a universal exact decision procedure; useful approximations remain possible."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "behavior-sets-definition": {
+      "id": "behavior-sets-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/behavior-sets.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "truth"
+        },
+        {
+          "id": "sound"
+        },
+        {
+          "id": "complete"
+        },
+        {
+          "id": "tradeoff"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "In the source’s behavior-set picture, soundness means that the estimate includes all actual behaviors. Extra reported possibilities are false positives. An estimate contained in truth omits no impossible behaviors, but may miss actual ones, producing false negatives. The source favors sound may analyses that trade precision for useful results."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "safe-cast-definition": {
+      "id": "safe-cast-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/safe-cast.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "assign-b"
+        },
+        {
+          "id": "assign-c"
+        },
+        {
+          "id": "unsound"
+        },
+        {
+          "id": "sound"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source’s field example has B and C extending A. Alternative assignments can put a B or a C into a.fld before a later cast to B. An analysis that ignores the C possibility may wrongly call the cast safe. A sound analysis keeps both possibilities and rejects a universal safety claim."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "precision-definition": {
+      "id": "precision-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/precision.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "paths"
+        },
+        {
+          "id": "merge"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For the source branch, a path-sensitive result records input=true implies x=1 and input=false implies x=0. A merged result retains x∈{0,1}, losing the relation to input. Both cover the possible values; preserving the path relation requires more analysis effort."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "abstraction-definition": {
+      "id": "abstraction-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/abstraction.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "values"
+        },
+        {
+          "id": "signs"
+        },
+        {
+          "id": "unknown"
+        },
+        {
+          "id": "undefined"
+        },
+        {
+          "id": "domain"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Abstraction represents concrete values using selected properties. The concrete domain here is integers; the abstract domain uses +, −, 0, ⊤ and ⊥. In this source, ⊤ means an unknown sign and ⊥ marks an undefined result such as division by zero."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "addition-definition": {
+      "id": "addition-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/addition.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "statement"
+        },
+        {
+          "id": "same-sign"
+        },
+        {
+          "id": "zero"
+        },
+        {
+          "id": "mixed"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A transfer function evaluates a statement using abstract values. Same-sign addition preserves a known sign; adding opposite signs may produce positive, negative or zero, so this domain returns ⊤. Arithmetic follows the source’s idealized sign model. Its division rules do not model truncation or overflow in machine arithmetic."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "division-definition": {
+      "id": "division-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/division.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "nonzero"
+        },
+        {
+          "id": "zero-numerator"
+        },
+        {
+          "id": "zero-denominator"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source sign model gives +/+→+, −/−→+, +/−→− and 0/−→0. A zero denominator produces ⊥, including when the numerator is unknown. The denominator check is essential for reporting division by zero."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "worked-signs-definition": {
+      "id": "worked-signs-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/worked-signs.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "constants"
+        },
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        },
+        {
+          "id": "indices"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator and is undefined. The later array expressions are independent source-level checks; the lecture does not infer array element signs or runtime continuation after an exception."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "warnings-definition": {
+      "id": "warnings-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/warnings.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "division"
+        },
+        {
+          "id": "negative"
+        },
+        {
+          "id": "false-positive"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The sign example exposes a zero denominator at a/b and a negative index at arr[y]. It may also report a negative index at arr[a], because a is abstractly unknown. Concrete arithmetic gives a=10+(−1)=9, so this third negative-index warning is a false positive. Array lengths and other bounds are unspecified."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "control-flow-definition": {
+      "id": "control-flow-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/control-flow.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "code"
+        },
+        {
+          "id": "nodes"
+        },
+        {
+          "id": "edges"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A control-flow graph, or CFG, represents statements or basic blocks as nodes and possible control transfers as edges. The source branch sets x=1, then assigns y=10 or y=−1, then computes z=x+y. The two incoming paths converge before the final computation."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "merge-definition": {
+      "id": "merge-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/merge.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "branches"
+        },
+        {
+          "id": "travel"
+        },
+        {
+          "id": "joined"
+        },
+        {
+          "id": "use"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "At the source branch, the incoming signs for y are positive and negative. Merging retains both possibilities, represented by ⊤ in the single-sign domain. The subsequent computation with x=+ produces z=⊤. Flow merging avoids retaining every path separately but loses precision."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "anatomy-definition": {
+      "id": "anatomy-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/anatomy.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "data"
+        },
+        {
+          "id": "transfer"
+        },
+        {
+          "id": "flow"
+        },
+        {
+          "id": "join"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Dataflow analysis propagates application-specific abstract information through a CFG. Abstraction chooses the information; transfer functions update it at statements; control-flow handling propagates and combines it along edges and at merges. The sign example instantiates each of these choices."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "may-must-definition": {
+      "id": "may-must-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/may-must.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "may"
+        },
+        {
+          "id": "must"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A may analysis reports facts that may hold and safely over-approximates possible facts. A must analysis reports guaranteed facts and safely under-approximates those guaranteed facts. The small fact-set diagram is illustrative. These approximation directions depend on the question; they are not interchangeable claims about covering all program behaviors."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "design-analysis-definition": {
+      "id": "design-analysis-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/design-analysis.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "abstract"
+        },
+        {
+          "id": "transfer"
+        },
+        {
+          "id": "merge"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Designing a dataflow analysis requires an abstraction for its data, transfer functions for statements, and control-flow handling for propagation and merges. Different applications make different choices. The sign analysis uses five abstract symbols and merges differing known signs into unknown."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "summary-definition": {
+      "id": "summary-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/summary.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "recall"
+        },
+        {
+          "id": "propagate"
+        },
+        {
+          "id": "conclude"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Static analysis can report useful errors before execution by abstracting values and applying safe propagation rules. In the sign example, transfer functions operate at statements and merges combine control-flow possibilities. Soundness, precision and analysis speed guide the choices."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "captionVisible": false
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}
