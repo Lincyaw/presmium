@@ -4,7 +4,16 @@
 
 在线放映：<https://profile.aoyangfang.top/presmium/se-course/testing-basics/slides/>，由 `.github/workflows/pages.yml` 随 `main` 构建；阅读版去掉末尾的 `slides/`。
 
-- `testing-basics/`：Testing Basics，19 页、83 步，其中 8 页可以在讲台上操作。讲稿在每一步的 narration 中。
+每讲是一份独立的 `index.pmd` 文稿，讲稿保存在各步骤的 narration 中：
+
+| 讲义 | 页面 / 步骤 | 目录 |
+|---|---|---|
+| Testing Basics | 19 / 83 | [testing-basics](testing-basics/) |
+| Requirements and Modeling | 25 / 90 | [requirements-modeling](requirements-modeling/) |
+| Test Case Reduction | 16 / 62 | [reduction](reduction/) |
+| Symbolic Execution | 24 / 97 | [symbolic-execution](symbolic-execution/) |
+
+新增课程先在 `progress/<课程>.json` 认领 PDF，再在自己的目录规划与制作；已完成和正在制作的状态均由各自记录维护。制作流程见 [SOP.md](SOP.md)。
 
 ```sh
 pnpm install                 # 在仓库根目录，Node 24.22.3 或 26.13.1 以上
@@ -17,6 +26,8 @@ pnpm exec sirv preview --dev --port 4470   # 打开 http://localhost:4470/slides
 pnpm check:slides            # 五种屏幕尺寸：滚动条、溢出、裁切、重叠
 pnpm check:transitions       # 翻页过程逐帧检查
 ```
+
+上面的 `check`、`preview` 和两个检查脚本默认针对 Testing Basics。其他讲义使用 `pnpm exec presmium check reduction --json`、`pnpm exec presmium build reduction --to web,slides`，将 `reduction` 替换为对应目录。各课 README 给出自己的放映与导出说明。
 
 转换其他 PPT 的流程、分工和检查见 [SOP.md](SOP.md)，制作规则见 [AGENT-BRIEF.md](AGENT-BRIEF.md)，这一讲的设计与取舍见 [storyboard.md](storyboard.md)。
 
