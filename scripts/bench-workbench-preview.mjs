@@ -53,7 +53,7 @@ const result = {
   measuredAt: new Date().toISOString(),
   runtime: { node: process.version, platform: platform(), arch: arch(), logicalCpus: availableParallelism(), memoryBytes: totalmem() },
   rounds,
-  fixture: values.example ? 'example' : 'workbench',
+  fixture: values.example ? 'example' : 'presentation-controls',
   // Each run has a fresh service state directory and a fresh browser context.
   // Later first opens still share the existing process and dependency caches.
   loadAtStart: loadavg(),
@@ -101,7 +101,7 @@ try {
     fixture = mkdtempSync(join(tmpdir(), 'presmium-bench-example-'))
     execFileSync(process.execPath, [join(root, 'examples/gallery/try.mjs'), fixture], { stdio: 'ignore' })
   }
-  studio = await startStudio({ port: await freePort(), prefix: 'bench-preview', isolateClient: true, ...fixture ? { fixture } : {} })
+  studio = await startStudio({ port: await freePort(), prefix: 'bench-preview', isolateClient: true, fixture: fixture ?? join(root, 'e2e/fixtures/presentation-controls') })
   result.boot.studioReadyMs = performance.now() - bootStarted
   if (interrupted) throw new Error('Benchmark interrupted')
   const browserStarted = performance.now()
@@ -114,7 +114,7 @@ try {
     const sample = { clicked: 0, ready: 0 }
     Object.assign(window, { __previewBench: sample })
     document.addEventListener('click', event => {
-      if (event.target instanceof Element && event.target.closest('.pmw-home__open')) {
+      if (event.target instanceof Element && event.target.closest('button[aria-label="放映"], button[aria-label="Present"]')) {
         sample.clicked = performance.now()
         sample.ready = 0
       }
@@ -143,18 +143,21 @@ try {
 
   const workbenchStarted = performance.now()
   await studio.open(page)
-  await page.locator('.pmw-home__card').first().waitFor({ state: 'visible' })
+  await page.getByRole('treeitem').first().waitFor({ state: 'visible' })
   result.boot.workbenchOpenMs = performance.now() - workbenchStarted
   result.boot.totalMs = performance.now() - bootStarted
   console.error(`Studio and workbench ready: ${Math.round(result.boot.totalMs)} ms`)
   save()
 
-  const titles = values.example ? ['冒泡排序', '代码写成的动画'] : ['分词入门', 'Second lecture']
+  const titles = values.example ? ['冒泡排序', '代码写成的动画'] : ['紧凑放映', 'Compact presentation']
   for (let index = 0; index < 2 + rounds; index++) {
     if (interrupted) throw new Error('Benchmark interrupted')
-    if (await page.locator('.pmw-home__card:visible').count() === 0) await page.locator('[data-activity="documents"]').click()
+    if (index > 0) {
+      await page.keyboard.press('Escape')
+      await page.locator('.pmw-document[data-workspace=content] .pm-document-editor').waitFor({ state: 'visible' })
+    }
     const title = titles[index % titles.length]
-    const open = page.locator('.pmw-home__card').filter({ hasText: title }).locator('.pmw-home__open')
+    const open = page.getByRole('treeitem').filter({ hasText: title }).locator('.pm-ui-doc-tree__title')
     await open.waitFor({ state: 'visible' })
     const errorStart = result.pageErrors.length
     const row = {
@@ -170,8 +173,15 @@ try {
     active = row
     const started = performance.now()
     await open.click()
+    await page.locator('.pm-document-editor').waitFor({ state: 'visible' })
+    await page.waitForFunction(title => document.querySelector('.pm-document-editor')?.textContent?.includes(title), title)
+    row.editorOpenMs = performance.now() - started
+    const presentationStarted = performance.now()
+    await page.getByRole('toolbar', { name: /^(命令|Commands)$/ }).getByRole('button', { name: /^(放映|Present)$/ }).click()
     await page.locator('.pmw-preview[data-ready="true"]').waitFor({ state: 'visible', timeout: 90_000 })
-    await page.frameLocator('.pmw-preview__frame').locator('.pm-section').first().waitFor({ state: 'visible', timeout: 30_000 })
+    await page.frameLocator('.pmw-preview__frame').locator('.pm-slide').first().waitFor({ state: 'visible', timeout: 30_000 })
+    row.presentationMs = performance.now() - presentationStarted
+    row.frameInstance = await page.frameLocator('.pmw-preview__frame').locator('html').evaluate(() => window.__presmiumBenchInstance ??= `${performance.timeOrigin}:${Math.random()}`)
     row.elapsedMs = performance.now() - started
     row.clickToReadyMs = await page.evaluate(() => {
       const { clicked, ready } = window.__previewBench

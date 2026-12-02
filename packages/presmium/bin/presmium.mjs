@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createJiti } from 'jiti'
 
 const own = realpathSync(fileURLToPath(new URL('..', import.meta.url)))
+const seed = join(own, 'build', 'viewer')
+if (!process.env.PRESMIUM_VIEWER_SEED && existsSync(seed)) process.env.PRESMIUM_VIEWER_SEED = seed
 
 const emitWarning = process.emitWarning
 process.emitWarning = (warning, ...args) => {

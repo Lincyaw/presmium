@@ -114,7 +114,10 @@ visible result.
 
 `node scripts/bench-workbench-preview.mjs <output>.json --rounds 3` times first opens and returns in one
 isolated workbench (`--example` for the example's documents). Keep address request, iframe load and compile
-time apart. For cache work check that the iframe and `window` are reused, a return loads no new scripts,
+time apart. It opens the source editor from the sidebar tree, then starts the presentation; editor readiness,
+presentation readiness and actual click-to-ready timings are separate fields. For cache work compare the recorded
+frame instances as well as requests: inline editor previews may finish loading during a presentation action.
+Check that the presentation iframe and `window` are reused, a return loads no new scripts for that frame,
 paused documents stop, at most two frames stay loaded per panel, and packages without both `restartable`
 declarations are destroyed instead (`docs/architecture.md` 1.1). When the owner asks for tests:
 `e2e/preview-cache.spec.ts`, and `pnpm exec playwright test e2e/perf.spec.ts --no-deps`.

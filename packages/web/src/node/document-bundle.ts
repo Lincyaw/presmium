@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { stripVTControlCharacters } from 'node:util'
@@ -26,8 +26,8 @@ import { appPlugin, quietDirectives, sharedSpecifiers } from './viewer-app.ts'
 const BUNDLE_MANIFEST = 'bundle.json'
 export const BUNDLE_ENTRY = 'document.js'
 const DOCUMENT_MODULE = '\0presmium-document-bundle:'
-// The check of a document's code (`presmium check`) bundles it here, apart from the builds' and the dev servers' bundles.
-const CHECK_DIR = '.presmium/web/check'
+/** Checks, previews and published forms consume the same dependency-validated code bundles. */
+export const documentBundleCache = (deckDir: string): string => join(deckDir, '.presmium', 'web', 'code')
 /** The findings of a document's code that does not bundle, the same in `presmium check`, a build and the preview. */
 export const CODE_CHECK = 'presmium.preview.code'
 const KEEP = 3
@@ -359,9 +359,13 @@ export async function buildDocumentBundle(input: DocumentBundleInput): Promise<D
   if (!code) return null
   const known = await freshBundle(input, code.key)
   if (known) return known
-  const work = join(input.outDir, `.build-${code.key}-${process.pid}`)
-  rmSync(work, { recursive: true, force: true })
-  mkdirSync(work, { recursive: true })
+  mkdirSync(input.outDir, { recursive: true })
+  const work = mkdtempSync(join(input.outDir, `.build-${code.key}-`))
+  try { return await bundleCode(input, code, work) }
+  finally { rmSync(work, { recursive: true, force: true }) }
+}
+
+async function bundleCode(input: DocumentBundleInput, code: NonNullable<Awaited<ReturnType<typeof documentCode>>>, work: string): Promise<DocumentBundle> {
   // Vite resolves symlinks, including macOS's /var -> /private/var temporary paths.
   const realWork = realpathSync(work)
   writeFileSync(join(work, 'entry.ts'), code.entry())
@@ -507,7 +511,6 @@ export async function buildDocumentBundle(input: DocumentBundleInput): Promise<D
       if (!existsSync(join(out, BUNDLE_MANIFEST))) throw error
     }
   }
-  rmSync(work, { recursive: true, force: true })
   // The document's last few bundles stay, for pages still loading an earlier one.
   const builds = readdirSync(input.outDir).filter(entry => !entry.startsWith('.')).map(entry => ({ dir: join(input.outDir, entry), time: statSync(join(input.outDir, entry)).mtimeMs })).sort((a, b) => b.time - a.time)
   for (const old of builds.slice(KEEP)) rmSync(old.dir, { recursive: true, force: true })
@@ -524,7 +527,7 @@ export async function checkDocumentCode(doc: IRDocument, ctx: RenderContext): Pr
   const input: DocumentBundleInput = {
     deckDir: ctx.deckDir,
     workspaceRoot: ctx.workspaceRoot,
-    outDir: join(ctx.deckDir, CHECK_DIR),
+    outDir: documentBundleCache(ctx.deckDir),
     externals: Object.keys(sharedSpecifiers(plugins)),
     nodePlugins: (ctx.nodeVitePlugins ?? []).map(({ entry, config }) => ({ entry, config })),
     components: documentComponents(doc),

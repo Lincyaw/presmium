@@ -39,13 +39,14 @@ export function PreviewPanel({ active = true, onPresentationAction, presentation
     const current = createPreviewPool(container.current, workbench, setStatus, document => {
       setLoads(n => n + 1)
       void workbench.openDocument(document)
-    }, action => presentationAction.current?.(action), { presentation, playbackKeys })
+    }, action => presentationAction.current?.(action))
     pool.current = current
     return () => { current.dispose(); pool.current = undefined }
-  }, [workbench, presentation, playbackKeys])
+  }, [workbench])
   useLayoutEffect(() => { pool.current?.confirmPresentation(confirmedRevision) }, [confirmedRevision])
   // A presentation takes the keyboard (arrows, space, Esc) once its frame can be seen, unless the author already focused something else.
   const keyboardTaken = useRef(false)
+  useEffect(() => { if (!active) keyboardTaken.current = false }, [active])
   useEffect(() => {
     if (!presentation || !active || !ready || keyboardTaken.current) return
     const frame = container.current?.querySelector<HTMLIFrameElement>('iframe[data-active="true"]:not([hidden])')
@@ -56,12 +57,12 @@ export function PreviewPanel({ active = true, onPresentationAction, presentation
   }, [presentation, active, ready, snapshotMatches, canvasGate])
   useLayoutEffect(() => {
     pool.current?.select(active && document !== undefined && !failure && !(renderer === 'slides' && preview && !preview.slides)
-      ? { document, renderer, address, title: t.previewTitle(title), reload: loads + reload }
+      ? { document, renderer, address, title: t.previewTitle(title), reload: loads + reload, presentation, playbackKeys }
       : undefined)
-  }, [active, document, renderer, address, title, loads, reload, failure, t, workbench])
+  }, [active, document, renderer, address, title, loads, reload, failure, t, workbench, presentation, playbackKeys])
 
   return (
-    <section className="pmw-preview" aria-label={t.preview} data-ready={(active && document !== undefined && ready && snapshotMatches) || undefined}>
+    <section className="pmw-preview" hidden={!active} aria-label={t.preview} data-ready={(active && document !== undefined && ready && snapshotMatches) || undefined}>
       {mismatch && <PmNotice tone="warn">{t.versionMismatch}</PmNotice>}
       {identityFailure && <PmNotice tone="danger" action={<PmButton small onClick={() => workbench.reloadPreview()}>{t.reloadPreview}</PmButton>}>{t.previewIdentityMismatch}</PmNotice>}
       {handshakeFailure && <PmNotice tone="danger" action={<PmButton small onClick={() => workbench.reloadPreview()}>{t.reloadPreview}</PmButton>}>{t.previewStalled}</PmNotice>}

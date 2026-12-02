@@ -38,15 +38,15 @@ index.pmd + 引用的代码与媒体
 
 **查看器**（`packages/web/src/node/viewer-app.ts`，页面在 `src/app/`）为一组插件打包一次，文稿只是数据；工作台、`dev`、`serve` 与构建的站点都用它。
 
-- Vite 构建，组件按需分块，共享模块经导入映射给出；缓存在 `$XDG_CACHE_HOME/presmium/viewer-app/`，按源码与插件指纹命名。`PRESMIUM_VIEWER_SEED` 指定只读预打包目录。
-- **文稿代码包**（`document-bundle.ts`）：文稿组件与插件的 `documentModules`，代码变了才重建，只改文字不重载。一个文件打包失败只影响载入它的部分：整体打包失败时，入口与文稿模块载入的每个部分（组件、场景、插件模块）各自单独打包，失败的部分改为以失败原因（文件、行与原因）拒绝的载入，像运行时出错的组件一样显示失败，其余照常。失败记在代码包中，预览、构建与检查都报告为 `presmium.preview.code` 错误，每个出错的文件一条。
+- Vite 构建，组件按需分块，共享模块经导入映射给出；缓存在 `$XDG_CACHE_HOME/presmium/viewer-app/`，按源码与插件指纹命名。主包在打包时准备官方插件的浏览器与服务端渲染资产，命令默认把它作为只读预打包目录；`PRESMIUM_VIEWER_SEED` 可指定其它目录。预打包只包含声明的插件集合，复用时核对核心与插件的版本或源码指纹，安装位置不影响匹配；额外插件与源码变化按需重新构建。
+- **文稿代码包**（`document-bundle.ts`）：文稿组件与插件的 `documentModules`，代码变了才重建，只改文字不重载。检查、预览与构建共用文稿的 `.presmium/web/code/` 缓存，每次构建使用独立临时目录并在结束时清理。一个文件打包失败只影响载入它的部分：整体打包失败时，入口与文稿模块载入的每个部分（组件、场景、插件模块）各自单独打包，失败的部分改为以失败原因（文件、行与原因）拒绝的载入，像运行时出错的组件一样显示失败，其余照常。失败记在代码包中，预览、构建与检查都报告为 `presmium.preview.code` 错误，每个出错的文件一条。
 - 复用失败代码包前，用 Vite 的公开解析器按构建条件重新解析其中的缺失导入。补齐文件、目录入口、包内子路径或安装已声明的依赖后会重新打包；仍无法解析时复用原诊断，不扫描依赖目录树。
 - 代码包复用同时核对每个源模块当前解析出的 TypeScript 配置，包括最近的 `tsconfig.json`、JSONC 与继承配置；有效选项变化或配置修复后重新打包。配置由 `get-tsconfig` 的公开接口解析，配置指纹进入代码包的不可变地址。
 - **站点**：查看器在 `_app/<键>/`；每份文稿有 `ir.json`、`search.json`（MiniSearch）、`_code/<键>/document.js`。每页先 SSR，浏览器再 hydrate。
 - **加载优先级**：页面先以高优先级预载查看器入口、它的直接依赖与 IR；文稿代码和场景模块以低优先级并行预载，后续讲授资源按当前位置的缓冲情况预取。
 - **当前画面**：独立幻灯片页面在初次挂载前应用地址中的页面与步骤，避免先准备第一页。代码包按模块记录发布图片及其静态依赖；页面框架加载完成后，只预载地址所选页的图片，随后由场景复用同一请求。网页的 SSR 水合仍先使用服务端状态，再应用地址中的位置。
 - **站点服务**（`site-server.ts`）：`<base>__app/` 下有 `ir`（`ETag`）、`events`（SSE）、`search`、`source`。工作台预览的文稿页面在文稿自己的路径下（`<文稿路径>?presmium-view=workbench&document=<目录>`），它相对自身引用的地址（例如场景从 `public/` 取的图片、到其他页面的链接）因此与网站上一致，不依赖请求的来源页面；`__app/view?document=<目录>` 重定向到这个地址。`dev` 中把 `/__presmium/` 代理到服务端。
-- **预览**：`preview` 等查看器与当前代码包就绪才答复，不以旧版本冒充当前版本；`prefetch=1` 只开始准备。每个面板最多两个 iframe。只有声明 `presmium.preview.restartable: true` 的包组成的预览可暂停复用。
+- **预览**：`preview` 等查看器与当前代码包就绪才答复，不以旧版本冒充当前版本；`prefetch=1` 只开始准备。每个面板最多两个 iframe，缓存身份包括文稿、渲染端与连接模式。编辑、阅读与放映切换共用预览池；隐藏时暂停，返回时刷新 IR、确认当前快照后恢复。只有声明 `presmium.preview.restartable: true` 的包组成的预览可暂停复用。
 
 **调度**：一个宿主进程一次一份顶层编译，`priority: 'interactive'` 优先；`compile({ signal })` 可取消，取消的结果不入缓存；保存事件合并 10 ms，新修改取消旧编译。
 
@@ -95,7 +95,7 @@ index.pmd + 引用的代码与媒体
 
 npm 名为 `@lincyaw/<目录名>`，例外是 `create-presmium` 与 `presmium-vscode`。其他目录：`templates/`（`env/`、`workspace/`、`plugin/`、`site/`）、`examples/gallery/`、`site/`（文档站）、`e2e/`、`scripts/`、`.changeset/`（`README.md` 是公开与私有的表）、`.agents/skills/`。
 
-公开包一组固定版本；工作台三个包各自 0.x。源码以 `.ts`、`.tsx` 发布，例外是 `presmium-vscode` 与 dsh 的客户端部分。CLI 经 jiti 加载 TS，Node 子进程以 `--import` 加载 `@lincyaw/kernel/node` 的 `strip-types.mjs`。`package.json` 的 `presmium.generated` 列出打包时生成的路径。
+公开包一组固定版本；工作台三个包各自 0.x。源码以 `.ts`、`.tsx` 发布；查看器资产、`presmium-vscode` 与 dsh 的客户端部分在打包时生成。CLI 经 jiti 加载 TS，版本、帮助、新建与技能命令按需载入自己的入口，启动时不载入编译器与工作区服务。轻量调用可使用内核公开的 `./contracts/document`、`./locale`、`./node/locale` 与 `./document-tree` 入口。Node 子进程以 `--import` 加载 `@lincyaw/kernel/node` 的 `strip-types.mjs`。`package.json` 的 `presmium.generated` 列出打包时生成的路径。
 
 ## 3. 包内分层
 

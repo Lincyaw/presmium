@@ -97,7 +97,7 @@ export function DocumentBlockPreview({ blockId, fallback }: { blockId: string, f
     const version = source.version
     setState(before => ({ ...before, status: 'loading', failure: undefined }))
     const preparing = () => { if (current) setState(before => (before.status === 'loading' ? { ...before, status: 'preparing' } : before)) }
-    void prepareDocumentPreview(workbench.client, { directory, version, fingerprint: source.fingerprint, project: source.projectRevision ?? 0 }, attempt > 0, preparing).then(snapshot => {
+    void prepareDocumentPreview(workbench.client, { directory, version, fingerprint: source.fingerprint, project: source.projectRevision ?? 0 }, attempt !== loadedAttempt, preparing).then(snapshot => {
       if (!current) return
       setState({ snapshot, status: 'loading' }); setLoadedVersion(version); setLoadedProject(source.projectRevision ?? 0); setLoadedAttempt(attempt)
     }, () => { if (current) fail('build') })

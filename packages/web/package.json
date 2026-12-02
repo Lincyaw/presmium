@@ -26,7 +26,8 @@
     "./presmium": "./src/node/presmium.ts",
     "./site": "./src/site/index.ts",
     "./slides": "./src/node/slides.ts",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./build": "./src/node/viewer-seed.ts"
   },
   "files": [
     "src"

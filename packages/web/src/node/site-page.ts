@@ -70,7 +70,8 @@ const STALE_RELOAD = `(() => {
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
 export function pageHtml(input: PageHtmlInput): string {
-  const { entry, appUrl, config } = input
+  const { entry, appUrl } = input
+  const config = entry.aliases ? { ...input.config, plugins: input.config.plugins?.map(name => Object.hasOwn(entry.aliases!, name) ? entry.aliases![name]! : name) } : input.config
   const imports = Object.fromEntries(Object.entries(input.shared).map(([specifier, file]) => [specifier, `${appUrl}${file}`]))
   const attributes = (tag: MetaTag) => Object.entries(tag).map(([name, value]) => `${name}="${escapeHtml(value)}"`).join(' ')
   const head = [

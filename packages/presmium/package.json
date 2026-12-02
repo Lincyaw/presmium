@@ -33,7 +33,8 @@
   },
   "files": [
     "bin",
-    "src"
+    "src",
+    "build/viewer"
   ],
   "dependencies": {
     "@lincyaw/cli": "workspace:*",
@@ -63,5 +64,13 @@
     "@lincyaw/web": "workspace:*",
     "create-presmium": "workspace:*",
     "jiti": "^2.7.0"
+  },
+  "scripts": {
+    "prepack": "node build/viewer.mjs"
+  },
+  "presmium": {
+    "generated": [
+      "build/viewer"
+    ]
   }
 }

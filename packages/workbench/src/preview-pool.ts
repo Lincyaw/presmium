@@ -16,6 +16,8 @@ export interface PreviewTarget {
   address?: string
   title: string
   reload: number
+  presentation?: boolean
+  playbackKeys?: boolean
 }
 
 /** The state of the selected preview's iframe. */
@@ -50,11 +52,11 @@ interface Entry {
  * Keeps the iframes of the last previews (at most two) in `container`, shows the selected one and pauses the others
  * (or removes those that cannot pause). `switchDocument` opens another document when a preview navigates to it.
  */
-export function createPreviewPool(container: HTMLElement, workbench: Workbench, onStatus: (status: PreviewFrameStatus) => void, switchDocument: (document: string) => void, presentationAction?: (action: PresentationAction) => void, options: { presentation?: boolean, playbackKeys?: boolean } = {}) {
+export function createPreviewPool(container: HTMLElement, workbench: Workbench, onStatus: (status: PreviewFrameStatus) => void, switchDocument: (document: string) => void, presentationAction?: (action: PresentationAction) => void) {
   const entries = new Map<string, Entry>()
   let confirmedRevision: string | undefined
   const confirm = (entry: Entry) => {
-    if (options.presentation && selected(entry) && confirmedRevision && entry.irRevision === confirmedRevision && entry.connection.capabilities.includes('presentation-confirmed')) entry.connection.send({ type: 'presentation-confirmed', revision: confirmedRevision })
+    if (entry.target.presentation && selected(entry) && confirmedRevision && entry.irRevision === confirmedRevision && entry.connection.capabilities.includes('presentation-confirmed')) entry.connection.send({ type: 'presentation-confirmed', revision: confirmedRevision })
   }
   let desired: PreviewTarget | undefined
   let signature = ''
@@ -63,7 +65,7 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
   let requests = 0
   let uses = 0
   let disposed = false
-  const keyOf = (target: PreviewTarget) => JSON.stringify([target.document, target.renderer])
+  const keyOf = (target: PreviewTarget) => JSON.stringify([target.document, target.renderer, Boolean(target.presentation), Boolean(target.playbackKeys)])
   const selected = (entry: Entry) => !disposed && desired !== undefined && keyOf(desired) === entry.key
     && workbench.state.document === entry.target.document && workbench.state.previewRenderer === entry.target.renderer
 
@@ -215,7 +217,7 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
     // A write posted just before deactivation still needs a request-scoped
     // answer; the workbench decides whether it may run or must be deferred.
     if (report.type === 'blocks-edited' || report.type === 'edited') return workbench.handlePreviewReport(entry.target.document, entry.target.renderer, report, entry.connection)
-    if (report.type === 'position' && options.presentation && entry.irRevision !== confirmedRevision) return
+    if (report.type === 'position' && entry.target.presentation && entry.irRevision !== confirmedRevision) return
     if (report.type === 'updated') { entry.irRevision = report.revision; confirm(entry) }
     if (report.type === 'report') {
       const key = JSON.stringify([report.level, report.plugin, report.message, report.section])
@@ -241,7 +243,7 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
         if (selected(entry)) onStatus({ ready: false, mismatch: true })
         destroy(entry)
       },
-    }, { dark: workbench.state.isDark, presentation: options.presentation, playbackKeys: options.playbackKeys, subscribeEvents: workbench.client.subscribePreviewEvents })
+    }, { dark: workbench.state.isDark, presentation: target.presentation, playbackKeys: target.playbackKeys, subscribeEvents: workbench.client.subscribePreviewEvents })
     const entry: Entry = { key, target, frame, connection, ready: false, active: true, generation: 0, used: ++uses, problems: new Map() }
     entries.set(key, entry)
     hide(entry)
@@ -268,7 +270,7 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
       const known = key && entries.get(key)
       const address = target?.address ?? (known ? known.target.address : undefined)
       const next = target ? JSON.stringify([key, address, target.reload]) : ''
-      const reload = target !== undefined && desired !== undefined && key === keyOf(desired) && target.reload !== desired.reload
+      const reload = target !== undefined && Boolean(known && target.reload !== known.target.reload)
       desired = target
       if (signature === next) return
       signature = next

@@ -1,6 +1,5 @@
 import { existsSync, statSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -24,6 +23,8 @@ import { exportScript, importScript, ScriptError } from './script.ts'
 import { runSpeechKey, SpeechKeyFailure } from './speech-key.ts'
 import { runVoiceover, VoiceoverFailure } from './voiceover.ts'
 import { mcpWorkspaceSession } from './mcp-workspace.ts'
+import { resolveInstalled } from './installation.ts'
+import { COMMAND_OPTIONS as OPTIONS, parseCommandArgs } from './command.ts'
 
 const BUNDLED = fileURLToPath(new URL('..', import.meta.url))
 const PRESMIUM_BIN = fileURLToPath(new URL('../bin/presmium.mjs', import.meta.url))
@@ -37,13 +38,6 @@ export interface MainOptions {
 
 const t = CLI_MESSAGES[systemLocale()]
 
-const OPTIONS = {
-  'build': ['to', 'out', 'audience'],
-  'dev': ['to', 'out', 'server-port', 'allow'],
-  'ir': ['out'],
-  'check': ['json', 'update-lock', 'env', 'audience', 'external-links'],
-  'serve': ['port', 'host', 'operator-dir', 'preview-origin', 'public-url', 'allow'],
-} as const
 
 type Name = keyof typeof OPTIONS
 
@@ -72,12 +66,6 @@ export async function main(argv: string[], options: MainOptions = {}): Promise<n
   // Every compiler of this process and of the processes it starts, a plugin's own included, finds the official
   // plugins in this installation when the project does not install them.
   process.env[INSTALLATION_VARIABLE] = bundled
-  if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
-    process.stdout.write(`${(JSON.parse(await readFile(join(bundled, 'package.json'), 'utf8')) as { version: string }).version}\n`)
-    return 0
-  }
-  if (argv[0] === 'new') return runNewCommand(argv.slice(1), bundled)
-  if (argv[0] === 'skills') return (await import('@lincyaw/skills')).main(argv.slice(1))
   if (argv[0] === 'studio') return runStudioCommand(argv.slice(1), bundled, options.bin ?? PRESMIUM_BIN)
   if (argv[0] === 'mcp') return runMcpCommand(argv.slice(1), bundled)
   if (argv[0] === 'import') return runImportCommand(argv.slice(1))
@@ -111,27 +99,7 @@ export async function main(argv: string[], options: MainOptions = {}): Promise<n
 }
 
 function parseCommand(argv: string[]): Command | 'help' {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      'to': { type: 'string' },
-      'out': { type: 'string' },
-      'json': { type: 'boolean', default: false },
-      'update-lock': { type: 'boolean', default: false },
-      'env': { type: 'boolean', default: false },
-      'audience': { type: 'string' },
-      'external-links': { type: 'boolean', default: false },
-      'server-port': { type: 'string' },
-      'allow': { type: 'string' },
-      'operator-dir': { type: 'string' },
-      'port': { type: 'string' },
-      'host': { type: 'string' },
-      'preview-origin': { type: 'string', multiple: true },
-      'public-url': { type: 'string' },
-      'help': { type: 'boolean', short: 'h', default: false },
-    },
-  })
+  const { values, positionals } = parseCommandArgs(argv)
   if (values.help) return 'help'
   const [name, deck = '.', ...extra] = positionals
   if (!name) throw new Error(t.missingCommand)
@@ -333,26 +301,6 @@ async function runServeCommand(command: Command, bundled: string): Promise<numbe
     process.removeListener('SIGTERM', quit)
     if (parentPipe) { process.stdin.removeListener('end', quit); process.stdin.pause() }
   }
-}
-
-function resolveInstalled(name: string, bundled: string): string | undefined {
-  for (const from of [pathToFileURL(join(bundled, 'package.json')).href, import.meta.url, pathToFileURL(join(process.cwd(), 'package.json')).href]) {
-    try {
-      return createRequire(from).resolve(name)
-    } catch {
-    }
-  }
-  return undefined
-}
-
-async function runNewCommand(argv: string[], bundled: string): Promise<number> {
-  const entry = resolveInstalled('create-presmium', bundled)
-  if (!entry) {
-    process.stderr.write(`${t.newMissing}\n`)
-    return 2
-  }
-  const { main: createMain } = await createJiti(import.meta.url).import<{ main(argv: string[]): Promise<number> }>(entry)
-  return createMain(argv)
 }
 
 /** Markdown notes to documents; prints what it wrote and the links it could not resolve. */

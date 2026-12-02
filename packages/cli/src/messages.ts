@@ -1,5 +1,6 @@
-export { systemLocale } from '@lincyaw/kernel/node'
-import { DOCUMENT_ENTRY, zhSpaced } from '@lincyaw/kernel'
+export { systemLocale } from '@lincyaw/kernel/node/locale'
+import { DOCUMENT_ENTRY } from '@lincyaw/kernel/contracts/document'
+import { zhSpaced } from '@lincyaw/kernel/locale'
 import type { Locale } from '@lincyaw/kernel'
 import type { SpeechSettingsError } from '@lincyaw/kernel/node'
 import type { ScriptError } from './script.ts'

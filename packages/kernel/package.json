@@ -28,7 +28,11 @@
     "./ir": "./src/ir.ts",
     "./node": "./src/node/index.ts",
     "./reading": "./src/reading.ts",
-    "./runner.py": "./src/runner.py"
+    "./runner.py": "./src/runner.py",
+    "./locale": "./src/locale.ts",
+    "./node/locale": "./src/node/locale.ts",
+    "./contracts/document": "./src/contracts/document.ts",
+    "./document-tree": "./src/document-tree.ts"
   },
   "files": [
     "src"

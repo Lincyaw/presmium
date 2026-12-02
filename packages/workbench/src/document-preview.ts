@@ -6,7 +6,7 @@ import type { IrAnswer, PreviewAnswer, PreviewRenderer } from '@lincyaw/kernel'
 export interface DocumentPreview { address: string, revision: string, preview: PreviewAnswer }
 export interface CompiledDocumentPreview extends DocumentPreview { ir: IrAnswer }
 interface PreviewSource { directory: string, version: string, fingerprint: string, project: number }
-interface Prepared { work: Promise<DocumentPreview>, preparing: boolean, listeners: Set<() => void> }
+interface Prepared { work: Promise<DocumentPreview>, pending: boolean, preparing: boolean, listeners: Set<() => void> }
 const prepared = new WeakMap<WorkspaceClient, Map<string, Prepared>>()
 const PREPARING_MAX_DELAY_MS = 5000
 
@@ -95,17 +95,21 @@ export function prepareDocumentPreview(client: WorkspaceClient, source: PreviewS
   if (retry) cache.delete(key)
   let entry = cache.get(key)
   if (!entry) {
-    const created: Prepared = { work: undefined!, preparing: false, listeners: new Set() }
+    const created: Prepared = { work: undefined!, pending: true, preparing: false, listeners: new Set() }
     created.work = compileDocumentPreview(client, source, undefined, 'inline-preview', () => {
       created.preparing = true
       for (const listener of created.listeners) listener()
     }).then(({ address, revision, preview }) => ({ address, revision, preview }))
     entry = created
     cache.set(key, entry)
-    created.work.catch(() => { if (cache?.get(key) === created) cache.delete(key) }).finally(() => created.listeners.clear())
+    created.work.catch(() => { if (cache?.get(key) === created) cache.delete(key) }).finally(() => {
+      created.pending = false
+      created.preparing = false
+      created.listeners.clear()
+    })
     while (cache.size > 8) cache.delete(cache.keys().next().value!)
   }
-  if (onPreparing) {
+  if (onPreparing && entry.pending) {
     if (entry.preparing) onPreparing()
     entry.listeners.add(onPreparing)
   }

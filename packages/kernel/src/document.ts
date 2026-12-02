@@ -1,5 +1,5 @@
 import { Validator } from '@cfworker/json-schema'
-import { DOCUMENT_JSON_SCHEMA } from './document-schema.ts'
+import { DOCUMENT_JSON_SCHEMA, DOCUMENT_VALIDATION_SCHEMA } from './document-schema.ts'
 import { isRecord } from './errors.ts'
 import { captionSourceFingerprint, captionTimingProblem, stepCaptionText } from './document-caption-timings.ts'
 import { validateDocumentParameters } from './parameters.ts'
@@ -14,6 +14,7 @@ export { DOCUMENT_ENTRY, DOCUMENT_SCHEMA_VERSION } from './contracts/document.ts
 export const DOCUMENT_UPGRADE_CODE = 'document.schema-upgrade'
 
 const structural = new Validator(DOCUMENT_JSON_SCHEMA, '2020-12', false)
+const fastStructural = new Validator(DOCUMENT_VALIDATION_SCHEMA, '2020-12')
 const escape = (key: string) => key.replaceAll('~', '~0').replaceAll('/', '~1')
 const at = (path: string, key: string | number) => `${path}/${escape(String(key))}`
 const own = (table: object, key: string) => Object.hasOwn(table, key)
@@ -42,7 +43,10 @@ export function validateDocument(value: unknown): DocumentValidation {
     return { issues }
   }
   let checked
-  try { checked = structural.validate(value) }
+  try {
+    checked = fastStructural.validate(value)
+    if (!checked.valid) checked = structural.validate(value)
+  }
   catch (error) { issue('', 'schema.invalid', error instanceof Error ? error.message : 'Document schema validation failed.'); return { issues } }
   if (!checked.valid) {
     for (const error of checked.errors.slice(0, 100)) issue(error.instanceLocation.replace(/^#/, ''), `schema.${error.keyword}`, error.error)

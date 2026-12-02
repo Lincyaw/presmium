@@ -158,6 +158,8 @@ IRDocument ──► web · slides（同一查看器）· notebook · lecture �
 
 `validateDocument` 是 Web、agent、直接改文件与编译器共用的边界，检查格式版本、ID、引用、内容所有权、步骤归属、参数与状态、媒体范围；诊断 `DocumentIssue` 定位到 JSON 路径。
 
+结构校验的成功路径对互斥的节点类型标签选择首个有效分支；失败时使用公开 Schema 完整收集错误，诊断路径与顺序保持一致；结构通过后仍执行领域图校验。
+
 一次提交依次经过：版本检查（`baseDocumentVersion`）、语法与 Schema、领域约束、一个工作区事务内的原子保存与一次历史、异步编译。
 
 - `GET document` 返回内容与 `version`；`POST document/change` 提交 `DocumentEditOperation` 或完整替换。

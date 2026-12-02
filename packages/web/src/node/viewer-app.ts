@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { isRecord } from '@lincyaw/kernel'
-import { findInstalledPackage, FONT_LICENSE, fontLicense, packageExport } from '@lincyaw/kernel/node'
+import { findInstalledPackage, FONT_LICENSE, fontLicense, packageExport, packageOf } from '@lincyaw/kernel/node'
 import type { PresmiumNodePlugin } from '@lincyaw/kernel'
 import { collectBrowserModules, emptyClientModules } from './client-modules.ts'
 
@@ -83,6 +83,12 @@ export interface ViewerAppManifest {
   shared: Record<string, string>
   documentModules: string[]
   builtAt: string
+  /** Static imports by package-relative source identity, portable across installations. */
+  moduleImports?: Record<string, string[]>
+  /** A packaged seed also matches the exact source checkout it was built from. */
+  source?: { core: string, plugins: Record<string, string> }
+  /** Document plugin paths bound to the package names of a compatible packaged registry. */
+  aliases?: Record<string, string>
 }
 
 export interface ViewerApp {
@@ -95,6 +101,7 @@ export interface AppEntry {
   script: string
   css: string[]
   preload: string[]
+  aliases?: Record<string, string>
 }
 
 interface BuildManifestChunk {
@@ -129,7 +136,7 @@ export function appEntry(app: ViewerApp): AppEntry {
   const main = Object.entries(chunks).find(([source, chunk]) => chunk.isEntry && source.endsWith('main.ts'))?.[1]
   if (!main) throw new Error(`the viewer app at ${app.dir} has no entry in its build manifest`)
   const { files, css } = staticImports(chunks, main.imports)
-  return { script: main.file, css: [...new Set([...main.css ?? [], ...css])], preload: [...files] }
+  return { script: main.file, css: [...new Set([...main.css ?? [], ...css])], preload: [...files], ...app.manifest.aliases ? { aliases: app.manifest.aliases } : {} }
 }
 
 /**
@@ -141,7 +148,12 @@ export function appModuleImports(app: ViewerApp, { files = [], sources = [] }: {
   const chunks = buildManifest(app)
   const wanted = new Set([...files, ...sources.map(source => resolve(source))])
   const keys = Object.entries(chunks).filter(([key, chunk]) => wanted.has(chunk.file) || wanted.has(resolve(app.dir, key))).map(([key]) => key)
-  return [...staticImports(chunks, keys).files]
+  return [...new Set([...staticImports(chunks, keys).files, ...sources.flatMap(source => app.manifest.moduleImports?.[moduleIdentity(source)] ?? [])])]
+}
+
+function moduleIdentity(file: string): string {
+  const dir = packageOf(file)
+  return dir ? `${String(readPackageManifest(dir).name)}/${relative(dir, file).split(sep).join('/')}` : resolve(file)
 }
 
 /** Where viewer apps are kept: the user's cache, shared by every workspace and session. */
@@ -163,8 +175,7 @@ export function fingerprint(dir: string): string {
   const real = realpathSync(dir)
   const hash = createHash('sha256')
   if (real.split(sep).includes('node_modules')) {
-    const { name, version } = readPackageManifest(real)
-    return hash.update(`${String(name)}@${String(version)}`).digest('hex').slice(0, 16)
+    return packageFingerprint(real)
   }
   const walk = (at: string) => {
     for (const entry of readdirSync(at, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -181,6 +192,12 @@ export function fingerprint(dir: string): string {
   return hash.digest('hex').slice(0, 16)
 }
 
+/** Published packages are immutable under their name and version, independently of their installation path. */
+export function packageFingerprint(dir: string): string {
+  const { name, version } = readPackageManifest(dir)
+  return createHash('sha256').update(`${String(name)}@${String(version)}`).digest('hex').slice(0, 16)
+}
+
 /** Presmium's packages the app runs, where the web renderer finds them (the design system through the host). */
 function ownPackages(): Map<string, string> {
   const found = new Map<string, string>()
@@ -193,11 +210,11 @@ function ownPackages(): Map<string, string> {
 }
 
 /** The sources of the app itself and of Presmium's packages it runs, with the versions of the tools that build it. */
-export function coreFingerprint(): string {
+export function coreFingerprint(fingerprintOf: (dir: string) => string = fingerprint): string {
   const require = createRequire(join(WEB_DIR, 'package.json'))
   const versions = ['vite', 'react', 'react-dom'].map(name => `${name}@${String((require(`${name}/package.json`) as { version: string }).version)}`)
   const dirs = [WEB_DIR, ...ownPackages().values()]
-  return createHash('sha256').update([...versions, ...dirs.map(fingerprint)].join('\n')).digest('hex').slice(0, 16)
+  return createHash('sha256').update([...versions, ...dirs.map(fingerprintOf)].join('\n')).digest('hex').slice(0, 16)
 }
 
 /** The node entry of a plugin package (its `./presmium` export), loaded. */
@@ -258,7 +275,7 @@ const keyOf = (core: string, plugins: readonly AppPlugin[]) =>
   createHash('sha256').update([core, ...plugins.map(p => `${p.name}:${p.fingerprint}`).sort()].join('\n')).digest('hex').slice(0, 16)
 
 /** The newest app under `cacheDir` built with every one of `plugins` as they are now, if there is one. */
-export function findViewerApp(cacheDir: string, core: string, plugins: readonly AppPlugin[]): ViewerApp | undefined {
+export function findViewerApp(cacheDir: string, core: string, plugins: readonly AppPlugin[], options: { exactPlugins?: boolean } = {}): ViewerApp | undefined {
   const seed = process.env.PRESMIUM_VIEWER_SEED
   const roots = [...new Set([cacheDir, ...seed ? [seed] : []])]
   let found: ViewerApp | undefined
@@ -266,8 +283,18 @@ export function findViewerApp(cacheDir: string, core: string, plugins: readonly 
     const file = join(root, entry, APP_MANIFEST)
     if (entry.startsWith('.') || !existsSync(file)) continue
     try {
-      const manifest = JSON.parse(readFileSync(file, 'utf8')) as ViewerAppManifest
-      if (manifest.core !== core || !plugins.every(p => manifest.plugins[p.name] === p.fingerprint)) continue
+      let manifest = JSON.parse(readFileSync(file, 'utf8')) as ViewerAppManifest
+      if (manifest.core !== core && manifest.source?.core === core) manifest = { ...manifest, ...manifest.source }
+      if (manifest.core !== core) continue
+      if (options.exactPlugins && (Object.keys(manifest.plugins).length !== plugins.length || plugins.some(plugin => !Object.hasOwn(manifest.plugins, plugin.name)))) continue
+      const aliases: Record<string, string> = { ...manifest.aliases }
+      if (!plugins.every(plugin => {
+        if (manifest.plugins[plugin.name] === plugin.fingerprint) return true
+        if (manifest.plugins[plugin.packageName] !== plugin.fingerprint) return false
+        aliases[plugin.name] = plugin.packageName
+        return true
+      })) continue
+      manifest = { ...manifest, aliases, plugins: { ...manifest.plugins, ...Object.fromEntries(plugins.map(plugin => [plugin.name, plugin.fingerprint])) } }
       if (!found || manifest.builtAt > found.manifest.builtAt) found = { dir: join(root, entry), manifest }
     } catch {}
   }
@@ -352,9 +379,9 @@ export function sharedSpecifiers(plugins: readonly AppPlugin[]): Record<string, 
 }
 
 /** Builds the viewer app for `plugins` into `cacheDir`, unless one is there already, and returns it. */
-export async function buildViewerApp(cacheDir: string, plugins: readonly AppPlugin[]): Promise<ViewerApp> {
+export async function buildViewerApp(cacheDir: string, plugins: readonly AppPlugin[], options: { exactPlugins?: boolean } = {}): Promise<ViewerApp> {
   const core = coreFingerprint()
-  const known = findViewerApp(cacheDir, core, plugins)
+  const known = findViewerApp(cacheDir, core, plugins, options)
   if (known) return known
   const key = keyOf(core, plugins)
   const out = join(cacheDir, key)
@@ -448,6 +475,11 @@ export async function buildViewerApp(cacheDir: string, plugins: readonly AppPlug
     },
   })
   const manifest: ViewerAppManifest = { key, core, plugins: Object.fromEntries(plugins.map(p => [p.name, p.fingerprint])), shared, documentModules, builtAt: new Date().toISOString() }
+  const chunks = buildManifest({ dir: join(work, 'out'), manifest })
+  manifest.moduleImports = Object.fromEntries(plugins.flatMap(plugin => [...Object.values(plugin.components), ...plugin.plugins, ...plugin.viewers]).map(file => {
+    const keys = Object.keys(chunks).filter(key => resolve(work, key) === resolve(file))
+    return [moduleIdentity(file), [...staticImports(chunks, keys).files]]
+  }))
   writeFileSync(join(work, 'out', APP_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`)
   // The license of the fonts the app's styles bring, beside them wherever the app goes.
   mkdirSync(dirname(join(work, 'out', FONT_LICENSE)), { recursive: true })

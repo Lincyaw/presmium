@@ -394,8 +394,8 @@ export class Revisions implements RevisionService {
   }
 
   async status(paths: string[] = ['']): Promise<{ branch?: string, uncommitted: number }> {
-    const branch = await this.#git.tryOutput(['symbolic-ref', '--quiet', '--short', 'HEAD'])
-    return { ...branch.ok ? { branch: branch.output.trim() } : {}, uncommitted: (await this.#statusOf(paths)).length }
+    const [branch, files] = await Promise.all([this.#git.tryOutput(['symbolic-ref', '--quiet', '--short', 'HEAD']), this.#statusOf(paths)])
+    return { ...branch.ok ? { branch: branch.output.trim() } : {}, uncommitted: files.length }
   }
 
   async uncommittedFiles(paths: string[]): Promise<UncommittedFile[]> {

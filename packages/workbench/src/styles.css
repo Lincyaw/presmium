@@ -434,6 +434,8 @@
   background: var(--pm-color-canvas);
 }
 
+.pmw-preview[hidden] { display: none; }
+
 .pmw-preview > .pm-ui-notice,
 .pmw-preview__loading {
   margin: var(--pm-space-2);

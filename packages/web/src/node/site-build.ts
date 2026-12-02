@@ -8,7 +8,7 @@ import { FONT_LICENSE, fontLicense } from '@lincyaw/kernel/node'
 import { SitemapStream, streamToPromise } from 'sitemap'
 import { chapterRedirects, offlineEnabled, pageLink, SERVICE_WORKER, searchDocuments, sitePageLayout, translationPages, webPages } from '../domain/index.ts'
 import type { AppConfig, SiteConfig, SiteShell, WebPage } from '../domain/index.ts'
-import { BUNDLE_ENTRY, buildDocumentBundle, codeFindings, documentComponents, picturePreloads } from './document-bundle.ts'
+import { BUNDLE_ENTRY, buildDocumentBundle, codeFindings, documentBundleCache, documentComponents, picturePreloads } from './document-bundle.ts'
 import type { DocumentBundle } from './document-bundle.ts'
 import { writeServiceWorker } from './offline.ts'
 import { publishedDocument, publishedFile } from './publish.ts'
@@ -95,8 +95,7 @@ async function prepareApp(ctx: RenderContext, documents: readonly BuiltDocument[
   const dirs = new Map<string, string>()
   for (const { ctx: own } of documents) for (const name of own.plugins) if (own.pluginDirs[name]) dirs.set(name, own.pluginDirs[name]!)
   for (const name of ctx.plugins) if (ctx.pluginDirs[name]) dirs.set(name, ctx.pluginDirs[name]!)
-  const plugins = new Map<string, AppPlugin>()
-  for (const [name, dir] of dirs) plugins.set(name, await appPlugin(name, dir))
+  const plugins = new Map(await Promise.all([...dirs].map(async ([name, dir]) => [name, await appPlugin(name, dir)] as const)))
   const started = Date.now()
   const app = await buildViewerApp(viewerAppCache(), [...plugins.values()])
   const server = await import(pathToFileURL(await buildViewerServer(app, [...plugins.values()])).href) as ServerRender
@@ -121,7 +120,7 @@ async function documentFiles(ctx: RenderContext, built: Built, entry: BuiltDocum
   const bundle: DocumentBundle | null = await buildDocumentBundle({
     deckDir: own.deckDir,
     workspaceRoot: own.workspaceRoot,
-    outDir: join(ctx.workDir, 'bundles', segment(dir)),
+    outDir: documentBundleCache(own.deckDir),
     externals: Object.keys(built.app.manifest.shared),
     nodePlugins: entry.nodePlugins.map(({ entry: file, config }) => ({ entry: file, config })),
     components: documentComponents(entry.doc),

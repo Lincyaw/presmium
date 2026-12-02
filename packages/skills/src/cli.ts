@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util'
-import { systemLocale } from '@lincyaw/kernel/node'
+import { systemLocale } from '@lincyaw/kernel/node/locale'
 import { installBundledSkills } from './install.ts'
 import { MESSAGES } from './messages.ts'
 import { SkillError } from './resources.ts'

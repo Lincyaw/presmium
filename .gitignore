@@ -10,6 +10,7 @@ vendor/
 .claude/*
 !.claude/skills
 dist-web/
+packages/presmium/build/viewer/
 # Deck working directory: keep what belongs to the deck, ignore generated projects.
 **/.presmium/*
 !**/.presmium/freeze/

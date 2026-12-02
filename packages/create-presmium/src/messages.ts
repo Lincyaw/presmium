@@ -1,4 +1,4 @@
-export { systemLocale } from '@lincyaw/kernel/node'
+export { systemLocale } from '@lincyaw/kernel/node/locale'
 import type { ProjectKind } from './create.ts'
 
 export type Locale = 'zh-CN' | 'en'

@@ -21,6 +21,9 @@ presmium studio my-course                 # prints one address: open it in the b
 
 Editing and previewing in Studio need no language model; the AI assistant uses the key entered under *Settings → Model*. `presmium new --help` and `presmium --help` list the options and the other commands (`dev`, `check`, `build`, `serve`, `mcp`).
 
+The package includes the viewer's browser and server-rendering assets for the official plugins.
+Preview and build reuse these assets when their versions match; custom plugins and source changes prepare their own viewer.
+
 ## In a project
 
 To pin a version per project, let `pnpm create presmium` make the project: its `pnpm-workspace.yaml` already says which dependencies may run install scripts, so pnpm installs it without asking.

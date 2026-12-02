@@ -16,7 +16,7 @@ import { createProxyServer } from 'http-proxy-3'
 import send from 'send'
 import { chapterRedirects, searchDocuments, sitePageLayout, translationPages, UPDATE_EVENT, webPages } from '../domain/index.ts'
 import type { AppConfig, DevUpdateEvent, WebPage } from '../domain/index.ts'
-import { BUNDLE_ENTRY, codeFindings, documentComponents, findDocumentBundle } from './document-bundle.ts'
+import { BUNDLE_ENTRY, codeFindings, documentBundleCache, documentComponents, findDocumentBundle } from './document-bundle.ts'
 import type { DocumentBundle, DocumentBundleInput } from './document-bundle.ts'
 import { irRevisionOfJson, PublicationCache, publishedDocument } from './publish.ts'
 import { findRuntimeAsset, REVISION_HEADER, runtimeAssets, searchIndex } from './site-files.ts'
@@ -271,6 +271,9 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
    */
   const replace = (app: ViewerApp) => {
     const before = current
+    if (before?.manifest.key === app.manifest.key && before.manifest.core === app.manifest.core) app = { ...app, manifest: { ...app.manifest,
+      plugins: { ...before.manifest.plugins, ...app.manifest.plugins }, aliases: { ...before.manifest.aliases, ...app.manifest.aliases },
+    } }
     current = app
     if (!before || before.manifest.key === app.manifest.key) return
     const { core, plugins } = before.manifest
@@ -325,7 +328,7 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
   const bundleInput = (dir: string, deckDir: string, externals: readonly string[]): DocumentBundleInput => ({
     deckDir,
     workspaceRoot: ctx.workspaceRoot,
-    outDir: join(options.workDir, 'bundles', segment(dir)),
+    outDir: documentBundleCache(deckDir),
     externals: [...externals],
     nodePlugins: options.nodePlugins(dir).map(({ entry, config }) => ({ entry, config })),
     components: documentComponents(latest.get(dir)),
@@ -647,7 +650,13 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     const [kind, ...parts] = rest.split('/')
     const below = (n: number) => `/${parts.slice(n).join('/')}`
     if (kind === 'v' && parts.length >= 2) return serveFile(req, res, join(options.cacheDir, parts[0]!), below(1), true)
-    if (kind === 'd' && parts.length >= 3) return serveFile(req, res, join(options.workDir, 'bundles', parts[0]!, parts[1]!), below(2), true)
+    if (kind === 'd' && parts.length >= 3 && /^[a-f0-9]{16}-[a-f0-9]{8}$/.test(parts[1]!)) {
+      const dir = documents().find(dir => segment(dir) === parts[0])
+      if (dir !== undefined) {
+        const own = options.context(dir, await documentOf(dir))
+        return serveFile(req, res, join(documentBundleCache(own.deckDir), parts[1]!), below(2), true)
+      }
+    }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('not found')
   }
 

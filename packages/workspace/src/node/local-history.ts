@@ -69,6 +69,7 @@ export async function openLocalHistory(root: string, env: NodeJS.ProcessEnv = pr
 export async function captureLocalBaseline(git: Git, paths: string[], initial = false): Promise<void> {
   if (paths.some(path => isAbsolute(path) || leavesRoot(relative(git.root, resolve(git.root, path)).split(sep).join('/')) || path.split(/[\\/]/).includes('.git'))) throw new Error('history-path-outside-workspace')
   const literal = { GIT_LITERAL_PATHSPECS: '1' }
+  if (!initial && !(await git.output(['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all', '--', ...paths], { ...literal, GIT_OPTIONAL_LOCKS: '0' }))) return
   const tracked = new Set((await git.output(['ls-files', '-z', '--', ...paths], literal)).split('\0').filter(Boolean))
   const excluded = await git.run(['check-ignore', '-z', '--stdin'], {}, Buffer.from(paths.map(path => `${path}\0`).join('')))
   if (excluded.code !== 0 && excluded.code !== 1) throw new Error(excluded.stderr)

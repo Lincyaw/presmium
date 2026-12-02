@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { DOCUMENT_ENTRY, ranksAfter } from '@lincyaw/kernel'
+import { DOCUMENT_ENTRY } from '@lincyaw/kernel/contracts/document'
+import { ranksAfter } from '@lincyaw/kernel/document-tree'
 import type { PresmiumDocument } from '@lincyaw/kernel'
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
