@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.145
+
+### Patch Changes
+
+- 8fbc917: Keep document node view callbacks stable across save-status updates and reuse effective settings for each source snapshot to reduce unnecessary editor rendering.
+- @lincyaw/cli@1.0.0-rc.146
+  - @lincyaw/kernel@1.0.0-rc.146
+  - @lincyaw/mcp@1.0.0-rc.146
+  - @lincyaw/skills@1.0.0-rc.146
+
 ## 0.2.0-rc.144
 
 ### Patch Changes
