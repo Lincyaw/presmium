@@ -1,0 +1,26 @@
+{
+  "course": "Symbolic Execution",
+  "source": ".presmium/SymbolicExecution.pdf",
+  "document": "examples/se-course/symbolic-execution",
+  "owner": "codex-symbolic-execution-20261202",
+  "status": "complete",
+  "updated": "2026-12-02T15:26:18.754994+00:00",
+  "note": "24页97步制作与最终验收完成；包括浏览器动画/互动、阅读版、97页PPTX与PDF及英文讲稿。提交后由Reduction协调session统一发版。",
+  "pages": 24,
+  "storyboard": "examples/se-course/symbolic-execution/storyboard.md",
+  "steps": 97,
+  "preview": "http://127.0.0.1:4482/slides/",
+  "exports": ".presmium/course-work/symbolic-execution/exports",
+  "verification": {
+    "documentFindings": 0,
+    "allStateFiveViewportErrors": 0,
+    "allStateFiveViewportWarnings": 0,
+    "themeRestFrames": 194,
+    "directBackwardPairs": 24,
+    "fullTransitionPasses": 2,
+    "carrierSamples": 612,
+    "carrierCollisions": 0,
+    "coldRead": "final reader: no unresolved P0/P1/P2",
+    "suitesRun": false
+  }
+}

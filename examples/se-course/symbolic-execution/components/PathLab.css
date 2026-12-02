@@ -1,0 +1,23 @@
+.sex-lab { position: relative; width: 100%; color: var(--pm-color-ink); font-family: var(--pm-font-sans); }
+.sex-lab__svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 76; font-variant-numeric: tabular-nums; }
+.sex-lab__svg text { fill: var(--pm-color-ink); }
+.sex-lab__svg .sex-lab__code { font-family: var(--pm-font-mono); white-space: pre; }
+.sex-lab__panel { fill: var(--pm-color-surface); stroke: var(--pm-color-line-strong); stroke-width: .3; }
+.sex-lab__svg .sex-lab__concrete { fill: var(--pm-color-category-1); }
+.sex-lab__svg .sex-lab__symbolic { fill: var(--pm-color-category-2); }
+.sex-lab__svg .sex-lab__error { fill: var(--pm-color-danger); font-weight: 600; }
+.sex-lab__strong { font-weight: 600; }
+.sex-lab__svg .sex-lab__muted { fill: var(--pm-color-muted); }
+.sex-lab__controls { position: absolute; bottom: 0; inset-inline: var(--pm-space-3); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--pm-space-2); }
+.sex-lab__field { display: flex; align-items: center; gap: var(--pm-space-1); font-size: var(--pm-text-lg); }
+.sex-lab__field input { width: var(--pm-control-number-width); }
+.sex-lab__reading { display: none; }
+@media (max-width: 768px) {
+  .sex-lab--document .sex-lab__svg { display: none; }
+  .sex-lab__reading { display: block; }
+  .sex-lab__reading pre { white-space: pre-wrap; font-family: var(--pm-font-mono); font-size: var(--pm-text-md); line-height: var(--pm-leading-reading); }
+  .sex-lab__reading p { margin-block: var(--pm-space-2); }
+  .sex-lab__reading-error { color: var(--pm-color-danger); }
+  .sex-lab--document { padding-bottom: var(--pm-space-6); }
+  .sex-lab--document .sex-lab__controls { position: static; padding: var(--pm-space-2); }
+}

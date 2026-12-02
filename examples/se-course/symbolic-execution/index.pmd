@@ -1,0 +1,5335 @@
+{
+  "schemaVersion": 2,
+  "id": "se-symbolic-execution",
+  "placement": {
+    "parent": null,
+    "rank": "a3"
+  },
+  "metadata": {
+    "title": "Symbolic Execution",
+    "lang": "en",
+    "description": "From one concrete path to the next input: symbolic constraints, concolic testing and hybrid search. Based on the course by Pinjia He, CUHK Shenzhen.",
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-stage",
+      "../plugins/slide-fit"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    }
+  },
+  "sectionOrder": [
+    "next-input",
+    "formulas",
+    "sat",
+    "smt",
+    "symbolic-state",
+    "execution-tree",
+    "queries",
+    "solver-work",
+    "bug-checks",
+    "obstacles",
+    "concolic-loop",
+    "concolic-runs",
+    "path-lab",
+    "concretization",
+    "missed-errors",
+    "heap-input",
+    "heap-cycle",
+    "sage",
+    "breadth-depth",
+    "stateful",
+    "hybrid-loop",
+    "hybrid-example",
+    "tradeoffs",
+    "recap"
+  ],
+  "sections": {
+    "next-input": {
+      "id": "next-input",
+      "title": "One test follows one program path",
+      "level": 1,
+      "children": [
+        "next-input-read",
+        "next-input-view"
+      ],
+      "stepOrder": [
+        "next-input-seed",
+        "next-input-path",
+        "next-input-question"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "formulas": {
+      "id": "formulas",
+      "title": "A formula combines Boolean choices",
+      "level": 1,
+      "children": [
+        "formulas-read",
+        "formulas-view"
+      ],
+      "stepOrder": [
+        "formulas-propositions",
+        "formulas-literals",
+        "formulas-clause",
+        "formulas-cnf"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "sat": {
+      "id": "sat",
+      "title": "SAT asks for a satisfying assignment",
+      "level": 1,
+      "children": [
+        "sat-read",
+        "sat-view"
+      ],
+      "stepOrder": [
+        "sat-clauses",
+        "sat-assign",
+        "sat-evaluate",
+        "sat-model"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "smt": {
+      "id": "smt",
+      "title": "Theories give symbols their meaning",
+      "level": 1,
+      "children": [
+        "smt-read",
+        "smt-view"
+      ],
+      "stepOrder": [
+        "smt-terms",
+        "smt-substitute",
+        "smt-simplify",
+        "smt-array",
+        "smt-unsat"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "symbolic-state": {
+      "id": "symbolic-state",
+      "title": "Symbolic values describe many inputs",
+      "level": 1,
+      "children": [
+        "symbolic-state-read",
+        "symbolic-state-view"
+      ],
+      "stepOrder": [
+        "symbolic-state-concrete",
+        "symbolic-state-symbolic",
+        "symbolic-state-branch",
+        "symbolic-state-pc"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "execution-tree": {
+      "id": "execution-tree",
+      "title": "A branch divides the input space",
+      "level": 1,
+      "children": [
+        "execution-tree-read",
+        "execution-tree-view"
+      ],
+      "stepOrder": [
+        "execution-tree-root",
+        "execution-tree-fork",
+        "execution-tree-deeper",
+        "execution-tree-error"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "queries": {
+      "id": "queries",
+      "title": "Ask whether a branch is feasible",
+      "level": 1,
+      "children": [
+        "queries-read",
+        "queries-view"
+      ],
+      "stepOrder": [
+        "queries-prefix",
+        "queries-true",
+        "queries-false",
+        "queries-test"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "solver-work": {
+      "id": "solver-work",
+      "title": "Reuse work before asking the solver",
+      "level": 1,
+      "children": [
+        "solver-work-read",
+        "solver-work-view"
+      ],
+      "stepOrder": [
+        "solver-work-rewrite",
+        "solver-work-independent",
+        "solver-work-unsat-cache",
+        "solver-work-sat-cache"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "bug-checks": {
+      "id": "bug-checks",
+      "title": "Turn a fault condition into a query",
+      "level": 1,
+      "children": [
+        "bug-checks-read",
+        "bug-checks-view"
+      ],
+      "stepOrder": [
+        "bug-checks-division",
+        "bug-checks-fork",
+        "bug-checks-query",
+        "bug-checks-report"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "obstacles": {
+      "id": "obstacles",
+      "title": "Symbolic exploration meets practical limits",
+      "level": 1,
+      "children": [
+        "obstacles-read",
+        "obstacles-view"
+      ],
+      "stepOrder": [
+        "obstacles-tree",
+        "obstacles-growth",
+        "obstacles-models",
+        "obstacles-solver"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "concolic-loop": {
+      "id": "concolic-loop",
+      "title": "Run concretely and collect constraints",
+      "level": 1,
+      "children": [
+        "concolic-loop-read",
+        "concolic-loop-view"
+      ],
+      "stepOrder": [
+        "concolic-loop-seed",
+        "concolic-loop-collect",
+        "concolic-loop-flip",
+        "concolic-loop-solve"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "concolic-runs": {
+      "id": "concolic-runs",
+      "title": "A changed branch supplies the next test",
+      "level": 1,
+      "children": [
+        "concolic-runs-read",
+        "concolic-runs-view"
+      ],
+      "stepOrder": [
+        "concolic-runs-run1",
+        "concolic-runs-solve1",
+        "concolic-runs-run2",
+        "concolic-runs-solve2",
+        "concolic-runs-error"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "path-lab": {
+      "id": "path-lab",
+      "title": "Predict the path, then run the input",
+      "level": 1,
+      "children": [
+        "path-lab-read",
+        "path-lab-view"
+      ],
+      "stepOrder": [
+        "path-lab-choose",
+        "path-lab-run",
+        "path-lab-challenge",
+        "path-lab-answer"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "concretization": {
+      "id": "concretization",
+      "title": "A concrete value can unblock a query",
+      "level": 1,
+      "children": [
+        "concretization-read",
+        "concretization-view"
+      ],
+      "stepOrder": [
+        "concretization-hash",
+        "concretization-stuck",
+        "concretization-concrete",
+        "concretization-rerun"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "missed-errors": {
+      "id": "missed-errors",
+      "title": "Concretization can exclude unexplored inputs",
+      "level": 1,
+      "children": [
+        "missed-errors-read",
+        "missed-errors-view"
+      ],
+      "stepOrder": [
+        "missed-errors-code",
+        "missed-errors-path",
+        "missed-errors-replace",
+        "missed-errors-unsat"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "heap-input": {
+      "id": "heap-input",
+      "title": "A new input can change the heap",
+      "level": 1,
+      "children": [
+        "heap-input-read",
+        "heap-input-view"
+      ],
+      "stepOrder": [
+        "heap-input-null",
+        "heap-input-allocate",
+        "heap-input-compare",
+        "heap-input-solve-data"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "heap-cycle": {
+      "id": "heap-cycle",
+      "title": "Make next point to the same cell",
+      "level": 1,
+      "children": [
+        "heap-cycle-read",
+        "heap-cycle-view"
+      ],
+      "stepOrder": [
+        "heap-cycle-seed",
+        "heap-cycle-prefix",
+        "heap-cycle-flip",
+        "heap-cycle-cycle"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "sage": {
+      "id": "sage",
+      "title": "SAGE applies concolic testing to files",
+      "level": 1,
+      "children": [
+        "sage-read",
+        "sage-view"
+      ],
+      "stepOrder": [
+        "sage-pipeline",
+        "sage-collect",
+        "sage-mutate",
+        "sage-crash"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "breadth-depth": {
+      "id": "breadth-depth",
+      "title": "Search strategies reach different regions",
+      "level": 1,
+      "children": [
+        "breadth-depth-read",
+        "breadth-depth-view"
+      ],
+      "stepOrder": [
+        "breadth-depth-space",
+        "breadth-depth-concolic",
+        "breadth-depth-random",
+        "breadth-depth-compare"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "stateful": {
+      "id": "stateful",
+      "title": "State changes precede the target string",
+      "level": 1,
+      "children": [
+        "stateful-read",
+        "stateful-view"
+      ],
+      "stepOrder": [
+        "stateful-start",
+        "stateful-first",
+        "stateful-second",
+        "stateful-target"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "hybrid-loop": {
+      "id": "hybrid-loop",
+      "title": "Alternate depth and local exploration",
+      "level": 1,
+      "children": [
+        "hybrid-loop-read",
+        "hybrid-loop-view"
+      ],
+      "stepOrder": [
+        "hybrid-loop-random",
+        "hybrid-loop-checkpoint",
+        "hybrid-loop-concolic",
+        "hybrid-loop-restore"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "hybrid-example": {
+      "id": "hybrid-example",
+      "title": "Reach the state, then solve the string",
+      "level": 1,
+      "children": [
+        "hybrid-example-read",
+        "hybrid-example-view"
+      ],
+      "stepOrder": [
+        "hybrid-example-random",
+        "hybrid-example-checkpoint",
+        "hybrid-example-solve",
+        "hybrid-example-cover"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "tradeoffs": {
+      "id": "tradeoffs",
+      "title": "Use concrete and symbolic information",
+      "level": 1,
+      "children": [
+        "tradeoffs-read",
+        "tradeoffs-view"
+      ],
+      "stepOrder": [
+        "tradeoffs-se",
+        "tradeoffs-concolic",
+        "tradeoffs-hybrid",
+        "tradeoffs-limits"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "recap": {
+      "id": "recap",
+      "title": "Change a constraint to get the next input",
+      "level": 1,
+      "children": [
+        "recap-read",
+        "recap-view"
+      ],
+      "stepOrder": [
+        "recap-observe",
+        "recap-change",
+        "recap-solve",
+        "recap-iterate"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "blocks": {
+    "next-input-read": {
+      "id": "next-input-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "next-input-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "One test explores the path selected by its concrete inputs. In the running example, foo(v)=2v, z=foo(y), and ERROR is guarded by z=x and x>y+10. The seed (22,7) produces z=14 and misses the first guard. The lecture develops three connected methods: symbolic execution describes inputs along paths; concolic testing derives a new input from a concrete run; hybrid concolic testing alternates random exploration and concolic testing."
+            }
+          ]
+        },
+        {
+          "id": "next-input-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 12,14–16,29–31."
+            }
+          ]
+        }
+      ]
+    },
+    "next-input-view": {
+      "id": "next-input-view",
+      "type": "component",
+      "definitionId": "next-input-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "formulas-read": {
+      "id": "formulas-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "formulas-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A propositional formula is built from propositions and logical connectives. A literal is a variable or its negation. A clause joins literals with OR. Conjunctive normal form (CNF) joins one or more clauses with AND, so satisfying the formula requires satisfying every clause."
+            }
+          ]
+        },
+        {
+          "id": "formulas-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 3–4."
+            }
+          ]
+        }
+      ]
+    },
+    "formulas-view": {
+      "id": "formulas-view",
+      "type": "component",
+      "definitionId": "formulas-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "sat-read": {
+      "id": "sat-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "sat-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The SAT problem asks whether a Boolean formula has a satisfying assignment. For (b∨c)∧(¬a∨¬d)∧(¬b∨d), the assignment a=false, b=true, c=false, d=true makes each clause true. A satisfying assignment is a model. A formula with no satisfying assignment is UNSAT."
+            }
+          ]
+        },
+        {
+          "id": "sat-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 5."
+            }
+          ]
+        }
+      ]
+    },
+    "sat-view": {
+      "id": "sat-view",
+      "type": "component",
+      "definitionId": "sat-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "smt-read": {
+      "id": "smt-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "smt-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An uninterpreted function has an unspecified body but gives equal outputs for equal arguments. SMT extends Boolean satisfiability with background theories. The example b+2=c ∧ f(read(write(a,b,3),c−2))≠f(c−b+1) combines arithmetic, arrays and an uninterpreted function. Substituting c=b+2 simplifies the indices to b and 3. The array axiom read(write(a,b,3),b)=3 reduces the second conjunct to f(3)≠f(3), proving the formula UNSAT."
+            }
+          ]
+        },
+        {
+          "id": "smt-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 6–11."
+            }
+          ]
+        }
+      ]
+    },
+    "smt-view": {
+      "id": "smt-view",
+      "type": "component",
+      "definitionId": "smt-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "symbolic-state-read": {
+      "id": "symbolic-state-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "symbolic-state-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A symbolic state maps variables to expressions over the original inputs. After z=foo(y), the state contains x=x₀, y=y₀ and z=2y₀. At each branch, symbolic execution adds the condition or its negation to a path constraint (PC). A PC is the conjunction of conditions for the selected path. For the displayed seed (22,7), the PC is 2y₀≠x₀."
+            }
+          ]
+        },
+        {
+          "id": "symbolic-state-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 17–18,29–30."
+            }
+          ]
+        }
+      ]
+    },
+    "symbolic-state-view": {
+      "id": "symbolic-state-view",
+      "type": "component",
+      "definitionId": "symbolic-state-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "execution-tree-read": {
+      "id": "execution-tree-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "execution-tree-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A symbolic execution tree organizes feasible program paths by their branch decisions. For z=2b, the unequal branch has witness (a,b)=(0,1). The equal branch with a≤b+10 has witness (2,1). The equal branch with a>b+10 reaches ERROR and has witness (30,15). Each witness can be replayed as a concrete test."
+            }
+          ]
+        },
+        {
+          "id": "execution-tree-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 19–20."
+            }
+          ]
+        }
+      ]
+    },
+    "execution-tree-view": {
+      "id": "execution-tree-view",
+      "type": "component",
+      "definitionId": "execution-tree-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "queries-read": {
+      "id": "queries-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "queries-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "With prefix P=C₁∧…∧Cₙ, the true and false branch queries are P∧K and P∧¬K. SAT means a witness exists; UNSAT means that branch cannot occur under P. Counterexample queries obtain assignments that can be used as test inputs. Branch-query outcomes depend on the chosen prefix; the two outcomes pictured here illustrate a SAT branch and an UNSAT branch."
+            }
+          ]
+        },
+        {
+          "id": "queries-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 21."
+            }
+          ]
+        }
+      ]
+    },
+    "queries-view": {
+      "id": "queries-view",
+      "type": "component",
+      "definitionId": "queries-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "solver-work-read": {
+      "id": "solver-work-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "solver-work-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Expression rewriting, constraint simplification and separation of independent constraints reduce solver work. Cache results with their logical direction: supersets of an UNSAT set remain UNSAT; subsets of a SAT set remain SAT. A cached SAT assignment can also answer another query when it satisfies that query, which must be checked."
+            }
+          ]
+        },
+        {
+          "id": "solver-work-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 22–23."
+            }
+          ]
+        }
+      ]
+    },
+    "solver-work-view": {
+      "id": "solver-work-view",
+      "type": "component",
+      "definitionId": "solver-work-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "bug-checks-read": {
+      "id": "bug-checks-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "bug-checks-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Symbolic execution can use dedicated fault checkers. For y=x/z, query PC∧z=0 to find an input that reaches a zero divisor. The source also names buffer overflow, integer overflow and integer underflow. A checker must encode the condition for the particular kind of fault."
+            }
+          ]
+        },
+        {
+          "id": "bug-checks-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 24."
+            }
+          ]
+        }
+      ]
+    },
+    "bug-checks-view": {
+      "id": "bug-checks-view",
+      "type": "component",
+      "definitionId": "bug-checks-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "obstacles-read": {
+      "id": "obstacles-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "obstacles-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Classical symbolic execution faces loops and recursion, path explosion, heap modelling, solver limitations, environment modelling and difficulty reaching deep code. Loops may create infinitely many paths; finite branching can still produce exponentially many. These obstacles motivate combining concrete execution with symbolic analysis."
+            }
+          ]
+        },
+        {
+          "id": "obstacles-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 26."
+            }
+          ]
+        }
+      ]
+    },
+    "obstacles-view": {
+      "id": "obstacles-view",
+      "type": "component",
+      "definitionId": "obstacles-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "concolic-loop-read": {
+      "id": "concolic-loop-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "concolic-loop-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Concolic testing, also called dynamic symbolic execution, executes concrete inputs while collecting symbolic path constraints. To generate a new input, keep the preceding conditions and negate a selected branch condition, typically the last unexplored one. A satisfying assignment becomes the seed for the next run."
+            }
+          ]
+        },
+        {
+          "id": "concolic-loop-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 27–28."
+            }
+          ]
+        }
+      ]
+    },
+    "concolic-loop-view": {
+      "id": "concolic-loop-view",
+      "type": "component",
+      "definitionId": "concolic-loop-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "concolic-runs-read": {
+      "id": "concolic-runs-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "concolic-runs-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source starts from (22,7), which yields z=14 and PC 2y₀≠x₀. Negating that condition gives 2y₀=x₀ and the witness (2,1). That execution reaches the second branch but records x₀≤y₀+10. Preserve the equality and negate the second condition to obtain 2y₀=x₀ ∧ x₀>y₀+10, with witness (30,15). Replaying that witness reaches ERROR."
+            }
+          ]
+        },
+        {
+          "id": "concolic-runs-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 29–40."
+            }
+          ]
+        }
+      ]
+    },
+    "concolic-runs-view": {
+      "id": "concolic-runs-view",
+      "type": "component",
+      "definitionId": "concolic-runs-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "path-lab-read": {
+      "id": "path-lab-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "path-lab-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Use the classroom controls to replay the running program. Choose x and y, predict the route, and press Run. The three source presets reproduce the concolic sequence. To reach ERROR, satisfy 2y=x ∧ x>y+10; substituting x=2y shows that y>10 is sufficient with x=2y. The answer step uses the source witness (30,15)."
+            }
+          ]
+        },
+        {
+          "id": "path-lab-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 15,29–40."
+            }
+          ]
+        }
+      ]
+    },
+    "path-lab-view": {
+      "id": "path-lab-view",
+      "type": "component",
+      "definitionId": "path-lab-definition",
+      "parameters": {
+        "aspect": "160/76",
+        "phase": "choose"
+      }
+    },
+    "concretization-read": {
+      "id": "concretization-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "concretization-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "When foo(v)=secure_hash(v), a solver may be unable to solve secure_hash(y₀)=x₀. Concretization substitutes the observed y=7 into the query, yielding x₀=H where H=secure_hash(7). The source example uses an observed H greater than 17, so the rerun (H,7) reaches ERROR. H is an abbreviation for that observed output, not a newly calculated hash value."
+            }
+          ]
+        },
+        {
+          "id": "concretization-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 41–49."
+            }
+          ]
+        }
+      ]
+    },
+    "concretization-view": {
+      "id": "concretization-view",
+      "type": "component",
+      "definitionId": "concretization-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "missed-errors-read": {
+      "id": "missed-errors-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "missed-errors-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Concretization restricts the inputs considered by a query. In the source example, ERROR requires x≠y and foo(x)=foo(y). Substituting y=7 and x=22 makes the query UNSAT because the observed outputs differ. This does not decide the original symbolic question over other pairs. The source labels the lost exploration a false negative; it supplies no concrete collision witness."
+            }
+          ]
+        },
+        {
+          "id": "missed-errors-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 50–54."
+            }
+          ]
+        }
+      ]
+    },
+    "missed-errors-view": {
+      "id": "missed-errors-view",
+      "type": "component",
+      "definitionId": "missed-errors-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "heap-input-read": {
+      "id": "heap-input-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "heap-input-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The heap example changes foo(v) to 2v+1. Starting with x=236 and p=NULL, concolic testing first makes p non-null, pointing to a cell (data=634,next=NULL). Since foo(236)=473 differs from 634, the data guard fails. Solving the negated comparison yields x=1 and a non-null cell with data=3."
+            }
+          ]
+        },
+        {
+          "id": "heap-input-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 55–64."
+            }
+          ]
+        }
+      ]
+    },
+    "heap-input-view": {
+      "id": "heap-input-view",
+      "type": "component",
+      "definitionId": "heap-input-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "heap-cycle-read": {
+      "id": "heap-cycle-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "heap-cycle-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The last guard is p->next==p. With x=1, p non-null and data=3, changing next from NULL to p preserves all earlier conditions and creates a self-loop. The pointer must refer to the very same cell, rather than another cell with equal data."
+            }
+          ]
+        },
+        {
+          "id": "heap-cycle-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 65–74."
+            }
+          ]
+        }
+      ]
+    },
+    "heap-cycle-view": {
+      "id": "heap-cycle-view",
+      "type": "component",
+      "definitionId": "heap-cycle-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "sage-read": {
+      "id": "sage-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "sage-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An instrumented binary contains tracing code that records execution decisions. The source presents Microsoft SAGE (Scalable Automated Guided Execution) and a media-parser crash example. Its use of file input and binaries makes the concolic loop applicable across large applications. This page preserves the historical course example without asserting a current product status or new performance measurement."
+            }
+          ]
+        },
+        {
+          "id": "sage-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 75–76."
+            }
+          ]
+        }
+      ]
+    },
+    "sage-view": {
+      "id": "sage-view",
+      "type": "component",
+      "definitionId": "sage-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "breadth-depth-read": {
+      "id": "breadth-depth-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "breadth-depth-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "In the qualitative sketches, downward means later execution and sideways means alternative branch decisions. Coverage records which chosen targets, such as branches, have been reached. Reachable depth depends on the program and search budget. The source contrasts the broad, shallow exploration of concolic testing with the narrow, deep exploration of random testing. These are qualitative search sketches, not measured coverage areas. Combining the two can use a deep concrete execution as the starting point for systematic local exploration."
+            }
+          ]
+        },
+        {
+          "id": "breadth-depth-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 78–80."
+            }
+          ]
+        }
+      ]
+    },
+    "breadth-depth-view": {
+      "id": "breadth-depth-view",
+      "type": "component",
+      "definitionId": "breadth-depth-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "stateful-read": {
+      "id": "stateful-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "stateful-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The stateful example reads s and c repeatedly. A non-newline character changes state 0 to 1; a newline in state 1 changes it to 2. In state 2, the prefix s[0..3]=!CSE reaches COVER_ME. Random testing can reach the required state while the four-character target remains difficult to guess."
+            }
+          ]
+        },
+        {
+          "id": "stateful-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 81–82."
+            }
+          ]
+        }
+      ]
+    },
+    "stateful-view": {
+      "id": "stateful-view",
+      "type": "component",
+      "definitionId": "stateful-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "hybrid-loop-read": {
+      "id": "hybrid-loop-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "hybrid-loop-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The coverage criterion, required target, observation window and no-progress budgets are search settings; the source supplies no numeric values for them. Hybrid concolic testing interleaves random testing and concolic testing. The source pseudocode runs random testing until saturation, checkpoints, runs concolic testing while coverage increases, restores, and repeats until required coverage. The checkpoint is what connects deep random exploration to systematic local exploration."
+            }
+          ]
+        },
+        {
+          "id": "hybrid-loop-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 83–86."
+            }
+          ]
+        }
+      ]
+    },
+    "hybrid-loop-view": {
+      "id": "hybrid-loop-view",
+      "type": "component",
+      "definitionId": "hybrid-loop-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "hybrid-example-read": {
+      "id": "hybrid-example-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "hybrid-example-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For the source state machine, random testing reaches state 2; a checkpoint retains it. Concolic testing solves s[0]=!, s[1]=C, s[2]=S and s[3]=E, then resumes from state 2 to reach COVER_ME. Longer strings with the same prefix also satisfy the pictured guard. The source gives coverage multipliers elsewhere without experimental setup; this lecture uses the mechanism rather than those multipliers."
+            }
+          ]
+        },
+        {
+          "id": "hybrid-example-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 81–82,87."
+            }
+          ]
+        }
+      ]
+    },
+    "hybrid-example-view": {
+      "id": "hybrid-example-view",
+      "type": "component",
+      "definitionId": "hybrid-example-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "tradeoffs-read": {
+      "id": "tradeoffs-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "tradeoffs-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Symbolic execution represents paths with symbolic states and constraints. Concolic testing derives neighbouring paths from observed concrete runs. Hybrid concolic testing alternates that local exploration with random testing and uses checkpoints to connect the phases. Path explosion, modelling and solver cost remain relevant when choosing an approach."
+            }
+          ]
+        },
+        {
+          "id": "tradeoffs-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 26–28,54,78–89."
+            }
+          ]
+        }
+      ]
+    },
+    "tradeoffs-view": {
+      "id": "tradeoffs-view",
+      "type": "component",
+      "definitionId": "tradeoffs-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "recap-read": {
+      "id": "recap-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "recap-read-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The reusable procedure is to observe a path, change a branch constraint, solve for the next input and replay it. Preserving the prefix directs the new execution toward the chosen branch. Hybrid testing extends the loop by changing where exploration starts. Source lecture: Pinjia He, Software Engineering: Symbolic Execution, CUHK Shenzhen, pp1–90. The source bibliography lists King (1976), DART (2005), CUTE (2005), Hybrid Concolic Testing (2007), KLEE (2008), and Cadar and Sen (2013)."
+            }
+          ]
+        },
+        {
+          "id": "recap-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Symbolic Execution, Pinjia He, CUHK Shenzhen, pp. 14,28,89–90."
+            }
+          ]
+        }
+      ]
+    },
+    "recap-view": {
+      "id": "recap-view",
+      "type": "component",
+      "definitionId": "recap-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    }
+  },
+  "steps": {
+    "next-input-seed": {
+      "id": "next-input-seed",
+      "sectionId": "next-input",
+      "title": "seed",
+      "visuals": [
+        {
+          "blockId": "next-input-read",
+          "visible": true
+        },
+        {
+          "blockId": "next-input-view",
+          "visible": true,
+          "state": "seed"
+        }
+      ],
+      "narrationIds": [
+        "next-input-seed-n"
+      ]
+    },
+    "next-input-path": {
+      "id": "next-input-path",
+      "sectionId": "next-input",
+      "title": "path",
+      "visuals": [
+        {
+          "blockId": "next-input-read",
+          "visible": true
+        },
+        {
+          "blockId": "next-input-view",
+          "visible": true,
+          "state": "path"
+        }
+      ],
+      "narrationIds": [
+        "next-input-path-n"
+      ]
+    },
+    "next-input-question": {
+      "id": "next-input-question",
+      "sectionId": "next-input",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "next-input-read",
+          "visible": true
+        },
+        {
+          "blockId": "next-input-view",
+          "visible": true,
+          "state": "question"
+        }
+      ],
+      "narrationIds": [
+        "next-input-question-n"
+      ]
+    },
+    "formulas-propositions": {
+      "id": "formulas-propositions",
+      "sectionId": "formulas",
+      "title": "propositions",
+      "visuals": [
+        {
+          "blockId": "formulas-read",
+          "visible": true
+        },
+        {
+          "blockId": "formulas-view",
+          "visible": true,
+          "state": "propositions"
+        }
+      ],
+      "narrationIds": [
+        "formulas-propositions-n"
+      ]
+    },
+    "formulas-literals": {
+      "id": "formulas-literals",
+      "sectionId": "formulas",
+      "title": "literals",
+      "visuals": [
+        {
+          "blockId": "formulas-read",
+          "visible": true
+        },
+        {
+          "blockId": "formulas-view",
+          "visible": true,
+          "state": "literals"
+        }
+      ],
+      "narrationIds": [
+        "formulas-literals-n"
+      ]
+    },
+    "formulas-clause": {
+      "id": "formulas-clause",
+      "sectionId": "formulas",
+      "title": "clause",
+      "visuals": [
+        {
+          "blockId": "formulas-read",
+          "visible": true
+        },
+        {
+          "blockId": "formulas-view",
+          "visible": true,
+          "state": "clause"
+        }
+      ],
+      "narrationIds": [
+        "formulas-clause-n"
+      ]
+    },
+    "formulas-cnf": {
+      "id": "formulas-cnf",
+      "sectionId": "formulas",
+      "title": "cnf",
+      "visuals": [
+        {
+          "blockId": "formulas-read",
+          "visible": true
+        },
+        {
+          "blockId": "formulas-view",
+          "visible": true,
+          "state": "cnf"
+        }
+      ],
+      "narrationIds": [
+        "formulas-cnf-n"
+      ]
+    },
+    "sat-clauses": {
+      "id": "sat-clauses",
+      "sectionId": "sat",
+      "title": "clauses",
+      "visuals": [
+        {
+          "blockId": "sat-read",
+          "visible": true
+        },
+        {
+          "blockId": "sat-view",
+          "visible": true,
+          "state": "clauses"
+        }
+      ],
+      "narrationIds": [
+        "sat-clauses-n"
+      ]
+    },
+    "sat-assign": {
+      "id": "sat-assign",
+      "sectionId": "sat",
+      "title": "assign",
+      "visuals": [
+        {
+          "blockId": "sat-read",
+          "visible": true
+        },
+        {
+          "blockId": "sat-view",
+          "visible": true,
+          "state": "assign"
+        }
+      ],
+      "narrationIds": [
+        "sat-assign-n"
+      ]
+    },
+    "sat-evaluate": {
+      "id": "sat-evaluate",
+      "sectionId": "sat",
+      "title": "evaluate",
+      "visuals": [
+        {
+          "blockId": "sat-read",
+          "visible": true
+        },
+        {
+          "blockId": "sat-view",
+          "visible": true,
+          "state": "evaluate"
+        }
+      ],
+      "narrationIds": [
+        "sat-evaluate-n"
+      ]
+    },
+    "sat-model": {
+      "id": "sat-model",
+      "sectionId": "sat",
+      "title": "model",
+      "visuals": [
+        {
+          "blockId": "sat-read",
+          "visible": true
+        },
+        {
+          "blockId": "sat-view",
+          "visible": true,
+          "state": "model"
+        }
+      ],
+      "narrationIds": [
+        "sat-model-n"
+      ]
+    },
+    "smt-terms": {
+      "id": "smt-terms",
+      "sectionId": "smt",
+      "title": "terms",
+      "visuals": [
+        {
+          "blockId": "smt-read",
+          "visible": true
+        },
+        {
+          "blockId": "smt-view",
+          "visible": true,
+          "state": "terms"
+        }
+      ],
+      "narrationIds": [
+        "smt-terms-n"
+      ]
+    },
+    "smt-substitute": {
+      "id": "smt-substitute",
+      "sectionId": "smt",
+      "title": "substitute",
+      "visuals": [
+        {
+          "blockId": "smt-read",
+          "visible": true
+        },
+        {
+          "blockId": "smt-view",
+          "visible": true,
+          "state": "substitute"
+        }
+      ],
+      "narrationIds": [
+        "smt-substitute-n"
+      ]
+    },
+    "smt-simplify": {
+      "id": "smt-simplify",
+      "sectionId": "smt",
+      "title": "simplify",
+      "visuals": [
+        {
+          "blockId": "smt-read",
+          "visible": true
+        },
+        {
+          "blockId": "smt-view",
+          "visible": true,
+          "state": "simplify"
+        }
+      ],
+      "narrationIds": [
+        "smt-simplify-n"
+      ]
+    },
+    "smt-array": {
+      "id": "smt-array",
+      "sectionId": "smt",
+      "title": "array",
+      "visuals": [
+        {
+          "blockId": "smt-read",
+          "visible": true
+        },
+        {
+          "blockId": "smt-view",
+          "visible": true,
+          "state": "array"
+        }
+      ],
+      "narrationIds": [
+        "smt-array-n"
+      ]
+    },
+    "smt-unsat": {
+      "id": "smt-unsat",
+      "sectionId": "smt",
+      "title": "unsat",
+      "visuals": [
+        {
+          "blockId": "smt-read",
+          "visible": true
+        },
+        {
+          "blockId": "smt-view",
+          "visible": true,
+          "state": "unsat"
+        }
+      ],
+      "narrationIds": [
+        "smt-unsat-n"
+      ]
+    },
+    "symbolic-state-concrete": {
+      "id": "symbolic-state-concrete",
+      "sectionId": "symbolic-state",
+      "title": "concrete",
+      "visuals": [
+        {
+          "blockId": "symbolic-state-read",
+          "visible": true
+        },
+        {
+          "blockId": "symbolic-state-view",
+          "visible": true,
+          "state": "concrete"
+        }
+      ],
+      "narrationIds": [
+        "symbolic-state-concrete-n"
+      ]
+    },
+    "symbolic-state-symbolic": {
+      "id": "symbolic-state-symbolic",
+      "sectionId": "symbolic-state",
+      "title": "symbolic",
+      "visuals": [
+        {
+          "blockId": "symbolic-state-read",
+          "visible": true
+        },
+        {
+          "blockId": "symbolic-state-view",
+          "visible": true,
+          "state": "symbolic"
+        }
+      ],
+      "narrationIds": [
+        "symbolic-state-symbolic-n"
+      ]
+    },
+    "symbolic-state-branch": {
+      "id": "symbolic-state-branch",
+      "sectionId": "symbolic-state",
+      "title": "branch",
+      "visuals": [
+        {
+          "blockId": "symbolic-state-read",
+          "visible": true
+        },
+        {
+          "blockId": "symbolic-state-view",
+          "visible": true,
+          "state": "branch"
+        }
+      ],
+      "narrationIds": [
+        "symbolic-state-branch-n"
+      ]
+    },
+    "symbolic-state-pc": {
+      "id": "symbolic-state-pc",
+      "sectionId": "symbolic-state",
+      "title": "pc",
+      "visuals": [
+        {
+          "blockId": "symbolic-state-read",
+          "visible": true
+        },
+        {
+          "blockId": "symbolic-state-view",
+          "visible": true,
+          "state": "pc"
+        }
+      ],
+      "narrationIds": [
+        "symbolic-state-pc-n"
+      ]
+    },
+    "execution-tree-root": {
+      "id": "execution-tree-root",
+      "sectionId": "execution-tree",
+      "title": "root",
+      "visuals": [
+        {
+          "blockId": "execution-tree-read",
+          "visible": true
+        },
+        {
+          "blockId": "execution-tree-view",
+          "visible": true,
+          "state": "root"
+        }
+      ],
+      "narrationIds": [
+        "execution-tree-root-n"
+      ]
+    },
+    "execution-tree-fork": {
+      "id": "execution-tree-fork",
+      "sectionId": "execution-tree",
+      "title": "fork",
+      "visuals": [
+        {
+          "blockId": "execution-tree-read",
+          "visible": true
+        },
+        {
+          "blockId": "execution-tree-view",
+          "visible": true,
+          "state": "fork"
+        }
+      ],
+      "narrationIds": [
+        "execution-tree-fork-n"
+      ]
+    },
+    "execution-tree-deeper": {
+      "id": "execution-tree-deeper",
+      "sectionId": "execution-tree",
+      "title": "deeper",
+      "visuals": [
+        {
+          "blockId": "execution-tree-read",
+          "visible": true
+        },
+        {
+          "blockId": "execution-tree-view",
+          "visible": true,
+          "state": "deeper"
+        }
+      ],
+      "narrationIds": [
+        "execution-tree-deeper-n"
+      ]
+    },
+    "execution-tree-error": {
+      "id": "execution-tree-error",
+      "sectionId": "execution-tree",
+      "title": "error",
+      "visuals": [
+        {
+          "blockId": "execution-tree-read",
+          "visible": true
+        },
+        {
+          "blockId": "execution-tree-view",
+          "visible": true,
+          "state": "error"
+        }
+      ],
+      "narrationIds": [
+        "execution-tree-error-n"
+      ]
+    },
+    "queries-prefix": {
+      "id": "queries-prefix",
+      "sectionId": "queries",
+      "title": "prefix",
+      "visuals": [
+        {
+          "blockId": "queries-read",
+          "visible": true
+        },
+        {
+          "blockId": "queries-view",
+          "visible": true,
+          "state": "prefix"
+        }
+      ],
+      "narrationIds": [
+        "queries-prefix-n"
+      ]
+    },
+    "queries-true": {
+      "id": "queries-true",
+      "sectionId": "queries",
+      "title": "true",
+      "visuals": [
+        {
+          "blockId": "queries-read",
+          "visible": true
+        },
+        {
+          "blockId": "queries-view",
+          "visible": true,
+          "state": "true"
+        }
+      ],
+      "narrationIds": [
+        "queries-true-n"
+      ]
+    },
+    "queries-false": {
+      "id": "queries-false",
+      "sectionId": "queries",
+      "title": "false",
+      "visuals": [
+        {
+          "blockId": "queries-read",
+          "visible": true
+        },
+        {
+          "blockId": "queries-view",
+          "visible": true,
+          "state": "false"
+        }
+      ],
+      "narrationIds": [
+        "queries-false-n"
+      ]
+    },
+    "queries-test": {
+      "id": "queries-test",
+      "sectionId": "queries",
+      "title": "test",
+      "visuals": [
+        {
+          "blockId": "queries-read",
+          "visible": true
+        },
+        {
+          "blockId": "queries-view",
+          "visible": true,
+          "state": "test"
+        }
+      ],
+      "narrationIds": [
+        "queries-test-n"
+      ]
+    },
+    "solver-work-rewrite": {
+      "id": "solver-work-rewrite",
+      "sectionId": "solver-work",
+      "title": "rewrite",
+      "visuals": [
+        {
+          "blockId": "solver-work-read",
+          "visible": true
+        },
+        {
+          "blockId": "solver-work-view",
+          "visible": true,
+          "state": "rewrite"
+        }
+      ],
+      "narrationIds": [
+        "solver-work-rewrite-n"
+      ]
+    },
+    "solver-work-independent": {
+      "id": "solver-work-independent",
+      "sectionId": "solver-work",
+      "title": "independent",
+      "visuals": [
+        {
+          "blockId": "solver-work-read",
+          "visible": true
+        },
+        {
+          "blockId": "solver-work-view",
+          "visible": true,
+          "state": "independent"
+        }
+      ],
+      "narrationIds": [
+        "solver-work-independent-n"
+      ]
+    },
+    "solver-work-unsat-cache": {
+      "id": "solver-work-unsat-cache",
+      "sectionId": "solver-work",
+      "title": "unsat-cache",
+      "visuals": [
+        {
+          "blockId": "solver-work-read",
+          "visible": true
+        },
+        {
+          "blockId": "solver-work-view",
+          "visible": true,
+          "state": "unsat-cache"
+        }
+      ],
+      "narrationIds": [
+        "solver-work-unsat-cache-n"
+      ]
+    },
+    "solver-work-sat-cache": {
+      "id": "solver-work-sat-cache",
+      "sectionId": "solver-work",
+      "title": "sat-cache",
+      "visuals": [
+        {
+          "blockId": "solver-work-read",
+          "visible": true
+        },
+        {
+          "blockId": "solver-work-view",
+          "visible": true,
+          "state": "sat-cache"
+        }
+      ],
+      "narrationIds": [
+        "solver-work-sat-cache-n"
+      ]
+    },
+    "bug-checks-division": {
+      "id": "bug-checks-division",
+      "sectionId": "bug-checks",
+      "title": "division",
+      "visuals": [
+        {
+          "blockId": "bug-checks-read",
+          "visible": true
+        },
+        {
+          "blockId": "bug-checks-view",
+          "visible": true,
+          "state": "division"
+        }
+      ],
+      "narrationIds": [
+        "bug-checks-division-n"
+      ]
+    },
+    "bug-checks-fork": {
+      "id": "bug-checks-fork",
+      "sectionId": "bug-checks",
+      "title": "fork",
+      "visuals": [
+        {
+          "blockId": "bug-checks-read",
+          "visible": true
+        },
+        {
+          "blockId": "bug-checks-view",
+          "visible": true,
+          "state": "fork"
+        }
+      ],
+      "narrationIds": [
+        "bug-checks-fork-n"
+      ]
+    },
+    "bug-checks-query": {
+      "id": "bug-checks-query",
+      "sectionId": "bug-checks",
+      "title": "query",
+      "visuals": [
+        {
+          "blockId": "bug-checks-read",
+          "visible": true
+        },
+        {
+          "blockId": "bug-checks-view",
+          "visible": true,
+          "state": "query"
+        }
+      ],
+      "narrationIds": [
+        "bug-checks-query-n"
+      ]
+    },
+    "bug-checks-report": {
+      "id": "bug-checks-report",
+      "sectionId": "bug-checks",
+      "title": "report",
+      "visuals": [
+        {
+          "blockId": "bug-checks-read",
+          "visible": true
+        },
+        {
+          "blockId": "bug-checks-view",
+          "visible": true,
+          "state": "report"
+        }
+      ],
+      "narrationIds": [
+        "bug-checks-report-n"
+      ]
+    },
+    "obstacles-tree": {
+      "id": "obstacles-tree",
+      "sectionId": "obstacles",
+      "title": "tree",
+      "visuals": [
+        {
+          "blockId": "obstacles-read",
+          "visible": true
+        },
+        {
+          "blockId": "obstacles-view",
+          "visible": true,
+          "state": "tree"
+        }
+      ],
+      "narrationIds": [
+        "obstacles-tree-n"
+      ]
+    },
+    "obstacles-growth": {
+      "id": "obstacles-growth",
+      "sectionId": "obstacles",
+      "title": "growth",
+      "visuals": [
+        {
+          "blockId": "obstacles-read",
+          "visible": true
+        },
+        {
+          "blockId": "obstacles-view",
+          "visible": true,
+          "state": "growth"
+        }
+      ],
+      "narrationIds": [
+        "obstacles-growth-n"
+      ]
+    },
+    "obstacles-models": {
+      "id": "obstacles-models",
+      "sectionId": "obstacles",
+      "title": "models",
+      "visuals": [
+        {
+          "blockId": "obstacles-read",
+          "visible": true
+        },
+        {
+          "blockId": "obstacles-view",
+          "visible": true,
+          "state": "models"
+        }
+      ],
+      "narrationIds": [
+        "obstacles-models-n"
+      ]
+    },
+    "obstacles-solver": {
+      "id": "obstacles-solver",
+      "sectionId": "obstacles",
+      "title": "solver",
+      "visuals": [
+        {
+          "blockId": "obstacles-read",
+          "visible": true
+        },
+        {
+          "blockId": "obstacles-view",
+          "visible": true,
+          "state": "solver"
+        }
+      ],
+      "narrationIds": [
+        "obstacles-solver-n"
+      ]
+    },
+    "concolic-loop-seed": {
+      "id": "concolic-loop-seed",
+      "sectionId": "concolic-loop",
+      "title": "seed",
+      "visuals": [
+        {
+          "blockId": "concolic-loop-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-loop-view",
+          "visible": true,
+          "state": "seed"
+        }
+      ],
+      "narrationIds": [
+        "concolic-loop-seed-n"
+      ]
+    },
+    "concolic-loop-collect": {
+      "id": "concolic-loop-collect",
+      "sectionId": "concolic-loop",
+      "title": "collect",
+      "visuals": [
+        {
+          "blockId": "concolic-loop-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-loop-view",
+          "visible": true,
+          "state": "collect"
+        }
+      ],
+      "narrationIds": [
+        "concolic-loop-collect-n"
+      ]
+    },
+    "concolic-loop-flip": {
+      "id": "concolic-loop-flip",
+      "sectionId": "concolic-loop",
+      "title": "flip",
+      "visuals": [
+        {
+          "blockId": "concolic-loop-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-loop-view",
+          "visible": true,
+          "state": "flip"
+        }
+      ],
+      "narrationIds": [
+        "concolic-loop-flip-n"
+      ]
+    },
+    "concolic-loop-solve": {
+      "id": "concolic-loop-solve",
+      "sectionId": "concolic-loop",
+      "title": "solve",
+      "visuals": [
+        {
+          "blockId": "concolic-loop-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-loop-view",
+          "visible": true,
+          "state": "solve"
+        }
+      ],
+      "narrationIds": [
+        "concolic-loop-solve-n"
+      ]
+    },
+    "concolic-runs-run1": {
+      "id": "concolic-runs-run1",
+      "sectionId": "concolic-runs",
+      "title": "run1",
+      "visuals": [
+        {
+          "blockId": "concolic-runs-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-runs-view",
+          "visible": true,
+          "state": "run1"
+        }
+      ],
+      "narrationIds": [
+        "concolic-runs-run1-n"
+      ]
+    },
+    "concolic-runs-solve1": {
+      "id": "concolic-runs-solve1",
+      "sectionId": "concolic-runs",
+      "title": "solve1",
+      "visuals": [
+        {
+          "blockId": "concolic-runs-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-runs-view",
+          "visible": true,
+          "state": "solve1"
+        }
+      ],
+      "narrationIds": [
+        "concolic-runs-solve1-n"
+      ]
+    },
+    "concolic-runs-run2": {
+      "id": "concolic-runs-run2",
+      "sectionId": "concolic-runs",
+      "title": "run2",
+      "visuals": [
+        {
+          "blockId": "concolic-runs-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-runs-view",
+          "visible": true,
+          "state": "run2"
+        }
+      ],
+      "narrationIds": [
+        "concolic-runs-run2-n"
+      ]
+    },
+    "concolic-runs-solve2": {
+      "id": "concolic-runs-solve2",
+      "sectionId": "concolic-runs",
+      "title": "solve2",
+      "visuals": [
+        {
+          "blockId": "concolic-runs-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-runs-view",
+          "visible": true,
+          "state": "solve2"
+        }
+      ],
+      "narrationIds": [
+        "concolic-runs-solve2-n"
+      ]
+    },
+    "concolic-runs-error": {
+      "id": "concolic-runs-error",
+      "sectionId": "concolic-runs",
+      "title": "error",
+      "visuals": [
+        {
+          "blockId": "concolic-runs-read",
+          "visible": true
+        },
+        {
+          "blockId": "concolic-runs-view",
+          "visible": true,
+          "state": "error"
+        }
+      ],
+      "narrationIds": [
+        "concolic-runs-error-n"
+      ]
+    },
+    "path-lab-choose": {
+      "id": "path-lab-choose",
+      "sectionId": "path-lab",
+      "title": "choose",
+      "visuals": [
+        {
+          "blockId": "path-lab-read",
+          "visible": true
+        },
+        {
+          "blockId": "path-lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "choose"
+          }
+        }
+      ],
+      "narrationIds": [
+        "path-lab-choose-n"
+      ]
+    },
+    "path-lab-run": {
+      "id": "path-lab-run",
+      "sectionId": "path-lab",
+      "title": "run",
+      "visuals": [
+        {
+          "blockId": "path-lab-read",
+          "visible": true
+        },
+        {
+          "blockId": "path-lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "run"
+          }
+        }
+      ],
+      "narrationIds": [
+        "path-lab-run-n"
+      ]
+    },
+    "path-lab-challenge": {
+      "id": "path-lab-challenge",
+      "sectionId": "path-lab",
+      "title": "challenge",
+      "visuals": [
+        {
+          "blockId": "path-lab-read",
+          "visible": true
+        },
+        {
+          "blockId": "path-lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "challenge"
+          }
+        }
+      ],
+      "narrationIds": [
+        "path-lab-challenge-n"
+      ]
+    },
+    "path-lab-answer": {
+      "id": "path-lab-answer",
+      "sectionId": "path-lab",
+      "title": "answer",
+      "visuals": [
+        {
+          "blockId": "path-lab-read",
+          "visible": true
+        },
+        {
+          "blockId": "path-lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "answer"
+          }
+        }
+      ],
+      "narrationIds": [
+        "path-lab-answer-n"
+      ]
+    },
+    "concretization-hash": {
+      "id": "concretization-hash",
+      "sectionId": "concretization",
+      "title": "hash",
+      "visuals": [
+        {
+          "blockId": "concretization-read",
+          "visible": true
+        },
+        {
+          "blockId": "concretization-view",
+          "visible": true,
+          "state": "hash"
+        }
+      ],
+      "narrationIds": [
+        "concretization-hash-n"
+      ]
+    },
+    "concretization-stuck": {
+      "id": "concretization-stuck",
+      "sectionId": "concretization",
+      "title": "stuck",
+      "visuals": [
+        {
+          "blockId": "concretization-read",
+          "visible": true
+        },
+        {
+          "blockId": "concretization-view",
+          "visible": true,
+          "state": "stuck"
+        }
+      ],
+      "narrationIds": [
+        "concretization-stuck-n"
+      ]
+    },
+    "concretization-concrete": {
+      "id": "concretization-concrete",
+      "sectionId": "concretization",
+      "title": "concrete",
+      "visuals": [
+        {
+          "blockId": "concretization-read",
+          "visible": true
+        },
+        {
+          "blockId": "concretization-view",
+          "visible": true,
+          "state": "concrete"
+        }
+      ],
+      "narrationIds": [
+        "concretization-concrete-n"
+      ]
+    },
+    "concretization-rerun": {
+      "id": "concretization-rerun",
+      "sectionId": "concretization",
+      "title": "rerun",
+      "visuals": [
+        {
+          "blockId": "concretization-read",
+          "visible": true
+        },
+        {
+          "blockId": "concretization-view",
+          "visible": true,
+          "state": "rerun"
+        }
+      ],
+      "narrationIds": [
+        "concretization-rerun-n"
+      ]
+    },
+    "missed-errors-code": {
+      "id": "missed-errors-code",
+      "sectionId": "missed-errors",
+      "title": "code",
+      "visuals": [
+        {
+          "blockId": "missed-errors-read",
+          "visible": true
+        },
+        {
+          "blockId": "missed-errors-view",
+          "visible": true,
+          "state": "code"
+        }
+      ],
+      "narrationIds": [
+        "missed-errors-code-n"
+      ]
+    },
+    "missed-errors-path": {
+      "id": "missed-errors-path",
+      "sectionId": "missed-errors",
+      "title": "path",
+      "visuals": [
+        {
+          "blockId": "missed-errors-read",
+          "visible": true
+        },
+        {
+          "blockId": "missed-errors-view",
+          "visible": true,
+          "state": "path"
+        }
+      ],
+      "narrationIds": [
+        "missed-errors-path-n"
+      ]
+    },
+    "missed-errors-replace": {
+      "id": "missed-errors-replace",
+      "sectionId": "missed-errors",
+      "title": "replace",
+      "visuals": [
+        {
+          "blockId": "missed-errors-read",
+          "visible": true
+        },
+        {
+          "blockId": "missed-errors-view",
+          "visible": true,
+          "state": "replace"
+        }
+      ],
+      "narrationIds": [
+        "missed-errors-replace-n"
+      ]
+    },
+    "missed-errors-unsat": {
+      "id": "missed-errors-unsat",
+      "sectionId": "missed-errors",
+      "title": "unsat",
+      "visuals": [
+        {
+          "blockId": "missed-errors-read",
+          "visible": true
+        },
+        {
+          "blockId": "missed-errors-view",
+          "visible": true,
+          "state": "unsat"
+        }
+      ],
+      "narrationIds": [
+        "missed-errors-unsat-n"
+      ]
+    },
+    "heap-input-null": {
+      "id": "heap-input-null",
+      "sectionId": "heap-input",
+      "title": "null",
+      "visuals": [
+        {
+          "blockId": "heap-input-read",
+          "visible": true
+        },
+        {
+          "blockId": "heap-input-view",
+          "visible": true,
+          "state": "null"
+        }
+      ],
+      "narrationIds": [
+        "heap-input-null-n"
+      ]
+    },
+    "heap-input-allocate": {
+      "id": "heap-input-allocate",
+      "sectionId": "heap-input",
+      "title": "allocate",
+      "visuals": [
+        {
+          "blockId": "heap-input-read",
+          "visible": true
+        },
+        {
+          "blockId": "heap-input-view",
+          "visible": true,
+          "state": "allocate"
+        }
+      ],
+      "narrationIds": [
+        "heap-input-allocate-n"
+      ]
+    },
+    "heap-input-compare": {
+      "id": "heap-input-compare",
+      "sectionId": "heap-input",
+      "title": "compare",
+      "visuals": [
+        {
+          "blockId": "heap-input-read",
+          "visible": true
+        },
+        {
+          "blockId": "heap-input-view",
+          "visible": true,
+          "state": "compare"
+        }
+      ],
+      "narrationIds": [
+        "heap-input-compare-n"
+      ]
+    },
+    "heap-input-solve-data": {
+      "id": "heap-input-solve-data",
+      "sectionId": "heap-input",
+      "title": "solve-data",
+      "visuals": [
+        {
+          "blockId": "heap-input-read",
+          "visible": true
+        },
+        {
+          "blockId": "heap-input-view",
+          "visible": true,
+          "state": "solve-data"
+        }
+      ],
+      "narrationIds": [
+        "heap-input-solve-data-n"
+      ]
+    },
+    "heap-cycle-seed": {
+      "id": "heap-cycle-seed",
+      "sectionId": "heap-cycle",
+      "title": "seed",
+      "visuals": [
+        {
+          "blockId": "heap-cycle-read",
+          "visible": true
+        },
+        {
+          "blockId": "heap-cycle-view",
+          "visible": true,
+          "state": "seed"
+        }
+      ],
+      "narrationIds": [
+        "heap-cycle-seed-n"
+      ]
+    },
+    "heap-cycle-prefix": {
+      "id": "heap-cycle-prefix",
+      "sectionId": "heap-cycle",
+      "title": "prefix",
+      "visuals": [
+        {
+          "blockId": "heap-cycle-read",
+          "visible": true
+        },
+        {
+          "blockId": "heap-cycle-view",
+          "visible": true,
+          "state": "prefix"
+        }
+      ],
+      "narrationIds": [
+        "heap-cycle-prefix-n"
+      ]
+    },
+    "heap-cycle-flip": {
+      "id": "heap-cycle-flip",
+      "sectionId": "heap-cycle",
+      "title": "flip",
+      "visuals": [
+        {
+          "blockId": "heap-cycle-read",
+          "visible": true
+        },
+        {
+          "blockId": "heap-cycle-view",
+          "visible": true,
+          "state": "flip"
+        }
+      ],
+      "narrationIds": [
+        "heap-cycle-flip-n"
+      ]
+    },
+    "heap-cycle-cycle": {
+      "id": "heap-cycle-cycle",
+      "sectionId": "heap-cycle",
+      "title": "cycle",
+      "visuals": [
+        {
+          "blockId": "heap-cycle-read",
+          "visible": true
+        },
+        {
+          "blockId": "heap-cycle-view",
+          "visible": true,
+          "state": "cycle"
+        }
+      ],
+      "narrationIds": [
+        "heap-cycle-cycle-n"
+      ]
+    },
+    "sage-pipeline": {
+      "id": "sage-pipeline",
+      "sectionId": "sage",
+      "title": "pipeline",
+      "visuals": [
+        {
+          "blockId": "sage-read",
+          "visible": true
+        },
+        {
+          "blockId": "sage-view",
+          "visible": true,
+          "state": "pipeline"
+        }
+      ],
+      "narrationIds": [
+        "sage-pipeline-n"
+      ]
+    },
+    "sage-collect": {
+      "id": "sage-collect",
+      "sectionId": "sage",
+      "title": "collect",
+      "visuals": [
+        {
+          "blockId": "sage-read",
+          "visible": true
+        },
+        {
+          "blockId": "sage-view",
+          "visible": true,
+          "state": "collect"
+        }
+      ],
+      "narrationIds": [
+        "sage-collect-n"
+      ]
+    },
+    "sage-mutate": {
+      "id": "sage-mutate",
+      "sectionId": "sage",
+      "title": "mutate",
+      "visuals": [
+        {
+          "blockId": "sage-read",
+          "visible": true
+        },
+        {
+          "blockId": "sage-view",
+          "visible": true,
+          "state": "mutate"
+        }
+      ],
+      "narrationIds": [
+        "sage-mutate-n"
+      ]
+    },
+    "sage-crash": {
+      "id": "sage-crash",
+      "sectionId": "sage",
+      "title": "crash",
+      "visuals": [
+        {
+          "blockId": "sage-read",
+          "visible": true
+        },
+        {
+          "blockId": "sage-view",
+          "visible": true,
+          "state": "crash"
+        }
+      ],
+      "narrationIds": [
+        "sage-crash-n"
+      ]
+    },
+    "breadth-depth-space": {
+      "id": "breadth-depth-space",
+      "sectionId": "breadth-depth",
+      "title": "space",
+      "visuals": [
+        {
+          "blockId": "breadth-depth-read",
+          "visible": true
+        },
+        {
+          "blockId": "breadth-depth-view",
+          "visible": true,
+          "state": "space"
+        }
+      ],
+      "narrationIds": [
+        "breadth-depth-space-n"
+      ]
+    },
+    "breadth-depth-concolic": {
+      "id": "breadth-depth-concolic",
+      "sectionId": "breadth-depth",
+      "title": "concolic",
+      "visuals": [
+        {
+          "blockId": "breadth-depth-read",
+          "visible": true
+        },
+        {
+          "blockId": "breadth-depth-view",
+          "visible": true,
+          "state": "concolic"
+        }
+      ],
+      "narrationIds": [
+        "breadth-depth-concolic-n"
+      ]
+    },
+    "breadth-depth-random": {
+      "id": "breadth-depth-random",
+      "sectionId": "breadth-depth",
+      "title": "random",
+      "visuals": [
+        {
+          "blockId": "breadth-depth-read",
+          "visible": true
+        },
+        {
+          "blockId": "breadth-depth-view",
+          "visible": true,
+          "state": "random"
+        }
+      ],
+      "narrationIds": [
+        "breadth-depth-random-n"
+      ]
+    },
+    "breadth-depth-compare": {
+      "id": "breadth-depth-compare",
+      "sectionId": "breadth-depth",
+      "title": "compare",
+      "visuals": [
+        {
+          "blockId": "breadth-depth-read",
+          "visible": true
+        },
+        {
+          "blockId": "breadth-depth-view",
+          "visible": true,
+          "state": "compare"
+        }
+      ],
+      "narrationIds": [
+        "breadth-depth-compare-n"
+      ]
+    },
+    "stateful-start": {
+      "id": "stateful-start",
+      "sectionId": "stateful",
+      "title": "start",
+      "visuals": [
+        {
+          "blockId": "stateful-read",
+          "visible": true
+        },
+        {
+          "blockId": "stateful-view",
+          "visible": true,
+          "state": "start"
+        }
+      ],
+      "narrationIds": [
+        "stateful-start-n"
+      ]
+    },
+    "stateful-first": {
+      "id": "stateful-first",
+      "sectionId": "stateful",
+      "title": "first",
+      "visuals": [
+        {
+          "blockId": "stateful-read",
+          "visible": true
+        },
+        {
+          "blockId": "stateful-view",
+          "visible": true,
+          "state": "first"
+        }
+      ],
+      "narrationIds": [
+        "stateful-first-n"
+      ]
+    },
+    "stateful-second": {
+      "id": "stateful-second",
+      "sectionId": "stateful",
+      "title": "second",
+      "visuals": [
+        {
+          "blockId": "stateful-read",
+          "visible": true
+        },
+        {
+          "blockId": "stateful-view",
+          "visible": true,
+          "state": "second"
+        }
+      ],
+      "narrationIds": [
+        "stateful-second-n"
+      ]
+    },
+    "stateful-target": {
+      "id": "stateful-target",
+      "sectionId": "stateful",
+      "title": "target",
+      "visuals": [
+        {
+          "blockId": "stateful-read",
+          "visible": true
+        },
+        {
+          "blockId": "stateful-view",
+          "visible": true,
+          "state": "target"
+        }
+      ],
+      "narrationIds": [
+        "stateful-target-n"
+      ]
+    },
+    "hybrid-loop-random": {
+      "id": "hybrid-loop-random",
+      "sectionId": "hybrid-loop",
+      "title": "random",
+      "visuals": [
+        {
+          "blockId": "hybrid-loop-read",
+          "visible": true
+        },
+        {
+          "blockId": "hybrid-loop-view",
+          "visible": true,
+          "state": "random"
+        }
+      ],
+      "narrationIds": [
+        "hybrid-loop-random-n"
+      ]
+    },
+    "hybrid-loop-checkpoint": {
+      "id": "hybrid-loop-checkpoint",
+      "sectionId": "hybrid-loop",
+      "title": "checkpoint",
+      "visuals": [
+        {
+          "blockId": "hybrid-loop-read",
+          "visible": true
+        },
+        {
+          "blockId": "hybrid-loop-view",
+          "visible": true,
+          "state": "checkpoint"
+        }
+      ],
+      "narrationIds": [
+        "hybrid-loop-checkpoint-n"
+      ]
+    },
+    "hybrid-loop-concolic": {
+      "id": "hybrid-loop-concolic",
+      "sectionId": "hybrid-loop",
+      "title": "concolic",
+      "visuals": [
+        {
+          "blockId": "hybrid-loop-read",
+          "visible": true
+        },
+        {
+          "blockId": "hybrid-loop-view",
+          "visible": true,
+          "state": "concolic"
+        }
+      ],
+      "narrationIds": [
+        "hybrid-loop-concolic-n"
+      ]
+    },
+    "hybrid-loop-restore": {
+      "id": "hybrid-loop-restore",
+      "sectionId": "hybrid-loop",
+      "title": "restore",
+      "visuals": [
+        {
+          "blockId": "hybrid-loop-read",
+          "visible": true
+        },
+        {
+          "blockId": "hybrid-loop-view",
+          "visible": true,
+          "state": "restore"
+        }
+      ],
+      "narrationIds": [
+        "hybrid-loop-restore-n"
+      ]
+    },
+    "hybrid-example-random": {
+      "id": "hybrid-example-random",
+      "sectionId": "hybrid-example",
+      "title": "random",
+      "visuals": [
+        {
+          "blockId": "hybrid-example-read",
+          "visible": true
+        },
+        {
+          "blockId": "hybrid-example-view",
+          "visible": true,
+          "state": "random"
+        }
+      ],
+      "narrationIds": [
+        "hybrid-example-random-n"
+      ]
+    },
+    "hybrid-example-checkpoint": {
+      "id": "hybrid-example-checkpoint",
+      "sectionId": "hybrid-example",
+      "title": "checkpoint",
+      "visuals": [
+        {
+          "blockId": "hybrid-example-read",
+          "visible": true
+        },
+        {
+          "blockId": "hybrid-example-view",
+          "visible": true,
+          "state": "checkpoint"
+        }
+      ],
+      "narrationIds": [
+        "hybrid-example-checkpoint-n"
+      ]
+    },
+    "hybrid-example-solve": {
+      "id": "hybrid-example-solve",
+      "sectionId": "hybrid-example",
+      "title": "solve",
+      "visuals": [
+        {
+          "blockId": "hybrid-example-read",
+          "visible": true
+        },
+        {
+          "blockId": "hybrid-example-view",
+          "visible": true,
+          "state": "solve"
+        }
+      ],
+      "narrationIds": [
+        "hybrid-example-solve-n"
+      ]
+    },
+    "hybrid-example-cover": {
+      "id": "hybrid-example-cover",
+      "sectionId": "hybrid-example",
+      "title": "cover",
+      "visuals": [
+        {
+          "blockId": "hybrid-example-read",
+          "visible": true
+        },
+        {
+          "blockId": "hybrid-example-view",
+          "visible": true,
+          "state": "cover"
+        }
+      ],
+      "narrationIds": [
+        "hybrid-example-cover-n"
+      ]
+    },
+    "tradeoffs-se": {
+      "id": "tradeoffs-se",
+      "sectionId": "tradeoffs",
+      "title": "se",
+      "visuals": [
+        {
+          "blockId": "tradeoffs-read",
+          "visible": true
+        },
+        {
+          "blockId": "tradeoffs-view",
+          "visible": true,
+          "state": "se"
+        }
+      ],
+      "narrationIds": [
+        "tradeoffs-se-n"
+      ]
+    },
+    "tradeoffs-concolic": {
+      "id": "tradeoffs-concolic",
+      "sectionId": "tradeoffs",
+      "title": "concolic",
+      "visuals": [
+        {
+          "blockId": "tradeoffs-read",
+          "visible": true
+        },
+        {
+          "blockId": "tradeoffs-view",
+          "visible": true,
+          "state": "concolic"
+        }
+      ],
+      "narrationIds": [
+        "tradeoffs-concolic-n"
+      ]
+    },
+    "tradeoffs-hybrid": {
+      "id": "tradeoffs-hybrid",
+      "sectionId": "tradeoffs",
+      "title": "hybrid",
+      "visuals": [
+        {
+          "blockId": "tradeoffs-read",
+          "visible": true
+        },
+        {
+          "blockId": "tradeoffs-view",
+          "visible": true,
+          "state": "hybrid"
+        }
+      ],
+      "narrationIds": [
+        "tradeoffs-hybrid-n"
+      ]
+    },
+    "tradeoffs-limits": {
+      "id": "tradeoffs-limits",
+      "sectionId": "tradeoffs",
+      "title": "limits",
+      "visuals": [
+        {
+          "blockId": "tradeoffs-read",
+          "visible": true
+        },
+        {
+          "blockId": "tradeoffs-view",
+          "visible": true,
+          "state": "limits"
+        }
+      ],
+      "narrationIds": [
+        "tradeoffs-limits-n"
+      ]
+    },
+    "recap-observe": {
+      "id": "recap-observe",
+      "sectionId": "recap",
+      "title": "observe",
+      "visuals": [
+        {
+          "blockId": "recap-read",
+          "visible": true
+        },
+        {
+          "blockId": "recap-view",
+          "visible": true,
+          "state": "observe"
+        }
+      ],
+      "narrationIds": [
+        "recap-observe-n"
+      ]
+    },
+    "recap-change": {
+      "id": "recap-change",
+      "sectionId": "recap",
+      "title": "change",
+      "visuals": [
+        {
+          "blockId": "recap-read",
+          "visible": true
+        },
+        {
+          "blockId": "recap-view",
+          "visible": true,
+          "state": "change"
+        }
+      ],
+      "narrationIds": [
+        "recap-change-n"
+      ]
+    },
+    "recap-solve": {
+      "id": "recap-solve",
+      "sectionId": "recap",
+      "title": "solve",
+      "visuals": [
+        {
+          "blockId": "recap-read",
+          "visible": true
+        },
+        {
+          "blockId": "recap-view",
+          "visible": true,
+          "state": "solve"
+        }
+      ],
+      "narrationIds": [
+        "recap-solve-n"
+      ]
+    },
+    "recap-iterate": {
+      "id": "recap-iterate",
+      "sectionId": "recap",
+      "title": "iterate",
+      "visuals": [
+        {
+          "blockId": "recap-read",
+          "visible": true
+        },
+        {
+          "blockId": "recap-view",
+          "visible": true,
+          "state": "iterate"
+        }
+      ],
+      "narrationIds": [
+        "recap-iterate-n"
+      ]
+    }
+  },
+  "narrations": {
+    "next-input-seed-n": {
+      "id": "next-input-seed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Concrete execution runs a program with specific inputs. Start with x equal to twenty-two and y equal to seven. The function foo doubles its argument."
+        }
+      ]
+    },
+    "next-input-path-n": {
+      "id": "next-input-path-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The assignment makes z equal to fourteen. The condition z equals x is false, so this test leaves the program before the inner branch."
+        }
+      ]
+    },
+    "next-input-question-n": {
+      "id": "next-input-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Which input should we try next? We will describe paths with symbolic execution, generate new tests with concolic testing, and combine search strategies with hybrid concolic testing."
+        }
+      ]
+    },
+    "formulas-propositions-n": {
+      "id": "formulas-propositions-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A propositional formula combines propositions that have truth values. A, B and C stand for such propositions; NOT, AND and OR connect them."
+        }
+      ]
+    },
+    "formulas-literals-n": {
+      "id": "formulas-literals-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A literal is a Boolean variable or its negation. The two literals A and not A have opposite truth values."
+        }
+      ]
+    },
+    "formulas-clause-n": {
+      "id": "formulas-clause-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A clause is a disjunction of literals. This clause is true when at least one of A, not B and not C is true."
+        }
+      ]
+    },
+    "formulas-cnf-n": {
+      "id": "formulas-cnf-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Conjunctive normal form, abbreviated CNF, is an AND of clauses. Each clause is an OR of literals; every clause must be true."
+        }
+      ]
+    },
+    "sat-clauses-n": {
+      "id": "sat-clauses-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "SAT is the Boolean satisfiability problem: does some assignment make this formula true? Here the formula is the conjunction of three clauses."
+        }
+      ]
+    },
+    "sat-assign-n": {
+      "id": "sat-assign-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Try a false, b true, c false and d true. This is an assignment of a truth value to every variable."
+        }
+      ]
+    },
+    "sat-evaluate-n": {
+      "id": "sat-evaluate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first clause is true because b is true. The second is true because not a is true. The third is true because d is true."
+        }
+      ]
+    },
+    "sat-model-n": {
+      "id": "sat-model-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "All three clauses are true, so the formula is SAT. The assignment is a satisfying assignment, also called a model."
+        }
+      ]
+    },
+    "smt-terms-n": {
+      "id": "smt-terms-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "SMT means satisfiability modulo theories, such as arithmetic and arrays. Here f is an uninterpreted function: its body is unspecified, while equal arguments give equal outputs."
+        }
+      ]
+    },
+    "smt-substitute-n": {
+      "id": "smt-substitute-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first conjunct says c equals b plus two. Substitute b plus two for c throughout the second conjunct."
+        }
+      ]
+    },
+    "smt-simplify-n": {
+      "id": "smt-simplify-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Arithmetic reduces c minus two to b, and c minus b plus one to three. The remaining question compares two applications of f."
+        }
+      ]
+    },
+    "smt-array-n": {
+      "id": "smt-array-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An array write stores three at index b. Reading that same index returns three, by the array theory axiom."
+        }
+      ]
+    },
+    "smt-unsat-n": {
+      "id": "smt-unsat-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The formula now requires f of three to differ from itself. No assignment satisfies that requirement, so the original formula is UNSAT."
+        }
+      ]
+    },
+    "symbolic-state-concrete-n": {
+      "id": "symbolic-state-concrete-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A concrete state records numeric values. With x twenty-two and y seven, executing z equals foo of y records z fourteen."
+        }
+      ]
+    },
+    "symbolic-state-symbolic-n": {
+      "id": "symbolic-state-symbolic-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A symbolic state maps program variables to expressions over symbolic inputs. Write x as x subscript zero, y as y subscript zero, and z as twice y subscript zero."
+        }
+      ]
+    },
+    "symbolic-state-branch-n": {
+      "id": "symbolic-state-branch-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At z equals x, the symbolic expression gives two alternatives: twice y subscript zero equals x subscript zero, or it differs."
+        }
+      ]
+    },
+    "symbolic-state-pc-n": {
+      "id": "symbolic-state-pc-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A path constraint, or PC, conjoins the branch conditions taken on one path. For our seed it is twice y subscript zero differs from x subscript zero, describing the same early return."
+        }
+      ]
+    },
+    "execution-tree-root-n": {
+      "id": "execution-tree-root-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "This symbolic execution tree starts with inputs a and b and the assignment z equals twice b. Each branch divides the remaining inputs by a condition."
+        }
+      ]
+    },
+    "execution-tree-fork-n": {
+      "id": "execution-tree-fork-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first fork separates twice b equals a from twice b differs from a. The input zero, one follows the unequal branch and returns."
+        }
+      ]
+    },
+    "execution-tree-deeper-n": {
+      "id": "execution-tree-deeper-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "On the equal branch, the next condition splits the inputs again. Two, one satisfies twice b equals a and a at most b plus ten."
+        }
+      ]
+    },
+    "execution-tree-error-n": {
+      "id": "execution-tree-error-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Thirty, fifteen satisfies twice b equals a and a greater than b plus ten. Both guards hold, so the path reaches ERROR."
+        }
+      ]
+    },
+    "queries-prefix-n": {
+      "id": "queries-prefix-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Suppose the current path constraint is the conjunction of C one through C n. A branch query asks whether adding a chosen branch condition remains satisfiable."
+        }
+      ]
+    },
+    "queries-true-n": {
+      "id": "queries-true-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Add K for the true branch. If the solver answers SAT, its model supplies values that can take that branch."
+        }
+      ]
+    },
+    "queries-false-n": {
+      "id": "queries-false-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Add not K for the false branch. If the solver answers UNSAT, that branch is impossible under the existing prefix and can be pruned."
+        }
+      ]
+    },
+    "queries-test-n": {
+      "id": "queries-test-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A counterexample query obtains a satisfying assignment for a selected target. Turn the model into input values, then run the program with those values."
+        }
+      ]
+    },
+    "solver-work-rewrite-n": {
+      "id": "solver-work-rewrite-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Simplify expressions and constraints before solving. Multiplication by zero becomes zero, while x less than ten together with x equals five reduces to x equals five."
+        }
+      ]
+    },
+    "solver-work-independent-n": {
+      "id": "solver-work-independent-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Separate constraints that use unrelated variables. In the source example, the conjunction about i and j is independent of the condition k greater than zero."
+        }
+      ]
+    },
+    "solver-work-unsat-cache-n": {
+      "id": "solver-work-unsat-cache-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An UNSAT constraint set stays UNSAT when more constraints are added. Cache i less than ten and i equals ten, then reject any query containing that contradiction."
+        }
+      ]
+    },
+    "solver-work-sat-cache-n": {
+      "id": "solver-work-sat-cache-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A model for a SAT set also satisfies its subsets. The assignment i five and j eight satisfies i less than ten and j equals eight; reuse it when the query permits it."
+        }
+      ]
+    },
+    "bug-checks-division-n": {
+      "id": "bug-checks-division-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dedicated checkers turn a potential fault into a solver question. Consider the division y equals x divided by z."
+        }
+      ]
+    },
+    "bug-checks-fork-n": {
+      "id": "bug-checks-fork-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Besides ordinary program branches, the checker separates z equals zero from z differs from zero. Division by zero occurs on the zero side."
+        }
+      ]
+    },
+    "bug-checks-query-n": {
+      "id": "bug-checks-query-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Conjoin z equals zero with the current path constraint. A SAT answer identifies inputs that reach the division with a zero divisor."
+        }
+      ]
+    },
+    "bug-checks-report-n": {
+      "id": "bug-checks-report-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Replay those input values to expose the divide-by-zero error. The source also lists buffer overflow, integer overflow and integer underflow as targets for dedicated checkers."
+        }
+      ]
+    },
+    "obstacles-tree-n": {
+      "id": "obstacles-tree-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Loops and recursion can produce an infinite symbolic execution tree. Each additional unfolding creates more work before exploration reaches later statements."
+        }
+      ]
+    },
+    "obstacles-growth-n": {
+      "id": "obstacles-growth-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Many branches produce exponentially many paths. This path explosion makes exploring the whole tree impractical for large programs."
+        }
+      ]
+    },
+    "obstacles-models-n": {
+      "id": "obstacles-models-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Heap modelling must represent data structures and pointers. Environment modelling must account for native or system calls, library calls, file operations and network events."
+        }
+      ]
+    },
+    "obstacles-solver-n": {
+      "id": "obstacles-solver-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Complex path constraints also encounter SMT solver limitations. These costs make reaching deep into the execution tree difficult, especially through loops."
+        }
+      ]
+    },
+    "concolic-loop-seed-n": {
+      "id": "concolic-loop-seed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Concolic testing combines concrete and symbolic execution. Start with a random seed input and execute the actual program."
+        }
+      ]
+    },
+    "concolic-loop-collect-n": {
+      "id": "concolic-loop-collect-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Alongside concrete values, collect symbolic branch constraints in execution order. The concrete run chooses a path while the constraints describe its inputs."
+        }
+      ]
+    },
+    "concolic-loop-flip-n": {
+      "id": "concolic-loop-flip-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "To seek a new path, preserve the earlier conjuncts and negate the last selected conjunct. The new query asks for a different decision at that branch."
+        }
+      ]
+    },
+    "concolic-loop-solve-n": {
+      "id": "concolic-loop-solve-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Solve the changed constraint and use the model as the next concrete input. Repeating the cycle explores neighbouring paths."
+        }
+      ]
+    },
+    "concolic-runs-run1-n": {
+      "id": "concolic-runs-run1-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Run twenty-two, seven. The value z is fourteen, so the first branch is false. Record twice y subscript zero differs from x subscript zero."
+        }
+      ]
+    },
+    "concolic-runs-solve1-n": {
+      "id": "concolic-runs-solve1-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Negate that condition. The query twice y subscript zero equals x subscript zero has the source assignment x two, y one."
+        }
+      ]
+    },
+    "concolic-runs-run2-n": {
+      "id": "concolic-runs-run2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Run two, one. Now z is two and the first branch is true. The inner condition is false, adding x subscript zero at most y subscript zero plus ten."
+        }
+      ]
+    },
+    "concolic-runs-solve2-n": {
+      "id": "concolic-runs-solve2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Keep the equality from the first branch and negate the second condition. The source solver assignment is x thirty and y fifteen."
+        }
+      ]
+    },
+    "concolic-runs-error-n": {
+      "id": "concolic-runs-error-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Run thirty, fifteen. The value z is thirty, and thirty is greater than twenty-five. Both conditions are true, so this execution reaches ERROR."
+        }
+      ]
+    },
+    "path-lab-choose-n": {
+      "id": "path-lab-choose-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose integer values for x and y. Before pressing Run, predict whether execution will leave at the first guard, leave at the second guard, or reach ERROR."
+        }
+      ]
+    },
+    "path-lab-run-n": {
+      "id": "path-lab-run-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Run the chosen input. Compare z with x first. Only when that equality holds does the program compare x with y plus ten; the displayed path constraint follows those decisions."
+        }
+      ]
+    },
+    "path-lab-challenge-n": {
+      "id": "path-lab-challenge-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose an ERROR input yourself. Explain how it satisfies both twice y equals x and x greater than y plus ten before running it."
+        }
+      ]
+    },
+    "path-lab-answer-n": {
+      "id": "path-lab-answer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source answer thirty, fifteen gives z thirty and y plus ten twenty-five. Both guards are true. Other integer inputs satisfying the same conjunction also reach ERROR."
+        }
+      ]
+    },
+    "concretization-hash-n": {
+      "id": "concretization-hash-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Replace foo with secure hash. Let H denote the output observed for foo of seven in the source, with H greater than seventeen. The concrete execution retains this observation."
+        }
+      ]
+    },
+    "concretization-stuck-n": {
+      "id": "concretization-stuck-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The desired branch requires secure hash of y subscript zero to equal x subscript zero. The solver in this example cannot solve that symbolic function."
+        }
+      ]
+    },
+    "concretization-concrete-n": {
+      "id": "concretization-concrete-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Concretization replaces a symbolic expression with its observed concrete value. Fix y subscript zero to seven in the query, giving x subscript zero equals H."
+        }
+      ]
+    },
+    "concretization-rerun-n": {
+      "id": "concretization-rerun-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Run x equal to H and y seven. The source execution satisfies the first branch and then the inner guard, reaching ERROR. This uses the observed hash output, rather than solving the hash function."
+        }
+      ]
+    },
+    "missed-errors-code-n": {
+      "id": "missed-errors-code-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "This example reaches ERROR when x differs from y but foo of x equals foo of y. The two symbolic calls make the next query difficult."
+        }
+      ]
+    },
+    "missed-errors-path-n": {
+      "id": "missed-errors-path-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The concrete seed is twenty-two, seven. Its outer branch is true, so the prefix requires x subscript zero to differ from y subscript zero."
+        }
+      ]
+    },
+    "missed-errors-replace-n": {
+      "id": "missed-errors-replace-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "H twenty-two denotes foo of twenty-two, and H seven denotes foo of seven. Replace y subscript zero by seven, then x subscript zero by twenty-two; the query now compares these observed outputs."
+        }
+      ]
+    },
+    "missed-errors-unsat-n": {
+      "id": "missed-errors-unsat-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The fixed pair has different hash outputs, so its query is UNSAT. A false negative is an existing error missed by analysis; concretization creates that risk by excluding other input pairs."
+        }
+      ]
+    },
+    "heap-input-null-n": {
+      "id": "heap-input-null-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The data-structure example starts with x two hundred thirty-six and p NULL. The first guard x greater than zero holds, but p not NULL is false."
+        }
+      ]
+    },
+    "heap-input-allocate-n": {
+      "id": "heap-input-allocate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Negate the NULL decision. The next input keeps x two hundred thirty-six and makes p point to a cell with data six hundred thirty-four and next NULL."
+        }
+      ]
+    },
+    "heap-input-compare-n": {
+      "id": "heap-input-compare-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Here foo of x is twice x plus one, so foo of two hundred thirty-six is four hundred seventy-three. That differs from the cell data six hundred thirty-four."
+        }
+      ]
+    },
+    "heap-input-solve-data-n": {
+      "id": "heap-input-solve-data-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Negate the failed data comparison while preserving the prefix. The source assignment uses x one and a non-null cell with data three and next NULL."
+        }
+      ]
+    },
+    "heap-cycle-seed-n": {
+      "id": "heap-cycle-seed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start with x one and p pointing to the cell whose data is three and next is NULL. The numeric and non-null guards now hold."
+        }
+      ]
+    },
+    "heap-cycle-prefix-n": {
+      "id": "heap-cycle-prefix-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The retained prefix is x greater than zero, p not NULL, and twice x plus one equals the cell data. The remaining guard compares the next pointer with p itself."
+        }
+      ]
+    },
+    "heap-cycle-flip-n": {
+      "id": "heap-cycle-flip-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The current next pointer is NULL, so next equals p is false. Negate that decision while preserving the other constraints."
+        }
+      ]
+    },
+    "heap-cycle-cycle-n": {
+      "id": "heap-cycle-cycle-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The new heap makes next point back to the same cell. With x one and data three, all guards hold and execution reaches ERROR."
+        }
+      ]
+    },
+    "sage-pipeline-n": {
+      "id": "sage-pipeline-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "SAGE, Scalable Automated Guided Execution, is the course’s historical example of concolic testing on files. An instrumented binary includes tracing code that records execution decisions."
+        }
+      ]
+    },
+    "sage-collect-n": {
+      "id": "sage-collect-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A concrete run over file bytes produces an execution trace. Symbolic analysis extracts constraints from the branches encountered in that run."
+        }
+      ]
+    },
+    "sage-mutate-n": {
+      "id": "sage-mutate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Solving modified constraints supplies new file bytes. The generated file returns to the same program for another concrete execution."
+        }
+      ]
+    },
+    "sage-crash-n": {
+      "id": "sage-crash-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source illustrates repeated file changes ending in a media-parser crash. The practical loop is input file, execution, constraints, new file, and another run."
+        }
+      ]
+    },
+    "breadth-depth-space-n": {
+      "id": "breadth-depth-space-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Each circle sketches program paths. Coverage records which chosen targets, such as branches, have been reached. Downward means later execution; sideways represents alternative branch decisions."
+        }
+      ]
+    },
+    "breadth-depth-concolic-n": {
+      "id": "breadth-depth-concolic-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In the course’s qualitative sketch, concolic testing explores neighbouring alternatives near an early state. Solver work is spent on those alternatives, producing the broad, shallow pattern drawn here."
+        }
+      ]
+    },
+    "breadth-depth-random-n": {
+      "id": "breadth-depth-random-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The random-testing sketch follows a concrete run through later steps, with fewer alternatives explored along the way. This is the narrow, deep pattern drawn here."
+        }
+      ]
+    },
+    "breadth-depth-compare-n": {
+      "id": "breadth-depth-compare-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The sketches explain complementary search patterns. Reachable depth depends on the program and search budget. A saved state lets concolic testing explore alternatives from a point already reached by a concrete run."
+        }
+      ]
+    },
+    "stateful-start-n": {
+      "id": "stateful-start-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "This program remembers an integer state between iterations. Each iteration reads a string s and a character c; the initial state is zero."
+        }
+      ]
+    },
+    "stateful-first-n": {
+      "id": "stateful-first-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When c differs from newline and the state is zero, the program changes the state to one. The selected input leads to that transition."
+        }
+      ]
+    },
+    "stateful-second-n": {
+      "id": "stateful-second-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When c is newline and the state is one, the program changes the state to two. The second input reaches the state needed by the target branch."
+        }
+      ]
+    },
+    "stateful-target-n": {
+      "id": "stateful-target-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In state two, the target additionally requires the first four characters of s to be exclamation mark, C, S, E. That branch reaches COVER ME."
+        }
+      ]
+    },
+    "hybrid-loop-random-n": {
+      "id": "hybrid-loop-random-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hybrid concolic testing alternates random testing and concolic testing. Run random inputs until the chosen saturation rule reports no new coverage within its observation window."
+        }
+      ]
+    },
+    "hybrid-loop-checkpoint-n": {
+      "id": "hybrid-loop-checkpoint-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Save a checkpoint when that rule fires. It records the program state for local exploration. The coverage criterion, target and observation window are search settings."
+        }
+      ]
+    },
+    "hybrid-loop-concolic-n": {
+      "id": "hybrid-loop-concolic-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Explore branch alternatives from the checkpoint while new coverage is added. End this phase when the chosen no-progress rule fires."
+        }
+      ]
+    },
+    "hybrid-loop-restore-n": {
+      "id": "hybrid-loop-restore-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Restore the saved state, then continue random testing. Repeat until the selected coverage target is met. The source leaves the target and stopping budgets configurable."
+        }
+      ]
+    },
+    "hybrid-example-random-n": {
+      "id": "hybrid-example-random-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Random execution supplies characters that carry the program through states zero, one and two. The target string has still not been supplied."
+        }
+      ]
+    },
+    "hybrid-example-checkpoint-n": {
+      "id": "hybrid-example-checkpoint-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Save the state-two checkpoint. Further exploration now starts at the place where the string guard matters."
+        }
+      ]
+    },
+    "hybrid-example-solve-n": {
+      "id": "hybrid-example-solve-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Concolic testing solves the four character constraints: exclamation mark, C, S and E. Use that prefix for the next string input."
+        }
+      ]
+    },
+    "hybrid-example-cover-n": {
+      "id": "hybrid-example-cover-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Resume from the saved state with that string prefix. The final guard is true, so execution reaches COVER ME. Random depth and local solving contribute different parts."
+        }
+      ]
+    },
+    "tradeoffs-se-n": {
+      "id": "tradeoffs-se-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Symbolic execution propagates symbolic inputs through branches. Solver models provide representatives of feasible paths."
+        }
+      ]
+    },
+    "tradeoffs-concolic-n": {
+      "id": "tradeoffs-concolic-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Concolic testing uses a concrete run to collect a path constraint, then changes a branch decision to generate the next concrete test."
+        }
+      ]
+    },
+    "tradeoffs-hybrid-n": {
+      "id": "tradeoffs-hybrid-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hybrid concolic testing adds random exploration and saved states. It combines depth from concrete runs with local breadth from constraint solving."
+        }
+      ]
+    },
+    "tradeoffs-limits-n": {
+      "id": "tradeoffs-limits-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The choices still carry costs: many paths, difficult models and solver limits. Concretization can make a query solvable while excluding other input pairs."
+        }
+      ]
+    },
+    "recap-observe-n": {
+      "id": "recap-observe-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start from an executed input. Record the branch decisions as a path constraint so the next test has a specific target."
+        }
+      ]
+    },
+    "recap-change-n": {
+      "id": "recap-change-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose a branch to change. Preserve the preceding constraints and negate that branch condition; this keeps the desired execution prefix."
+        }
+      ]
+    },
+    "recap-solve-n": {
+      "id": "recap-solve-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Ask for a satisfying assignment and use it as the next input. Replay the program to see which path that input actually follows."
+        }
+      ]
+    },
+    "recap-iterate-n": {
+      "id": "recap-iterate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Repeat the observe, change, solve and rerun cycle. When deeper state is the obstacle, random exploration and checkpoints provide a new starting point."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "next-input-definition": {
+      "id": "next-input-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/next-input.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "seed"
+        },
+        {
+          "id": "path"
+        },
+        {
+          "id": "question"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "One test explores the path selected by its concrete inputs. In the running example, foo(v)=2v, z=foo(y), and ERROR is guarded by z=x and x>y+10. The seed (22,7) produces z=14 and misses the first guard. The lecture develops three connected methods: symbolic execution describes inputs along paths; concolic testing derives a new input from a concrete run; hybrid concolic testing alternates random exploration and concolic testing."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "formulas-definition": {
+      "id": "formulas-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/formulas.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "propositions"
+        },
+        {
+          "id": "literals"
+        },
+        {
+          "id": "clause"
+        },
+        {
+          "id": "cnf"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A propositional formula is built from propositions and logical connectives. A literal is a variable or its negation. A clause joins literals with OR. Conjunctive normal form (CNF) joins one or more clauses with AND, so satisfying the formula requires satisfying every clause."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "sat-definition": {
+      "id": "sat-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/sat.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "clauses"
+        },
+        {
+          "id": "assign"
+        },
+        {
+          "id": "evaluate"
+        },
+        {
+          "id": "model"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The SAT problem asks whether a Boolean formula has a satisfying assignment. For (b∨c)∧(¬a∨¬d)∧(¬b∨d), the assignment a=false, b=true, c=false, d=true makes each clause true. A satisfying assignment is a model. A formula with no satisfying assignment is UNSAT."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "smt-definition": {
+      "id": "smt-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/smt.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "terms"
+        },
+        {
+          "id": "substitute"
+        },
+        {
+          "id": "simplify"
+        },
+        {
+          "id": "array"
+        },
+        {
+          "id": "unsat"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "SMT extends Boolean satisfiability with background theories. The example b+2=c ∧ f(read(write(a,b,3),c−2))≠f(c−b+1) combines arithmetic, arrays and an uninterpreted function. Substituting c=b+2 simplifies the indices to b and 3. The array axiom read(write(a,b,3),b)=3 reduces the second conjunct to f(3)≠f(3), proving the formula UNSAT."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "symbolic-state-definition": {
+      "id": "symbolic-state-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/symbolic-state.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "concrete"
+        },
+        {
+          "id": "symbolic"
+        },
+        {
+          "id": "branch"
+        },
+        {
+          "id": "pc"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A symbolic state maps variables to expressions over the original inputs. After z=foo(y), the state contains x=x₀, y=y₀ and z=2y₀. At each branch, symbolic execution adds the condition or its negation to a path constraint (PC). A PC is the conjunction of conditions for the selected path."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "execution-tree-definition": {
+      "id": "execution-tree-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/execution-tree.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "root"
+        },
+        {
+          "id": "fork"
+        },
+        {
+          "id": "deeper"
+        },
+        {
+          "id": "error"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A symbolic execution tree organizes feasible program paths by their branch decisions. For z=2b, the unequal branch has witness (a,b)=(0,1). The equal branch with a≤b+10 has witness (2,1). The equal branch with a>b+10 reaches ERROR and has witness (30,15). Each witness can be replayed as a concrete test."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "queries-definition": {
+      "id": "queries-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/queries.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "prefix"
+        },
+        {
+          "id": "true"
+        },
+        {
+          "id": "false"
+        },
+        {
+          "id": "test"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "With prefix P=C₁∧…∧Cₙ, the true and false branch queries are P∧K and P∧¬K. SAT means a witness exists; UNSAT means that branch cannot occur under P. Counterexample queries obtain assignments that can be used as test inputs. Branch-query outcomes depend on the chosen prefix; the two outcomes pictured here illustrate a SAT branch and an UNSAT branch."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "solver-work-definition": {
+      "id": "solver-work-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/solver-work.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "rewrite"
+        },
+        {
+          "id": "independent"
+        },
+        {
+          "id": "unsat-cache"
+        },
+        {
+          "id": "sat-cache"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Expression rewriting, constraint simplification and separation of independent constraints reduce solver work. Cache results with their logical direction: supersets of an UNSAT set remain UNSAT; subsets of a SAT set remain SAT. A cached SAT assignment can also answer another query when it satisfies that query, which must be checked."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "bug-checks-definition": {
+      "id": "bug-checks-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/bug-checks.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "division"
+        },
+        {
+          "id": "fork"
+        },
+        {
+          "id": "query"
+        },
+        {
+          "id": "report"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Symbolic execution can use dedicated fault checkers. For y=x/z, query PC∧z=0 to find an input that reaches a zero divisor. The source also names buffer overflow, integer overflow and integer underflow. A checker must encode the condition for the particular kind of fault."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "obstacles-definition": {
+      "id": "obstacles-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/obstacles.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "tree"
+        },
+        {
+          "id": "growth"
+        },
+        {
+          "id": "models"
+        },
+        {
+          "id": "solver"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Classical symbolic execution faces loops and recursion, path explosion, heap modelling, solver limitations, environment modelling and difficulty reaching deep code. Loops may create infinitely many paths; finite branching can still produce exponentially many. These obstacles motivate combining concrete execution with symbolic analysis."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "concolic-loop-definition": {
+      "id": "concolic-loop-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/concolic-loop.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "seed"
+        },
+        {
+          "id": "collect"
+        },
+        {
+          "id": "flip"
+        },
+        {
+          "id": "solve"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Concolic testing, also called dynamic symbolic execution, executes concrete inputs while collecting symbolic path constraints. To generate a new input, keep the preceding conditions and negate a selected branch condition, typically the last unexplored one. A satisfying assignment becomes the seed for the next run."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "concolic-runs-definition": {
+      "id": "concolic-runs-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/concolic-runs.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "run1"
+        },
+        {
+          "id": "solve1"
+        },
+        {
+          "id": "run2"
+        },
+        {
+          "id": "solve2"
+        },
+        {
+          "id": "error"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source starts from (22,7), which yields z=14 and PC 2y₀≠x₀. Negating that condition gives 2y₀=x₀ and the witness (2,1). That execution reaches the second branch but records x₀≤y₀+10. Preserve the equality and negate the second condition to obtain 2y₀=x₀ ∧ x₀>y₀+10, with witness (30,15). Replaying that witness reaches ERROR."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "path-lab-definition": {
+      "id": "path-lab-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "components/PathLab.tsx"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "choose",
+              "run",
+              "challenge",
+              "answer"
+            ]
+          }
+        }
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Use the classroom controls to replay the running program. Choose x and y, predict the route, and press Run. The three source presets reproduce the concolic sequence. To reach ERROR, satisfy 2y=x ∧ x>y+10; substituting x=2y shows that y>10 is sufficient with x=2y. The answer step uses the source witness (30,15)."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "concretization-definition": {
+      "id": "concretization-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/concretization.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "hash"
+        },
+        {
+          "id": "stuck"
+        },
+        {
+          "id": "concrete"
+        },
+        {
+          "id": "rerun"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "When foo(v)=secure_hash(v), a solver may be unable to solve secure_hash(y₀)=x₀. Concretization substitutes the observed y=7 into the query, yielding x₀=H where H=secure_hash(7). The source example uses an observed H greater than 17, so the rerun (H,7) reaches ERROR. H is an abbreviation for that observed output, not a newly calculated hash value."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "missed-errors-definition": {
+      "id": "missed-errors-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/missed-errors.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "code"
+        },
+        {
+          "id": "path"
+        },
+        {
+          "id": "replace"
+        },
+        {
+          "id": "unsat"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Concretization restricts the inputs considered by a query. In the source example, ERROR requires x≠y and foo(x)=foo(y). Substituting y=7 and x=22 makes the query UNSAT because the observed outputs differ. This does not decide the original symbolic question over other pairs. The source labels the lost exploration a false negative; it supplies no concrete collision witness."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "heap-input-definition": {
+      "id": "heap-input-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/heap-input.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "null"
+        },
+        {
+          "id": "allocate"
+        },
+        {
+          "id": "compare"
+        },
+        {
+          "id": "solve-data"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The heap example changes foo(v) to 2v+1. Starting with x=236 and p=NULL, concolic testing first makes p non-null, pointing to a cell (data=634,next=NULL). Since foo(236)=473 differs from 634, the data guard fails. Solving the negated comparison yields x=1 and a non-null cell with data=3."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "heap-cycle-definition": {
+      "id": "heap-cycle-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/heap-cycle.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "seed"
+        },
+        {
+          "id": "prefix"
+        },
+        {
+          "id": "flip"
+        },
+        {
+          "id": "cycle"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The last guard is p->next==p. With x=1, p non-null and data=3, changing next from NULL to p preserves all earlier conditions and creates a self-loop. The pointer must refer to the very same cell, rather than another cell with equal data."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "sage-definition": {
+      "id": "sage-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/sage.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "pipeline"
+        },
+        {
+          "id": "collect"
+        },
+        {
+          "id": "mutate"
+        },
+        {
+          "id": "crash"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source presents Microsoft SAGE (Scalable Automated Guided Execution) and a media-parser crash example. Its use of file input and binaries makes the concolic loop applicable across large applications. This page preserves the historical course example without asserting a current product status or new performance measurement."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "breadth-depth-definition": {
+      "id": "breadth-depth-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/breadth-depth.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "space"
+        },
+        {
+          "id": "concolic"
+        },
+        {
+          "id": "random"
+        },
+        {
+          "id": "compare"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source contrasts the broad, shallow exploration of concolic testing with the narrow, deep exploration of random testing. These are qualitative search sketches, not measured coverage areas. Combining the two can use a deep concrete execution as the starting point for systematic local exploration."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "stateful-definition": {
+      "id": "stateful-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/stateful.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "start"
+        },
+        {
+          "id": "first"
+        },
+        {
+          "id": "second"
+        },
+        {
+          "id": "target"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The stateful example reads s and c repeatedly. A non-newline character changes state 0 to 1; a newline in state 1 changes it to 2. In state 2, the prefix s[0..3]=!CSE reaches COVER_ME. Random testing can reach the required state while the four-character target remains difficult to guess."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "hybrid-loop-definition": {
+      "id": "hybrid-loop-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/hybrid-loop.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "random"
+        },
+        {
+          "id": "checkpoint"
+        },
+        {
+          "id": "concolic"
+        },
+        {
+          "id": "restore"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Hybrid concolic testing interleaves random testing and concolic testing. The source pseudocode runs random testing until saturation, checkpoints, runs concolic testing while coverage increases, restores, and repeats until required coverage. The checkpoint is what connects deep random exploration to systematic local exploration."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "hybrid-example-definition": {
+      "id": "hybrid-example-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/hybrid-example.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "random"
+        },
+        {
+          "id": "checkpoint"
+        },
+        {
+          "id": "solve"
+        },
+        {
+          "id": "cover"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For the source state machine, random testing reaches state 2; a checkpoint retains it. Concolic testing solves s[0]=!, s[1]=C, s[2]=S and s[3]=E, then resumes from state 2 to reach COVER_ME. Longer strings with the same prefix also satisfy the pictured guard. The source gives coverage multipliers elsewhere without experimental setup; this lecture uses the mechanism rather than those multipliers."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "tradeoffs-definition": {
+      "id": "tradeoffs-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/tradeoffs.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "se"
+        },
+        {
+          "id": "concolic"
+        },
+        {
+          "id": "hybrid"
+        },
+        {
+          "id": "limits"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Symbolic execution represents paths with symbolic states and constraints. Concolic testing derives neighbouring paths from observed concrete runs. Hybrid concolic testing alternates that local exploration with random testing and uses checkpoints to connect the phases. Path explosion, modelling and solver cost remain relevant when choosing an approach."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    },
+    "recap-definition": {
+      "id": "recap-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/recap.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "observe"
+        },
+        {
+          "id": "change"
+        },
+        {
+          "id": "solve"
+        },
+        {
+          "id": "iterate"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The reusable procedure is to observe a path, change a branch constraint, solve for the next input and replay it. Preserving the prefix directs the new execution toward the chosen branch. Hybrid testing extends the loop by changing where exploration starts. Source lecture: Pinjia He, Software Engineering: Symbolic Execution, CUHK Shenzhen, pp1–90. The source bibliography lists King (1976), DART (2005), CUTE (2005), Hybrid Concolic Testing (2007), KLEE (2008), and Cadar and Sen (2013)."
+                }
+              ]
+            }
+          ]
+        },
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "language": "typescript",
+        "durations": [
+          3400,
+          3400,
+          3400,
+          3400
+        ]
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "captionVisible": false
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}
