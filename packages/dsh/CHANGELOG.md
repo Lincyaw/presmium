@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.149
+
+### Patch Changes
+
+- 66ceec8: 提升长文稿在工作台中打开的速度，保持页标题的排版、编辑、复制与历史行为。
+- @lincyaw/cli@1.0.0-rc.150
+  - @lincyaw/kernel@1.0.0-rc.150
+  - @lincyaw/mcp@1.0.0-rc.150
+  - @lincyaw/skills@1.0.0-rc.150
+
 ## 0.2.0-rc.148
 
 ### Patch Changes

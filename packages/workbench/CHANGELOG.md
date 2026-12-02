@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.152
+
+### Patch Changes
+
+- 66ceec8: 提升长文稿在工作台中打开的速度，保持页标题的排版、编辑、复制与历史行为。
+- @lincyaw/design@1.0.0-rc.150
+  - @lincyaw/kernel@1.0.0-rc.150
+
 ## 0.2.0-rc.151
 
 ### Patch Changes
