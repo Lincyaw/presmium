@@ -1,5 +1,12 @@
 # @lincyaw/web
 
+## 1.0.0-rc.140
+
+### Patch Changes
+
+- 0657690: Reuse prebuilt official viewers and document code across checks, previews and builds, retain paused previews when switching views, load CLI commands on demand, and reduce document validation and unchanged-history work while preserving diagnostics and editing behavior.
+- @lincyaw/design@1.0.0-rc.140
+
 ## 1.0.0-rc.139
 
 ### Patch Changes

@@ -1,5 +1,38 @@
 # @lincyaw/presmium
 
+## 1.0.0-rc.140
+
+### Patch Changes
+
+- 0657690: Reuse prebuilt official viewers and document code across checks, previews and builds, retain paused previews when switching views, load CLI commands on demand, and reduce document validation and unchanged-history work while preserving diagnostics and editing behavior.
+- Updated dependencies [0657690]
+  - @lincyaw/kernel@1.0.0-rc.140
+  - @lincyaw/cli@1.0.0-rc.140
+  - create-presmium@1.0.0-rc.140
+  - @lincyaw/web@1.0.0-rc.140
+  - @lincyaw/addon-assistant@1.0.0-rc.140
+  - @lincyaw/addon-classroom@1.0.0-rc.140
+  - @lincyaw/addon-code@1.0.0-rc.140
+  - @lincyaw/addon-content@1.0.0-rc.140
+  - @lincyaw/addon-exec@1.0.0-rc.140
+  - @lincyaw/addon-exec-jupyter@1.0.0-rc.140
+  - @lincyaw/addon-exec-local@1.0.0-rc.140
+  - @lincyaw/addon-exec-wasi@1.0.0-rc.140
+  - @lincyaw/addon-exec-webgpu@1.0.0-rc.140
+  - @lincyaw/addon-guide@1.0.0-rc.140
+  - @lincyaw/addon-lecture@1.0.0-rc.140
+  - @lincyaw/addon-motion@1.0.0-rc.140
+  - @lincyaw/addon-publish@1.0.0-rc.140
+  - @lincyaw/addon-session@1.0.0-rc.140
+  - @lincyaw/addon-speech@1.0.0-rc.140
+  - @lincyaw/addon-stage@1.0.0-rc.140
+  - @lincyaw/host@1.0.0-rc.140
+  - @lincyaw/mcp@1.0.0-rc.140
+  - @lincyaw/render-notebook@1.0.0-rc.140
+  - @lincyaw/render-slides@1.0.0-rc.140
+  - @lincyaw/studio@0.2.0-rc.139
+  - @lincyaw/viewer@1.0.0-rc.140
+
 ## 1.0.0-rc.139
 
 ### Patch Changes
