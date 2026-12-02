@@ -1,5 +1,12 @@
 # @lincyaw/web
 
+## 1.0.0-rc.142
+
+### Patch Changes
+
+- 7575360: Reuse document code across checks, previews and builds when unused shared modules change, while preserving import resolution, dependency invalidation and failed-import recovery.
+- @lincyaw/design@1.0.0-rc.142
+
 ## 1.0.0-rc.141
 
 ### Patch Changes
