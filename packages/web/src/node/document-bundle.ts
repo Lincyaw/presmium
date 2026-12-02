@@ -38,7 +38,7 @@ const KEEP = 3
 const OWN_TYPESCRIPT = { compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', allowImportingTsExtensions: true, resolveJsonModule: true, useDefineForClassFields: true } }
 const warnedConfigs = new Set<string>()
 // Failed imports are rechecked with the bundler resolver before reusing their diagnostics.
-const FORMAT = 8
+const FORMAT = 9
 
 export interface DocumentBundleInput {
   deckDir: string
@@ -76,6 +76,8 @@ export interface DocumentBundle {
   dir: string
   /** The files the bundle was built from, by path, with their size and time then. */
   inputs: Record<string, string>
+  /** Each queried import's external name, or null when it was bundled or generated. */
+  externalResolutions: Record<string, string | null>
   /** Resolved TypeScript configurations of the source modules, including inherited options. */
   typescript: string
   restartable: boolean
@@ -294,7 +296,7 @@ export const restartable = ${modules.restartable}
 `
   // A repaired workspace config must replace a previously cached transform failure too.
   const typescript = [...new Set([join(input.workspaceRoot, 'tsconfig.json'), join(input.deckDir, 'tsconfig.json')])].map(file => [file, stamp(file)])
-  const key = createHash('sha256').update(JSON.stringify([FORMAT, typescript, input.externals.toSorted(), entry(), generated])).digest('hex').slice(0, 16)
+  const key = createHash('sha256').update(JSON.stringify([FORMAT, typescript, entry(), generated])).digest('hex').slice(0, 16)
   const named = Object.values(generated).flatMap(source => [...source.matchAll(IMPORTED)].map(match => JSON.parse(match[1]!) as string))
   const parts = [...components.values()].map(({ file }) => file).concat(modules.plugins, modules.viewers.map(({ file }) => file), named)
   return { key, entry, generated, restartable: modules.restartable, components: [...components.keys()], parts: [...new Set(parts)].filter(file => existsSync(file)).map(file => realpathSync(file)) }
@@ -311,7 +313,13 @@ function readBundle(dir: string): DocumentBundle | undefined {
   }
 }
 
-/** The newest bundle of the document's code (`key`) built from its files as they are now. */
+/** The app's direct name wins over a legacy alias, before the document's generated modules are considered. */
+function externalId(id: string, externals: ReadonlySet<string>): string | null {
+  const shared = externals.has(id) ? id : id.replace(/^@lincyaw\/slidev-addon-/, '@lincyaw/addon-')
+  return externals.has(shared) ? shared : null
+}
+
+/** The newest bundle of the document's code (`key`) with current files and the same actual import decisions. */
 async function freshBundle(input: DocumentBundleInput, key: string): Promise<DocumentBundle | undefined> {
   const { outDir } = input
   let entries: string[]
@@ -320,10 +328,11 @@ async function freshBundle(input: DocumentBundleInput, key: string): Promise<Doc
   } catch {
     return undefined
   }
+  const externals = new Set(input.externals)
   const builds = entries.map(entry => ({ dir: join(outDir, entry), time: statSync(join(outDir, entry)).mtimeMs })).sort((a, b) => b.time - a.time)
   for (const { dir } of builds) {
     const bundle = readBundle(dir)
-    if (!bundle) continue
+    if (!bundle?.externalResolutions || !Object.entries(bundle.externalResolutions).every(([id, known]) => externalId(id, externals) === known)) continue
     const missing = bundle.failures.filter((failure): failure is CodeFailure & { file: string, missing: string } => Boolean(failure.file && failure.missing))
     if (missing.length) {
       // A file or package may have appeared without changing any source the failed build read.
@@ -371,6 +380,8 @@ async function bundleCode(input: DocumentBundleInput, code: NonNullable<Awaited<
   writeFileSync(join(work, 'entry.ts'), code.entry())
   const { generated } = code
   const externals = new Set(input.externals)
+  // Include probes of failed parts too: a missing import may later be supplied by the app without being installed.
+  const externalResolutions: Record<string, string | null> = Object.create(null)
   const inputs: Record<string, string> = {}
   // One of the document's own files, by its real path, with its size and time now: the bundle is current while it is.
   const keep = (path: string) => {
@@ -395,8 +406,9 @@ async function bundleCode(input: DocumentBundleInput, code: NonNullable<Awaited<
     resolveId(id) {
       // Headmatter aliases already load the renamed plugins. Older document code must import the same shared
       // modules too, rather than resolving the removed packages or bundling a second copy of their runtime.
-      const shared = externals.has(id) ? id : id.replace(/^@lincyaw\/slidev-addon-/, '@lincyaw/addon-')
-      if (externals.has(shared)) return { id: shared, external: true }
+      const shared = externalId(id, externals)
+      if (![work, realWork].some(dir => id === dir || id.startsWith(dir + sep))) externalResolutions[id] = shared
+      if (shared !== null) return { id: shared, external: true }
       return generated[id] === undefined ? undefined : `${DOCUMENT_MODULE}${id}`
     },
     load(id) {
@@ -498,10 +510,12 @@ async function bundleCode(input: DocumentBundleInput, code: NonNullable<Awaited<
   const own = failed.size > 0 ? deckPackage(input.deckDir, input.workspaceRoot) : undefined
   if (own) keep(join(own, 'package.json'))
   const typescript = typescriptKey(Object.keys(inputs))
-  const content = createHash('sha256').update(readFileSync(join(work, 'out', BUNDLE_ENTRY))).update(typescript).digest('hex').slice(0, 8)
+  const records = (record: Record<string, unknown>) => Object.entries(record).sort(([a], [b]) => a.localeCompare(b))
+  const content = createHash('sha256').update(readFileSync(join(work, 'out', BUNDLE_ENTRY))).update(typescript)
+    .update(JSON.stringify([records(inputs), records(externalResolutions)])).digest('hex').slice(0, 8)
   const name = `${code.key}-${content}`
   const out = join(input.outDir, name)
-  const bundle: DocumentBundle = { key: name, dir: out, inputs, typescript, restartable: code.restartable, components: code.components, loads, failures: [...failed.values()].flat() }
+  const bundle: DocumentBundle = { key: name, dir: out, inputs, externalResolutions, typescript, restartable: code.restartable, components: code.components, loads, failures: [...failed.values()].flat() }
   writeFileSync(join(work, 'out', BUNDLE_MANIFEST), `${JSON.stringify(bundle, null, 2)}\n`)
   // The key names the bundle's exact output. A concurrent preview may install the same immutable directory
   // first; reusing its completed manifest is success, while deleting the target here races into ENOTEMPTY.

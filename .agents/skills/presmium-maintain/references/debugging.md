@@ -121,3 +121,9 @@ Check that the presentation iframe and `window` are reused, a return loads no ne
 paused documents stop, at most two frames stay loaded per panel, and packages without both `restartable`
 declarations are destroyed instead (`docs/architecture.md` 1.1). When the owner asks for tests:
 `e2e/preview-cache.spec.ts`, and `pnpm exec playwright test e2e/perf.spec.ts --no-deps`.
+
+For document code cache changes, compare checking, preview and static build with different shared-module
+sets: unused additions/removals reuse the same artifact; a queried import becoming external or bundled,
+or changing its legacy/canonical mapping, rebuilds it. Include failed-part probes: a missing import later
+supplied as an external must recover without a local package install. Verify that comment-only source
+edits install a current manifest and the following lookup hits it.
