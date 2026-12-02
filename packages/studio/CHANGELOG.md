@@ -1,5 +1,12 @@
 # @lincyaw/studio
 
+## 0.2.0-rc.142
+
+### Patch Changes
+
+- @lincyaw/dsh@0.2.0-rc.142
+  - @lincyaw/kernel@1.0.0-rc.143
+
 ## 0.2.0-rc.141
 
 ### Patch Changes

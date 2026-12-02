@@ -1,5 +1,15 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.143
+
+### Patch Changes
+
+- 4a33f21: Defer command-specific service dependencies so checking, reading IR and building a single document can start without loading the workspace service.
+- @lincyaw/compiler@1.0.0-rc.143
+  - @lincyaw/design@1.0.0-rc.143
+  - @lincyaw/kernel@1.0.0-rc.143
+  - @lincyaw/server@1.0.0-rc.143
+
 ## 1.0.0-rc.142
 
 ### Patch Changes
