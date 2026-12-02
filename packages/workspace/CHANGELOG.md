@@ -1,5 +1,15 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.151
+
+### Patch Changes
+
+- fb1dfb9: Speed up document history reads by batching Git tree queries within bounded responses and reusing directory resolution during each request, while preserving historical document checks and undo/redo behavior.
+- @lincyaw/compiler@1.0.0-rc.151
+  - @lincyaw/design@1.0.0-rc.151
+  - @lincyaw/kernel@1.0.0-rc.151
+  - @lincyaw/server@1.0.0-rc.151
+
 ## 1.0.0-rc.150
 
 ### Patch Changes
