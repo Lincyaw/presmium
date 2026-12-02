@@ -1,5 +1,11 @@
 # create-presmium
 
+## 1.0.0-rc.145
+
+### Patch Changes
+
+- @lincyaw/kernel@1.0.0-rc.145
+
 ## 1.0.0-rc.144
 
 ### Patch Changes

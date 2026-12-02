@@ -1,5 +1,13 @@
 # @lincyaw/server
 
+## 1.0.0-rc.145
+
+### Patch Changes
+
+- @lincyaw/compiler@1.0.0-rc.145
+  - @lincyaw/kernel@1.0.0-rc.145
+  - @lincyaw/mcp@1.0.0-rc.145
+
 ## 1.0.0-rc.144
 
 ### Patch Changes

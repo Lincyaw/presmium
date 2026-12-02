@@ -1,5 +1,39 @@
 # @lincyaw/presmium
 
+## 1.0.0-rc.145
+
+### Patch Changes
+
+- c2ef2ac: Add a 25-page Requirements & Modeling course with progressive UML diagrams, finite state machine animations, an interactive identifier recognizer, and reading and speaker notes.
+- 737346b: Add the English Symbolic Execution course with 24 animated pages, path-constraint walkthroughs, a shared classroom input exercise, and a reading version.
+- 91b2c57: Add the Test Case Reduction software engineering lecture with reversible animations, an interactive reduction lab, reading text and speaker notes.
+- @lincyaw/addon-assistant@1.0.0-rc.145
+  - @lincyaw/addon-classroom@1.0.0-rc.145
+  - @lincyaw/addon-code@1.0.0-rc.145
+  - @lincyaw/addon-content@1.0.0-rc.145
+  - @lincyaw/addon-exec@1.0.0-rc.145
+  - @lincyaw/addon-exec-jupyter@1.0.0-rc.145
+  - @lincyaw/addon-exec-local@1.0.0-rc.145
+  - @lincyaw/addon-exec-wasi@1.0.0-rc.145
+  - @lincyaw/addon-exec-webgpu@1.0.0-rc.145
+  - @lincyaw/addon-guide@1.0.0-rc.145
+  - @lincyaw/addon-lecture@1.0.0-rc.145
+  - @lincyaw/addon-motion@1.0.0-rc.145
+  - @lincyaw/addon-publish@1.0.0-rc.145
+  - @lincyaw/addon-session@1.0.0-rc.145
+  - @lincyaw/addon-speech@1.0.0-rc.145
+  - @lincyaw/addon-stage@1.0.0-rc.145
+  - @lincyaw/cli@1.0.0-rc.145
+  - create-presmium@1.0.0-rc.145
+  - @lincyaw/host@1.0.0-rc.145
+  - @lincyaw/kernel@1.0.0-rc.145
+  - @lincyaw/mcp@1.0.0-rc.145
+  - @lincyaw/render-notebook@1.0.0-rc.145
+  - @lincyaw/render-slides@1.0.0-rc.145
+  - @lincyaw/viewer@1.0.0-rc.145
+  - @lincyaw/web@1.0.0-rc.145
+  - @lincyaw/studio@0.2.0-rc.144
+
 ## 1.0.0-rc.144
 
 ### Patch Changes
