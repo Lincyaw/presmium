@@ -1,5 +1,12 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.146
+
+### Patch Changes
+
+- @lincyaw/design@1.0.0-rc.144
+  - @lincyaw/kernel@1.0.0-rc.144
+
 ## 0.2.0-rc.145
 
 ### Patch Changes

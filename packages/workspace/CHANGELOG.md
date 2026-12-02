@@ -1,5 +1,15 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.144
+
+### Patch Changes
+
+- 17e1f2d: Index revision lookups and undo stacks within each history query to reduce computation for long editing histories while preserving revision ordering and undo/redo targets.
+- @lincyaw/compiler@1.0.0-rc.144
+  - @lincyaw/design@1.0.0-rc.144
+  - @lincyaw/kernel@1.0.0-rc.144
+  - @lincyaw/server@1.0.0-rc.144
+
 ## 1.0.0-rc.143
 
 ### Patch Changes
