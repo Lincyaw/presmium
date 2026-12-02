@@ -47,5 +47,14 @@
     "proper-lockfile": "4.1.2",
     "resolve.exports": "2.0.4",
     "semver": "^7.8.5"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "esbuild": "0.25.12",
+    "jiti": "2.7.0"
+  },
+  "scripts": {
+    "schema:generate": "node build/document-validator.mjs",
+    "schema:check": "node build/document-validator.mjs --check"
   }
 }

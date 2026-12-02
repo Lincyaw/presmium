@@ -1241,6 +1241,16 @@ importers:
       semver:
         specifier: ^7.8.5
         version: 7.8.5
+    devDependencies:
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
+      esbuild:
+        specifier: 0.25.12
+        version: 0.25.12
+      jiti:
+        specifier: 2.7.0
+        version: 2.7.0
 
   packages/language-server:
     dependencies:

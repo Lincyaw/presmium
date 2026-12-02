@@ -32,7 +32,7 @@
 
 ## 命令
 
-- `pnpm check:structure`：只运行分层、技能、插件、发布元数据、令牌、界面文本与类型检查，不运行测试套件。日常 CI 在此之后打包并安装消费者项目，对其中的文稿执行检查与网页、幻灯片构建；完整测试套件仅在手动运行 CI 时勾选 `full`。
+- `pnpm check:structure`：只运行文稿校验器生成同步、分层、技能、插件、发布元数据、令牌、界面文本与类型检查，不运行测试套件。日常 CI 在此之后打包并安装消费者项目，对其中的文稿执行检查与网页、幻灯片构建；完整测试套件仅在手动运行 CI 时勾选 `full`。
 
 - `pnpm studio [目录]`：启动浏览器编辑工作台，首次自动在 `.presmium/gallery-workspace` 准备 `examples/gallery` 全部示例的独立副本（自己的 git 仓库，带合成缓存与给 AI 的 `AGENTS.md`；技能效果集链接复制成真实文件，旧 `.presmium/example-workspace` 保留），后续复用；可指定文稿或工作区，支持 `--port`、`--host`、`--help`。打开终端打印的完整网址，`Ctrl+C` 停止；编辑和预览不需要模型。设置 `PRESMIUM_TELEMETRY_URL`（运营者的 OTLP/HTTP 日志地址）后，作者在工作台的操作与每个会话的 AI 轨迹持续上传并可互相关联（`docs/studio.md` 6.7 节）；不设置时不采集。
 

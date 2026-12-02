@@ -208,3 +208,8 @@ For a desktop/runtime upgrade, start with a workspace already held by an older M
 launcher replaces it automatically, reports the current captured service version, preserves saved content, and opens
 the actual preview. The stdio relay must remain usable, in-flight work must finish, and replacement must wait for the
 old lease and plugin cleanup; process liveness or a document list alone is not acceptance.
+
+The document validator in `packages/kernel/src/document-validator.ts` is generated from the public schema.
+After changing `document-schema.ts`, run `pnpm --filter @lincyaw/kernel schema:generate` and commit both
+files. `pnpm check:structure` checks that the generated file matches. Its standalone code has no runtime
+Ajv dependency or dynamic compilation; schema mismatch falls back to the diagnostic validator.

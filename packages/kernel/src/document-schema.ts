@@ -86,22 +86,3 @@ export const DOCUMENT_JSON_SCHEMA: Schema = {
     Thread: object({ id, type: tag('thread'), createdAt: string, updatedAt: string, resolved: { type: 'boolean' }, resolvedUpdatedAt: string, resolvedBy: id, metadata: ref('JsonObject'), deletedAt: string, anchor: { oneOf: [object({ from: ref('TextPoint'), to: ref('TextPoint') }), object({ blockId: id, stepId: id }, ['blockId'])] }, comments: list(ref('Comment')) }, ['id', 'type', 'createdAt', 'updatedAt', 'resolved', 'comments']),
   },
 }
-
-/** Disjoint type tags let a successful branch finish without trying the other document node kinds. */
-export const DOCUMENT_VALIDATION_SCHEMA: Schema = {
-  ...DOCUMENT_JSON_SCHEMA,
-  $defs: Object.fromEntries(Object.entries(DOCUMENT_JSON_SCHEMA.$defs as Record<string, Schema>).map(([name, schema]) => {
-    if (typeof schema === 'boolean' || !schema.oneOf) return [name, schema]
-    const seen = new Set<string>()
-    for (const variant of schema.oneOf) {
-      if (typeof variant === 'boolean' || variant.type !== 'object' || !variant.required?.includes('type')) return [name, schema]
-      const tag = variant.properties?.type
-      if (!tag || typeof tag === 'boolean') return [name, schema]
-      const values = typeof tag.const === 'string' ? [tag.const] : tag.enum
-      if (!values?.length || values.some(value => typeof value !== 'string' || seen.has(value))) return [name, schema]
-      for (const value of values) seen.add(value as string)
-    }
-    const { oneOf, ...rest } = schema
-    return [name, { ...rest, anyOf: oneOf }]
-  })),
-}
