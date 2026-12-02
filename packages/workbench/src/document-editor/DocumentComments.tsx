@@ -40,6 +40,11 @@ export function DocumentCommentThread(props: ThreadProps) {
 /** Keep the native controller and reply editor while body selection owns the pointer. */
 export function DocumentFloatingThreadController() {
   const editor = useBlockNoteEditor(), { selectedThreadId, threadPositions } = useExtensionState(CommentsExtension)
+  const positioning = useMemo(() => ({ active: true }), [editor])
+  useLayoutEffect(() => {
+    positioning.active = true
+    return () => { positioning.active = false }
+  }, [positioning])
   const empty = useEditorState({ editor, on: 'selection', selector: ({ editor }) => editor.prosemirrorState.selection.empty })
   const [selecting, setSelecting] = useState(false)
   const blocked = selecting || !empty
@@ -98,8 +103,11 @@ export function DocumentFloatingThreadController() {
     }
   }, [editor])
   const floating = useMemo(() => commentFloating(() => {
-    const id = thread.current, body = editor.prosemirrorView?.dom
-    if (!id || !body) return
+    // Floating UI can finish queued measurements after this editor has unmounted.
+    const id = thread.current
+    if (!id || !positioning.active) return
+    const body = editor.prosemirrorView?.dom
+    if (!body) return
     const rects = [...body.querySelectorAll(`[data-bn-thread-id="${CSS.escape(id)}"]:not([data-orphan="true"])`)]
       .flatMap(mark => [...mark.getClientRects()]).filter(rect => rect.width > 0 && rect.height > 0)
     if (!rects.length) return
@@ -108,7 +116,7 @@ export function DocumentFloatingThreadController() {
       line.current = { thread: id, index: rects.reduce((best, rect, index) => distance(rect) < distance(rects[best]!) ? index : best, 0) }
     }
     return rects[Math.min(line.current.index, rects.length - 1)]
-  }), [editor])
+  }), [editor, positioning])
   return <FloatingThreadController floatingThread={DocumentCommentThread} floatingUIOptions={{
     useFloatingOptions: { ...floating, open: positioned && !blocked },
     elementProps: { className: blocked ? 'pm-ui-comment-hidden' : undefined },

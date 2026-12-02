@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { MutableRefObject, ReactNode } from 'react'
+import { isTouchDevice } from '@blocknote/core'
+import { useVirtualKeyboard } from '@blocknote/react'
 import { hasRole } from '@lincyaw/kernel'
 import { PmButton, PmNotice, PmSkeleton } from '../components.tsx'
 import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
@@ -13,6 +15,22 @@ import { hasBlockPreview } from '../document-editor/projection.ts'
 import type { DocumentNodeViews, NativeDocumentEditor } from '../document-editor/schema.tsx'
 import { isAgentChanging } from '../workbench-state.ts'
 import { effectiveOf } from '../effective-settings.ts'
+
+function DocumentViewportPublisher() {
+  useVirtualKeyboard()
+  return null
+}
+
+/** Prepares desktop viewport variables while loading; the library's toolbar retains them after mount. */
+function DocumentViewportInitialization({ directory, enabled, handoff }: { directory: string, enabled: boolean, handoff: MutableRefObject<((directory: string) => void) | undefined> }) {
+  const [pending, setPending] = useState(enabled)
+  useLayoutEffect(() => {
+    const finish = (source: string) => { if (source === directory) setPending(false) }
+    handoff.current = finish
+    return () => { if (handoff.current === finish) handoff.current = undefined }
+  }, [directory, handoff])
+  return pending ? <DocumentViewportPublisher /> : null
+}
 
 /** Source editing is available before the first successful runtime compilation. */
 export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onOpenComments, after }: { commentsPortal?: HTMLElement | null, onCommentDraftRestore?(): void, onOpenComments?(): void, /** Shown below the page (the references on a narrow screen). */ after?: ReactNode }) {
@@ -57,6 +75,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
     }
   }, [source?.content, source?.inherited, locale, workbench, workbench.client.mathEditor, workbench.tree.available, readOnly, tt, syncedPicker])
   const container = useRef<HTMLElement>(null)
+  const viewportInitialization = useRef<(directory: string) => void>()
   const consumedNavigation = useRef<string>()
   const bodyEditor = useRef<NativeDocumentEditor>()
   const editingPosition = useRef<{ nativeBlockId: string, sectionId: string, position: number, editor: NativeDocumentEditor, identity: string, reset: number | undefined }>()
@@ -180,6 +199,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
   const error = source?.error === 'document-version-changed' || source?.error === 'document-identity-changed' ? messages.conflict
     : source?.error ? messages.saveFailure : undefined
   return <section ref={container} className="pmw-source-document" aria-label={t.documentEditor} aria-busy={source?.loading || undefined}>
+    {source && !isTouchDevice() && (source.loading || source.content) && <DocumentViewportInitialization key={source.directory} directory={source.directory} enabled={source.loading && !source.content} handoff={viewportInitialization} />}
     {Boolean(positionFailure || source?.restored || error) && <div className="pmw-source-document__notices">
       {positionFailure && <PmNotice tone="warn">{t.documentPositionRemoved}</PmNotice>}
       {source?.restored && !error && <PmNotice tone="accent" action={<><PmButton small onClick={() => void workbench.retryDocument()}>{t.retry}</PmButton><PmButton small onClick={() => void workbench.discardDocument()}>{t.narrationDiscard}</PmButton></>}>{messages.restored}</PmNotice>}
@@ -209,6 +229,8 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
           bodyEditor.current = editor
           editingPosition.current = undefined
           workbench.editing.attachEditor(editor, commands, { identity: source.identity!, reset: source.reset })
+          const current = workbench.getState().authoring
+          if (editor && current?.directory === source.directory && current.identity === source.identity && current.reset === source.reset) viewportInitialization.current?.(source.directory)
         }}
         onEditingPosition={(position, editor) => {
           const state = workbench.getState(), current = state.authoring
