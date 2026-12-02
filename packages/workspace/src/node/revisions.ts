@@ -515,21 +515,30 @@ export class Revisions implements RevisionService {
   }
 
   async #owners(files: { id: string, path: string }[]): Promise<(string | undefined)[]> {
-    const maxTreeBytes = 4 << 20, queries = new Set<string>()
+    const maxTreeBytes = 4 << 20, maxBatchItems = 8192, queries = new Set<string>()
+    const directories = new Map<string, string | undefined>()
     const candidates = files.map(({ id, path }) => {
       const parts = path.split('/'), found: { directory: string, query: string }[] = []
       for (let i = parts.length - 1; i >= 0; i--) {
         const directory = parts.slice(0, i).join('/')
-        if (!isDocumentDir(this.#files.config, directory)) continue
-        const topPath = relative(this.#git.top, resolve(this.#files.config.root, directory)).split(sep).join('/')
+        if (!directories.has(directory)) directories.set(directory, isDocumentDir(this.#files.config, directory)
+          ? relative(this.#git.top, resolve(this.#files.config.root, directory)).split(sep).join('/') : undefined)
+        const topPath = directories.get(directory)
+        if (topPath === undefined) continue
         const query = topPath ? `${id}:${topPath}` : `${id}^{tree}`
         found.push({ directory, query }); queries.add(query)
       }
       return found
     })
     const trees = new Map<string, { oid: string, bytes: number }>(), objects = new Map<string, number>(), all = [...queries]
-    for (let offset = 0; offset < all.length; offset += 512) {
-      const batch = all.slice(offset, offset + 512)
+    for (let offset = 0; offset < all.length;) {
+      const batch: string[] = []; let bytes = 0
+      while (offset < all.length && batch.length < maxBatchItems) {
+        // Missing-object replies echo the query; successful headers fit within 100 bytes.
+        const query = all[offset]!, size = Math.max(Buffer.byteLength(query) + 16, 100)
+        if (batch.length && bytes + size > maxTreeBytes) break
+        batch.push(query); bytes += size; offset++
+      }
       const result = await this.#git.run(['cat-file', '--batch-check=%(objectname) %(objecttype) %(objectsize)', '-Z'], {}, Buffer.from(batch.join('\0') + '\0'))
       if (result.code !== 0) throw new RequestError(500, 'history-tree-read-failed')
       const lines = result.stdout.toString('utf8').split('\0'); lines.pop()
@@ -545,7 +554,11 @@ export class Revisions implements RevisionService {
     const regular = new Map<string, boolean>(), pending = [...objects]
     for (let offset = 0; offset < pending.length;) {
       const batch: [string, number][] = []; let bytes = 0
-      while (offset < pending.length && batch.length < 512 && (!batch.length || bytes + pending[offset]![1] <= maxTreeBytes)) { const item = pending[offset++]!; batch.push(item); bytes += item[1] }
+      while (offset < pending.length && batch.length < maxBatchItems) {
+        const item = pending[offset]!, size = item[1] + item[0].length + String(item[1]).length + 8
+        if (batch.length && bytes + size > maxTreeBytes) break
+        batch.push(item); bytes += size; offset++
+      }
       const result = await this.#git.run(['cat-file', '--batch', '-Z'], {}, Buffer.from(batch.map(([oid]) => oid).join('\0') + '\0'))
       if (result.code !== 0) throw new RequestError(500, 'history-tree-read-failed')
       let cursor = 0
