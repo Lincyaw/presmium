@@ -1,0 +1,14 @@
+{
+  "course": "Requirements and Modeling",
+  "source": ".presmium/Requirements and Modeling.pdf",
+  "document": "examples/se-course/requirements-modeling",
+  "owner": "codex-requirements-modeling-20261202",
+  "status": "completed",
+  "updated": "2026-12-02T15:19:46.604513+00:00",
+  "note": "25页90步、完整讲稿和互动练习完成；亮暗多尺寸、两轮89次真实翻页、89步倒退、双窗口交互、独立审查通过。PPTX/PDF从90张真实放映画布生成，含90步与逐步讲稿；统一发版由Reduction session接续。",
+  "pages": 25,
+  "steps": 90,
+  "preview": "http://21.6.226.148:4484/slides/",
+  "online": "https://profile.aoyangfang.top/presmium/se-course/requirements-modeling/slides/",
+  "changeset": ".changeset/requirements-modeling-course.md"
+}

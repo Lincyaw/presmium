@@ -1,0 +1,5345 @@
+{
+  "schemaVersion": 2,
+  "id": "se-requirements-modeling",
+  "placement": {
+    "parent": null,
+    "rank": "a1"
+  },
+  "metadata": {
+    "title": "Requirements & Modeling",
+    "lang": "en",
+    "description": "From user needs to precise system behavior: requirements, development activities, UML structure and collaboration, and finite state machines.",
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-stage",
+      "../plugins/slide-fit"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    }
+  },
+  "sectionOrder": [
+    "question",
+    "requirement",
+    "dimensions",
+    "contract",
+    "interfaces",
+    "performance",
+    "validation",
+    "design",
+    "lifecycle",
+    "costs",
+    "abstraction",
+    "views",
+    "usecase",
+    "class",
+    "associations",
+    "relations",
+    "boundaries",
+    "sequence",
+    "activations",
+    "fragments",
+    "states",
+    "matrix",
+    "keywords",
+    "identifiers",
+    "takeaway"
+  ],
+  "sections": {
+    "question": {
+      "id": "question",
+      "title": "From a request to behavior we can check",
+      "level": 1,
+      "children": [
+        "question-reading",
+        "question-view"
+      ],
+      "stepOrder": [
+        "question-request",
+        "question-gap",
+        "question-route"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement",
+      "title": "Start with the user's view",
+      "level": 1,
+      "children": [
+        "requirement-reading",
+        "requirement-view",
+        "swing-reading-image"
+      ],
+      "stepOrder": [
+        "requirement-feature",
+        "requirement-constraint",
+        "requirement-what",
+        "requirement-document"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "dimensions": {
+      "id": "dimensions",
+      "title": "Requirements have several dimensions",
+      "level": 1,
+      "children": [
+        "dimensions-reading",
+        "dimensions-view"
+      ],
+      "stepOrder": [
+        "dimensions-function",
+        "dimensions-interface",
+        "dimensions-performance",
+        "dimensions-quality",
+        "dimensions-constraint"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "contract": {
+      "id": "contract",
+      "title": "Specify the input-to-output contract",
+      "level": 1,
+      "children": [
+        "contract-reading",
+        "contract-view"
+      ],
+      "stepOrder": [
+        "contract-input",
+        "contract-operations",
+        "contract-normal",
+        "contract-abnormal"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "interfaces": {
+      "id": "interfaces",
+      "title": "Specify both ends of each interface",
+      "level": 1,
+      "children": [
+        "interfaces-reading",
+        "interfaces-view"
+      ],
+      "stepOrder": [
+        "interfaces-ends",
+        "interfaces-format",
+        "interfaces-range"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "performance": {
+      "id": "performance",
+      "title": "Make performance measurable",
+      "level": 1,
+      "children": [
+        "performance-reading",
+        "performance-view"
+      ],
+      "stepOrder": [
+        "performance-static",
+        "performance-dynamic",
+        "performance-threshold"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "validation": {
+      "id": "validation",
+      "title": "Validate requirements before building",
+      "level": 1,
+      "children": [
+        "validation-reading",
+        "validation-view"
+      ],
+      "stepOrder": [
+        "validation-review",
+        "validation-prototype",
+        "validation-choices"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "design": {
+      "id": "design",
+      "title": "Design makes implementation choices",
+      "level": 1,
+      "children": [
+        "design-reading",
+        "design-view"
+      ],
+      "stepOrder": [
+        "design-architecture",
+        "design-detail",
+        "design-map",
+        "design-choices"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "lifecycle": {
+      "id": "lifecycle",
+      "title": "Development activities include feedback",
+      "level": 1,
+      "children": [
+        "lifecycle-reading",
+        "lifecycle-view"
+      ],
+      "stepOrder": [
+        "lifecycle-activities",
+        "lifecycle-waterfall",
+        "lifecycle-verify",
+        "lifecycle-models"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "costs": {
+      "id": "costs",
+      "title": "Phase costs depend on the system",
+      "level": 1,
+      "children": [
+        "costs-reading",
+        "costs-view"
+      ],
+      "stepOrder": [
+        "costs-overview",
+        "costs-systems",
+        "costs-compare"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "abstraction": {
+      "id": "abstraction",
+      "title": "A model retains what its question needs",
+      "level": 1,
+      "children": [
+        "abstraction-reading",
+        "abstraction-view"
+      ],
+      "stepOrder": [
+        "abstraction-reality",
+        "abstraction-purpose",
+        "abstraction-specification"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "views": {
+      "id": "views",
+      "title": "Choose a view for the question",
+      "level": 1,
+      "children": [
+        "views-reading",
+        "views-view"
+      ],
+      "stepOrder": [
+        "views-uml",
+        "views-static",
+        "views-dynamic"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "usecase": {
+      "id": "usecase",
+      "title": "Actors define the system's use cases",
+      "level": 1,
+      "children": [
+        "usecase-reading",
+        "usecase-view"
+      ],
+      "stepOrder": [
+        "usecase-actors",
+        "usecase-borrow",
+        "usecase-update"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "class": {
+      "id": "class",
+      "title": "A class names state and behavior",
+      "level": 1,
+      "children": [
+        "class-reading",
+        "class-view"
+      ],
+      "stepOrder": [
+        "class-name",
+        "class-attributes",
+        "class-operations",
+        "class-visibility",
+        "class-minimal"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "associations": {
+      "id": "associations",
+      "title": "Relationships need ends and directions",
+      "level": 1,
+      "children": [
+        "associations-reading",
+        "associations-view"
+      ],
+      "stepOrder": [
+        "associations-roles",
+        "associations-multiplicity",
+        "associations-navigation"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "relations": {
+      "id": "relations",
+      "title": "Arrowheads distinguish relationships",
+      "level": 1,
+      "children": [
+        "relations-reading",
+        "relations-view"
+      ],
+      "stepOrder": [
+        "relations-composition",
+        "relations-aggregation",
+        "relations-inheritance"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "boundaries": {
+      "id": "boundaries",
+      "title": "Structure leaves data choices open",
+      "level": 1,
+      "children": [
+        "boundaries-reading",
+        "boundaries-view"
+      ],
+      "stepOrder": [
+        "boundaries-classes",
+        "boundaries-alternatives",
+        "boundaries-behavior"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "sequence": {
+      "id": "sequence",
+      "title": "Messages reveal collaboration over time",
+      "level": 1,
+      "children": [
+        "sequence-reading",
+        "sequence-view"
+      ],
+      "stepOrder": [
+        "sequence-request",
+        "sequence-membership",
+        "sequence-lookup",
+        "sequence-available",
+        "sequence-borrowed"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "activations": {
+      "id": "activations",
+      "title": "Activations span their nested calls",
+      "level": 1,
+      "children": [
+        "activations-reading",
+        "activations-view"
+      ],
+      "stepOrder": [
+        "activations-nested",
+        "activations-creation",
+        "activations-destruction"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "fragments": {
+      "id": "fragments",
+      "title": "Guards select workflow alternatives",
+      "level": 1,
+      "children": [
+        "fragments-reading",
+        "fragments-view"
+      ],
+      "stepOrder": [
+        "fragments-optional",
+        "fragments-skip",
+        "fragments-alternatives",
+        "fragments-select"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "states": {
+      "id": "states",
+      "title": "Events move a system between states",
+      "level": 1,
+      "children": [
+        "states-reading",
+        "states-view"
+      ],
+      "stepOrder": [
+        "states-switch",
+        "states-alarm",
+        "states-formal"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "matrix": {
+      "id": "matrix",
+      "title": "A matrix records the same transitions",
+      "level": 1,
+      "children": [
+        "matrix-reading",
+        "matrix-view"
+      ],
+      "stepOrder": [
+        "matrix-graph",
+        "matrix-first",
+        "matrix-rest",
+        "matrix-axes"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "keywords": {
+      "id": "keywords",
+      "title": "Final states recognize complete tokens",
+      "level": 1,
+      "children": [
+        "keywords-reading",
+        "keywords-view"
+      ],
+      "stepOrder": [
+        "keywords-elements",
+        "keywords-begin",
+        "keywords-end",
+        "keywords-outputs"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "identifiers": {
+      "id": "identifiers",
+      "title": "Design an identifier recognizer",
+      "level": 1,
+      "children": [
+        "identifiers-reading",
+        "identifiers-view"
+      ],
+      "stepOrder": [
+        "identifiers-rules",
+        "identifiers-states",
+        "identifiers-accept",
+        "identifiers-reject",
+        "identifiers-explore"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "id": "takeaway",
+      "title": "Match each question to a precise model",
+      "level": 1,
+      "children": [
+        "takeaway-reading",
+        "takeaway-view"
+      ],
+      "stepOrder": [
+        "takeaway-questions",
+        "takeaway-models",
+        "takeaway-limits"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "question-reading": {
+      "id": "question-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "question-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A user requests a book. Before implementation, developers must decide which functions the system provides, how its parts collaborate, and how it responds to events. Requirements and models make these decisions explicit."
+            }
+          ]
+        },
+        {
+          "id": "question-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "This lecture follows that progression: acceptance conditions, complementary system models, and finite state machines that can check an input token. The library example connects a global use case to an ordered collaboration between objects."
+            }
+          ]
+        },
+        {
+          "id": "question-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.1–4,32,52."
+            }
+          ]
+        }
+      ]
+    },
+    "question-view": {
+      "id": "question-view",
+      "type": "component",
+      "definitionId": "question-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "requirement-reading": {
+      "id": "requirement-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "requirement-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A requirement is a feature the system must have, or a constraint it must satisfy, to be accepted by the client. Requirements engineering defines these conditions and produces a requirements specification. Requirements describe the user’s view: functionality, interactions, error handling and environmental conditions."
+            }
+          ]
+        },
+        {
+          "id": "requirement-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The original presentation motivates this work with historical figures: an estimated annual US software-bug cost of $59.5 billion (about 0.6% of GDP), 84% unsuccessful projects, and an average unsuccessful project reported as 222% longer, 189% over budget and delivering 61% of specified features. No year is supplied; these are figures quoted by the original presentation."
+            }
+          ]
+        },
+        {
+          "id": "requirement-reading-2",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Its yellow-project failure profile ranks lack of user input, incomplete requirements, changing requirements, lack of executive support and technology incompetence. Its red-project profile ranks incomplete requirements, lack of user involvement, lack of resources, unrealistic expectations and lack of executive support. The slide focuses on the shared need to understand the user."
+            }
+          ]
+        },
+        {
+          "id": "requirement-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.5–8."
+            }
+          ]
+        }
+      ]
+    },
+    "requirement-view": {
+      "id": "requirement-view",
+      "type": "component",
+      "definitionId": "requirement-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "dimensions-reading": {
+      "id": "dimensions-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "dimensions-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Functionality describes what software does. External interfaces describe interactions with people, hardware and other software. Performance specifies speed, availability, response time, recovery time or capacity. Quality requirements describe attributes such as portability, correctness, maintainability and security."
+            }
+          ]
+        },
+        {
+          "id": "dimensions-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Design constraints impose standards, operating environments or other conditions. The original presentation groups these into standard compliance, implementation requirements, operations requirements and legal requirements. Tool and language choices can constrain development; the presentation encourages developers to discuss whether clients need to impose them."
+            }
+          ]
+        },
+        {
+          "id": "dimensions-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.9,13."
+            }
+          ]
+        }
+      ]
+    },
+    "dimensions-view": {
+      "id": "dimensions-view",
+      "type": "component",
+      "definitionId": "dimensions-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "contract-reading": {
+      "id": "contract-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "contract-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A functional specification relates outputs to inputs. It includes validity checks on inputs, the exact sequence of operations, the effect of parameters, and responses to abnormal situations."
+            }
+          ]
+        },
+        {
+          "id": "contract-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The diagram is a schematic contract, with deliberately unnamed inputs and outputs. Its purpose is to expose the decisions a functional requirement must state."
+            }
+          ]
+        },
+        {
+          "id": "contract-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.10."
+            }
+          ]
+        }
+      ]
+    },
+    "contract-view": {
+      "id": "contract-view",
+      "type": "component",
+      "definitionId": "contract-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "interfaces-reading": {
+      "id": "interfaces-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "interfaces-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An external interface specification describes each input and output in detail: purpose, input source, output destination, valid range, accuracy, tolerance, units and relationships to other inputs or outputs. It also specifies screen and window formats, and data and command formats."
+            }
+          ]
+        },
+        {
+          "id": "interfaces-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The diagram separates the endpoints from the representation of the exchanged information. Both are part of the interface contract."
+            }
+          ]
+        },
+        {
+          "id": "interfaces-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.11."
+            }
+          ]
+        }
+      ]
+    },
+    "interfaces-view": {
+      "id": "interfaces-view",
+      "type": "component",
+      "definitionId": "interfaces-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "performance-reading": {
+      "id": "performance-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "performance-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Static numerical requirements describe supported terminals, simultaneous users and the amount of information handled. Dynamic numerical requirements describe work completed within a period under average or peak workload."
+            }
+          ]
+        },
+        {
+          "id": "performance-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The original example requires 95% of transactions to be processed in less than one second. The diagram represents that percentage with 20 equal marks, 19 before the one-second threshold. These marks visualize the requirement rather than report a measured workload. “Less than” uses a strict threshold."
+            }
+          ]
+        },
+        {
+          "id": "performance-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.12."
+            }
+          ]
+        }
+      ]
+    },
+    "performance-view": {
+      "id": "performance-view",
+      "type": "component",
+      "definitionId": "performance-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "validation-reading": {
+      "id": "validation-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "validation-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Requirement validation is a quality assurance step, usually after elicitation or analysis. Clients and developers review the requirements against quality criteria and consider later validation through testing."
+            }
+          ]
+        },
+        {
+          "id": "validation-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Prototypes study feasibility and give clients an impression of the future system, especially its user interface. A prototype can be thrown away after learning from it, or evolve into the system."
+            }
+          ]
+        },
+        {
+          "id": "validation-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.14."
+            }
+          ]
+        }
+      ]
+    },
+    "validation-view": {
+      "id": "validation-view",
+      "type": "component",
+      "definitionId": "validation-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "design-reading": {
+      "id": "design-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "design-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "System design determines architecture as a composition of subsystems. Components are computational units with specified interfaces, such as filters, databases and layers. Connectors describe their interactions, such as calls, pipes and events."
+            }
+          ]
+        },
+        {
+          "id": "design-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Detailed design chooses data structures, algorithms and subclass hierarchies to implement that architecture. The map example asks whether null values are permitted, whether iteration is available and stable, and whether the implementation is thread-safe."
+            }
+          ]
+        },
+        {
+          "id": "design-reading-2",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "If a map permits null values, a missing key must be distinguished according to the chosen contract: a null result, an exception, an additional result or an iterator are alternatives listed in the original. If null values are forbidden, passing null also needs a specified response. These are design alternatives rather than an exhaustive reference for language APIs."
+            }
+          ]
+        },
+        {
+          "id": "design-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.15–19."
+            }
+          ]
+        }
+      ]
+    },
+    "design-view": {
+      "id": "design-view",
+      "type": "component",
+      "definitionId": "design-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "lifecycle-reading": {
+      "id": "lifecycle-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "lifecycle-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Requirements elicitation, design, implementation and validation are major development activities. They may overlap and are typically executed iteratively."
+            }
+          ]
+        },
+        {
+          "id": "lifecycle-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The waterfall diagram orders requirements analysis and specification, design and specification, coding and module testing, integration and system testing, and delivery and maintenance. Verification and reviews relate stages back to earlier artifacts: design review, design walkthrough, formal inspection, code review, code walkthrough, testing results and execution in the operational environment."
+            }
+          ]
+        },
+        {
+          "id": "lifecycle-reading-2",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Other lifecycle models listed in the source are iterative, spiral, big bang and agile. The ordering of activities is one part of a lifecycle model; feedback and repetition also matter."
+            }
+          ]
+        },
+        {
+          "id": "lifecycle-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.4,21,23."
+            }
+          ]
+        }
+      ]
+    },
+    "lifecycle-view": {
+      "id": "lifecycle-view",
+      "type": "component",
+      "definitionId": "lifecycle-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "costs-reading": {
+      "id": "costs-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "costs-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source divides development cost among requirements/design, implementation and testing. The command-and-control row is 46/20/34 percent; spaceborne systems 34/20/46; operating systems 33/17/50; scientific systems 44/26/30; business systems 44/28/28."
+            }
+          ]
+        },
+        {
+          "id": "costs-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Each row sums to 100 and uses the same scale. The separate 40/20/40 line is the source’s overview, not an average calculated from those rows. The comparison shows why a single allocation does not describe every system type."
+            }
+          ]
+        },
+        {
+          "id": "costs-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.22."
+            }
+          ]
+        }
+      ]
+    },
+    "costs-view": {
+      "id": "costs-view",
+      "type": "component",
+      "definitionId": "costs-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "abstraction-reading": {
+      "id": "abstraction-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "abstraction-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Modeling builds abstractions of things, people and processes, and represents relationships between them. An abstraction simplifies reality by omitting details irrelevant to its purpose. Relevance depends on the question the model must answer."
+            }
+          ]
+        },
+        {
+          "id": "abstraction-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source uses a map as an example. Its image is reused here; the lesson concerns purposeful simplification rather than a new geographic model."
+            }
+          ]
+        },
+        {
+          "id": "abstraction-reading-2",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A specification is a precise statement of requirements a system must satisfy. Requirement specifications connect end users and developers; design specifications connect system architects and implementers; module specifications connect module users and module developers."
+            }
+          ]
+        },
+        {
+          "id": "abstraction-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.26–28."
+            }
+          ]
+        }
+      ]
+    },
+    "abstraction-view": {
+      "id": "abstraction-view",
+      "type": "component",
+      "definitionId": "abstraction-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "views-reading": {
+      "id": "views-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "views-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The Unified Modeling Language, UML, is a general-purpose modeling language used to visualize software design. Its views can describe activities, components, interactions, execution and external interfaces."
+            }
+          ]
+        },
+        {
+          "id": "views-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Static or structural views describe the organization of a system. Dynamic or behavioral views describe how it runs. This lecture develops use-case diagrams, class diagrams and sequence diagrams, then finite state machines for event-driven control. The source also points to further UML diagrams."
+            }
+          ]
+        },
+        {
+          "id": "views-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.25,29–31,45,53–55."
+            }
+          ]
+        }
+      ]
+    },
+    "views-view": {
+      "id": "views-view",
+      "type": "component",
+      "definitionId": "views-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "usecase-reading": {
+      "id": "usecase-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "usecase-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A use-case diagram defines functions from a global view through actors and actions. Actors sit outside the system boundary and participate in the system’s use cases."
+            }
+          ]
+        },
+        {
+          "id": "usecase-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The original library example connects Customer to borrow book and return book. Librarian connects to library update. The diagram identifies functions and participants before describing their internal implementation."
+            }
+          ]
+        },
+        {
+          "id": "usecase-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.32."
+            }
+          ]
+        }
+      ]
+    },
+    "usecase-view": {
+      "id": "usecase-view",
+      "type": "component",
+      "definitionId": "usecase-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "class-reading": {
+      "id": "class-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "class-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A class includes state, represented by attributes, and behavior, represented by operations. Each attribute can have a type; each operation can have a signature. The class name is the only mandatory information."
+            }
+          ]
+        },
+        {
+          "id": "class-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "TariffSchedule has zone2price: Table, getZones(): Enumeration and getPrice(z: Zone): Price. The separate RandomClass example shows visibility: + name is public, - password is private and # price is protected. Less detailed class views, including the name alone, are valid."
+            }
+          ]
+        },
+        {
+          "id": "class-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.33–36."
+            }
+          ]
+        }
+      ]
+    },
+    "class-view": {
+      "id": "class-view",
+      "type": "component",
+      "definitionId": "class-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "associations-reading": {
+      "id": "associations-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "associations-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An association denotes a relationship between classes; a link connects objects. Labels and endpoint roles clarify a relationship, as in Person works for Company, with employee and employer roles."
+            }
+          ]
+        },
+        {
+          "id": "associations-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Multiplicity specifies the number of related instances. The City–Country example places 1 at City and 0..1 at Country; the Polygon–Point example places 3..* at Point. A star means zero or more; ranges such as 1..3 and 1..* express bounds."
+            }
+          ]
+        },
+        {
+          "id": "associations-reading-2",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Navigability indicates which side knows about the other. The source shows Person knowing Company, Company knowing Person, and both knowing each other. Keep multiplicity and direction as separate properties."
+            }
+          ]
+        },
+        {
+          "id": "associations-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.37–39."
+            }
+          ]
+        }
+      ]
+    },
+    "associations-view": {
+      "id": "associations-view",
+      "type": "component",
+      "definitionId": "associations-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "relations-reading": {
+      "id": "relations-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "relations-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Composition is an exclusive part-of relationship: a part is not shared. Its filled diamond is placed at the whole. Aggregation represents a part that can exist independently of its parent, using a hollow diamond at the whole."
+            }
+          ]
+        },
+        {
+          "id": "relations-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Generalization represents a kind-of relationship and is implemented by inheritance. Rectangle specializes Polygon; the hollow triangle points to the superclass Polygon. Inheritance shares attributes and operations and removes redundancy in the model."
+            }
+          ]
+        },
+        {
+          "id": "relations-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.40–42."
+            }
+          ]
+        }
+      ]
+    },
+    "relations-view": {
+      "id": "relations-view",
+      "type": "component",
+      "definitionId": "relations-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "boundaries-reading": {
+      "id": "boundaries-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "boundaries-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The University–Student–Program class view leaves the choice of data structure unspecified. One source implementation stores Set<Student> students at University and Program major at Student. Another stores Map<Student, Program> enrollment at University. Both represent the relationships in the same class view."
+            }
+          ]
+        },
+        {
+          "id": "boundaries-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A class diagram represents structure. To explain dynamic behavior, choose a view that shows collaboration over time. The next page returns to the library example and orders its messages."
+            }
+          ]
+        },
+        {
+          "id": "boundaries-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.43–45."
+            }
+          ]
+        }
+      ]
+    },
+    "boundaries-view": {
+      "id": "boundaries-view",
+      "type": "component",
+      "definitionId": "boundaries-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "sequence-reading": {
+      "id": "sequence-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "sequence-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A sequence diagram describes collaboration between objects. Objects occupy columns; their lifelines run down the page as time passes. Messages are arrows between them, and activations indicate execution."
+            }
+          ]
+        },
+        {
+          "id": "sequence-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source’s library sequence has five messages: Customer sends member card + book request to Librarian; Librarian checks membership with a self-call labelled membership OK; Librarian sends book request to Catalogue; Catalogue returns book available; Librarian returns book borrowed to Customer."
+            }
+          ]
+        },
+        {
+          "id": "sequence-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.45–46,52."
+            }
+          ]
+        }
+      ]
+    },
+    "sequence-view": {
+      "id": "sequence-view",
+      "type": "component",
+      "definitionId": "sequence-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "activations-reading": {
+      "id": "activations-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "activations-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source of a message arrow identifies the activation that sent it. An activation lasts long enough to contain its nested activations. The example uses Client, Terminal, ClientData and Display."
+            }
+          ]
+        },
+        {
+          "id": "activations-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An object can be created during a collaboration: the creation message points to its header at that time. A destruction mark ends the lifeline. In a garbage-collected environment, this can denote the end of the object’s useful life rather than a particular memory reclamation event."
+            }
+          ]
+        },
+        {
+          "id": "activations-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.47–48."
+            }
+          ]
+        }
+      ]
+    },
+    "activations-view": {
+      "id": "activations-view",
+      "type": "component",
+      "definitionId": "activations-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "fragments-reading": {
+      "id": "fragments-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "fragments-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An opt fragment describes one optional workflow controlled by a single condition. If the condition is false, that optional action is skipped."
+            }
+          ]
+        },
+        {
+          "id": "fragments-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An alt fragment describes alternative scenarios, with only one option executed. The source purchase example contrasts payment by card with information for a wire transfer, and uses a gift-wrapping option. Guards make the conditions visible alongside the message paths."
+            }
+          ]
+        },
+        {
+          "id": "fragments-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.49–51."
+            }
+          ]
+        }
+      ]
+    },
+    "fragments-view": {
+      "id": "fragments-view",
+      "type": "component",
+      "definitionId": "fragments-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "states-reading": {
+      "id": "states-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "states-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A finite state machine, FSM, describes a finite set of states and event-driven transitions between them. The switch example alternates between On and Off when the switch is pushed."
+            }
+          ]
+        },
+        {
+          "id": "states-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The alarm example moves from On to Off for a high-pressure or high-temperature alarm, and returns to On on Restart. Formally, Q is the finite state set, I the input set and δ: Q × I → Q the transition function. The function may be partial: some state/input combinations have no defined transition."
+            }
+          ]
+        },
+        {
+          "id": "states-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.55–56,58."
+            }
+          ]
+        }
+      ]
+    },
+    "states-view": {
+      "id": "states-view",
+      "type": "component",
+      "definitionId": "states-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "matrix-reading": {
+      "id": "matrix-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "matrix-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A state transition matrix records the same transition relation as a graph. In the original diagram, rows are source states and columns are destination states; the entry contains the event label. A dash denotes no transition."
+            }
+          ]
+        },
+        {
+          "id": "matrix-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The five transitions are q0 —a→ q1, q1 —a→ q2, q1 —b→ q3, q2 —b→ q3 and q3 —c→ q0. Reading a cell and reading its matching directed edge must produce the same source, input and destination."
+            }
+          ]
+        },
+        {
+          "id": "matrix-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.57–59."
+            }
+          ]
+        }
+      ]
+    },
+    "matrix-view": {
+      "id": "matrix-view",
+      "type": "component",
+      "definitionId": "matrix-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "keywords-reading": {
+      "id": "keywords-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "keywords-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "To recognize strings, an FSM has an initial state q0 and a set F of final states, drawn with double circles. A token is accepted when its entire input has been consumed and the current state is final."
+            }
+          ]
+        },
+        {
+          "id": "keywords-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The original recognizer accepts the two tokens begin and end, without spaces or extra letters. It has one branch for b,e,g,i,n and one for e,n,d, both ending at qf. Other letters have no accepting path."
+            }
+          ]
+        },
+        {
+          "id": "keywords-reading-2",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An FSM can also produce output signals. The output extension uses a finite output set O and a transition function δ: Q × I → Q × O. This is a separate extension of the transition notation."
+            }
+          ]
+        },
+        {
+          "id": "keywords-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.60–61."
+            }
+          ]
+        }
+      ]
+    },
+    "keywords-view": {
+      "id": "keywords-view",
+      "type": "component",
+      "definitionId": "keywords-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "identifiers-reading": {
+      "id": "identifiers-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "identifiers-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source asks for identifiers that start with a letter, may contain letters, digits and underscores, and cannot end with an underscore. Here letter means A–Z or a–z, and digit means 0–9, as in the source legend."
+            }
+          ]
+        },
+        {
+          "id": "identifiers-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The initial state q0 requires a letter. State q1 accepts a complete identifier ending in a letter or digit. State q2 records a trailing underscore and is not final: further underscores keep it there; a letter or digit returns it to q1. Undefined transitions reject the token."
+            }
+          ]
+        },
+        {
+          "id": "identifiers-reading-2",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The seven original examples are available in the selector. answer_ok, L1 and input5case are accepted; 2time, a*b, answer_ and _ab are rejected. Step consumes one character, Run consumes the rest and Reset returns to q0. The teacher and projection share the selected token and cursor. The empty token and a token ending in q2 are rejected when complete."
+            }
+          ]
+        },
+        {
+          "id": "identifiers-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.62–63."
+            }
+          ]
+        }
+      ]
+    },
+    "identifiers-view": {
+      "id": "identifiers-view",
+      "type": "component",
+      "definitionId": "identifiers-definition",
+      "parameters": {
+        "phase": "explore"
+      }
+    },
+    "takeaway-reading": {
+      "id": "takeaway-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "takeaway-reading-0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Requirements describe the client’s conditions of acceptance. Models retain the details needed for a question: use cases describe functions and actors, class diagrams describe structure, sequence diagrams describe collaboration over time, and FSMs describe responses to inputs in finite states."
+            }
+          ]
+        },
+        {
+          "id": "takeaway-reading-1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "FSMs are simple and widely used in compilers, programming languages and AI. Their finite memory limits computational power; state counts may grow rapidly; and their synchronous model is unsuitable for some concurrent or asynchronous components. Choose a model that makes the behavior being specified precise enough to check."
+            }
+          ]
+        },
+        {
+          "id": "takeaway-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.7–14,26,32,45,55,64."
+            }
+          ]
+        }
+      ]
+    },
+    "takeaway-view": {
+      "id": "takeaway-view",
+      "type": "component",
+      "definitionId": "takeaway-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "swing-reading-image": {
+      "id": "swing-reading-image",
+      "type": "image",
+      "assetId": "swing-image",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "alt": "Original tree-swing cartoon comparing different interpretations of one requirement.",
+      "caption": [
+        {
+          "type": "text",
+          "text": "Source: original course, p.3; image reproduced from the supplied slide."
+        }
+      ]
+    }
+  },
+  "steps": {
+    "question-request": {
+      "id": "question-request",
+      "sectionId": "question",
+      "title": "request",
+      "visuals": [
+        {
+          "blockId": "question-reading",
+          "visible": true
+        },
+        {
+          "blockId": "question-view",
+          "visible": true,
+          "state": "request"
+        }
+      ],
+      "narrationIds": [
+        "question-request-n"
+      ]
+    },
+    "question-gap": {
+      "id": "question-gap",
+      "sectionId": "question",
+      "title": "gap",
+      "visuals": [
+        {
+          "blockId": "question-reading",
+          "visible": true
+        },
+        {
+          "blockId": "question-view",
+          "visible": true,
+          "state": "gap"
+        }
+      ],
+      "narrationIds": [
+        "question-gap-n"
+      ]
+    },
+    "question-route": {
+      "id": "question-route",
+      "sectionId": "question",
+      "title": "route",
+      "visuals": [
+        {
+          "blockId": "question-reading",
+          "visible": true
+        },
+        {
+          "blockId": "question-view",
+          "visible": true,
+          "state": "route"
+        }
+      ],
+      "narrationIds": [
+        "question-route-n"
+      ]
+    },
+    "requirement-feature": {
+      "id": "requirement-feature",
+      "sectionId": "requirement",
+      "title": "feature",
+      "visuals": [
+        {
+          "blockId": "requirement-reading",
+          "visible": true
+        },
+        {
+          "blockId": "requirement-view",
+          "visible": true,
+          "state": "feature"
+        },
+        {
+          "blockId": "swing-reading-image",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "requirement-feature-n"
+      ]
+    },
+    "requirement-constraint": {
+      "id": "requirement-constraint",
+      "sectionId": "requirement",
+      "title": "constraint",
+      "visuals": [
+        {
+          "blockId": "requirement-reading",
+          "visible": true
+        },
+        {
+          "blockId": "requirement-view",
+          "visible": true,
+          "state": "constraint"
+        },
+        {
+          "blockId": "swing-reading-image",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "requirement-constraint-n"
+      ]
+    },
+    "requirement-what": {
+      "id": "requirement-what",
+      "sectionId": "requirement",
+      "title": "what",
+      "visuals": [
+        {
+          "blockId": "requirement-reading",
+          "visible": true
+        },
+        {
+          "blockId": "requirement-view",
+          "visible": true,
+          "state": "what"
+        },
+        {
+          "blockId": "swing-reading-image",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "requirement-what-n"
+      ]
+    },
+    "requirement-document": {
+      "id": "requirement-document",
+      "sectionId": "requirement",
+      "title": "document",
+      "visuals": [
+        {
+          "blockId": "requirement-reading",
+          "visible": true
+        },
+        {
+          "blockId": "requirement-view",
+          "visible": true,
+          "state": "document"
+        },
+        {
+          "blockId": "swing-reading-image",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "requirement-document-n"
+      ]
+    },
+    "dimensions-function": {
+      "id": "dimensions-function",
+      "sectionId": "dimensions",
+      "title": "function",
+      "visuals": [
+        {
+          "blockId": "dimensions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "dimensions-view",
+          "visible": true,
+          "state": "function"
+        }
+      ],
+      "narrationIds": [
+        "dimensions-function-n"
+      ]
+    },
+    "dimensions-interface": {
+      "id": "dimensions-interface",
+      "sectionId": "dimensions",
+      "title": "interface",
+      "visuals": [
+        {
+          "blockId": "dimensions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "dimensions-view",
+          "visible": true,
+          "state": "interface"
+        }
+      ],
+      "narrationIds": [
+        "dimensions-interface-n"
+      ]
+    },
+    "dimensions-performance": {
+      "id": "dimensions-performance",
+      "sectionId": "dimensions",
+      "title": "performance",
+      "visuals": [
+        {
+          "blockId": "dimensions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "dimensions-view",
+          "visible": true,
+          "state": "performance"
+        }
+      ],
+      "narrationIds": [
+        "dimensions-performance-n"
+      ]
+    },
+    "dimensions-quality": {
+      "id": "dimensions-quality",
+      "sectionId": "dimensions",
+      "title": "quality",
+      "visuals": [
+        {
+          "blockId": "dimensions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "dimensions-view",
+          "visible": true,
+          "state": "quality"
+        }
+      ],
+      "narrationIds": [
+        "dimensions-quality-n"
+      ]
+    },
+    "dimensions-constraint": {
+      "id": "dimensions-constraint",
+      "sectionId": "dimensions",
+      "title": "constraint",
+      "visuals": [
+        {
+          "blockId": "dimensions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "dimensions-view",
+          "visible": true,
+          "state": "constraint"
+        }
+      ],
+      "narrationIds": [
+        "dimensions-constraint-n"
+      ]
+    },
+    "contract-input": {
+      "id": "contract-input",
+      "sectionId": "contract",
+      "title": "input",
+      "visuals": [
+        {
+          "blockId": "contract-reading",
+          "visible": true
+        },
+        {
+          "blockId": "contract-view",
+          "visible": true,
+          "state": "input"
+        }
+      ],
+      "narrationIds": [
+        "contract-input-n"
+      ]
+    },
+    "contract-operations": {
+      "id": "contract-operations",
+      "sectionId": "contract",
+      "title": "operations",
+      "visuals": [
+        {
+          "blockId": "contract-reading",
+          "visible": true
+        },
+        {
+          "blockId": "contract-view",
+          "visible": true,
+          "state": "operations"
+        }
+      ],
+      "narrationIds": [
+        "contract-operations-n"
+      ]
+    },
+    "contract-normal": {
+      "id": "contract-normal",
+      "sectionId": "contract",
+      "title": "normal",
+      "visuals": [
+        {
+          "blockId": "contract-reading",
+          "visible": true
+        },
+        {
+          "blockId": "contract-view",
+          "visible": true,
+          "state": "normal"
+        }
+      ],
+      "narrationIds": [
+        "contract-normal-n"
+      ]
+    },
+    "contract-abnormal": {
+      "id": "contract-abnormal",
+      "sectionId": "contract",
+      "title": "abnormal",
+      "visuals": [
+        {
+          "blockId": "contract-reading",
+          "visible": true
+        },
+        {
+          "blockId": "contract-view",
+          "visible": true,
+          "state": "abnormal"
+        }
+      ],
+      "narrationIds": [
+        "contract-abnormal-n"
+      ]
+    },
+    "interfaces-ends": {
+      "id": "interfaces-ends",
+      "sectionId": "interfaces",
+      "title": "ends",
+      "visuals": [
+        {
+          "blockId": "interfaces-reading",
+          "visible": true
+        },
+        {
+          "blockId": "interfaces-view",
+          "visible": true,
+          "state": "ends"
+        }
+      ],
+      "narrationIds": [
+        "interfaces-ends-n"
+      ]
+    },
+    "interfaces-format": {
+      "id": "interfaces-format",
+      "sectionId": "interfaces",
+      "title": "format",
+      "visuals": [
+        {
+          "blockId": "interfaces-reading",
+          "visible": true
+        },
+        {
+          "blockId": "interfaces-view",
+          "visible": true,
+          "state": "format"
+        }
+      ],
+      "narrationIds": [
+        "interfaces-format-n"
+      ]
+    },
+    "interfaces-range": {
+      "id": "interfaces-range",
+      "sectionId": "interfaces",
+      "title": "range",
+      "visuals": [
+        {
+          "blockId": "interfaces-reading",
+          "visible": true
+        },
+        {
+          "blockId": "interfaces-view",
+          "visible": true,
+          "state": "range"
+        }
+      ],
+      "narrationIds": [
+        "interfaces-range-n"
+      ]
+    },
+    "performance-static": {
+      "id": "performance-static",
+      "sectionId": "performance",
+      "title": "static",
+      "visuals": [
+        {
+          "blockId": "performance-reading",
+          "visible": true
+        },
+        {
+          "blockId": "performance-view",
+          "visible": true,
+          "state": "static"
+        }
+      ],
+      "narrationIds": [
+        "performance-static-n"
+      ]
+    },
+    "performance-dynamic": {
+      "id": "performance-dynamic",
+      "sectionId": "performance",
+      "title": "dynamic",
+      "visuals": [
+        {
+          "blockId": "performance-reading",
+          "visible": true
+        },
+        {
+          "blockId": "performance-view",
+          "visible": true,
+          "state": "dynamic"
+        }
+      ],
+      "narrationIds": [
+        "performance-dynamic-n"
+      ]
+    },
+    "performance-threshold": {
+      "id": "performance-threshold",
+      "sectionId": "performance",
+      "title": "threshold",
+      "visuals": [
+        {
+          "blockId": "performance-reading",
+          "visible": true
+        },
+        {
+          "blockId": "performance-view",
+          "visible": true,
+          "state": "threshold"
+        }
+      ],
+      "narrationIds": [
+        "performance-threshold-n"
+      ]
+    },
+    "validation-review": {
+      "id": "validation-review",
+      "sectionId": "validation",
+      "title": "review",
+      "visuals": [
+        {
+          "blockId": "validation-reading",
+          "visible": true
+        },
+        {
+          "blockId": "validation-view",
+          "visible": true,
+          "state": "review"
+        }
+      ],
+      "narrationIds": [
+        "validation-review-n"
+      ]
+    },
+    "validation-prototype": {
+      "id": "validation-prototype",
+      "sectionId": "validation",
+      "title": "prototype",
+      "visuals": [
+        {
+          "blockId": "validation-reading",
+          "visible": true
+        },
+        {
+          "blockId": "validation-view",
+          "visible": true,
+          "state": "mockup"
+        }
+      ],
+      "narrationIds": [
+        "validation-prototype-n"
+      ]
+    },
+    "validation-choices": {
+      "id": "validation-choices",
+      "sectionId": "validation",
+      "title": "choices",
+      "visuals": [
+        {
+          "blockId": "validation-reading",
+          "visible": true
+        },
+        {
+          "blockId": "validation-view",
+          "visible": true,
+          "state": "choices"
+        }
+      ],
+      "narrationIds": [
+        "validation-choices-n"
+      ]
+    },
+    "design-architecture": {
+      "id": "design-architecture",
+      "sectionId": "design",
+      "title": "architecture",
+      "visuals": [
+        {
+          "blockId": "design-reading",
+          "visible": true
+        },
+        {
+          "blockId": "design-view",
+          "visible": true,
+          "state": "architecture"
+        }
+      ],
+      "narrationIds": [
+        "design-architecture-n"
+      ]
+    },
+    "design-detail": {
+      "id": "design-detail",
+      "sectionId": "design",
+      "title": "detail",
+      "visuals": [
+        {
+          "blockId": "design-reading",
+          "visible": true
+        },
+        {
+          "blockId": "design-view",
+          "visible": true,
+          "state": "detail"
+        }
+      ],
+      "narrationIds": [
+        "design-detail-n"
+      ]
+    },
+    "design-map": {
+      "id": "design-map",
+      "sectionId": "design",
+      "title": "map",
+      "visuals": [
+        {
+          "blockId": "design-reading",
+          "visible": true
+        },
+        {
+          "blockId": "design-view",
+          "visible": true,
+          "state": "map"
+        }
+      ],
+      "narrationIds": [
+        "design-map-n"
+      ]
+    },
+    "design-choices": {
+      "id": "design-choices",
+      "sectionId": "design",
+      "title": "choices",
+      "visuals": [
+        {
+          "blockId": "design-reading",
+          "visible": true
+        },
+        {
+          "blockId": "design-view",
+          "visible": true,
+          "state": "choices"
+        }
+      ],
+      "narrationIds": [
+        "design-choices-n"
+      ]
+    },
+    "lifecycle-activities": {
+      "id": "lifecycle-activities",
+      "sectionId": "lifecycle",
+      "title": "activities",
+      "visuals": [
+        {
+          "blockId": "lifecycle-reading",
+          "visible": true
+        },
+        {
+          "blockId": "lifecycle-view",
+          "visible": true,
+          "state": "activities"
+        }
+      ],
+      "narrationIds": [
+        "lifecycle-activities-n"
+      ]
+    },
+    "lifecycle-waterfall": {
+      "id": "lifecycle-waterfall",
+      "sectionId": "lifecycle",
+      "title": "waterfall",
+      "visuals": [
+        {
+          "blockId": "lifecycle-reading",
+          "visible": true
+        },
+        {
+          "blockId": "lifecycle-view",
+          "visible": true,
+          "state": "waterfall"
+        }
+      ],
+      "narrationIds": [
+        "lifecycle-waterfall-n"
+      ]
+    },
+    "lifecycle-verify": {
+      "id": "lifecycle-verify",
+      "sectionId": "lifecycle",
+      "title": "verify",
+      "visuals": [
+        {
+          "blockId": "lifecycle-reading",
+          "visible": true
+        },
+        {
+          "blockId": "lifecycle-view",
+          "visible": true,
+          "state": "verify"
+        }
+      ],
+      "narrationIds": [
+        "lifecycle-verify-n"
+      ]
+    },
+    "lifecycle-models": {
+      "id": "lifecycle-models",
+      "sectionId": "lifecycle",
+      "title": "models",
+      "visuals": [
+        {
+          "blockId": "lifecycle-reading",
+          "visible": true
+        },
+        {
+          "blockId": "lifecycle-view",
+          "visible": true,
+          "state": "models"
+        }
+      ],
+      "narrationIds": [
+        "lifecycle-models-n"
+      ]
+    },
+    "costs-overview": {
+      "id": "costs-overview",
+      "sectionId": "costs",
+      "title": "overview",
+      "visuals": [
+        {
+          "blockId": "costs-reading",
+          "visible": true
+        },
+        {
+          "blockId": "costs-view",
+          "visible": true,
+          "state": "overview"
+        }
+      ],
+      "narrationIds": [
+        "costs-overview-n"
+      ]
+    },
+    "costs-systems": {
+      "id": "costs-systems",
+      "sectionId": "costs",
+      "title": "systems",
+      "visuals": [
+        {
+          "blockId": "costs-reading",
+          "visible": true
+        },
+        {
+          "blockId": "costs-view",
+          "visible": true,
+          "state": "systems"
+        }
+      ],
+      "narrationIds": [
+        "costs-systems-n"
+      ]
+    },
+    "costs-compare": {
+      "id": "costs-compare",
+      "sectionId": "costs",
+      "title": "compare",
+      "visuals": [
+        {
+          "blockId": "costs-reading",
+          "visible": true
+        },
+        {
+          "blockId": "costs-view",
+          "visible": true,
+          "state": "compare"
+        }
+      ],
+      "narrationIds": [
+        "costs-compare-n"
+      ]
+    },
+    "abstraction-reality": {
+      "id": "abstraction-reality",
+      "sectionId": "abstraction",
+      "title": "reality",
+      "visuals": [
+        {
+          "blockId": "abstraction-reading",
+          "visible": true
+        },
+        {
+          "blockId": "abstraction-view",
+          "visible": true,
+          "state": "reality"
+        }
+      ],
+      "narrationIds": [
+        "abstraction-reality-n"
+      ]
+    },
+    "abstraction-purpose": {
+      "id": "abstraction-purpose",
+      "sectionId": "abstraction",
+      "title": "purpose",
+      "visuals": [
+        {
+          "blockId": "abstraction-reading",
+          "visible": true
+        },
+        {
+          "blockId": "abstraction-view",
+          "visible": true,
+          "state": "purpose"
+        }
+      ],
+      "narrationIds": [
+        "abstraction-purpose-n"
+      ]
+    },
+    "abstraction-specification": {
+      "id": "abstraction-specification",
+      "sectionId": "abstraction",
+      "title": "specification",
+      "visuals": [
+        {
+          "blockId": "abstraction-reading",
+          "visible": true
+        },
+        {
+          "blockId": "abstraction-view",
+          "visible": true,
+          "state": "specification"
+        }
+      ],
+      "narrationIds": [
+        "abstraction-specification-n"
+      ]
+    },
+    "views-uml": {
+      "id": "views-uml",
+      "sectionId": "views",
+      "title": "uml",
+      "visuals": [
+        {
+          "blockId": "views-reading",
+          "visible": true
+        },
+        {
+          "blockId": "views-view",
+          "visible": true,
+          "state": "uml"
+        }
+      ],
+      "narrationIds": [
+        "views-uml-n"
+      ]
+    },
+    "views-static": {
+      "id": "views-static",
+      "sectionId": "views",
+      "title": "static",
+      "visuals": [
+        {
+          "blockId": "views-reading",
+          "visible": true
+        },
+        {
+          "blockId": "views-view",
+          "visible": true,
+          "state": "static"
+        }
+      ],
+      "narrationIds": [
+        "views-static-n"
+      ]
+    },
+    "views-dynamic": {
+      "id": "views-dynamic",
+      "sectionId": "views",
+      "title": "dynamic",
+      "visuals": [
+        {
+          "blockId": "views-reading",
+          "visible": true
+        },
+        {
+          "blockId": "views-view",
+          "visible": true,
+          "state": "dynamic"
+        }
+      ],
+      "narrationIds": [
+        "views-dynamic-n"
+      ]
+    },
+    "usecase-actors": {
+      "id": "usecase-actors",
+      "sectionId": "usecase",
+      "title": "actors",
+      "visuals": [
+        {
+          "blockId": "usecase-reading",
+          "visible": true
+        },
+        {
+          "blockId": "usecase-view",
+          "visible": true,
+          "state": "actors"
+        }
+      ],
+      "narrationIds": [
+        "usecase-actors-n"
+      ]
+    },
+    "usecase-borrow": {
+      "id": "usecase-borrow",
+      "sectionId": "usecase",
+      "title": "borrow",
+      "visuals": [
+        {
+          "blockId": "usecase-reading",
+          "visible": true
+        },
+        {
+          "blockId": "usecase-view",
+          "visible": true,
+          "state": "borrow"
+        }
+      ],
+      "narrationIds": [
+        "usecase-borrow-n"
+      ]
+    },
+    "usecase-update": {
+      "id": "usecase-update",
+      "sectionId": "usecase",
+      "title": "update",
+      "visuals": [
+        {
+          "blockId": "usecase-reading",
+          "visible": true
+        },
+        {
+          "blockId": "usecase-view",
+          "visible": true,
+          "state": "update"
+        }
+      ],
+      "narrationIds": [
+        "usecase-update-n"
+      ]
+    },
+    "class-name": {
+      "id": "class-name",
+      "sectionId": "class",
+      "title": "name",
+      "visuals": [
+        {
+          "blockId": "class-reading",
+          "visible": true
+        },
+        {
+          "blockId": "class-view",
+          "visible": true,
+          "state": "name"
+        }
+      ],
+      "narrationIds": [
+        "class-name-n"
+      ]
+    },
+    "class-attributes": {
+      "id": "class-attributes",
+      "sectionId": "class",
+      "title": "attributes",
+      "visuals": [
+        {
+          "blockId": "class-reading",
+          "visible": true
+        },
+        {
+          "blockId": "class-view",
+          "visible": true,
+          "state": "attributes"
+        }
+      ],
+      "narrationIds": [
+        "class-attributes-n"
+      ]
+    },
+    "class-operations": {
+      "id": "class-operations",
+      "sectionId": "class",
+      "title": "operations",
+      "visuals": [
+        {
+          "blockId": "class-reading",
+          "visible": true
+        },
+        {
+          "blockId": "class-view",
+          "visible": true,
+          "state": "operations"
+        }
+      ],
+      "narrationIds": [
+        "class-operations-n"
+      ]
+    },
+    "class-visibility": {
+      "id": "class-visibility",
+      "sectionId": "class",
+      "title": "visibility",
+      "visuals": [
+        {
+          "blockId": "class-reading",
+          "visible": true
+        },
+        {
+          "blockId": "class-view",
+          "visible": true,
+          "state": "visibility"
+        }
+      ],
+      "narrationIds": [
+        "class-visibility-n"
+      ]
+    },
+    "class-minimal": {
+      "id": "class-minimal",
+      "sectionId": "class",
+      "title": "minimal",
+      "visuals": [
+        {
+          "blockId": "class-reading",
+          "visible": true
+        },
+        {
+          "blockId": "class-view",
+          "visible": true,
+          "state": "minimal"
+        }
+      ],
+      "narrationIds": [
+        "class-minimal-n"
+      ]
+    },
+    "associations-roles": {
+      "id": "associations-roles",
+      "sectionId": "associations",
+      "title": "roles",
+      "visuals": [
+        {
+          "blockId": "associations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "associations-view",
+          "visible": true,
+          "state": "roles"
+        }
+      ],
+      "narrationIds": [
+        "associations-roles-n"
+      ]
+    },
+    "associations-multiplicity": {
+      "id": "associations-multiplicity",
+      "sectionId": "associations",
+      "title": "multiplicity",
+      "visuals": [
+        {
+          "blockId": "associations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "associations-view",
+          "visible": true,
+          "state": "multiplicity"
+        }
+      ],
+      "narrationIds": [
+        "associations-multiplicity-n"
+      ]
+    },
+    "associations-navigation": {
+      "id": "associations-navigation",
+      "sectionId": "associations",
+      "title": "navigation",
+      "visuals": [
+        {
+          "blockId": "associations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "associations-view",
+          "visible": true,
+          "state": "navigation"
+        }
+      ],
+      "narrationIds": [
+        "associations-navigation-n"
+      ]
+    },
+    "relations-composition": {
+      "id": "relations-composition",
+      "sectionId": "relations",
+      "title": "composition",
+      "visuals": [
+        {
+          "blockId": "relations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "relations-view",
+          "visible": true,
+          "state": "composition"
+        }
+      ],
+      "narrationIds": [
+        "relations-composition-n"
+      ]
+    },
+    "relations-aggregation": {
+      "id": "relations-aggregation",
+      "sectionId": "relations",
+      "title": "aggregation",
+      "visuals": [
+        {
+          "blockId": "relations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "relations-view",
+          "visible": true,
+          "state": "aggregation"
+        }
+      ],
+      "narrationIds": [
+        "relations-aggregation-n"
+      ]
+    },
+    "relations-inheritance": {
+      "id": "relations-inheritance",
+      "sectionId": "relations",
+      "title": "inheritance",
+      "visuals": [
+        {
+          "blockId": "relations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "relations-view",
+          "visible": true,
+          "state": "inheritance"
+        }
+      ],
+      "narrationIds": [
+        "relations-inheritance-n"
+      ]
+    },
+    "boundaries-classes": {
+      "id": "boundaries-classes",
+      "sectionId": "boundaries",
+      "title": "classes",
+      "visuals": [
+        {
+          "blockId": "boundaries-reading",
+          "visible": true
+        },
+        {
+          "blockId": "boundaries-view",
+          "visible": true,
+          "state": "classes"
+        }
+      ],
+      "narrationIds": [
+        "boundaries-classes-n"
+      ]
+    },
+    "boundaries-alternatives": {
+      "id": "boundaries-alternatives",
+      "sectionId": "boundaries",
+      "title": "alternatives",
+      "visuals": [
+        {
+          "blockId": "boundaries-reading",
+          "visible": true
+        },
+        {
+          "blockId": "boundaries-view",
+          "visible": true,
+          "state": "alternatives"
+        }
+      ],
+      "narrationIds": [
+        "boundaries-alternatives-n"
+      ]
+    },
+    "boundaries-behavior": {
+      "id": "boundaries-behavior",
+      "sectionId": "boundaries",
+      "title": "behavior",
+      "visuals": [
+        {
+          "blockId": "boundaries-reading",
+          "visible": true
+        },
+        {
+          "blockId": "boundaries-view",
+          "visible": true,
+          "state": "behavior"
+        }
+      ],
+      "narrationIds": [
+        "boundaries-behavior-n"
+      ]
+    },
+    "sequence-request": {
+      "id": "sequence-request",
+      "sectionId": "sequence",
+      "title": "request",
+      "visuals": [
+        {
+          "blockId": "sequence-reading",
+          "visible": true
+        },
+        {
+          "blockId": "sequence-view",
+          "visible": true,
+          "state": "request"
+        }
+      ],
+      "narrationIds": [
+        "sequence-request-n"
+      ]
+    },
+    "sequence-membership": {
+      "id": "sequence-membership",
+      "sectionId": "sequence",
+      "title": "membership",
+      "visuals": [
+        {
+          "blockId": "sequence-reading",
+          "visible": true
+        },
+        {
+          "blockId": "sequence-view",
+          "visible": true,
+          "state": "membership"
+        }
+      ],
+      "narrationIds": [
+        "sequence-membership-n"
+      ]
+    },
+    "sequence-lookup": {
+      "id": "sequence-lookup",
+      "sectionId": "sequence",
+      "title": "lookup",
+      "visuals": [
+        {
+          "blockId": "sequence-reading",
+          "visible": true
+        },
+        {
+          "blockId": "sequence-view",
+          "visible": true,
+          "state": "lookup"
+        }
+      ],
+      "narrationIds": [
+        "sequence-lookup-n"
+      ]
+    },
+    "sequence-available": {
+      "id": "sequence-available",
+      "sectionId": "sequence",
+      "title": "available",
+      "visuals": [
+        {
+          "blockId": "sequence-reading",
+          "visible": true
+        },
+        {
+          "blockId": "sequence-view",
+          "visible": true,
+          "state": "available"
+        }
+      ],
+      "narrationIds": [
+        "sequence-available-n"
+      ]
+    },
+    "sequence-borrowed": {
+      "id": "sequence-borrowed",
+      "sectionId": "sequence",
+      "title": "borrowed",
+      "visuals": [
+        {
+          "blockId": "sequence-reading",
+          "visible": true
+        },
+        {
+          "blockId": "sequence-view",
+          "visible": true,
+          "state": "borrowed"
+        }
+      ],
+      "narrationIds": [
+        "sequence-borrowed-n"
+      ]
+    },
+    "activations-nested": {
+      "id": "activations-nested",
+      "sectionId": "activations",
+      "title": "nested",
+      "visuals": [
+        {
+          "blockId": "activations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "activations-view",
+          "visible": true,
+          "state": "nested"
+        }
+      ],
+      "narrationIds": [
+        "activations-nested-n"
+      ]
+    },
+    "activations-creation": {
+      "id": "activations-creation",
+      "sectionId": "activations",
+      "title": "creation",
+      "visuals": [
+        {
+          "blockId": "activations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "activations-view",
+          "visible": true,
+          "state": "creation"
+        }
+      ],
+      "narrationIds": [
+        "activations-creation-n"
+      ]
+    },
+    "activations-destruction": {
+      "id": "activations-destruction",
+      "sectionId": "activations",
+      "title": "destruction",
+      "visuals": [
+        {
+          "blockId": "activations-reading",
+          "visible": true
+        },
+        {
+          "blockId": "activations-view",
+          "visible": true,
+          "state": "destruction"
+        }
+      ],
+      "narrationIds": [
+        "activations-destruction-n"
+      ]
+    },
+    "fragments-optional": {
+      "id": "fragments-optional",
+      "sectionId": "fragments",
+      "title": "optional",
+      "visuals": [
+        {
+          "blockId": "fragments-reading",
+          "visible": true
+        },
+        {
+          "blockId": "fragments-view",
+          "visible": true,
+          "state": "optional"
+        }
+      ],
+      "narrationIds": [
+        "fragments-optional-n"
+      ]
+    },
+    "fragments-skip": {
+      "id": "fragments-skip",
+      "sectionId": "fragments",
+      "title": "skip",
+      "visuals": [
+        {
+          "blockId": "fragments-reading",
+          "visible": true
+        },
+        {
+          "blockId": "fragments-view",
+          "visible": true,
+          "state": "skip"
+        }
+      ],
+      "narrationIds": [
+        "fragments-skip-n"
+      ]
+    },
+    "fragments-alternatives": {
+      "id": "fragments-alternatives",
+      "sectionId": "fragments",
+      "title": "alternatives",
+      "visuals": [
+        {
+          "blockId": "fragments-reading",
+          "visible": true
+        },
+        {
+          "blockId": "fragments-view",
+          "visible": true,
+          "state": "alternatives"
+        }
+      ],
+      "narrationIds": [
+        "fragments-alternatives-n"
+      ]
+    },
+    "fragments-select": {
+      "id": "fragments-select",
+      "sectionId": "fragments",
+      "title": "select",
+      "visuals": [
+        {
+          "blockId": "fragments-reading",
+          "visible": true
+        },
+        {
+          "blockId": "fragments-view",
+          "visible": true,
+          "state": "select"
+        }
+      ],
+      "narrationIds": [
+        "fragments-select-n"
+      ]
+    },
+    "states-switch": {
+      "id": "states-switch",
+      "sectionId": "states",
+      "title": "switch",
+      "visuals": [
+        {
+          "blockId": "states-reading",
+          "visible": true
+        },
+        {
+          "blockId": "states-view",
+          "visible": true,
+          "state": "switch"
+        }
+      ],
+      "narrationIds": [
+        "states-switch-n"
+      ]
+    },
+    "states-alarm": {
+      "id": "states-alarm",
+      "sectionId": "states",
+      "title": "alarm",
+      "visuals": [
+        {
+          "blockId": "states-reading",
+          "visible": true
+        },
+        {
+          "blockId": "states-view",
+          "visible": true,
+          "state": "alarm"
+        }
+      ],
+      "narrationIds": [
+        "states-alarm-n"
+      ]
+    },
+    "states-formal": {
+      "id": "states-formal",
+      "sectionId": "states",
+      "title": "formal",
+      "visuals": [
+        {
+          "blockId": "states-reading",
+          "visible": true
+        },
+        {
+          "blockId": "states-view",
+          "visible": true,
+          "state": "formal"
+        }
+      ],
+      "narrationIds": [
+        "states-formal-n"
+      ]
+    },
+    "matrix-graph": {
+      "id": "matrix-graph",
+      "sectionId": "matrix",
+      "title": "graph",
+      "visuals": [
+        {
+          "blockId": "matrix-reading",
+          "visible": true
+        },
+        {
+          "blockId": "matrix-view",
+          "visible": true,
+          "state": "graph"
+        }
+      ],
+      "narrationIds": [
+        "matrix-graph-n"
+      ]
+    },
+    "matrix-first": {
+      "id": "matrix-first",
+      "sectionId": "matrix",
+      "title": "first",
+      "visuals": [
+        {
+          "blockId": "matrix-reading",
+          "visible": true
+        },
+        {
+          "blockId": "matrix-view",
+          "visible": true,
+          "state": "first"
+        }
+      ],
+      "narrationIds": [
+        "matrix-first-n"
+      ]
+    },
+    "matrix-rest": {
+      "id": "matrix-rest",
+      "sectionId": "matrix",
+      "title": "rest",
+      "visuals": [
+        {
+          "blockId": "matrix-reading",
+          "visible": true
+        },
+        {
+          "blockId": "matrix-view",
+          "visible": true,
+          "state": "rest"
+        }
+      ],
+      "narrationIds": [
+        "matrix-rest-n"
+      ]
+    },
+    "matrix-axes": {
+      "id": "matrix-axes",
+      "sectionId": "matrix",
+      "title": "axes",
+      "visuals": [
+        {
+          "blockId": "matrix-reading",
+          "visible": true
+        },
+        {
+          "blockId": "matrix-view",
+          "visible": true,
+          "state": "axes"
+        }
+      ],
+      "narrationIds": [
+        "matrix-axes-n"
+      ]
+    },
+    "keywords-elements": {
+      "id": "keywords-elements",
+      "sectionId": "keywords",
+      "title": "elements",
+      "visuals": [
+        {
+          "blockId": "keywords-reading",
+          "visible": true
+        },
+        {
+          "blockId": "keywords-view",
+          "visible": true,
+          "state": "elements"
+        }
+      ],
+      "narrationIds": [
+        "keywords-elements-n"
+      ]
+    },
+    "keywords-begin": {
+      "id": "keywords-begin",
+      "sectionId": "keywords",
+      "title": "begin",
+      "visuals": [
+        {
+          "blockId": "keywords-reading",
+          "visible": true
+        },
+        {
+          "blockId": "keywords-view",
+          "visible": true,
+          "state": "begin"
+        }
+      ],
+      "narrationIds": [
+        "keywords-begin-n"
+      ]
+    },
+    "keywords-end": {
+      "id": "keywords-end",
+      "sectionId": "keywords",
+      "title": "end",
+      "visuals": [
+        {
+          "blockId": "keywords-reading",
+          "visible": true
+        },
+        {
+          "blockId": "keywords-view",
+          "visible": true,
+          "state": "end"
+        }
+      ],
+      "narrationIds": [
+        "keywords-end-n"
+      ]
+    },
+    "keywords-outputs": {
+      "id": "keywords-outputs",
+      "sectionId": "keywords",
+      "title": "outputs",
+      "visuals": [
+        {
+          "blockId": "keywords-reading",
+          "visible": true
+        },
+        {
+          "blockId": "keywords-view",
+          "visible": true,
+          "state": "outputs"
+        }
+      ],
+      "narrationIds": [
+        "keywords-outputs-n"
+      ]
+    },
+    "identifiers-rules": {
+      "id": "identifiers-rules",
+      "sectionId": "identifiers",
+      "title": "rules",
+      "visuals": [
+        {
+          "blockId": "identifiers-reading",
+          "visible": true
+        },
+        {
+          "blockId": "identifiers-view",
+          "visible": true,
+          "parameters": {
+            "phase": "rules"
+          }
+        }
+      ],
+      "narrationIds": [
+        "identifiers-rules-n"
+      ]
+    },
+    "identifiers-states": {
+      "id": "identifiers-states",
+      "sectionId": "identifiers",
+      "title": "states",
+      "visuals": [
+        {
+          "blockId": "identifiers-reading",
+          "visible": true
+        },
+        {
+          "blockId": "identifiers-view",
+          "visible": true,
+          "parameters": {
+            "phase": "states"
+          }
+        }
+      ],
+      "narrationIds": [
+        "identifiers-states-n"
+      ]
+    },
+    "identifiers-accept": {
+      "id": "identifiers-accept",
+      "sectionId": "identifiers",
+      "title": "accept",
+      "visuals": [
+        {
+          "blockId": "identifiers-reading",
+          "visible": true
+        },
+        {
+          "blockId": "identifiers-view",
+          "visible": true,
+          "parameters": {
+            "phase": "accept"
+          }
+        }
+      ],
+      "narrationIds": [
+        "identifiers-accept-n"
+      ]
+    },
+    "identifiers-reject": {
+      "id": "identifiers-reject",
+      "sectionId": "identifiers",
+      "title": "reject",
+      "visuals": [
+        {
+          "blockId": "identifiers-reading",
+          "visible": true
+        },
+        {
+          "blockId": "identifiers-view",
+          "visible": true,
+          "parameters": {
+            "phase": "reject"
+          }
+        }
+      ],
+      "narrationIds": [
+        "identifiers-reject-n"
+      ]
+    },
+    "identifiers-explore": {
+      "id": "identifiers-explore",
+      "sectionId": "identifiers",
+      "title": "explore",
+      "visuals": [
+        {
+          "blockId": "identifiers-reading",
+          "visible": true
+        },
+        {
+          "blockId": "identifiers-view",
+          "visible": true,
+          "parameters": {
+            "phase": "explore"
+          }
+        }
+      ],
+      "narrationIds": [
+        "identifiers-explore-n"
+      ]
+    },
+    "takeaway-questions": {
+      "id": "takeaway-questions",
+      "sectionId": "takeaway",
+      "title": "questions",
+      "visuals": [
+        {
+          "blockId": "takeaway-reading",
+          "visible": true
+        },
+        {
+          "blockId": "takeaway-view",
+          "visible": true,
+          "state": "questions"
+        }
+      ],
+      "narrationIds": [
+        "takeaway-questions-n"
+      ]
+    },
+    "takeaway-models": {
+      "id": "takeaway-models",
+      "sectionId": "takeaway",
+      "title": "models",
+      "visuals": [
+        {
+          "blockId": "takeaway-reading",
+          "visible": true
+        },
+        {
+          "blockId": "takeaway-view",
+          "visible": true,
+          "state": "models"
+        }
+      ],
+      "narrationIds": [
+        "takeaway-models-n"
+      ]
+    },
+    "takeaway-limits": {
+      "id": "takeaway-limits",
+      "sectionId": "takeaway",
+      "title": "limits",
+      "visuals": [
+        {
+          "blockId": "takeaway-reading",
+          "visible": true
+        },
+        {
+          "blockId": "takeaway-view",
+          "visible": true,
+          "state": "limits"
+        }
+      ],
+      "narrationIds": [
+        "takeaway-limits-n"
+      ]
+    }
+  },
+  "narrations": {
+    "question-request-n": {
+      "id": "question-request-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A customer wants to borrow a book. Start with this request, before choosing any implementation."
+        }
+      ]
+    },
+    "question-gap-n": {
+      "id": "question-gap-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The request crosses a system boundary. What must happen inside, and what should the customer receive?"
+        }
+      ]
+    },
+    "question-route-n": {
+      "id": "question-route-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "We will make acceptance conditions explicit, choose models for different questions, and follow a model to a checkable result."
+        }
+      ]
+    },
+    "requirement-feature-n": {
+      "id": "requirement-feature-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A requirement states a feature the client needs. The feature is visible from the user’s side of the system."
+        }
+      ]
+    },
+    "requirement-constraint-n": {
+      "id": "requirement-constraint-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A requirement may also constrain the system. Client acceptance depends on satisfying both features and constraints."
+        }
+      ]
+    },
+    "requirement-what-n": {
+      "id": "requirement-what-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Requirements describe what the system must do. Architecture and implementation decisions belong to design."
+        }
+      ]
+    },
+    "requirement-document-n": {
+      "id": "requirement-document-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Requirements engineering gathers these conditions into a requirements specification that clients and developers can review together."
+        }
+      ]
+    },
+    "dimensions-function-n": {
+      "id": "dimensions-function-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Begin with functionality: what should the software do for its user?"
+        }
+      ]
+    },
+    "dimensions-interface-n": {
+      "id": "dimensions-interface-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "External interfaces specify how the system interacts with people, hardware and other software."
+        }
+      ]
+    },
+    "dimensions-performance-n": {
+      "id": "dimensions-performance-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Performance adds measurable conditions such as capacity, speed, availability and recovery time."
+        }
+      ]
+    },
+    "dimensions-quality-n": {
+      "id": "dimensions-quality-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Quality requirements describe attributes such as correctness, maintainability, portability and security."
+        }
+      ]
+    },
+    "dimensions-constraint-n": {
+      "id": "dimensions-constraint-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Constraints add required standards and operating conditions. Together these dimensions describe the conditions of acceptance."
+        }
+      ]
+    },
+    "contract-input-n": {
+      "id": "contract-input-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start at the input. State which values are valid and how validity is checked."
+        }
+      ]
+    },
+    "contract-operations-n": {
+      "id": "contract-operations-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Next specify the exact sequence of operations and the effect of parameters on that sequence."
+        }
+      ]
+    },
+    "contract-normal-n": {
+      "id": "contract-normal-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Trace the normal path through the system to its output. The output must be related to the input."
+        }
+      ]
+    },
+    "contract-abnormal-n": {
+      "id": "contract-abnormal-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An abnormal situation needs an explicit response too. Add that path to the same contract."
+        }
+      ]
+    },
+    "interfaces-ends-n": {
+      "id": "interfaces-ends-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For every exchange, identify the source of the input, its purpose and the destination of the output."
+        }
+      ]
+    },
+    "interfaces-format-n": {
+      "id": "interfaces-format-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Specify units and representation. This includes screen formats, data formats and command formats."
+        }
+      ]
+    },
+    "interfaces-range-n": {
+      "id": "interfaces-range-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Add valid ranges, accuracy, tolerance and relationships with other inputs or outputs. The endpoints alone are not a complete interface."
+        }
+      ]
+    },
+    "performance-static-n": {
+      "id": "performance-static-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Static numerical requirements describe capacity: supported terminals, simultaneous users and the amount of information handled."
+        }
+      ]
+    },
+    "performance-dynamic-n": {
+      "id": "performance-dynamic-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dynamic numerical requirements relate completed transactions to time, under a stated workload. Consider these twenty equal transaction marks."
+        }
+      ]
+    },
+    "performance-threshold-n": {
+      "id": "performance-threshold-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The requirement is ninety-five percent in less than one second. Nineteen of twenty marks meet that strict threshold."
+        }
+      ]
+    },
+    "validation-review-n": {
+      "id": "validation-review-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Clients and developers review the specification together, checking quality criteria and considering how later tests will validate it."
+        }
+      ]
+    },
+    "validation-prototype-n": {
+      "id": "validation-prototype-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A prototype gives the client an impression of the future system and helps study feasibility. User interfaces are a typical example."
+        }
+      ]
+    },
+    "validation-choices-n": {
+      "id": "validation-choices-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The prototype may be discarded after learning from it, or evolve further. These are throw-away and evolutionary prototypes."
+        }
+      ]
+    },
+    "design-architecture-n": {
+      "id": "design-architecture-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "System design divides the system into components with specified interfaces and connectors describing their interactions."
+        }
+      ]
+    },
+    "design-detail-n": {
+      "id": "design-detail-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Detailed design chooses data structures, algorithms and subclass hierarchies within that architecture."
+        }
+      ]
+    },
+    "design-map-n": {
+      "id": "design-map-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Consider a map that permits null values. What does a lookup mean when the key is missing?"
+        }
+      ]
+    },
+    "design-choices-n": {
+      "id": "design-choices-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose the lookup contract and the null policy explicitly. Iteration order and thread safety are further detailed design decisions."
+        }
+      ]
+    },
+    "lifecycle-activities-n": {
+      "id": "lifecycle-activities-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The main activities are requirements elicitation, design, implementation and validation. They may overlap and repeat."
+        }
+      ]
+    },
+    "lifecycle-waterfall-n": {
+      "id": "lifecycle-waterfall-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The waterfall model lays these activities out in stages, ending with delivery and maintenance."
+        }
+      ]
+    },
+    "lifecycle-verify-n": {
+      "id": "lifecycle-verify-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reviews and verification compare the work with preceding artifacts. Add those feedback relationships to the staged view."
+        }
+      ]
+    },
+    "lifecycle-models-n": {
+      "id": "lifecycle-models-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source also lists iterative, spiral, big bang and agile models. A development process includes both activities and their organization."
+        }
+      ]
+    },
+    "costs-overview-n": {
+      "id": "costs-overview-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source gives a forty, twenty, forty overview for requirements and design, implementation, and testing."
+        }
+      ]
+    },
+    "costs-systems-n": {
+      "id": "costs-systems-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now compare the five system types on the same hundred-percent scale. Each row uses the original source values."
+        }
+      ]
+    },
+    "costs-compare-n": {
+      "id": "costs-compare-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Testing ranges from twenty-eight percent for business systems to fifty percent for operating systems in this table. Keep the system type attached to the figures."
+        }
+      ]
+    },
+    "abstraction-reality-n": {
+      "id": "abstraction-reality-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A map represents reality with selected details. It is an abstraction we can use to answer a particular question."
+        }
+      ]
+    },
+    "abstraction-purpose-n": {
+      "id": "abstraction-purpose-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A model retains relevant details and relationships. Its purpose determines what counts as relevant."
+        }
+      ]
+    },
+    "abstraction-specification-n": {
+      "id": "abstraction-specification-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Specifications make requirements precise at several boundaries: user and developer, architect and implementer, or module user and module developer."
+        }
+      ]
+    },
+    "views-uml-n": {
+      "id": "views-uml-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The Unified Modeling Language provides visual ways to describe a software system. Choose the view according to the question."
+        }
+      ]
+    },
+    "views-static-n": {
+      "id": "views-static-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A structural view describes the system’s organization. A class diagram is one such view."
+        }
+      ]
+    },
+    "views-dynamic-n": {
+      "id": "views-dynamic-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Behavioral views describe execution and interaction. We will follow messages in a sequence diagram, then events in a finite state machine."
+        }
+      ]
+    },
+    "usecase-actors-n": {
+      "id": "usecase-actors-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Place Customer and Librarian outside the Library boundary. They are actors interacting with the system."
+        }
+      ]
+    },
+    "usecase-borrow-n": {
+      "id": "usecase-borrow-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The customer participates in borrowing and returning a book. These are system functions seen from outside."
+        }
+      ]
+    },
+    "usecase-update-n": {
+      "id": "usecase-update-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The librarian participates in library update. The diagram now relates each actor to the functions it uses."
+        }
+      ]
+    },
+    "class-name-n": {
+      "id": "class-name-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start a class diagram with the class name. Here the class is TariffSchedule."
+        }
+      ]
+    },
+    "class-attributes-n": {
+      "id": "class-attributes-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Add its state as attributes. The attribute zone2price has type Table."
+        }
+      ]
+    },
+    "class-operations-n": {
+      "id": "class-operations-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Add behavior as operations. These signatures state the parameters and result types of getZones and getPrice."
+        }
+      ]
+    },
+    "class-visibility-n": {
+      "id": "class-visibility-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A separate example shows visibility: plus is public, minus is private, and the hash sign is protected."
+        }
+      ]
+    },
+    "class-minimal-n": {
+      "id": "class-minimal-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The amount of detail depends on the model’s purpose. A class view containing just its name is also valid UML."
+        }
+      ]
+    },
+    "associations-roles-n": {
+      "id": "associations-roles-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An association relates classes. Give the relationship a label and name the endpoint roles when those names help."
+        }
+      ]
+    },
+    "associations-multiplicity-n": {
+      "id": "associations-multiplicity-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Multiplicity belongs to an end. The three-or-more label at the Point end means each Polygon is associated with at least three Points."
+        }
+      ]
+    },
+    "associations-navigation-n": {
+      "id": "associations-navigation-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Navigability adds direction: Person may know Company, Company may know Person, or both may know each other."
+        }
+      ]
+    },
+    "relations-composition-n": {
+      "id": "relations-composition-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Composition expresses an exclusive part-of relationship. Put the filled diamond at the whole."
+        }
+      ]
+    },
+    "relations-aggregation-n": {
+      "id": "relations-aggregation-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Aggregation allows a part to exist independently of its parent. Its diamond is hollow, and remains at the whole."
+        }
+      ]
+    },
+    "relations-inheritance-n": {
+      "id": "relations-inheritance-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Generalization expresses a kind-of relationship. Rectangle specializes Polygon, so the hollow triangle points toward Polygon."
+        }
+      ]
+    },
+    "boundaries-classes-n": {
+      "id": "boundaries-classes-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "This class diagram relates University, Student and Program. It says how these concepts are connected."
+        }
+      ]
+    },
+    "boundaries-alternatives-n": {
+      "id": "boundaries-alternatives-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source shows two implementations: a set of students with each student’s program, or an enrollment map from students to programs. The class view leaves that choice open."
+        }
+      ]
+    },
+    "boundaries-behavior-n": {
+      "id": "boundaries-behavior-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Structure alone does not order messages. To follow the borrowing behavior, we need a view with time."
+        }
+      ]
+    },
+    "sequence-request-n": {
+      "id": "sequence-request-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Time runs down the lifelines. The customer sends a member card and a book request to the librarian."
+        }
+      ]
+    },
+    "sequence-membership-n": {
+      "id": "sequence-membership-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The librarian performs the membership check. The source draws this as a self-call on the librarian’s own lifeline."
+        }
+      ]
+    },
+    "sequence-lookup-n": {
+      "id": "sequence-lookup-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The librarian sends the book request to the catalogue. The message connects these two objects."
+        }
+      ]
+    },
+    "sequence-available-n": {
+      "id": "sequence-available-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The catalogue returns book available to the librarian. Keep the response below the request in time."
+        }
+      ]
+    },
+    "sequence-borrowed-n": {
+      "id": "sequence-borrowed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Finally, the librarian returns book borrowed to the customer. The sequence makes the collaboration and its order explicit."
+        }
+      ]
+    },
+    "activations-nested-n": {
+      "id": "activations-nested-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A calling activation encloses its nested activations. Follow each message back to the activation that sent it."
+        }
+      ]
+    },
+    "activations-creation-n": {
+      "id": "activations-creation-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The Terminal starts a Session. Its creation message points to the Session header, where that lifeline begins."
+        }
+      ]
+    },
+    "activations-destruction-n": {
+      "id": "activations-destruction-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Closing the Session ends its useful lifetime, shown by the cross. In a garbage-collected environment, that need not be the instant of memory reclamation."
+        }
+      ]
+    },
+    "fragments-optional-n": {
+      "id": "fragments-optional-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An opt fragment contains an optional workflow. A single condition controls whether the gift-wrapping action occurs."
+        }
+      ]
+    },
+    "fragments-skip-n": {
+      "id": "fragments-skip-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When the condition is false, the optional workflow is skipped. The surrounding collaboration continues."
+        }
+      ]
+    },
+    "fragments-alternatives-n": {
+      "id": "fragments-alternatives-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An alt fragment contains alternative scenarios. Under the card-payment guard, only the card path executes."
+        }
+      ]
+    },
+    "fragments-select-n": {
+      "id": "fragments-select-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Select the wire-transfer alternative instead. Only one alternative executes in this fragment."
+        }
+      ]
+    },
+    "states-switch-n": {
+      "id": "states-switch-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An FSM has a finite set of states. In this example, pushing the switch moves between On and Off."
+        }
+      ]
+    },
+    "states-alarm-n": {
+      "id": "states-alarm-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The alarm system has different events: high pressure or high temperature turns it Off; Restart returns it to On."
+        }
+      ]
+    },
+    "states-formal-n": {
+      "id": "states-formal-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Name the state set Q, the input set I, and the transition function delta. Some state and input combinations may be undefined."
+        }
+      ]
+    },
+    "matrix-graph-n": {
+      "id": "matrix-graph-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Begin with the original four-state graph. Each arrow names the input that causes a transition."
+        }
+      ]
+    },
+    "matrix-first-n": {
+      "id": "matrix-first-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Trace q zero to q one on input a. Put a in the row for q zero and the column for q one."
+        }
+      ]
+    },
+    "matrix-rest-n": {
+      "id": "matrix-rest-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Record the remaining four edges in the same way. Every nonempty matrix cell corresponds to one graph edge."
+        }
+      ]
+    },
+    "matrix-axes-n": {
+      "id": "matrix-axes-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Rows are outgoing source states; columns are incoming destination states. A dash means the graph has no transition there."
+        }
+      ]
+    },
+    "keywords-elements-n": {
+      "id": "keywords-elements-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Mark the starting state with an incoming arrow. A double circle marks a final state, where a complete token can be accepted."
+        }
+      ]
+    },
+    "keywords-begin-n": {
+      "id": "keywords-begin-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Read begin one character at a time. After the final n, the token is complete and the machine is in a final state."
+        }
+      ]
+    },
+    "keywords-end-n": {
+      "id": "keywords-end-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The other branch reads end. Both complete tokens reach the same final state; extra letters have no defined continuation."
+        }
+      ]
+    },
+    "keywords-outputs-n": {
+      "id": "keywords-outputs-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Let O be the finite set of output signals. In this extension, delta returns both the next state and an output signal."
+        }
+      ]
+    },
+    "identifiers-rules-n": {
+      "id": "identifiers-rules-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Design a recognizer for these three rules. Which distinction must a state remember after an underscore?"
+        }
+      ]
+    },
+    "identifiers-states-n": {
+      "id": "identifiers-states-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Use q zero before input, q one after a letter or digit, and q two after an underscore. Only q one is final."
+        }
+      ]
+    },
+    "identifiers-accept-n": {
+      "id": "identifiers-accept-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Trace answer underscore ok. The letter after the underscore returns the machine to q one, so the completed identifier is accepted."
+        }
+      ]
+    },
+    "identifiers-reject-n": {
+      "id": "identifiers-reject-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now trace answer underscore. Its characters follow defined transitions, but the token ends in nonfinal state q two and is rejected."
+        }
+      ]
+    },
+    "identifiers-explore-n": {
+      "id": "identifiers-explore-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose an original example and consume its characters. Compare an undefined transition with a complete token ending in a nonfinal state."
+        }
+      ]
+    },
+    "takeaway-questions-n": {
+      "id": "takeaway-questions-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the original request. Ask separately about acceptance, structure, collaboration and responses to events."
+        }
+      ]
+    },
+    "takeaway-models-n": {
+      "id": "takeaway-models-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Match each question to a specification or model. Each view makes a different part of the system precise enough to check."
+        }
+      ]
+    },
+    "takeaway-limits-n": {
+      "id": "takeaway-limits-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose with the model’s limits in mind. An FSM has finite memory, and the number of states can grow rapidly."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "swing-image": {
+      "id": "swing-image",
+      "kind": "image",
+      "location": "images/requirements-swing.jpeg",
+      "mediaType": "image/jpeg",
+      "title": "Requirements communication cartoon from original course p.3"
+    }
+  },
+  "definitions": {
+    "question-definition": {
+      "id": "question-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/question.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "request"
+        },
+        {
+          "id": "gap"
+        },
+        {
+          "id": "route"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          7100,
+          8100
+        ],
+        "language": "typescript"
+      }
+    },
+    "requirement-definition": {
+      "id": "requirement-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/requirement.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "feature"
+        },
+        {
+          "id": "constraint"
+        },
+        {
+          "id": "what"
+        },
+        {
+          "id": "document"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          8100,
+          7100,
+          6300,
+          7100
+        ],
+        "language": "typescript"
+      }
+    },
+    "dimensions-definition": {
+      "id": "dimensions-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/dimensions.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "function"
+        },
+        {
+          "id": "interface"
+        },
+        {
+          "id": "performance"
+        },
+        {
+          "id": "quality"
+        },
+        {
+          "id": "constraint"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6000,
+          6000,
+          6000,
+          6000,
+          6700
+        ],
+        "language": "typescript"
+      }
+    },
+    "contract-definition": {
+      "id": "contract-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/contract.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "input"
+        },
+        {
+          "id": "operations"
+        },
+        {
+          "id": "normal"
+        },
+        {
+          "id": "abnormal"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6300,
+          6700,
+          7800,
+          6700
+        ],
+        "language": "typescript"
+      }
+    },
+    "interfaces-definition": {
+      "id": "interfaces-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/interfaces.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "ends"
+        },
+        {
+          "id": "format"
+        },
+        {
+          "id": "range"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          7400,
+          6000,
+          8500
+        ],
+        "language": "typescript"
+      }
+    },
+    "performance-definition": {
+      "id": "performance-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/performance.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "static"
+        },
+        {
+          "id": "dynamic"
+        },
+        {
+          "id": "threshold"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          7800,
+          7800
+        ],
+        "language": "typescript"
+      }
+    },
+    "validation-definition": {
+      "id": "validation-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/validation.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "review"
+        },
+        {
+          "id": "mockup"
+        },
+        {
+          "id": "choices"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          7800,
+          8900,
+          7800
+        ],
+        "language": "typescript"
+      }
+    },
+    "design-definition": {
+      "id": "design-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/design.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "architecture"
+        },
+        {
+          "id": "detail"
+        },
+        {
+          "id": "map"
+        },
+        {
+          "id": "choices"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          6000,
+          7400,
+          8100
+        ],
+        "language": "typescript"
+      }
+    },
+    "lifecycle-definition": {
+      "id": "lifecycle-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/lifecycle.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "activities"
+        },
+        {
+          "id": "waterfall"
+        },
+        {
+          "id": "verify"
+        },
+        {
+          "id": "models"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          6300,
+          7400,
+          8500
+        ],
+        "language": "typescript"
+      }
+    },
+    "costs-definition": {
+      "id": "costs-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/costs.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "overview"
+        },
+        {
+          "id": "systems"
+        },
+        {
+          "id": "compare"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          7800,
+          10300
+        ],
+        "language": "typescript"
+      }
+    },
+    "abstraction-definition": {
+      "id": "abstraction-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/abstraction.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "reality"
+        },
+        {
+          "id": "purpose"
+        },
+        {
+          "id": "specification"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          8100,
+          6300,
+          8100
+        ],
+        "language": "typescript"
+      }
+    },
+    "views-definition": {
+      "id": "views-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/views.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "uml"
+        },
+        {
+          "id": "static"
+        },
+        {
+          "id": "dynamic"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          8100,
+          6300,
+          8900
+        ],
+        "language": "typescript"
+      }
+    },
+    "usecase-definition": {
+      "id": "usecase-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/usecase.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "actors"
+        },
+        {
+          "id": "borrow"
+        },
+        {
+          "id": "update"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          7100,
+          7400
+        ],
+        "language": "typescript"
+      }
+    },
+    "class-definition": {
+      "id": "class-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/class.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "name"
+        },
+        {
+          "id": "attributes"
+        },
+        {
+          "id": "operations"
+        },
+        {
+          "id": "visibility"
+        },
+        {
+          "id": "minimal"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6000,
+          6000,
+          7100,
+          7400,
+          8500
+        ],
+        "language": "typescript"
+      }
+    },
+    "associations-definition": {
+      "id": "associations-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/associations.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "roles"
+        },
+        {
+          "id": "multiplicity"
+        },
+        {
+          "id": "navigation"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          7800,
+          7800,
+          7400
+        ],
+        "language": "typescript"
+      }
+    },
+    "relations-definition": {
+      "id": "relations-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/relations.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "composition"
+        },
+        {
+          "id": "aggregation"
+        },
+        {
+          "id": "inheritance"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6000,
+          8100,
+          6700
+        ],
+        "language": "typescript"
+      }
+    },
+    "boundaries-definition": {
+      "id": "boundaries-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/boundaries.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "classes"
+        },
+        {
+          "id": "alternatives"
+        },
+        {
+          "id": "behavior"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          9600,
+          7400
+        ],
+        "language": "typescript"
+      }
+    },
+    "sequence-definition": {
+      "id": "sequence-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/sequence.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "request"
+        },
+        {
+          "id": "membership"
+        },
+        {
+          "id": "lookup"
+        },
+        {
+          "id": "available"
+        },
+        {
+          "id": "borrowed"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          7800,
+          7800,
+          6700,
+          7100,
+          7800
+        ],
+        "language": "typescript"
+      }
+    },
+    "activations-definition": {
+      "id": "activations-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/activations.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "nested"
+        },
+        {
+          "id": "creation"
+        },
+        {
+          "id": "destruction"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          7400,
+          7400,
+          9900
+        ],
+        "language": "typescript"
+      }
+    },
+    "fragments-definition": {
+      "id": "fragments-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/fragments.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "optional"
+        },
+        {
+          "id": "skip"
+        },
+        {
+          "id": "alternatives"
+        },
+        {
+          "id": "select"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          7100,
+          6300,
+          6700,
+          6000
+        ],
+        "language": "typescript"
+      }
+    },
+    "states-definition": {
+      "id": "states-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/states.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "switch"
+        },
+        {
+          "id": "alarm"
+        },
+        {
+          "id": "formal"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          8100,
+          8100,
+          9200
+        ],
+        "language": "typescript"
+      }
+    },
+    "matrix-definition": {
+      "id": "matrix-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/matrix.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "graph"
+        },
+        {
+          "id": "first"
+        },
+        {
+          "id": "rest"
+        },
+        {
+          "id": "axes"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          9600,
+          7800,
+          8100
+        ],
+        "language": "typescript"
+      }
+    },
+    "keywords-definition": {
+      "id": "keywords-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/keywords.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "elements"
+        },
+        {
+          "id": "begin"
+        },
+        {
+          "id": "end"
+        },
+        {
+          "id": "outputs"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          9200,
+          9600,
+          8100,
+          7800
+        ],
+        "language": "typescript"
+      }
+    },
+    "identifiers-definition": {
+      "id": "identifiers-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "components/IdentifierMachine.tsx"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "title": "Phase",
+            "enum": [
+              "rules",
+              "states",
+              "accept",
+              "reject",
+              "explore"
+            ]
+          }
+        }
+      },
+      "states": [],
+      "data": {}
+    },
+    "takeaway-definition": {
+      "id": "takeaway-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/takeaway.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "questions"
+        },
+        {
+          "id": "models"
+        },
+        {
+          "id": "limits"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6700,
+          8900,
+          8500
+        ],
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "captionVisible": false
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}
