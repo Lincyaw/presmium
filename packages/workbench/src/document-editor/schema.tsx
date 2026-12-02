@@ -1,6 +1,6 @@
-import { createContext, createElement, useContext } from 'react'
+import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
-import { BlockNoteSchema, defaultBlockSpecs, defaultInlineContentSpecs, defaultStyleSpecs } from '@blocknote/core'
+import { BlockNoteSchema, createBlockSpec, defaultBlockSpecs, defaultInlineContentSpecs, defaultStyleSpecs } from '@blocknote/core'
 import type { Block, BlockNoteEditor, PartialBlock, StyleConfig, StyleSpec } from '@blocknote/core'
 import { createReactBlockSpec, createReactInlineContentSpec } from '@blocknote/react'
 import type { DefaultReactSuggestionItem } from '@blocknote/react'
@@ -29,12 +29,17 @@ export interface DocumentNodeViews {
 }
 export const DOCUMENT_NODE_VIEWS = createContext<DocumentNodeViews>({})
 
-const page = createReactBlockSpec({
+const page = createBlockSpec({
   type: 'presmiumPage',
   propSchema: { sectionId: { default: '' }, level: { default: 1, values: [1, 2, 3, 4, 5, 6] as const } },
   content: 'inline',
 }, {
-  render: ({ block, contentRef }) => createElement(`h${block.props.level}`, { className: 'pm-document-editor__page-title', 'data-document-section': block.props.sectionId, ref: contentRef }),
+  render: block => {
+    const heading = document.createElement(`h${block.props.level}`)
+    heading.className = 'pm-document-editor__page-title'
+    heading.dataset.documentSection = block.props.sectionId
+    return { dom: heading, contentDOM: heading }
+  },
 })()
 
 const atom = createReactBlockSpec({
