@@ -1,0 +1,67 @@
+{
+  "course": "Dataflow Analysis 1",
+  "source": ".presmium/DataflowAnalysis1.pdf",
+  "document": "examples/se-course/dataflow-analysis-1",
+  "owner": "codex-dataflow-analysis-1-20261202",
+  "status": "complete",
+  "updated": "2026-12-02T15:38:37.633355+00:00",
+  "note": "制作与本讲验证完成；17页63步，三组并行绘制、独立通读意见已关闭。只提交本课，不重复认领此PDF。",
+  "pages": 17,
+  "steps": 63,
+  "checks": {
+    "document": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "slides": {
+      "states": 63,
+      "sizes": 5,
+      "errors": 0,
+      "warnings": 0
+    },
+    "transitions": [
+      {
+        "pass": 1,
+        "transitions": 62,
+        "errors": 0,
+        "notChecked": 0,
+        "recheckedSections": [
+          "abstraction",
+          "addition",
+          "division",
+          "summary"
+        ]
+      },
+      {
+        "pass": 2,
+        "transitions": 62,
+        "errors": 0,
+        "notChecked": 0,
+        "recheckedSections": [
+          "abstraction",
+          "addition",
+          "division",
+          "summary"
+        ]
+      }
+    ],
+    "reversePairs": 62,
+    "reading": [
+      "1280/light",
+      "1280/dark",
+      "390/light",
+      "390/dark"
+    ],
+    "facts": "passed",
+    "coldRead": "findings-closed",
+    "codeReview": "approved",
+    "repositoryTestSuites": "not-run"
+  },
+  "artifacts": {
+    "source": "examples/se-course/dataflow-analysis-1/index.pmd",
+    "powerpoint": "examples/se-course/dataflow-analysis-1/dist/Dataflow-Analysis-1.pptx",
+    "pdf": "examples/se-course/dataflow-analysis-1/dist/Dataflow-Analysis-1.pdf",
+    "preview": "http://127.0.0.1:4483/slides/?view=present",
+    "online": "https://profile.aoyangfang.top/presmium/se-course/dataflow-analysis-1/slides/"
+  }
+}

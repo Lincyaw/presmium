@@ -1204,7 +1204,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The stateful example reads s and c repeatedly. A non-newline character changes state 0 to 1; a newline in state 1 changes it to 2. In state 2, the prefix s[0..3]=!CSE reaches COVER_ME. Random testing can reach the required state while the four-character target remains difficult to guess."
+              "text": "The stateful example reads s and c repeatedly. A colon character changes state 0 to 1; a newline in state 1 changes it to 2. In state 2, the prefix s[0..3]=ICSE reaches COVER_ME. Random testing can reach the required state while the four-character target remains difficult to guess."
             }
           ]
         },
@@ -1278,7 +1278,7 @@
           "children": [
             {
               "type": "text",
-              "text": "For the source state machine, random testing reaches state 2; a checkpoint retains it. Concolic testing solves s[0]=!, s[1]=C, s[2]=S and s[3]=E, then resumes from state 2 to reach COVER_ME. Longer strings with the same prefix also satisfy the pictured guard. The source gives coverage multipliers elsewhere without experimental setup; this lecture uses the mechanism rather than those multipliers."
+              "text": "For the source state machine, random testing reaches state 2; a checkpoint retains it. Concolic testing solves s[0]=I, s[1]=C, s[2]=S and s[3]=E, then resumes from state 2 to reach COVER_ME. Longer strings with the same prefix also satisfy the pictured guard. The source gives coverage multipliers elsewhere without experimental setup; this lecture uses the mechanism rather than those multipliers."
             }
           ]
         },
@@ -3938,7 +3938,7 @@
       "content": [
         {
           "type": "text",
-          "text": "When c differs from newline and the state is zero, the program changes the state to one. The selected input leads to that transition."
+          "text": "When c is a colon and the state is zero, the program changes the state to one. This guard enables the transition from state zero to one."
         }
       ]
     },
@@ -3956,7 +3956,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In state two, the target additionally requires the first four characters of s to be exclamation mark, C, S, E. That branch reaches COVER ME."
+          "text": "In state two, the target additionally requires the first four characters of s to be capital I, C, S, E. That branch reaches COVER ME."
         }
       ]
     },
@@ -4001,7 +4001,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Random execution supplies characters that carry the program through states zero, one and two. The target string has still not been supplied."
+          "text": "A colon followed by a newline carries the program through states zero, one and two. Random execution can supply that sequence; the target string has still not been supplied."
         }
       ]
     },
@@ -4019,7 +4019,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Concolic testing solves the four character constraints: exclamation mark, C, S and E. Use that prefix for the next string input."
+          "text": "Concolic testing solves the four character constraints: capital I, C, S and E. Use that prefix for the next string input."
         }
       ]
     },
@@ -5103,7 +5103,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The stateful example reads s and c repeatedly. A non-newline character changes state 0 to 1; a newline in state 1 changes it to 2. In state 2, the prefix s[0..3]=!CSE reaches COVER_ME. Random testing can reach the required state while the four-character target remains difficult to guess."
+                  "value": "The stateful example reads s and c repeatedly. A colon character changes state 0 to 1; a newline in state 1 changes it to 2. In state 2, the prefix s[0..3]=ICSE reaches COVER_ME. Random testing can reach the required state while the four-character target remains difficult to guess."
                 }
               ]
             }
@@ -5205,7 +5205,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "For the source state machine, random testing reaches state 2; a checkpoint retains it. Concolic testing solves s[0]=!, s[1]=C, s[2]=S and s[3]=E, then resumes from state 2 to reach COVER_ME. Longer strings with the same prefix also satisfy the pictured guard. The source gives coverage multipliers elsewhere without experimental setup; this lecture uses the mechanism rather than those multipliers."
+                  "value": "For the source state machine, random testing reaches state 2; a checkpoint retains it. Concolic testing solves s[0]=I, s[1]=C, s[2]=S and s[3]=E, then resumes from state 2 to reach COVER_ME. Longer strings with the same prefix also satisfy the pictured guard. The source gives coverage multipliers elsewhere without experimental setup; this lecture uses the mechanism rather than those multipliers."
                 }
               ]
             }

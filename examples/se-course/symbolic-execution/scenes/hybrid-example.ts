@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { box, edge, frame, text, TYPE } from './kit.ts'
 
-const WORDS = { random: 'Random testing', saved: 'Saved state: 2', solve: 's[0..3] = !CSE', concolic: 'Concolic testing', cover: 'COVER_ME', first: 'c ≠ \\n', second: 'c = \\n' }
+const WORDS = { random: 'Random testing', saved: 'Saved state: 2', solve: 's[0..3] = ICSE', concolic: 'Concolic testing', cover: 'COVER_ME', first: "c = ':'", second: 'c = \\n' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`
     ${text(2, 5, WORDS.random, 'se-concrete se-bold')}
@@ -11,7 +11,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     ${edge('M73 21H103', 'hx-edge hx-edge-2')}<path class="hx-head hx-head-2" d="M104 21l-2-1.3v2.6z" fill="var(--pm-color-category-1)"/>
     ${text(41.5, 16, WORDS.first, 'se-mid', TYPE.small)}${text(88.5, 16, WORDS.second, 'se-mid', TYPE.small)}
     <g class="hx-checkpoint"><circle cx="112" cy="21" r="10" fill="none" stroke="var(--pm-color-accent)" stroke-width=".65"/>${text(136, 25, 'Checkpoint', 'se-mid se-accent', TYPE.small)}${text(136, 38, WORDS.saved, 'se-mid se-accent', TYPE.small)}</g>
-    <g class="hx-string">${text(2, 45, WORDS.concolic, 'se-symbolic se-bold')}${['!', 'C', 'S', 'E'].map((c, i) => `<g class="hx-char hx-char-${i}">${box(78 + i * 18, 43, 14, 12)}${text(85 + i * 18, 51.2, c, 'se-mid se-symbolic se-bold', TYPE.lead)}</g>`).join('')}</g>
+    <g class="hx-string">${text(2, 45, WORDS.concolic, 'se-symbolic se-bold')}${['I', 'C', 'S', 'E'].map((c, i) => `<g class="hx-char hx-char-${i}">${box(78 + i * 18, 43, 14, 12)}${text(85 + i * 18, 51.2, c, 'se-mid se-symbolic se-bold', TYPE.lead)}</g>`).join('')}</g>
     <g class="hx-query">${text(45, 62, WORDS.solve, 'se-mid se-code', TYPE.small)}</g>
     ${edge('M112 29V40M112 55V64', 'hx-cover-edge')}
     <g class="hx-cover">${box(92, 65, 40, 9)}${text(112, 71, WORDS.cover, 'se-mid se-ok se-bold')}</g>
