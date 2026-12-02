@@ -1,0 +1,3559 @@
+{
+  "schemaVersion": 2,
+  "id": "se-reduction",
+  "placement": {
+    "parent": null,
+    "rank": "a8"
+  },
+  "metadata": {
+    "title": "Test Case Reduction",
+    "lang": "en",
+    "description": "Reduce a failing input, understand why halves can both pass, and build a 1-minimal change set with delta debugging. Based on the Software Engineering source lecture by Pinjia He, CUHK Shenzhen.",
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-stage",
+      "../plugins/slide-fit"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    }
+  },
+  "sectionOrder": [
+    "motivation",
+    "mozilla",
+    "binary",
+    "halves",
+    "partitions",
+    "html-trace",
+    "changes",
+    "elementary",
+    "oracle",
+    "minimality",
+    "naive",
+    "ddmin",
+    "control",
+    "complexity",
+    "lab",
+    "summary"
+  ],
+  "sections": {
+    "motivation": {
+      "id": "motivation",
+      "title": "Keep the failure, shrink the input",
+      "level": 1,
+      "children": [
+        "motivation-reading",
+        "motivation-view"
+      ],
+      "stepOrder": [
+        "motivation-input",
+        "motivation-reduce",
+        "motivation-benefits"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "mozilla": {
+      "id": "mozilla",
+      "title": "One line can preserve a browser crash",
+      "level": 1,
+      "children": [
+        "mozilla-reading",
+        "mozilla-view"
+      ],
+      "stepOrder": [
+        "mozilla-report",
+        "mozilla-crash",
+        "mozilla-shrink",
+        "mozilla-result"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "binary": {
+      "id": "binary",
+      "title": "Test a half before discarding the rest",
+      "level": 1,
+      "children": [
+        "binary-reading",
+        "binary-view"
+      ],
+      "stepOrder": [
+        "binary-original",
+        "binary-half",
+        "binary-quarter",
+        "binary-pair",
+        "binary-single"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "halves": {
+      "id": "halves",
+      "title": "What if both halves pass?",
+      "level": 1,
+      "children": [
+        "halves-reading",
+        "halves-view"
+      ],
+      "stepOrder": [
+        "halves-whole",
+        "halves-question",
+        "halves-outcomes"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "partitions": {
+      "id": "partitions",
+      "title": "Refine the partition when neither half fails",
+      "level": 1,
+      "children": [
+        "partitions-reading",
+        "partitions-view"
+      ],
+      "stepOrder": [
+        "partitions-split",
+        "partitions-subsets",
+        "partitions-complements",
+        "partitions-refine"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "html-trace": {
+      "id": "html-trace",
+      "title": "Remove the middle, keep the failure",
+      "level": 1,
+      "children": [
+        "html-trace-reading",
+        "html-trace-view"
+      ],
+      "stepOrder": [
+        "html-trace-original",
+        "html-trace-halves",
+        "html-trace-quarters",
+        "html-trace-middle",
+        "html-trace-result"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "changes": {
+      "id": "changes",
+      "title": "Describe an input by changes to a baseline",
+      "level": 1,
+      "children": [
+        "changes-reading",
+        "changes-view"
+      ],
+      "stepOrder": [
+        "changes-baseline",
+        "changes-mapping",
+        "changes-insertion",
+        "changes-set"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "elementary": {
+      "id": "elementary",
+      "title": "Decompose one edit into elementary changes",
+      "level": 1,
+      "children": [
+        "elementary-reading",
+        "elementary-view"
+      ],
+      "stepOrder": [
+        "elementary-gap",
+        "elementary-first",
+        "elementary-second",
+        "elementary-complete"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "oracle": {
+      "id": "oracle",
+      "title": "Test for the same failure",
+      "level": 1,
+      "children": [
+        "oracle-reading",
+        "oracle-view"
+      ],
+      "stepOrder": [
+        "oracle-apply",
+        "oracle-outcomes",
+        "oracle-failure"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "minimality": {
+      "id": "minimality",
+      "title": "1-minimal does not mean globally smallest",
+      "level": 1,
+      "children": [
+        "minimality-reading",
+        "minimality-view"
+      ],
+      "stepOrder": [
+        "minimality-global",
+        "minimality-neighbors",
+        "minimality-one-minimal",
+        "minimality-smaller"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "naive": {
+      "id": "naive",
+      "title": "Try one deletion at a time",
+      "level": 1,
+      "children": [
+        "naive-reading",
+        "naive-view"
+      ],
+      "stepOrder": [
+        "naive-full",
+        "naive-remove-a",
+        "naive-restore-b",
+        "naive-trim",
+        "naive-verify"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "ddmin": {
+      "id": "ddmin",
+      "title": "Test subsets, complements, then refine",
+      "level": 1,
+      "children": [
+        "ddmin-reading",
+        "ddmin-view"
+      ],
+      "stepOrder": [
+        "ddmin-halves",
+        "ddmin-refine",
+        "ddmin-reject",
+        "ddmin-complement",
+        "ddmin-retain"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "control": {
+      "id": "control",
+      "title": "Three outcomes control the next partition",
+      "level": 1,
+      "children": [
+        "control-reading",
+        "control-view"
+      ],
+      "stepOrder": [
+        "control-subset",
+        "control-complement",
+        "control-refine",
+        "control-done"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "complexity": {
+      "id": "complexity",
+      "title": "Reduction cost depends on failure structure",
+      "level": 1,
+      "children": [
+        "complexity-reading",
+        "complexity-view"
+      ],
+      "stepOrder": [
+        "complexity-single",
+        "complexity-worst",
+        "complexity-global"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "lab": {
+      "id": "lab",
+      "title": "Which changes can you remove?",
+      "level": 1,
+      "children": [
+        "lab-reading",
+        "lab-view"
+      ],
+      "stepOrder": [
+        "lab-predict",
+        "lab-reduce",
+        "lab-verify"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "summary": {
+      "id": "summary",
+      "title": "Preserve the failure while removing changes",
+      "level": 1,
+      "children": [
+        "summary-reading",
+        "summary-view"
+      ],
+      "stepOrder": [
+        "summary-loop",
+        "summary-minimal",
+        "summary-tools"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "motivation-reading": {
+      "id": "motivation-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "motivation-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Test case reduction simplifies an input that already reproduces a failure. Each proposed removal must be checked against the same failure. Smaller inputs make reports easier to communicate, reduce the state and execution that a developer must inspect, and expose duplicate reports by retaining the material relevant to the failure."
+            }
+          ]
+        },
+        {
+          "id": "motivation-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 2, 3."
+            }
+          ]
+        }
+      ]
+    },
+    "motivation-view": {
+      "id": "motivation-view",
+      "type": "component",
+      "definitionId": "motivation-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "mozilla-reading": {
+      "id": "mozilla-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "mozilla-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source lecture describes Mozilla's July 1999 BugAThon and an HTML printing failure. It reports that a failure-inducing input shrank from 896 lines to one line in 57 tests. The one-line result is <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. The failure is a segmentation fault after File → Print. These are historical results reported in the source, rather than executions performed by this document."
+            }
+          ]
+        },
+        {
+          "id": "mozilla-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 4, 5, 6, 17, 18."
+            }
+          ]
+        }
+      ]
+    },
+    "mozilla-view": {
+      "id": "mozilla-view",
+      "type": "component",
+      "definitionId": "mozilla-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "binary-reading": {
+      "id": "binary-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "binary-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Binary reduction tests one half of the current failing candidate and retains a half that still fails. If that half passes, it tries the other half. The sixteen-part example uses an illustrative oracle: a candidate fails exactly when it contains part 6. This produces the retained sizes 16, 8, 4, 2, and 1. The next page examines an input whose failure depends on parts in both halves."
+            }
+          ]
+        },
+        {
+          "id": "binary-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 7, 8, 9, 10, 11, 12, 13, 14, 15, 16."
+            }
+          ]
+        }
+      ]
+    },
+    "binary-view": {
+      "id": "binary-view",
+      "type": "component",
+      "definitionId": "binary-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "halves-reading": {
+      "id": "halves-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "halves-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Both halves of a failing input can pass individually. In the SELECT example, the complete input fails, but the two half-input tests shown in the source pass. Binary reduction cannot select a smaller failing half at that partition. Testing smaller removals produces candidates that retain material from both halves."
+            }
+          ]
+        },
+        {
+          "id": "halves-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 19, 20."
+            }
+          ]
+        }
+      ]
+    },
+    "halves-view": {
+      "id": "halves-view",
+      "type": "component",
+      "definitionId": "halves-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "partitions-reading": {
+      "id": "partitions-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "partitions-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Delta debugging starts with a coarse partition of the current failing change set. For a partition Δᵢ, it tests both Δᵢ and its complement ∇ᵢ = c − Δᵢ. A failing subset or complement supplies a smaller candidate. If none fails, the algorithm refines the partition so that each removal is smaller. The partition cells in the figure illustrate the method; they are not measured browser executions."
+            }
+          ]
+        },
+        {
+          "id": "partitions-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 21, 22."
+            }
+          ]
+        }
+      ]
+    },
+    "partitions-view": {
+      "id": "partitions-view",
+      "type": "component",
+      "definitionId": "partitions-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "html-trace-reading": {
+      "id": "html-trace-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "html-trace-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source tests progressively smaller removals of <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. One failing reduced input is <SELECT NAty\" MULTIPLE SIZE=7>, obtained by deleting the ten-character sequence ME=\"priori at zero-based position 10. Continuing the process eventually gives <SELECT>. The figure selects milestones from the source rather than claiming to replay every test in its screenshot."
+            }
+          ]
+        },
+        {
+          "id": "html-trace-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 23, 24, 25, 26, 27, 29."
+            }
+          ]
+        }
+      ]
+    },
+    "html-trace-view": {
+      "id": "html-trace-view",
+      "type": "component",
+      "definitionId": "html-trace-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "changes-reading": {
+      "id": "changes-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "changes-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A change δ is a mapping R → R on the set R of inputs. The source illustrates such a mapping by inserting ME=\"priori at position 10 in <SELECT NAty\" MULTIPLE SIZE=7>, producing <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. Both strings in this insertion example are failing inputs. The general minimization model separately chooses a passing baseline rP and a failing change set cF such that applying all changes in cF to rP yields rF."
+            }
+          ]
+        },
+        {
+          "id": "changes-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 28, 30, 31, 34."
+            }
+          ]
+        }
+      ]
+    },
+    "changes-view": {
+      "id": "changes-view",
+      "type": "component",
+      "definitionId": "changes-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "elementary-reading": {
+      "id": "elementary-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "elementary-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A larger edit can be decomposed into elementary changes. In the lecture's insertion example, δ1 inserts M at position 10, δ2 inserts E at position 11, and the remaining changes insert the other characters in order. Applying the ten elementary changes has the same effect as inserting ME=\"priori in one operation. The decomposition defines what one-change removal means during minimization."
+            }
+          ]
+        },
+        {
+          "id": "elementary-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 32, 33."
+            }
+          ]
+        }
+      ]
+    },
+    "elementary-view": {
+      "id": "elementary-view",
+      "type": "component",
+      "definitionId": "elementary-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "oracle-reading": {
+      "id": "oracle-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "oracle-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The test function maps subsets of cF to {P, F, ?}. Given c, it applies those changes to rP and evaluates the resulting input. F means that the input causes the same failure as rF, P denotes a passing outcome, and ? denotes an unresolved outcome. Only an F result justifies retaining a smaller failing candidate."
+            }
+          ]
+        },
+        {
+          "id": "oracle-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 35."
+            }
+          ]
+        }
+      ]
+    },
+    "oracle-view": {
+      "id": "oracle-view",
+      "type": "component",
+      "definitionId": "oracle-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "minimality-reading": {
+      "id": "minimality-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "minimality-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The global minimum has the smallest cardinality over every failing subset. A 1-minimal set c instead satisfies test(c − {δ}) ≠ F for each δ in c. To distinguish these properties, the figure uses an illustrative oracle: F exactly when {a,b} ⊆ c or {c,d,e} ⊆ c. The set {c,d,e} is 1-minimal, while the smaller set {a,b} also fails. The example formalizes the two definitions; it is not an additional result from the historical browser case."
+            }
+          ]
+        },
+        {
+          "id": "minimality-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 36, 37."
+            }
+          ]
+        }
+      ]
+    },
+    "minimality-view": {
+      "id": "minimality-view",
+      "type": "component",
+      "definitionId": "minimality-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "naive-reading": {
+      "id": "naive-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "naive-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The naive algorithm repeatedly tests single-change deletions. It accepts a deletion when the resulting candidate still gives F, and repeats on the smaller set. It stops when no retained change can be removed alone while preserving F. The five-change trace is illustrative and uses the predicate F iff b and d are both retained."
+            }
+          ]
+        },
+        {
+          "id": "naive-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 37, 38."
+            }
+          ]
+        }
+      ]
+    },
+    "naive-view": {
+      "id": "naive-view",
+      "type": "component",
+      "definitionId": "naive-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "ddmin-reading": {
+      "id": "ddmin-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "ddmin-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The worked delta-debugging example uses eight illustrative changes and fails iff b and g are both retained. Half-input tests pass, so the partition is refined to four parts. Removing {a,b} passes, but removing {c,d} preserves F. The next candidate is {a,b,e,f,g,h}, with n reduced from 4 to 3 according to the source algorithm. The example ends at this accepted reduction so that the three control outcomes can be examined separately."
+            }
+          ]
+        },
+        {
+          "id": "ddmin-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 39, 40, 41."
+            }
+          ]
+        }
+      ]
+    },
+    "ddmin-view": {
+      "id": "ddmin-view",
+      "type": "component",
+      "definitionId": "ddmin-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "control-reading": {
+      "id": "control-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "control-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The algorithm has three update rules. A failing subset becomes the current candidate and resets n to 2. A failing complement becomes the current candidate and reduces n by one. When no candidate fails, n doubles up to the current set size. At singleton granularity, unsuccessful complement tests establish 1-minimality. Partition counts are bounded by the candidate size; a singleton candidate goes directly to its remaining removal check."
+            }
+          ]
+        },
+        {
+          "id": "control-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 40, 41."
+            }
+          ]
+        }
+      ]
+    },
+    "control-view": {
+      "id": "control-view",
+      "type": "component",
+      "definitionId": "control-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "complexity-reading": {
+      "id": "complexity-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "complexity-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source gives logarithmic convergence for the favorable single-failure case, where binary-style reductions keep succeeding. The worst case is quadratic because repeated singleton scans can cost N + (N−1) + (N−2) + … tests. Searching for a globally smallest failing subset may instead require exponential work. These are asymptotic descriptions of test counts, not measurements of runtime or guarantees for every failure predicate."
+            }
+          ]
+        },
+        {
+          "id": "complexity-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 36, 38, 42."
+            }
+          ]
+        }
+      ]
+    },
+    "complexity-view": {
+      "id": "complexity-view",
+      "type": "component",
+      "definitionId": "complexity-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "lab-reading": {
+      "id": "lab-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "lab-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The lab implements an illustrative predicate rather than running Mozilla: test(c) = F exactly when b and g are both retained. Toggle changes, then use Test to evaluate the selected subset. Reset restores the default candidate for the current step. The second step starts with {b,g}; the final step shows its single-deletion checks. The example lets a teacher demonstrate the reduction rules without depending on live external software."
+            }
+          ]
+        },
+        {
+          "id": "lab-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 37, 40, 41."
+            }
+          ]
+        }
+      ]
+    },
+    "lab-view": {
+      "id": "lab-view",
+      "type": "component",
+      "definitionId": "lab-definition",
+      "parameters": {
+        "phase": "predict"
+      }
+    },
+    "summary-reading": {
+      "id": "summary-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "summary-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Delta debugging automates the search for a simpler input that preserves a target failure. The source emphasizes adapting the technique to a system's changes and test predicate. Its examples of related techniques and tools are Hierarchical Delta Debugging (HDD), C-Reduce for C/C++, Perses for language-agnostic reduction, and domain-specific reducers for SMT formulas and SQL queries."
+            }
+          ]
+        },
+        {
+          "id": "summary-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Pinjia He, Software Engineering: Test Case Reduction, pp. 43, 44."
+            }
+          ]
+        }
+      ]
+    },
+    "summary-view": {
+      "id": "summary-view",
+      "type": "component",
+      "definitionId": "summary-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    }
+  },
+  "steps": {
+    "motivation-input": {
+      "id": "motivation-input",
+      "sectionId": "motivation",
+      "title": "input",
+      "visuals": [
+        {
+          "blockId": "motivation-reading",
+          "visible": true
+        },
+        {
+          "blockId": "motivation-view",
+          "visible": true,
+          "state": "input"
+        }
+      ],
+      "narrationIds": [
+        "motivation-input-n"
+      ]
+    },
+    "motivation-reduce": {
+      "id": "motivation-reduce",
+      "sectionId": "motivation",
+      "title": "reduce",
+      "visuals": [
+        {
+          "blockId": "motivation-reading",
+          "visible": true
+        },
+        {
+          "blockId": "motivation-view",
+          "visible": true,
+          "state": "reduce"
+        }
+      ],
+      "narrationIds": [
+        "motivation-reduce-n"
+      ]
+    },
+    "motivation-benefits": {
+      "id": "motivation-benefits",
+      "sectionId": "motivation",
+      "title": "benefits",
+      "visuals": [
+        {
+          "blockId": "motivation-reading",
+          "visible": true
+        },
+        {
+          "blockId": "motivation-view",
+          "visible": true,
+          "state": "benefits"
+        }
+      ],
+      "narrationIds": [
+        "motivation-benefits-n"
+      ]
+    },
+    "mozilla-report": {
+      "id": "mozilla-report",
+      "sectionId": "mozilla",
+      "title": "report",
+      "visuals": [
+        {
+          "blockId": "mozilla-reading",
+          "visible": true
+        },
+        {
+          "blockId": "mozilla-view",
+          "visible": true,
+          "state": "report"
+        }
+      ],
+      "narrationIds": [
+        "mozilla-report-n"
+      ]
+    },
+    "mozilla-crash": {
+      "id": "mozilla-crash",
+      "sectionId": "mozilla",
+      "title": "crash",
+      "visuals": [
+        {
+          "blockId": "mozilla-reading",
+          "visible": true
+        },
+        {
+          "blockId": "mozilla-view",
+          "visible": true,
+          "state": "crash"
+        }
+      ],
+      "narrationIds": [
+        "mozilla-crash-n"
+      ]
+    },
+    "mozilla-shrink": {
+      "id": "mozilla-shrink",
+      "sectionId": "mozilla",
+      "title": "shrink",
+      "visuals": [
+        {
+          "blockId": "mozilla-reading",
+          "visible": true
+        },
+        {
+          "blockId": "mozilla-view",
+          "visible": true,
+          "state": "shrink"
+        }
+      ],
+      "narrationIds": [
+        "mozilla-shrink-n"
+      ]
+    },
+    "mozilla-result": {
+      "id": "mozilla-result",
+      "sectionId": "mozilla",
+      "title": "result",
+      "visuals": [
+        {
+          "blockId": "mozilla-reading",
+          "visible": true
+        },
+        {
+          "blockId": "mozilla-view",
+          "visible": true,
+          "state": "result"
+        }
+      ],
+      "narrationIds": [
+        "mozilla-result-n"
+      ]
+    },
+    "binary-original": {
+      "id": "binary-original",
+      "sectionId": "binary",
+      "title": "original",
+      "visuals": [
+        {
+          "blockId": "binary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "binary-view",
+          "visible": true,
+          "state": "original"
+        }
+      ],
+      "narrationIds": [
+        "binary-original-n"
+      ]
+    },
+    "binary-half": {
+      "id": "binary-half",
+      "sectionId": "binary",
+      "title": "half",
+      "visuals": [
+        {
+          "blockId": "binary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "binary-view",
+          "visible": true,
+          "state": "half"
+        }
+      ],
+      "narrationIds": [
+        "binary-half-n"
+      ]
+    },
+    "binary-quarter": {
+      "id": "binary-quarter",
+      "sectionId": "binary",
+      "title": "quarter",
+      "visuals": [
+        {
+          "blockId": "binary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "binary-view",
+          "visible": true,
+          "state": "quarter"
+        }
+      ],
+      "narrationIds": [
+        "binary-quarter-n"
+      ]
+    },
+    "binary-pair": {
+      "id": "binary-pair",
+      "sectionId": "binary",
+      "title": "pair",
+      "visuals": [
+        {
+          "blockId": "binary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "binary-view",
+          "visible": true,
+          "state": "pair"
+        }
+      ],
+      "narrationIds": [
+        "binary-pair-n"
+      ]
+    },
+    "binary-single": {
+      "id": "binary-single",
+      "sectionId": "binary",
+      "title": "single",
+      "visuals": [
+        {
+          "blockId": "binary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "binary-view",
+          "visible": true,
+          "state": "single"
+        }
+      ],
+      "narrationIds": [
+        "binary-single-n"
+      ]
+    },
+    "halves-whole": {
+      "id": "halves-whole",
+      "sectionId": "halves",
+      "title": "whole",
+      "visuals": [
+        {
+          "blockId": "halves-reading",
+          "visible": true
+        },
+        {
+          "blockId": "halves-view",
+          "visible": true,
+          "state": "whole"
+        }
+      ],
+      "narrationIds": [
+        "halves-whole-n"
+      ]
+    },
+    "halves-question": {
+      "id": "halves-question",
+      "sectionId": "halves",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "halves-reading",
+          "visible": true
+        },
+        {
+          "blockId": "halves-view",
+          "visible": true,
+          "state": "question"
+        }
+      ],
+      "narrationIds": [
+        "halves-question-n"
+      ]
+    },
+    "halves-outcomes": {
+      "id": "halves-outcomes",
+      "sectionId": "halves",
+      "title": "outcomes",
+      "visuals": [
+        {
+          "blockId": "halves-reading",
+          "visible": true
+        },
+        {
+          "blockId": "halves-view",
+          "visible": true,
+          "state": "outcomes"
+        }
+      ],
+      "narrationIds": [
+        "halves-outcomes-n"
+      ]
+    },
+    "partitions-split": {
+      "id": "partitions-split",
+      "sectionId": "partitions",
+      "title": "split",
+      "visuals": [
+        {
+          "blockId": "partitions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "partitions-view",
+          "visible": true,
+          "state": "split"
+        }
+      ],
+      "narrationIds": [
+        "partitions-split-n"
+      ]
+    },
+    "partitions-subsets": {
+      "id": "partitions-subsets",
+      "sectionId": "partitions",
+      "title": "subsets",
+      "visuals": [
+        {
+          "blockId": "partitions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "partitions-view",
+          "visible": true,
+          "state": "subsets"
+        }
+      ],
+      "narrationIds": [
+        "partitions-subsets-n"
+      ]
+    },
+    "partitions-complements": {
+      "id": "partitions-complements",
+      "sectionId": "partitions",
+      "title": "complements",
+      "visuals": [
+        {
+          "blockId": "partitions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "partitions-view",
+          "visible": true,
+          "state": "complements"
+        }
+      ],
+      "narrationIds": [
+        "partitions-complements-n"
+      ]
+    },
+    "partitions-refine": {
+      "id": "partitions-refine",
+      "sectionId": "partitions",
+      "title": "refine",
+      "visuals": [
+        {
+          "blockId": "partitions-reading",
+          "visible": true
+        },
+        {
+          "blockId": "partitions-view",
+          "visible": true,
+          "state": "refine"
+        }
+      ],
+      "narrationIds": [
+        "partitions-refine-n"
+      ]
+    },
+    "html-trace-original": {
+      "id": "html-trace-original",
+      "sectionId": "html-trace",
+      "title": "original",
+      "visuals": [
+        {
+          "blockId": "html-trace-reading",
+          "visible": true
+        },
+        {
+          "blockId": "html-trace-view",
+          "visible": true,
+          "state": "original"
+        }
+      ],
+      "narrationIds": [
+        "html-trace-original-n"
+      ]
+    },
+    "html-trace-halves": {
+      "id": "html-trace-halves",
+      "sectionId": "html-trace",
+      "title": "halves",
+      "visuals": [
+        {
+          "blockId": "html-trace-reading",
+          "visible": true
+        },
+        {
+          "blockId": "html-trace-view",
+          "visible": true,
+          "state": "halves"
+        }
+      ],
+      "narrationIds": [
+        "html-trace-halves-n"
+      ]
+    },
+    "html-trace-quarters": {
+      "id": "html-trace-quarters",
+      "sectionId": "html-trace",
+      "title": "quarters",
+      "visuals": [
+        {
+          "blockId": "html-trace-reading",
+          "visible": true
+        },
+        {
+          "blockId": "html-trace-view",
+          "visible": true,
+          "state": "quarters"
+        }
+      ],
+      "narrationIds": [
+        "html-trace-quarters-n"
+      ]
+    },
+    "html-trace-middle": {
+      "id": "html-trace-middle",
+      "sectionId": "html-trace",
+      "title": "middle",
+      "visuals": [
+        {
+          "blockId": "html-trace-reading",
+          "visible": true
+        },
+        {
+          "blockId": "html-trace-view",
+          "visible": true,
+          "state": "middle"
+        }
+      ],
+      "narrationIds": [
+        "html-trace-middle-n"
+      ]
+    },
+    "html-trace-result": {
+      "id": "html-trace-result",
+      "sectionId": "html-trace",
+      "title": "result",
+      "visuals": [
+        {
+          "blockId": "html-trace-reading",
+          "visible": true
+        },
+        {
+          "blockId": "html-trace-view",
+          "visible": true,
+          "state": "result"
+        }
+      ],
+      "narrationIds": [
+        "html-trace-result-n"
+      ]
+    },
+    "changes-baseline": {
+      "id": "changes-baseline",
+      "sectionId": "changes",
+      "title": "baseline",
+      "visuals": [
+        {
+          "blockId": "changes-reading",
+          "visible": true
+        },
+        {
+          "blockId": "changes-view",
+          "visible": true,
+          "state": "baseline"
+        }
+      ],
+      "narrationIds": [
+        "changes-baseline-n"
+      ]
+    },
+    "changes-mapping": {
+      "id": "changes-mapping",
+      "sectionId": "changes",
+      "title": "mapping",
+      "visuals": [
+        {
+          "blockId": "changes-reading",
+          "visible": true
+        },
+        {
+          "blockId": "changes-view",
+          "visible": true,
+          "state": "mapping"
+        }
+      ],
+      "narrationIds": [
+        "changes-mapping-n"
+      ]
+    },
+    "changes-insertion": {
+      "id": "changes-insertion",
+      "sectionId": "changes",
+      "title": "insertion",
+      "visuals": [
+        {
+          "blockId": "changes-reading",
+          "visible": true
+        },
+        {
+          "blockId": "changes-view",
+          "visible": true,
+          "state": "insertion"
+        }
+      ],
+      "narrationIds": [
+        "changes-insertion-n"
+      ]
+    },
+    "changes-set": {
+      "id": "changes-set",
+      "sectionId": "changes",
+      "title": "set",
+      "visuals": [
+        {
+          "blockId": "changes-reading",
+          "visible": true
+        },
+        {
+          "blockId": "changes-view",
+          "visible": true,
+          "state": "set"
+        }
+      ],
+      "narrationIds": [
+        "changes-set-n"
+      ]
+    },
+    "elementary-gap": {
+      "id": "elementary-gap",
+      "sectionId": "elementary",
+      "title": "gap",
+      "visuals": [
+        {
+          "blockId": "elementary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "elementary-view",
+          "visible": true,
+          "state": "gap"
+        }
+      ],
+      "narrationIds": [
+        "elementary-gap-n"
+      ]
+    },
+    "elementary-first": {
+      "id": "elementary-first",
+      "sectionId": "elementary",
+      "title": "first",
+      "visuals": [
+        {
+          "blockId": "elementary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "elementary-view",
+          "visible": true,
+          "state": "first"
+        }
+      ],
+      "narrationIds": [
+        "elementary-first-n"
+      ]
+    },
+    "elementary-second": {
+      "id": "elementary-second",
+      "sectionId": "elementary",
+      "title": "second",
+      "visuals": [
+        {
+          "blockId": "elementary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "elementary-view",
+          "visible": true,
+          "state": "second"
+        }
+      ],
+      "narrationIds": [
+        "elementary-second-n"
+      ]
+    },
+    "elementary-complete": {
+      "id": "elementary-complete",
+      "sectionId": "elementary",
+      "title": "complete",
+      "visuals": [
+        {
+          "blockId": "elementary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "elementary-view",
+          "visible": true,
+          "state": "complete"
+        }
+      ],
+      "narrationIds": [
+        "elementary-complete-n"
+      ]
+    },
+    "oracle-apply": {
+      "id": "oracle-apply",
+      "sectionId": "oracle",
+      "title": "apply",
+      "visuals": [
+        {
+          "blockId": "oracle-reading",
+          "visible": true
+        },
+        {
+          "blockId": "oracle-view",
+          "visible": true,
+          "state": "apply"
+        }
+      ],
+      "narrationIds": [
+        "oracle-apply-n"
+      ]
+    },
+    "oracle-outcomes": {
+      "id": "oracle-outcomes",
+      "sectionId": "oracle",
+      "title": "outcomes",
+      "visuals": [
+        {
+          "blockId": "oracle-reading",
+          "visible": true
+        },
+        {
+          "blockId": "oracle-view",
+          "visible": true,
+          "state": "outcomes"
+        }
+      ],
+      "narrationIds": [
+        "oracle-outcomes-n"
+      ]
+    },
+    "oracle-failure": {
+      "id": "oracle-failure",
+      "sectionId": "oracle",
+      "title": "failure",
+      "visuals": [
+        {
+          "blockId": "oracle-reading",
+          "visible": true
+        },
+        {
+          "blockId": "oracle-view",
+          "visible": true,
+          "state": "failure"
+        }
+      ],
+      "narrationIds": [
+        "oracle-failure-n"
+      ]
+    },
+    "minimality-global": {
+      "id": "minimality-global",
+      "sectionId": "minimality",
+      "title": "global",
+      "visuals": [
+        {
+          "blockId": "minimality-reading",
+          "visible": true
+        },
+        {
+          "blockId": "minimality-view",
+          "visible": true,
+          "state": "global"
+        }
+      ],
+      "narrationIds": [
+        "minimality-global-n"
+      ]
+    },
+    "minimality-neighbors": {
+      "id": "minimality-neighbors",
+      "sectionId": "minimality",
+      "title": "neighbors",
+      "visuals": [
+        {
+          "blockId": "minimality-reading",
+          "visible": true
+        },
+        {
+          "blockId": "minimality-view",
+          "visible": true,
+          "state": "neighbors"
+        }
+      ],
+      "narrationIds": [
+        "minimality-neighbors-n"
+      ]
+    },
+    "minimality-one-minimal": {
+      "id": "minimality-one-minimal",
+      "sectionId": "minimality",
+      "title": "one-minimal",
+      "visuals": [
+        {
+          "blockId": "minimality-reading",
+          "visible": true
+        },
+        {
+          "blockId": "minimality-view",
+          "visible": true,
+          "state": "one-minimal"
+        }
+      ],
+      "narrationIds": [
+        "minimality-one-minimal-n"
+      ]
+    },
+    "minimality-smaller": {
+      "id": "minimality-smaller",
+      "sectionId": "minimality",
+      "title": "smaller",
+      "visuals": [
+        {
+          "blockId": "minimality-reading",
+          "visible": true
+        },
+        {
+          "blockId": "minimality-view",
+          "visible": true,
+          "state": "smaller"
+        }
+      ],
+      "narrationIds": [
+        "minimality-smaller-n"
+      ]
+    },
+    "naive-full": {
+      "id": "naive-full",
+      "sectionId": "naive",
+      "title": "full",
+      "visuals": [
+        {
+          "blockId": "naive-reading",
+          "visible": true
+        },
+        {
+          "blockId": "naive-view",
+          "visible": true,
+          "state": "full"
+        }
+      ],
+      "narrationIds": [
+        "naive-full-n"
+      ]
+    },
+    "naive-remove-a": {
+      "id": "naive-remove-a",
+      "sectionId": "naive",
+      "title": "remove-a",
+      "visuals": [
+        {
+          "blockId": "naive-reading",
+          "visible": true
+        },
+        {
+          "blockId": "naive-view",
+          "visible": true,
+          "state": "remove-a"
+        }
+      ],
+      "narrationIds": [
+        "naive-remove-a-n"
+      ]
+    },
+    "naive-restore-b": {
+      "id": "naive-restore-b",
+      "sectionId": "naive",
+      "title": "restore-b",
+      "visuals": [
+        {
+          "blockId": "naive-reading",
+          "visible": true
+        },
+        {
+          "blockId": "naive-view",
+          "visible": true,
+          "state": "restore-b"
+        }
+      ],
+      "narrationIds": [
+        "naive-restore-b-n"
+      ]
+    },
+    "naive-trim": {
+      "id": "naive-trim",
+      "sectionId": "naive",
+      "title": "trim",
+      "visuals": [
+        {
+          "blockId": "naive-reading",
+          "visible": true
+        },
+        {
+          "blockId": "naive-view",
+          "visible": true,
+          "state": "trim"
+        }
+      ],
+      "narrationIds": [
+        "naive-trim-n"
+      ]
+    },
+    "naive-verify": {
+      "id": "naive-verify",
+      "sectionId": "naive",
+      "title": "verify",
+      "visuals": [
+        {
+          "blockId": "naive-reading",
+          "visible": true
+        },
+        {
+          "blockId": "naive-view",
+          "visible": true,
+          "state": "verify"
+        }
+      ],
+      "narrationIds": [
+        "naive-verify-n"
+      ]
+    },
+    "ddmin-halves": {
+      "id": "ddmin-halves",
+      "sectionId": "ddmin",
+      "title": "halves",
+      "visuals": [
+        {
+          "blockId": "ddmin-reading",
+          "visible": true
+        },
+        {
+          "blockId": "ddmin-view",
+          "visible": true,
+          "state": "halves"
+        }
+      ],
+      "narrationIds": [
+        "ddmin-halves-n"
+      ]
+    },
+    "ddmin-refine": {
+      "id": "ddmin-refine",
+      "sectionId": "ddmin",
+      "title": "refine",
+      "visuals": [
+        {
+          "blockId": "ddmin-reading",
+          "visible": true
+        },
+        {
+          "blockId": "ddmin-view",
+          "visible": true,
+          "state": "refine"
+        }
+      ],
+      "narrationIds": [
+        "ddmin-refine-n"
+      ]
+    },
+    "ddmin-reject": {
+      "id": "ddmin-reject",
+      "sectionId": "ddmin",
+      "title": "reject",
+      "visuals": [
+        {
+          "blockId": "ddmin-reading",
+          "visible": true
+        },
+        {
+          "blockId": "ddmin-view",
+          "visible": true,
+          "state": "reject"
+        }
+      ],
+      "narrationIds": [
+        "ddmin-reject-n"
+      ]
+    },
+    "ddmin-complement": {
+      "id": "ddmin-complement",
+      "sectionId": "ddmin",
+      "title": "complement",
+      "visuals": [
+        {
+          "blockId": "ddmin-reading",
+          "visible": true
+        },
+        {
+          "blockId": "ddmin-view",
+          "visible": true,
+          "state": "complement"
+        }
+      ],
+      "narrationIds": [
+        "ddmin-complement-n"
+      ]
+    },
+    "ddmin-retain": {
+      "id": "ddmin-retain",
+      "sectionId": "ddmin",
+      "title": "retain",
+      "visuals": [
+        {
+          "blockId": "ddmin-reading",
+          "visible": true
+        },
+        {
+          "blockId": "ddmin-view",
+          "visible": true,
+          "state": "retain"
+        }
+      ],
+      "narrationIds": [
+        "ddmin-retain-n"
+      ]
+    },
+    "control-subset": {
+      "id": "control-subset",
+      "sectionId": "control",
+      "title": "subset",
+      "visuals": [
+        {
+          "blockId": "control-reading",
+          "visible": true
+        },
+        {
+          "blockId": "control-view",
+          "visible": true,
+          "state": "subset"
+        }
+      ],
+      "narrationIds": [
+        "control-subset-n"
+      ]
+    },
+    "control-complement": {
+      "id": "control-complement",
+      "sectionId": "control",
+      "title": "complement",
+      "visuals": [
+        {
+          "blockId": "control-reading",
+          "visible": true
+        },
+        {
+          "blockId": "control-view",
+          "visible": true,
+          "state": "complement"
+        }
+      ],
+      "narrationIds": [
+        "control-complement-n"
+      ]
+    },
+    "control-refine": {
+      "id": "control-refine",
+      "sectionId": "control",
+      "title": "refine",
+      "visuals": [
+        {
+          "blockId": "control-reading",
+          "visible": true
+        },
+        {
+          "blockId": "control-view",
+          "visible": true,
+          "state": "refine"
+        }
+      ],
+      "narrationIds": [
+        "control-refine-n"
+      ]
+    },
+    "control-done": {
+      "id": "control-done",
+      "sectionId": "control",
+      "title": "done",
+      "visuals": [
+        {
+          "blockId": "control-reading",
+          "visible": true
+        },
+        {
+          "blockId": "control-view",
+          "visible": true,
+          "state": "done"
+        }
+      ],
+      "narrationIds": [
+        "control-done-n"
+      ]
+    },
+    "complexity-single": {
+      "id": "complexity-single",
+      "sectionId": "complexity",
+      "title": "single",
+      "visuals": [
+        {
+          "blockId": "complexity-reading",
+          "visible": true
+        },
+        {
+          "blockId": "complexity-view",
+          "visible": true,
+          "state": "single"
+        }
+      ],
+      "narrationIds": [
+        "complexity-single-n"
+      ]
+    },
+    "complexity-worst": {
+      "id": "complexity-worst",
+      "sectionId": "complexity",
+      "title": "worst",
+      "visuals": [
+        {
+          "blockId": "complexity-reading",
+          "visible": true
+        },
+        {
+          "blockId": "complexity-view",
+          "visible": true,
+          "state": "worst"
+        }
+      ],
+      "narrationIds": [
+        "complexity-worst-n"
+      ]
+    },
+    "complexity-global": {
+      "id": "complexity-global",
+      "sectionId": "complexity",
+      "title": "global",
+      "visuals": [
+        {
+          "blockId": "complexity-reading",
+          "visible": true
+        },
+        {
+          "blockId": "complexity-view",
+          "visible": true,
+          "state": "global"
+        }
+      ],
+      "narrationIds": [
+        "complexity-global-n"
+      ]
+    },
+    "lab-predict": {
+      "id": "lab-predict",
+      "sectionId": "lab",
+      "title": "predict",
+      "visuals": [
+        {
+          "blockId": "lab-reading",
+          "visible": true
+        },
+        {
+          "blockId": "lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "predict"
+          }
+        }
+      ],
+      "narrationIds": [
+        "lab-predict-n"
+      ]
+    },
+    "lab-reduce": {
+      "id": "lab-reduce",
+      "sectionId": "lab",
+      "title": "reduce",
+      "visuals": [
+        {
+          "blockId": "lab-reading",
+          "visible": true
+        },
+        {
+          "blockId": "lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "reduce"
+          }
+        }
+      ],
+      "narrationIds": [
+        "lab-reduce-n"
+      ]
+    },
+    "lab-verify": {
+      "id": "lab-verify",
+      "sectionId": "lab",
+      "title": "verify",
+      "visuals": [
+        {
+          "blockId": "lab-reading",
+          "visible": true
+        },
+        {
+          "blockId": "lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "verify"
+          }
+        }
+      ],
+      "narrationIds": [
+        "lab-verify-n"
+      ]
+    },
+    "summary-loop": {
+      "id": "summary-loop",
+      "sectionId": "summary",
+      "title": "loop",
+      "visuals": [
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "summary-view",
+          "visible": true,
+          "state": "loop"
+        }
+      ],
+      "narrationIds": [
+        "summary-loop-n"
+      ]
+    },
+    "summary-minimal": {
+      "id": "summary-minimal",
+      "sectionId": "summary",
+      "title": "minimal",
+      "visuals": [
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "summary-view",
+          "visible": true,
+          "state": "minimal"
+        }
+      ],
+      "narrationIds": [
+        "summary-minimal-n"
+      ]
+    },
+    "summary-tools": {
+      "id": "summary-tools",
+      "sectionId": "summary",
+      "title": "tools",
+      "visuals": [
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "summary-view",
+          "visible": true,
+          "state": "tools"
+        }
+      ],
+      "narrationIds": [
+        "summary-tools-n"
+      ]
+    }
+  },
+  "narrations": {
+    "motivation-input-n": {
+      "id": "motivation-input-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A failure-inducing input may contain thousands of lines, a long event schedule, or many function calls. Reduction simplifies that input while preserving the same failure."
+        }
+      ]
+    },
+    "motivation-reduce-n": {
+      "id": "motivation-reduce-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Remove material and test again. Keep the smaller input when it still reproduces the failure; otherwise restore what was removed."
+        }
+      ]
+    },
+    "motivation-benefits-n": {
+      "id": "motivation-benefits-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A small reproducer is easier to communicate and debug. It has fewer states and a shorter execution, and can reveal duplicate bug reports. We will follow one crash, describe changes, and automate reduction."
+        }
+      ]
+    },
+    "mozilla-report-n": {
+      "id": "mozilla-report-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In July 1999, Bugzilla listed more than 370 open bugs for Mozilla. Engineers were overwhelmed by reports that had not been simplified, so the Mozilla BugAThon called for volunteers to reduce them."
+        }
+      ]
+    },
+    "mozilla-crash-n": {
+      "id": "mozilla-crash-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The example is an HTML input that causes a segmentation fault when the user chooses File, then Print. The target is this printing failure throughout reduction."
+        }
+      ]
+    },
+    "mozilla-shrink-n": {
+      "id": "mozilla-shrink-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source lecture reports a reduction from 896 lines to one line in 57 tests. Each reduction keeps the same printing failure."
+        }
+      ]
+    },
+    "mozilla-result-n": {
+      "id": "mozilla-result-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The remaining line is a SELECT element with NAME, MULTIPLE, and SIZE attributes. Reducing this line further will show why simply testing two halves is insufficient."
+        }
+      ]
+    },
+    "binary-original-n": {
+      "id": "binary-original-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A candidate is an input proposed for testing. In this illustrative example, sixteen ordered parts contain a single necessary part, numbered six. A candidate fails exactly when it retains that part."
+        }
+      ]
+    },
+    "binary-half-n": {
+      "id": "binary-half-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Test the left half. It still fails, so discard the right half and retain the eight parts on the left."
+        }
+      ]
+    },
+    "binary-quarter-n": {
+      "id": "binary-quarter-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Test the right half of the retained region. It still contains part six and fails, so retain those four parts."
+        }
+      ]
+    },
+    "binary-pair-n": {
+      "id": "binary-pair-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Test the left pair in the retained region. It fails, so the candidate now consists of parts five and six."
+        }
+      ]
+    },
+    "binary-single-n": {
+      "id": "binary-single-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Test part five alone: it passes. Restore the pair and test part six alone: it fails. The same failure now needs only one part in this single-trigger example."
+        }
+      ]
+    },
+    "halves-whole-n": {
+      "id": "halves-whole-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The complete SELECT input fails. We now divide its characters into a left half and a right half, preserving their original order."
+        }
+      ]
+    },
+    "halves-question-n": {
+      "id": "halves-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Predict the outcomes of testing the two halves separately. Does one of them have to preserve the failure? Pause before revealing the observations."
+        }
+      ]
+    },
+    "halves-outcomes-n": {
+      "id": "halves-outcomes-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source example shows that both halves pass even though the full input fails. A failure may depend on material distributed across both halves. We need candidates that preserve that interaction while removing other material."
+        }
+      ]
+    },
+    "partitions-split-n": {
+      "id": "partitions-split-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Delta debugging simplifies a failing input by testing parts, testing what remains without each part, and refining the partition when these tests do not reduce it. Start by dividing the current changes into two disjoint parts."
+        }
+      ]
+    },
+    "partitions-subsets-n": {
+      "id": "partitions-subsets-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A subset, delta i, is one part of the partition. Test each subset on its own. A failing subset can become the next candidate."
+        }
+      ]
+    },
+    "partitions-complements-n": {
+      "id": "partitions-complements-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The complement, nabla i, contains all current changes except delta i. Testing a complement asks whether that entire part can be removed while preserving the failure."
+        }
+      ]
+    },
+    "partitions-refine-n": {
+      "id": "partitions-refine-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "With two parts, each complement is the other subset. If neither fails, split into four smaller parts. Their complements remove less material and can preserve interactions that the half-input tests lost."
+        }
+      ]
+    },
+    "html-trace-original-n": {
+      "id": "html-trace-original-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the exact SELECT input. The complete input reproduces the printing failure."
+        }
+      ]
+    },
+    "html-trace-halves-n": {
+      "id": "html-trace-halves-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Testing either half alone passes. Neither half preserves the failure."
+        }
+      ]
+    },
+    "html-trace-quarters-n": {
+      "id": "html-trace-quarters-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Try smaller removals by refining the partition. Each complement retains more of the input than a half-input test."
+        }
+      ]
+    },
+    "html-trace-middle-n": {
+      "id": "html-trace-middle-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source also shows a failing input with the middle text removed: SELECT, a space, N A, t y, and the remaining attributes. Removing the ten characters M E equals quote p r i o r i preserves the failure."
+        }
+      ]
+    },
+    "html-trace-result-n": {
+      "id": "html-trace-result-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Continuing delta debugging eventually leaves SELECT between angle brackets. The source shows this final result after further character removals. The earlier 57-test count belongs to the 896-line reduction, not to this shorter trace."
+        }
+      ]
+    },
+    "changes-baseline-n": {
+      "id": "changes-baseline-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Let R be the set of possible inputs. We distinguish a passing input r P and a failing input r F in that set."
+        }
+      ]
+    },
+    "changes-mapping-n": {
+      "id": "changes-mapping-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A change, delta, is a mapping from R to R. It takes one input and transforms it into another input."
+        }
+      ]
+    },
+    "changes-insertion-n": {
+      "id": "changes-insertion-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For example, insert the ten-character sequence M E equals quote p r i o r i at position ten in the reduced SELECT input. This produces the full SELECT input. This string transformation illustrates a change; the reduced input itself is also failing."
+        }
+      ]
+    },
+    "changes-set-n": {
+      "id": "changes-set-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For minimization, choose a passing baseline r P and a set of changes c F that produces the failing input r F. Every subset of those changes is a test case to evaluate."
+        }
+      ]
+    },
+    "elementary-gap-n": {
+      "id": "elementary-gap-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An elementary change is one atomic operation in a chosen decomposition. The source decomposes the ten-character insertion into individual character insertions."
+        }
+      ]
+    },
+    "elementary-first-n": {
+      "id": "elementary-first-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first elementary change inserts M at position ten. The text on either side of the gap stays in the same order."
+        }
+      ]
+    },
+    "elementary-second-n": {
+      "id": "elementary-second-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The second elementary change inserts E at position eleven. The gap advances by one character after each insertion."
+        }
+      ]
+    },
+    "elementary-complete-n": {
+      "id": "elementary-complete-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Continue with equals, quote, p, r, i, o, r, and i. The ten elementary changes, applied in order, reconstruct the same complete insertion. Deleting a region can likewise be decomposed into single-character deletions."
+        }
+      ]
+    },
+    "oracle-apply-n": {
+      "id": "oracle-apply-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For a subset c of the original changes, apply its changes to the passing baseline r P. Execute the resulting input and check for the target failure."
+        }
+      ]
+    },
+    "oracle-outcomes-n": {
+      "id": "oracle-outcomes-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The test function returns P for pass, F for the same failure, or a question mark when the result is unresolved. An unresolved result supplies no failing candidate."
+        }
+      ]
+    },
+    "oracle-failure-n": {
+      "id": "oracle-failure-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A reduction is accepted when test of the smaller candidate is F. The predicate must recognize the target failure consistently as the input changes."
+        }
+      ]
+    },
+    "minimality-global-n": {
+      "id": "minimality-global-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A global minimum is a failing subset with the smallest number of changes among all failing subsets. Finding it may require exponentially many tests."
+        }
+      ]
+    },
+    "minimality-neighbors-n": {
+      "id": "minimality-neighbors-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A set is 1-minimal when removing any one retained change no longer produces F. This definition checks the immediate one-deletion neighbors of that set."
+        }
+      ]
+    },
+    "minimality-one-minimal-n": {
+      "id": "minimality-one-minimal-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Use an illustrative oracle that fails when a and b are both retained, or when c, d, and e are all retained. The set c d e fails. Each one-change deletion passes, so c d e is 1-minimal."
+        }
+      ]
+    },
+    "minimality-smaller-n": {
+      "id": "minimality-smaller-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The set a b also fails and has only two changes. Thus the three-change set is 1-minimal even though a smaller failing set exists. A local deletion stopping condition does not prove a global minimum."
+        }
+      ]
+    },
+    "naive-full-n": {
+      "id": "naive-full-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The naive reduction algorithm tries removing one elementary change at a time. This illustrative five-change example fails exactly when b and d are retained."
+        }
+      ]
+    },
+    "naive-remove-a-n": {
+      "id": "naive-remove-a-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Remove a and test. The candidate still contains b and d, so it fails. Accept the deletion."
+        }
+      ]
+    },
+    "naive-restore-b-n": {
+      "id": "naive-restore-b-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now try removing b. The candidate passes, so restore b. Passing candidates cannot replace the current failing set."
+        }
+      ]
+    },
+    "naive-trim-n": {
+      "id": "naive-trim-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Removing c preserves F, so accept it. Removing e also preserves F. The retained set is now b d."
+        }
+      ]
+    },
+    "naive-verify-n": {
+      "id": "naive-verify-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Test the two one-change deletions of b d. Both pass, so neither remaining change can be removed alone. The retained set is 1-minimal."
+        }
+      ]
+    },
+    "ddmin-halves-n": {
+      "id": "ddmin-halves-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start with eight illustrative changes. The target failure needs b and g together. With two halves, neither subset fails; their complements are the same two halves."
+        }
+      ]
+    },
+    "ddmin-refine-n": {
+      "id": "ddmin-refine-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Refine the partition from two parts to four. Each part now contains two changes, while its complement contains six."
+        }
+      ]
+    },
+    "ddmin-reject-n": {
+      "id": "ddmin-reject-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Try removing the first part, a b. The candidate loses b and passes, so retain the current failing input."
+        }
+      ]
+    },
+    "ddmin-complement-n": {
+      "id": "ddmin-complement-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Try removing the second part, c d. Its complement still contains b and g and fails. This larger candidate preserves the interaction that both half-input tests lost."
+        }
+      ]
+    },
+    "ddmin-retain-n": {
+      "id": "ddmin-retain-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Accept the failing complement, a b e f g h. Set the partition count to three, one fewer than before, and continue. Six retained changes are an intermediate result; the stopping condition still needs to be checked."
+        }
+      ]
+    },
+    "control-subset-n": {
+      "id": "control-subset-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "If a subset delta i fails, retain that subset as the new candidate and restart with two parts."
+        }
+      ]
+    },
+    "control-complement-n": {
+      "id": "control-complement-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "If a complement nabla i fails, retain that complement and reduce the partition count by one, with at least two parts while the candidate has two or more changes."
+        }
+      ]
+    },
+    "control-refine-n": {
+      "id": "control-refine-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "If no tested subset or complement fails, refine the partition by doubling its count, capped at the number of retained changes."
+        }
+      ]
+    },
+    "control-done-n": {
+      "id": "control-done-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When the partition already consists of single changes and no complement gives F, every one-change deletion has been checked. The current failing candidate is 1-minimal."
+        }
+      ]
+    },
+    "complexity-single-n": {
+      "id": "complexity-single-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When a single necessary part can be isolated by halving, reduction converges in logarithmically many rounds. Each round tests a bounded number of halves in this favorable case."
+        }
+      ]
+    },
+    "complexity-worst-n": {
+      "id": "complexity-worst-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The worst case remains quadratic. Granularity can reach one change per part, and repeated scans may remove only one change at a time. The work can follow N plus N minus one, plus N minus two, and so on."
+        }
+      ]
+    },
+    "complexity-global-n": {
+      "id": "complexity-global-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Requiring the global minimum is a different goal. Searching across all subsets can require exponentially many tests. Delta debugging seeks a 1-minimal failing input while exploiting successful large removals."
+        }
+      ]
+    },
+    "lab-predict-n": {
+      "id": "lab-predict-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Try reducing this illustrative input. The test returns F exactly when both b and g are retained. Select changes to keep, then press Test. Keep the failure while removing as many other changes as possible."
+        }
+      ]
+    },
+    "lab-reduce-n": {
+      "id": "lab-reduce-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "This step supplies the candidate b g even if no controls were used. Try removing either remaining change and test the result. Reset restores the default candidate for the current step."
+        }
+      ]
+    },
+    "lab-verify-n": {
+      "id": "lab-verify-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The set b g fails, while b alone and g alone pass. Both one-change deletions have been checked, so this candidate is 1-minimal. Use Reset to repeat the experiment."
+        }
+      ]
+    },
+    "summary-loop-n": {
+      "id": "summary-loop-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reduction keeps the same failure as its invariant. Propose a smaller candidate, test it, then retain a failing result or refine the next removal."
+        }
+      ]
+    },
+    "summary-minimal-n": {
+      "id": "summary-minimal-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Delta debugging tests subsets and complements at progressively finer granularity. Its stopping condition gives a 1-minimal input: no retained change can be deleted alone while preserving the failure."
+        }
+      ]
+    },
+    "summary-tools-n": {
+      "id": "summary-tools-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source lists Hierarchical Delta Debugging, C-Reduce for C and C plus plus, Perses for language-agnostic reduction, and customized reducers for SMT formulas and SQL queries. Applying the technique requires choosing changes and a test predicate for the target system."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "motivation-definition": {
+      "id": "motivation-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/motivation.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "input"
+        },
+        {
+          "id": "reduce"
+        },
+        {
+          "id": "benefits"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Test case reduction simplifies an input that already reproduces a failure. Each proposed removal must be checked against the same failure. Smaller inputs make reports easier to communicate, reduce the state and execution that a developer must inspect, and expose duplicate reports by retaining the material relevant to the failure."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "mozilla-definition": {
+      "id": "mozilla-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/mozilla.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "report"
+        },
+        {
+          "id": "crash"
+        },
+        {
+          "id": "shrink"
+        },
+        {
+          "id": "result"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source lecture describes Mozilla's July 1999 BugAThon and an HTML printing failure. It reports that a failure-inducing input shrank from 896 lines to one line in 57 tests. The one-line result is <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. The failure is a segmentation fault after File → Print. These are historical results reported in the source, rather than executions performed by this document."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "binary-definition": {
+      "id": "binary-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/binary.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "original"
+        },
+        {
+          "id": "half"
+        },
+        {
+          "id": "quarter"
+        },
+        {
+          "id": "pair"
+        },
+        {
+          "id": "single"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          3600,
+          6000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Binary reduction tests one half of the current failing candidate and retains a half that still fails. If that half passes, it tries the other half. The sixteen-part example uses an illustrative oracle: a candidate fails exactly when it contains part 6. This produces the retained sizes 16, 8, 4, 2, and 1. The next page examines an input whose failure depends on parts in both halves."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "halves-definition": {
+      "id": "halves-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/halves.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "whole"
+        },
+        {
+          "id": "question"
+        },
+        {
+          "id": "outcomes"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          6000,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Both halves of a failing input can pass individually. In the SELECT example, the complete input fails, but the two half-input tests shown in the source pass. Binary reduction cannot select a smaller failing half at that partition. Testing smaller removals produces candidates that retain material from both halves."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "partitions-definition": {
+      "id": "partitions-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/partitions.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "split"
+        },
+        {
+          "id": "subsets"
+        },
+        {
+          "id": "complements"
+        },
+        {
+          "id": "refine"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Delta debugging starts with a coarse partition of the current failing change set. For a partition Δᵢ, it tests both Δᵢ and its complement ∇ᵢ = c − Δᵢ. A failing subset or complement supplies a smaller candidate. If none fails, the algorithm refines the partition so that each removal is smaller. The partition cells in the figure illustrate the method; they are not measured browser executions."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "html-trace-definition": {
+      "id": "html-trace-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/html-trace.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "original"
+        },
+        {
+          "id": "halves"
+        },
+        {
+          "id": "quarters"
+        },
+        {
+          "id": "middle"
+        },
+        {
+          "id": "result"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          4800,
+          4800,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source tests progressively smaller removals of <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. One failing reduced input is <SELECT NAty\" MULTIPLE SIZE=7>, obtained by deleting the ten-character sequence ME=\"priori at zero-based position 10. Continuing the process eventually gives <SELECT>. The figure selects milestones from the source rather than claiming to replay every test in its screenshot."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "changes-definition": {
+      "id": "changes-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/changes.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "baseline"
+        },
+        {
+          "id": "mapping"
+        },
+        {
+          "id": "insertion"
+        },
+        {
+          "id": "set"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A change δ is a mapping R → R on the set R of inputs. The source illustrates such a mapping by inserting ME=\"priori at position 10 in <SELECT NAty\" MULTIPLE SIZE=7>, producing <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. Both strings in this insertion example are failing inputs. The general minimization model separately chooses a passing baseline rP and a failing change set cF such that applying all changes in cF to rP yields rF."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "elementary-definition": {
+      "id": "elementary-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/elementary.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "gap"
+        },
+        {
+          "id": "first"
+        },
+        {
+          "id": "second"
+        },
+        {
+          "id": "complete"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          4800
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A larger edit can be decomposed into elementary changes. In the lecture's insertion example, δ1 inserts M at position 10, δ2 inserts E at position 11, and the remaining changes insert the other characters in order. Applying the ten elementary changes has the same effect as inserting ME=\"priori in one operation. The decomposition defines what one-change removal means during minimization."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "oracle-definition": {
+      "id": "oracle-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/oracle.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "apply"
+        },
+        {
+          "id": "outcomes"
+        },
+        {
+          "id": "failure"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The test function maps subsets of cF to {P, F, ?}. Given c, it applies those changes to rP and evaluates the resulting input. F means that the input causes the same failure as rF, P denotes a passing outcome, and ? denotes an unresolved outcome. Only an F result justifies retaining a smaller failing candidate."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "minimality-definition": {
+      "id": "minimality-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/minimality.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "global"
+        },
+        {
+          "id": "neighbors"
+        },
+        {
+          "id": "one-minimal"
+        },
+        {
+          "id": "smaller"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The global minimum has the smallest cardinality over every failing subset. A 1-minimal set c instead satisfies test(c − {δ}) ≠ F for each δ in c. To distinguish these properties, the figure uses an illustrative oracle: F exactly when {a,b} ⊆ c or {c,d,e} ⊆ c. The set {c,d,e} is 1-minimal, while the smaller set {a,b} also fails. The example formalizes the two definitions; it is not an additional result from the historical browser case."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "naive-definition": {
+      "id": "naive-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/naive.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "full"
+        },
+        {
+          "id": "remove-a"
+        },
+        {
+          "id": "restore-b"
+        },
+        {
+          "id": "trim"
+        },
+        {
+          "id": "verify"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          3600,
+          6000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The naive algorithm repeatedly tests single-change deletions. It accepts a deletion when the resulting candidate still gives F, and repeats on the smaller set. It stops when no retained change can be removed alone while preserving F. The five-change trace is illustrative and uses the predicate F iff b and d are both retained."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "ddmin-definition": {
+      "id": "ddmin-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/ddmin.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "halves"
+        },
+        {
+          "id": "refine"
+        },
+        {
+          "id": "reject"
+        },
+        {
+          "id": "complement"
+        },
+        {
+          "id": "retain"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The worked delta-debugging example uses eight illustrative changes and fails iff b and g are both retained. Half-input tests pass, so the partition is refined to four parts. Removing {a,b} passes, but removing {c,d} preserves F. The next candidate is {a,b,e,f,g,h}, with n reduced from 4 to 3 according to the source algorithm. The example ends at this accepted reduction so that the three control outcomes can be examined separately."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "control-definition": {
+      "id": "control-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/control.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "subset"
+        },
+        {
+          "id": "complement"
+        },
+        {
+          "id": "refine"
+        },
+        {
+          "id": "done"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The algorithm has three update rules. A failing subset becomes the current candidate and resets n to 2. A failing complement becomes the current candidate and reduces n by one. When no candidate fails, n doubles up to the current set size. At singleton granularity, unsuccessful complement tests establish 1-minimality. Partition counts are bounded by the candidate size; a singleton candidate goes directly to its remaining removal check."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "complexity-definition": {
+      "id": "complexity-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/complexity.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "single"
+        },
+        {
+          "id": "worst"
+        },
+        {
+          "id": "global"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source gives logarithmic convergence for the favorable single-failure case, where binary-style reductions keep succeeding. The worst case is quadratic because repeated singleton scans can cost N + (N−1) + (N−2) + … tests. Searching for a globally smallest failing subset may instead require exponential work. These are asymptotic descriptions of test counts, not measurements of runtime or guarantees for every failure predicate."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "lab-definition": {
+      "id": "lab-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "components/ReductionLab.tsx"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "predict",
+              "reduce",
+              "verify"
+            ]
+          }
+        }
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The lab implements an illustrative predicate rather than running Mozilla: test(c) = F exactly when b and g are both retained. Toggle changes, then use Test to evaluate the selected subset. Reset restores the default candidate for the current step. The second step starts with {b,g}; the final step shows its single-deletion checks. The example lets a teacher demonstrate the reduction rules without depending on live external software."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "summary-definition": {
+      "id": "summary-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/summary.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "loop"
+        },
+        {
+          "id": "minimal"
+        },
+        {
+          "id": "tools"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3600,
+          3600,
+          3600
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Delta debugging automates the search for a simpler input that preserves a target failure. The source emphasizes adapting the technique to a system's changes and test predicate. Its examples of related techniques and tools are Hierarchical Delta Debugging (HDD), C-Reduce for C/C++, Perses for language-agnostic reduction, and domain-specific reducers for SMT formulas and SQL queries."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "captionVisible": false
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}

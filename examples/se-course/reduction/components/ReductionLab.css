@@ -1,0 +1,6 @@
+.rd-lab { width: 100%; font-family: var(--pm-font-sans); }
+.rd-lab-stage { position: relative; container-type: inline-size; }
+.rd-lab-svg { display: block; width: 100%; aspect-ratio: 160 / 76; font-family: var(--pm-font-sans); font-variant-numeric: tabular-nums; }
+.rd-lab-cell { position: absolute; top: 26%; width: 8%; display: flex; justify-content: center; }
+.rd-lab-actions { position: absolute; right: 3%; top: 73%; display: flex; gap: var(--pm-space-2); }
+.rd-lab-tabs { display: flex; gap: var(--pm-space-2); margin-bottom: var(--pm-space-4); flex-wrap: wrap; }
