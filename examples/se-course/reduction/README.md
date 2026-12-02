@@ -17,3 +17,5 @@ pnpm exec sirv reduction/dist --host 0.0.0.0 --port 4493
 阅读版：`http://localhost:4493/web/`；放映：`http://localhost:4493/slides/?view=present`。方向键逐步推进、后退；第 4 页先提问再揭示两半的结果。第 15 页点击变化标签选择保留项，Test 运行教学判定，Reset 恢复本步骤默认输入。
 
 制作状态与已验证范围见 [进度记录](../progress/reduction.json)。同一课程只在本目录维护，其他 PDF 使用各自目录与认领记录。
+
+本次 PowerPoint 交付文件位于 `dist/Test-Case-Reduction.pptx`，逐步画面为图像，每步的讲稿在备注中。浏览器放映版保留动画与课堂实验。线上放映：[Test Case Reduction](https://profile.aoyangfang.top/presmium/se-course/reduction/slides/)。

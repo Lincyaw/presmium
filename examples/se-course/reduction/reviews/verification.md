@@ -18,7 +18,9 @@
 
 Transition checking includes cross-page arrivals and samples through 6500 ms, covering the 6000 ms states. Timed explanatory review used actual-playback PNG sampling and native direct-time sampling; it is not described as watching a continuous video. Source/code binding and every PNG are retained locally under `.presmium/reduction-work/accepted/capture.json`; prior candidates remain separately identified.
 
-PowerPoint is a derived export with one slide per step and narration as notes. Browser slides preserve animations and classroom controls. No paid speech or final narrated video was generated.
+PowerPoint is a derived image export with one slide per step and narration as notes. The final archive contains 62 slides, 62 embedded canvas images and 62 note pages (3,208,833 bytes); embedded images from the opening, partition and elementary-change pages were extracted and inspected. Native full-deck export produced title-only GSAP pages, including after removing text fallbacks, so the delivered file was assembled from the verified normal-browser canvas captures. The accepted canonical source retains its fallbacks. Browser slides preserve animations and classroom controls. No paid speech or final narrated video was generated.
+
+The deployed Pages URL was opened in Chromium after deployment: HTTP 200, title Test Case Reduction, halves/step2, scene ready, no browser errors.
 
 ## Reproduce
 

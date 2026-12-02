@@ -4,12 +4,16 @@
   "document": "examples/se-course/reduction",
   "owner": "codex-reduction-20261202",
   "status": "completed",
-  "updated": "2026-12-02T15:13:39.255477+00:00",
+  "updated": "2026-12-02T15:19:10.069988+00:00",
   "note": "制作与验收完成；原PDF44页重组为16页62步。讲稿/阅读正文在index.pmd，动态过程与课堂实验完成。检查、亮暗、五尺寸、正反跳转、两窗交互和独立审阅结果见本课reviews/verification.md。",
   "pages": 16,
   "steps": 62,
   "scenes": 15,
   "interactivePages": 1,
   "preview": "http://localhost:4493/slides/?view=present",
-  "verification": "examples/se-course/reduction/reviews/verification.md"
+  "verification": "examples/se-course/reduction/reviews/verification.md",
+  "online": "https://profile.aoyangfang.top/presmium/se-course/reduction/slides/",
+  "powerpoint": "examples/se-course/reduction/dist/Test-Case-Reduction.pptx",
+  "powerpointSlides": 62,
+  "powerpointNotes": 62
 }
