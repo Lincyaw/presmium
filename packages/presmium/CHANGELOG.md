@@ -1,5 +1,38 @@
 # @lincyaw/presmium
 
+## 1.0.0-rc.148
+
+### Patch Changes
+
+- e662747: Index block ownership once per document read to speed up search and reference updates in long documents, preserving page ownership, reference resolution and diagnostics. Refresh cached reference previews and synced blocks when a verified source or project observation changes.
+- Updated dependencies [e662747]
+  - @lincyaw/kernel@1.0.0-rc.148
+  - @lincyaw/studio@0.2.0-rc.147
+  - @lincyaw/addon-assistant@1.0.0-rc.148
+  - @lincyaw/addon-classroom@1.0.0-rc.148
+  - @lincyaw/addon-code@1.0.0-rc.148
+  - @lincyaw/addon-content@1.0.0-rc.148
+  - @lincyaw/addon-exec@1.0.0-rc.148
+  - @lincyaw/addon-exec-jupyter@1.0.0-rc.148
+  - @lincyaw/addon-exec-local@1.0.0-rc.148
+  - @lincyaw/addon-exec-wasi@1.0.0-rc.148
+  - @lincyaw/addon-exec-webgpu@1.0.0-rc.148
+  - @lincyaw/addon-guide@1.0.0-rc.148
+  - @lincyaw/addon-lecture@1.0.0-rc.148
+  - @lincyaw/addon-motion@1.0.0-rc.148
+  - @lincyaw/addon-publish@1.0.0-rc.148
+  - @lincyaw/addon-session@1.0.0-rc.148
+  - @lincyaw/addon-speech@1.0.0-rc.148
+  - @lincyaw/addon-stage@1.0.0-rc.148
+  - @lincyaw/cli@1.0.0-rc.148
+  - create-presmium@1.0.0-rc.148
+  - @lincyaw/host@1.0.0-rc.148
+  - @lincyaw/mcp@1.0.0-rc.148
+  - @lincyaw/render-notebook@1.0.0-rc.148
+  - @lincyaw/render-slides@1.0.0-rc.148
+  - @lincyaw/viewer@1.0.0-rc.148
+  - @lincyaw/web@1.0.0-rc.148
+
 ## 1.0.0-rc.147
 
 ### Patch Changes

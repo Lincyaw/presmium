@@ -1,5 +1,14 @@
 # @lincyaw/studio
 
+## 0.2.0-rc.147
+
+### Patch Changes
+
+- e662747: Index block ownership once per document read to speed up search and reference updates in long documents, preserving page ownership, reference resolution and diagnostics. Refresh cached reference previews and synced blocks when a verified source or project observation changes.
+- Updated dependencies [e662747]
+  - @lincyaw/kernel@1.0.0-rc.148
+  - @lincyaw/dsh@0.2.0-rc.147
+
 ## 0.2.0-rc.146
 
 ### Patch Changes

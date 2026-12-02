@@ -1,5 +1,11 @@
 # @lincyaw/kernel
 
+## 1.0.0-rc.148
+
+### Patch Changes
+
+- e662747: Index block ownership once per document read to speed up search and reference updates in long documents, preserving page ownership, reference resolution and diagnostics. Refresh cached reference previews and synced blocks when a verified source or project observation changes.
+
 ## 1.0.0-rc.147
 
 No changes in this release.

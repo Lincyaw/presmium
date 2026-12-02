@@ -1,5 +1,12 @@
 # @lincyaw/compiler
 
+## 1.0.0-rc.148
+
+### Patch Changes
+
+- Updated dependencies [e662747]
+  - @lincyaw/kernel@1.0.0-rc.148
+
 ## 1.0.0-rc.147
 
 ### Patch Changes
