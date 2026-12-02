@@ -135,6 +135,7 @@ export interface TreeOperationResult {
  *   GET  documents/search    ?q=<text>&limit=20  → DocumentSearchHit[]
  *   GET  document/preview    ?id=&section=&block= → DocumentPreview
  *   GET  embed/source        ?document=&block=   → EmbedSource
+ *   POST embed/sources       { document, blocks: BlockId[1..20] } → EmbedSource[] (one current source snapshot, input order)
  *   GET  tree/attention                          → WorkspaceAttention
  *
  * Tree changes are also pushed on the tree event stream as { type: 'tree' } so open clients refetch; a change of what

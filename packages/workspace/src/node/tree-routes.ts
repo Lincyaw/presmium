@@ -77,6 +77,19 @@ export function treeRoutes(index: DocumentIndex, operations: TreeOperations | un
     }),
     'document/preview': get(request => index.preview(required(request, 'id'), { ...optional(request, 'section') !== undefined ? { section: optional(request, 'section') } : {}, ...optional(request, 'block') !== undefined ? { block: optional(request, 'block') } : {} })),
     'embed/source': get(request => index.embedSource(required(request, 'document'), required(request, 'block'))),
+    'embed/sources': {
+      role: 'reader',
+      maxBody: 32768,
+      handle: request => catchRequestErrors(async () => {
+        if (request.method !== 'POST') throw new RequestError(405, 'POST')
+        const body: unknown = await request.json().catch(() => undefined)
+        if (!isRecord(body) || !isId(body.document) || !Array.isArray(body.blocks)
+          || body.blocks.length < 1 || body.blocks.length > 20 || !body.blocks.every(isId)
+          || Object.keys(body).some(key => key !== 'document' && key !== 'blocks')) throw new RequestError(400, 'embed.sources-invalid')
+        await index.ready()
+        return jsonResponse(await index.embedSources(body.document, body.blocks))
+      }),
+    },
     'tree/attention': get(() => index.attention()),
     'tree/events': {
       role: 'reader',

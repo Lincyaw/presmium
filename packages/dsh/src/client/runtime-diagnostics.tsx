@@ -114,7 +114,7 @@ export class WorkbenchRuntimeDiagnostics {
     }
     const request = this.#requests.get(event.requestId)
     this.#requests.delete(event.requestId)
-    if (!request || this.#latestRequests.get(request.key) !== event.requestId || event.kind === 'cancel') return
+    if (!request || this.#latestRequests.get(request.key) !== event.requestId || event.kind === 'cancel' || event.kind === 'fallback') return
     const { document, key, feedbackOwner, authoringSource } = request
     if (event.kind === 'recovery') {
       const issues = this.state.getSnapshot().issues

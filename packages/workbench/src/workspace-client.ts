@@ -48,7 +48,8 @@ export class WorkspaceServerError extends Error {
 
 /** Only transport metadata is observed; request content, headers and query values remain private. */
 export interface WorkspaceRequestEvent {
-  kind: 'start' | 'failure' | 'recovery' | 'cancel'
+  /** A failed `fallback` attempt delegates final feedback to its individual reads. */
+  kind: 'start' | 'failure' | 'recovery' | 'cancel' | 'fallback'
   requestId: number
   path: string
   method: string
@@ -217,7 +218,7 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
   const fetch = transport.fetch ?? globalThis.fetch.bind(globalThis)
   const requestListeners = new Set<(event: WorkspaceRequestEvent) => void>()
   let requestSequence = 0
-  const observedFetch = async (address: string, init?: RequestInit, feedbackOwner?: WorkspaceRequestEvent['feedbackOwner']): Promise<Response> => {
+  const observedFetch = async (address: string, init?: RequestInit, feedbackOwner?: WorkspaceRequestEvent['feedbackOwner'], failureMode?: 'fallback'): Promise<Response> => {
     const target = new URL(address)
     const prefix = new URL(base, globalThis.document.baseURI).pathname
     const path = target.pathname.slice(prefix.length)
@@ -243,7 +244,7 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
     emit('start')
     try {
       const response = await fetch(address, { credentials: 'same-origin', ...init })
-      if (response.status >= 500 && !isRetryLater(response)) emit('failure', response.status)
+      if (response.status >= 500 && !isRetryLater(response)) emit(failureMode ?? 'failure', response.status)
       else emit('recovery', response.status)
       return response
     } catch (error) {
@@ -251,7 +252,7 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
       const cancelled = !timedOut && (init?.signal?.aborted || error instanceof Error && error.name === 'AbortError')
       if (!cancelled) {
         if (typeof error === 'object' && error !== null) observedFailures.add(error)
-        emit('failure')
+        emit(failureMode ?? 'failure')
       } else emit('cancel')
       throw error
     }
@@ -268,8 +269,8 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
     for (const [name, value] of Object.entries(query)) address.searchParams.set(name, value)
     return address.href
   }
-  const call = async <T>(address: string, init?: RequestInit, feedbackOwner?: WorkspaceRequestEvent['feedbackOwner']): Promise<T> => {
-    const response = await observedFetch(address, init, feedbackOwner)
+  const call = async <T>(address: string, init?: RequestInit, feedbackOwner?: WorkspaceRequestEvent['feedbackOwner'], failureMode?: 'fallback'): Promise<T> => {
+    const response = await observedFetch(address, init, feedbackOwner, failureMode)
     const data = await response.json().catch(() => ({})) as T & ErrorAnswer
     if (!response.ok) {
       const error = new WorkspaceServerError(response.status, data)
@@ -278,7 +279,52 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
     }
     return data
   }
-  const post = <T>(address: string, body: unknown, signal?: AbortSignal) => call<T>(address, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal })
+  const post = <T>(address: string, body: unknown, signal?: AbortSignal, failureMode?: 'fallback') => call<T>(address, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }, undefined, failureMode)
+  const embedAssets = (answer: EmbedSource): EmbedSource => {
+    // Asset URLs are relative to the workspace routes; the editor loads them from any page.
+    const routes = new URL(base, globalThis.document.baseURI)
+    return answer.assets ? { ...answer, assets: Object.fromEntries(Object.entries(answer.assets).map(([id, address]) => [id, new URL(address, routes).href])) } : answer
+  }
+  const readEmbed = async (document: string, block: string, signal?: AbortSignal) => embedAssets(await call<EmbedSource>(url('embed/source', undefined, { document, block }), { signal }))
+  type EmbedRead = { block: string, resolve: (answer: EmbedSource) => void, reject: (error: unknown) => void }
+  const embedQueue = new Map<string, EmbedRead[]>()
+  let embedBatchAvailable = true
+  const readEmbedBatch = async (document: string, reads: EmbedRead[]) => {
+    const blocks = [...new Set(reads.map(read => read.block))]
+    if (embedBatchAvailable && blocks.length > 1) {
+      try {
+        const answers = await post<EmbedSource[]>(url('embed/sources', document), { document, blocks }, undefined, 'fallback')
+        if (!Array.isArray(answers) || answers.length !== blocks.length || answers.some((answer, i) => !answer || answer.document !== document || answer.block !== blocks[i])) throw new Error('embed.sources-invalid')
+        const sources = new Map(answers.map(answer => [answer.block, embedAssets(answer)]))
+        for (const read of reads) read.resolve(sources.get(read.block)!)
+        return
+      } catch (error) {
+        if (error instanceof WorkspaceServerError && (error.status === 404 || error.status === 405)) embedBatchAvailable = false
+        // Older hosts lack the batch route; a malformed block must not fail the other individual reads.
+      }
+    }
+    await Promise.all(reads.map(read => readEmbed(document, read.block).then(read.resolve, read.reject)))
+  }
+  const queuedEmbed = (document: string, block: string): Promise<EmbedSource> => new Promise((resolve, reject) => {
+    let reads = embedQueue.get(document)
+    if (!reads) {
+      reads = []
+      embedQueue.set(document, reads)
+      queueMicrotask(() => {
+        embedQueue.delete(document)
+        // Bound each request, including duplicate targets queued before source verification completes.
+        const groups = new Map<string, EmbedRead[]>()
+        for (const read of reads!) {
+          const group = groups.get(read.block) ?? []
+          group.push(read)
+          groups.set(read.block, group)
+        }
+        const targets = [...groups.values()]
+        for (let i = 0; i < targets.length; i += 20) void readEmbedBatch(document, targets.slice(i, i + 20).flat())
+      })
+    }
+    reads.push({ block, resolve, reject })
+  })
   const startVoiceover: WorkspaceClient['startVoiceover'] = async (document, request, signal) => {
     signal?.throwIfAborted()
     const intent = request.intent ?? Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16).padStart(8, '0')).join('')
@@ -408,12 +454,7 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
     readDocumentLinks: (id, signal) => call(url('document/links', undefined, { id }), { signal }),
     searchDocuments: (q, limit = 20, signal) => call(url('documents/search', undefined, { q, limit: String(limit) }), { signal }),
     readDocumentPreview: (target, signal) => call(url('document/preview', undefined, { id: target.document, ...target.section ? { section: target.section } : {}, ...target.block ? { block: target.block } : {} }), { signal }),
-    readEmbedSource: async (source, signal) => {
-      const answer = await call<EmbedSource>(url('embed/source', undefined, { document: source.document, block: source.block }), { signal })
-      // Asset URLs are relative to the workspace routes; the editor loads them from any page.
-      const routes = new URL(base, globalThis.document.baseURI)
-      return answer.assets ? { ...answer, assets: Object.fromEntries(Object.entries(answer.assets).map(([id, address]) => [id, new URL(address, routes).href])) } : answer
-    },
+    readEmbedSource: (source, signal) => signal ? readEmbed(source.document, source.block, signal) : queuedEmbed(source.document, source.block),
     readAttention: signal => call(url('tree/attention'), { signal }),
     subscribeTree: (changed, failed) => subscribe<{ type?: string }>(url('tree/events', ''), 'tree', data => changed(data?.type === 'attention' ? 'attention' : 'tree'), failed),
     readSource: (document, path) => call(url('source', document, { path })),

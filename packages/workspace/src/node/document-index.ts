@@ -66,6 +66,7 @@ export interface IndexEntry {
 export interface TrashedEntry extends IndexEntry { record: TrashRecord }
 
 interface FileState { mtimeMs: number, size: number, entry?: IndexEntry }
+interface LocatedDocument { document: PresmiumDocument, dir: string, trashed: boolean }
 
 const dirOf = (entry: string) => entry.split('/').slice(0, -1).join('/')
 
@@ -454,7 +455,7 @@ export class DocumentIndex {
   }
 
   /** The whole document by ID, read from its file (in the workspace or in the trash). */
-  async read(id: DocumentId): Promise<{ document: PresmiumDocument, dir: string, trashed: boolean } | undefined> {
+  async read(id: DocumentId): Promise<LocatedDocument | undefined> {
     const entry = this.#now().documents.get(id) ?? this.#trash.get(id)
     if (!entry) return undefined
     try {
@@ -566,7 +567,16 @@ export class DocumentIndex {
   }
 
   async embedSource(id: DocumentId, block: BlockId): Promise<EmbedSource> {
+    return this.#embedSource(id, block, await this.read(id))
+  }
+
+  /** One current file snapshot for this batch only; later requests read the source again. */
+  async embedSources(id: DocumentId, blocks: readonly BlockId[]): Promise<EmbedSource[]> {
     const located = await this.read(id)
+    return blocks.map(block => this.#embedSource(id, block, located))
+  }
+
+  #embedSource(id: DocumentId, block: BlockId, located: LocatedDocument | undefined): EmbedSource {
     const blocks = located && blockSubtree(located.document, block)
     if (!located || !blocks) return { document: id, title: located?.document.metadata.title ?? '', block, missing: true, ...located?.trashed ? { trashed: true } : {} }
     const { document } = located

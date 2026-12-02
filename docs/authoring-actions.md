@@ -395,6 +395,8 @@ agent 的循环：探测能力 → 读源 → 预检 → 提交或开始任务 �
 
 工作台按目标复用引用预览与同步块的读取结果；文稿重新打开完成来源核验、已保存来源版本或工程观测变化、文稿树变化后，清理这些派生结果，再读取当前源内容。
 
+同一轮加载中、来自同一文稿的同步块合并读取，每批最多 20 个目标，用一次文件读取与解析取得该批的源快照；请求结束后不保留整份源文稿。单个目标、带取消信号的读取及不支持批量路由的服务仍用单项读取。批量读取失败时，各目标分别回到单项读取，错误提示以单项结果为准。
+
 | HTTP 路由 | 回答 | MCP 工具 |
 | --- | --- | --- |
 | `GET tree` | `DocumentTree`（含回收站） | `get_tree` |
@@ -403,6 +405,7 @@ agent 的循环：探测能力 → 读源 → 预检 → 提交或开始任务 �
 | `GET documents/search?q=&limit=` | `DocumentSearchHit[]`（默认 20，最多 100） | `search_documents` |
 | `GET document/preview?id=&section=&block=` | `DocumentPreview` | `get_document_preview` |
 | `GET embed/source?document=&block=` | `EmbedSource` | 无 |
+| `POST embed/sources`（`{ document, blocks }`，1 至 20 个块 ID） | `EmbedSource[]`，按输入顺序，同一份源快照 | 无 |
 | `GET tree/attention` | `WorkspaceAttention`：目标（文稿、页面或内容块）已不存在或在回收站中的引用与同步块，各自的处数、所在文稿数与树序中的第一处 | 无 |
 | `GET tree/events` | SSE，事件 `tree`，数据 `{ type: 'tree' }`；`tree/attention` 的回答变化时数据为 `{ type: 'attention' }` | 无 |
 
