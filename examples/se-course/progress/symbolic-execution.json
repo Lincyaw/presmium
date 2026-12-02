@@ -4,8 +4,8 @@
   "document": "examples/se-course/symbolic-execution",
   "owner": "codex-symbolic-execution-20261202",
   "status": "complete",
-  "updated": "2026-12-02T15:26:18.754994+00:00",
-  "note": "24页97步制作与最终验收完成；包括浏览器动画/互动、阅读版、97页PPTX与PDF及英文讲稿。提交后由Reduction协调session统一发版。",
+  "updated": "2026-12-02T15:38:56.680958+00:00",
+  "note": "24页97步完成；原码高分辨率独立复核通过，已更正c==':'/ICSE并同步正文、讲稿与fallback；校正两页8状态5尺寸及两遍过渡0问题。PPTX/PDF和97条notes已按最终版本重导出。统一发版由Reduction session协调。",
   "pages": 24,
   "storyboard": "examples/se-course/symbolic-execution/storyboard.md",
   "steps": 97,
@@ -21,6 +21,7 @@
     "carrierSamples": 612,
     "carrierCollisions": 0,
     "coldRead": "final reader: no unresolved P0/P1/P2",
-    "suitesRun": false
+    "suitesRun": false,
+    "sourceAudit": "PDF pp19,29,41,49,50,55,56,59,64,81,82,87 checked at high resolution"
   }
 }

@@ -1,8 +1,8 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { box, codePanel, edge, frame, text, TYPE } from './kit.ts'
 
-const LINES = ['state = 0;', 'while (1) {', ' s = input(); c = input();', " if (state==0 && c!='\\n') state=1;", " else if (state==1 && c=='\\n')", '   state=2;', ' else if (state==2 &&', '          s[0..3]=="!CSE") COVER_ME;', '}']
-const WORDS = { first: 'c ≠ \\n', second: 'c = \\n', prefix: 's[0..3] = !CSE', cover: 'COVER_ME' }
+const LINES = ['state = 0;', 'while (1) {', ' s = input(); c = input();', " if (state==0 && c==':') state=1;", " else if (state==1 && c=='\\n')", '   state=2;', ' else if (state==2 &&', '          s[0..3]=="ICSE") COVER_ME;', '}']
+const WORDS = { first: "c = ':'", second: 'c = \\n', prefix: 's[0..3] = ICSE', cover: 'COVER_ME' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`
     ${codePanel(LINES, 2, 4, 88)}
