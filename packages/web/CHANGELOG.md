@@ -1,5 +1,11 @@
 # @lincyaw/web
 
+## 1.0.0-rc.152
+
+### Patch Changes
+
+- @lincyaw/design@1.0.0-rc.152
+
 ## 1.0.0-rc.151
 
 ### Patch Changes

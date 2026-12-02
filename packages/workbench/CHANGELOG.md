@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.154
+
+### Patch Changes
+
+- fa72a95: Open large documents faster on desktop while retaining native toolbar and touch-keyboard behavior. Avoid background comment-positioning errors after a document closes.
+- @lincyaw/design@1.0.0-rc.152
+  - @lincyaw/kernel@1.0.0-rc.152
+
 ## 0.2.0-rc.153
 
 ### Patch Changes

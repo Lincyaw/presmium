@@ -1,5 +1,36 @@
 # @lincyaw/presmium
 
+## 1.0.0-rc.152
+
+### Patch Changes
+
+- @lincyaw/studio@0.2.0-rc.151
+  - @lincyaw/addon-assistant@1.0.0-rc.152
+  - @lincyaw/addon-classroom@1.0.0-rc.152
+  - @lincyaw/addon-code@1.0.0-rc.152
+  - @lincyaw/addon-content@1.0.0-rc.152
+  - @lincyaw/addon-exec@1.0.0-rc.152
+  - @lincyaw/addon-exec-jupyter@1.0.0-rc.152
+  - @lincyaw/addon-exec-local@1.0.0-rc.152
+  - @lincyaw/addon-exec-wasi@1.0.0-rc.152
+  - @lincyaw/addon-exec-webgpu@1.0.0-rc.152
+  - @lincyaw/addon-guide@1.0.0-rc.152
+  - @lincyaw/addon-lecture@1.0.0-rc.152
+  - @lincyaw/addon-motion@1.0.0-rc.152
+  - @lincyaw/addon-publish@1.0.0-rc.152
+  - @lincyaw/addon-session@1.0.0-rc.152
+  - @lincyaw/addon-speech@1.0.0-rc.152
+  - @lincyaw/addon-stage@1.0.0-rc.152
+  - @lincyaw/cli@1.0.0-rc.152
+  - create-presmium@1.0.0-rc.152
+  - @lincyaw/host@1.0.0-rc.152
+  - @lincyaw/kernel@1.0.0-rc.152
+  - @lincyaw/mcp@1.0.0-rc.152
+  - @lincyaw/render-notebook@1.0.0-rc.152
+  - @lincyaw/render-slides@1.0.0-rc.152
+  - @lincyaw/viewer@1.0.0-rc.152
+  - @lincyaw/web@1.0.0-rc.152
+
 ## 1.0.0-rc.151
 
 ### Patch Changes
