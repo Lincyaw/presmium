@@ -45,7 +45,50 @@ function revertedOf(message: string): string | undefined {
 }
 
 function finder(entries: LogEntry[]): (id: string) => LogEntry | undefined {
-  return id => entries.find(entry => entry.id === id || (id.length >= 7 && entry.id.startsWith(id)))
+  const full = new Map<string, LogEntry>()
+  let longest = 0
+  for (const entry of entries) {
+    if (!full.has(entry.id)) full.set(entry.id, entry)
+    longest = Math.max(longest, entry.id.length)
+  }
+  const prefixes = new Map<number, Map<string, LogEntry>>()
+  return id => {
+    if (id.length < 7 || id.length >= longest) return full.get(id)
+    let index = prefixes.get(id.length)
+    if (!index) {
+      index = new Map()
+      for (const entry of entries) {
+        const prefix = entry.id.slice(0, id.length)
+        if (!index.has(prefix)) index.set(prefix, entry)
+      }
+      prefixes.set(id.length, index)
+    }
+    return index.get(id)
+  }
+}
+
+/** Removes the most recent occurrence in constant time, retaining the order of all other revisions. */
+function revisionStack() {
+  const values: (string | undefined)[] = []
+  const positions = new Map<string, number[]>()
+  return {
+    push(id: string) {
+      let indexes = positions.get(id)
+      if (!indexes) positions.set(id, indexes = [])
+      indexes.push(values.length)
+      values.push(id)
+    },
+    drop(id: string) {
+      const indexes = positions.get(id), at = indexes?.pop()
+      if (at !== undefined) values[at] = undefined
+      if (indexes?.length === 0) positions.delete(id)
+    },
+    clear() { values.length = 0; positions.clear() },
+    last() {
+      while (values.length && values.at(-1) === undefined) values.pop()
+      return values.at(-1)
+    },
+  }
 }
 
 function redoPredicate(entries: LogEntry[]): (entry: LogEntry) => boolean {
@@ -84,35 +127,32 @@ function undoTargets(entries: LogEntry[]): UndoTargets {
     }
     return current.id
   }
-  const done: string[] = []
-  const undone: string[] = []
-  const drop = (stack: string[], id: string) => {
-    const at = stack.lastIndexOf(id)
-    if (at >= 0) stack.splice(at, 1)
-  }
+  const done = revisionStack()
+  const undone = revisionStack()
   for (const entry of [...entries].reverse()) {
-    if (entry.root) { done.length = 0; undone.length = 0; continue }
+    if (entry.root) { done.clear(); undone.clear(); continue }
     const origin = originOf(entry.message)
     if (!origin) continue
     if (origin.operation) {
-      done.length = 0
-      undone.length = 0
+      done.clear()
+      undone.clear()
       continue
     }
     const reverted = revertedOf(entry.message)
     const target = reverted === undefined ? undefined : find(reverted)
     if (!target) {
       done.push(entry.id)
-      undone.length = 0
+      undone.clear()
     } else if (isRedo(entry)) {
-      drop(undone, target.id)
+      undone.drop(target.id)
       done.push(changeOf(target))
     } else {
-      drop(done, changeOf(target))
+      done.drop(changeOf(target))
       undone.push(entry.id)
     }
   }
-  return { ...done.length ? { undo: done.at(-1)! } : {}, ...undone.length ? { redo: undone.at(-1)! } : {} }
+  const undo = done.last(), redo = undone.last()
+  return { ...undo !== undefined ? { undo } : {}, ...redo !== undefined ? { redo } : {} }
 }
 
 function listed(entries: LogEntry[], filter: { task?: string, limit?: number }): HistoryRevision[] {

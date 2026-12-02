@@ -36,6 +36,9 @@ persistent log path (default `~/.local/state/presmium/studio/presmium-studio-<ha
   For plugin installation or repair, compile again with the same compiler instance and confirm its loading diagnostic clears.
 - Source saves and batch transactions share text validation. Check that a rejected binary path or null byte leaves
   both the original bytes and editing history unchanged, then save and reopen ordinary UTF-8 text.
+- Profile history with both a short sequence and thousands of real Git commits including undo and redo.
+  Compare complete answers, abbreviated revision IDs, document ownership and operation boundaries; confirm saves
+  and undo/redo retain their targets after later external commits and leave the project HEAD unchanged.
 
 ## Collect evidence with `pnpm debug:studio`
 
