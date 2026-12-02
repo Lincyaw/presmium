@@ -182,7 +182,7 @@ export class DocumentTreeActions {
     this.#store.set({ documentLinksGeneration: (this.#store.state.documentLinksGeneration ?? 0) + 1 })
   }
 
-  /** One read per target until the next tree change: hovering again, or many chips of the same target, reuse it. */
+  /** One read per target until the next source or tree change; repeated hovers and chips share it. */
   preview(target: ReferenceTarget): Promise<DocumentPreview> | undefined {
     if (!this.#client.readDocumentPreview) return undefined
     const key = JSON.stringify([target.document, target.section ?? '', target.block ?? ''])

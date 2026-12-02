@@ -218,6 +218,10 @@ export class Workbench {
       const restoredPosition = !removed && this.#restoredDocumentPosition(authoring)
       const scope = this.#documentScope, generation = this.editing.generation
       if (removed && authoring.identity) this.editing.returnPoints.forget(authoring.identity)
+      // Linked sources follow verified snapshots, including project changes while a document was idle.
+      if (!authoring.loading && authoring.identity && authoring.version
+        && (previous?.identity !== authoring.identity || previous.version !== authoring.version
+          || previous.fingerprint !== authoring.fingerprint || previous.projectRevision !== authoring.projectRevision)) this.tree.invalidateLinks()
       this.#set({ authoring,
         ...removed ? { position: undefined, documentNavigation: undefined, documentPositionFailure: 'removed' as const } : {},
         ...restoredPosition ? { documentPositionFailure: undefined } : {},

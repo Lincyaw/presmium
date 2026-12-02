@@ -2,6 +2,24 @@ import { randomUUID } from './random-uuid.ts'
 import { documentBlockSection } from './document-places.ts'
 import type { BlockId, Definition, DocumentBlock, DocumentId, InlineNode, PresmiumDocument, ReferenceNode, ReferenceTarget, RichTextNode, SectionId, VisualState } from './contracts/document.ts'
 
+/** First owning section for this read; malformed graphs retain the individual query's error behavior. */
+function blockSectionLookup(document: PresmiumDocument): (id: BlockId) => SectionId | undefined {
+  const owners = new Map<BlockId, SectionId>()
+  try {
+    for (const sectionId of document.sectionOrder) {
+      const pending = [...document.sections[sectionId]!.children]
+      while (pending.length) {
+        const id = pending.pop()!
+        if (owners.has(id)) continue
+        owners.set(id, sectionId)
+        const block = document.blocks[id]
+        if (block?.type === 'container' || block?.type === 'component') pending.push(...block.children ?? [])
+      }
+    }
+  } catch { return id => documentBlockSection(document, id) }
+  return id => owners.get(id)
+}
+
 /** The longest excerpt shown for a citation, a search hit or a preview. */
 export const EXCERPT_LENGTH = 120
 
@@ -100,9 +118,11 @@ export interface DocumentCitationSite {
 
 /** Every reference and synced block in the document, in block order; `titleOf` gives references their current text. */
 export function documentCitationSites(doc: PresmiumDocument, titleOf?: (node: ReferenceNode) => string | undefined): DocumentCitationSite[] {
+  // A title resolver can change the document while it runs; keep those reads in their original order.
+  const sectionOf = titleOf ? (id: BlockId) => documentBlockSection(doc, id) : blockSectionLookup(doc)
   const sites: DocumentCitationSite[] = []
   for (const block of Object.values(doc.blocks)) {
-    const section = documentBlockSection(doc, block.id)
+    const section = sectionOf(block.id)
     if (block.type === 'embed') {
       sites.push({ kind: 'embed', target: { document: block.source.document, block: block.source.block }, block: block.id, ...section !== undefined ? { section } : {}, excerpt: '' })
       continue
@@ -126,11 +146,12 @@ export function documentCitationSites(doc: PresmiumDocument, titleOf?: (node: Re
 
 /** The searchable text of a document: its page titles and each block's text with the page it is on. */
 export function documentSearchText(doc: PresmiumDocument): { pages: { id: SectionId, title: string }[], blocks: { id: BlockId, section?: SectionId, text: string }[] } {
+  const sectionOf = blockSectionLookup(doc)
   const pages = doc.sectionOrder.flatMap(id => doc.sections[id] ? [{ id, title: doc.sections[id]!.title }] : [])
   const blocks = Object.values(doc.blocks).flatMap((block) => {
     const text = blockInlines(block).map(run => inlinePlainText(run)).join('\n').trim() || (block.type === 'image' ? block.alt : block.type === 'code' ? block.title ?? '' : '')
     if (!text) return []
-    const section = documentBlockSection(doc, block.id)
+    const section = sectionOf(block.id)
     return [{ id: block.id, ...section !== undefined ? { section } : {}, text }]
   })
   return { pages, blocks }
