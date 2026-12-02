@@ -1,5 +1,16 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.149
+
+### Patch Changes
+
+- 9576924: Batch synced blocks from the same source document into bounded reads, preserving fresh source snapshots, asset URLs and compatibility with individual reads.
+- Updated dependencies [9576924]
+  - @lincyaw/kernel@1.0.0-rc.149
+  - @lincyaw/compiler@1.0.0-rc.149
+  - @lincyaw/server@1.0.0-rc.149
+  - @lincyaw/design@1.0.0-rc.149
+
 ## 1.0.0-rc.148
 
 ### Patch Changes

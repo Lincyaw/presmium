@@ -1,5 +1,12 @@
 # create-presmium
 
+## 1.0.0-rc.149
+
+### Patch Changes
+
+- Updated dependencies [9576924]
+  - @lincyaw/kernel@1.0.0-rc.149
+
 ## 1.0.0-rc.148
 
 ### Patch Changes
