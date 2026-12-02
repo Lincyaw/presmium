@@ -1,5 +1,14 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.147
+
+### Patch Changes
+
+- @lincyaw/compiler@1.0.0-rc.147
+  - @lincyaw/design@1.0.0-rc.147
+  - @lincyaw/kernel@1.0.0-rc.147
+  - @lincyaw/server@1.0.0-rc.147
+
 ## 1.0.0-rc.146
 
 ### Patch Changes

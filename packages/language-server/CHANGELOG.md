@@ -1,5 +1,16 @@
 # @lincyaw/language-server
 
+## 1.0.0-rc.147
+
+### Patch Changes
+
+- @lincyaw/cli@1.0.0-rc.147
+  - @lincyaw/compiler@1.0.0-rc.147
+  - @lincyaw/host@1.0.0-rc.147
+  - @lincyaw/kernel@1.0.0-rc.147
+  - @lincyaw/viewer@1.0.0-rc.147
+  - @lincyaw/web@1.0.0-rc.147
+
 ## 1.0.0-rc.146
 
 ### Patch Changes

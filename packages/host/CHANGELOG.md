@@ -1,5 +1,12 @@
 # @lincyaw/host
 
+## 1.0.0-rc.147
+
+### Patch Changes
+
+- @lincyaw/design@1.0.0-rc.147
+  - @lincyaw/kernel@1.0.0-rc.147
+
 ## 1.0.0-rc.146
 
 ### Patch Changes
