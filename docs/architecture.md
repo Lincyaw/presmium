@@ -95,7 +95,7 @@ index.pmd + 引用的代码与媒体
 
 npm 名为 `@lincyaw/<目录名>`，例外是 `create-presmium` 与 `presmium-vscode`。其他目录：`templates/`（`env/`、`workspace/`、`plugin/`、`site/`）、`examples/gallery/`、`site/`（文档站）、`e2e/`、`scripts/`、`.changeset/`（`README.md` 是公开与私有的表）、`.agents/skills/`。
 
-公开包一组固定版本；工作台三个包各自 0.x。源码以 `.ts`、`.tsx` 发布；查看器资产、`presmium-vscode` 与 dsh 的客户端部分在打包时生成。CLI 经 jiti 加载 TS，版本、帮助、新建与技能命令按需载入自己的入口，启动时不载入编译器与工作区服务。轻量调用可使用内核公开的 `./contracts/document`、`./locale`、`./node/locale` 与 `./document-tree` 入口。Node 子进程以 `--import` 加载 `@lincyaw/kernel/node` 的 `strip-types.mjs`。`package.json` 的 `presmium.generated` 列出打包时生成的路径。
+公开包一组固定版本；工作台三个包各自 0.x。源码以 `.ts`、`.tsx` 发布；查看器资产、`presmium-vscode` 与 dsh 的客户端部分在打包时生成。CLI 经 jiti 加载 TS，版本、帮助、新建与技能命令按需载入自己的入口，启动时不载入编译器与工作区服务。检查与 IR 命令不载入工作区服务；单份文稿构建经 `@lincyaw/workspace/config` 判断目标，工作区构建、开发服务、语音与 MCP 依赖在相应动作中载入。轻量调用可使用内核公开的 `./contracts/document`、`./locale`、`./node/locale` 与 `./document-tree` 入口。Node 子进程以 `--import` 加载 `@lincyaw/kernel/node` 的 `strip-types.mjs`。`package.json` 的 `presmium.generated` 列出打包时生成的路径。
 
 ## 3. 包内分层
 

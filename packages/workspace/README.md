@@ -22,6 +22,8 @@ site:
 
 `presmium build` at the root builds the site into `dist/web/`, with the documents' translations under `/<document>/<lang>/`.
 
+Node callers can import `isWorkspaceRoot` from `@lincyaw/workspace/config` to identify a workspace without loading its service.
+
 ## The workbench (preview)
 
 `presmium serve` runs the workbench on your machine: the live site, editing the source in the browser, managing documents and the history of changes. The routes the workbench (`@lincyaw/workbench`) uses are experimental; the command, the workspace configuration file and the Node services stay.

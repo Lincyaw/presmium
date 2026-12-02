@@ -9,20 +9,13 @@ import { bracketIPv6, irRevision, lanAddresses, ServiceUpgradeError } from '@lin
 import type { ApprovalKind, Finding, Severity, SpeechVoice } from '@lincyaw/kernel'
 import { build, Compiler, dev, INSTALLATION_VARIABLE, resolveEntry } from '@lincyaw/compiler'
 import type { BuildReport, Compilation, RunStats } from '@lincyaw/compiler'
-import { isAnyAddress, isLoopback, serverConfigKey, servedDocument, startServer } from '@lincyaw/server'
 import type { ApprovalPolicy } from '@lincyaw/server'
-import { buildWorkspace, isWorkspaceRoot, serveWorkspace } from '@lincyaw/workspace'
 import type { WorkspaceBuild } from '@lincyaw/workspace'
-import { runCheck } from './check.ts'
 import { effectiveDocument, findWorkspaceRoot, importDocuments, WORKSPACE_CONFIG } from '@lincyaw/compiler'
 import type { CheckResult } from './check.ts'
-import { devHost } from './dev-host.ts'
 import { DocumentFileError, readDocumentFile, saveDocumentFile } from './document-file.ts'
 import { CLI_MESSAGES, systemLocale } from './messages.ts'
 import { exportScript, importScript, ScriptError } from './script.ts'
-import { runSpeechKey, SpeechKeyFailure } from './speech-key.ts'
-import { runVoiceover, VoiceoverFailure } from './voiceover.ts'
-import { mcpWorkspaceSession } from './mcp-workspace.ts'
 import { resolveInstalled } from './installation.ts'
 import { COMMAND_OPTIONS as OPTIONS, parseCommandArgs } from './command.ts'
 
@@ -75,7 +68,7 @@ export async function main(argv: string[], options: MainOptions = {}): Promise<n
   if (argv[0] === 'script') return runScriptCommand(argv.slice(1))
   let command: Command | 'help'
   try {
-    command = parseCommand(argv)
+    command = await parseCommand(argv)
   } catch (error) {
     process.stderr.write(`presmium: ${errorMessage(error)}\n\n${t.usage}\n`)
     return 2
@@ -98,7 +91,7 @@ export async function main(argv: string[], options: MainOptions = {}): Promise<n
   }
 }
 
-function parseCommand(argv: string[]): Command | 'help' {
+async function parseCommand(argv: string[]): Promise<Command | 'help'> {
   const { values, positionals } = parseCommandArgs(argv)
   if (values.help) return 'help'
   const [name, deck = '.', ...extra] = positionals
@@ -109,7 +102,11 @@ function parseCommand(argv: string[]): Command | 'help' {
   const wrong = given.find(([key]) => !allowed.includes(key))
   if (wrong) throw new Error(t.optionNotFor(wrong[0], name))
   if (extra.length > 0) throw new Error(t.unexpectedArgument(extra[0]!))
-  const workspace = name === 'build' && existsSync(deck) && statSync(deck).isDirectory() && isWorkspaceRoot(resolve(deck)) ? resolve(deck) : undefined
+  let workspace: string | undefined
+  if (name === 'build' && existsSync(deck) && statSync(deck).isDirectory()) {
+    const { isWorkspaceRoot } = await import('@lincyaw/workspace/config')
+    if (isWorkspaceRoot(resolve(deck))) workspace = resolve(deck)
+  }
   if (workspace && values.to) throw new Error(t.toNotForWorkspace)
   if (workspace && values.audience !== undefined) throw new Error(t.audienceNotForWorkspace)
   const audience = values.audience?.trim()
@@ -175,6 +172,7 @@ function parsePort(value: string | undefined, option: string): number | undefine
 }
 
 async function runCheckCommand(command: Command, bundled: string): Promise<number> {
+  const { runCheck } = await import('./check.ts')
   const result = await runCheck({
     deck: command.entry,
     updateLock: command.updateLock,
@@ -202,6 +200,7 @@ async function runIrCommand(command: Command, bundled: string): Promise<number> 
 
 async function runBuildCommand(command: Command, bundled: string): Promise<number> {
   if (command.workspace) {
+    const { buildWorkspace } = await import('@lincyaw/workspace')
     const report = await buildWorkspace(command.workspace, { outDir: command.out, bundled })
     process.stdout.write(workspaceText(report))
     return exitCode(report.findings)
@@ -214,6 +213,8 @@ async function runBuildCommand(command: Command, bundled: string): Promise<numbe
 }
 
 async function runDevCommand(command: Command, bundled: string): Promise<number> {
+  const { serverConfigKey, servedDocument, startServer } = await import('@lincyaw/server')
+  const { devHost } = await import('./dev-host.ts')
   let latest: Compilation | undefined
   const deckDir = dirname(command.entry)
   const approvals: Partial<Record<ApprovalKind, ApprovalPolicy>> = Object.fromEntries(command.allow.map(kind => [kind, 'allow']))
@@ -267,6 +268,8 @@ async function runDevCommand(command: Command, bundled: string): Promise<number>
 }
 
 async function runServeCommand(command: Command, bundled: string): Promise<number> {
+  const { serveWorkspace } = await import('@lincyaw/workspace')
+  const { isLoopback } = await import('@lincyaw/server')
   const stop = new AbortController(), quit = () => stop.abort()
   const parentPipe = process.env.PRESMIUM_SERVICE_PARENT_PIPE === '1'
   delete process.env.PRESMIUM_SERVICE_PARENT_PIPE
@@ -288,7 +291,7 @@ async function runServeCommand(command: Command, bundled: string): Promise<numbe
       onUpgrade: version => { process.stdout.write(`service-upgrade  ${version}\n`); quit() },
     })
     try {
-      process.stdout.write(`serve  ${started.url}\n${networkLines(command.listenAddress, started.url)}workspace  ${started.root}\nmcp  ${started.mcp.url}${t.token(started.mcp.stateFile)}\n`)
+      process.stdout.write(`serve  ${started.url}\n${await networkLines(command.listenAddress, started.url)}workspace  ${started.root}\nmcp  ${started.mcp.url}${t.token(started.mcp.stateFile)}\n`)
       if (command.listenAddress && !isLoopback(command.listenAddress)) process.stderr.write(`${t.serveOpen(command.listenAddress, new URL(started.url).port)}\n`)
       if (!stop.signal.aborted) await new Promise<void>(done => stop.signal.addEventListener('abort', () => done(), { once: true }))
     } finally { await started.close() }
@@ -387,6 +390,7 @@ function deckEntry(deck: string): string | undefined {
 }
 
 async function runVoiceoverCommand(argv: string[], bundled: string): Promise<number> {
+  const { runVoiceover, VoiceoverFailure } = await import('./voiceover.ts')
   let parsed
   try {
     parsed = parseArgs({ args: argv, allowPositionals: true, options: { voice: { type: 'string' }, yes: { type: 'boolean', default: false }, prune: { type: 'boolean', default: false }, json: { type: 'boolean', default: false }, help: HELP } })
@@ -418,6 +422,7 @@ async function runVoiceoverCommand(argv: string[], bundled: string): Promise<num
 }
 
 async function runSpeechCommand(argv: string[]): Promise<number> {
+  const { runSpeechKey, SpeechKeyFailure } = await import('./speech-key.ts')
   let parsed
   try {
     parsed = parseArgs({ args: argv, allowPositionals: true, options: { help: HELP } })
@@ -508,6 +513,7 @@ async function runMcpCommand(argv: string[], bundled: string): Promise<number> {
     return 2
   }
   console.log = console.info = console.debug = console.error
+  const { mcpWorkspaceSession } = await import('./mcp-workspace.ts')
   const workspace = mcpWorkspaceSession(bundled)
   const { main: mcpMain } = await createJiti(import.meta.url).import<{ main(argv: string[], options: { bundled: string, startWorkspace: typeof workspace.startWorkspace, locateWorkspace: typeof workspace.locateWorkspace }): Promise<number | undefined> }>(entry)
   try { return await mcpMain(argv, { bundled, startWorkspace: workspace.startWorkspace, locateWorkspace: workspace.locateWorkspace }) ?? 0 }
@@ -515,7 +521,8 @@ async function runMcpCommand(argv: string[], bundled: string): Promise<number> {
   finally { await workspace.close() }
 }
 
-function networkLines(listenAddress: string | undefined, url: string): string {
+async function networkLines(listenAddress: string | undefined, url: string): Promise<string> {
+  const { isAnyAddress, isLoopback } = await import('@lincyaw/server')
   if (!listenAddress || isLoopback(listenAddress)) return ''
   const { port } = new URL(url)
   const addresses = isAnyAddress(listenAddress) ? lanAddresses() : [bracketIPv6(listenAddress)]

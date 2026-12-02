@@ -64,6 +64,10 @@ instructions; keep the document's identity and committed speech cache with it.
 
 ## Structure checks
 
+CLI action dependencies load at their command boundary. `@lincyaw/workspace/config` identifies build targets
+without loading the workspace service. When changing these boundaries, compare real command output and
+exit codes, start and stop both development and workspace services, and verify the packed CLI outside the monorepo.
+
 The main package's prepack prepares the viewer's browser and SSR assets for exactly its declared official plugins.
 Keep the seed's package-version and source fingerprints, package-relative preload identities and plugin-path bindings together.
 Verify a cold consumer outside the monorepo reuses the seed, while changed sources and additional plugins rebuild.
