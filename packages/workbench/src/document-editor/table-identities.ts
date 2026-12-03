@@ -1,6 +1,9 @@
 import { createExtension, getBlockInfoNearPos, getNodeId } from '@blocknote/core'
 import { Extension } from '@tiptap/core'
 import { Plugin } from '@tiptap/pm/state'
+import type { Transaction } from '@tiptap/pm/state'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { ReplaceAroundStep, ReplaceStep } from '@tiptap/pm/transform'
 import { randomUUID } from '@lincyaw/kernel'
 import type { NativeDocumentEditor } from './schema.tsx'
 import type { RichProjection } from './rich-text.ts'
@@ -8,6 +11,22 @@ import type { RichProjection } from './rich-text.ts'
 export const TABLE_ENTITY_ATTRIBUTE = 'presmiumEntityId'
 const ATTR = TABLE_ENTITY_ATTRIBUTE
 const TYPES = ['tableRow', 'tableCell', 'tableHeader']
+const tableFreeDocuments = new WeakSet<ProseMirrorNode>()
+
+/** Standard replacements can only introduce table identities through their slices. */
+function preservesTableAbsence(transactions: readonly Transaction[]): boolean {
+  for (const transaction of transactions) for (const step of transaction.steps) {
+    if (step.constructor !== ReplaceStep && step.constructor !== ReplaceAroundStep) return false
+    const slice = (step as ReplaceStep | ReplaceAroundStep).slice
+    let found = false
+    slice.content.descendants(node => {
+      if (TYPES.includes(node.type.name)) found = true
+      return !found
+    })
+    if (found) return false
+  }
+  return true
+}
 
 /** Public schema attributes give native table transactions stable product identities. */
 export const tableIdentityExtension = createExtension({
@@ -19,8 +38,13 @@ export const tableIdentityExtension = createExtension({
     } }],
   })],
   prosemirrorPlugins: [new Plugin({
-    appendTransaction(transactions, _before, after) {
+    appendTransaction(transactions, before, after) {
       if (!transactions.some(transaction => transaction.docChanged)) return
+      // Documents are immutable. Only a prior complete scan proves this fast path safe.
+      if (tableFreeDocuments.has(before.doc) && preservesTableAbsence(transactions)) {
+        tableFreeDocuments.add(after.doc)
+        return
+      }
       const transaction = after.tr, used = new Set<string>()
       after.doc.descendants((node, position) => {
         if (!TYPES.includes(node.type.name)) return
@@ -28,6 +52,7 @@ export const tableIdentityExtension = createExtension({
         if (!id || used.has(id)) { id = randomUUID(); transaction.setNodeMarkup(position, undefined, { ...node.attrs, [ATTR]: id }) }
         used.add(id)
       })
+      if (!used.size) tableFreeDocuments.add(after.doc)
       if (transaction.steps.length) return transaction.setMeta('addToHistory', false)
     },
   })],
