@@ -17,9 +17,7 @@
     ],
     "renderers": {
       "web": {},
-      "slides": {},
-      "notebook": {},
-      "lecture": {}
+      "slides": {}
     }
   },
   "sectionOrder": [

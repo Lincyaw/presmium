@@ -49,7 +49,14 @@
     ],
     "coldRead": "no-confirmed-P0-P1-P2",
     "codeReview": "approved",
-    "repositoryTestSuites": "not-run"
+    "repositoryTestSuites": "not-run",
+    "workspaceExport": "passed",
+    "configurationRecaptures": {
+      "pictures": 298,
+      "byteIdentical": 265,
+      "remainingMaxChannelDifference": 7,
+      "pixelsOver8": 0
+    }
   },
   "artifacts": {
     "source": "examples/se-course/dataflow-analysis-3/index.pmd",
