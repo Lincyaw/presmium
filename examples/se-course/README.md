@@ -12,6 +12,7 @@
 | Requirements and Modeling | 25 / 90 | [requirements-modeling](requirements-modeling/) |
 | Test Case Reduction | 16 / 62 | [reduction](reduction/) |
 | Symbolic Execution | 24 / 97 | [symbolic-execution](symbolic-execution/) |
+| Dataflow Analysis 3: Live Variables | 17 / 72 | [dataflow-analysis-3](dataflow-analysis-3/) |
 | Dataflow Analysis 5 | 24 / 97 | [dataflow-analysis-5](dataflow-analysis-5/) |
 
 新增课程先在 `progress/<课程>.json` 认领 PDF，再在自己的目录规划与制作；已完成和正在制作的状态均由各自记录维护。制作流程见 [SOP.md](SOP.md)。
