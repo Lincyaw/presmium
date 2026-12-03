@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.163
+
+### Patch Changes
+
+- 523024a: Avoid rescanning table identities while typing in documents without tables, retaining full checks when tables or unfamiliar editor operations are present.
+- @lincyaw/design@1.0.0-rc.161
+  - @lincyaw/kernel@1.0.0-rc.161
+
 ## 0.2.0-rc.162
 
 ### Patch Changes
