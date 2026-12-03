@@ -1,5 +1,13 @@
 # @lincyaw/viewer
 
+## 1.0.0-rc.159
+
+### Patch Changes
+
+- Updated dependencies [d620822]
+  - @lincyaw/kernel@1.0.0-rc.159
+  - @lincyaw/host@1.0.0-rc.159
+
 ## 1.0.0-rc.158
 
 ### Patch Changes

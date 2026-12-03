@@ -1,5 +1,11 @@
 # @lincyaw/kernel
 
+## 1.0.0-rc.159
+
+### Patch Changes
+
+- d620822: Speed up document saves by using the existing compiled document schema for plain JSON replacement requests, preserving validation diagnostics and history behavior.
+
 ## 1.0.0-rc.158
 
 No changes in this release.
