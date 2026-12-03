@@ -1,0 +1,3822 @@
+{
+  "schemaVersion": 2,
+  "id": "se-dataflow-analysis-4",
+  "placement": {
+    "parent": null,
+    "rank": "b4"
+  },
+  "metadata": {
+    "title": "Dataflow Analysis 4: Available Expressions",
+    "lang": "en",
+    "description": "Available expressions, intersection and a complete fixed-point computation explained with reusable expression facts.",
+    "tags": [
+      "Software Engineering",
+      "Dataflow Analysis"
+    ],
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-stage",
+      "../plugins/slide-fit"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    }
+  },
+  "sectionOrder": [
+    "reuse",
+    "conditions",
+    "bit-vectors",
+    "transfer",
+    "paths",
+    "must",
+    "initialize",
+    "cfg",
+    "local-early",
+    "local-branches",
+    "local-exit",
+    "sweep-start",
+    "sweep-branches",
+    "sweep-join",
+    "fixed-point",
+    "comparison",
+    "summary"
+  ],
+  "sections": {
+    "reuse": {
+      "id": "reuse",
+      "title": "When can we reuse an expression?",
+      "level": 1,
+      "children": [
+        "reuse-scene",
+        "reuse-reading"
+      ],
+      "stepOrder": [
+        "reuse-question",
+        "reuse-paths",
+        "reuse-guarantee",
+        "reuse-reuse"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "conditions": {
+      "id": "conditions",
+      "title": "Two conditions establish availability",
+      "level": 1,
+      "children": [
+        "conditions-scene",
+        "conditions-reading"
+      ],
+      "stepOrder": [
+        "conditions-evaluated",
+        "conditions-all-paths",
+        "conditions-redefined",
+        "conditions-available"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "bit-vectors": {
+      "id": "bit-vectors",
+      "title": "One expression occupies one bit",
+      "level": 1,
+      "children": [
+        "bit-vectors-scene",
+        "bit-vectors-reading"
+      ],
+      "stepOrder": [
+        "bit-vectors-universe",
+        "bit-vectors-encode",
+        "bit-vectors-decode"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "transfer": {
+      "id": "transfer",
+      "title": "Kill old facts, then generate new ones",
+      "level": 1,
+      "children": [
+        "transfer-scene",
+        "transfer-reading"
+      ],
+      "stepOrder": [
+        "transfer-input",
+        "transfer-kill",
+        "transfer-gen",
+        "transfer-equation"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "paths": {
+      "id": "paths",
+      "title": "Recomputing restores an available expression",
+      "level": 1,
+      "children": [
+        "paths-scene",
+        "paths-reading"
+      ],
+      "stepOrder": [
+        "paths-top",
+        "paths-kill",
+        "paths-regen",
+        "paths-join",
+        "paths-temporary"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "must": {
+      "id": "must",
+      "title": "An intersection keeps only guaranteed facts",
+      "level": 1,
+      "children": [
+        "must-scene",
+        "must-reading"
+      ],
+      "stepOrder": [
+        "must-missing",
+        "must-intersect",
+        "must-conservative",
+        "must-rule"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "initialize": {
+      "id": "initialize",
+      "title": "Start candidates at U and boundary at ∅",
+      "level": 1,
+      "children": [
+        "initialize-scene",
+        "initialize-reading"
+      ],
+      "stepOrder": [
+        "initialize-entry",
+        "initialize-universe",
+        "initialize-meet",
+        "initialize-repeat"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "cfg": {
+      "id": "cfg",
+      "title": "Five blocks share one expression universe",
+      "level": 1,
+      "children": [
+        "cfg-scene",
+        "cfg-reading"
+      ],
+      "stepOrder": [
+        "cfg-program",
+        "cfg-branches",
+        "cfg-back-edge",
+        "cfg-facts"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "local-early": {
+      "id": "local-early",
+      "title": "B1 and B2 produce different facts",
+      "level": 1,
+      "children": [
+        "local-early-scene",
+        "local-early-reading"
+      ],
+      "stepOrder": [
+        "local-early-b1-input",
+        "local-early-b1-transfer",
+        "local-early-b2-input",
+        "local-early-b2-transfer"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "local-branches": {
+      "id": "local-branches",
+      "title": "Source order determines each block’s gen set",
+      "level": 1,
+      "children": [
+        "local-branches-scene",
+        "local-branches-reading"
+      ],
+      "stepOrder": [
+        "local-branches-b3",
+        "local-branches-b4-kill",
+        "local-branches-b4-regen",
+        "local-branches-sets"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "local-exit": {
+      "id": "local-exit",
+      "title": "B5 preserves two expression facts",
+      "level": 1,
+      "children": [
+        "local-exit-scene",
+        "local-exit-reading"
+      ],
+      "stepOrder": [
+        "local-exit-input",
+        "local-exit-evaluate",
+        "local-exit-kill"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "sweep-start": {
+      "id": "sweep-start",
+      "title": "The first sweep updates B1 then B2",
+      "level": 1,
+      "children": [
+        "sweep-start-scene",
+        "sweep-start-reading"
+      ],
+      "stepOrder": [
+        "sweep-start-initial",
+        "sweep-start-b1",
+        "sweep-start-back-input",
+        "sweep-start-b2"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "sweep-branches": {
+      "id": "sweep-branches",
+      "title": "The two branches retain different expressions",
+      "level": 1,
+      "children": [
+        "sweep-branches-scene",
+        "sweep-branches-reading"
+      ],
+      "stepOrder": [
+        "sweep-branches-incoming",
+        "sweep-branches-b3",
+        "sweep-branches-b4",
+        "sweep-branches-ready"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "sweep-join": {
+      "id": "sweep-join",
+      "title": "The join retains e⁷*x before B5",
+      "level": 1,
+      "children": [
+        "sweep-join-scene",
+        "sweep-join-reading"
+      ],
+      "stepOrder": [
+        "sweep-join-inputs",
+        "sweep-join-intersection",
+        "sweep-join-transfer",
+        "sweep-join-sweep"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "fixed-point": {
+      "id": "fixed-point",
+      "title": "A second full sweep confirms the fixed point",
+      "level": 1,
+      "children": [
+        "fixed-point-scene",
+        "fixed-point-reading"
+      ],
+      "stepOrder": [
+        "fixed-point-back-edge",
+        "fixed-point-b2",
+        "fixed-point-remaining",
+        "fixed-point-fixed"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "comparison": {
+      "id": "comparison",
+      "title": "The question determines direction and meet",
+      "level": 1,
+      "children": [
+        "comparison-scene",
+        "comparison-reading"
+      ],
+      "stepOrder": [
+        "comparison-domains",
+        "comparison-directions",
+        "comparison-may-must",
+        "comparison-meet"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "summary": {
+      "id": "summary",
+      "title": "Guaranteed reuse follows from every path",
+      "level": 1,
+      "children": [
+        "summary-scene",
+        "summary-reading"
+      ],
+      "stepOrder": [
+        "summary-boundary",
+        "summary-initialization",
+        "summary-transfer",
+        "summary-reuse"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "reuse-scene": {
+      "id": "reuse-scene",
+      "type": "component",
+      "definitionId": "reuse-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "reuse-reading": {
+      "id": "reuse-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "reuse-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Available expressions analysis supports reuse of a previously computed expression. The source diamond evaluates e¹⁶*x at the top. Its left path assigns x and then evaluates the expression again; its right path preserves the top evaluation. Both routes provide a valid result at the join. Introducing t at the evaluations lets the final assignment use c=t."
+            }
+          ]
+        },
+        {
+          "id": "reuse-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 3–4, 10–16. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "conditions-scene": {
+      "id": "conditions-scene",
+      "type": "component",
+      "definitionId": "conditions-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "conditions-reading": {
+      "id": "conditions-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "conditions-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An expression x op y is available at p if every entry-to-p path evaluates it and neither x nor y is redefined after the last evaluation on that path. A bypass violates the evaluation condition. A later assignment to an operand violates preservation. The definition requires both conditions for every incoming path."
+            }
+          ]
+        },
+        {
+          "id": "conditions-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 3–4. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "bit-vectors-scene": {
+      "id": "bit-vectors-scene",
+      "type": "component",
+      "definitionId": "bit-vectors-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "bit-vectors-reading": {
+      "id": "bit-vectors-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "bit-vectors-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The worked example orders its expression universe as p−1, z/5, 2*y, e⁷*x and y+3. A five-bit vector encodes membership in this order. Thus 01010 denotes {z/5,e⁷*x}, 00000 denotes the empty set, and 11111 denotes U. These vectors represent sets of expressions, not variable values."
+            }
+          ]
+        },
+        {
+          "id": "bit-vectors-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 5, 28. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "transfer-scene": {
+      "id": "transfer-scene",
+      "type": "component",
+      "definitionId": "transfer-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "transfer-reading": {
+      "id": "transfer-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "transfer-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For a=x op y in the source example, assigning a kills the incoming expression a+b, while evaluating x op y generates that expression. The block equation is OUT[B]=gen_B∪(IN[B]−kill_B). The gen set contains evaluations still valid at the end of the block; source order therefore matters when a block contains several statements."
+            }
+          ]
+        },
+        {
+          "id": "transfer-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 6–9. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "paths-scene": {
+      "id": "paths-scene",
+      "type": "component",
+      "definitionId": "paths-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "paths-reading": {
+      "id": "paths-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "paths-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "In the source diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The expression is available at the join because both predecessor sets contain it. The source transformation writes the appropriate result to t on both routes and replaces the final evaluation by c=t."
+            }
+          ]
+        },
+        {
+          "id": "paths-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 10–18. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "must-scene": {
+      "id": "must-scene",
+      "type": "component",
+      "definitionId": "must-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "must-reading": {
+      "id": "must-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "must-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. In the source’s repeated x=3 example, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. Its proven facts support a conservative subset of safe optimizations."
+            }
+          ]
+        },
+        {
+          "id": "must-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 17–23. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "initialize-scene": {
+      "id": "initialize-scene",
+      "type": "component",
+      "definitionId": "initialize-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "initialize-reading": {
+      "id": "initialize-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "initialize-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The algorithm sets OUT[entry]=∅ and initializes each other OUT[B] to U. Each sweep computes IN[B] by intersecting predecessor OUT sets and then applies OUT[B]=gen_B∪(IN[B]−kill_B). It repeats until an entire sweep changes no OUT set. Initial universal sets are provisional candidates, not final claims about availability."
+            }
+          ]
+        },
+        {
+          "id": "initialize-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 24–27. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "cfg-scene": {
+      "id": "cfg-scene",
+      "type": "component",
+      "definitionId": "cfg-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "cfg-reading": {
+      "id": "cfg-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "cfg-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source graph is Entry→B1→B2, then B3 on the right or B4 on the left, followed by B5 and Exit. B4 also returns to B2. The source sweep order is B1, B2, B3, B4, B5. Every edge carries a set in the shared expression order p−1, z/5, 2*y, e⁷*x, y+3."
+            }
+          ]
+        },
+        {
+          "id": "cfg-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 28. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "local-early-scene": {
+      "id": "local-early-scene",
+      "type": "component",
+      "definitionId": "local-early-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "local-early-reading": {
+      "id": "local-early-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "local-early-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "B1 has gen=10000 and kill=00101: y=p−1 generates p−1 and assigning y invalidates 2*y and y+3. B2 has gen=01010 and kill=10000: k=z/5 and p=e⁷*x generate the second and fourth expressions, while assigning p invalidates p−1. These local sets depend on the code, not on the current iteration."
+            }
+          ]
+        },
+        {
+          "id": "local-early-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 28–35. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "local-branches-scene": {
+      "id": "local-branches-scene",
+      "type": "component",
+      "definitionId": "local-branches-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "local-branches-reading": {
+      "id": "local-branches-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "local-branches-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "B3 has gen=00001 and kill=01000. B4 executes x=2*y before q=e⁷*x. The first statement kills an incoming e⁷*x fact and generates 2*y; the second regenerates e⁷*x. Consequently B4 has gen=00110 and kill=00010. The block transfer removes killed incoming facts and then includes end-of-block generated facts."
+            }
+          ]
+        },
+        {
+          "id": "local-branches-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 36–39. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "local-exit-scene": {
+      "id": "local-exit-scene",
+      "type": "component",
+      "definitionId": "local-exit-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "local-exit-reading": {
+      "id": "local-exit-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "local-exit-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "B5 executes m=e⁷*x and y=z/5. Its gen set is 01010 and its kill set is 00101. With IN[B5]=00010, the incoming e⁷*x survives, and z/5 is generated. Therefore OUT[B5]=01010. The assignment to y invalidates expressions using y; z/5 depends on z and remains available."
+            }
+          ]
+        },
+        {
+          "id": "local-exit-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 40–44. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "sweep-start-scene": {
+      "id": "sweep-start-scene",
+      "type": "component",
+      "definitionId": "sweep-start-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "sweep-start-reading": {
+      "id": "sweep-start-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "sweep-start-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The first sweep processes B1 before B2. B1 changes OUT from 11111 to 10000. B2’s predecessors currently supply 10000 from B1 and initialized 11111 from B4, so IN[B2]=10000. Its transfer kills p−1 and generates z/5 and e⁷*x, producing OUT[B2]=01010."
+            }
+          ]
+        },
+        {
+          "id": "sweep-start-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 28–35. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "sweep-branches-scene": {
+      "id": "sweep-branches-scene",
+      "type": "component",
+      "definitionId": "sweep-branches-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "sweep-branches-reading": {
+      "id": "sweep-branches-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "sweep-branches-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "B3 and B4 both have IN=01010 during the first sweep. B3 kills z/5 and generates y+3, producing 00011. B4 generates 2*y and regenerates e⁷*x while retaining z/5, producing 01110. The join must combine these different sets according to must-analysis semantics."
+            }
+          ]
+        },
+        {
+          "id": "sweep-branches-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 36–39. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "sweep-join-scene": {
+      "id": "sweep-join-scene",
+      "type": "component",
+      "definitionId": "sweep-join-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "sweep-join-reading": {
+      "id": "sweep-join-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "sweep-join-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "At B5, 00011∩01110=00010. Only e⁷*x occurs on both paths. B5’s transfer gives 01010. The first sweep finishes with OUT values B1=10000, B2=01010, B3=00011, B4=01110 and B5=01010. Since values changed, the algorithm performs another sweep."
+            }
+          ]
+        },
+        {
+          "id": "sweep-join-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 40–46. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "fixed-point-scene": {
+      "id": "fixed-point-scene",
+      "type": "component",
+      "definitionId": "fixed-point-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "fixed-point-reading": {
+      "id": "fixed-point-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "fixed-point-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The second sweep uses B4’s computed OUT=01110. At B2, 10000∩01110=00000, so its IN changes from the first sweep. Its OUT remains 01010 because B2 generates those expressions. B1, B3, B4 and B5 also retain their OUT values. A complete sweep with no OUT changes establishes the fixed point."
+            }
+          ]
+        },
+        {
+          "id": "fixed-point-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 47–65. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "comparison-scene": {
+      "id": "comparison-scene",
+      "type": "component",
+      "definitionId": "comparison-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "comparison-reading": {
+      "id": "comparison-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "comparison-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source comparison separates the domain, direction and may/must meaning. Reaching definitions uses sets of definitions, forward propagation and union. Live variables uses sets of variables, backward propagation and union. Available expressions uses sets of expressions, forward propagation and intersection. Possible facts and guaranteed facts require different meet operators."
+            }
+          ]
+        },
+        {
+          "id": "comparison-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 66–73. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "summary-scene": {
+      "id": "summary-scene",
+      "type": "component",
+      "definitionId": "summary-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "summary-reading": {
+      "id": "summary-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "summary-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The three analyses share the gen∪(input−kill) transfer structure. The two forward analyses set OUT[entry]=∅; live variables sets IN[exit]=∅. Reaching definitions initializes other OUT sets to ∅, live variables initializes other IN sets to ∅, and available expressions initializes other OUT sets to U. These choices follow the analysis meaning. For available expressions, the resulting guarantee supports expression reuse on every incoming path."
+            }
+          ]
+        },
+        {
+          "id": "summary-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis4.pdf, pp. 70–75, 3–4. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "reuse-question": {
+      "id": "reuse-question",
+      "sectionId": "reuse",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "reuse-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "reuse-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "reuse-question-n"
+      ]
+    },
+    "reuse-paths": {
+      "id": "reuse-paths",
+      "sectionId": "reuse",
+      "title": "paths",
+      "visuals": [
+        {
+          "blockId": "reuse-scene",
+          "visible": true,
+          "state": "paths"
+        },
+        {
+          "blockId": "reuse-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "reuse-paths-n"
+      ]
+    },
+    "reuse-guarantee": {
+      "id": "reuse-guarantee",
+      "sectionId": "reuse",
+      "title": "guarantee",
+      "visuals": [
+        {
+          "blockId": "reuse-scene",
+          "visible": true,
+          "state": "guarantee"
+        },
+        {
+          "blockId": "reuse-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "reuse-guarantee-n"
+      ]
+    },
+    "reuse-reuse": {
+      "id": "reuse-reuse",
+      "sectionId": "reuse",
+      "title": "reuse",
+      "visuals": [
+        {
+          "blockId": "reuse-scene",
+          "visible": true,
+          "state": "reuse"
+        },
+        {
+          "blockId": "reuse-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "reuse-reuse-n"
+      ]
+    },
+    "conditions-evaluated": {
+      "id": "conditions-evaluated",
+      "sectionId": "conditions",
+      "title": "evaluated",
+      "visuals": [
+        {
+          "blockId": "conditions-scene",
+          "visible": true,
+          "state": "evaluated"
+        },
+        {
+          "blockId": "conditions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "conditions-evaluated-n"
+      ]
+    },
+    "conditions-all-paths": {
+      "id": "conditions-all-paths",
+      "sectionId": "conditions",
+      "title": "all-paths",
+      "visuals": [
+        {
+          "blockId": "conditions-scene",
+          "visible": true,
+          "state": "all-paths"
+        },
+        {
+          "blockId": "conditions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "conditions-all-paths-n"
+      ]
+    },
+    "conditions-redefined": {
+      "id": "conditions-redefined",
+      "sectionId": "conditions",
+      "title": "redefined",
+      "visuals": [
+        {
+          "blockId": "conditions-scene",
+          "visible": true,
+          "state": "redefined"
+        },
+        {
+          "blockId": "conditions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "conditions-redefined-n"
+      ]
+    },
+    "conditions-available": {
+      "id": "conditions-available",
+      "sectionId": "conditions",
+      "title": "available",
+      "visuals": [
+        {
+          "blockId": "conditions-scene",
+          "visible": true,
+          "state": "available"
+        },
+        {
+          "blockId": "conditions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "conditions-available-n"
+      ]
+    },
+    "bit-vectors-universe": {
+      "id": "bit-vectors-universe",
+      "sectionId": "bit-vectors",
+      "title": "universe",
+      "visuals": [
+        {
+          "blockId": "bit-vectors-scene",
+          "visible": true,
+          "state": "universe"
+        },
+        {
+          "blockId": "bit-vectors-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bit-vectors-universe-n"
+      ]
+    },
+    "bit-vectors-encode": {
+      "id": "bit-vectors-encode",
+      "sectionId": "bit-vectors",
+      "title": "encode",
+      "visuals": [
+        {
+          "blockId": "bit-vectors-scene",
+          "visible": true,
+          "state": "encode"
+        },
+        {
+          "blockId": "bit-vectors-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bit-vectors-encode-n"
+      ]
+    },
+    "bit-vectors-decode": {
+      "id": "bit-vectors-decode",
+      "sectionId": "bit-vectors",
+      "title": "decode",
+      "visuals": [
+        {
+          "blockId": "bit-vectors-scene",
+          "visible": true,
+          "state": "decode"
+        },
+        {
+          "blockId": "bit-vectors-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bit-vectors-decode-n"
+      ]
+    },
+    "transfer-input": {
+      "id": "transfer-input",
+      "sectionId": "transfer",
+      "title": "input",
+      "visuals": [
+        {
+          "blockId": "transfer-scene",
+          "visible": true,
+          "state": "input"
+        },
+        {
+          "blockId": "transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-input-n"
+      ]
+    },
+    "transfer-kill": {
+      "id": "transfer-kill",
+      "sectionId": "transfer",
+      "title": "kill",
+      "visuals": [
+        {
+          "blockId": "transfer-scene",
+          "visible": true,
+          "state": "kill"
+        },
+        {
+          "blockId": "transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-kill-n"
+      ]
+    },
+    "transfer-gen": {
+      "id": "transfer-gen",
+      "sectionId": "transfer",
+      "title": "gen",
+      "visuals": [
+        {
+          "blockId": "transfer-scene",
+          "visible": true,
+          "state": "gen"
+        },
+        {
+          "blockId": "transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-gen-n"
+      ]
+    },
+    "transfer-equation": {
+      "id": "transfer-equation",
+      "sectionId": "transfer",
+      "title": "equation",
+      "visuals": [
+        {
+          "blockId": "transfer-scene",
+          "visible": true,
+          "state": "equation"
+        },
+        {
+          "blockId": "transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-equation-n"
+      ]
+    },
+    "paths-top": {
+      "id": "paths-top",
+      "sectionId": "paths",
+      "title": "top",
+      "visuals": [
+        {
+          "blockId": "paths-scene",
+          "visible": true,
+          "state": "top"
+        },
+        {
+          "blockId": "paths-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "paths-top-n"
+      ]
+    },
+    "paths-kill": {
+      "id": "paths-kill",
+      "sectionId": "paths",
+      "title": "kill",
+      "visuals": [
+        {
+          "blockId": "paths-scene",
+          "visible": true,
+          "state": "kill"
+        },
+        {
+          "blockId": "paths-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "paths-kill-n"
+      ]
+    },
+    "paths-regen": {
+      "id": "paths-regen",
+      "sectionId": "paths",
+      "title": "regen",
+      "visuals": [
+        {
+          "blockId": "paths-scene",
+          "visible": true,
+          "state": "regen"
+        },
+        {
+          "blockId": "paths-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "paths-regen-n"
+      ]
+    },
+    "paths-join": {
+      "id": "paths-join",
+      "sectionId": "paths",
+      "title": "join",
+      "visuals": [
+        {
+          "blockId": "paths-scene",
+          "visible": true,
+          "state": "join"
+        },
+        {
+          "blockId": "paths-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "paths-join-n"
+      ]
+    },
+    "paths-temporary": {
+      "id": "paths-temporary",
+      "sectionId": "paths",
+      "title": "temporary",
+      "visuals": [
+        {
+          "blockId": "paths-scene",
+          "visible": true,
+          "state": "temporary"
+        },
+        {
+          "blockId": "paths-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "paths-temporary-n"
+      ]
+    },
+    "must-missing": {
+      "id": "must-missing",
+      "sectionId": "must",
+      "title": "missing",
+      "visuals": [
+        {
+          "blockId": "must-scene",
+          "visible": true,
+          "state": "missing"
+        },
+        {
+          "blockId": "must-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "must-missing-n"
+      ]
+    },
+    "must-intersect": {
+      "id": "must-intersect",
+      "sectionId": "must",
+      "title": "intersect",
+      "visuals": [
+        {
+          "blockId": "must-scene",
+          "visible": true,
+          "state": "intersect"
+        },
+        {
+          "blockId": "must-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "must-intersect-n"
+      ]
+    },
+    "must-conservative": {
+      "id": "must-conservative",
+      "sectionId": "must",
+      "title": "conservative",
+      "visuals": [
+        {
+          "blockId": "must-scene",
+          "visible": true,
+          "state": "conservative"
+        },
+        {
+          "blockId": "must-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "must-conservative-n"
+      ]
+    },
+    "must-rule": {
+      "id": "must-rule",
+      "sectionId": "must",
+      "title": "rule",
+      "visuals": [
+        {
+          "blockId": "must-scene",
+          "visible": true,
+          "state": "rule"
+        },
+        {
+          "blockId": "must-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "must-rule-n"
+      ]
+    },
+    "initialize-entry": {
+      "id": "initialize-entry",
+      "sectionId": "initialize",
+      "title": "entry",
+      "visuals": [
+        {
+          "blockId": "initialize-scene",
+          "visible": true,
+          "state": "entry"
+        },
+        {
+          "blockId": "initialize-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "initialize-entry-n"
+      ]
+    },
+    "initialize-universe": {
+      "id": "initialize-universe",
+      "sectionId": "initialize",
+      "title": "universe",
+      "visuals": [
+        {
+          "blockId": "initialize-scene",
+          "visible": true,
+          "state": "universe"
+        },
+        {
+          "blockId": "initialize-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "initialize-universe-n"
+      ]
+    },
+    "initialize-meet": {
+      "id": "initialize-meet",
+      "sectionId": "initialize",
+      "title": "meet",
+      "visuals": [
+        {
+          "blockId": "initialize-scene",
+          "visible": true,
+          "state": "meet"
+        },
+        {
+          "blockId": "initialize-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "initialize-meet-n"
+      ]
+    },
+    "initialize-repeat": {
+      "id": "initialize-repeat",
+      "sectionId": "initialize",
+      "title": "repeat",
+      "visuals": [
+        {
+          "blockId": "initialize-scene",
+          "visible": true,
+          "state": "repeat"
+        },
+        {
+          "blockId": "initialize-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "initialize-repeat-n"
+      ]
+    },
+    "cfg-program": {
+      "id": "cfg-program",
+      "sectionId": "cfg",
+      "title": "program",
+      "visuals": [
+        {
+          "blockId": "cfg-scene",
+          "visible": true,
+          "state": "program"
+        },
+        {
+          "blockId": "cfg-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cfg-program-n"
+      ]
+    },
+    "cfg-branches": {
+      "id": "cfg-branches",
+      "sectionId": "cfg",
+      "title": "branches",
+      "visuals": [
+        {
+          "blockId": "cfg-scene",
+          "visible": true,
+          "state": "branches"
+        },
+        {
+          "blockId": "cfg-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cfg-branches-n"
+      ]
+    },
+    "cfg-back-edge": {
+      "id": "cfg-back-edge",
+      "sectionId": "cfg",
+      "title": "back-edge",
+      "visuals": [
+        {
+          "blockId": "cfg-scene",
+          "visible": true,
+          "state": "back-edge"
+        },
+        {
+          "blockId": "cfg-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cfg-back-edge-n"
+      ]
+    },
+    "cfg-facts": {
+      "id": "cfg-facts",
+      "sectionId": "cfg",
+      "title": "facts",
+      "visuals": [
+        {
+          "blockId": "cfg-scene",
+          "visible": true,
+          "state": "facts"
+        },
+        {
+          "blockId": "cfg-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cfg-facts-n"
+      ]
+    },
+    "local-early-b1-input": {
+      "id": "local-early-b1-input",
+      "sectionId": "local-early",
+      "title": "b1-input",
+      "visuals": [
+        {
+          "blockId": "local-early-scene",
+          "visible": true,
+          "state": "b1-input"
+        },
+        {
+          "blockId": "local-early-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-early-b1-input-n"
+      ]
+    },
+    "local-early-b1-transfer": {
+      "id": "local-early-b1-transfer",
+      "sectionId": "local-early",
+      "title": "b1-transfer",
+      "visuals": [
+        {
+          "blockId": "local-early-scene",
+          "visible": true,
+          "state": "b1-transfer"
+        },
+        {
+          "blockId": "local-early-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-early-b1-transfer-n"
+      ]
+    },
+    "local-early-b2-input": {
+      "id": "local-early-b2-input",
+      "sectionId": "local-early",
+      "title": "b2-input",
+      "visuals": [
+        {
+          "blockId": "local-early-scene",
+          "visible": true,
+          "state": "b2-input"
+        },
+        {
+          "blockId": "local-early-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-early-b2-input-n"
+      ]
+    },
+    "local-early-b2-transfer": {
+      "id": "local-early-b2-transfer",
+      "sectionId": "local-early",
+      "title": "b2-transfer",
+      "visuals": [
+        {
+          "blockId": "local-early-scene",
+          "visible": true,
+          "state": "b2-transfer"
+        },
+        {
+          "blockId": "local-early-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-early-b2-transfer-n"
+      ]
+    },
+    "local-branches-b3": {
+      "id": "local-branches-b3",
+      "sectionId": "local-branches",
+      "title": "b3",
+      "visuals": [
+        {
+          "blockId": "local-branches-scene",
+          "visible": true,
+          "state": "b3"
+        },
+        {
+          "blockId": "local-branches-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-branches-b3-n"
+      ]
+    },
+    "local-branches-b4-kill": {
+      "id": "local-branches-b4-kill",
+      "sectionId": "local-branches",
+      "title": "b4-kill",
+      "visuals": [
+        {
+          "blockId": "local-branches-scene",
+          "visible": true,
+          "state": "b4-kill"
+        },
+        {
+          "blockId": "local-branches-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-branches-b4-kill-n"
+      ]
+    },
+    "local-branches-b4-regen": {
+      "id": "local-branches-b4-regen",
+      "sectionId": "local-branches",
+      "title": "b4-regen",
+      "visuals": [
+        {
+          "blockId": "local-branches-scene",
+          "visible": true,
+          "state": "b4-regen"
+        },
+        {
+          "blockId": "local-branches-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-branches-b4-regen-n"
+      ]
+    },
+    "local-branches-sets": {
+      "id": "local-branches-sets",
+      "sectionId": "local-branches",
+      "title": "sets",
+      "visuals": [
+        {
+          "blockId": "local-branches-scene",
+          "visible": true,
+          "state": "sets"
+        },
+        {
+          "blockId": "local-branches-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-branches-sets-n"
+      ]
+    },
+    "local-exit-input": {
+      "id": "local-exit-input",
+      "sectionId": "local-exit",
+      "title": "input",
+      "visuals": [
+        {
+          "blockId": "local-exit-scene",
+          "visible": true,
+          "state": "input"
+        },
+        {
+          "blockId": "local-exit-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-exit-input-n"
+      ]
+    },
+    "local-exit-evaluate": {
+      "id": "local-exit-evaluate",
+      "sectionId": "local-exit",
+      "title": "evaluate",
+      "visuals": [
+        {
+          "blockId": "local-exit-scene",
+          "visible": true,
+          "state": "evaluate"
+        },
+        {
+          "blockId": "local-exit-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-exit-evaluate-n"
+      ]
+    },
+    "local-exit-kill": {
+      "id": "local-exit-kill",
+      "sectionId": "local-exit",
+      "title": "kill",
+      "visuals": [
+        {
+          "blockId": "local-exit-scene",
+          "visible": true,
+          "state": "kill"
+        },
+        {
+          "blockId": "local-exit-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-exit-kill-n"
+      ]
+    },
+    "sweep-start-initial": {
+      "id": "sweep-start-initial",
+      "sectionId": "sweep-start",
+      "title": "initial",
+      "visuals": [
+        {
+          "blockId": "sweep-start-scene",
+          "visible": true,
+          "state": "initial"
+        },
+        {
+          "blockId": "sweep-start-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-start-initial-n"
+      ]
+    },
+    "sweep-start-b1": {
+      "id": "sweep-start-b1",
+      "sectionId": "sweep-start",
+      "title": "b1",
+      "visuals": [
+        {
+          "blockId": "sweep-start-scene",
+          "visible": true,
+          "state": "b1"
+        },
+        {
+          "blockId": "sweep-start-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-start-b1-n"
+      ]
+    },
+    "sweep-start-back-input": {
+      "id": "sweep-start-back-input",
+      "sectionId": "sweep-start",
+      "title": "back-input",
+      "visuals": [
+        {
+          "blockId": "sweep-start-scene",
+          "visible": true,
+          "state": "back-input"
+        },
+        {
+          "blockId": "sweep-start-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-start-back-input-n"
+      ]
+    },
+    "sweep-start-b2": {
+      "id": "sweep-start-b2",
+      "sectionId": "sweep-start",
+      "title": "b2",
+      "visuals": [
+        {
+          "blockId": "sweep-start-scene",
+          "visible": true,
+          "state": "b2"
+        },
+        {
+          "blockId": "sweep-start-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-start-b2-n"
+      ]
+    },
+    "sweep-branches-incoming": {
+      "id": "sweep-branches-incoming",
+      "sectionId": "sweep-branches",
+      "title": "incoming",
+      "visuals": [
+        {
+          "blockId": "sweep-branches-scene",
+          "visible": true,
+          "state": "incoming"
+        },
+        {
+          "blockId": "sweep-branches-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-branches-incoming-n"
+      ]
+    },
+    "sweep-branches-b3": {
+      "id": "sweep-branches-b3",
+      "sectionId": "sweep-branches",
+      "title": "b3",
+      "visuals": [
+        {
+          "blockId": "sweep-branches-scene",
+          "visible": true,
+          "state": "b3"
+        },
+        {
+          "blockId": "sweep-branches-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-branches-b3-n"
+      ]
+    },
+    "sweep-branches-b4": {
+      "id": "sweep-branches-b4",
+      "sectionId": "sweep-branches",
+      "title": "b4",
+      "visuals": [
+        {
+          "blockId": "sweep-branches-scene",
+          "visible": true,
+          "state": "b4"
+        },
+        {
+          "blockId": "sweep-branches-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-branches-b4-n"
+      ]
+    },
+    "sweep-branches-ready": {
+      "id": "sweep-branches-ready",
+      "sectionId": "sweep-branches",
+      "title": "ready",
+      "visuals": [
+        {
+          "blockId": "sweep-branches-scene",
+          "visible": true,
+          "state": "ready"
+        },
+        {
+          "blockId": "sweep-branches-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-branches-ready-n"
+      ]
+    },
+    "sweep-join-inputs": {
+      "id": "sweep-join-inputs",
+      "sectionId": "sweep-join",
+      "title": "inputs",
+      "visuals": [
+        {
+          "blockId": "sweep-join-scene",
+          "visible": true,
+          "state": "inputs"
+        },
+        {
+          "blockId": "sweep-join-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-join-inputs-n"
+      ]
+    },
+    "sweep-join-intersection": {
+      "id": "sweep-join-intersection",
+      "sectionId": "sweep-join",
+      "title": "intersection",
+      "visuals": [
+        {
+          "blockId": "sweep-join-scene",
+          "visible": true,
+          "state": "intersection"
+        },
+        {
+          "blockId": "sweep-join-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-join-intersection-n"
+      ]
+    },
+    "sweep-join-transfer": {
+      "id": "sweep-join-transfer",
+      "sectionId": "sweep-join",
+      "title": "transfer",
+      "visuals": [
+        {
+          "blockId": "sweep-join-scene",
+          "visible": true,
+          "state": "transfer"
+        },
+        {
+          "blockId": "sweep-join-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-join-transfer-n"
+      ]
+    },
+    "sweep-join-sweep": {
+      "id": "sweep-join-sweep",
+      "sectionId": "sweep-join",
+      "title": "sweep",
+      "visuals": [
+        {
+          "blockId": "sweep-join-scene",
+          "visible": true,
+          "state": "sweep"
+        },
+        {
+          "blockId": "sweep-join-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "sweep-join-sweep-n"
+      ]
+    },
+    "fixed-point-back-edge": {
+      "id": "fixed-point-back-edge",
+      "sectionId": "fixed-point",
+      "title": "back-edge",
+      "visuals": [
+        {
+          "blockId": "fixed-point-scene",
+          "visible": true,
+          "state": "back-edge"
+        },
+        {
+          "blockId": "fixed-point-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-back-edge-n"
+      ]
+    },
+    "fixed-point-b2": {
+      "id": "fixed-point-b2",
+      "sectionId": "fixed-point",
+      "title": "b2",
+      "visuals": [
+        {
+          "blockId": "fixed-point-scene",
+          "visible": true,
+          "state": "b2"
+        },
+        {
+          "blockId": "fixed-point-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-b2-n"
+      ]
+    },
+    "fixed-point-remaining": {
+      "id": "fixed-point-remaining",
+      "sectionId": "fixed-point",
+      "title": "remaining",
+      "visuals": [
+        {
+          "blockId": "fixed-point-scene",
+          "visible": true,
+          "state": "remaining"
+        },
+        {
+          "blockId": "fixed-point-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-remaining-n"
+      ]
+    },
+    "fixed-point-fixed": {
+      "id": "fixed-point-fixed",
+      "sectionId": "fixed-point",
+      "title": "fixed",
+      "visuals": [
+        {
+          "blockId": "fixed-point-scene",
+          "visible": true,
+          "state": "fixed"
+        },
+        {
+          "blockId": "fixed-point-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-fixed-n"
+      ]
+    },
+    "comparison-domains": {
+      "id": "comparison-domains",
+      "sectionId": "comparison",
+      "title": "domains",
+      "visuals": [
+        {
+          "blockId": "comparison-scene",
+          "visible": true,
+          "state": "domains"
+        },
+        {
+          "blockId": "comparison-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "comparison-domains-n"
+      ]
+    },
+    "comparison-directions": {
+      "id": "comparison-directions",
+      "sectionId": "comparison",
+      "title": "directions",
+      "visuals": [
+        {
+          "blockId": "comparison-scene",
+          "visible": true,
+          "state": "directions"
+        },
+        {
+          "blockId": "comparison-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "comparison-directions-n"
+      ]
+    },
+    "comparison-may-must": {
+      "id": "comparison-may-must",
+      "sectionId": "comparison",
+      "title": "may-must",
+      "visuals": [
+        {
+          "blockId": "comparison-scene",
+          "visible": true,
+          "state": "may-must"
+        },
+        {
+          "blockId": "comparison-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "comparison-may-must-n"
+      ]
+    },
+    "comparison-meet": {
+      "id": "comparison-meet",
+      "sectionId": "comparison",
+      "title": "meet",
+      "visuals": [
+        {
+          "blockId": "comparison-scene",
+          "visible": true,
+          "state": "meet"
+        },
+        {
+          "blockId": "comparison-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "comparison-meet-n"
+      ]
+    },
+    "summary-boundary": {
+      "id": "summary-boundary",
+      "sectionId": "summary",
+      "title": "boundary",
+      "visuals": [
+        {
+          "blockId": "summary-scene",
+          "visible": true,
+          "state": "boundary"
+        },
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-boundary-n"
+      ]
+    },
+    "summary-initialization": {
+      "id": "summary-initialization",
+      "sectionId": "summary",
+      "title": "initialization",
+      "visuals": [
+        {
+          "blockId": "summary-scene",
+          "visible": true,
+          "state": "initialization"
+        },
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-initialization-n"
+      ]
+    },
+    "summary-transfer": {
+      "id": "summary-transfer",
+      "sectionId": "summary",
+      "title": "transfer",
+      "visuals": [
+        {
+          "blockId": "summary-scene",
+          "visible": true,
+          "state": "transfer"
+        },
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-transfer-n"
+      ]
+    },
+    "summary-reuse": {
+      "id": "summary-reuse",
+      "sectionId": "summary",
+      "title": "reuse",
+      "visuals": [
+        {
+          "blockId": "summary-scene",
+          "visible": true,
+          "state": "reuse"
+        },
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-reuse-n"
+      ]
+    }
+  },
+  "narrations": {
+    "reuse-question-n": {
+      "id": "reuse-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The program evaluates e to the power sixteen times x before reaching c. Can the final expression reuse an earlier result? Follow the two incoming paths before deciding."
+        }
+      ]
+    },
+    "reuse-paths-n": {
+      "id": "reuse-paths-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "On the left, x changes and the expression is evaluated again. The right path preserves the earlier evaluation. Each path therefore brings a current result to the final expression."
+        }
+      ]
+    },
+    "reuse-guarantee-n": {
+      "id": "reuse-guarantee-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An expression is available at a point when every path to that point has evaluated it, and neither operand has been redefined since its last evaluation. These two conditions justify reuse here."
+        }
+      ]
+    },
+    "reuse-reuse-n": {
+      "id": "reuse-reuse-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source introduces a temporary t to hold the relevant evaluation on each path. After the paths meet, c can use t. The analysis supplies the guarantee needed for this common subexpression elimination."
+        }
+      ]
+    },
+    "conditions-evaluated-n": {
+      "id": "conditions-evaluated-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start with an evaluation followed by program point p. The evaluated result remains usable while its operands retain their values."
+        }
+      ]
+    },
+    "conditions-all-paths-n": {
+      "id": "conditions-all-paths-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A bypass can reach p without evaluating the expression. One successful path is insufficient: availability requires an evaluation on every path from the entry."
+        }
+      ]
+    },
+    "conditions-redefined-n": {
+      "id": "conditions-redefined-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now follow a path that evaluates the expression and subsequently redefines x. The old result no longer establishes availability at p. Preservation is measured after the last evaluation on that path."
+        }
+      ]
+    },
+    "conditions-available-n": {
+      "id": "conditions-available-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Combine the two requirements. Every path evaluates the expression, and neither operand changes after that path’s last evaluation. This is the definition of an available expression."
+        }
+      ]
+    },
+    "bit-vectors-universe-n": {
+      "id": "bit-vectors-universe-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The analysis tracks expressions, rather than their numerical results. The universe U contains all tracked expressions. The worked program uses these five expressions in the displayed order."
+        }
+      ]
+    },
+    "bit-vectors-encode-n": {
+      "id": "bit-vectors-encode-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Represent a set by a bit vector with one fixed position per expression. A one includes that expression; a zero leaves it out. This program needs five positions."
+        }
+      ]
+    },
+    "bit-vectors-decode-n": {
+      "id": "bit-vectors-decode-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In zero one zero one zero, the second and fourth bits are set. The represented set is z divided by five and e to the power seven times x. This order remains fixed throughout the worked analysis."
+        }
+      ]
+    },
+    "transfer-input-n": {
+      "id": "transfer-input-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "IN of a block is the available-expression set before it runs; OUT is the set after it. In the source example, a plus b is available before a equals x op y."
+        }
+      ]
+    },
+    "transfer-kill-n": {
+      "id": "transfer-kill-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Assigning a invalidates previously available expressions that mention a. Remove a plus b. The kill set collects the expressions invalidated by assignments in the block."
+        }
+      ]
+    },
+    "transfer-gen-n": {
+      "id": "transfer-gen-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Evaluating x op y generates a new available expression. The example uses operands unaffected by the assignment to a. Place x op y in the output set."
+        }
+      ]
+    },
+    "transfer-equation-n": {
+      "id": "transfer-equation-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The transfer function unions the generated expressions with the incoming expressions that survive killing. OUT of B equals gen of B union IN of B minus kill of B."
+        }
+      ]
+    },
+    "paths-top-n": {
+      "id": "paths-top-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the source diamond. The top evaluation makes e to the power sixteen times x available on both outgoing paths. Keep track of this same expression as the paths diverge."
+        }
+      ]
+    },
+    "paths-kill-n": {
+      "id": "paths-kill-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The left path redefines x. That assignment kills the expression fact on the left. The right path still carries the top evaluation."
+        }
+      ]
+    },
+    "paths-regen-n": {
+      "id": "paths-regen-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The next left-path statement evaluates the expression with the current x. It generates a new available-expression fact. Availability has been restored on that path."
+        }
+      ]
+    },
+    "paths-join-n": {
+      "id": "paths-join-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Both paths now bring the expression to the join. Their intersection contains it. The two evaluations may have different numerical values; each is valid for the corresponding path."
+        }
+      ]
+    },
+    "paths-temporary-n": {
+      "id": "paths-temporary-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Store the appropriate evaluation in t on each path, as in the source transformation. At the join, c=t reuses the result selected by the path that actually executes."
+        }
+      ]
+    },
+    "must-missing-n": {
+      "id": "must-missing-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Remove the left-path recomputation, as in the next source example. After x changes, the left route supplies no available-expression fact. The right route still supplies one."
+        }
+      ]
+    },
+    "must-intersect-n": {
+      "id": "must-intersect-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A fact is guaranteed at the join only if it belongs to every predecessor’s OUT set. Intersect the empty left set with the right singleton. The result is empty. This combination is the meet operation for this analysis."
+        }
+      ]
+    },
+    "must-conservative-n": {
+      "id": "must-conservative-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source then considers x already equal to three and a left-path assignment of three to x. The expression’s numerical result is preserved. However, the reassignment violates this analysis’s no-redefinition condition, so the expression fact is removed and that reuse opportunity is missed."
+        }
+      ]
+    },
+    "must-rule-n": {
+      "id": "must-rule-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Available expressions analysis is a must analysis: its reported facts hold on every incoming path. Its conservative guarantees establish a subset of semantically safe reuse opportunities. An omitted guarantee loses an optimization; an unjustified guarantee could permit an invalid reuse."
+        }
+      ]
+    },
+    "initialize-entry-n": {
+      "id": "initialize-entry-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The iterative algorithm receives a control-flow graph and each block’s gen and kill sets. It starts with OUT of entry equal to the empty set: the entry supplies no prior evaluations."
+        }
+      ]
+    },
+    "initialize-universe-n": {
+      "id": "initialize-universe-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Initialize OUT of every other block to U. These are candidates to be eliminated by the equations. An initial one is not yet an established availability guarantee."
+        }
+      ]
+    },
+    "initialize-meet-n": {
+      "id": "initialize-meet-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For each non-entry block, intersect predecessor OUT sets to obtain IN. Then apply the block’s gen and kill transfer to compute its new OUT."
+        }
+      ]
+    },
+    "initialize-repeat-n": {
+      "id": "initialize-repeat-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Repeat the sweep while any OUT set changes. Termination requires a complete sweep without changes. The initialization, boundary and meet operation are chosen to match the meaning of this must analysis."
+        }
+      ]
+    },
+    "cfg-program-n": {
+      "id": "cfg-program-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The worked control-flow graph has five basic blocks. B1 assigns y. B2 evaluates z divided by five and e to the power seven times x. B3 and B4 form the branches, and B5 follows their join."
+        }
+      ]
+    },
+    "cfg-branches-n": {
+      "id": "cfg-branches-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "From B2, execution can take B3 on the right or B4 on the left. Both branches can continue to B5. These are possible control transfers, so an analysis must account for both incoming routes."
+        }
+      ]
+    },
+    "cfg-back-edge-n": {
+      "id": "cfg-back-edge-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B4 also has an edge back to B2. This cycle makes B2 depend on information from a block that may be processed later in a sweep. Iteration resolves that dependence."
+        }
+      ]
+    },
+    "cfg-facts-n": {
+      "id": "cfg-facts-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "All five blocks use the same expression universe and bit order. Keep p minus one, z divided by five, two times y, e to the power seven times x, and y plus three in these fixed positions."
+        }
+      ]
+    },
+    "local-early-b1-input-n": {
+      "id": "local-early-b1-input-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Inspect B1 locally before propagating any graph values. Its statement y equals p minus one evaluates the first tracked expression and assigns y."
+        }
+      ]
+    },
+    "local-early-b1-transfer-n": {
+      "id": "local-early-b1-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The assignment to y kills two times y and y plus three. The new evaluation generates p minus one. B1 therefore has gen one zero zero zero zero and kill zero zero one zero one."
+        }
+      ]
+    },
+    "local-early-b2-input-n": {
+      "id": "local-early-b2-input-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B2 first assigns k from z divided by five, then assigns p from e to the power seven times x. The first assignment changes none of the tracked operands; assigning p invalidates p minus one."
+        }
+      ]
+    },
+    "local-early-b2-transfer-n": {
+      "id": "local-early-b2-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At the end of B2, z divided by five and e to the power seven times x have been generated. Its gen vector is zero one zero one zero and its kill vector is one zero zero zero zero."
+        }
+      ]
+    },
+    "local-branches-b3-n": {
+      "id": "local-branches-b3-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B3 evaluates y plus three and assigns z. It generates the fifth expression and kills z divided by five. Its gen and kill vectors are zero zero zero zero one and zero one zero zero zero."
+        }
+      ]
+    },
+    "local-branches-b4-kill-n": {
+      "id": "local-branches-b4-kill-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In B4, x equals two times y generates two times y. The assignment to x kills an incoming e to the power seven times x fact. Pause after this first statement."
+        }
+      ]
+    },
+    "local-branches-b4-regen-n": {
+      "id": "local-branches-b4-regen-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The next B4 statement is q equals e to the power seven times x. It evaluates the expression using the newly assigned x, regenerating the fact killed by the first statement."
+        }
+      ]
+    },
+    "local-branches-sets-n": {
+      "id": "local-branches-sets-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At B4’s exit both two times y and e to the power seven times x are generated. Thus gen is zero zero one one zero and kill is zero zero zero one zero. A fact can occur in both sets because a later evaluation restores it."
+        }
+      ]
+    },
+    "local-exit-input-n": {
+      "id": "local-exit-input-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For the first sweep, the two branches will supply an IN set of zero zero zero one zero at B5. The sole common expression is e to the power seven times x."
+        }
+      ]
+    },
+    "local-exit-evaluate-n": {
+      "id": "local-exit-evaluate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B5 evaluates e to the power seven times x for m, then z divided by five for y. Both expressions belong to its gen set, giving zero one zero one zero."
+        }
+      ]
+    },
+    "local-exit-kill-n": {
+      "id": "local-exit-kill-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Assigning y invalidates two times y and y plus three. Neither generated expression uses y as an operand, so both survive. Applying B5’s transfer to the displayed IN set gives OUT zero one zero one zero."
+        }
+      ]
+    },
+    "sweep-start-initial-n": {
+      "id": "sweep-start-initial-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Initialize the entry vector to zero zero zero zero zero. Every other OUT starts at one one one one one. These values occupy the same edge positions throughout the computation."
+        }
+      ]
+    },
+    "sweep-start-b1-n": {
+      "id": "sweep-start-b1-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B1 receives the empty entry set. Its y assignment generates p minus one, giving OUT one zero zero zero zero. This is the first changed OUT set."
+        }
+      ]
+    },
+    "sweep-start-back-input-n": {
+      "id": "sweep-start-back-input-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When the first sweep reaches B2, B1 already supplies one zero zero zero zero, but B4 still has its initialized one one one one one. Intersect these two predecessor sets."
+        }
+      ]
+    },
+    "sweep-start-b2-n": {
+      "id": "sweep-start-b2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The intersection is one zero zero zero zero. B2 kills p minus one and generates z divided by five and e to the power seven times x. Its OUT becomes zero one zero one zero on both branch edges."
+        }
+      ]
+    },
+    "sweep-branches-incoming-n": {
+      "id": "sweep-branches-incoming-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Both branches receive B2’s updated zero one zero one zero. They start with the same IN set, but their statements will invalidate and generate different expressions."
+        }
+      ]
+    },
+    "sweep-branches-b3-n": {
+      "id": "sweep-branches-b3-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Process B3 first, as in the source. Assigning z removes z divided by five, and evaluating y plus three generates the fifth expression. OUT of B3 becomes zero zero zero one one."
+        }
+      ]
+    },
+    "sweep-branches-b4-n": {
+      "id": "sweep-branches-b4-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now process B4. Its first statement generates two times y and kills e to the power seven times x; its second regenerates that expression. Z divided by five also survives, producing zero one one one zero."
+        }
+      ]
+    },
+    "sweep-branches-ready-n": {
+      "id": "sweep-branches-ready-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The right branch now supplies zero zero zero one one, and the left supplies zero one one one zero. Carry these two sets toward the join. B5 must keep only facts that arrive from both."
+        }
+      ]
+    },
+    "sweep-join-inputs-n": {
+      "id": "sweep-join-inputs-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Align B3’s zero zero zero one one and B4’s zero one one one zero under the fixed five-expression order. A retained position must contain one in both incoming vectors."
+        }
+      ]
+    },
+    "sweep-join-intersection-n": {
+      "id": "sweep-join-intersection-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Compare corresponding bits. Only the fourth position is one on both paths. Their intersection is zero zero zero one zero, so e to the power seven times x is available before B5."
+        }
+      ]
+    },
+    "sweep-join-transfer-n": {
+      "id": "sweep-join-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Apply B5’s transfer to that common input. E to the power seven times x survives and z divided by five is generated. The output becomes zero one zero one zero."
+        }
+      ]
+    },
+    "sweep-join-sweep-n": {
+      "id": "sweep-join-sweep-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first sweep has updated all five OUT sets. Because changes occurred, the stopping condition has not been met. Start another sweep so that the back edge contributes its newly computed value."
+        }
+      ]
+    },
+    "fixed-point-back-edge-n": {
+      "id": "fixed-point-back-edge-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B4 now supplies its computed zero one one one zero along the back edge to B2. The second sweep begins with the results of the first."
+        }
+      ]
+    },
+    "fixed-point-b2-n": {
+      "id": "fixed-point-b2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B1 still outputs one zero zero zero zero. Intersecting it with B4’s zero one one one zero gives the empty set at B2. Although B2’s IN changes, its gen set again yields OUT zero one zero one zero."
+        }
+      ]
+    },
+    "fixed-point-remaining-n": {
+      "id": "fixed-point-remaining-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Continue through B3, B4 and B5. Their inputs lead to the same outputs as in the first sweep. B5’s common input remains zero zero zero one zero."
+        }
+      ]
+    },
+    "fixed-point-fixed-n": {
+      "id": "fixed-point-fixed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The complete second sweep changes no OUT set. This is the fixed point of the displayed equations. The final available-expression sets are the five unchanged vectors beside the graph."
+        }
+      ]
+    },
+    "comparison-domains-n": {
+      "id": "comparison-domains-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Compare the three analyses. Reaching definitions tracks definitions that can reach a point; live variables tracks variables whose current values can be used later; available expressions tracks expressions whose results can be reused."
+        }
+      ]
+    },
+    "comparison-directions-n": {
+      "id": "comparison-directions-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reaching definitions and available expressions propagate forward from earlier statements. Live variables propagates backward from possible future uses. Direction follows the information required by each question."
+        }
+      ]
+    },
+    "comparison-may-must-n": {
+      "id": "comparison-may-must-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reaching definitions and live variables are may analyses: a suitable path can establish a possible definition or use. Available expressions is a must analysis, requiring its fact along every incoming path."
+        }
+      ]
+    },
+    "comparison-meet-n": {
+      "id": "comparison-meet-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The two may analyses combine possibilities with union. Available expressions combines guarantees with intersection. The meet operator follows the analysis meaning, even though the three transfer equations share a gen and kill structure."
+        }
+      ]
+    },
+    "summary-boundary-n": {
+      "id": "summary-boundary-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Boundary conditions describe program entry or exit. Reaching definitions and available expressions use empty OUT at entry. Live variables uses empty IN at exit in the source’s intraprocedural examples."
+        }
+      ]
+    },
+    "summary-initialization-n": {
+      "id": "summary-initialization-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Away from the boundary, the two may analyses initialize their propagated sets to empty. Available expressions initializes OUT to U. These initial values match their union or intersection computations."
+        }
+      ]
+    },
+    "summary-transfer-n": {
+      "id": "summary-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "All three analyses use gen union the surviving input facts. Forward analyses compute OUT from IN; live variables computes IN from OUT. The domain, direction, boundary, initialization and meet specialize this shared structure."
+        }
+      ]
+    },
+    "summary-reuse-n": {
+      "id": "summary-reuse-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the original reuse question. Every incoming path has evaluated the expression and preserved its operands after its last evaluation, so the final assignment can use t. Forward gen and kill, intersection and iteration establish that guarantee. The next lecture develops a common theoretical framework."
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "reuse-definition": {
+      "id": "reuse-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/reuse.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "paths"
+        },
+        {
+          "id": "guarantee"
+        },
+        {
+          "id": "reuse"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Available expressions analysis supports reuse of a previously computed expression. The source diamond evaluates e¹⁶*x at the top. Its left path assigns x and then evaluates the expression again; its right path preserves the top evaluation. Both routes provide a valid result at the join. Introducing t at the evaluations lets the final assignment use c=t."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "conditions-definition": {
+      "id": "conditions-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/conditions.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "evaluated"
+        },
+        {
+          "id": "all-paths"
+        },
+        {
+          "id": "redefined"
+        },
+        {
+          "id": "available"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "An expression x op y is available at p if every entry-to-p path evaluates it and neither x nor y is redefined after the last evaluation on that path. A bypass violates the evaluation condition. A later assignment to an operand violates preservation. The definition requires both conditions for every incoming path."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "bit-vectors-definition": {
+      "id": "bit-vectors-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/bit-vectors.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "universe"
+        },
+        {
+          "id": "encode"
+        },
+        {
+          "id": "decode"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The worked example orders its expression universe as p−1, z/5, 2*y, e⁷*x and y+3. A five-bit vector encodes membership in this order. Thus 01010 denotes {z/5,e⁷*x}, 00000 denotes the empty set, and 11111 denotes U. These vectors represent sets of expressions, not variable values."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "transfer-definition": {
+      "id": "transfer-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/transfer.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "input"
+        },
+        {
+          "id": "kill"
+        },
+        {
+          "id": "gen"
+        },
+        {
+          "id": "equation"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For a=x op y in the source example, assigning a kills the incoming expression a+b, while evaluating x op y generates that expression. The block equation is OUT[B]=gen_B∪(IN[B]−kill_B). The gen set contains evaluations still valid at the end of the block; source order therefore matters when a block contains several statements."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "paths-definition": {
+      "id": "paths-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/paths.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "top"
+        },
+        {
+          "id": "kill"
+        },
+        {
+          "id": "regen"
+        },
+        {
+          "id": "join"
+        },
+        {
+          "id": "temporary"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "In the source diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The expression is available at the join because both predecessor sets contain it. The source transformation writes the appropriate result to t on both routes and replaces the final evaluation by c=t."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "must-definition": {
+      "id": "must-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/must.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "missing"
+        },
+        {
+          "id": "intersect"
+        },
+        {
+          "id": "conservative"
+        },
+        {
+          "id": "rule"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. In the source’s repeated x=3 example, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. Its proven facts support a conservative subset of safe optimizations."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "initialize-definition": {
+      "id": "initialize-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/initialize.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "entry"
+        },
+        {
+          "id": "universe"
+        },
+        {
+          "id": "meet"
+        },
+        {
+          "id": "repeat"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The algorithm sets OUT[entry]=∅ and initializes each other OUT[B] to U. Each sweep computes IN[B] by intersecting predecessor OUT sets and then applies OUT[B]=gen_B∪(IN[B]−kill_B). It repeats until an entire sweep changes no OUT set. Initial universal sets are provisional candidates, not final claims about availability."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "cfg-definition": {
+      "id": "cfg-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/cfg.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "program"
+        },
+        {
+          "id": "branches"
+        },
+        {
+          "id": "back-edge"
+        },
+        {
+          "id": "facts"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source graph is Entry→B1→B2, then B3 on the right or B4 on the left, followed by B5 and Exit. B4 also returns to B2. The source sweep order is B1, B2, B3, B4, B5. Every edge carries a set in the shared expression order p−1, z/5, 2*y, e⁷*x, y+3."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "local-early-definition": {
+      "id": "local-early-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/local-early.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "b1-input"
+        },
+        {
+          "id": "b1-transfer"
+        },
+        {
+          "id": "b2-input"
+        },
+        {
+          "id": "b2-transfer"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "B1 has gen=10000 and kill=00101: y=p−1 generates p−1 and assigning y invalidates 2*y and y+3. B2 has gen=01010 and kill=10000: k=z/5 and p=e⁷*x generate the second and fourth expressions, while assigning p invalidates p−1. These local sets depend on the code, not on the current iteration."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "local-branches-definition": {
+      "id": "local-branches-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/local-branches.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "b3"
+        },
+        {
+          "id": "b4-kill"
+        },
+        {
+          "id": "b4-regen"
+        },
+        {
+          "id": "sets"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "B3 has gen=00001 and kill=01000. B4 executes x=2*y before q=e⁷*x. The first statement kills an incoming e⁷*x fact and generates 2*y; the second regenerates e⁷*x. Consequently B4 has gen=00110 and kill=00010. The block transfer removes killed incoming facts and then includes end-of-block generated facts."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "local-exit-definition": {
+      "id": "local-exit-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/local-exit.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "input"
+        },
+        {
+          "id": "evaluate"
+        },
+        {
+          "id": "kill"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "B5 executes m=e⁷*x and y=z/5. Its gen set is 01010 and its kill set is 00101. With IN[B5]=00010, the incoming e⁷*x survives, and z/5 is generated. Therefore OUT[B5]=01010. The assignment to y invalidates expressions using y; z/5 depends on z and remains available."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "sweep-start-definition": {
+      "id": "sweep-start-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/sweep-start.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "initial"
+        },
+        {
+          "id": "b1"
+        },
+        {
+          "id": "back-input"
+        },
+        {
+          "id": "b2"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The first sweep processes B1 before B2. B1 changes OUT from 11111 to 10000. B2’s predecessors currently supply 10000 from B1 and initialized 11111 from B4, so IN[B2]=10000. Its transfer kills p−1 and generates z/5 and e⁷*x, producing OUT[B2]=01010."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "sweep-branches-definition": {
+      "id": "sweep-branches-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/sweep-branches.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "incoming"
+        },
+        {
+          "id": "b3"
+        },
+        {
+          "id": "b4"
+        },
+        {
+          "id": "ready"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "B3 and B4 both have IN=01010 during the first sweep. B3 kills z/5 and generates y+3, producing 00011. B4 generates 2*y and regenerates e⁷*x while retaining z/5, producing 01110. The join must combine these different sets according to must-analysis semantics."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "sweep-join-definition": {
+      "id": "sweep-join-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/sweep-join.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "inputs"
+        },
+        {
+          "id": "intersection"
+        },
+        {
+          "id": "transfer"
+        },
+        {
+          "id": "sweep"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "At B5, 00011∩01110=00010. Only e⁷*x occurs on both paths. B5’s transfer gives 01010. The first sweep finishes with OUT values B1=10000, B2=01010, B3=00011, B4=01110 and B5=01010. Since values changed, the algorithm performs another sweep."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "fixed-point-definition": {
+      "id": "fixed-point-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/fixed-point.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "back-edge"
+        },
+        {
+          "id": "b2"
+        },
+        {
+          "id": "remaining"
+        },
+        {
+          "id": "fixed"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The second sweep uses B4’s computed OUT=01110. At B2, 10000∩01110=00000, so its IN changes from the first sweep. Its OUT remains 01010 because B2 generates those expressions. B1, B3, B4 and B5 also retain their OUT values. A complete sweep with no OUT changes establishes the fixed point."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "comparison-definition": {
+      "id": "comparison-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/comparison.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "domains"
+        },
+        {
+          "id": "directions"
+        },
+        {
+          "id": "may-must"
+        },
+        {
+          "id": "meet"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source comparison separates the domain, direction and may/must meaning. Reaching definitions uses sets of definitions, forward propagation and union. Live variables uses sets of variables, backward propagation and union. Available expressions uses sets of expressions, forward propagation and intersection. Possible facts and guaranteed facts require different meet operators."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "summary-definition": {
+      "id": "summary-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/summary.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "boundary"
+        },
+        {
+          "id": "initialization"
+        },
+        {
+          "id": "transfer"
+        },
+        {
+          "id": "reuse"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The three analyses share the gen∪(input−kill) transfer structure. The two forward analyses set OUT[entry]=∅; live variables sets IN[exit]=∅. Reaching definitions initializes other OUT sets to ∅, live variables initializes other IN sets to ∅, and available expressions initializes other OUT sets to U. These choices follow the analysis meaning. For available expressions, the resulting guarantee supports expression reuse on every incoming path."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "captionVisible": false
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  },
+  "assets": {}
+}

@@ -1,0 +1,69 @@
+{
+  "course": "Dataflow Analysis 4",
+  "source": ".presmium/DataflowAnalysis4.pdf",
+  "document": "examples/se-course/dataflow-analysis-4",
+  "owner": "codex-dataflow4-fdfb4b95-ee4a-42cd-bfc0-64a4ad0109d0",
+  "status": "complete",
+  "updated": "2026-12-03T01:23:27.926699+00:00",
+  "note": "本讲制作与验收完成，17页67步，三组并行制作、独立静帧/动态审阅问题关闭。仅本课提交；继续隔离发版。",
+  "pages": 17,
+  "steps": 67,
+  "storyboard": "examples/se-course/dataflow-analysis-4/storyboard.md",
+  "release": {
+    "owner": "codex-dataflow4-fdfb4b95-ee4a-42cd-bfc0-64a4ad0109d0",
+    "status": "ready-for-isolated-release",
+    "strategy": "own course commit; isolated worktree; merge latest main before generating the next version",
+    "worktree": ".presmium/release-dataflow-four-20261203"
+  },
+  "checks": {
+    "document": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "slides": {
+      "states": 67,
+      "sizes": 5,
+      "errors": 0,
+      "warnings": 0,
+      "minimumFit": 0.987395
+    },
+    "transitions": [
+      {
+        "pass": 1,
+        "transitions": 66,
+        "errors": 0,
+        "notChecked": 0
+      },
+      {
+        "pass": 2,
+        "transitions": 66,
+        "errors": 0,
+        "notChecked": 0
+      }
+    ],
+    "repairedScopeCheckedTwice": true,
+    "backwardPairs": 67,
+    "maximumBackwardRasterDifferencePixels": 14,
+    "reading": [
+      "1280/light",
+      "1280/dark",
+      "390/light",
+      "390/dark"
+    ],
+    "restFrames": 134,
+    "timedSamples": 38,
+    "playbackSamples": 737,
+    "coldRead": "all-findings-closed",
+    "codeReview": "approved-after-live-DOM-class-audit",
+    "captions": "hidden-by-production-default-for-live-classroom",
+    "repositoryTestSuites": "not-run"
+  },
+  "artifacts": {
+    "powerpoint": "examples/se-course/dataflow-analysis-4/dist/Dataflow-Analysis-4.pptx",
+    "pdf": "examples/se-course/dataflow-analysis-4/dist/Dataflow-Analysis-4.pdf",
+    "powerpointSlides": 67,
+    "powerpointNotes": 67,
+    "preview": "http://21.6.226.148:4515/slides/?view=present",
+    "deploymentTarget": "https://profile.aoyangfang.top/presmium/se-course/dataflow-analysis-4/slides/"
+  }
+}
