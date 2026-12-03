@@ -1,5 +1,12 @@
 # @lincyaw/skills
 
+## 1.0.0-rc.153
+
+### Patch Changes
+
+- 3980a24: List bundled skills faster by reusing bytes validated during the same discovery call, while preserving resource checks, hashes and fresh reads after file changes.
+- @lincyaw/kernel@1.0.0-rc.153
+
 ## 1.0.0-rc.152
 
 ### Patch Changes
