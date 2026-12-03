@@ -81,7 +81,7 @@ export function resourceBytes(root: string, path: string): Buffer {
 }
 
 /** One copying and discovery rule excludes build products before descending into directories. */
-export function resourceFiles(root: string): string[] {
+function discoverResources(root: string, visit?: (path: string, bytes: Buffer) => void): string[] {
   const files: string[] = []
   const walk = (dir: string, prefix = '') => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -89,7 +89,8 @@ export function resourceFiles(root: string): string[] {
       const path = prefix ? `${prefix}/${entry.name}` : entry.name
       if (entry.isDirectory() && (prefix || entry.name === 'references' || entry.name === 'gallery')) walk(join(dir, entry.name), path)
       else if (entry.isFile() && (path === 'SKILL.md' || prefix && TEXT_EXTENSIONS.test(path))) {
-        resourceBytes(root, path)
+        const bytes = resourceBytes(root, path)
+        visit?.(path, bytes)
         files.push(path)
       }
     }
@@ -98,12 +99,17 @@ export function resourceFiles(root: string): string[] {
   catch (error) { if (error instanceof SkillError) throw error; throw new SkillError('skill-unavailable') }
 }
 
+export function resourceFiles(root: string): string[] {
+  return discoverResources(root)
+}
+
 export function infoOf(name: SkillName, root: string): SkillInfo {
-  const files = resourceFiles(root)
-  const content = resourceBytes(root, 'SKILL.md').toString('utf8')
+  const resources = new Map<string, Buffer>()
+  const files = discoverResources(root, (path, bytes) => resources.set(path, bytes))
+  const content = (resources.get('SKILL.md') ?? resourceBytes(root, 'SKILL.md')).toString('utf8')
   const description = /^description:\s*(.+)$/m.exec(content)?.[1]?.trim().replace(/^(["'])([\s\S]*)\1$/, '$2')
   if (!description || !files.includes('SKILL.md')) throw new SkillError('skill-unavailable')
   const hash = createHash('sha256')
-  for (const path of files) hash.update(path).update('\0').update(resourceBytes(root, path)).update('\0')
+  for (const path of files) hash.update(path).update('\0').update(resources.get(path)!).update('\0')
   return { name, description, files, version: VERSION, hash: hash.digest('hex') }
 }
