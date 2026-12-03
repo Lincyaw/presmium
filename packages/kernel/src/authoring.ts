@@ -40,6 +40,8 @@ export const DOCUMENT_CHANGE_JSON_SCHEMA: Schema = {
   },
 }
 
+/** The Node reader uses the same immutable schema as this validator, even if the public schema is later edited. */
+export const documentChangeSchemaSource = JSON.stringify(DOCUMENT_CHANGE_JSON_SCHEMA)
 const validator = new Validator(structuredClone(DOCUMENT_CHANGE_JSON_SCHEMA), '2020-12', false)
 const duplication = new Validator(structuredClone(DOCUMENT_PAGE_DUPLICATION_SCHEMA) as unknown as Schema, '2020-12', false)
 const duplicationApply = new Validator(structuredClone(DOCUMENT_PAGE_DUPLICATION_APPLY_SCHEMA) as unknown as Schema, '2020-12', false)
