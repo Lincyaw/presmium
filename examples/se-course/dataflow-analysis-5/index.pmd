@@ -1,0 +1,5456 @@
+{
+  "schemaVersion": 2,
+  "id": "se-dataflow-analysis-5",
+  "placement": {
+    "parent": null,
+    "rank": "b6"
+  },
+  "metadata": {
+    "title": "Dataflow Analysis 5",
+    "lang": "en",
+    "description": "Why dataflow iteration converges: partial orders, lattices, monotonicity and proofs of least and greatest fixed points.",
+    "tags": [
+      "Software Engineering",
+      "Static analysis"
+    ],
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-stage",
+      "../plugins/slide-fit"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    }
+  },
+  "sectionOrder": [
+    "iteration",
+    "tuple",
+    "fixed-point",
+    "questions",
+    "partial-order",
+    "order-examples",
+    "powerset",
+    "bounds",
+    "join-meet",
+    "missing-bound",
+    "lattice",
+    "semilattice",
+    "complete",
+    "infinite",
+    "product",
+    "framework",
+    "merge-transfer",
+    "monotone",
+    "theorem",
+    "existence",
+    "least",
+    "greatest",
+    "prediction",
+    "bridge"
+  ],
+  "sections": {
+    "iteration": {
+      "id": "iteration",
+      "title": "Why does dataflow iteration stop?",
+      "level": 1,
+      "children": [
+        "iteration-scene",
+        "iteration-reading"
+      ],
+      "stepOrder": [
+        "iteration-question",
+        "iteration-repeat",
+        "iteration-goal"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "tuple": {
+      "id": "tuple",
+      "title": "One tuple holds the whole analysis",
+      "level": 1,
+      "children": [
+        "tuple-scene",
+        "tuple-reading"
+      ],
+      "stepOrder": [
+        "tuple-nodes",
+        "tuple-collect",
+        "tuple-map",
+        "tuple-domain"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "fixed-point": {
+      "id": "fixed-point",
+      "title": "A fixed point survives another update",
+      "level": 1,
+      "children": [
+        "fixed-point-scene",
+        "fixed-point-reading"
+      ],
+      "stepOrder": [
+        "fixed-point-initial",
+        "fixed-point-iterate",
+        "fixed-point-equal",
+        "fixed-point-name"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "questions": {
+      "id": "questions",
+      "title": "Existence and quality are separate questions",
+      "level": 1,
+      "children": [
+        "questions-scene",
+        "questions-reading"
+      ],
+      "stepOrder": [
+        "questions-terminate",
+        "questions-solutions",
+        "questions-extreme",
+        "questions-route"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "partial-order": {
+      "id": "partial-order",
+      "title": "A partial order has three rules",
+      "level": 1,
+      "children": [
+        "partial-order-scene",
+        "partial-order-reading"
+      ],
+      "stepOrder": [
+        "partial-order-reflexive",
+        "partial-order-antisymmetric",
+        "partial-order-transitive",
+        "partial-order-poset"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "order-examples": {
+      "id": "order-examples",
+      "title": "Comparable pairs depend on the relation",
+      "level": 1,
+      "children": [
+        "order-examples-scene",
+        "order-examples-reading"
+      ],
+      "stepOrder": [
+        "order-examples-integers",
+        "order-examples-strict",
+        "order-examples-substring",
+        "order-examples-incomparable"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "powerset": {
+      "id": "powerset",
+      "title": "Subset order makes a reusable state space",
+      "level": 1,
+      "children": [
+        "powerset-scene",
+        "powerset-reading"
+      ],
+      "stepOrder": [
+        "powerset-sets",
+        "powerset-order",
+        "powerset-compare",
+        "powerset-incomparable"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "bounds": {
+      "id": "bounds",
+      "title": "A bound must cover every selected element",
+      "level": 1,
+      "children": [
+        "bounds-scene",
+        "bounds-reading"
+      ],
+      "stepOrder": [
+        "bounds-select",
+        "bounds-upper",
+        "bounds-lower",
+        "bounds-ambient"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "join-meet": {
+      "id": "join-meet",
+      "title": "Join and meet choose the closest bounds",
+      "level": 1,
+      "children": [
+        "join-meet-scene",
+        "join-meet-reading"
+      ],
+      "stepOrder": [
+        "join-meet-candidates",
+        "join-meet-join",
+        "join-meet-meet",
+        "join-meet-operators"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "missing-bound": {
+      "id": "missing-bound",
+      "title": "Bounds may be missing; extrema are unique",
+      "level": 1,
+      "children": [
+        "missing-bound-scene",
+        "missing-bound-reading"
+      ],
+      "stepOrder": [
+        "missing-bound-subposet",
+        "missing-bound-missing",
+        "missing-bound-assume",
+        "missing-bound-unique"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "lattice": {
+      "id": "lattice",
+      "title": "A lattice supplies both bounds for every pair",
+      "level": 1,
+      "children": [
+        "lattice-scene",
+        "lattice-reading"
+      ],
+      "stepOrder": [
+        "lattice-definition",
+        "lattice-integers",
+        "lattice-words",
+        "lattice-powerset"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "semilattice": {
+      "id": "semilattice",
+      "title": "A semilattice guarantees one operation",
+      "level": 1,
+      "children": [
+        "semilattice-scene",
+        "semilattice-reading"
+      ],
+      "stepOrder": [
+        "semilattice-join",
+        "semilattice-meet",
+        "semilattice-both"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "complete": {
+      "id": "complete",
+      "title": "A complete lattice handles every subset",
+      "level": 1,
+      "children": [
+        "complete-scene",
+        "complete-reading"
+      ],
+      "stepOrder": [
+        "complete-pair",
+        "complete-subset",
+        "complete-extrema",
+        "complete-finite"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "infinite": {
+      "id": "infinite",
+      "title": "The integer lattice is not complete",
+      "level": 1,
+      "children": [
+        "infinite-scene",
+        "infinite-reading"
+      ],
+      "stepOrder": [
+        "infinite-pair",
+        "infinite-positive",
+        "infinite-challenge",
+        "infinite-conclusion"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "product": {
+      "id": "product",
+      "title": "Product lattices combine coordinates",
+      "level": 1,
+      "children": [
+        "product-scene",
+        "product-reading"
+      ],
+      "stepOrder": [
+        "product-tuple",
+        "product-order",
+        "product-join",
+        "product-meet",
+        "product-complete"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "framework": {
+      "id": "framework",
+      "title": "Specify direction, lattice and transfer",
+      "level": 1,
+      "children": [
+        "framework-scene",
+        "framework-reading"
+      ],
+      "stepOrder": [
+        "framework-direction",
+        "framework-lattice",
+        "framework-transfer",
+        "framework-assemble"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "merge-transfer": {
+      "id": "merge-transfer",
+      "title": "Join inputs before applying the transfer",
+      "level": 1,
+      "children": [
+        "merge-transfer-scene",
+        "merge-transfer-reading"
+      ],
+      "stepOrder": [
+        "merge-transfer-inputs",
+        "merge-transfer-join",
+        "merge-transfer-transfer",
+        "merge-transfer-output"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "monotone": {
+      "id": "monotone",
+      "title": "Monotonicity preserves the order of inputs",
+      "level": 1,
+      "children": [
+        "monotone-scene",
+        "monotone-reading"
+      ],
+      "stepOrder": [
+        "monotone-inputs",
+        "monotone-apply",
+        "monotone-outputs",
+        "monotone-definition"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "theorem": {
+      "id": "theorem",
+      "title": "Monotone iteration reaches an extremum",
+      "level": 1,
+      "children": [
+        "theorem-scene",
+        "theorem-reading"
+      ],
+      "stepOrder": [
+        "theorem-assumptions",
+        "theorem-bottom",
+        "theorem-top",
+        "theorem-compare"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "existence": {
+      "id": "existence",
+      "title": "The ascending chain must stabilize",
+      "level": 1,
+      "children": [
+        "existence-scene",
+        "existence-reading"
+      ],
+      "stepOrder": [
+        "existence-base",
+        "existence-lift",
+        "existence-chain",
+        "existence-stop",
+        "existence-fixed"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "least": {
+      "id": "least",
+      "title": "Every iterate stays below every fixed point",
+      "level": 1,
+      "children": [
+        "least-scene",
+        "least-reading"
+      ],
+      "stepOrder": [
+        "least-other",
+        "least-base",
+        "least-induction",
+        "least-limit",
+        "least-least"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "greatest": {
+      "id": "greatest",
+      "title": "Starting at top gives the dual proof",
+      "level": 1,
+      "children": [
+        "greatest-scene",
+        "greatest-reading"
+      ],
+      "stepOrder": [
+        "greatest-top",
+        "greatest-descend",
+        "greatest-bound",
+        "greatest-greatest"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "prediction": {
+      "id": "prediction",
+      "title": "Predict the fixed point before revealing it",
+      "level": 1,
+      "children": [
+        "prediction-scene",
+        "prediction-reading"
+      ],
+      "stepOrder": [
+        "prediction-question",
+        "prediction-first",
+        "prediction-stable",
+        "prediction-top"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "bridge": {
+      "id": "bridge",
+      "title": "Match the algorithm to the theorem",
+      "level": 1,
+      "children": [
+        "bridge-scene",
+        "bridge-reading"
+      ],
+      "stepOrder": [
+        "bridge-state",
+        "bridge-map",
+        "bridge-conditions",
+        "bridge-answer"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "iteration-scene": {
+      "id": "iteration-scene",
+      "type": "component",
+      "definitionId": "iteration-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "iteration-reading": {
+      "id": "iteration-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "iteration-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An iterative may/forward analysis repeatedly merges predecessor outputs and applies each block’s transfer function. The stopping test is that every OUT value remains unchanged. This lecture asks why that test is eventually reached and how the resulting solution is ordered relative to other solutions."
+            }
+          ]
+        },
+        {
+          "id": "iteration-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 3–4,20–24. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "tuple-scene": {
+      "id": "tuple-scene",
+      "type": "component",
+      "definitionId": "tuple-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "tuple-reading": {
+      "id": "tuple-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "tuple-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For a CFG with k nodes and an analysis value domain V, the tuple X=(OUT[n₁],…,OUT[nₖ]) belongs to Vᵏ. One whole iteration maps such a tuple to another tuple through transfer functions and control-flow handling. Write this whole-iteration map as F:Vᵏ→Vᵏ."
+            }
+          ]
+        },
+        {
+          "id": "tuple-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 5–8. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "fixed-point-scene": {
+      "id": "fixed-point-scene",
+      "type": "component",
+      "definitionId": "fixed-point-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "fixed-point-reading": {
+      "id": "fixed-point-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "fixed-point-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Let X₀ be the initial analysis tuple and Xᵢ₊₁=F(Xᵢ). A tuple X is a fixed point when F(X)=X. Equality of two consecutive whole-analysis tuples is exactly the stopping condition expressed in terms of F."
+            }
+          ]
+        },
+        {
+          "id": "fixed-point-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 9–19. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "questions-scene": {
+      "id": "questions-scene",
+      "type": "component",
+      "definitionId": "questions-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "questions-reading": {
+      "id": "questions-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "questions-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Termination, the existence and multiplicity of fixed points, and the order of the computed solution are distinct questions. Partial orders, lattices and monotonicity provide the mathematical language for answering them under explicit assumptions."
+            }
+          ]
+        },
+        {
+          "id": "questions-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 20–24. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "partial-order-scene": {
+      "id": "partial-order-scene",
+      "type": "component",
+      "definitionId": "partial-order-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "partial-order-reading": {
+      "id": "partial-order-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "partial-order-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A partial order ⊑ on a set P is reflexive, antisymmetric and transitive. Reflexivity gives x⊑x. Antisymmetry gives x=y whenever x⊑y and y⊑x. Transitivity gives x⊑z whenever x⊑y and y⊑z. The pair (P,⊑) is a partially ordered set, or poset."
+            }
+          ]
+        },
+        {
+          "id": "partial-order-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 25–28. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "order-examples-scene": {
+      "id": "order-examples-scene",
+      "type": "component",
+      "definitionId": "order-examples-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "order-examples-reading": {
+      "id": "order-examples-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "order-examples-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Integers ordered by ≤ form a poset, whereas strict < fails reflexivity. On the displayed finite word set, the substring relation is a partial order: in is a substring of sin, and sin is a substring of singing. Some pairs, such as pin and sin, are incomparable."
+            }
+          ]
+        },
+        {
+          "id": "order-examples-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 29–46. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "powerset-scene": {
+      "id": "powerset-scene",
+      "type": "component",
+      "definitionId": "powerset-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "powerset-reading": {
+      "id": "powerset-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "powerset-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The powerset of {a,b,c} consists of its eight subsets. Under ⊆, it forms a poset. Each upward cover edge in the diagram adds one element; paths express transitive inclusion. The singletons {a} and {b} are incomparable. This same diagram will be used to explain bounds, merges and iteration."
+            }
+          ]
+        },
+        {
+          "id": "powerset-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 47–53. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "bounds-scene": {
+      "id": "bounds-scene",
+      "type": "component",
+      "definitionId": "bounds-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "bounds-reading": {
+      "id": "bounds-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "bounds-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For a subset S of a poset P, an upper bound u∈P satisfies x⊑u for every x∈S. A lower bound l∈P satisfies l⊑x for every x∈S. For the selected pair {{a},{b}} in the powerset domain, {a,b} and {a,b,c} are upper bounds, and ∅ is a lower bound."
+            }
+          ]
+        },
+        {
+          "id": "bounds-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 54–59. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "join-meet-scene": {
+      "id": "join-meet-scene",
+      "type": "component",
+      "definitionId": "join-meet-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "join-meet-reading": {
+      "id": "join-meet-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "join-meet-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The join ⊔S is an upper bound below every other upper bound of S. The meet ⊓S is a lower bound above every other lower bound of S. For two elements write x⊔y and x⊓y. Under subset order, {a}⊔{b}={a,b} and {a}⊓{b}=∅."
+            }
+          ]
+        },
+        {
+          "id": "join-meet-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 60–67. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "missing-bound-scene": {
+      "id": "missing-bound-scene",
+      "type": "component",
+      "definitionId": "missing-bound-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "missing-bound-reading": {
+      "id": "missing-bound-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "missing-bound-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Consider the source subposet containing only {a}, {c}, {a,c} and {a,b,c}, ordered by inclusion. The pair {a},{c} has no lower bound inside this poset. When a greatest lower bound does exist it is unique: if g₁ and g₂ are both greatest lower bounds of the same subset, each lies below the other, and antisymmetry gives g₁=g₂. The dual argument applies to joins."
+            }
+          ]
+        },
+        {
+          "id": "missing-bound-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 68–77. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "lattice-scene": {
+      "id": "lattice-scene",
+      "type": "component",
+      "definitionId": "lattice-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "lattice-reading": {
+      "id": "lattice-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "lattice-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A lattice is a poset in which every pair has a join and a meet. Integers under ≤ have maximum as join and minimum as meet. The displayed finite substring poset fails the lattice condition because pin and sin have no common upper element there. The powerset under ⊆ is a lattice with union and intersection."
+            }
+          ]
+        },
+        {
+          "id": "lattice-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 78–85. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "semilattice-scene": {
+      "id": "semilattice-scene",
+      "type": "component",
+      "definitionId": "semilattice-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "semilattice-reading": {
+      "id": "semilattice-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "semilattice-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A join semilattice is a poset in which every pair has a join. A meet semilattice is a poset in which every pair has a meet. A lattice satisfies both guarantees. These definitions require the named operation without excluding existence of the other."
+            }
+          ]
+        },
+        {
+          "id": "semilattice-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 86. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "complete-scene": {
+      "id": "complete-scene",
+      "type": "component",
+      "definitionId": "complete-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "complete-reading": {
+      "id": "complete-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "complete-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A complete lattice supplies a join and a meet for every subset, including the empty subset. It has a greatest element ⊤=⊔P and a least element ⊥=⊓P. In the powerset lattice these are {a,b,c} and ∅. The empty selection has join ⊥ and meet ⊤. Every finite lattice is complete."
+            }
+          ]
+        },
+        {
+          "id": "complete-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 87–95. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "infinite-scene": {
+      "id": "infinite-scene",
+      "type": "component",
+      "definitionId": "infinite-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "infinite-reading": {
+      "id": "infinite-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "infinite-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "In ℤ under ≤, every pair has minimum and maximum, but the subset of all positive integers has no upper bound in ℤ: for any proposed integer u, a larger positive integer exists. Thus it has no join in ℤ. The symbol +∞ does not supply an integer element. This lattice is not complete."
+            }
+          ]
+        },
+        {
+          "id": "infinite-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 89–90. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "product-scene": {
+      "id": "product-scene",
+      "type": "component",
+      "definitionId": "product-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "product-reading": {
+      "id": "product-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "product-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A product lattice has tuples as elements. Tuple order and the join and meet operations are defined coordinate by coordinate using the corresponding factor lattices. A finite product of complete lattices is complete. For illustration, join of ({a},∅) and ({b},{c}) is ({a,b},{c}); their meet is (∅,∅)."
+            }
+          ]
+        },
+        {
+          "id": "product-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 96–101. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "framework-scene": {
+      "id": "framework-scene",
+      "type": "component",
+      "definitionId": "framework-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "framework-reading": {
+      "id": "framework-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "framework-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A dataflow framework consists of a direction D, a lattice L supplying analysis values and a meet or join operation, and a family 𝓕 of transfer functions from the value domain to itself. The whole-iteration map F is built by applying the framework’s operations to the complete tuple of node values."
+            }
+          ]
+        },
+        {
+          "id": "framework-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 102–104. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "merge-transfer-scene": {
+      "id": "merge-transfer-scene",
+      "type": "component",
+      "definitionId": "merge-transfer-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "merge-transfer-reading": {
+      "id": "merge-transfer-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "merge-transfer-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source CFG has predecessors s1 and s3 feeding s2. Their outputs {a} and {b} join by union into IN[s2]={a,b}. The source then shows the local transfer f₂ producing OUT[s2]={a,b,c}. Its statement body is unspecified; the figure presents the supplied input/output pair."
+            }
+          ]
+        },
+        {
+          "id": "merge-transfer-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 105–110. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "monotone-scene": {
+      "id": "monotone-scene",
+      "type": "component",
+      "definitionId": "monotone-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "monotone-reading": {
+      "id": "monotone-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "monotone-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A function g:L→L is monotone when x⊑y implies g(x)⊑g(y). As a mathematical illustration on the powerset lattice, use g(S)=S∪{c}: {a}⊆{a,b} maps to {a,c}⊆{a,b,c}. The definition compares two ordered inputs and their images."
+            }
+          ]
+        },
+        {
+          "id": "monotone-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 111–116. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "theorem-scene": {
+      "id": "theorem-scene",
+      "type": "component",
+      "definitionId": "theorem-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "theorem-reading": {
+      "id": "theorem-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "theorem-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For a monotone self-map f on a finite complete lattice, iterating from ⊥ reaches its least fixed point, and iterating from ⊤ reaches its greatest fixed point. These extrema are taken in the declared lattice order. The least and greatest fixed points may differ."
+            }
+          ]
+        },
+        {
+          "id": "theorem-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 117–121,134. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "existence-scene": {
+      "id": "existence-scene",
+      "type": "component",
+      "definitionId": "existence-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "existence-reading": {
+      "id": "existence-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "existence-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Bottom satisfies ⊥⊑f(⊥). Monotonicity repeatedly lifts this comparison, producing ⊥⊑f(⊥)⊑f²(⊥)⊑…. Because the lattice is finite, this ascending sequence eventually has equal consecutive elements. If X=fᵏ(⊥)=fᵏ⁺¹(⊥), then f(X)=X."
+            }
+          ]
+        },
+        {
+          "id": "existence-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 122–125. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "least-scene": {
+      "id": "least-scene",
+      "type": "component",
+      "definitionId": "least-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "least-reading": {
+      "id": "least-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "least-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Let x be any fixed point. Bottom lies below x. If fⁱ(⊥)⊑x, monotonicity and f(x)=x give fⁱ⁺¹(⊥)⊑x. By induction every iterate lies below x, including the stabilized value. Since x was arbitrary, that value is the least fixed point."
+            }
+          ]
+        },
+        {
+          "id": "least-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 126–133. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "greatest-scene": {
+      "id": "greatest-scene",
+      "type": "component",
+      "definitionId": "greatest-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "greatest-reading": {
+      "id": "greatest-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "greatest-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "From top, f(⊤)⊑⊤ and monotonicity yields a descending chain. Finiteness forces stabilization. Any fixed point x lies below top, and applying monotonicity inductively keeps x below every iterate. The stabilized value is therefore the greatest fixed point."
+            }
+          ]
+        },
+        {
+          "id": "greatest-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 120,133–134. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "prediction-scene": {
+      "id": "prediction-scene",
+      "type": "component",
+      "definitionId": "prediction-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "prediction-reading": {
+      "id": "prediction-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "prediction-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Use the illustrative monotone map g(S)=S∪{c} on the complete powerset lattice. From ∅ the sequence is ∅, {c}, {c}, so the least fixed point is {c}. From {a,b,c}, the first update returns {a,b,c}, so that is the greatest fixed point. All sets containing c are fixed points of this map."
+            }
+          ]
+        },
+        {
+          "id": "prediction-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 116–120. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "bridge-scene": {
+      "id": "bridge-scene",
+      "type": "component",
+      "definitionId": "bridge-scene-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "bridge-reading": {
+      "id": "bridge-reading",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "bridge-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "To apply the theorem to a specific dataflow algorithm, identify the product lattice of whole-analysis states, the complete iteration map F, the initialization and the relevant finiteness and monotonicity properties. Under those assumptions, bottom iteration reaches the least fixed point and top iteration reaches the greatest. Relating the algorithm to these assumptions is the next step in the source course."
+            }
+          ]
+        },
+        {
+          "id": "bridge-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis5.pdf, pp. 135–137. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "iteration-question": {
+      "id": "iteration-question",
+      "sectionId": "iteration",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "iteration-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "iteration-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "iteration-question-n"
+      ]
+    },
+    "iteration-repeat": {
+      "id": "iteration-repeat",
+      "sectionId": "iteration",
+      "title": "repeat",
+      "visuals": [
+        {
+          "blockId": "iteration-scene",
+          "visible": true,
+          "state": "repeat"
+        },
+        {
+          "blockId": "iteration-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "iteration-repeat-n"
+      ]
+    },
+    "iteration-goal": {
+      "id": "iteration-goal",
+      "sectionId": "iteration",
+      "title": "goal",
+      "visuals": [
+        {
+          "blockId": "iteration-scene",
+          "visible": true,
+          "state": "goal"
+        },
+        {
+          "blockId": "iteration-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "iteration-goal-n"
+      ]
+    },
+    "tuple-nodes": {
+      "id": "tuple-nodes",
+      "sectionId": "tuple",
+      "title": "nodes",
+      "visuals": [
+        {
+          "blockId": "tuple-scene",
+          "visible": true,
+          "state": "nodes"
+        },
+        {
+          "blockId": "tuple-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "tuple-nodes-n"
+      ]
+    },
+    "tuple-collect": {
+      "id": "tuple-collect",
+      "sectionId": "tuple",
+      "title": "collect",
+      "visuals": [
+        {
+          "blockId": "tuple-scene",
+          "visible": true,
+          "state": "collect"
+        },
+        {
+          "blockId": "tuple-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "tuple-collect-n"
+      ]
+    },
+    "tuple-map": {
+      "id": "tuple-map",
+      "sectionId": "tuple",
+      "title": "map",
+      "visuals": [
+        {
+          "blockId": "tuple-scene",
+          "visible": true,
+          "state": "map"
+        },
+        {
+          "blockId": "tuple-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "tuple-map-n"
+      ]
+    },
+    "tuple-domain": {
+      "id": "tuple-domain",
+      "sectionId": "tuple",
+      "title": "domain",
+      "visuals": [
+        {
+          "blockId": "tuple-scene",
+          "visible": true,
+          "state": "domain"
+        },
+        {
+          "blockId": "tuple-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "tuple-domain-n"
+      ]
+    },
+    "fixed-point-initial": {
+      "id": "fixed-point-initial",
+      "sectionId": "fixed-point",
+      "title": "initial",
+      "visuals": [
+        {
+          "blockId": "fixed-point-scene",
+          "visible": true,
+          "state": "initial"
+        },
+        {
+          "blockId": "fixed-point-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-initial-n"
+      ]
+    },
+    "fixed-point-iterate": {
+      "id": "fixed-point-iterate",
+      "sectionId": "fixed-point",
+      "title": "iterate",
+      "visuals": [
+        {
+          "blockId": "fixed-point-scene",
+          "visible": true,
+          "state": "iterate"
+        },
+        {
+          "blockId": "fixed-point-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-iterate-n"
+      ]
+    },
+    "fixed-point-equal": {
+      "id": "fixed-point-equal",
+      "sectionId": "fixed-point",
+      "title": "equal",
+      "visuals": [
+        {
+          "blockId": "fixed-point-scene",
+          "visible": true,
+          "state": "equal"
+        },
+        {
+          "blockId": "fixed-point-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-equal-n"
+      ]
+    },
+    "fixed-point-name": {
+      "id": "fixed-point-name",
+      "sectionId": "fixed-point",
+      "title": "name",
+      "visuals": [
+        {
+          "blockId": "fixed-point-scene",
+          "visible": true,
+          "state": "name"
+        },
+        {
+          "blockId": "fixed-point-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-name-n"
+      ]
+    },
+    "questions-terminate": {
+      "id": "questions-terminate",
+      "sectionId": "questions",
+      "title": "terminate",
+      "visuals": [
+        {
+          "blockId": "questions-scene",
+          "visible": true,
+          "state": "terminate"
+        },
+        {
+          "blockId": "questions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "questions-terminate-n"
+      ]
+    },
+    "questions-solutions": {
+      "id": "questions-solutions",
+      "sectionId": "questions",
+      "title": "solutions",
+      "visuals": [
+        {
+          "blockId": "questions-scene",
+          "visible": true,
+          "state": "solutions"
+        },
+        {
+          "blockId": "questions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "questions-solutions-n"
+      ]
+    },
+    "questions-extreme": {
+      "id": "questions-extreme",
+      "sectionId": "questions",
+      "title": "extreme",
+      "visuals": [
+        {
+          "blockId": "questions-scene",
+          "visible": true,
+          "state": "extreme"
+        },
+        {
+          "blockId": "questions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "questions-extreme-n"
+      ]
+    },
+    "questions-route": {
+      "id": "questions-route",
+      "sectionId": "questions",
+      "title": "route",
+      "visuals": [
+        {
+          "blockId": "questions-scene",
+          "visible": true,
+          "state": "route"
+        },
+        {
+          "blockId": "questions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "questions-route-n"
+      ]
+    },
+    "partial-order-reflexive": {
+      "id": "partial-order-reflexive",
+      "sectionId": "partial-order",
+      "title": "reflexive",
+      "visuals": [
+        {
+          "blockId": "partial-order-scene",
+          "visible": true,
+          "state": "reflexive"
+        },
+        {
+          "blockId": "partial-order-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "partial-order-reflexive-n"
+      ]
+    },
+    "partial-order-antisymmetric": {
+      "id": "partial-order-antisymmetric",
+      "sectionId": "partial-order",
+      "title": "antisymmetric",
+      "visuals": [
+        {
+          "blockId": "partial-order-scene",
+          "visible": true,
+          "state": "antisymmetric"
+        },
+        {
+          "blockId": "partial-order-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "partial-order-antisymmetric-n"
+      ]
+    },
+    "partial-order-transitive": {
+      "id": "partial-order-transitive",
+      "sectionId": "partial-order",
+      "title": "transitive",
+      "visuals": [
+        {
+          "blockId": "partial-order-scene",
+          "visible": true,
+          "state": "transitive"
+        },
+        {
+          "blockId": "partial-order-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "partial-order-transitive-n"
+      ]
+    },
+    "partial-order-poset": {
+      "id": "partial-order-poset",
+      "sectionId": "partial-order",
+      "title": "poset",
+      "visuals": [
+        {
+          "blockId": "partial-order-scene",
+          "visible": true,
+          "state": "poset"
+        },
+        {
+          "blockId": "partial-order-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "partial-order-poset-n"
+      ]
+    },
+    "order-examples-integers": {
+      "id": "order-examples-integers",
+      "sectionId": "order-examples",
+      "title": "integers",
+      "visuals": [
+        {
+          "blockId": "order-examples-scene",
+          "visible": true,
+          "state": "integers"
+        },
+        {
+          "blockId": "order-examples-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "order-examples-integers-n"
+      ]
+    },
+    "order-examples-strict": {
+      "id": "order-examples-strict",
+      "sectionId": "order-examples",
+      "title": "strict",
+      "visuals": [
+        {
+          "blockId": "order-examples-scene",
+          "visible": true,
+          "state": "strict"
+        },
+        {
+          "blockId": "order-examples-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "order-examples-strict-n"
+      ]
+    },
+    "order-examples-substring": {
+      "id": "order-examples-substring",
+      "sectionId": "order-examples",
+      "title": "substring",
+      "visuals": [
+        {
+          "blockId": "order-examples-scene",
+          "visible": true,
+          "state": "substring"
+        },
+        {
+          "blockId": "order-examples-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "order-examples-substring-n"
+      ]
+    },
+    "order-examples-incomparable": {
+      "id": "order-examples-incomparable",
+      "sectionId": "order-examples",
+      "title": "incomparable",
+      "visuals": [
+        {
+          "blockId": "order-examples-scene",
+          "visible": true,
+          "state": "incomparable"
+        },
+        {
+          "blockId": "order-examples-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "order-examples-incomparable-n"
+      ]
+    },
+    "powerset-sets": {
+      "id": "powerset-sets",
+      "sectionId": "powerset",
+      "title": "sets",
+      "visuals": [
+        {
+          "blockId": "powerset-scene",
+          "visible": true,
+          "state": "sets"
+        },
+        {
+          "blockId": "powerset-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "powerset-sets-n"
+      ]
+    },
+    "powerset-order": {
+      "id": "powerset-order",
+      "sectionId": "powerset",
+      "title": "order",
+      "visuals": [
+        {
+          "blockId": "powerset-scene",
+          "visible": true,
+          "state": "order"
+        },
+        {
+          "blockId": "powerset-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "powerset-order-n"
+      ]
+    },
+    "powerset-compare": {
+      "id": "powerset-compare",
+      "sectionId": "powerset",
+      "title": "compare",
+      "visuals": [
+        {
+          "blockId": "powerset-scene",
+          "visible": true,
+          "state": "compare"
+        },
+        {
+          "blockId": "powerset-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "powerset-compare-n"
+      ]
+    },
+    "powerset-incomparable": {
+      "id": "powerset-incomparable",
+      "sectionId": "powerset",
+      "title": "incomparable",
+      "visuals": [
+        {
+          "blockId": "powerset-scene",
+          "visible": true,
+          "state": "incomparable"
+        },
+        {
+          "blockId": "powerset-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "powerset-incomparable-n"
+      ]
+    },
+    "bounds-select": {
+      "id": "bounds-select",
+      "sectionId": "bounds",
+      "title": "select",
+      "visuals": [
+        {
+          "blockId": "bounds-scene",
+          "visible": true,
+          "state": "select"
+        },
+        {
+          "blockId": "bounds-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bounds-select-n"
+      ]
+    },
+    "bounds-upper": {
+      "id": "bounds-upper",
+      "sectionId": "bounds",
+      "title": "upper",
+      "visuals": [
+        {
+          "blockId": "bounds-scene",
+          "visible": true,
+          "state": "upper"
+        },
+        {
+          "blockId": "bounds-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bounds-upper-n"
+      ]
+    },
+    "bounds-lower": {
+      "id": "bounds-lower",
+      "sectionId": "bounds",
+      "title": "lower",
+      "visuals": [
+        {
+          "blockId": "bounds-scene",
+          "visible": true,
+          "state": "lower"
+        },
+        {
+          "blockId": "bounds-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bounds-lower-n"
+      ]
+    },
+    "bounds-ambient": {
+      "id": "bounds-ambient",
+      "sectionId": "bounds",
+      "title": "ambient",
+      "visuals": [
+        {
+          "blockId": "bounds-scene",
+          "visible": true,
+          "state": "ambient"
+        },
+        {
+          "blockId": "bounds-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bounds-ambient-n"
+      ]
+    },
+    "join-meet-candidates": {
+      "id": "join-meet-candidates",
+      "sectionId": "join-meet",
+      "title": "candidates",
+      "visuals": [
+        {
+          "blockId": "join-meet-scene",
+          "visible": true,
+          "state": "candidates"
+        },
+        {
+          "blockId": "join-meet-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "join-meet-candidates-n"
+      ]
+    },
+    "join-meet-join": {
+      "id": "join-meet-join",
+      "sectionId": "join-meet",
+      "title": "join",
+      "visuals": [
+        {
+          "blockId": "join-meet-scene",
+          "visible": true,
+          "state": "join"
+        },
+        {
+          "blockId": "join-meet-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "join-meet-join-n"
+      ]
+    },
+    "join-meet-meet": {
+      "id": "join-meet-meet",
+      "sectionId": "join-meet",
+      "title": "meet",
+      "visuals": [
+        {
+          "blockId": "join-meet-scene",
+          "visible": true,
+          "state": "meet"
+        },
+        {
+          "blockId": "join-meet-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "join-meet-meet-n"
+      ]
+    },
+    "join-meet-operators": {
+      "id": "join-meet-operators",
+      "sectionId": "join-meet",
+      "title": "operators",
+      "visuals": [
+        {
+          "blockId": "join-meet-scene",
+          "visible": true,
+          "state": "operators"
+        },
+        {
+          "blockId": "join-meet-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "join-meet-operators-n"
+      ]
+    },
+    "missing-bound-subposet": {
+      "id": "missing-bound-subposet",
+      "sectionId": "missing-bound",
+      "title": "subposet",
+      "visuals": [
+        {
+          "blockId": "missing-bound-scene",
+          "visible": true,
+          "state": "subposet"
+        },
+        {
+          "blockId": "missing-bound-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "missing-bound-subposet-n"
+      ]
+    },
+    "missing-bound-missing": {
+      "id": "missing-bound-missing",
+      "sectionId": "missing-bound",
+      "title": "missing",
+      "visuals": [
+        {
+          "blockId": "missing-bound-scene",
+          "visible": true,
+          "state": "missing"
+        },
+        {
+          "blockId": "missing-bound-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "missing-bound-missing-n"
+      ]
+    },
+    "missing-bound-assume": {
+      "id": "missing-bound-assume",
+      "sectionId": "missing-bound",
+      "title": "assume",
+      "visuals": [
+        {
+          "blockId": "missing-bound-scene",
+          "visible": true,
+          "state": "assume"
+        },
+        {
+          "blockId": "missing-bound-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "missing-bound-assume-n"
+      ]
+    },
+    "missing-bound-unique": {
+      "id": "missing-bound-unique",
+      "sectionId": "missing-bound",
+      "title": "unique",
+      "visuals": [
+        {
+          "blockId": "missing-bound-scene",
+          "visible": true,
+          "state": "unique"
+        },
+        {
+          "blockId": "missing-bound-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "missing-bound-unique-n"
+      ]
+    },
+    "lattice-definition": {
+      "id": "lattice-definition",
+      "sectionId": "lattice",
+      "title": "definition",
+      "visuals": [
+        {
+          "blockId": "lattice-scene",
+          "visible": true,
+          "state": "definition"
+        },
+        {
+          "blockId": "lattice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "lattice-definition-n"
+      ]
+    },
+    "lattice-integers": {
+      "id": "lattice-integers",
+      "sectionId": "lattice",
+      "title": "integers",
+      "visuals": [
+        {
+          "blockId": "lattice-scene",
+          "visible": true,
+          "state": "integers"
+        },
+        {
+          "blockId": "lattice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "lattice-integers-n"
+      ]
+    },
+    "lattice-words": {
+      "id": "lattice-words",
+      "sectionId": "lattice",
+      "title": "words",
+      "visuals": [
+        {
+          "blockId": "lattice-scene",
+          "visible": true,
+          "state": "words"
+        },
+        {
+          "blockId": "lattice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "lattice-words-n"
+      ]
+    },
+    "lattice-powerset": {
+      "id": "lattice-powerset",
+      "sectionId": "lattice",
+      "title": "powerset",
+      "visuals": [
+        {
+          "blockId": "lattice-scene",
+          "visible": true,
+          "state": "powerset"
+        },
+        {
+          "blockId": "lattice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "lattice-powerset-n"
+      ]
+    },
+    "semilattice-join": {
+      "id": "semilattice-join",
+      "sectionId": "semilattice",
+      "title": "join",
+      "visuals": [
+        {
+          "blockId": "semilattice-scene",
+          "visible": true,
+          "state": "join"
+        },
+        {
+          "blockId": "semilattice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "semilattice-join-n"
+      ]
+    },
+    "semilattice-meet": {
+      "id": "semilattice-meet",
+      "sectionId": "semilattice",
+      "title": "meet",
+      "visuals": [
+        {
+          "blockId": "semilattice-scene",
+          "visible": true,
+          "state": "meet"
+        },
+        {
+          "blockId": "semilattice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "semilattice-meet-n"
+      ]
+    },
+    "semilattice-both": {
+      "id": "semilattice-both",
+      "sectionId": "semilattice",
+      "title": "both",
+      "visuals": [
+        {
+          "blockId": "semilattice-scene",
+          "visible": true,
+          "state": "both"
+        },
+        {
+          "blockId": "semilattice-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "semilattice-both-n"
+      ]
+    },
+    "complete-pair": {
+      "id": "complete-pair",
+      "sectionId": "complete",
+      "title": "pair",
+      "visuals": [
+        {
+          "blockId": "complete-scene",
+          "visible": true,
+          "state": "pair"
+        },
+        {
+          "blockId": "complete-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "complete-pair-n"
+      ]
+    },
+    "complete-subset": {
+      "id": "complete-subset",
+      "sectionId": "complete",
+      "title": "subset",
+      "visuals": [
+        {
+          "blockId": "complete-scene",
+          "visible": true,
+          "state": "subset"
+        },
+        {
+          "blockId": "complete-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "complete-subset-n"
+      ]
+    },
+    "complete-extrema": {
+      "id": "complete-extrema",
+      "sectionId": "complete",
+      "title": "extrema",
+      "visuals": [
+        {
+          "blockId": "complete-scene",
+          "visible": true,
+          "state": "extrema"
+        },
+        {
+          "blockId": "complete-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "complete-extrema-n"
+      ]
+    },
+    "complete-finite": {
+      "id": "complete-finite",
+      "sectionId": "complete",
+      "title": "finite",
+      "visuals": [
+        {
+          "blockId": "complete-scene",
+          "visible": true,
+          "state": "finite"
+        },
+        {
+          "blockId": "complete-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "complete-finite-n"
+      ]
+    },
+    "infinite-pair": {
+      "id": "infinite-pair",
+      "sectionId": "infinite",
+      "title": "pair",
+      "visuals": [
+        {
+          "blockId": "infinite-scene",
+          "visible": true,
+          "state": "pair"
+        },
+        {
+          "blockId": "infinite-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "infinite-pair-n"
+      ]
+    },
+    "infinite-positive": {
+      "id": "infinite-positive",
+      "sectionId": "infinite",
+      "title": "positive",
+      "visuals": [
+        {
+          "blockId": "infinite-scene",
+          "visible": true,
+          "state": "positive"
+        },
+        {
+          "blockId": "infinite-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "infinite-positive-n"
+      ]
+    },
+    "infinite-challenge": {
+      "id": "infinite-challenge",
+      "sectionId": "infinite",
+      "title": "challenge",
+      "visuals": [
+        {
+          "blockId": "infinite-scene",
+          "visible": true,
+          "state": "challenge"
+        },
+        {
+          "blockId": "infinite-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "infinite-challenge-n"
+      ]
+    },
+    "infinite-conclusion": {
+      "id": "infinite-conclusion",
+      "sectionId": "infinite",
+      "title": "conclusion",
+      "visuals": [
+        {
+          "blockId": "infinite-scene",
+          "visible": true,
+          "state": "conclusion"
+        },
+        {
+          "blockId": "infinite-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "infinite-conclusion-n"
+      ]
+    },
+    "product-tuple": {
+      "id": "product-tuple",
+      "sectionId": "product",
+      "title": "tuple",
+      "visuals": [
+        {
+          "blockId": "product-scene",
+          "visible": true,
+          "state": "tuple"
+        },
+        {
+          "blockId": "product-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "product-tuple-n"
+      ]
+    },
+    "product-order": {
+      "id": "product-order",
+      "sectionId": "product",
+      "title": "order",
+      "visuals": [
+        {
+          "blockId": "product-scene",
+          "visible": true,
+          "state": "order"
+        },
+        {
+          "blockId": "product-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "product-order-n"
+      ]
+    },
+    "product-join": {
+      "id": "product-join",
+      "sectionId": "product",
+      "title": "join",
+      "visuals": [
+        {
+          "blockId": "product-scene",
+          "visible": true,
+          "state": "join"
+        },
+        {
+          "blockId": "product-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "product-join-n"
+      ]
+    },
+    "product-meet": {
+      "id": "product-meet",
+      "sectionId": "product",
+      "title": "meet",
+      "visuals": [
+        {
+          "blockId": "product-scene",
+          "visible": true,
+          "state": "meet"
+        },
+        {
+          "blockId": "product-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "product-meet-n"
+      ]
+    },
+    "product-complete": {
+      "id": "product-complete",
+      "sectionId": "product",
+      "title": "complete",
+      "visuals": [
+        {
+          "blockId": "product-scene",
+          "visible": true,
+          "state": "complete"
+        },
+        {
+          "blockId": "product-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "product-complete-n"
+      ]
+    },
+    "framework-direction": {
+      "id": "framework-direction",
+      "sectionId": "framework",
+      "title": "direction",
+      "visuals": [
+        {
+          "blockId": "framework-scene",
+          "visible": true,
+          "state": "direction"
+        },
+        {
+          "blockId": "framework-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "framework-direction-n"
+      ]
+    },
+    "framework-lattice": {
+      "id": "framework-lattice",
+      "sectionId": "framework",
+      "title": "lattice",
+      "visuals": [
+        {
+          "blockId": "framework-scene",
+          "visible": true,
+          "state": "lattice"
+        },
+        {
+          "blockId": "framework-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "framework-lattice-n"
+      ]
+    },
+    "framework-transfer": {
+      "id": "framework-transfer",
+      "sectionId": "framework",
+      "title": "transfer",
+      "visuals": [
+        {
+          "blockId": "framework-scene",
+          "visible": true,
+          "state": "transfer"
+        },
+        {
+          "blockId": "framework-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "framework-transfer-n"
+      ]
+    },
+    "framework-assemble": {
+      "id": "framework-assemble",
+      "sectionId": "framework",
+      "title": "assemble",
+      "visuals": [
+        {
+          "blockId": "framework-scene",
+          "visible": true,
+          "state": "assemble"
+        },
+        {
+          "blockId": "framework-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "framework-assemble-n"
+      ]
+    },
+    "merge-transfer-inputs": {
+      "id": "merge-transfer-inputs",
+      "sectionId": "merge-transfer",
+      "title": "inputs",
+      "visuals": [
+        {
+          "blockId": "merge-transfer-scene",
+          "visible": true,
+          "state": "inputs"
+        },
+        {
+          "blockId": "merge-transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "merge-transfer-inputs-n"
+      ]
+    },
+    "merge-transfer-join": {
+      "id": "merge-transfer-join",
+      "sectionId": "merge-transfer",
+      "title": "join",
+      "visuals": [
+        {
+          "blockId": "merge-transfer-scene",
+          "visible": true,
+          "state": "join"
+        },
+        {
+          "blockId": "merge-transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "merge-transfer-join-n"
+      ]
+    },
+    "merge-transfer-transfer": {
+      "id": "merge-transfer-transfer",
+      "sectionId": "merge-transfer",
+      "title": "transfer",
+      "visuals": [
+        {
+          "blockId": "merge-transfer-scene",
+          "visible": true,
+          "state": "transfer"
+        },
+        {
+          "blockId": "merge-transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "merge-transfer-transfer-n"
+      ]
+    },
+    "merge-transfer-output": {
+      "id": "merge-transfer-output",
+      "sectionId": "merge-transfer",
+      "title": "output",
+      "visuals": [
+        {
+          "blockId": "merge-transfer-scene",
+          "visible": true,
+          "state": "output"
+        },
+        {
+          "blockId": "merge-transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "merge-transfer-output-n"
+      ]
+    },
+    "monotone-inputs": {
+      "id": "monotone-inputs",
+      "sectionId": "monotone",
+      "title": "inputs",
+      "visuals": [
+        {
+          "blockId": "monotone-scene",
+          "visible": true,
+          "state": "inputs"
+        },
+        {
+          "blockId": "monotone-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "monotone-inputs-n"
+      ]
+    },
+    "monotone-apply": {
+      "id": "monotone-apply",
+      "sectionId": "monotone",
+      "title": "apply",
+      "visuals": [
+        {
+          "blockId": "monotone-scene",
+          "visible": true,
+          "state": "apply"
+        },
+        {
+          "blockId": "monotone-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "monotone-apply-n"
+      ]
+    },
+    "monotone-outputs": {
+      "id": "monotone-outputs",
+      "sectionId": "monotone",
+      "title": "outputs",
+      "visuals": [
+        {
+          "blockId": "monotone-scene",
+          "visible": true,
+          "state": "outputs"
+        },
+        {
+          "blockId": "monotone-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "monotone-outputs-n"
+      ]
+    },
+    "monotone-definition": {
+      "id": "monotone-definition",
+      "sectionId": "monotone",
+      "title": "definition",
+      "visuals": [
+        {
+          "blockId": "monotone-scene",
+          "visible": true,
+          "state": "definition"
+        },
+        {
+          "blockId": "monotone-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "monotone-definition-n"
+      ]
+    },
+    "theorem-assumptions": {
+      "id": "theorem-assumptions",
+      "sectionId": "theorem",
+      "title": "assumptions",
+      "visuals": [
+        {
+          "blockId": "theorem-scene",
+          "visible": true,
+          "state": "assumptions"
+        },
+        {
+          "blockId": "theorem-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "theorem-assumptions-n"
+      ]
+    },
+    "theorem-bottom": {
+      "id": "theorem-bottom",
+      "sectionId": "theorem",
+      "title": "bottom",
+      "visuals": [
+        {
+          "blockId": "theorem-scene",
+          "visible": true,
+          "state": "bottom"
+        },
+        {
+          "blockId": "theorem-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "theorem-bottom-n"
+      ]
+    },
+    "theorem-top": {
+      "id": "theorem-top",
+      "sectionId": "theorem",
+      "title": "top",
+      "visuals": [
+        {
+          "blockId": "theorem-scene",
+          "visible": true,
+          "state": "top"
+        },
+        {
+          "blockId": "theorem-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "theorem-top-n"
+      ]
+    },
+    "theorem-compare": {
+      "id": "theorem-compare",
+      "sectionId": "theorem",
+      "title": "compare",
+      "visuals": [
+        {
+          "blockId": "theorem-scene",
+          "visible": true,
+          "state": "compare"
+        },
+        {
+          "blockId": "theorem-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "theorem-compare-n"
+      ]
+    },
+    "existence-base": {
+      "id": "existence-base",
+      "sectionId": "existence",
+      "title": "base",
+      "visuals": [
+        {
+          "blockId": "existence-scene",
+          "visible": true,
+          "state": "base"
+        },
+        {
+          "blockId": "existence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "existence-base-n"
+      ]
+    },
+    "existence-lift": {
+      "id": "existence-lift",
+      "sectionId": "existence",
+      "title": "lift",
+      "visuals": [
+        {
+          "blockId": "existence-scene",
+          "visible": true,
+          "state": "lift"
+        },
+        {
+          "blockId": "existence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "existence-lift-n"
+      ]
+    },
+    "existence-chain": {
+      "id": "existence-chain",
+      "sectionId": "existence",
+      "title": "chain",
+      "visuals": [
+        {
+          "blockId": "existence-scene",
+          "visible": true,
+          "state": "chain"
+        },
+        {
+          "blockId": "existence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "existence-chain-n"
+      ]
+    },
+    "existence-stop": {
+      "id": "existence-stop",
+      "sectionId": "existence",
+      "title": "stop",
+      "visuals": [
+        {
+          "blockId": "existence-scene",
+          "visible": true,
+          "state": "stop"
+        },
+        {
+          "blockId": "existence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "existence-stop-n"
+      ]
+    },
+    "existence-fixed": {
+      "id": "existence-fixed",
+      "sectionId": "existence",
+      "title": "fixed",
+      "visuals": [
+        {
+          "blockId": "existence-scene",
+          "visible": true,
+          "state": "fixed"
+        },
+        {
+          "blockId": "existence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "existence-fixed-n"
+      ]
+    },
+    "least-other": {
+      "id": "least-other",
+      "sectionId": "least",
+      "title": "other",
+      "visuals": [
+        {
+          "blockId": "least-scene",
+          "visible": true,
+          "state": "other"
+        },
+        {
+          "blockId": "least-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "least-other-n"
+      ]
+    },
+    "least-base": {
+      "id": "least-base",
+      "sectionId": "least",
+      "title": "base",
+      "visuals": [
+        {
+          "blockId": "least-scene",
+          "visible": true,
+          "state": "base"
+        },
+        {
+          "blockId": "least-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "least-base-n"
+      ]
+    },
+    "least-induction": {
+      "id": "least-induction",
+      "sectionId": "least",
+      "title": "induction",
+      "visuals": [
+        {
+          "blockId": "least-scene",
+          "visible": true,
+          "state": "induction"
+        },
+        {
+          "blockId": "least-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "least-induction-n"
+      ]
+    },
+    "least-limit": {
+      "id": "least-limit",
+      "sectionId": "least",
+      "title": "limit",
+      "visuals": [
+        {
+          "blockId": "least-scene",
+          "visible": true,
+          "state": "limit"
+        },
+        {
+          "blockId": "least-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "least-limit-n"
+      ]
+    },
+    "least-least": {
+      "id": "least-least",
+      "sectionId": "least",
+      "title": "least",
+      "visuals": [
+        {
+          "blockId": "least-scene",
+          "visible": true,
+          "state": "least"
+        },
+        {
+          "blockId": "least-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "least-least-n"
+      ]
+    },
+    "greatest-top": {
+      "id": "greatest-top",
+      "sectionId": "greatest",
+      "title": "top",
+      "visuals": [
+        {
+          "blockId": "greatest-scene",
+          "visible": true,
+          "state": "top"
+        },
+        {
+          "blockId": "greatest-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "greatest-top-n"
+      ]
+    },
+    "greatest-descend": {
+      "id": "greatest-descend",
+      "sectionId": "greatest",
+      "title": "descend",
+      "visuals": [
+        {
+          "blockId": "greatest-scene",
+          "visible": true,
+          "state": "descend"
+        },
+        {
+          "blockId": "greatest-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "greatest-descend-n"
+      ]
+    },
+    "greatest-bound": {
+      "id": "greatest-bound",
+      "sectionId": "greatest",
+      "title": "bound",
+      "visuals": [
+        {
+          "blockId": "greatest-scene",
+          "visible": true,
+          "state": "bound"
+        },
+        {
+          "blockId": "greatest-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "greatest-bound-n"
+      ]
+    },
+    "greatest-greatest": {
+      "id": "greatest-greatest",
+      "sectionId": "greatest",
+      "title": "greatest",
+      "visuals": [
+        {
+          "blockId": "greatest-scene",
+          "visible": true,
+          "state": "greatest"
+        },
+        {
+          "blockId": "greatest-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "greatest-greatest-n"
+      ]
+    },
+    "prediction-question": {
+      "id": "prediction-question",
+      "sectionId": "prediction",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "prediction-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "prediction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "prediction-question-n"
+      ]
+    },
+    "prediction-first": {
+      "id": "prediction-first",
+      "sectionId": "prediction",
+      "title": "first",
+      "visuals": [
+        {
+          "blockId": "prediction-scene",
+          "visible": true,
+          "state": "first"
+        },
+        {
+          "blockId": "prediction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "prediction-first-n"
+      ]
+    },
+    "prediction-stable": {
+      "id": "prediction-stable",
+      "sectionId": "prediction",
+      "title": "stable",
+      "visuals": [
+        {
+          "blockId": "prediction-scene",
+          "visible": true,
+          "state": "stable"
+        },
+        {
+          "blockId": "prediction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "prediction-stable-n"
+      ]
+    },
+    "prediction-top": {
+      "id": "prediction-top",
+      "sectionId": "prediction",
+      "title": "top",
+      "visuals": [
+        {
+          "blockId": "prediction-scene",
+          "visible": true,
+          "state": "top"
+        },
+        {
+          "blockId": "prediction-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "prediction-top-n"
+      ]
+    },
+    "bridge-state": {
+      "id": "bridge-state",
+      "sectionId": "bridge",
+      "title": "state",
+      "visuals": [
+        {
+          "blockId": "bridge-scene",
+          "visible": true,
+          "state": "state"
+        },
+        {
+          "blockId": "bridge-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bridge-state-n"
+      ]
+    },
+    "bridge-map": {
+      "id": "bridge-map",
+      "sectionId": "bridge",
+      "title": "map",
+      "visuals": [
+        {
+          "blockId": "bridge-scene",
+          "visible": true,
+          "state": "map"
+        },
+        {
+          "blockId": "bridge-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bridge-map-n"
+      ]
+    },
+    "bridge-conditions": {
+      "id": "bridge-conditions",
+      "sectionId": "bridge",
+      "title": "conditions",
+      "visuals": [
+        {
+          "blockId": "bridge-scene",
+          "visible": true,
+          "state": "conditions"
+        },
+        {
+          "blockId": "bridge-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bridge-conditions-n"
+      ]
+    },
+    "bridge-answer": {
+      "id": "bridge-answer",
+      "sectionId": "bridge",
+      "title": "answer",
+      "visuals": [
+        {
+          "blockId": "bridge-scene",
+          "visible": true,
+          "state": "answer"
+        },
+        {
+          "blockId": "bridge-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bridge-answer-n"
+      ]
+    }
+  },
+  "narrations": {
+    "iteration-question-n": {
+      "id": "iteration-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The familiar dataflow algorithm updates IN from predecessor outputs and then updates OUT using gen and kill. Each pass may change the analysis results. What guarantees that repeatedly doing this will eventually stop?"
+        }
+      ]
+    },
+    "iteration-repeat-n": {
+      "id": "iteration-repeat-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow the output around the loop: the current analysis results become the input to the next pass. The algorithm continues while some OUT value changes. We will study this repeated update as a mathematical function."
+        }
+      ]
+    },
+    "iteration-goal-n": {
+      "id": "iteration-goal-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Three questions guide this lecture: does a solution exist, which solution does iteration find, and when is it reached? We first need a way to compare analysis results and combine them."
+        }
+      ]
+    },
+    "tuple-nodes-n": {
+      "id": "tuple-nodes-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An analysis state records the OUT value at every CFG node. These three nodes illustrate the general case of k nodes; the values describe analysis results rather than a concrete program execution."
+        }
+      ]
+    },
+    "tuple-collect-n": {
+      "id": "tuple-collect-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Collect the same OUT values into matching tuple slots. One tuple now records the entire analysis, so we can compare complete passes by comparing tuples rather than inspecting separate tables."
+        }
+      ]
+    },
+    "tuple-map-n": {
+      "id": "tuple-map-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "One full iteration performs the transfer and control-flow operations, mapping the current tuple X to a new tuple X prime. Call this complete update F. The individual block transfer functions are parts of this update."
+        }
+      ]
+    },
+    "tuple-domain-n": {
+      "id": "tuple-domain-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "If each node’s analysis value lies in V and there are k nodes, the whole state lies in the product V to the k. Therefore F maps V to the k back into itself."
+        }
+      ]
+    },
+    "fixed-point-initial-n": {
+      "id": "fixed-point-initial-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start with the initial tuple X zero. In the source algorithm every non-entry OUT value starts empty. The mathematical view records this initialization as a single starting state."
+        }
+      ]
+    },
+    "fixed-point-iterate-n": {
+      "id": "fixed-point-iterate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Apply F to obtain X one, then apply the same F again to obtain X two. Each arrow is an entire iteration over the analysis results. The sequence continues while successive tuples differ."
+        }
+      ]
+    },
+    "fixed-point-equal-n": {
+      "id": "fixed-point-equal-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Suppose the next update returns the same tuple. Nothing changes in the analysis state, so the algorithm’s stopping test succeeds. The input and output of this update are equal."
+        }
+      ]
+    },
+    "fixed-point-name-n": {
+      "id": "fixed-point-name-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A fixed point of F is a value X for which F of X equals X. Thus a terminating iteration has reached a fixed point. We still need conditions ensuring that such a point is reached."
+        }
+      ]
+    },
+    "questions-terminate-n": {
+      "id": "questions-terminate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An update loop by itself does not tell us whether some iteration will stop changing. The first question is whether the process reaches a fixed point."
+        }
+      ]
+    },
+    "questions-solutions-n": {
+      "id": "questions-solutions-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Even if fixed points exist, there may be several of them. Reaching one fixed point does not establish that it is the only possible solution."
+        }
+      ]
+    },
+    "questions-extreme-n": {
+      "id": "questions-extreme-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The next question is how the computed solution compares with other solutions. To express least and greatest precisely, we need a declared order on analysis results."
+        }
+      ]
+    },
+    "questions-route-n": {
+      "id": "questions-route-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "We will build that language in three stages: an order compares results, a lattice combines them, and monotonicity relates the order before and after an update. Then we can return to the iteration."
+        }
+      ]
+    },
+    "partial-order-reflexive-n": {
+      "id": "partial-order-reflexive-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A partial order is a relation with three properties. First, reflexivity: every element is related to itself. In symbols, x is below or equal to x under the chosen order."
+        }
+      ]
+    },
+    "partial-order-antisymmetric-n": {
+      "id": "partial-order-antisymmetric-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Second, antisymmetry: if x is below y and y is below x, they are the same element. Opposite comparisons therefore identify equality rather than two distinct positions in the order."
+        }
+      ]
+    },
+    "partial-order-transitive-n": {
+      "id": "partial-order-transitive-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Third, transitivity: if x is below y and y is below z, then x is below z. A comparison through an intermediate element implies the corresponding direct comparison."
+        }
+      ]
+    },
+    "partial-order-poset-n": {
+      "id": "partial-order-poset-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A set P together with a relation satisfying these three properties is a partially ordered set, or poset. The relation symbol describes the chosen order; its meaning depends on the domain."
+        }
+      ]
+    },
+    "order-examples-integers-n": {
+      "id": "order-examples-integers-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The usual less-than-or-equal relation on integers is reflexive, antisymmetric and transitive. For example, one is below two, two is below three, and therefore one is below three."
+        }
+      ]
+    },
+    "order-examples-strict-n": {
+      "id": "order-examples-strict-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Would strict less-than work instead? Test reflexivity on one. One is not strictly less than itself, so strict less-than fails this definition of a partial order."
+        }
+      ]
+    },
+    "order-examples-substring-n": {
+      "id": "order-examples-substring-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now compare the displayed words using the substring relation. The word in occurs inside sin, and sin occurs inside singing. These comparisons form an ordered chain under the substring relation."
+        }
+      ]
+    },
+    "order-examples-incomparable-n": {
+      "id": "order-examples-incomparable-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Compare pin with sin. Neither is a substring of the other. They are incomparable. A partial order permits such pairs; it does not require every pair to be comparable."
+        }
+      ]
+    },
+    "powerset-sets-n": {
+      "id": "powerset-sets-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The powerset of a set is the set of all its subsets. For a, b and c there are eight subsets, from the empty set to the full set. These are possible values in our running mathematical domain."
+        }
+      ]
+    },
+    "powerset-order-n": {
+      "id": "powerset-order-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Order these subsets by inclusion. Moving upward along one edge adds one element. The empty set is at the bottom and the full set is at the top; the spacing carries no numerical meaning."
+        }
+      ]
+    },
+    "powerset-compare-n": {
+      "id": "powerset-compare-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Trace from the singleton a through the pair a b to the full set. Each comparison is inclusion, and transitivity compares the first set directly with the last."
+        }
+      ]
+    },
+    "powerset-incomparable-n": {
+      "id": "powerset-incomparable-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The singleton a and the singleton b lie on different branches. Neither contains the other, so they are incomparable even though they belong to the same ordered domain."
+        }
+      ]
+    },
+    "bounds-select-n": {
+      "id": "bounds-select-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Select two elements of the powerset: the singleton a and the singleton b. We now ask for elements that bound both of them under inclusion."
+        }
+      ]
+    },
+    "bounds-upper-n": {
+      "id": "bounds-upper-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An upper bound lies above every selected element. Both the pair a b and the full set contain each singleton, so both qualify as upper bounds. Covering only one singleton would not be sufficient."
+        }
+      ]
+    },
+    "bounds-lower-n": {
+      "id": "bounds-lower-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A lower bound lies below every selected element. The empty set is contained in both singletons. In this domain it is their only common lower bound."
+        }
+      ]
+    },
+    "bounds-ambient-n": {
+      "id": "bounds-ambient-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A bound must belong to the ambient poset P. It may lie outside the selected subset S. Here the upper bounds and lower bound are members of the powerset even though neither singleton was selected as a bound."
+        }
+      ]
+    },
+    "join-meet-candidates-n": {
+      "id": "join-meet-candidates-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Retain the selected singletons and their two upper bounds. A bound alone need not be the most specific one. We now compare the bounds with each other."
+        }
+      ]
+    },
+    "join-meet-join-n": {
+      "id": "join-meet-join-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The pair a b is contained in every upper bound of the selected pair. It is the least upper bound, called the join and written with the join symbol."
+        }
+      ]
+    },
+    "join-meet-meet-n": {
+      "id": "join-meet-meet-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At the other end, the empty set is a lower bound above every other lower bound of this selected pair. It is the greatest lower bound, called the meet."
+        }
+      ]
+    },
+    "join-meet-operators-n": {
+      "id": "join-meet-operators-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For a two-element selection, write a binary join or meet. In this powerset order, join is union and meet is intersection. Those concrete operations depend on the order we chose."
+        }
+      ]
+    },
+    "missing-bound-subposet-n": {
+      "id": "missing-bound-subposet-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Keep only the four source elements: the singletons a and c, their pair, and the full set. The ambient poset now contains these four elements; the empty set is absent."
+        }
+      ]
+    },
+    "missing-bound-missing-n": {
+      "id": "missing-bound-missing-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Search for a common lower bound of the two singletons inside this poset. There is none. The empty set would work in the larger powerset, but it is not a member of this four-element domain."
+        }
+      ]
+    },
+    "missing-bound-assume-n": {
+      "id": "missing-bound-assume-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When a greatest lower bound exists, can two different elements both have that role? Suppose g one and g two are greatest lower bounds of the same selected subset."
+        }
+      ]
+    },
+    "missing-bound-unique-n": {
+      "id": "missing-bound-unique-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Each greatest lower bound is above every lower bound, including the other candidate. Thus each is below the other. Antisymmetry makes them equal. The same dual reasoning proves uniqueness of a join."
+        }
+      ]
+    },
+    "lattice-definition-n": {
+      "id": "lattice-definition-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A lattice is a poset in which every pair of elements has both a join and a meet. Requiring both operations for every pair is stronger than requiring a partial order alone."
+        }
+      ]
+    },
+    "lattice-integers-n": {
+      "id": "lattice-integers-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For integers under less-than-or-equal, the maximum of a pair is its join and the minimum is its meet. Every pair has these two values, so the integer domain is a lattice."
+        }
+      ]
+    },
+    "lattice-words-n": {
+      "id": "lattice-words-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In the displayed finite word set, pin and sin have no common upper element under the substring relation. This pair has no join in that domain, so that poset is not a lattice."
+        }
+      ]
+    },
+    "lattice-powerset-n": {
+      "id": "lattice-powerset-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the full powerset. Every pair has its union and intersection inside the domain. These are its join and meet, so the powerset is a lattice."
+        }
+      ]
+    },
+    "semilattice-join-n": {
+      "id": "semilattice-join-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A join semilattice guarantees a least upper bound for every pair. Follow the two inputs upward to the common result selected by that guarantee."
+        }
+      ]
+    },
+    "semilattice-meet-n": {
+      "id": "semilattice-meet-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dually, a meet semilattice guarantees a greatest lower bound for every pair. Follow the inputs downward to their meet. The names specify which operation is guaranteed."
+        }
+      ]
+    },
+    "semilattice-both-n": {
+      "id": "semilattice-both-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When both guarantees hold on the same poset, every pair has a join and a meet, giving a lattice. A lattice therefore also satisfies each semilattice definition."
+        }
+      ]
+    },
+    "complete-pair-n": {
+      "id": "complete-pair-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A complete lattice extends the guarantee from every pair to every subset. Begin with the familiar pair in the powerset diagram, then consider selecting more elements at once."
+        }
+      ]
+    },
+    "complete-subset-n": {
+      "id": "complete-subset-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Select three elements. Their union is their join, and their intersection is their meet. The full powerset supplies such bounds for every selection, including selections with no elements."
+        }
+      ]
+    },
+    "complete-extrema-n": {
+      "id": "complete-extrema-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Every complete lattice has a greatest element called top and a least element called bottom. In this powerset, top is the full set and bottom is the empty set. These symbols denote order extrema here."
+        }
+      ]
+    },
+    "complete-finite-n": {
+      "id": "complete-finite-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Every finite lattice is complete. The empty selection has bottom as its join and top as its meet. Finite lattices will give us the setting in which the source proves termination of monotone iteration."
+        }
+      ]
+    },
+    "infinite-pair-n": {
+      "id": "infinite-pair-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Integers under less-than-or-equal form a lattice because each pair has a minimum and maximum. For one and three, those bounds are one and three."
+        }
+      ]
+    },
+    "infinite-positive-n": {
+      "id": "infinite-positive-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now select all positive integers rather than a pair. The selection continues without a largest member, so a finite drawing can show only its beginning."
+        }
+      ]
+    },
+    "infinite-challenge-n": {
+      "id": "infinite-challenge-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Try any integer u as an upper bound. There is a positive integer larger than u; when u is positive, u plus one already defeats the proposal. No integer can bound the whole selection above."
+        }
+      ]
+    },
+    "infinite-conclusion-n": {
+      "id": "infinite-conclusion-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The positive integers therefore have no join in the integer domain. Positive infinity is not an integer. The integer lattice satisfies the pairwise guarantee but fails completeness."
+        }
+      ]
+    },
+    "product-tuple-n": {
+      "id": "product-tuple-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A product lattice collects values from component lattices into tuples. Our two-coordinate example uses the same powerset domain in each coordinate. In a CFG analysis there is one coordinate for each node."
+        }
+      ]
+    },
+    "product-order-n": {
+      "id": "product-order-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Compare tuples coordinate by coordinate. One tuple is below another exactly when every coordinate is below its matching coordinate. This is not lexicographic sorting of the tuple labels."
+        }
+      ]
+    },
+    "product-join-n": {
+      "id": "product-join-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "To join two tuples, pair their first coordinates and take their join, then do the same for the second coordinates. The resulting tuple contains those coordinatewise joins."
+        }
+      ]
+    },
+    "product-meet-n": {
+      "id": "product-meet-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Compute the meet in the same way, using a meet in each coordinate. For these illustrative tuples, the corresponding intersections are both empty."
+        }
+      ]
+    },
+    "product-complete-n": {
+      "id": "product-complete-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The product of lattices is a lattice. When the factor lattices are complete, their finite product is complete too. This connects a node’s value domain to the domain of whole-analysis tuples."
+        }
+      ]
+    },
+    "framework-direction-n": {
+      "id": "framework-direction-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A dataflow framework specifies three ingredients. Direction D says whether information flows forwards or backwards along the CFG. The edge direction determines where a node receives information."
+        }
+      ]
+    },
+    "framework-lattice-n": {
+      "id": "framework-lattice-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The lattice L specifies the analysis values and the order used to combine them. A meet or join operation combines incoming information according to the framework."
+        }
+      ]
+    },
+    "framework-transfer-n": {
+      "id": "framework-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The family of transfer functions maps values through individual statements or blocks. Each local function acts on the same value domain. We use a script F for this family."
+        }
+      ]
+    },
+    "framework-assemble-n": {
+      "id": "framework-assemble-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Direction, lattice and the transfer-function family form the framework. Their combination defines the whole-iteration function F on all node results. Local transfer functions and this whole-iteration map have different roles."
+        }
+      ]
+    },
+    "merge-transfer-inputs-n": {
+      "id": "merge-transfer-inputs-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In the source example, s one contributes the singleton a and s three contributes the singleton b to s two. Keep both predecessor outputs visible as we compute the incoming information."
+        }
+      ]
+    },
+    "merge-transfer-join-n": {
+      "id": "merge-transfer-join-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Carry both predecessor values along their CFG edges. The join is union in this lattice, so their combined input at s two is the pair a b. The result appears after both inputs arrive."
+        }
+      ]
+    },
+    "merge-transfer-transfer-n": {
+      "id": "merge-transfer-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The local transfer function f two acts on that merged input. The source gives the input and output values, while leaving the statement body unspecified."
+        }
+      ]
+    },
+    "merge-transfer-output-n": {
+      "id": "merge-transfer-output-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source output is the full set a b c. This example exhibits the two operations in sequence: combine incoming lattice values, then apply the node’s transfer function."
+        }
+      ]
+    },
+    "monotone-inputs-n": {
+      "id": "monotone-inputs-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A function is monotone when it preserves the order of inputs. Begin with the ordered pair x equal to singleton a and y equal to the pair a b."
+        }
+      ]
+    },
+    "monotone-apply-n": {
+      "id": "monotone-apply-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For this mathematical illustration, choose g of S equal to S union singleton c. Apply the same rule to both inputs, keeping the identity of each input as it moves through the function."
+        }
+      ]
+    },
+    "monotone-outputs-n": {
+      "id": "monotone-outputs-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The images are the pair a c and the full set a b c. The first image is still contained in the second, so this input comparison is preserved."
+        }
+      ]
+    },
+    "monotone-definition-n": {
+      "id": "monotone-definition-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The definition requires this implication for every ordered pair: x below y implies g of x below g of y. It compares two inputs; the ascending iteration argument will start specifically at bottom."
+        }
+      ]
+    },
+    "theorem-assumptions-n": {
+      "id": "theorem-assumptions-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source fixed-point theorem assumes a finite complete lattice and a monotone function from that lattice into itself. These conditions are the basis for the following two conclusions."
+        }
+      ]
+    },
+    "theorem-bottom-n": {
+      "id": "theorem-bottom-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Starting at bottom and repeatedly applying f reaches the least fixed point. Least means it lies below every fixed point in the declared lattice order."
+        }
+      ]
+    },
+    "theorem-top-n": {
+      "id": "theorem-top-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Starting at top and repeatedly applying the same f reaches the greatest fixed point. Greatest means it lies above every fixed point in that order."
+        }
+      ]
+    },
+    "theorem-compare-n": {
+      "id": "theorem-compare-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The least and greatest fixed points may be different. The theorem identifies extremal solutions under its assumptions; it does not require the function to have only one fixed point."
+        }
+      ]
+    },
+    "existence-base-n": {
+      "id": "existence-base-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Bottom is below every lattice element. Since f of bottom is a lattice element, bottom is below f of bottom. This gives the initial comparison."
+        }
+      ]
+    },
+    "existence-lift-n": {
+      "id": "existence-lift-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Apply monotonicity to that pair. Its images remain ordered, giving f of bottom below f squared of bottom. The next iterate extends the chain upwards."
+        }
+      ]
+    },
+    "existence-chain-n": {
+      "id": "existence-chain-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Repeat the same reasoning to obtain an ascending chain of iterates. Each comparison follows from the previous comparison and monotonicity of the same function."
+        }
+      ]
+    },
+    "existence-stop-n": {
+      "id": "existence-stop-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A finite lattice cannot provide infinitely many distinct elements in this ascending sequence. Eventually two consecutive iterates are equal. The diagram’s chain positions are schematic, without a prescribed iteration count."
+        }
+      ]
+    },
+    "existence-fixed-n": {
+      "id": "existence-fixed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Call the repeated value X. Its next image equals itself, so f of X equals X. This proves that the iteration reaches a fixed point. Next we show why this fixed point is least."
+        }
+      ]
+    },
+    "least-other-n": {
+      "id": "least-other-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose an arbitrary fixed point x, so f of x equals x. We will compare our entire iteration from bottom with this unchanged reference."
+        }
+      ]
+    },
+    "least-base-n": {
+      "id": "least-base-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Bottom lies below x by the definition of bottom. This is the base case for showing that every iterate remains below the reference fixed point."
+        }
+      ]
+    },
+    "least-induction-n": {
+      "id": "least-induction-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Suppose the current iterate lies below x. Apply monotonicity to both sides. The next iterate is below f of x, which is x again because x is a fixed point."
+        }
+      ]
+    },
+    "least-limit-n": {
+      "id": "least-limit-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "By induction, every iterate from bottom lies below x. The stabilized iterate is one member of that sequence, so it also lies below x."
+        }
+      ]
+    },
+    "least-least-n": {
+      "id": "least-least-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The choice of x was arbitrary. The reached fixed point therefore lies below every fixed point, which is exactly the definition of the least fixed point."
+        }
+      ]
+    },
+    "greatest-top-n": {
+      "id": "greatest-top-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For the dual argument, start at top and retain an arbitrary fixed point x below it. The image of top is also below top, providing the initial descending comparison."
+        }
+      ]
+    },
+    "greatest-descend-n": {
+      "id": "greatest-descend-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Monotonicity lifts that comparison repeatedly to a descending chain. Finiteness again forces equal consecutive iterates and therefore a fixed point."
+        }
+      ]
+    },
+    "greatest-bound-n": {
+      "id": "greatest-bound-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The arbitrary fixed point x starts below top and stays below every iterate. Applying f preserves the comparison, while f of x remains x."
+        }
+      ]
+    },
+    "greatest-greatest-n": {
+      "id": "greatest-greatest-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The stabilized value is above every fixed point x. It is therefore the greatest fixed point. The same logic as the bottom proof works with every order comparison reversed."
+        }
+      ]
+    },
+    "prediction-question-n": {
+      "id": "prediction-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Use the mathematical example g of S equals S union singleton c. Starting at the empty set, predict the next value and the eventual fixed point before advancing."
+        }
+      ]
+    },
+    "prediction-first-n": {
+      "id": "prediction-first-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first update adds c to the empty set, giving singleton c. Follow the same iterate token from bottom to that node in the powerset lattice."
+        }
+      ]
+    },
+    "prediction-stable-n": {
+      "id": "prediction-stable-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Applying the rule again changes nothing: singleton c union singleton c is singleton c. This is the least fixed point reached from bottom."
+        }
+      ]
+    },
+    "prediction-top-n": {
+      "id": "prediction-top-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Starting at the full set changes nothing on the first update. That is the greatest fixed point. The two starts reach different extrema because this function has several fixed points."
+        }
+      ]
+    },
+    "bridge-state-n": {
+      "id": "bridge-state-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the complete OUT tuple. Its ordered domain is the product of the node value lattices. This identifies the mathematical state on which a whole iteration acts."
+        }
+      ]
+    },
+    "bridge-map-n": {
+      "id": "bridge-map-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Assemble the transfer and merge operations into the whole-iteration map F. The connection must describe the algorithm’s actual update, not merely name its individual operations."
+        }
+      ]
+    },
+    "bridge-conditions-n": {
+      "id": "bridge-conditions-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "To use the theorem, establish the required finite lattice and monotone self-map, together with the appropriate initialization. The source ends by requiring this connection between the algorithm and the theorem."
+        }
+      ]
+    },
+    "bridge-answer-n": {
+      "id": "bridge-answer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Under those conditions, iteration from bottom reaches the least fixed point, and iteration from top reaches the greatest. Finiteness forces stabilization; monotonicity preserves the comparisons that make the reached solution extremal."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "iteration-scene-definition": {
+      "id": "iteration-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/iteration.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "repeat"
+        },
+        {
+          "id": "goal"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "An iterative may/forward analysis repeatedly merges predecessor outputs and applies each block’s transfer function. The stopping test is that every OUT value remains unchanged. This lecture asks why that test is eventually reached and how the resulting solution is ordered relative to other solutions."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "tuple-scene-definition": {
+      "id": "tuple-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/tuple.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "nodes"
+        },
+        {
+          "id": "collect"
+        },
+        {
+          "id": "map"
+        },
+        {
+          "id": "domain"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For a CFG with k nodes and an analysis value domain V, the tuple X=(OUT[n₁],…,OUT[nₖ]) belongs to Vᵏ. One whole iteration maps such a tuple to another tuple through transfer functions and control-flow handling. Write this whole-iteration map as F:Vᵏ→Vᵏ."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "fixed-point-scene-definition": {
+      "id": "fixed-point-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/fixed-point.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "initial"
+        },
+        {
+          "id": "iterate"
+        },
+        {
+          "id": "equal"
+        },
+        {
+          "id": "name"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Let X₀ be the initial analysis tuple and Xᵢ₊₁=F(Xᵢ). A tuple X is a fixed point when F(X)=X. Equality of two consecutive whole-analysis tuples is exactly the stopping condition expressed in terms of F."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "questions-scene-definition": {
+      "id": "questions-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/questions.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "terminate"
+        },
+        {
+          "id": "solutions"
+        },
+        {
+          "id": "extreme"
+        },
+        {
+          "id": "route"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Termination, the existence and multiplicity of fixed points, and the order of the computed solution are distinct questions. Partial orders, lattices and monotonicity provide the mathematical language for answering them under explicit assumptions."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "partial-order-scene-definition": {
+      "id": "partial-order-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/partial-order.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "reflexive"
+        },
+        {
+          "id": "antisymmetric"
+        },
+        {
+          "id": "transitive"
+        },
+        {
+          "id": "poset"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A partial order ⊑ on a set P is reflexive, antisymmetric and transitive. Reflexivity gives x⊑x. Antisymmetry gives x=y whenever x⊑y and y⊑x. Transitivity gives x⊑z whenever x⊑y and y⊑z. The pair (P,⊑) is a partially ordered set, or poset."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "order-examples-scene-definition": {
+      "id": "order-examples-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/order-examples.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "integers"
+        },
+        {
+          "id": "strict"
+        },
+        {
+          "id": "substring"
+        },
+        {
+          "id": "incomparable"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Integers ordered by ≤ form a poset, whereas strict < fails reflexivity. On the displayed finite word set, the substring relation is a partial order: in is a substring of sin, and sin is a substring of singing. Some pairs, such as pin and sin, are incomparable."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "powerset-scene-definition": {
+      "id": "powerset-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/powerset.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "sets"
+        },
+        {
+          "id": "order"
+        },
+        {
+          "id": "compare"
+        },
+        {
+          "id": "incomparable"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The powerset of {a,b,c} consists of its eight subsets. Under ⊆, it forms a poset. Each upward cover edge in the diagram adds one element; paths express transitive inclusion. The singletons {a} and {b} are incomparable. This same diagram will be used to explain bounds, merges and iteration."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "bounds-scene-definition": {
+      "id": "bounds-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/bounds.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "select"
+        },
+        {
+          "id": "upper"
+        },
+        {
+          "id": "lower"
+        },
+        {
+          "id": "ambient"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For a subset S of a poset P, an upper bound u∈P satisfies x⊑u for every x∈S. A lower bound l∈P satisfies l⊑x for every x∈S. For the selected pair {{a},{b}} in the powerset domain, {a,b} and {a,b,c} are upper bounds, and ∅ is a lower bound."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "join-meet-scene-definition": {
+      "id": "join-meet-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/join-meet.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "candidates"
+        },
+        {
+          "id": "join"
+        },
+        {
+          "id": "meet"
+        },
+        {
+          "id": "operators"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The join ⊔S is an upper bound below every other upper bound of S. The meet ⊓S is a lower bound above every other lower bound of S. For two elements write x⊔y and x⊓y. Under subset order, {a}⊔{b}={a,b} and {a}⊓{b}=∅."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "missing-bound-scene-definition": {
+      "id": "missing-bound-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/missing-bound.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "subposet"
+        },
+        {
+          "id": "missing"
+        },
+        {
+          "id": "assume"
+        },
+        {
+          "id": "unique"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Consider the source subposet containing only {a}, {c}, {a,c} and {a,b,c}, ordered by inclusion. The pair {a},{c} has no lower bound inside this poset. When a greatest lower bound does exist it is unique: if g₁ and g₂ are both greatest lower bounds of the same subset, each lies below the other, and antisymmetry gives g₁=g₂. The dual argument applies to joins."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "lattice-scene-definition": {
+      "id": "lattice-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/lattice-definition.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "definition"
+        },
+        {
+          "id": "integers"
+        },
+        {
+          "id": "words"
+        },
+        {
+          "id": "powerset"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A lattice is a poset in which every pair has a join and a meet. Integers under ≤ have maximum as join and minimum as meet. The displayed finite substring poset fails the lattice condition because pin and sin have no common upper element there. The powerset under ⊆ is a lattice with union and intersection."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "semilattice-scene-definition": {
+      "id": "semilattice-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/semilattice.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "join"
+        },
+        {
+          "id": "meet"
+        },
+        {
+          "id": "both"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A join semilattice is a poset in which every pair has a join. A meet semilattice is a poset in which every pair has a meet. A lattice satisfies both guarantees. These definitions require the named operation without excluding existence of the other."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "complete-scene-definition": {
+      "id": "complete-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/complete.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "pair"
+        },
+        {
+          "id": "subset"
+        },
+        {
+          "id": "extrema"
+        },
+        {
+          "id": "finite"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A complete lattice supplies a join and a meet for every subset, including the empty subset. It has a greatest element ⊤=⊔P and a least element ⊥=⊓P. In the powerset lattice these are {a,b,c} and ∅. The empty selection has join ⊥ and meet ⊤. Every finite lattice is complete."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "infinite-scene-definition": {
+      "id": "infinite-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/infinite.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "pair"
+        },
+        {
+          "id": "positive"
+        },
+        {
+          "id": "challenge"
+        },
+        {
+          "id": "conclusion"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "In ℤ under ≤, every pair has minimum and maximum, but the subset of all positive integers has no upper bound in ℤ: for any proposed integer u, a larger positive integer exists. Thus it has no join in ℤ. The symbol +∞ does not supply an integer element. This lattice is not complete."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "product-scene-definition": {
+      "id": "product-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/product.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "tuple"
+        },
+        {
+          "id": "order"
+        },
+        {
+          "id": "join"
+        },
+        {
+          "id": "meet"
+        },
+        {
+          "id": "complete"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A product lattice has tuples as elements. Tuple order and the join and meet operations are defined coordinate by coordinate using the corresponding factor lattices. A finite product of complete lattices is complete. For illustration, join of ({a},∅) and ({b},{c}) is ({a,b},{c}); their meet is (∅,∅)."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "framework-scene-definition": {
+      "id": "framework-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/framework.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "direction"
+        },
+        {
+          "id": "lattice"
+        },
+        {
+          "id": "transfer"
+        },
+        {
+          "id": "assemble"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A dataflow framework consists of a direction D, a lattice L supplying analysis values and a meet or join operation, and a family 𝓕 of transfer functions from the value domain to itself. The whole-iteration map F is built by applying the framework’s operations to the complete tuple of node values."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "merge-transfer-scene-definition": {
+      "id": "merge-transfer-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/merge-transfer.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "inputs"
+        },
+        {
+          "id": "join"
+        },
+        {
+          "id": "transfer"
+        },
+        {
+          "id": "output"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source CFG has predecessors s1 and s3 feeding s2. Their outputs {a} and {b} join by union into IN[s2]={a,b}. The source then shows the local transfer f₂ producing OUT[s2]={a,b,c}. Its statement body is unspecified; the figure presents the supplied input/output pair."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "monotone-scene-definition": {
+      "id": "monotone-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/monotone.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "inputs"
+        },
+        {
+          "id": "apply"
+        },
+        {
+          "id": "outputs"
+        },
+        {
+          "id": "definition"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A function g:L→L is monotone when x⊑y implies g(x)⊑g(y). As a mathematical illustration on the powerset lattice, use g(S)=S∪{c}: {a}⊆{a,b} maps to {a,c}⊆{a,b,c}. The definition compares two ordered inputs and their images."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "theorem-scene-definition": {
+      "id": "theorem-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/theorem.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "assumptions"
+        },
+        {
+          "id": "bottom"
+        },
+        {
+          "id": "top"
+        },
+        {
+          "id": "compare"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For a monotone self-map f on a finite complete lattice, iterating from ⊥ reaches its least fixed point, and iterating from ⊤ reaches its greatest fixed point. These extrema are taken in the declared lattice order. The least and greatest fixed points may differ."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "existence-scene-definition": {
+      "id": "existence-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/existence.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "base"
+        },
+        {
+          "id": "lift"
+        },
+        {
+          "id": "chain"
+        },
+        {
+          "id": "stop"
+        },
+        {
+          "id": "fixed"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Bottom satisfies ⊥⊑f(⊥). Monotonicity repeatedly lifts this comparison, producing ⊥⊑f(⊥)⊑f²(⊥)⊑…. Because the lattice is finite, this ascending sequence eventually has equal consecutive elements. If X=fᵏ(⊥)=fᵏ⁺¹(⊥), then f(X)=X."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "least-scene-definition": {
+      "id": "least-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/least.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "other"
+        },
+        {
+          "id": "base"
+        },
+        {
+          "id": "induction"
+        },
+        {
+          "id": "limit"
+        },
+        {
+          "id": "least"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Let x be any fixed point. Bottom lies below x. If fⁱ(⊥)⊑x, monotonicity and f(x)=x give fⁱ⁺¹(⊥)⊑x. By induction every iterate lies below x, including the stabilized value. Since x was arbitrary, that value is the least fixed point."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "greatest-scene-definition": {
+      "id": "greatest-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/greatest.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "top"
+        },
+        {
+          "id": "descend"
+        },
+        {
+          "id": "bound"
+        },
+        {
+          "id": "greatest"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "From top, f(⊤)⊑⊤ and monotonicity yields a descending chain. Finiteness forces stabilization. Any fixed point x lies below top, and applying monotonicity inductively keeps x below every iterate. The stabilized value is therefore the greatest fixed point."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "prediction-scene-definition": {
+      "id": "prediction-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/prediction.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "first"
+        },
+        {
+          "id": "stable"
+        },
+        {
+          "id": "top"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Use the illustrative monotone map g(S)=S∪{c} on the complete powerset lattice. From ∅ the sequence is ∅, {c}, {c}, so the least fixed point is {c}. From {a,b,c}, the first update returns {a,b,c}, so that is the greatest fixed point. All sets containing c are fixed points of this map."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "bridge-scene-definition": {
+      "id": "bridge-scene-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/bridge.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "state"
+        },
+        {
+          "id": "map"
+        },
+        {
+          "id": "conditions"
+        },
+        {
+          "id": "answer"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "To apply the theorem to a specific dataflow algorithm, identify the product lattice of whole-analysis states, the complete iteration map F, the initialization and the relevant finiteness and monotonicity properties. Under those assumptions, bottom iteration reaches the least fixed point and top iteration reaches the greatest. Relating the algorithm to these assumptions is the next step in the source course."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "captionVisible": false
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}
