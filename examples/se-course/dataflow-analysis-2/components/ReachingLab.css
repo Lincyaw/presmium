@@ -1,0 +1,17 @@
+.rd-lab { position: relative; width: 100%; font-family: var(--pm-font-sans); color: var(--pm-color-ink); }
+.rd-lab__svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 76; }
+.rd-lab__svg text { fill: var(--pm-color-ink); }
+.rd-lab__svg .rd-lab__mono { font-family: var(--pm-font-mono); font-variant-numeric: tabular-nums; }
+.rd-lab__svg .rd-lab__focus { fill: var(--pm-color-accent); }
+.rd-lab__svg .rd-lab__kill { fill: var(--pm-color-danger); }
+.rd-lab__svg .rd-lab__muted { fill: var(--pm-color-muted); }
+.rd-lab__row { fill: var(--pm-color-accent-soft); }
+.rd-lab__controls { position: absolute; bottom: 0; inset-inline: var(--pm-space-3); display: flex; justify-content: center; gap: var(--pm-space-2); }
+.rd-lab__reading-table { display: none; }
+@media (max-width: 768px) {
+ .rd-lab--reading .rd-lab__svg { display: none; }
+ .rd-lab--reading .rd-lab__reading-table { display: block; }
+ .rd-lab--reading .rd-lab__controls { position: static; padding: var(--pm-space-2); flex-wrap: wrap; }
+ .rd-lab__reading-table table { width: 100%; font-family: var(--pm-font-mono); font-size: var(--pm-text-md); }
+ .rd-lab__reading-table th, .rd-lab__reading-table td { padding: var(--pm-space-2); text-align: start; }
+}

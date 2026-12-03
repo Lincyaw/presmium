@@ -1,0 +1,4305 @@
+{
+  "schemaVersion": 2,
+  "id": "se-dataflow-analysis-2",
+  "placement": {
+    "parent": null,
+    "rank": "a21"
+  },
+  "metadata": {
+    "title": "Dataflow Analysis 2: Reaching Definitions",
+    "lang": "en",
+    "description": "Which assignments survive branches and loops? Program-point states, gen/kill, bit vectors and the iterative reaching-definitions solver. Based on Pinjia He's course, with material credited to Yue Li.",
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-stage",
+      "../plugins/slide-fit"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    }
+  },
+  "sectionOrder": [
+    "question",
+    "points",
+    "values",
+    "directions",
+    "blocks",
+    "reaching",
+    "bits",
+    "transfer",
+    "union",
+    "genkill",
+    "algorithm",
+    "cfg",
+    "first-pass",
+    "loop-return",
+    "second-pass",
+    "fixed-point",
+    "lab",
+    "growth",
+    "stopping",
+    "summary"
+  ],
+  "sections": {
+    "question": {
+      "id": "question",
+      "title": "Which assignment can reach this point?",
+      "level": 1,
+      "children": [
+        "question-view",
+        "question-read"
+      ],
+      "stepOrder": [
+        "question-assign",
+        "question-survive",
+        "question-overwrite"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "points": {
+      "id": "points",
+      "title": "Every statement has an IN and an OUT",
+      "level": 1,
+      "children": [
+        "points-view",
+        "points-read"
+      ],
+      "stepOrder": [
+        "points-before",
+        "points-transform",
+        "points-sequence",
+        "points-join"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "values": {
+      "id": "values",
+      "title": "A data-flow value summarizes possible states",
+      "level": 1,
+      "children": [
+        "values-view",
+        "values-read"
+      ],
+      "stepOrder": [
+        "values-concrete",
+        "values-abstract",
+        "values-domain",
+        "values-constraints"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "directions": {
+      "id": "directions",
+      "title": "The analysis chooses a propagation direction",
+      "level": 1,
+      "children": [
+        "directions-view",
+        "directions-read"
+      ],
+      "stepOrder": [
+        "directions-forward",
+        "directions-backward",
+        "directions-rd"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "blocks": {
+      "id": "blocks",
+      "title": "A block composes statement transfers",
+      "level": 1,
+      "children": [
+        "blocks-view",
+        "blocks-read"
+      ],
+      "stepOrder": [
+        "blocks-sequence",
+        "blocks-boundaries",
+        "blocks-compose",
+        "blocks-merge"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "reaching": {
+      "id": "reaching",
+      "title": "One surviving path is enough",
+      "level": 1,
+      "children": [
+        "reaching-view",
+        "reaching-read"
+      ],
+      "stepOrder": [
+        "reaching-definition",
+        "reaching-clear",
+        "reaching-killed",
+        "reaching-undefined"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "bits": {
+      "id": "bits",
+      "title": "One bit records one definition",
+      "level": 1,
+      "children": [
+        "bits-view",
+        "bits-read"
+      ],
+      "stepOrder": [
+        "bits-definitions",
+        "bits-membership",
+        "bits-encode",
+        "bits-union"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "transfer": {
+      "id": "transfer",
+      "title": "Assignments generate and kill definitions",
+      "level": 1,
+      "children": [
+        "transfer-view",
+        "transfer-read"
+      ],
+      "stepOrder": [
+        "transfer-incoming",
+        "transfer-kill",
+        "transfer-gen",
+        "transfer-equation"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "union": {
+      "id": "union",
+      "title": "A merge keeps facts from either path",
+      "level": 1,
+      "children": [
+        "union-view",
+        "union-read"
+      ],
+      "stepOrder": [
+        "union-left",
+        "union-right",
+        "union-union"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "genkill": {
+      "id": "genkill",
+      "title": "Summarize each block before iteration",
+      "level": 1,
+      "children": [
+        "genkill-view",
+        "genkill-read"
+      ],
+      "stepOrder": [
+        "genkill-b1",
+        "genkill-b2",
+        "genkill-branches",
+        "genkill-b5"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "algorithm": {
+      "id": "algorithm",
+      "title": "Repeat until every OUT set is stable",
+      "level": 1,
+      "children": [
+        "algorithm-view",
+        "algorithm-read"
+      ],
+      "stepOrder": [
+        "algorithm-boundary",
+        "algorithm-initialize",
+        "algorithm-sweep",
+        "algorithm-repeat"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "cfg": {
+      "id": "cfg",
+      "title": "Eight definitions flow through five blocks",
+      "level": 1,
+      "children": [
+        "cfg-view",
+        "cfg-read"
+      ],
+      "stepOrder": [
+        "cfg-program",
+        "cfg-order",
+        "cfg-initialize"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "first-pass": {
+      "id": "first-pass",
+      "title": "The first pass carries facts toward the exit",
+      "level": 1,
+      "children": [
+        "first-pass-view",
+        "first-pass-read"
+      ],
+      "stepOrder": [
+        "first-pass-b1",
+        "first-pass-b2",
+        "first-pass-b3",
+        "first-pass-b4",
+        "first-pass-b5"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "loop-return": {
+      "id": "loop-return",
+      "title": "The back edge brings definitions to B2",
+      "level": 1,
+      "children": [
+        "loop-return-view",
+        "loop-return-read"
+      ],
+      "stepOrder": [
+        "loop-return-return",
+        "loop-return-merge",
+        "loop-return-kill",
+        "loop-return-out"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "second-pass": {
+      "id": "second-pass",
+      "title": "The second pass adds only new facts",
+      "level": 1,
+      "children": [
+        "second-pass-view",
+        "second-pass-read"
+      ],
+      "stepOrder": [
+        "second-pass-b2",
+        "second-pass-b3",
+        "second-pass-b4",
+        "second-pass-b5"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "fixed-point": {
+      "id": "fixed-point",
+      "title": "The third pass changes no OUT set",
+      "level": 1,
+      "children": [
+        "fixed-point-view",
+        "fixed-point-read"
+      ],
+      "stepOrder": [
+        "fixed-point-start",
+        "fixed-point-check",
+        "fixed-point-in",
+        "fixed-point-stable"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "lab": {
+      "id": "lab",
+      "title": "Predict the next block, then run it",
+      "level": 1,
+      "children": [
+        "lab-view",
+        "lab-read"
+      ],
+      "stepOrder": [
+        "lab-predict",
+        "lab-loop",
+        "lab-fixed"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "growth": {
+      "id": "growth",
+      "title": "The analysis grows within a finite set of facts",
+      "level": 1,
+      "children": [
+        "growth-view",
+        "growth-read"
+      ],
+      "stepOrder": [
+        "growth-fixed",
+        "growth-survive",
+        "growth-grow",
+        "growth-finite"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "stopping": {
+      "id": "stopping",
+      "title": "Stable OUT sets make another pass redundant",
+      "level": 1,
+      "children": [
+        "stopping-view",
+        "stopping-read"
+      ],
+      "stepOrder": [
+        "stopping-out",
+        "stopping-in",
+        "stopping-fixed"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "summary": {
+      "id": "summary",
+      "title": "Track definitions through the CFG",
+      "level": 1,
+      "children": [
+        "summary-view",
+        "summary-read"
+      ],
+      "stepOrder": [
+        "summary-path",
+        "summary-rules",
+        "summary-solution"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "question-view": {
+      "id": "question-view",
+      "type": "component",
+      "definitionId": "question-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "question-read": {
+      "id": "question-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "question-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "An assignment defines a variable. A definition reaches a later point when at least one path connects them without another assignment to the same variable. Reaching definitions records the assignments that may still supply the variable at that point."
+            }
+          ]
+        },
+        {
+          "id": "question-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 25–27, 45. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "points-view": {
+      "id": "points-view",
+      "type": "component",
+      "definitionId": "points-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "points-read": {
+      "id": "points-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "points-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Each statement transforms an input state into an output state. IN[s] belongs to the program point immediately before s; OUT[s] belongs to the point immediately after s. Adjacent statements share a boundary. At a control-flow join, an analysis combines the incoming contributions with its chosen meet operator."
+            }
+          ]
+        },
+        {
+          "id": "points-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 7–10. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "values-view": {
+      "id": "values-view",
+      "type": "component",
+      "definitionId": "values-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "values-read": {
+      "id": "values-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "values-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A data-flow value abstracts the concrete states possible at a program point. The set of possible abstract values is the analysis domain. In sign analysis the values describe signs instead of exact integers. Data-flow analysis solves constraints imposed both by statement semantics and by control flow. In the trace, — marks y before its assignment and ⊥ records that no sign value has been established yet; ⊤ denotes an unknown sign."
+            }
+          ]
+        },
+        {
+          "id": "values-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 11–15. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "directions-view": {
+      "id": "directions-view",
+      "type": "component",
+      "definitionId": "directions-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "directions-read": {
+      "id": "directions-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "directions-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A forward analysis computes OUT[s] from IN[s] with a transfer function. A backward analysis computes IN[s] from OUT[s]. These are directions of information propagation. Reaching definitions is a forward analysis because assignments supply facts to later program points."
+            }
+          ]
+        },
+        {
+          "id": "directions-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 16–17, 36. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "blocks-view": {
+      "id": "blocks-view",
+      "type": "component",
+      "definitionId": "blocks-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "blocks-read": {
+      "id": "blocks-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "blocks-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Inside a basic block, the output of one statement is the input of the next. The block input is the input of its first statement and its output is the output of its last statement. Its transfer function is the composition of statement transfers. Forward block inputs combine outputs from predecessor blocks."
+            }
+          ]
+        },
+        {
+          "id": "blocks-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 18–22. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "reaching-view": {
+      "id": "reaching-view",
+      "type": "component",
+      "definitionId": "reaching-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "reaching-read": {
+      "id": "reaching-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "reaching-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A definition d of variable v reaches q if there exists a path from d to q on which v is never redefined. A redefinition kills the earlier definition on that path. Reaching definitions can detect possible use before definition by introducing dummy definitions at entry and checking whether they reach a use. This lecture analyzes one procedure and assumes variables have no aliases."
+            }
+          ]
+        },
+        {
+          "id": "reaching-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 24–28. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "bits-view": {
+      "id": "bits-view",
+      "type": "component",
+      "definitionId": "bits-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "bits-read": {
+      "id": "bits-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "bits-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The facts are program definitions, each identified by its assignment site. For the running example there are eight definitions, D1 through D8. A bit vector records membership, with D1 at the left. The set containing D1, D3 and D4 is 10110000. Union corresponds to bitwise OR."
+            }
+          ]
+        },
+        {
+          "id": "bits-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 29–30, 45, 57. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "transfer-view": {
+      "id": "transfer-view",
+      "type": "component",
+      "definitionId": "transfer-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "transfer-read": {
+      "id": "transfer-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "transfer-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For a block B, gen[B] contains definitions generated by the block that survive to its end. kill[B] contains other definitions overwritten by the block. Reaching definitions uses OUT[B] = gen[B] ∪ (IN[B] − kill[B]). In B3, D7 defines x and kills D1 and D5; unrelated definitions survive."
+            }
+          ]
+        },
+        {
+          "id": "transfer-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 31–35, 59. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "union-view": {
+      "id": "union-view",
+      "type": "component",
+      "definitionId": "union-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "union-read": {
+      "id": "union-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "union-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The forward input of a block is the union of its predecessor outputs. At B5, B4 contributes D3, D4, D5 and D6; B3 also contributes D7. Their union is D3, D4, D5, D6 and D7, encoded as 00111110. Definitions from different paths need not occur together in one execution."
+            }
+          ]
+        },
+        {
+          "id": "union-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 36–38, 63–64, 102. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "genkill-view": {
+      "id": "genkill-view",
+      "type": "component",
+      "definitionId": "genkill-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "genkill-read": {
+      "id": "genkill-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "genkill-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The gen and kill sets are fixed summaries of the blocks. B1 generates D1,D2 and kills D4,D5,D7. B2 generates D3,D4 and kills D2. B3 generates D7 and kills D1,D5. B4 generates D5,D6 and kills D1,D7,D8. B5 generates D8 and kills D6."
+            }
+          ]
+        },
+        {
+          "id": "genkill-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 32–34, 45. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "algorithm-view": {
+      "id": "algorithm-view",
+      "type": "component",
+      "definitionId": "algorithm-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "algorithm-read": {
+      "id": "algorithm-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "algorithm-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The iterative algorithm fixes OUT[Entry] to the empty set and initializes every other OUT set to empty. It visits each basic block, unions predecessor outputs to compute IN, then applies gen/kill to compute OUT. A full sweep is repeated while any OUT changes. The entry boundary is fixed rather than recomputed as an ordinary block."
+            }
+          ]
+        },
+        {
+          "id": "algorithm-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 39–44. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "cfg-view": {
+      "id": "cfg-view",
+      "type": "component",
+      "definitionId": "cfg-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "cfg-read": {
+      "id": "cfg-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "cfg-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The running example has five blocks and eight definitions. B2 branches to B3 on the right and B4 on the left. B4 can return to B2 or proceed to B5; B3 proceeds to B5. The source visits blocks in the order B1, B2, B3, B4, B5. All output sets start empty."
+            }
+          ]
+        },
+        {
+          "id": "cfg-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 45–49. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "first-pass-view": {
+      "id": "first-pass-view",
+      "type": "component",
+      "definitionId": "first-pass-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "first-pass-read": {
+      "id": "first-pass-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "first-pass-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The first sweep produces OUT[B1]=11000000, OUT[B2]=10110000, OUT[B3]=00110010, OUT[B4]=00111100 and OUT[B5]=00111011. B2 has not yet seen the new output of B4 because it was visited earlier. At B5, union the branch outputs before applying the z assignment."
+            }
+          ]
+        },
+        {
+          "id": "first-pass-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 51–70. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "loop-return-view": {
+      "id": "loop-return-view",
+      "type": "component",
+      "definitionId": "loop-return-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "loop-return-read": {
+      "id": "loop-return-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "loop-return-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "On the second sweep, B2 sees both OUT[B1]=11000000 and OUT[B4]=00111100. Their union is IN[B2]=11111100. Removing D2 and generating D3,D4 gives OUT[B2]=10111100. The additional D5 and D6 facts originate from the loop body."
+            }
+          ]
+        },
+        {
+          "id": "loop-return-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 71–77. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "second-pass-view": {
+      "id": "second-pass-view",
+      "type": "component",
+      "definitionId": "second-pass-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "second-pass-read": {
+      "id": "second-pass-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "second-pass-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The second sweep changes only B2 and B3. B2 gains D5,D6, and B3 gains D6 while its x assignment removes D1,D5. B4 and B5 retain their previous outputs. Thus the full outgoing snapshot is 11000000, 10111100, 00110110, 00111100 and 00111011 in block order."
+            }
+          ]
+        },
+        {
+          "id": "second-pass-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 78–88. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "fixed-point-view": {
+      "id": "fixed-point-view",
+      "type": "component",
+      "definitionId": "fixed-point-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "fixed-point-read": {
+      "id": "fixed-point-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "fixed-point-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A third full sweep recomputes all blocks and changes no OUT set. IN[B2] remains 11111100 and OUT[B2] remains 10111100. The stable results satisfy the control-flow and transfer constraints. They represent possible reaching definitions at program points, rather than the state of one execution."
+            }
+          ]
+        },
+        {
+          "id": "fixed-point-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 89–109. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "lab-view": {
+      "id": "lab-view",
+      "type": "component",
+      "definitionId": "lab-renderer",
+      "parameters": {}
+    },
+    "lab-read": {
+      "id": "lab-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "lab-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The solver uses the same CFG, summaries and sweep order as the worked example. Next block recomputes one block; Next pass completes the current sweep. Reset restores the starting snapshot for the selected presentation step. In the reading version the solver starts empty. It stops after the third sweep confirms stability."
+            }
+          ]
+        },
+        {
+          "id": "lab-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 39, 45–107. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "growth-view": {
+      "id": "growth-view",
+      "type": "component",
+      "definitionId": "growth-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "growth-read": {
+      "id": "growth-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "growth-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For reaching definitions, each block has fixed gen and kill sets. As the incoming set grows, a new fact is either killed or passes through to the output. Starting from empty sets, output sets never shrink across iterations. Because the program contains finitely many definitions and blocks, only finitely many memberships can be added before stabilization."
+            }
+          ]
+        },
+        {
+          "id": "growth-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 110–118. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "stopping-view": {
+      "id": "stopping-view",
+      "type": "component",
+      "definitionId": "stopping-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "stopping-read": {
+      "id": "stopping-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "stopping-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The stopping condition compares every OUT set over a complete sweep. If predecessor outputs are stable, their unions give stable inputs. Fixed transfer functions then reproduce stable outputs. This is the fixed point of the analysis; it says nothing about whether the analyzed program terminates."
+            }
+          ]
+        },
+        {
+          "id": "stopping-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 119–122. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "summary-view": {
+      "id": "summary-view",
+      "type": "component",
+      "definitionId": "summary-renderer",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "summary-read": {
+      "id": "summary-read",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "summary-read-body",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Reaching definitions asks which assignments may still supply a variable at a program point. A surviving path is enough. Union combines predecessor possibilities, gen/kill accounts for assignments, and iteration propagates loop effects to a fixed point. In the running example, the x definitions D1 and D5 reach IN[B2]; D7 follows the right branch directly to B5."
+            }
+          ]
+        },
+        {
+          "id": "summary-read-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: DataflowAnalysis2.pdf, pp. 25–28, 36–39, 107, 122. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "question-assign": {
+      "id": "question-assign",
+      "sectionId": "question",
+      "title": "assign",
+      "visuals": [
+        {
+          "blockId": "question-view",
+          "visible": true,
+          "state": "assign"
+        },
+        {
+          "blockId": "question-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "question-assign-n"
+      ]
+    },
+    "question-survive": {
+      "id": "question-survive",
+      "sectionId": "question",
+      "title": "survive",
+      "visuals": [
+        {
+          "blockId": "question-view",
+          "visible": true,
+          "state": "survive"
+        },
+        {
+          "blockId": "question-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "question-survive-n"
+      ]
+    },
+    "question-overwrite": {
+      "id": "question-overwrite",
+      "sectionId": "question",
+      "title": "overwrite",
+      "visuals": [
+        {
+          "blockId": "question-view",
+          "visible": true,
+          "state": "overwrite"
+        },
+        {
+          "blockId": "question-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "question-overwrite-n"
+      ]
+    },
+    "points-before": {
+      "id": "points-before",
+      "sectionId": "points",
+      "title": "before",
+      "visuals": [
+        {
+          "blockId": "points-view",
+          "visible": true,
+          "state": "before"
+        },
+        {
+          "blockId": "points-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "points-before-n"
+      ]
+    },
+    "points-transform": {
+      "id": "points-transform",
+      "sectionId": "points",
+      "title": "transform",
+      "visuals": [
+        {
+          "blockId": "points-view",
+          "visible": true,
+          "state": "transform"
+        },
+        {
+          "blockId": "points-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "points-transform-n"
+      ]
+    },
+    "points-sequence": {
+      "id": "points-sequence",
+      "sectionId": "points",
+      "title": "sequence",
+      "visuals": [
+        {
+          "blockId": "points-view",
+          "visible": true,
+          "state": "sequence"
+        },
+        {
+          "blockId": "points-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "points-sequence-n"
+      ]
+    },
+    "points-join": {
+      "id": "points-join",
+      "sectionId": "points",
+      "title": "join",
+      "visuals": [
+        {
+          "blockId": "points-view",
+          "visible": true,
+          "state": "join"
+        },
+        {
+          "blockId": "points-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "points-join-n"
+      ]
+    },
+    "values-concrete": {
+      "id": "values-concrete",
+      "sectionId": "values",
+      "title": "concrete",
+      "visuals": [
+        {
+          "blockId": "values-view",
+          "visible": true,
+          "state": "concrete"
+        },
+        {
+          "blockId": "values-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "values-concrete-n"
+      ]
+    },
+    "values-abstract": {
+      "id": "values-abstract",
+      "sectionId": "values",
+      "title": "abstract",
+      "visuals": [
+        {
+          "blockId": "values-view",
+          "visible": true,
+          "state": "abstract"
+        },
+        {
+          "blockId": "values-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "values-abstract-n"
+      ]
+    },
+    "values-domain": {
+      "id": "values-domain",
+      "sectionId": "values",
+      "title": "domain",
+      "visuals": [
+        {
+          "blockId": "values-view",
+          "visible": true,
+          "state": "domain"
+        },
+        {
+          "blockId": "values-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "values-domain-n"
+      ]
+    },
+    "values-constraints": {
+      "id": "values-constraints",
+      "sectionId": "values",
+      "title": "constraints",
+      "visuals": [
+        {
+          "blockId": "values-view",
+          "visible": true,
+          "state": "constraints"
+        },
+        {
+          "blockId": "values-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "values-constraints-n"
+      ]
+    },
+    "directions-forward": {
+      "id": "directions-forward",
+      "sectionId": "directions",
+      "title": "forward",
+      "visuals": [
+        {
+          "blockId": "directions-view",
+          "visible": true,
+          "state": "forward"
+        },
+        {
+          "blockId": "directions-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "directions-forward-n"
+      ]
+    },
+    "directions-backward": {
+      "id": "directions-backward",
+      "sectionId": "directions",
+      "title": "backward",
+      "visuals": [
+        {
+          "blockId": "directions-view",
+          "visible": true,
+          "state": "backward"
+        },
+        {
+          "blockId": "directions-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "directions-backward-n"
+      ]
+    },
+    "directions-rd": {
+      "id": "directions-rd",
+      "sectionId": "directions",
+      "title": "rd",
+      "visuals": [
+        {
+          "blockId": "directions-view",
+          "visible": true,
+          "state": "rd"
+        },
+        {
+          "blockId": "directions-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "directions-rd-n"
+      ]
+    },
+    "blocks-sequence": {
+      "id": "blocks-sequence",
+      "sectionId": "blocks",
+      "title": "sequence",
+      "visuals": [
+        {
+          "blockId": "blocks-view",
+          "visible": true,
+          "state": "sequence"
+        },
+        {
+          "blockId": "blocks-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "blocks-sequence-n"
+      ]
+    },
+    "blocks-boundaries": {
+      "id": "blocks-boundaries",
+      "sectionId": "blocks",
+      "title": "boundaries",
+      "visuals": [
+        {
+          "blockId": "blocks-view",
+          "visible": true,
+          "state": "boundaries"
+        },
+        {
+          "blockId": "blocks-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "blocks-boundaries-n"
+      ]
+    },
+    "blocks-compose": {
+      "id": "blocks-compose",
+      "sectionId": "blocks",
+      "title": "compose",
+      "visuals": [
+        {
+          "blockId": "blocks-view",
+          "visible": true,
+          "state": "compose"
+        },
+        {
+          "blockId": "blocks-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "blocks-compose-n"
+      ]
+    },
+    "blocks-merge": {
+      "id": "blocks-merge",
+      "sectionId": "blocks",
+      "title": "merge",
+      "visuals": [
+        {
+          "blockId": "blocks-view",
+          "visible": true,
+          "state": "merge"
+        },
+        {
+          "blockId": "blocks-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "blocks-merge-n"
+      ]
+    },
+    "reaching-definition": {
+      "id": "reaching-definition",
+      "sectionId": "reaching",
+      "title": "definition",
+      "visuals": [
+        {
+          "blockId": "reaching-view",
+          "visible": true,
+          "state": "definition"
+        },
+        {
+          "blockId": "reaching-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "reaching-definition-n"
+      ]
+    },
+    "reaching-clear": {
+      "id": "reaching-clear",
+      "sectionId": "reaching",
+      "title": "clear",
+      "visuals": [
+        {
+          "blockId": "reaching-view",
+          "visible": true,
+          "state": "clear"
+        },
+        {
+          "blockId": "reaching-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "reaching-clear-n"
+      ]
+    },
+    "reaching-killed": {
+      "id": "reaching-killed",
+      "sectionId": "reaching",
+      "title": "killed",
+      "visuals": [
+        {
+          "blockId": "reaching-view",
+          "visible": true,
+          "state": "killed"
+        },
+        {
+          "blockId": "reaching-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "reaching-killed-n"
+      ]
+    },
+    "reaching-undefined": {
+      "id": "reaching-undefined",
+      "sectionId": "reaching",
+      "title": "undefined",
+      "visuals": [
+        {
+          "blockId": "reaching-view",
+          "visible": true,
+          "state": "undefined"
+        },
+        {
+          "blockId": "reaching-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "reaching-undefined-n"
+      ]
+    },
+    "bits-definitions": {
+      "id": "bits-definitions",
+      "sectionId": "bits",
+      "title": "definitions",
+      "visuals": [
+        {
+          "blockId": "bits-view",
+          "visible": true,
+          "state": "definitions"
+        },
+        {
+          "blockId": "bits-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bits-definitions-n"
+      ]
+    },
+    "bits-membership": {
+      "id": "bits-membership",
+      "sectionId": "bits",
+      "title": "membership",
+      "visuals": [
+        {
+          "blockId": "bits-view",
+          "visible": true,
+          "state": "membership"
+        },
+        {
+          "blockId": "bits-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bits-membership-n"
+      ]
+    },
+    "bits-encode": {
+      "id": "bits-encode",
+      "sectionId": "bits",
+      "title": "encode",
+      "visuals": [
+        {
+          "blockId": "bits-view",
+          "visible": true,
+          "state": "encode"
+        },
+        {
+          "blockId": "bits-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bits-encode-n"
+      ]
+    },
+    "bits-union": {
+      "id": "bits-union",
+      "sectionId": "bits",
+      "title": "union",
+      "visuals": [
+        {
+          "blockId": "bits-view",
+          "visible": true,
+          "state": "union"
+        },
+        {
+          "blockId": "bits-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bits-union-n"
+      ]
+    },
+    "transfer-incoming": {
+      "id": "transfer-incoming",
+      "sectionId": "transfer",
+      "title": "incoming",
+      "visuals": [
+        {
+          "blockId": "transfer-view",
+          "visible": true,
+          "state": "incoming"
+        },
+        {
+          "blockId": "transfer-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-incoming-n"
+      ]
+    },
+    "transfer-kill": {
+      "id": "transfer-kill",
+      "sectionId": "transfer",
+      "title": "kill",
+      "visuals": [
+        {
+          "blockId": "transfer-view",
+          "visible": true,
+          "state": "kill"
+        },
+        {
+          "blockId": "transfer-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-kill-n"
+      ]
+    },
+    "transfer-gen": {
+      "id": "transfer-gen",
+      "sectionId": "transfer",
+      "title": "gen",
+      "visuals": [
+        {
+          "blockId": "transfer-view",
+          "visible": true,
+          "state": "gen"
+        },
+        {
+          "blockId": "transfer-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-gen-n"
+      ]
+    },
+    "transfer-equation": {
+      "id": "transfer-equation",
+      "sectionId": "transfer",
+      "title": "equation",
+      "visuals": [
+        {
+          "blockId": "transfer-view",
+          "visible": true,
+          "state": "equation"
+        },
+        {
+          "blockId": "transfer-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-equation-n"
+      ]
+    },
+    "union-left": {
+      "id": "union-left",
+      "sectionId": "union",
+      "title": "left",
+      "visuals": [
+        {
+          "blockId": "union-view",
+          "visible": true,
+          "state": "left"
+        },
+        {
+          "blockId": "union-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "union-left-n"
+      ]
+    },
+    "union-right": {
+      "id": "union-right",
+      "sectionId": "union",
+      "title": "right",
+      "visuals": [
+        {
+          "blockId": "union-view",
+          "visible": true,
+          "state": "right"
+        },
+        {
+          "blockId": "union-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "union-right-n"
+      ]
+    },
+    "union-union": {
+      "id": "union-union",
+      "sectionId": "union",
+      "title": "union",
+      "visuals": [
+        {
+          "blockId": "union-view",
+          "visible": true,
+          "state": "union"
+        },
+        {
+          "blockId": "union-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "union-union-n"
+      ]
+    },
+    "genkill-b1": {
+      "id": "genkill-b1",
+      "sectionId": "genkill",
+      "title": "b1",
+      "visuals": [
+        {
+          "blockId": "genkill-view",
+          "visible": true,
+          "state": "b1"
+        },
+        {
+          "blockId": "genkill-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "genkill-b1-n"
+      ]
+    },
+    "genkill-b2": {
+      "id": "genkill-b2",
+      "sectionId": "genkill",
+      "title": "b2",
+      "visuals": [
+        {
+          "blockId": "genkill-view",
+          "visible": true,
+          "state": "b2"
+        },
+        {
+          "blockId": "genkill-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "genkill-b2-n"
+      ]
+    },
+    "genkill-branches": {
+      "id": "genkill-branches",
+      "sectionId": "genkill",
+      "title": "branches",
+      "visuals": [
+        {
+          "blockId": "genkill-view",
+          "visible": true,
+          "state": "branches"
+        },
+        {
+          "blockId": "genkill-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "genkill-branches-n"
+      ]
+    },
+    "genkill-b5": {
+      "id": "genkill-b5",
+      "sectionId": "genkill",
+      "title": "b5",
+      "visuals": [
+        {
+          "blockId": "genkill-view",
+          "visible": true,
+          "state": "b5"
+        },
+        {
+          "blockId": "genkill-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "genkill-b5-n"
+      ]
+    },
+    "algorithm-boundary": {
+      "id": "algorithm-boundary",
+      "sectionId": "algorithm",
+      "title": "boundary",
+      "visuals": [
+        {
+          "blockId": "algorithm-view",
+          "visible": true,
+          "state": "boundary"
+        },
+        {
+          "blockId": "algorithm-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "algorithm-boundary-n"
+      ]
+    },
+    "algorithm-initialize": {
+      "id": "algorithm-initialize",
+      "sectionId": "algorithm",
+      "title": "initialize",
+      "visuals": [
+        {
+          "blockId": "algorithm-view",
+          "visible": true,
+          "state": "initialize"
+        },
+        {
+          "blockId": "algorithm-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "algorithm-initialize-n"
+      ]
+    },
+    "algorithm-sweep": {
+      "id": "algorithm-sweep",
+      "sectionId": "algorithm",
+      "title": "sweep",
+      "visuals": [
+        {
+          "blockId": "algorithm-view",
+          "visible": true,
+          "state": "sweep"
+        },
+        {
+          "blockId": "algorithm-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "algorithm-sweep-n"
+      ]
+    },
+    "algorithm-repeat": {
+      "id": "algorithm-repeat",
+      "sectionId": "algorithm",
+      "title": "repeat",
+      "visuals": [
+        {
+          "blockId": "algorithm-view",
+          "visible": true,
+          "state": "repeat"
+        },
+        {
+          "blockId": "algorithm-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "algorithm-repeat-n"
+      ]
+    },
+    "cfg-program": {
+      "id": "cfg-program",
+      "sectionId": "cfg",
+      "title": "program",
+      "visuals": [
+        {
+          "blockId": "cfg-view",
+          "visible": true,
+          "state": "program"
+        },
+        {
+          "blockId": "cfg-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cfg-program-n"
+      ]
+    },
+    "cfg-order": {
+      "id": "cfg-order",
+      "sectionId": "cfg",
+      "title": "order",
+      "visuals": [
+        {
+          "blockId": "cfg-view",
+          "visible": true,
+          "state": "order"
+        },
+        {
+          "blockId": "cfg-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cfg-order-n"
+      ]
+    },
+    "cfg-initialize": {
+      "id": "cfg-initialize",
+      "sectionId": "cfg",
+      "title": "initialize",
+      "visuals": [
+        {
+          "blockId": "cfg-view",
+          "visible": true,
+          "state": "initialize"
+        },
+        {
+          "blockId": "cfg-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cfg-initialize-n"
+      ]
+    },
+    "first-pass-b1": {
+      "id": "first-pass-b1",
+      "sectionId": "first-pass",
+      "title": "b1",
+      "visuals": [
+        {
+          "blockId": "first-pass-view",
+          "visible": true,
+          "state": "b1"
+        },
+        {
+          "blockId": "first-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-pass-b1-n"
+      ]
+    },
+    "first-pass-b2": {
+      "id": "first-pass-b2",
+      "sectionId": "first-pass",
+      "title": "b2",
+      "visuals": [
+        {
+          "blockId": "first-pass-view",
+          "visible": true,
+          "state": "b2"
+        },
+        {
+          "blockId": "first-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-pass-b2-n"
+      ]
+    },
+    "first-pass-b3": {
+      "id": "first-pass-b3",
+      "sectionId": "first-pass",
+      "title": "b3",
+      "visuals": [
+        {
+          "blockId": "first-pass-view",
+          "visible": true,
+          "state": "b3"
+        },
+        {
+          "blockId": "first-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-pass-b3-n"
+      ]
+    },
+    "first-pass-b4": {
+      "id": "first-pass-b4",
+      "sectionId": "first-pass",
+      "title": "b4",
+      "visuals": [
+        {
+          "blockId": "first-pass-view",
+          "visible": true,
+          "state": "b4"
+        },
+        {
+          "blockId": "first-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-pass-b4-n"
+      ]
+    },
+    "first-pass-b5": {
+      "id": "first-pass-b5",
+      "sectionId": "first-pass",
+      "title": "b5",
+      "visuals": [
+        {
+          "blockId": "first-pass-view",
+          "visible": true,
+          "state": "b5"
+        },
+        {
+          "blockId": "first-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-pass-b5-n"
+      ]
+    },
+    "loop-return-return": {
+      "id": "loop-return-return",
+      "sectionId": "loop-return",
+      "title": "return",
+      "visuals": [
+        {
+          "blockId": "loop-return-view",
+          "visible": true,
+          "state": "return"
+        },
+        {
+          "blockId": "loop-return-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "loop-return-return-n"
+      ]
+    },
+    "loop-return-merge": {
+      "id": "loop-return-merge",
+      "sectionId": "loop-return",
+      "title": "merge",
+      "visuals": [
+        {
+          "blockId": "loop-return-view",
+          "visible": true,
+          "state": "merge"
+        },
+        {
+          "blockId": "loop-return-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "loop-return-merge-n"
+      ]
+    },
+    "loop-return-kill": {
+      "id": "loop-return-kill",
+      "sectionId": "loop-return",
+      "title": "kill",
+      "visuals": [
+        {
+          "blockId": "loop-return-view",
+          "visible": true,
+          "state": "kill"
+        },
+        {
+          "blockId": "loop-return-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "loop-return-kill-n"
+      ]
+    },
+    "loop-return-out": {
+      "id": "loop-return-out",
+      "sectionId": "loop-return",
+      "title": "out",
+      "visuals": [
+        {
+          "blockId": "loop-return-view",
+          "visible": true,
+          "state": "out"
+        },
+        {
+          "blockId": "loop-return-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "loop-return-out-n"
+      ]
+    },
+    "second-pass-b2": {
+      "id": "second-pass-b2",
+      "sectionId": "second-pass",
+      "title": "b2",
+      "visuals": [
+        {
+          "blockId": "second-pass-view",
+          "visible": true,
+          "state": "b2"
+        },
+        {
+          "blockId": "second-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-pass-b2-n"
+      ]
+    },
+    "second-pass-b3": {
+      "id": "second-pass-b3",
+      "sectionId": "second-pass",
+      "title": "b3",
+      "visuals": [
+        {
+          "blockId": "second-pass-view",
+          "visible": true,
+          "state": "b3"
+        },
+        {
+          "blockId": "second-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-pass-b3-n"
+      ]
+    },
+    "second-pass-b4": {
+      "id": "second-pass-b4",
+      "sectionId": "second-pass",
+      "title": "b4",
+      "visuals": [
+        {
+          "blockId": "second-pass-view",
+          "visible": true,
+          "state": "b4"
+        },
+        {
+          "blockId": "second-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-pass-b4-n"
+      ]
+    },
+    "second-pass-b5": {
+      "id": "second-pass-b5",
+      "sectionId": "second-pass",
+      "title": "b5",
+      "visuals": [
+        {
+          "blockId": "second-pass-view",
+          "visible": true,
+          "state": "b5"
+        },
+        {
+          "blockId": "second-pass-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-pass-b5-n"
+      ]
+    },
+    "fixed-point-start": {
+      "id": "fixed-point-start",
+      "sectionId": "fixed-point",
+      "title": "start",
+      "visuals": [
+        {
+          "blockId": "fixed-point-view",
+          "visible": true,
+          "state": "start"
+        },
+        {
+          "blockId": "fixed-point-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-start-n"
+      ]
+    },
+    "fixed-point-check": {
+      "id": "fixed-point-check",
+      "sectionId": "fixed-point",
+      "title": "check",
+      "visuals": [
+        {
+          "blockId": "fixed-point-view",
+          "visible": true,
+          "state": "check"
+        },
+        {
+          "blockId": "fixed-point-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-check-n"
+      ]
+    },
+    "fixed-point-in": {
+      "id": "fixed-point-in",
+      "sectionId": "fixed-point",
+      "title": "in",
+      "visuals": [
+        {
+          "blockId": "fixed-point-view",
+          "visible": true,
+          "state": "in"
+        },
+        {
+          "blockId": "fixed-point-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-in-n"
+      ]
+    },
+    "fixed-point-stable": {
+      "id": "fixed-point-stable",
+      "sectionId": "fixed-point",
+      "title": "stable",
+      "visuals": [
+        {
+          "blockId": "fixed-point-view",
+          "visible": true,
+          "state": "stable"
+        },
+        {
+          "blockId": "fixed-point-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "fixed-point-stable-n"
+      ]
+    },
+    "lab-predict": {
+      "id": "lab-predict",
+      "sectionId": "lab",
+      "title": "predict",
+      "visuals": [
+        {
+          "blockId": "lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "predict"
+          }
+        },
+        {
+          "blockId": "lab-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "lab-predict-n"
+      ]
+    },
+    "lab-loop": {
+      "id": "lab-loop",
+      "sectionId": "lab",
+      "title": "loop",
+      "visuals": [
+        {
+          "blockId": "lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "loop"
+          }
+        },
+        {
+          "blockId": "lab-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "lab-loop-n"
+      ]
+    },
+    "lab-fixed": {
+      "id": "lab-fixed",
+      "sectionId": "lab",
+      "title": "fixed",
+      "visuals": [
+        {
+          "blockId": "lab-view",
+          "visible": true,
+          "parameters": {
+            "phase": "fixed"
+          }
+        },
+        {
+          "blockId": "lab-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "lab-fixed-n"
+      ]
+    },
+    "growth-fixed": {
+      "id": "growth-fixed",
+      "sectionId": "growth",
+      "title": "fixed",
+      "visuals": [
+        {
+          "blockId": "growth-view",
+          "visible": true,
+          "state": "fixed"
+        },
+        {
+          "blockId": "growth-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "growth-fixed-n"
+      ]
+    },
+    "growth-survive": {
+      "id": "growth-survive",
+      "sectionId": "growth",
+      "title": "survive",
+      "visuals": [
+        {
+          "blockId": "growth-view",
+          "visible": true,
+          "state": "survive"
+        },
+        {
+          "blockId": "growth-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "growth-survive-n"
+      ]
+    },
+    "growth-grow": {
+      "id": "growth-grow",
+      "sectionId": "growth",
+      "title": "grow",
+      "visuals": [
+        {
+          "blockId": "growth-view",
+          "visible": true,
+          "state": "grow"
+        },
+        {
+          "blockId": "growth-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "growth-grow-n"
+      ]
+    },
+    "growth-finite": {
+      "id": "growth-finite",
+      "sectionId": "growth",
+      "title": "finite",
+      "visuals": [
+        {
+          "blockId": "growth-view",
+          "visible": true,
+          "state": "finite"
+        },
+        {
+          "blockId": "growth-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "growth-finite-n"
+      ]
+    },
+    "stopping-out": {
+      "id": "stopping-out",
+      "sectionId": "stopping",
+      "title": "out",
+      "visuals": [
+        {
+          "blockId": "stopping-view",
+          "visible": true,
+          "state": "out"
+        },
+        {
+          "blockId": "stopping-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "stopping-out-n"
+      ]
+    },
+    "stopping-in": {
+      "id": "stopping-in",
+      "sectionId": "stopping",
+      "title": "in",
+      "visuals": [
+        {
+          "blockId": "stopping-view",
+          "visible": true,
+          "state": "in"
+        },
+        {
+          "blockId": "stopping-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "stopping-in-n"
+      ]
+    },
+    "stopping-fixed": {
+      "id": "stopping-fixed",
+      "sectionId": "stopping",
+      "title": "fixed",
+      "visuals": [
+        {
+          "blockId": "stopping-view",
+          "visible": true,
+          "state": "fixed"
+        },
+        {
+          "blockId": "stopping-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "stopping-fixed-n"
+      ]
+    },
+    "summary-path": {
+      "id": "summary-path",
+      "sectionId": "summary",
+      "title": "path",
+      "visuals": [
+        {
+          "blockId": "summary-view",
+          "visible": true,
+          "state": "path"
+        },
+        {
+          "blockId": "summary-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-path-n"
+      ]
+    },
+    "summary-rules": {
+      "id": "summary-rules",
+      "sectionId": "summary",
+      "title": "rules",
+      "visuals": [
+        {
+          "blockId": "summary-view",
+          "visible": true,
+          "state": "rules"
+        },
+        {
+          "blockId": "summary-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-rules-n"
+      ]
+    },
+    "summary-solution": {
+      "id": "summary-solution",
+      "sectionId": "summary",
+      "title": "solution",
+      "visuals": [
+        {
+          "blockId": "summary-view",
+          "visible": true,
+          "state": "solution"
+        },
+        {
+          "blockId": "summary-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "summary-solution-n"
+      ]
+    }
+  },
+  "narrations": {
+    "question-assign-n": {
+      "id": "question-assign-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Suppose this assignment defines x. At the later point, which assignment could still supply x? We will follow the assignment through the control-flow graph, rather than execute the program for just one input."
+        }
+      ]
+    },
+    "question-survive-n": {
+      "id": "question-survive-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow the definition along a path with no further assignment to x. The definition survives to the target. This is a reaching definition: the earlier assignment can still be responsible for the variable there."
+        }
+      ]
+    },
+    "question-overwrite-n": {
+      "id": "question-overwrite-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now place another assignment to x on the route. It overwrites the earlier definition on this path. Our question becomes which definitions survive the available paths, including paths that go around a loop."
+        }
+      ]
+    },
+    "points-before-n": {
+      "id": "points-before-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A program point is a position immediately before or after a statement. IN of s one describes the incoming state, before that statement executes. The state belongs to a point, not to the statement text."
+        }
+      ]
+    },
+    "points-transform-n": {
+      "id": "points-transform-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The statement transforms the incoming state. Follow the state through the statement to the outgoing point. We call the result OUT of s one. The particular information we keep depends on the analysis."
+        }
+      ]
+    },
+    "points-sequence-n": {
+      "id": "points-sequence-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "When s two follows s one directly, the outgoing state of the first statement is the incoming state of the next. Both labels describe the same boundary. No extra transformation happens on this straight edge."
+        }
+      ]
+    },
+    "points-join-n": {
+      "id": "points-join-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A join has more than one incoming control-flow edge. We must combine contributions from its predecessors. This combining operation is called the meet operator. The operation depends on the analysis; for reaching definitions, it is union."
+        }
+      ]
+    },
+    "values-concrete-n": {
+      "id": "values-concrete-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Recall the sign example. The statements assign ten to x, minus one to y, copy y into x, and then divide x by y. Concrete execution tracks exact values; the analysis can keep only the information needed for its question."
+        }
+      ]
+    },
+    "values-abstract-n": {
+      "id": "values-abstract-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Replace the exact values with signs. x starts positive, y becomes negative, copying y makes x negative, and dividing those two negative values gives a positive result. Each program point now carries an abstract state."
+        }
+      ]
+    },
+    "values-domain-n": {
+      "id": "values-domain-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The domain is the set of possible data-flow values. In this sign example it includes positive, negative and zero. Top denotes an unknown sign. Before y is assigned, the trace uses bottom because no sign value has been established yet; the dash marks that unassigned position."
+        }
+      ]
+    },
+    "values-constraints-n": {
+      "id": "values-constraints-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Two kinds of constraints determine the result. A statement constrains how its input becomes its output. Control flow constrains how the states of connected points relate. Solving them together gives the analysis."
+        }
+      ]
+    },
+    "directions-forward-n": {
+      "id": "directions-forward-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A transfer function describes how a statement transforms the analysis state. For a forward analysis, start with IN, pass through the statement, and compute OUT as f of IN."
+        }
+      ]
+    },
+    "directions-backward-n": {
+      "id": "directions-backward-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Some questions propagate information in the reverse direction. A backward analysis starts with OUT and computes IN as f of OUT. The program still has the same control-flow edges; the information follows the opposite direction."
+        }
+      ]
+    },
+    "directions-rd-n": {
+      "id": "directions-rd-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reaching definitions follows assignments toward later program points. We therefore choose the forward form: OUT is computed from IN. Next we connect statement transfers into whole blocks."
+        }
+      ]
+    },
+    "blocks-sequence-n": {
+      "id": "blocks-sequence-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Inside a basic block, follow the statements in order. The output of each statement becomes the input of the next. There is no internal control-flow join to combine alternatives."
+        }
+      ]
+    },
+    "blocks-boundaries-n": {
+      "id": "blocks-boundaries-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Keep the first input point and the last output point. These are IN of the block and OUT of the block. Intermediate states still exist, but the block interface exposes just its two boundaries."
+        }
+      ]
+    },
+    "blocks-compose-n": {
+      "id": "blocks-compose-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Apply the transfer of the first statement, then the next, and finally the last. Their composition is the block transfer function. In composition notation, the first executed function appears on the right."
+        }
+      ]
+    },
+    "blocks-merge-n": {
+      "id": "blocks-merge-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Between blocks, a join combines predecessor outputs before applying the block transfer. The meet operator summarizes the contributions of the incoming paths. Its concrete operation is chosen for the analysis."
+        }
+      ]
+    },
+    "reaching-definition-n": {
+      "id": "reaching-definition-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A definition is a statement that assigns a value to a variable. Label this definition d, and call the later program point q. We want to know whether d can reach q."
+        }
+      ]
+    },
+    "reaching-clear-n": {
+      "id": "reaching-clear-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow a route with no new definition of the same variable. This path witnesses that d reaches q. One such route is sufficient; the fact describes a possibility."
+        }
+      ]
+    },
+    "reaching-killed-n": {
+      "id": "reaching-killed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Another route may redefine the variable and kill d. That does not erase the clean route we just followed. We retain d whenever at least one route allows it to survive."
+        }
+      ]
+    },
+    "reaching-undefined-n": {
+      "id": "reaching-undefined-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A separate application places a dummy undefined definition at entry. If that dummy reaches a use, the variable may be used before it is defined. This uses a different entry boundary; the main example will start with an empty entry set."
+        }
+      ]
+    },
+    "bits-definitions-n": {
+      "id": "bits-definitions-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Number the eight assignments in the source example D one through D eight. They are distinct program definitions, even when they assign to the same variable. We record assignment sites rather than their concrete runtime values."
+        }
+      ]
+    },
+    "bits-membership-n": {
+      "id": "bits-membership-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Consider the set containing D one, D three and D four. Each member gets its own fixed position. A definition belongs to the set or it does not; the vector only records that membership."
+        }
+      ]
+    },
+    "bits-encode-n": {
+      "id": "bits-encode-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Read the positions from D one on the left to D eight on the right. The selected definitions become one, and the others become zero. This gives one zero one one zero zero zero zero."
+        }
+      ]
+    },
+    "bits-union-n": {
+      "id": "bits-union-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "To combine alternatives, take the bitwise OR. A position is one if either incoming vector contains its definition. This is the same set union we will use at a control-flow merge."
+        }
+      ]
+    },
+    "transfer-incoming-n": {
+      "id": "transfer-incoming-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Suppose B three receives D one, D three and D four. The block contains D seven, which assigns x from m minus three. Which incoming facts survive? We will calculate this input from the full graph later."
+        }
+      ]
+    },
+    "transfer-kill-n": {
+      "id": "transfer-kill-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "D seven redefines x. Remove the incoming x definition D one. The kill set also contains D five, another x definition in the program, even though D five is not in this particular incoming set."
+        }
+      ]
+    },
+    "transfer-gen-n": {
+      "id": "transfer-gen-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now generate D seven, the definition made by this block. D three and D four remain because they define other variables. The outgoing set contains D three, D four and D seven."
+        }
+      ]
+    },
+    "transfer-equation-n": {
+      "id": "transfer-equation-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The operation is subtract, then union. Remove the kill set from IN and combine the survivors with gen. This gives OUT equal to gen union IN minus kill. The equation summarizes the operation we just watched."
+        }
+      ]
+    },
+    "union-left-n": {
+      "id": "union-left-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At the merge before B five, first follow the edge from B four. Its outgoing set contains D three, D four, D five and D six. These definitions are possible incoming facts for B five."
+        }
+      ]
+    },
+    "union-right-n": {
+      "id": "union-right-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now follow the other edge, from B three. It contributes D seven as well as definitions shared with the left route. We need to preserve facts from either alternative."
+        }
+      ]
+    },
+    "union-union-n": {
+      "id": "union-union-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Take the union and keep each definition once. IN of B five is D three, D four, D five, D six and D seven. This describes possibilities across paths; it does not claim one execution contains every listed definition."
+        }
+      ]
+    },
+    "genkill-b1-n": {
+      "id": "genkill-b1-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Before iteration, compute each block summary. B one generates D one and D two. They assign x and y, so the block kills the other definitions of those variables: D four, D five and D seven."
+        }
+      ]
+    },
+    "genkill-b2-n": {
+      "id": "genkill-b2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B two generates D three for m and D four for y. Its other y definition is D two, so D two belongs to kill. No other definition of m appears in this example."
+        }
+      ]
+    },
+    "genkill-branches-n": {
+      "id": "genkill-branches-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "On the right, B three generates D seven and kills D one and D five. On the left, B four generates D five and D six, killing the other x and z definitions. Keep the branch positions as in the source graph."
+        }
+      ]
+    },
+    "genkill-b5-n": {
+      "id": "genkill-b5-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B five generates D eight for z and kills D six. These gen and kill sets are fixed while IN and OUT change. Every later pass applies the same block summaries."
+        }
+      ]
+    },
+    "algorithm-boundary-n": {
+      "id": "algorithm-boundary-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The entry is a distinguished boundary node. Fix its output to the empty set for this example. The loop over blocks excludes entry because its boundary condition is supplied by the analysis."
+        }
+      ]
+    },
+    "algorithm-initialize-n": {
+      "id": "algorithm-initialize-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Initialize every other outgoing set to empty. This is the starting approximation. It does not say that the program contains no assignments; the first sweep will generate their definitions."
+        }
+      ]
+    },
+    "algorithm-sweep-n": {
+      "id": "algorithm-sweep-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Visit each block in order. First merge the currently available outputs of its predecessors. Then apply the block transfer to compute its output. Later blocks in this sweep can use outputs already updated earlier in the sweep."
+        }
+      ]
+    },
+    "algorithm-repeat-n": {
+      "id": "algorithm-repeat-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "If any output changed during the full sweep, run another sweep. A loop edge can bring information back to a block already visited. We will stop only after a complete sweep changes no output."
+        }
+      ]
+    },
+    "cfg-program-n": {
+      "id": "cfg-program-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Here is the source program as a control-flow graph. Read D one and D two in B one, D three and D four in B two, D five and D six on the left, D seven on the right, and D eight after the merge."
+        }
+      ]
+    },
+    "cfg-order-n": {
+      "id": "cfg-order-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Our sweep order is B one, B two, B three, B four, B five. B three is the right branch even though D seven comes after D five and D six numerically. The back edge runs from B four to B two."
+        }
+      ]
+    },
+    "cfg-initialize-n": {
+      "id": "cfg-initialize-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start with every OUT vector equal to zero. Keep the eight bit positions fixed throughout the calculation. The entry contributes the empty set, and we are ready to visit B one."
+        }
+      ]
+    },
+    "first-pass-b1-n": {
+      "id": "first-pass-b1-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B one receives no definitions from entry. It generates D one and D two, giving one one zero zero zero zero zero zero. Those facts now become available to its successor."
+        }
+      ]
+    },
+    "first-pass-b2-n": {
+      "id": "first-pass-b2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B two receives D one and D two from B one. It kills D two and generates D three and D four. Its output becomes D one, D three and D four. The back edge still contributes its initial empty set."
+        }
+      ]
+    },
+    "first-pass-b3-n": {
+      "id": "first-pass-b3-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Visit the right branch, B three. D seven redefines x, so D one is removed. D three and D four survive, and D seven is generated. The result is zero zero one one zero zero one zero."
+        }
+      ]
+    },
+    "first-pass-b4-n": {
+      "id": "first-pass-b4-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Visit B four using the current output of B two. Generate D five and D six, and remove the incoming x definition. The output is D three, D four, D five and D six. These facts can now travel around the back edge."
+        }
+      ]
+    },
+    "first-pass-b5-n": {
+      "id": "first-pass-b5-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At B five, union the branch outputs first. Then D eight replaces the incoming z definition D six. The output is D three, D four, D five, D seven and D eight. This completes the first sweep, with changed outputs."
+        }
+      ]
+    },
+    "loop-return-return-n": {
+      "id": "loop-return-return-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first sweep computed the left branch after visiting B two. Follow D five and D six around the back edge. They must be included when B two is visited again."
+        }
+      ]
+    },
+    "loop-return-merge-n": {
+      "id": "loop-return-merge-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Union the output of B one with the output of B four. The input of B two now contains D one through D six. The bit vector is one one one one one one zero zero."
+        }
+      ]
+    },
+    "loop-return-kill-n": {
+      "id": "loop-return-kill-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Apply the fixed summary for B two. Its y assignment kills D two. The other incoming definitions survive unless they are overwritten by this block."
+        }
+      ]
+    },
+    "loop-return-out-n": {
+      "id": "loop-return-out-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Generate D three and D four, which are already included in this incoming set. The new output is D one, D three, D four, D five and D six. Compared with pass one, D five and D six are new."
+        }
+      ]
+    },
+    "second-pass-b2-n": {
+      "id": "second-pass-b2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "After merging the back edge and applying the transfer, B two gains D five and D six. Its output is now one zero one one one one zero zero. Continue with this updated result."
+        }
+      ]
+    },
+    "second-pass-b3-n": {
+      "id": "second-pass-b3-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B three now receives the larger set. Its x assignment removes both D one and D five. D six survives because it defines z. The output gains D six and becomes D three, D four, D six and D seven."
+        }
+      ]
+    },
+    "second-pass-b4-n": {
+      "id": "second-pass-b4-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Recompute the left branch. B four generates its own x and z definitions, so the new incoming definitions do not change its output. It still contains D three, D four, D five and D six."
+        }
+      ]
+    },
+    "second-pass-b5-n": {
+      "id": "second-pass-b5-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The union before B five is unchanged: the left branch already supplied D six. After replacing D six with D eight, B five has the same output as before. Only B two and B three changed in this sweep."
+        }
+      ]
+    },
+    "fixed-point-start-n": {
+      "id": "fixed-point-start-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The second sweep still changed outputs, so the algorithm must continue. Start the third sweep with the complete current snapshot. Every block will be recomputed once more."
+        }
+      ]
+    },
+    "fixed-point-check-n": {
+      "id": "fixed-point-check-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow the focus through B one, B two, B three, B four and B five. Use the same predecessor unions and the same transfer functions. This time no outgoing set changes."
+        }
+      ]
+    },
+    "fixed-point-in-n": {
+      "id": "fixed-point-in-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Check B two explicitly. Its input is still one one one one one one zero zero, just as in the second sweep. Its output is still one zero one one one one zero zero. Keep the input and output labels distinct."
+        }
+      ]
+    },
+    "fixed-point-stable-n": {
+      "id": "fixed-point-stable-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The full sweep changed no OUT set. The analysis has reached a fixed point: recomputation gives the same results. These sets summarize possible assignments across paths, including loop traversals."
+        }
+      ]
+    },
+    "lab-predict-n": {
+      "id": "lab-predict-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Predict the next block output before pressing Next block. Watch IN update from the predecessor outputs, then inspect the resulting OUT. Next pass completes the current sweep, and Reset restores this step's starting snapshot."
+        }
+      ]
+    },
+    "lab-loop-n": {
+      "id": "lab-loop-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "This step starts after the first full sweep. Predict what the second sweep will add at B two and B three. Advance one block at a time to distinguish newly arriving facts from definitions that the transfer kills."
+        }
+      ]
+    },
+    "lab-fixed-n": {
+      "id": "lab-fixed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "This step starts at the confirmed fixed point. The final vectors match the worked calculation. Return to an earlier step or reset it to replay the solver. We now explain why this process must finish."
+        }
+      ]
+    },
+    "growth-fixed-n": {
+      "id": "growth-fixed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The source's termination argument starts with a fixed transfer function. For each block, gen and kill do not change during iteration. We are changing the incoming approximation, not the program or its block summary."
+        }
+      ]
+    },
+    "growth-survive-n": {
+      "id": "growth-survive-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "An additional definition either survives the fixed transfer or is killed. Watch D six travel through to the output, then watch D one be removed by the fixed kill set. D seven, the generated definition, remains present throughout."
+        }
+      ]
+    },
+    "growth-grow-n": {
+      "id": "growth-grow-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Starting from empty outputs, this propagation makes each output grow or remain unchanged across iterations. A membership can change from zero to one; it does not later change back to zero. This is growth of analysis sets across sweeps."
+        }
+      ]
+    },
+    "growth-finite-n": {
+      "id": "growth-finite-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "There are finitely many program definitions and finitely many blocks. The analysis therefore has only finitely many memberships to add. Eventually a full sweep adds none, and the iterative algorithm terminates."
+        }
+      ]
+    },
+    "stopping-out-n": {
+      "id": "stopping-out-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Why is it safe to stop when a complete sweep changes no OUT set? Start with those stable outgoing sets. Every predecessor will contribute the same facts on another sweep."
+        }
+      ]
+    },
+    "stopping-in-n": {
+      "id": "stopping-in-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The input of each block is a union of predecessor outputs. If those outputs are unchanged, the union is unchanged as well. Therefore every input set will stay the same."
+        }
+      ]
+    },
+    "stopping-fixed-n": {
+      "id": "stopping-fixed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The transfer functions are fixed, so unchanged inputs reproduce unchanged outputs. Another sweep would repeat the same calculation. This is an analysis fixed point, even when the program itself can keep looping."
+        }
+      ]
+    },
+    "summary-path-n": {
+      "id": "summary-path-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the opening question at the input of B two. D one reaches it from B one, and D five can reach it through the back edge. D seven takes the right branch toward B five and does not return to B two."
+        }
+      ]
+    },
+    "summary-rules-n": {
+      "id": "summary-rules-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Two operations explain the sets. Union combines the possible contributions of incoming paths. The gen and kill transfer adds local definitions and removes overwritten ones. Together they describe which assignments can survive."
+        }
+      ]
+    },
+    "summary-solution-n": {
+      "id": "summary-solution-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Repeat those operations until a full sweep changes no output. That is reaching definitions for this procedure without aliases: a finite analysis that follows assignments through branches and loops to stable sets."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "question-renderer": {
+      "id": "question-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/question.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "assign"
+        },
+        {
+          "id": "survive"
+        },
+        {
+          "id": "overwrite"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "An assignment defines a variable. A definition reaches a later point when at least one path connects them without another assignment to the same variable. Reaching definitions records the assignments that may still supply the variable at that point."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "points-renderer": {
+      "id": "points-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/points.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "before"
+        },
+        {
+          "id": "transform"
+        },
+        {
+          "id": "sequence"
+        },
+        {
+          "id": "join"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Each statement transforms an input state into an output state. IN[s] belongs to the program point immediately before s; OUT[s] belongs to the point immediately after s. Adjacent statements share a boundary. At a control-flow join, an analysis combines the incoming contributions with its chosen meet operator."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "values-renderer": {
+      "id": "values-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/values.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "concrete"
+        },
+        {
+          "id": "abstract"
+        },
+        {
+          "id": "domain"
+        },
+        {
+          "id": "constraints"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A data-flow value abstracts the concrete states possible at a program point. The set of possible abstract values is the analysis domain. In sign analysis the values describe signs instead of exact integers. Data-flow analysis solves constraints imposed both by statement semantics and by control flow. In the trace, — marks y before its assignment and ⊥ records that no sign value has been established yet; ⊤ denotes an unknown sign."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "directions-renderer": {
+      "id": "directions-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/directions.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "forward"
+        },
+        {
+          "id": "backward"
+        },
+        {
+          "id": "rd"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A forward analysis computes OUT[s] from IN[s] with a transfer function. A backward analysis computes IN[s] from OUT[s]. These are directions of information propagation. Reaching definitions is a forward analysis because assignments supply facts to later program points."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "blocks-renderer": {
+      "id": "blocks-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/blocks.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "sequence"
+        },
+        {
+          "id": "boundaries"
+        },
+        {
+          "id": "compose"
+        },
+        {
+          "id": "merge"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Inside a basic block, the output of one statement is the input of the next. The block input is the input of its first statement and its output is the output of its last statement. Its transfer function is the composition of statement transfers. Forward block inputs combine outputs from predecessor blocks."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "reaching-renderer": {
+      "id": "reaching-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/reaching.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "definition"
+        },
+        {
+          "id": "clear"
+        },
+        {
+          "id": "killed"
+        },
+        {
+          "id": "undefined"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A definition d of variable v reaches q if there exists a path from d to q on which v is never redefined. A redefinition kills the earlier definition on that path. Reaching definitions can detect possible use before definition by introducing dummy definitions at entry and checking whether they reach a use. This lecture analyzes one procedure and assumes variables have no aliases."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "bits-renderer": {
+      "id": "bits-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/bits.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "definitions"
+        },
+        {
+          "id": "membership"
+        },
+        {
+          "id": "encode"
+        },
+        {
+          "id": "union"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The facts are program definitions, each identified by its assignment site. For the running example there are eight definitions, D1 through D8. A bit vector records membership, with D1 at the left. The set containing D1, D3 and D4 is 10110000. Union corresponds to bitwise OR."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "transfer-renderer": {
+      "id": "transfer-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/transfer.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "incoming"
+        },
+        {
+          "id": "kill"
+        },
+        {
+          "id": "gen"
+        },
+        {
+          "id": "equation"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For a block B, gen[B] contains definitions generated by the block that survive to its end. kill[B] contains other definitions overwritten by the block. Reaching definitions uses OUT[B] = gen[B] ∪ (IN[B] − kill[B]). In B3, D7 defines x and kills D1 and D5; unrelated definitions survive."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "union-renderer": {
+      "id": "union-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/union.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "left"
+        },
+        {
+          "id": "right"
+        },
+        {
+          "id": "union"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The forward input of a block is the union of its predecessor outputs. At B5, B4 contributes D3, D4, D5 and D6; B3 also contributes D7. Their union is D3, D4, D5, D6 and D7, encoded as 00111110. Definitions from different paths need not occur together in one execution."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "genkill-renderer": {
+      "id": "genkill-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/genkill.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "b1"
+        },
+        {
+          "id": "b2"
+        },
+        {
+          "id": "branches"
+        },
+        {
+          "id": "b5"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The gen and kill sets are fixed summaries of the blocks. B1 generates D1,D2 and kills D4,D5,D7. B2 generates D3,D4 and kills D2. B3 generates D7 and kills D1,D5. B4 generates D5,D6 and kills D1,D7,D8. B5 generates D8 and kills D6."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "algorithm-renderer": {
+      "id": "algorithm-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/algorithm.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "boundary"
+        },
+        {
+          "id": "initialize"
+        },
+        {
+          "id": "sweep"
+        },
+        {
+          "id": "repeat"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The iterative algorithm fixes OUT[Entry] to the empty set and initializes every other OUT set to empty. It visits each basic block, unions predecessor outputs to compute IN, then applies gen/kill to compute OUT. A full sweep is repeated while any OUT changes. The entry boundary is fixed rather than recomputed as an ordinary block."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "cfg-renderer": {
+      "id": "cfg-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/cfg.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "program"
+        },
+        {
+          "id": "order"
+        },
+        {
+          "id": "initialize"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The running example has five blocks and eight definitions. B2 branches to B3 on the right and B4 on the left. B4 can return to B2 or proceed to B5; B3 proceeds to B5. The source visits blocks in the order B1, B2, B3, B4, B5. All output sets start empty."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "first-pass-renderer": {
+      "id": "first-pass-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/first-pass.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "b1"
+        },
+        {
+          "id": "b2"
+        },
+        {
+          "id": "b3"
+        },
+        {
+          "id": "b4"
+        },
+        {
+          "id": "b5"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The first sweep produces OUT[B1]=11000000, OUT[B2]=10110000, OUT[B3]=00110010, OUT[B4]=00111100 and OUT[B5]=00111011. B2 has not yet seen the new output of B4 because it was visited earlier. At B5, union the branch outputs before applying the z assignment."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "loop-return-renderer": {
+      "id": "loop-return-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/loop-return.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "return"
+        },
+        {
+          "id": "merge"
+        },
+        {
+          "id": "kill"
+        },
+        {
+          "id": "out"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "On the second sweep, B2 sees both OUT[B1]=11000000 and OUT[B4]=00111100. Their union is IN[B2]=11111100. Removing D2 and generating D3,D4 gives OUT[B2]=10111100. The additional D5 and D6 facts originate from the loop body."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "second-pass-renderer": {
+      "id": "second-pass-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/second-pass.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "b2"
+        },
+        {
+          "id": "b3"
+        },
+        {
+          "id": "b4"
+        },
+        {
+          "id": "b5"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The second sweep changes only B2 and B3. B2 gains D5,D6, and B3 gains D6 while its x assignment removes D1,D5. B4 and B5 retain their previous outputs. Thus the full outgoing snapshot is 11000000, 10111100, 00110110, 00111100 and 00111011 in block order."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "fixed-point-renderer": {
+      "id": "fixed-point-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/fixed-point.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "start"
+        },
+        {
+          "id": "check"
+        },
+        {
+          "id": "in"
+        },
+        {
+          "id": "stable"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A third full sweep recomputes all blocks and changes no OUT set. IN[B2] remains 11111100 and OUT[B2] remains 10111100. The stable results satisfy the control-flow and transfer constraints. They represent possible reaching definitions at program points, rather than the state of one execution."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "lab-renderer": {
+      "id": "lab-renderer",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "components/ReachingLab.tsx"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "predict",
+              "loop",
+              "fixed"
+            ]
+          }
+        }
+      },
+      "states": []
+    },
+    "growth-renderer": {
+      "id": "growth-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/growth.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "fixed"
+        },
+        {
+          "id": "survive"
+        },
+        {
+          "id": "grow"
+        },
+        {
+          "id": "finite"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For reaching definitions, each block has fixed gen and kill sets. As the incoming set grows, a new fact is either killed or passes through to the output. Starting from empty sets, output sets never shrink across iterations. Because the program contains finitely many definitions and blocks, only finitely many memberships can be added before stabilization."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "stopping-renderer": {
+      "id": "stopping-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/stopping.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "out"
+        },
+        {
+          "id": "in"
+        },
+        {
+          "id": "fixed"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The stopping condition compares every OUT set over a complete sweep. If predecessor outputs are stable, their unions give stable inputs. Fixed transfer functions then reproduce stable outputs. This is the fixed point of the analysis; it says nothing about whether the analyzed program terminates."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "summary-renderer": {
+      "id": "summary-renderer",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/summary.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "path"
+        },
+        {
+          "id": "rules"
+        },
+        {
+          "id": "solution"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Reaching definitions asks which assignments may still supply a variable at a program point. A surviving path is enough. Union combines predecessor possibilities, gen/kill accounts for assignments, and iteration propagates loop effects to a fixed point. In the running example, the x definitions D1 and D5 reach IN[B2]; D7 follows the right branch directly to B5."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "captionVisible": false
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}

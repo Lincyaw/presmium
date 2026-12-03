@@ -1,0 +1,51 @@
+{
+  "course": "Dataflow Analysis 2",
+  "source": ".presmium/DataflowAnalysis2.pdf",
+  "document": "examples/se-course/dataflow-analysis-2",
+  "owner": "codex-dataflow-analysis-2-20261203",
+  "status": "completed",
+  "updated": "2026-12-03T01:09:54.137159+00:00",
+  "note": "20页74步完成。三组并行绘制、独立代码审查与冷读意见关闭；实际构建、亮暗、五尺寸、两轮翻页与修正页复查、倒退和双窗口操作通过。74页PPTX含74条讲稿备注，PDF已复开。只认领本PDF；发布以main和npm dist-tag为准。",
+  "pages": 20,
+  "steps": 74,
+  "storyboard": "examples/se-course/dataflow-analysis-2/storyboard.md",
+  "preview": "http://21.6.226.148:4497/slides/?view=present",
+  "changeset": ".changeset/dataflow-analysis-two-course.md",
+  "verification": "examples/se-course/dataflow-analysis-2/reviews/verification.md",
+  "artifacts": {
+    "source": "examples/se-course/dataflow-analysis-2/index.pmd",
+    "powerpoint": "examples/se-course/dataflow-analysis-2/dist/Dataflow-Analysis-2.pptx",
+    "pdf": "examples/se-course/dataflow-analysis-2/dist/Dataflow-Analysis-2.pdf",
+    "online": "https://profile.aoyangfang.top/presmium/se-course/dataflow-analysis-2/slides/"
+  },
+  "checks": {
+    "document": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "slides": {
+      "states": 74,
+      "sizes": 5,
+      "errors": 0,
+      "warnings": 0
+    },
+    "transitions": {
+      "fullBoundaries": 73,
+      "passes": 2,
+      "repairedScopeCheckedTwice": true
+    },
+    "backwardArrivals": 73,
+    "restFrames": 148,
+    "timedFrames": 57,
+    "reading": [
+      "1280/light",
+      "1280/dark",
+      "390/light",
+      "390/dark"
+    ],
+    "solverTwoWindows": "passed",
+    "codeReview": "approved",
+    "coldRead": "all-findings-closed",
+    "repositoryTestSuites": "not-run"
+  }
+}
