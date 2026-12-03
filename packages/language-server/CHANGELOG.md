@@ -1,5 +1,38 @@
 # @lincyaw/language-server
 
+## 1.0.0-rc.156
+
+### Patch Changes
+
+- @lincyaw/cli@1.0.0-rc.156
+  - @lincyaw/compiler@1.0.0-rc.156
+  - @lincyaw/host@1.0.0-rc.156
+  - @lincyaw/kernel@1.0.0-rc.156
+  - @lincyaw/viewer@1.0.0-rc.156
+  - @lincyaw/web@1.0.0-rc.156
+
+## 1.0.0-rc.155
+
+### Patch Changes
+
+- @lincyaw/cli@1.0.0-rc.155
+  - @lincyaw/compiler@1.0.0-rc.155
+  - @lincyaw/host@1.0.0-rc.155
+  - @lincyaw/kernel@1.0.0-rc.155
+  - @lincyaw/viewer@1.0.0-rc.155
+  - @lincyaw/web@1.0.0-rc.155
+
+## 1.0.0-rc.154
+
+### Patch Changes
+
+- @lincyaw/cli@1.0.0-rc.154
+  - @lincyaw/compiler@1.0.0-rc.154
+  - @lincyaw/host@1.0.0-rc.154
+  - @lincyaw/kernel@1.0.0-rc.154
+  - @lincyaw/viewer@1.0.0-rc.154
+  - @lincyaw/web@1.0.0-rc.154
+
 ## 1.0.0-rc.153
 
 ### Patch Changes
