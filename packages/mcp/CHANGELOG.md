@@ -1,5 +1,13 @@
 # @lincyaw/mcp
 
+## 1.0.0-rc.160
+
+### Patch Changes
+
+- @lincyaw/compiler@1.0.0-rc.160
+  - @lincyaw/kernel@1.0.0-rc.160
+  - @lincyaw/skills@1.0.0-rc.160
+
 ## 1.0.0-rc.159
 
 ### Patch Changes

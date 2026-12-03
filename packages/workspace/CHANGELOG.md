@@ -1,5 +1,15 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.160
+
+### Patch Changes
+
+- 73f4ada: Reuse each historical file's checksum while sizing its text fragments, reducing CPU work without changing returned content or validation.
+- @lincyaw/compiler@1.0.0-rc.160
+  - @lincyaw/design@1.0.0-rc.160
+  - @lincyaw/kernel@1.0.0-rc.160
+  - @lincyaw/server@1.0.0-rc.160
+
 ## 1.0.0-rc.159
 
 ### Patch Changes

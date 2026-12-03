@@ -1,5 +1,9 @@
 # @lincyaw/addon-assistant
 
+## 1.0.0-rc.160
+
+No changes in this release.
+
 ## 1.0.0-rc.159
 
 No changes in this release.
