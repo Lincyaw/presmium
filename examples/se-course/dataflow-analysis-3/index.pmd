@@ -1,0 +1,4002 @@
+{
+  "schemaVersion": 2,
+  "id": "se-dataflow-analysis-3",
+  "placement": {
+    "parent": null,
+    "rank": "a5"
+  },
+  "metadata": {
+    "title": "Dataflow Analysis 3: Live Variables",
+    "lang": "en",
+    "description": "Follow current values, derive backward live-variable equations, and trace a five-block loop to a fixed point. Adapted from Pinjia He and Yue Li.",
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-stage",
+      "../plugins/slide-fit"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {},
+      "notebook": {},
+      "lecture": {}
+    }
+  },
+  "sectionOrder": [
+    "old-value",
+    "witness",
+    "backward",
+    "bits",
+    "block-effects",
+    "order",
+    "local-facts",
+    "transfer",
+    "algorithm",
+    "source-cfg",
+    "block-sets",
+    "first-sweep",
+    "loop-demand",
+    "second-sweep",
+    "convergence",
+    "result",
+    "takeaway"
+  ],
+  "sections": {
+    "old-value": {
+      "id": "old-value",
+      "title": "Keep a value while a future use needs it",
+      "level": 1,
+      "children": [
+        "old-value-scene",
+        "old-value-reading"
+      ],
+      "stepOrder": [
+        "old-value-question",
+        "old-value-need",
+        "old-value-route"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "witness": {
+      "id": "witness",
+      "title": "One use before redefinition keeps a value live",
+      "level": 1,
+      "children": [
+        "witness-scene",
+        "witness-reading"
+      ],
+      "stepOrder": [
+        "witness-path",
+        "witness-use",
+        "witness-overwrite",
+        "witness-classify"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "backward": {
+      "id": "backward",
+      "title": "Future demand flows backwards",
+      "level": 1,
+      "children": [
+        "backward-scene",
+        "backward-reading"
+      ],
+      "stepOrder": [
+        "backward-cfg",
+        "backward-one",
+        "backward-union",
+        "backward-direction"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "bits": {
+      "id": "bits",
+      "title": "One membership bit represents each variable",
+      "level": 1,
+      "children": [
+        "bits-scene",
+        "bits-reading"
+      ],
+      "stepOrder": [
+        "bits-variables",
+        "bits-set",
+        "bits-encode"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "block-effects": {
+      "id": "block-effects",
+      "title": "A block can preserve, create or kill demand",
+      "level": 1,
+      "children": [
+        "block-effects-scene",
+        "block-effects-reading"
+      ],
+      "stepOrder": [
+        "block-effects-question",
+        "block-effects-unchanged",
+        "block-effects-read",
+        "block-effects-redefine",
+        "block-effects-self"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "order": {
+      "id": "order",
+      "title": "Read order decides which value is needed",
+      "level": 1,
+      "children": [
+        "order-scene",
+        "order-reading"
+      ],
+      "stepOrder": [
+        "order-question",
+        "order-define-first",
+        "order-use-first",
+        "order-rule"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "local-facts": {
+      "id": "local-facts",
+      "title": "Compute local reads before definitions",
+      "level": 1,
+      "children": [
+        "local-facts-scene",
+        "local-facts-reading"
+      ],
+      "stepOrder": [
+        "local-facts-scan",
+        "local-facts-first",
+        "local-facts-second",
+        "local-facts-sets"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "transfer": {
+      "id": "transfer",
+      "title": "Remove definitions, then add local uses",
+      "level": 1,
+      "children": [
+        "transfer-scene",
+        "transfer-reading"
+      ],
+      "stepOrder": [
+        "transfer-out",
+        "transfer-kill",
+        "transfer-generate",
+        "transfer-equation"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "algorithm": {
+      "id": "algorithm",
+      "title": "Repeat two equations until no IN changes",
+      "level": 1,
+      "children": [
+        "algorithm-scene",
+        "algorithm-reading"
+      ],
+      "stepOrder": [
+        "algorithm-initialize",
+        "algorithm-gather",
+        "algorithm-transfer",
+        "algorithm-repeat"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "source-cfg": {
+      "id": "source-cfg",
+      "title": "A loop makes one sweep insufficient",
+      "level": 1,
+      "children": [
+        "source-cfg-scene",
+        "source-cfg-reading"
+      ],
+      "stepOrder": [
+        "source-cfg-blocks",
+        "source-cfg-edges",
+        "source-cfg-order"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "block-sets": {
+      "id": "block-sets",
+      "title": "Local facts are computed once per block",
+      "level": 1,
+      "children": [
+        "block-sets-scene",
+        "block-sets-reading"
+      ],
+      "stepOrder": [
+        "block-sets-b1",
+        "block-sets-b2",
+        "block-sets-b3",
+        "block-sets-b4",
+        "block-sets-b5"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "first-sweep": {
+      "id": "first-sweep",
+      "title": "The first sweep propagates future uses",
+      "level": 1,
+      "children": [
+        "first-sweep-scene",
+        "first-sweep-reading"
+      ],
+      "stepOrder": [
+        "first-sweep-init",
+        "first-sweep-b5",
+        "first-sweep-b3",
+        "first-sweep-b4",
+        "first-sweep-b2",
+        "first-sweep-b1",
+        "first-sweep-changed"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "loop-demand": {
+      "id": "loop-demand",
+      "title": "The loop carries k back into B4",
+      "level": 1,
+      "children": [
+        "loop-demand-scene",
+        "loop-demand-reading"
+      ],
+      "stepOrder": [
+        "loop-demand-before",
+        "loop-demand-feedback",
+        "loop-demand-out",
+        "loop-demand-in"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "second-sweep": {
+      "id": "second-sweep",
+      "title": "Only B4 gains a new live variable",
+      "level": 1,
+      "children": [
+        "second-sweep-scene",
+        "second-sweep-reading"
+      ],
+      "stepOrder": [
+        "second-sweep-start",
+        "second-sweep-early",
+        "second-sweep-b4",
+        "second-sweep-rest",
+        "second-sweep-changed"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "convergence": {
+      "id": "convergence",
+      "title": "An unchanged sweep reaches a fixed point",
+      "level": 1,
+      "children": [
+        "convergence-scene",
+        "convergence-reading"
+      ],
+      "stepOrder": [
+        "convergence-sweep",
+        "convergence-b3",
+        "convergence-b4",
+        "convergence-b2",
+        "convergence-b1",
+        "convergence-compare",
+        "convergence-stop"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "result": {
+      "id": "result",
+      "title": "Read the result at each block boundary",
+      "level": 1,
+      "children": [
+        "result-scene",
+        "result-reading"
+      ],
+      "stepOrder": [
+        "result-bits",
+        "result-sets",
+        "result-register"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    },
+    "takeaway": {
+      "id": "takeaway",
+      "title": "Propagate demand to decide what to keep",
+      "level": 1,
+      "children": [
+        "takeaway-scene",
+        "takeaway-reading"
+      ],
+      "stepOrder": [
+        "takeaway-question",
+        "takeaway-answer",
+        "takeaway-rules"
+      ],
+      "layout": {
+        "type": "stack",
+        "renderers": {
+          "slides": {
+            "layout": "default"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "old-value-scene": {
+      "id": "old-value-scene",
+      "type": "component",
+      "definitionId": "old-value-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "old-value-reading": {
+      "id": "old-value-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "old-value-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A register holding the current value of v can be reused when that value will never be read again. Live variables analysis identifies values that may still be needed. A future read matters only if the current value can reach it before v is redefined. This lecture follows a value into a future read, derives the equations that propagate this demand backwards, and applies them to a control-flow graph with a loop."
+            }
+          ]
+        },
+        {
+          "id": "old-value-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 3–7. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "witness-scene": {
+      "id": "witness-scene",
+      "type": "component",
+      "definitionId": "witness-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "witness-reading": {
+      "id": "witness-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "witness-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The definition of liveness concerns the current value at a program point. A variable is live there when some path reaches a read before any redefinition. When no such path exists, its current value is dead. A read after an assignment can use the new value while leaving the previous value dead. Distinguishing those two values is essential for deciding whether a register can be reused."
+            }
+          ]
+        },
+        {
+          "id": "witness-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 3–7. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "backward-scene": {
+      "id": "backward-scene",
+      "type": "component",
+      "definitionId": "backward-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "backward-reading": {
+      "id": "backward-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "backward-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A control-flow graph, or CFG, connects basic blocks by possible control transfers. IN[B] is the set of variables live immediately before B; OUT[B] is the set live immediately after it. Demand in a successor can make a value live at the end of B. Taking the union of successor IN sets preserves a demand arising on any successor path. Liveness is therefore a backward may analysis."
+            }
+          ]
+        },
+        {
+          "id": "backward-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 9–15. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "bits-scene": {
+      "id": "bits-scene",
+      "type": "component",
+      "definitionId": "bits-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "bits-reading": {
+      "id": "bits-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "bits-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "A live set can be stored as a bit vector, with a fixed position for every program variable. In the worked example, the order is x, y, z, p, q, m, k. The set containing p alone becomes 0001000. A one means that the variable belongs to the live set; a zero means that it does not. These bits encode set membership, rather than the numeric values stored in the variables."
+            }
+          ]
+        },
+        {
+          "id": "bits-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 8,34. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "block-effects-scene": {
+      "id": "block-effects-scene",
+      "type": "component",
+      "definitionId": "block-effects-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "block-effects-reading": {
+      "id": "block-effects-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "block-effects-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Consider only whether the current value of v is live, with v already demanded after the block. An unrelated assignment preserves that demand. Reading v inside the block requires its old value. Assigning a constant to v removes demand for its incoming value. An assignment such as v = v − 1 reads the old value before producing a replacement, so v remains live at entry. Other variables used by these statements contribute their own facts to a complete live set."
+            }
+          ]
+        },
+        {
+          "id": "block-effects-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 16–23. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "order-scene": {
+      "id": "order-scene",
+      "type": "component",
+      "definitionId": "order-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "order-reading": {
+      "id": "order-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "order-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The order of a read and an assignment determines which value must be kept. In v = 2; k = v, the read consumes the newly assigned value, so the incoming value of v is dead. In k = v; v = 2, the first statement reads the incoming value, so it is live. The block summary must consequently distinguish reads before a definition from reads after one."
+            }
+          ]
+        },
+        {
+          "id": "order-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 24–28. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "local-facts-scene": {
+      "id": "local-facts-scene",
+      "type": "component",
+      "definitionId": "local-facts-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "local-facts-reading": {
+      "id": "local-facts-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "local-facts-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "For each block B, use_B contains variables read before any definition of the same variable within B. def_B contains variables assigned by B. In B2, m = k adds k to use and m to def; y = m − 1 adds y to def, while its read of m uses the value already defined in the block. Therefore use_B2 = {k} and def_B2 = {m,y}. In B3, x = x − 3 puts x in both sets."
+            }
+          ]
+        },
+        {
+          "id": "local-facts-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 24–34. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "transfer-scene": {
+      "id": "transfer-scene",
+      "type": "component",
+      "definitionId": "transfer-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "transfer-reading": {
+      "id": "transfer-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "transfer-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The block transfer equation is IN[B] = use_B ∪ (OUT[B] − def_B). Subtracting def removes demands that a new assignment can satisfy. Adding use restores every incoming value required by a local read before definition. The separate control-flow equation is OUT[B] = union of IN[S] over successors S of B. Together, these equations connect future demands to the values required at each block entry."
+            }
+          ]
+        },
+        {
+          "id": "transfer-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 12,28. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "algorithm-scene": {
+      "id": "algorithm-scene",
+      "type": "component",
+      "definitionId": "algorithm-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "algorithm-reading": {
+      "id": "algorithm-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "algorithm-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The analysis initializes IN[exit] and all block IN sets to the empty set. A sweep visits every block, computes OUT from its successors, and applies the transfer equation to obtain IN. Sweeps continue while any IN set changes. A loop can carry demand back to a block processed earlier in the sweep, so a complete unchanged sweep is required before stopping."
+            }
+          ]
+        },
+        {
+          "id": "algorithm-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 29–33. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "source-cfg-scene": {
+      "id": "source-cfg-scene",
+      "type": "component",
+      "definitionId": "source-cfg-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "source-cfg-reading": {
+      "id": "source-cfg-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "source-cfg-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The source example has five blocks. B1 flows to B2, which branches to B4 or B3. Both paths can reach B5, while B4 can also return to B2. The analysis processes B5, B3, B4, B2 and B1 in each sweep. The exit contributes an empty live set. The edge from B4 back to B2 lets a demand discovered at B2 affect B4 on a later sweep."
+            }
+          ]
+        },
+        {
+          "id": "source-cfg-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 34–35. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "block-sets-scene": {
+      "id": "block-sets-scene",
+      "type": "component",
+      "definitionId": "block-sets-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "block-sets-reading": {
+      "id": "block-sets-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "block-sets-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The local summaries are: B1 uses p, q, z and defines x, y; B2 uses k and defines m, y; B3 uses and defines x; B4 uses y and defines x, q; B5 uses p and defines z. In B2, the read of m follows its local definition. In B3, the read of x precedes its assignment. These summaries remain constant while IN and OUT change across sweeps."
+            }
+          ]
+        },
+        {
+          "id": "block-sets-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 34. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "first-sweep-scene": {
+      "id": "first-sweep-scene",
+      "type": "component",
+      "definitionId": "first-sweep-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "first-sweep-reading": {
+      "id": "first-sweep-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "first-sweep-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "With all IN sets initially empty, B5 introduces p. B3 propagates p and adds x. B4 initially sees an empty IN[B2] and the newly computed IN[B5] = {p}, so it obtains IN[B4] = {y,p}. B2 combines the two branches and obtains {x,p,k}; B1 then obtains {z,p,q,k}. Every block IN has changed, so the algorithm must continue. Bit positions remain x,y,z,p,q,m,k."
+            }
+          ]
+        },
+        {
+          "id": "first-sweep-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 35–53. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "loop-demand-scene": {
+      "id": "loop-demand-scene",
+      "type": "component",
+      "definitionId": "loop-demand-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "loop-demand-reading": {
+      "id": "loop-demand-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "loop-demand-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "After the first sweep, IN[B2] contains x, p, k while IN[B5] contains p. B4 has both as successors. Their union changes OUT[B4] from {p} to {x,p,k}. B4 defines x and q and reads y, so its next IN becomes {y,p,k}. The newly live k is required by m = k in B2 on the loop path."
+            }
+          ]
+        },
+        {
+          "id": "loop-demand-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 54–62. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "second-sweep-scene": {
+      "id": "second-sweep-scene",
+      "type": "component",
+      "definitionId": "second-sweep-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "second-sweep-reading": {
+      "id": "second-sweep-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "second-sweep-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The second sweep leaves B5 and B3 unchanged. B4 gains k in its IN set because IN[B2] now contributes the loop demand. This new membership also enters OUT[B2], but IN[B2] already contained k through its local use. B1 is unchanged. Thus only IN[B4] changes in this sweep, and another sweep is required."
+            }
+          ]
+        },
+        {
+          "id": "second-sweep-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 54–71. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "convergence-scene": {
+      "id": "convergence-scene",
+      "type": "component",
+      "definitionId": "convergence-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "convergence-reading": {
+      "id": "convergence-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "convergence-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The third sweep recomputes B5, B3, B4, B2 and B1 using the current successor facts. Every IN set remains equal to its value after the second sweep. This is a fixed point: reapplying the analysis equations leaves the solution unchanged. The stopping condition concerns the analysis sets, rather than whether an execution of the program terminates."
+            }
+          ]
+        },
+        {
+          "id": "convergence-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 72–89. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "result-scene": {
+      "id": "result-scene",
+      "type": "component",
+      "definitionId": "result-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "result-reading": {
+      "id": "result-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "result-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The final IN sets in block order B1 to B5 are {z,p,q,k}, {x,p,k}, {x,p}, {y,p,k}, and {p}. The corresponding OUT sets are {x,p,k}, {x,y,p,k}, {p}, {x,p,k}, and the empty set. For example, m is absent from all block-entry live sets. B2 does read m internally, after assigning m = k, so that read requires the new local value rather than the incoming m."
+            }
+          ]
+        },
+        {
+          "id": "result-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 90. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    },
+    "takeaway-scene": {
+      "id": "takeaway-scene",
+      "type": "component",
+      "definitionId": "takeaway-definition",
+      "parameters": {
+        "aspect": "160/76"
+      }
+    },
+    "takeaway-reading": {
+      "id": "takeaway-reading",
+      "type": "text",
+      "only": [
+        "web",
+        "notebook"
+      ],
+      "content": [
+        {
+          "id": "takeaway-reading-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "At IN[B4], the old x is dead because x = 4 overwrites it before any use, whereas y is live because q = y reads it. The analysis derives such decisions by taking the union of successor demands, removing definitions, adding local reads before definition, and repeating until no IN changes. A register holding a dead value can be favored for reuse when register space is needed."
+            }
+          ]
+        },
+        {
+          "id": "takeaway-reading-source",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Source: Dataflow Analysis, PDF pp. 3–7,28–33,90. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "old-value-question": {
+      "id": "old-value-question",
+      "sectionId": "old-value",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "old-value-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "old-value-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "old-value-question-n"
+      ]
+    },
+    "old-value-need": {
+      "id": "old-value-need",
+      "sectionId": "old-value",
+      "title": "need",
+      "visuals": [
+        {
+          "blockId": "old-value-scene",
+          "visible": true,
+          "state": "need"
+        },
+        {
+          "blockId": "old-value-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "old-value-need-n"
+      ]
+    },
+    "old-value-route": {
+      "id": "old-value-route",
+      "sectionId": "old-value",
+      "title": "route",
+      "visuals": [
+        {
+          "blockId": "old-value-scene",
+          "visible": true,
+          "state": "route"
+        },
+        {
+          "blockId": "old-value-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "old-value-route-n"
+      ]
+    },
+    "witness-path": {
+      "id": "witness-path",
+      "sectionId": "witness",
+      "title": "path",
+      "visuals": [
+        {
+          "blockId": "witness-scene",
+          "visible": true,
+          "state": "path"
+        },
+        {
+          "blockId": "witness-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "witness-path-n"
+      ]
+    },
+    "witness-use": {
+      "id": "witness-use",
+      "sectionId": "witness",
+      "title": "use",
+      "visuals": [
+        {
+          "blockId": "witness-scene",
+          "visible": true,
+          "state": "use"
+        },
+        {
+          "blockId": "witness-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "witness-use-n"
+      ]
+    },
+    "witness-overwrite": {
+      "id": "witness-overwrite",
+      "sectionId": "witness",
+      "title": "overwrite",
+      "visuals": [
+        {
+          "blockId": "witness-scene",
+          "visible": true,
+          "state": "overwrite"
+        },
+        {
+          "blockId": "witness-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "witness-overwrite-n"
+      ]
+    },
+    "witness-classify": {
+      "id": "witness-classify",
+      "sectionId": "witness",
+      "title": "classify",
+      "visuals": [
+        {
+          "blockId": "witness-scene",
+          "visible": true,
+          "state": "classify"
+        },
+        {
+          "blockId": "witness-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "witness-classify-n"
+      ]
+    },
+    "backward-cfg": {
+      "id": "backward-cfg",
+      "sectionId": "backward",
+      "title": "cfg",
+      "visuals": [
+        {
+          "blockId": "backward-scene",
+          "visible": true,
+          "state": "cfg"
+        },
+        {
+          "blockId": "backward-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "backward-cfg-n"
+      ]
+    },
+    "backward-one": {
+      "id": "backward-one",
+      "sectionId": "backward",
+      "title": "one",
+      "visuals": [
+        {
+          "blockId": "backward-scene",
+          "visible": true,
+          "state": "one"
+        },
+        {
+          "blockId": "backward-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "backward-one-n"
+      ]
+    },
+    "backward-union": {
+      "id": "backward-union",
+      "sectionId": "backward",
+      "title": "union",
+      "visuals": [
+        {
+          "blockId": "backward-scene",
+          "visible": true,
+          "state": "union"
+        },
+        {
+          "blockId": "backward-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "backward-union-n"
+      ]
+    },
+    "backward-direction": {
+      "id": "backward-direction",
+      "sectionId": "backward",
+      "title": "direction",
+      "visuals": [
+        {
+          "blockId": "backward-scene",
+          "visible": true,
+          "state": "direction"
+        },
+        {
+          "blockId": "backward-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "backward-direction-n"
+      ]
+    },
+    "bits-variables": {
+      "id": "bits-variables",
+      "sectionId": "bits",
+      "title": "variables",
+      "visuals": [
+        {
+          "blockId": "bits-scene",
+          "visible": true,
+          "state": "variables"
+        },
+        {
+          "blockId": "bits-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bits-variables-n"
+      ]
+    },
+    "bits-set": {
+      "id": "bits-set",
+      "sectionId": "bits",
+      "title": "set",
+      "visuals": [
+        {
+          "blockId": "bits-scene",
+          "visible": true,
+          "state": "set"
+        },
+        {
+          "blockId": "bits-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bits-set-n"
+      ]
+    },
+    "bits-encode": {
+      "id": "bits-encode",
+      "sectionId": "bits",
+      "title": "encode",
+      "visuals": [
+        {
+          "blockId": "bits-scene",
+          "visible": true,
+          "state": "encode"
+        },
+        {
+          "blockId": "bits-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "bits-encode-n"
+      ]
+    },
+    "block-effects-question": {
+      "id": "block-effects-question",
+      "sectionId": "block-effects",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "block-effects-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "block-effects-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-effects-question-n"
+      ]
+    },
+    "block-effects-unchanged": {
+      "id": "block-effects-unchanged",
+      "sectionId": "block-effects",
+      "title": "unchanged",
+      "visuals": [
+        {
+          "blockId": "block-effects-scene",
+          "visible": true,
+          "state": "unchanged"
+        },
+        {
+          "blockId": "block-effects-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-effects-unchanged-n"
+      ]
+    },
+    "block-effects-read": {
+      "id": "block-effects-read",
+      "sectionId": "block-effects",
+      "title": "read",
+      "visuals": [
+        {
+          "blockId": "block-effects-scene",
+          "visible": true,
+          "state": "read"
+        },
+        {
+          "blockId": "block-effects-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-effects-read-n"
+      ]
+    },
+    "block-effects-redefine": {
+      "id": "block-effects-redefine",
+      "sectionId": "block-effects",
+      "title": "redefine",
+      "visuals": [
+        {
+          "blockId": "block-effects-scene",
+          "visible": true,
+          "state": "redefine"
+        },
+        {
+          "blockId": "block-effects-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-effects-redefine-n"
+      ]
+    },
+    "block-effects-self": {
+      "id": "block-effects-self",
+      "sectionId": "block-effects",
+      "title": "self",
+      "visuals": [
+        {
+          "blockId": "block-effects-scene",
+          "visible": true,
+          "state": "self"
+        },
+        {
+          "blockId": "block-effects-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-effects-self-n"
+      ]
+    },
+    "order-question": {
+      "id": "order-question",
+      "sectionId": "order",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "order-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "order-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "order-question-n"
+      ]
+    },
+    "order-define-first": {
+      "id": "order-define-first",
+      "sectionId": "order",
+      "title": "define-first",
+      "visuals": [
+        {
+          "blockId": "order-scene",
+          "visible": true,
+          "state": "define-first"
+        },
+        {
+          "blockId": "order-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "order-define-first-n"
+      ]
+    },
+    "order-use-first": {
+      "id": "order-use-first",
+      "sectionId": "order",
+      "title": "use-first",
+      "visuals": [
+        {
+          "blockId": "order-scene",
+          "visible": true,
+          "state": "use-first"
+        },
+        {
+          "blockId": "order-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "order-use-first-n"
+      ]
+    },
+    "order-rule": {
+      "id": "order-rule",
+      "sectionId": "order",
+      "title": "rule",
+      "visuals": [
+        {
+          "blockId": "order-scene",
+          "visible": true,
+          "state": "rule"
+        },
+        {
+          "blockId": "order-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "order-rule-n"
+      ]
+    },
+    "local-facts-scan": {
+      "id": "local-facts-scan",
+      "sectionId": "local-facts",
+      "title": "scan",
+      "visuals": [
+        {
+          "blockId": "local-facts-scene",
+          "visible": true,
+          "state": "scan"
+        },
+        {
+          "blockId": "local-facts-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-facts-scan-n"
+      ]
+    },
+    "local-facts-first": {
+      "id": "local-facts-first",
+      "sectionId": "local-facts",
+      "title": "first",
+      "visuals": [
+        {
+          "blockId": "local-facts-scene",
+          "visible": true,
+          "state": "first"
+        },
+        {
+          "blockId": "local-facts-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-facts-first-n"
+      ]
+    },
+    "local-facts-second": {
+      "id": "local-facts-second",
+      "sectionId": "local-facts",
+      "title": "second",
+      "visuals": [
+        {
+          "blockId": "local-facts-scene",
+          "visible": true,
+          "state": "second"
+        },
+        {
+          "blockId": "local-facts-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-facts-second-n"
+      ]
+    },
+    "local-facts-sets": {
+      "id": "local-facts-sets",
+      "sectionId": "local-facts",
+      "title": "sets",
+      "visuals": [
+        {
+          "blockId": "local-facts-scene",
+          "visible": true,
+          "state": "sets"
+        },
+        {
+          "blockId": "local-facts-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "local-facts-sets-n"
+      ]
+    },
+    "transfer-out": {
+      "id": "transfer-out",
+      "sectionId": "transfer",
+      "title": "out",
+      "visuals": [
+        {
+          "blockId": "transfer-scene",
+          "visible": true,
+          "state": "out"
+        },
+        {
+          "blockId": "transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-out-n"
+      ]
+    },
+    "transfer-kill": {
+      "id": "transfer-kill",
+      "sectionId": "transfer",
+      "title": "kill",
+      "visuals": [
+        {
+          "blockId": "transfer-scene",
+          "visible": true,
+          "state": "kill"
+        },
+        {
+          "blockId": "transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-kill-n"
+      ]
+    },
+    "transfer-generate": {
+      "id": "transfer-generate",
+      "sectionId": "transfer",
+      "title": "generate",
+      "visuals": [
+        {
+          "blockId": "transfer-scene",
+          "visible": true,
+          "state": "generate"
+        },
+        {
+          "blockId": "transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-generate-n"
+      ]
+    },
+    "transfer-equation": {
+      "id": "transfer-equation",
+      "sectionId": "transfer",
+      "title": "equation",
+      "visuals": [
+        {
+          "blockId": "transfer-scene",
+          "visible": true,
+          "state": "equation"
+        },
+        {
+          "blockId": "transfer-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "transfer-equation-n"
+      ]
+    },
+    "algorithm-initialize": {
+      "id": "algorithm-initialize",
+      "sectionId": "algorithm",
+      "title": "initialize",
+      "visuals": [
+        {
+          "blockId": "algorithm-scene",
+          "visible": true,
+          "state": "initialize"
+        },
+        {
+          "blockId": "algorithm-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "algorithm-initialize-n"
+      ]
+    },
+    "algorithm-gather": {
+      "id": "algorithm-gather",
+      "sectionId": "algorithm",
+      "title": "gather",
+      "visuals": [
+        {
+          "blockId": "algorithm-scene",
+          "visible": true,
+          "state": "gather"
+        },
+        {
+          "blockId": "algorithm-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "algorithm-gather-n"
+      ]
+    },
+    "algorithm-transfer": {
+      "id": "algorithm-transfer",
+      "sectionId": "algorithm",
+      "title": "transfer",
+      "visuals": [
+        {
+          "blockId": "algorithm-scene",
+          "visible": true,
+          "state": "transfer"
+        },
+        {
+          "blockId": "algorithm-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "algorithm-transfer-n"
+      ]
+    },
+    "algorithm-repeat": {
+      "id": "algorithm-repeat",
+      "sectionId": "algorithm",
+      "title": "repeat",
+      "visuals": [
+        {
+          "blockId": "algorithm-scene",
+          "visible": true,
+          "state": "repeat"
+        },
+        {
+          "blockId": "algorithm-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "algorithm-repeat-n"
+      ]
+    },
+    "source-cfg-blocks": {
+      "id": "source-cfg-blocks",
+      "sectionId": "source-cfg",
+      "title": "blocks",
+      "visuals": [
+        {
+          "blockId": "source-cfg-scene",
+          "visible": true,
+          "state": "blocks"
+        },
+        {
+          "blockId": "source-cfg-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "source-cfg-blocks-n"
+      ]
+    },
+    "source-cfg-edges": {
+      "id": "source-cfg-edges",
+      "sectionId": "source-cfg",
+      "title": "edges",
+      "visuals": [
+        {
+          "blockId": "source-cfg-scene",
+          "visible": true,
+          "state": "edges"
+        },
+        {
+          "blockId": "source-cfg-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "source-cfg-edges-n"
+      ]
+    },
+    "source-cfg-order": {
+      "id": "source-cfg-order",
+      "sectionId": "source-cfg",
+      "title": "order",
+      "visuals": [
+        {
+          "blockId": "source-cfg-scene",
+          "visible": true,
+          "state": "order"
+        },
+        {
+          "blockId": "source-cfg-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "source-cfg-order-n"
+      ]
+    },
+    "block-sets-b1": {
+      "id": "block-sets-b1",
+      "sectionId": "block-sets",
+      "title": "b1",
+      "visuals": [
+        {
+          "blockId": "block-sets-scene",
+          "visible": true,
+          "state": "b1"
+        },
+        {
+          "blockId": "block-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-sets-b1-n"
+      ]
+    },
+    "block-sets-b2": {
+      "id": "block-sets-b2",
+      "sectionId": "block-sets",
+      "title": "b2",
+      "visuals": [
+        {
+          "blockId": "block-sets-scene",
+          "visible": true,
+          "state": "b2"
+        },
+        {
+          "blockId": "block-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-sets-b2-n"
+      ]
+    },
+    "block-sets-b3": {
+      "id": "block-sets-b3",
+      "sectionId": "block-sets",
+      "title": "b3",
+      "visuals": [
+        {
+          "blockId": "block-sets-scene",
+          "visible": true,
+          "state": "b3"
+        },
+        {
+          "blockId": "block-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-sets-b3-n"
+      ]
+    },
+    "block-sets-b4": {
+      "id": "block-sets-b4",
+      "sectionId": "block-sets",
+      "title": "b4",
+      "visuals": [
+        {
+          "blockId": "block-sets-scene",
+          "visible": true,
+          "state": "b4"
+        },
+        {
+          "blockId": "block-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-sets-b4-n"
+      ]
+    },
+    "block-sets-b5": {
+      "id": "block-sets-b5",
+      "sectionId": "block-sets",
+      "title": "b5",
+      "visuals": [
+        {
+          "blockId": "block-sets-scene",
+          "visible": true,
+          "state": "b5"
+        },
+        {
+          "blockId": "block-sets-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "block-sets-b5-n"
+      ]
+    },
+    "first-sweep-init": {
+      "id": "first-sweep-init",
+      "sectionId": "first-sweep",
+      "title": "init",
+      "visuals": [
+        {
+          "blockId": "first-sweep-scene",
+          "visible": true,
+          "state": "init"
+        },
+        {
+          "blockId": "first-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-sweep-init-n"
+      ]
+    },
+    "first-sweep-b5": {
+      "id": "first-sweep-b5",
+      "sectionId": "first-sweep",
+      "title": "b5",
+      "visuals": [
+        {
+          "blockId": "first-sweep-scene",
+          "visible": true,
+          "state": "b5"
+        },
+        {
+          "blockId": "first-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-sweep-b5-n"
+      ]
+    },
+    "first-sweep-b3": {
+      "id": "first-sweep-b3",
+      "sectionId": "first-sweep",
+      "title": "b3",
+      "visuals": [
+        {
+          "blockId": "first-sweep-scene",
+          "visible": true,
+          "state": "b3"
+        },
+        {
+          "blockId": "first-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-sweep-b3-n"
+      ]
+    },
+    "first-sweep-b4": {
+      "id": "first-sweep-b4",
+      "sectionId": "first-sweep",
+      "title": "b4",
+      "visuals": [
+        {
+          "blockId": "first-sweep-scene",
+          "visible": true,
+          "state": "b4"
+        },
+        {
+          "blockId": "first-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-sweep-b4-n"
+      ]
+    },
+    "first-sweep-b2": {
+      "id": "first-sweep-b2",
+      "sectionId": "first-sweep",
+      "title": "b2",
+      "visuals": [
+        {
+          "blockId": "first-sweep-scene",
+          "visible": true,
+          "state": "b2"
+        },
+        {
+          "blockId": "first-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-sweep-b2-n"
+      ]
+    },
+    "first-sweep-b1": {
+      "id": "first-sweep-b1",
+      "sectionId": "first-sweep",
+      "title": "b1",
+      "visuals": [
+        {
+          "blockId": "first-sweep-scene",
+          "visible": true,
+          "state": "b1"
+        },
+        {
+          "blockId": "first-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-sweep-b1-n"
+      ]
+    },
+    "first-sweep-changed": {
+      "id": "first-sweep-changed",
+      "sectionId": "first-sweep",
+      "title": "changed",
+      "visuals": [
+        {
+          "blockId": "first-sweep-scene",
+          "visible": true,
+          "state": "changed"
+        },
+        {
+          "blockId": "first-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "first-sweep-changed-n"
+      ]
+    },
+    "loop-demand-before": {
+      "id": "loop-demand-before",
+      "sectionId": "loop-demand",
+      "title": "before",
+      "visuals": [
+        {
+          "blockId": "loop-demand-scene",
+          "visible": true,
+          "state": "before"
+        },
+        {
+          "blockId": "loop-demand-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "loop-demand-before-n"
+      ]
+    },
+    "loop-demand-feedback": {
+      "id": "loop-demand-feedback",
+      "sectionId": "loop-demand",
+      "title": "feedback",
+      "visuals": [
+        {
+          "blockId": "loop-demand-scene",
+          "visible": true,
+          "state": "feedback"
+        },
+        {
+          "blockId": "loop-demand-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "loop-demand-feedback-n"
+      ]
+    },
+    "loop-demand-out": {
+      "id": "loop-demand-out",
+      "sectionId": "loop-demand",
+      "title": "out",
+      "visuals": [
+        {
+          "blockId": "loop-demand-scene",
+          "visible": true,
+          "state": "out"
+        },
+        {
+          "blockId": "loop-demand-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "loop-demand-out-n"
+      ]
+    },
+    "loop-demand-in": {
+      "id": "loop-demand-in",
+      "sectionId": "loop-demand",
+      "title": "in",
+      "visuals": [
+        {
+          "blockId": "loop-demand-scene",
+          "visible": true,
+          "state": "in"
+        },
+        {
+          "blockId": "loop-demand-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "loop-demand-in-n"
+      ]
+    },
+    "second-sweep-start": {
+      "id": "second-sweep-start",
+      "sectionId": "second-sweep",
+      "title": "start",
+      "visuals": [
+        {
+          "blockId": "second-sweep-scene",
+          "visible": true,
+          "state": "start"
+        },
+        {
+          "blockId": "second-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-sweep-start-n"
+      ]
+    },
+    "second-sweep-early": {
+      "id": "second-sweep-early",
+      "sectionId": "second-sweep",
+      "title": "early",
+      "visuals": [
+        {
+          "blockId": "second-sweep-scene",
+          "visible": true,
+          "state": "early"
+        },
+        {
+          "blockId": "second-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-sweep-early-n"
+      ]
+    },
+    "second-sweep-b4": {
+      "id": "second-sweep-b4",
+      "sectionId": "second-sweep",
+      "title": "b4",
+      "visuals": [
+        {
+          "blockId": "second-sweep-scene",
+          "visible": true,
+          "state": "b4"
+        },
+        {
+          "blockId": "second-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-sweep-b4-n"
+      ]
+    },
+    "second-sweep-rest": {
+      "id": "second-sweep-rest",
+      "sectionId": "second-sweep",
+      "title": "rest",
+      "visuals": [
+        {
+          "blockId": "second-sweep-scene",
+          "visible": true,
+          "state": "rest"
+        },
+        {
+          "blockId": "second-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-sweep-rest-n"
+      ]
+    },
+    "second-sweep-changed": {
+      "id": "second-sweep-changed",
+      "sectionId": "second-sweep",
+      "title": "changed",
+      "visuals": [
+        {
+          "blockId": "second-sweep-scene",
+          "visible": true,
+          "state": "changed"
+        },
+        {
+          "blockId": "second-sweep-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "second-sweep-changed-n"
+      ]
+    },
+    "convergence-sweep": {
+      "id": "convergence-sweep",
+      "sectionId": "convergence",
+      "title": "b5",
+      "visuals": [
+        {
+          "blockId": "convergence-scene",
+          "visible": true,
+          "state": "b5"
+        },
+        {
+          "blockId": "convergence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "convergence-sweep-n"
+      ]
+    },
+    "convergence-compare": {
+      "id": "convergence-compare",
+      "sectionId": "convergence",
+      "title": "compare",
+      "visuals": [
+        {
+          "blockId": "convergence-scene",
+          "visible": true,
+          "state": "compare"
+        },
+        {
+          "blockId": "convergence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "convergence-compare-n"
+      ]
+    },
+    "convergence-stop": {
+      "id": "convergence-stop",
+      "sectionId": "convergence",
+      "title": "stop",
+      "visuals": [
+        {
+          "blockId": "convergence-scene",
+          "visible": true,
+          "state": "stop"
+        },
+        {
+          "blockId": "convergence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "convergence-stop-n"
+      ]
+    },
+    "result-bits": {
+      "id": "result-bits",
+      "sectionId": "result",
+      "title": "bits",
+      "visuals": [
+        {
+          "blockId": "result-scene",
+          "visible": true,
+          "state": "bits"
+        },
+        {
+          "blockId": "result-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "result-bits-n"
+      ]
+    },
+    "result-sets": {
+      "id": "result-sets",
+      "sectionId": "result",
+      "title": "sets",
+      "visuals": [
+        {
+          "blockId": "result-scene",
+          "visible": true,
+          "state": "sets"
+        },
+        {
+          "blockId": "result-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "result-sets-n"
+      ]
+    },
+    "result-register": {
+      "id": "result-register",
+      "sectionId": "result",
+      "title": "register",
+      "visuals": [
+        {
+          "blockId": "result-scene",
+          "visible": true,
+          "state": "register"
+        },
+        {
+          "blockId": "result-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "result-register-n"
+      ]
+    },
+    "takeaway-question": {
+      "id": "takeaway-question",
+      "sectionId": "takeaway",
+      "title": "question",
+      "visuals": [
+        {
+          "blockId": "takeaway-scene",
+          "visible": true,
+          "state": "question"
+        },
+        {
+          "blockId": "takeaway-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "takeaway-question-n"
+      ]
+    },
+    "takeaway-answer": {
+      "id": "takeaway-answer",
+      "sectionId": "takeaway",
+      "title": "answer",
+      "visuals": [
+        {
+          "blockId": "takeaway-scene",
+          "visible": true,
+          "state": "answer"
+        },
+        {
+          "blockId": "takeaway-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "takeaway-answer-n"
+      ]
+    },
+    "takeaway-rules": {
+      "id": "takeaway-rules",
+      "sectionId": "takeaway",
+      "title": "rules",
+      "visuals": [
+        {
+          "blockId": "takeaway-scene",
+          "visible": true,
+          "state": "rules"
+        },
+        {
+          "blockId": "takeaway-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "takeaway-rules-n"
+      ]
+    },
+    "convergence-b3": {
+      "id": "convergence-b3",
+      "sectionId": "convergence",
+      "title": "b3",
+      "visuals": [
+        {
+          "blockId": "convergence-scene",
+          "visible": true,
+          "state": "b3"
+        },
+        {
+          "blockId": "convergence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "convergence-b3-n"
+      ]
+    },
+    "convergence-b4": {
+      "id": "convergence-b4",
+      "sectionId": "convergence",
+      "title": "b4",
+      "visuals": [
+        {
+          "blockId": "convergence-scene",
+          "visible": true,
+          "state": "b4"
+        },
+        {
+          "blockId": "convergence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "convergence-b4-n"
+      ]
+    },
+    "convergence-b2": {
+      "id": "convergence-b2",
+      "sectionId": "convergence",
+      "title": "b2",
+      "visuals": [
+        {
+          "blockId": "convergence-scene",
+          "visible": true,
+          "state": "b2"
+        },
+        {
+          "blockId": "convergence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "convergence-b2-n"
+      ]
+    },
+    "convergence-b1": {
+      "id": "convergence-b1",
+      "sectionId": "convergence",
+      "title": "b1",
+      "visuals": [
+        {
+          "blockId": "convergence-scene",
+          "visible": true,
+          "state": "b1"
+        },
+        {
+          "blockId": "convergence-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "convergence-b1-n"
+      ]
+    }
+  },
+  "narrations": {
+    "old-value-question-n": {
+      "id": "old-value-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A register R holds v equal to three. A later statement may read v. Before reusing R, ask whether that later read can still need this particular value."
+        }
+      ]
+    },
+    "old-value-need-n": {
+      "id": "old-value-need-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The value reaches a future read without being overwritten. It must remain available. A value is live at a point if some path from that point uses it before redefinition."
+        }
+      ]
+    },
+    "old-value-route-n": {
+      "id": "old-value-route-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "We will first recognize a live value, then propagate the demand backwards through blocks, and finally use the result to identify values whose registers can be reused."
+        }
+      ]
+    },
+    "witness-path-n": {
+      "id": "witness-path-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At point p, track the current value of v. It is live if some path from p reads that value before redefining v. If there is no such path, the current value is dead."
+        }
+      ]
+    },
+    "witness-use-n": {
+      "id": "witness-use-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow the same value along this path. It reaches the read unchanged, so the read witnesses why the value at p must be kept."
+        }
+      ]
+    },
+    "witness-overwrite-n": {
+      "id": "witness-overwrite-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now insert an assignment of two to v before the read. The old value stops at that assignment. The later read receives the new value instead."
+        }
+      ]
+    },
+    "witness-classify-n": {
+      "id": "witness-classify-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first path keeps the old value live. In the second case, with the old value overwritten on its only path to the read, that old value is dead. We are classifying values at points."
+        }
+      ]
+    },
+    "backward-cfg-n": {
+      "id": "backward-cfg-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A control-flow graph, or CFG, connects blocks that may execute consecutively. IN of B records variables live just before B; OUT of B records variables live just after it."
+        }
+      ]
+    },
+    "backward-one-n": {
+      "id": "backward-one-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Successor S1 reads v before redefining it. The current value of v is therefore demanded at the entry of S1. The other successor contributes no demand for v."
+        }
+      ]
+    },
+    "backward-union-n": {
+      "id": "backward-union-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Carry the demand from S1 backwards to the exit of B. OUT of B takes the union of all successor IN sets. A use on one possible successor is enough to retain v."
+        }
+      ]
+    },
+    "backward-direction-n": {
+      "id": "backward-direction-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Control can move forward from B to either successor. The information we compute moves backwards from future uses. This is a backward may analysis: it keeps every demand represented by the possible paths."
+        }
+      ]
+    },
+    "bits-variables-n": {
+      "id": "bits-variables-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Choose one fixed variable order: x, y, z, p, q, m, k. A bit vector stores one set-membership bit for each position."
+        }
+      ]
+    },
+    "bits-set-n": {
+      "id": "bits-set-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Select the live set containing p alone. The fourth position belongs to p. Its position will stay fixed throughout the analysis."
+        }
+      ]
+    },
+    "bits-encode-n": {
+      "id": "bits-encode-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Membership becomes zero zero zero one zero zero zero. The one records that p is live. These bits describe membership in a set; they are separate from the numeric values of the variables."
+        }
+      ]
+    },
+    "block-effects-question-n": {
+      "id": "block-effects-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Assume v is live after block B. We will ask whether the incoming value of v is needed before B. The examples on this page answer that question about v."
+        }
+      ]
+    },
+    "block-effects-unchanged-n": {
+      "id": "block-effects-unchanged-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The statement k equals n leaves v unchanged. Demand for v passes through the block, so the incoming value of v remains live."
+        }
+      ]
+    },
+    "block-effects-read-n": {
+      "id": "block-effects-read-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The statement k equals v reads v inside the block. This local read itself requires the incoming value, so v is live at entry."
+        }
+      ]
+    },
+    "block-effects-redefine-n": {
+      "id": "block-effects-redefine-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The assignment v equals two replaces the incoming value. Future demand can be satisfied by the new value. The old value of v is dead at entry."
+        }
+      ]
+    },
+    "block-effects-self-n": {
+      "id": "block-effects-self-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "In v equals v minus one, the right-hand side reads the old value before the assignment replaces it. That incoming value is live."
+        }
+      ]
+    },
+    "order-question-n": {
+      "id": "order-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "These two blocks contain the same assignment and read in opposite orders. In each block, decide whether the incoming value of v is live before revealing the result."
+        }
+      ]
+    },
+    "order-define-first-n": {
+      "id": "order-define-first-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first block assigns two before reading v. The read uses the newly assigned value. The incoming value is overwritten before any use, so it is dead."
+        }
+      ]
+    },
+    "order-use-first-n": {
+      "id": "order-use-first-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The second block reads v first and overwrites it afterwards. The read needs the incoming value, so that value is live at the block entry."
+        }
+      ]
+    },
+    "order-rule-n": {
+      "id": "order-rule-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For a block summary, collect reads that occur before any definition of that variable inside the block. Statement order determines which incoming values those reads require."
+        }
+      ]
+    },
+    "local-facts-scan-n": {
+      "id": "local-facts-scan-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The local facts are use of B, the variables read before any definition of that variable in B, and def of B, the variables assigned in B. Scan B2 from top to bottom."
+        }
+      ]
+    },
+    "local-facts-first-n": {
+      "id": "local-facts-first-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first statement reads k and assigns m. Add k to use and m to def. We will reuse these facts each time we update the live sets."
+        }
+      ]
+    },
+    "local-facts-second-n": {
+      "id": "local-facts-second-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The second statement reads m, whose value was already defined inside this block. It therefore adds no incoming demand for m. Its assignment adds y to def."
+        }
+      ]
+    },
+    "local-facts-sets-n": {
+      "id": "local-facts-sets-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B2 has use containing k and def containing m and y. Compare B3: x equals x minus three reads x before assigning it, so x belongs to both use and def."
+        }
+      ]
+    },
+    "transfer-out-n": {
+      "id": "transfer-out-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start with the demand after the block, OUT of B. Our example begins with v in that set. We will transform that set into demand before the block."
+        }
+      ]
+    },
+    "transfer-kill-n": {
+      "id": "transfer-kill-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Remove variables defined by the block. An assignment to v can supply a new value for later uses, so the incoming v is removed by OUT minus def."
+        }
+      ]
+    },
+    "transfer-generate-n": {
+      "id": "transfer-generate-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now add the local use set. In k equals v followed by v equals two, the first statement still requires incoming v. That demand is added even though the block also defines v."
+        }
+      ]
+    },
+    "transfer-equation-n": {
+      "id": "transfer-equation-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The complete transfer is IN equals use union OUT minus def. The control-flow equation computes OUT by taking the union of successor IN sets. The first handles statements; the second handles paths."
+        }
+      ]
+    },
+    "algorithm-initialize-n": {
+      "id": "algorithm-initialize-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A sweep is one pass that updates every block. Initialize IN of exit to the empty set, and initialize every other block IN to the empty set as well. Future demand will be added by the equations."
+        }
+      ]
+    },
+    "algorithm-gather-n": {
+      "id": "algorithm-gather-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "For the current block, gather all successor IN sets and take their union. That becomes OUT of the block."
+        }
+      ]
+    },
+    "algorithm-transfer-n": {
+      "id": "algorithm-transfer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Apply the block transfer: remove defined variables and add reads before definition. Store the resulting IN set for the predecessors to use."
+        }
+      ]
+    },
+    "algorithm-repeat-n": {
+      "id": "algorithm-repeat-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "If any IN changed during the sweep, run another sweep. A loop can send new demand to a block already processed. Stop after a complete sweep changes no IN set."
+        }
+      ]
+    },
+    "source-cfg-blocks-n": {
+      "id": "source-cfg-blocks-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Here is the five-block graph from the source lecture. Keep the code and block identities fixed as we compute live sets around them."
+        }
+      ]
+    },
+    "source-cfg-edges-n": {
+      "id": "source-cfg-edges-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B2 branches towards B4 and B3. Both can continue to B5. B4 also has an edge back to B2; that loop will carry demand across sweeps."
+        }
+      ]
+    },
+    "source-cfg-order-n": {
+      "id": "source-cfg-order-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Process the blocks in the source order B5, B3, B4, B2, B1. The exit boundary is empty. We will repeatedly move information backwards while the control-flow graph stays in place."
+        }
+      ]
+    },
+    "block-sets-b1-n": {
+      "id": "block-sets-b1-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B1 reads p, q and z before defining x and y. Store those local facts once."
+        }
+      ]
+    },
+    "block-sets-b2-n": {
+      "id": "block-sets-b2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B2 reads k before defining m. Its later read of m uses the local definition. Its use set contains k, and its def set contains m and y."
+        }
+      ]
+    },
+    "block-sets-b3-n": {
+      "id": "block-sets-b3-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B3 reads the incoming x to compute x minus three. The same variable x is therefore in both use and def."
+        }
+      ]
+    },
+    "block-sets-b4-n": {
+      "id": "block-sets-b4-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B4 defines x as four and defines q from y. Its incoming read is y. Its definitions are x and q."
+        }
+      ]
+    },
+    "block-sets-b5-n": {
+      "id": "block-sets-b5-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B5 reads p to compute z. Its use set contains p and its def set contains z. These five local summaries stay fixed throughout iteration."
+        }
+      ]
+    },
+    "first-sweep-init-n": {
+      "id": "first-sweep-init-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "All IN sets start empty. The bit order is x, y, z, p, q, m, k. Watch the selected block gather its successor facts and update its row."
+        }
+      ]
+    },
+    "first-sweep-b5-n": {
+      "id": "first-sweep-b5-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B5 has no demand from exit. Its local use of p makes IN of B5 contain p, encoded as zero zero zero one zero zero zero."
+        }
+      ]
+    },
+    "first-sweep-b3-n": {
+      "id": "first-sweep-b3-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B3 receives p from B5. Its assignment defines x, and the right-hand side also reads x. Its IN becomes x and p."
+        }
+      ]
+    },
+    "first-sweep-b4-n": {
+      "id": "first-sweep-b4-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B4 receives p from B5, while IN of B2 is still empty at this moment. Removing x and q and adding y gives y and p at IN of B4."
+        }
+      ]
+    },
+    "first-sweep-b2-n": {
+      "id": "first-sweep-b2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B2 unions IN of B3 and B4 to obtain x, y and p. Removing m and y, then adding k, produces IN containing x, p and k."
+        }
+      ]
+    },
+    "first-sweep-b1-n": {
+      "id": "first-sweep-b1-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B1 receives x, p and k from B2. Remove its definitions x and y, then add p, q and z. IN of B1 becomes z, p, q and k."
+        }
+      ]
+    },
+    "first-sweep-changed-n": {
+      "id": "first-sweep-changed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Every block IN changed in this first sweep. The algorithm continues. In particular, the new k demand at B2 has not yet been propagated backwards through the loop to B4."
+        }
+      ]
+    },
+    "loop-demand-before-n": {
+      "id": "loop-demand-before-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "After the first sweep, B4 has IN containing y and p, and OUT containing p. B2 now demands x, p and k at its entry."
+        }
+      ]
+    },
+    "loop-demand-feedback-n": {
+      "id": "loop-demand-feedback-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow k backwards from the entry of B2 along the loop edge to the exit of B4. A possible next visit to B2 reads k in m equals k."
+        }
+      ]
+    },
+    "loop-demand-out-n": {
+      "id": "loop-demand-out-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Union the demand from B2 with the demand from B5. OUT of B4 now contains x, p and k."
+        }
+      ]
+    },
+    "loop-demand-in-n": {
+      "id": "loop-demand-in-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B4 removes its definitions x and q, then adds its local read y. IN of B4 becomes y, p and k. The new membership is k, carried through the loop."
+        }
+      ]
+    },
+    "second-sweep-start-n": {
+      "id": "second-sweep-start-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Begin the second sweep with the first sweep’s live sets. Process the same blocks in the same order."
+        }
+      ]
+    },
+    "second-sweep-early-n": {
+      "id": "second-sweep-early-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B5 still requires p. B3 still requires x and p. Both IN sets remain unchanged."
+        }
+      ]
+    },
+    "second-sweep-b4-n": {
+      "id": "second-sweep-b4-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B4 now sees the nonempty IN of B2 through the loop. Its IN changes from y and p to y, p and k."
+        }
+      ]
+    },
+    "second-sweep-rest-n": {
+      "id": "second-sweep-rest-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B2 receives the additional k in its OUT set. Its IN already contained k because m equals k reads it locally. B2 and then B1 keep the same IN sets."
+        }
+      ]
+    },
+    "second-sweep-changed-n": {
+      "id": "second-sweep-changed-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Only IN of B4 changed during the second sweep. Because an IN set changed, the stopping condition has not yet been met."
+        }
+      ]
+    },
+    "convergence-sweep-n": {
+      "id": "convergence-sweep-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "A fixed point is a collection of sets left unchanged when the analysis equations are reapplied. Test the third sweep, starting with B5. The exit contributes no demand; the local read of p again produces IN containing p."
+        }
+      ]
+    },
+    "convergence-compare-n": {
+      "id": "convergence-compare-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Compare all five new IN sets with the previous sweep. Every one is equal. The demand around the loop is now fully reflected in these sets."
+        }
+      ]
+    },
+    "convergence-stop-n": {
+      "id": "convergence-stop-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "This is a fixed point: recomputing the analysis equations leaves their sets unchanged. With no IN changes in the complete third sweep, the algorithm stops."
+        }
+      ]
+    },
+    "result-bits-n": {
+      "id": "result-bits-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "These are the final IN and OUT bit vectors. Each row describes the boundaries of the same block shown in the graph."
+        }
+      ]
+    },
+    "result-sets-n": {
+      "id": "result-sets-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Decode IN of B1 in the fixed variable order. Its set is z, p, q and k. Those incoming values can be required before any redefinition on a represented path."
+        }
+      ]
+    },
+    "result-register-n": {
+      "id": "result-register-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The incoming value of m is absent from every block IN set. Inside B2, m is assigned before it is read. That local read needs the new m, which explains why the old m is dead at the entry."
+        }
+      ]
+    },
+    "takeaway-question-n": {
+      "id": "takeaway-question-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the two statements in B4. Decide whether the incoming value of x and the incoming value of y are live at the block entry. Trace each old value to its first read or redefinition before revealing the answer."
+        }
+      ]
+    },
+    "takeaway-answer-n": {
+      "id": "takeaway-answer-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The assignment x equals four replaces the incoming x before it is used. The statement q equals y reads the incoming y. The old x is dead and the incoming y is live."
+        }
+      ]
+    },
+    "takeaway-rules-n": {
+      "id": "takeaway-rules-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Gather successor demands by union. Remove definitions, add reads before definition, and repeat until no IN changes. These live sets tell us which current values may still be needed and which dead values make candidates for register reuse."
+        }
+      ]
+    },
+    "convergence-b3-n": {
+      "id": "convergence-b3-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B3 again receives p from B5. Remove defined x, then add its local read of x. IN stays equal to x and p."
+        }
+      ]
+    },
+    "convergence-b4-n": {
+      "id": "convergence-b4-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B4 now receives x, p and k from B2 and p from B5. Their union is x, p and k. Remove x and q, then add y: IN remains y, p and k."
+        }
+      ]
+    },
+    "convergence-b2-n": {
+      "id": "convergence-b2-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B2 combines the two branches into x, y, p and k. Removing m and y, then adding local k, again produces x, p and k. This IN is unchanged."
+        }
+      ]
+    },
+    "convergence-b1-n": {
+      "id": "convergence-b1-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "B1 receives x, p and k. Remove x and y and add p, q and z. IN remains z, p, q and k. We have now recomputed every block in the third sweep."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "old-value-definition": {
+      "id": "old-value-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/old-value.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "need"
+        },
+        {
+          "id": "route"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A register holding the current value of v can be reused when that value will never be read again. Live variables analysis identifies values that may still be needed. A future read matters only if the current value can reach it before v is redefined. This lecture follows a value into a future read, derives the equations that propagate this demand backwards, and applies them to a control-flow graph with a loop."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "witness-definition": {
+      "id": "witness-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/witness.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "path"
+        },
+        {
+          "id": "use"
+        },
+        {
+          "id": "overwrite"
+        },
+        {
+          "id": "classify"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The definition of liveness concerns the current value at a program point. A variable is live there when some path reaches a read before any redefinition. When no such path exists, its current value is dead. A read after an assignment can use the new value while leaving the previous value dead. Distinguishing those two values is essential for deciding whether a register can be reused."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "backward-definition": {
+      "id": "backward-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/backward.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "cfg"
+        },
+        {
+          "id": "one"
+        },
+        {
+          "id": "union"
+        },
+        {
+          "id": "direction"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A control-flow graph, or CFG, connects basic blocks by possible control transfers. IN[B] is the set of variables live immediately before B; OUT[B] is the set live immediately after it. Demand in a successor can make a value live at the end of B. Taking the union of successor IN sets preserves a demand arising on any successor path. Liveness is therefore a backward may analysis."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "bits-definition": {
+      "id": "bits-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/bits.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "variables"
+        },
+        {
+          "id": "set"
+        },
+        {
+          "id": "encode"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A live set can be stored as a bit vector, with a fixed position for every program variable. In the worked example, the order is x, y, z, p, q, m, k. The set containing p alone becomes 0001000. A one means that the variable belongs to the live set; a zero means that it does not. These bits encode set membership, rather than the numeric values stored in the variables."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "block-effects-definition": {
+      "id": "block-effects-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/block-effects.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "unchanged"
+        },
+        {
+          "id": "read"
+        },
+        {
+          "id": "redefine"
+        },
+        {
+          "id": "self"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Consider only whether the current value of v is live, with v already demanded after the block. An unrelated assignment preserves that demand. Reading v inside the block requires its old value. Assigning a constant to v removes demand for its incoming value. An assignment such as v = v − 1 reads the old value before producing a replacement, so v remains live at entry. Other variables used by these statements contribute their own facts to a complete live set."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "order-definition": {
+      "id": "order-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/order.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "define-first"
+        },
+        {
+          "id": "use-first"
+        },
+        {
+          "id": "rule"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The order of a read and an assignment determines which value must be kept. In v = 2; k = v, the read consumes the newly assigned value, so the incoming value of v is dead. In k = v; v = 2, the first statement reads the incoming value, so it is live. The block summary must consequently distinguish reads before a definition from reads after one."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "local-facts-definition": {
+      "id": "local-facts-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/local-facts.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "scan"
+        },
+        {
+          "id": "first"
+        },
+        {
+          "id": "second"
+        },
+        {
+          "id": "sets"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For each block B, use_B contains variables read before any definition of the same variable within B. def_B contains variables assigned by B. In B2, m = k adds k to use and m to def; y = m − 1 adds y to def, while its read of m uses the value already defined in the block. Therefore use_B2 = {k} and def_B2 = {m,y}. In B3, x = x − 3 puts x in both sets."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "transfer-definition": {
+      "id": "transfer-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/transfer.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "out"
+        },
+        {
+          "id": "kill"
+        },
+        {
+          "id": "generate"
+        },
+        {
+          "id": "equation"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The block transfer equation is IN[B] = use_B ∪ (OUT[B] − def_B). Subtracting def removes demands that a new assignment can satisfy. Adding use restores every incoming value required by a local read before definition. The separate control-flow equation is OUT[B] = union of IN[S] over successors S of B. Together, these equations connect future demands to the values required at each block entry."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "algorithm-definition": {
+      "id": "algorithm-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/algorithm.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "initialize"
+        },
+        {
+          "id": "gather"
+        },
+        {
+          "id": "transfer"
+        },
+        {
+          "id": "repeat"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The analysis initializes IN[exit] and all block IN sets to the empty set. Each sweep computes a block’s OUT set from its successors, then applies the transfer equation to obtain IN. Sweeps continue while any IN set changes. A loop can carry demand back to a block processed earlier in the sweep, so a complete unchanged sweep is required before stopping."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "source-cfg-definition": {
+      "id": "source-cfg-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/source-cfg.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "blocks"
+        },
+        {
+          "id": "edges"
+        },
+        {
+          "id": "order"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The source example has five blocks. B1 flows to B2, which branches to B4 or B3. Both paths can reach B5, while B4 can also return to B2. The analysis processes B5, B3, B4, B2 and B1 in each sweep. The exit contributes an empty live set. The edge from B4 back to B2 lets a demand discovered at B2 affect B4 on a later sweep."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "block-sets-definition": {
+      "id": "block-sets-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/block-sets.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "b1"
+        },
+        {
+          "id": "b2"
+        },
+        {
+          "id": "b3"
+        },
+        {
+          "id": "b4"
+        },
+        {
+          "id": "b5"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The local summaries are: B1 uses p, q, z and defines x, y; B2 uses k and defines m, y; B3 uses and defines x; B4 uses y and defines x, q; B5 uses p and defines z. In B2, the read of m follows its local definition. In B3, the read of x precedes its assignment. These summaries remain constant while IN and OUT change across sweeps."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "first-sweep-definition": {
+      "id": "first-sweep-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/first-sweep.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "init"
+        },
+        {
+          "id": "b5"
+        },
+        {
+          "id": "b3"
+        },
+        {
+          "id": "b4"
+        },
+        {
+          "id": "b2"
+        },
+        {
+          "id": "b1"
+        },
+        {
+          "id": "changed"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "With all IN sets initially empty, B5 introduces p. B3 propagates p and adds x. B4 initially sees an empty IN[B2] and the newly computed IN[B5] = {p}, so it obtains IN[B4] = {y,p}. B2 combines the two branches and obtains {x,p,k}; B1 then obtains {z,p,q,k}. Every block IN has changed, so the algorithm must continue. Bit positions remain x,y,z,p,q,m,k."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "loop-demand-definition": {
+      "id": "loop-demand-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/loop-demand.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "before"
+        },
+        {
+          "id": "feedback"
+        },
+        {
+          "id": "out"
+        },
+        {
+          "id": "in"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "After the first sweep, IN[B2] contains x, p, k while IN[B5] contains p. B4 has both as successors. Their union changes OUT[B4] from {p} to {x,p,k}. B4 defines x and q and reads y, so its next IN becomes {y,p,k}. The newly live k is required by m = k in B2 on the loop path."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "second-sweep-definition": {
+      "id": "second-sweep-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/second-sweep.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "start"
+        },
+        {
+          "id": "early"
+        },
+        {
+          "id": "b4"
+        },
+        {
+          "id": "rest"
+        },
+        {
+          "id": "changed"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The second sweep leaves B5 and B3 unchanged. B4 gains k in its IN set because IN[B2] now contributes the loop demand. This new membership also enters OUT[B2], but IN[B2] already contained k through its local use. B1 is unchanged. Thus only IN[B4] changes in this sweep, and another sweep is required."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "convergence-definition": {
+      "id": "convergence-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/convergence.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "b5"
+        },
+        {
+          "id": "b3"
+        },
+        {
+          "id": "b4"
+        },
+        {
+          "id": "b2"
+        },
+        {
+          "id": "b1"
+        },
+        {
+          "id": "compare"
+        },
+        {
+          "id": "stop"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The third sweep recomputes B5, B3, B4, B2 and B1 using the current successor facts. Every IN set remains equal to its value after the second sweep. This is a fixed point: reapplying the analysis equations leaves the solution unchanged. The stopping condition concerns the analysis sets, rather than whether an execution of the program terminates."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "result-definition": {
+      "id": "result-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/result.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "bits"
+        },
+        {
+          "id": "sets"
+        },
+        {
+          "id": "register"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The final IN sets in block order B1 to B5 are {z,p,q,k}, {x,p,k}, {x,p}, {y,p,k}, and {p}. The corresponding OUT sets are {x,p,k}, {x,y,p,k}, {p}, {x,p,k}, and the empty set. For example, m is absent from all block-entry live sets. B2 does read m internally, after assigning m = k, so that read requires the new local value rather than the incoming m."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "takeaway-definition": {
+      "id": "takeaway-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/takeaway.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "question"
+        },
+        {
+          "id": "answer"
+        },
+        {
+          "id": "rules"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000,
+          5000,
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "At IN[B4], the old x is dead because x = 4 overwrites it before any use, whereas y is live because q = y reads it. The analysis derives such decisions by taking the union of successor demands, removing definitions, adding local reads before definition, and repeating until no IN changes. A register holding a dead value can be favored for reuse when register space is needed."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "captionVisible": false
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "course": "Dataflow Analysis 3",
+  "source": ".presmium/DataflowAnalysis3.pdf",
+  "document": "examples/se-course/dataflow-analysis-3",
+  "owner": "codex-dataflow-analysis-3-20261203",
+  "status": "complete",
+  "updated": "2026-12-03T01:30:29.848534+00:00",
+  "note": "制作与交付验证完成：先规划后由三组并行绘制；17页72步、独立代码审查和最终新观众通读通过，全部问题已关闭。两轮各71次真实翻页均0错误/0未检查；仅认领本PDF。仓库发版以main版本提交和npm rc/latest标签为准。",
+  "previewPort": 4485,
+  "placementRank": "a5",
+  "pages": 17,
+  "steps": 72,
+  "storyboard": "examples/se-course/dataflow-analysis-3/storyboard.md",
+  "release": {
+    "owner": "codex-dataflow-analysis-3-20261203",
+    "record": "Main branch version commit and npm rc/latest tags.",
+    "worktree": ".presmium/release-dataflow-analysis-3-20261203"
+  },
+  "checks": {
+    "document": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "facts": "passed",
+    "restFrames": 144,
+    "timedFrames": 154,
+    "viewportSizes": 5,
+    "states": 72,
+    "layoutErrors": 0,
+    "layoutWarnings": 0,
+    "transitions": [
+      {
+        "changes": 71,
+        "errors": 0,
+        "notChecked": 0
+      },
+      {
+        "changes": 71,
+        "errors": 0,
+        "notChecked": 0
+      }
+    ],
+    "backwardPairs": 71,
+    "reading": [
+      "1280/light",
+      "1280/dark",
+      "390/light",
+      "390/dark"
+    ],
+    "coldRead": "no-confirmed-P0-P1-P2",
+    "codeReview": "approved",
+    "repositoryTestSuites": "not-run"
+  },
+  "artifacts": {
+    "source": "examples/se-course/dataflow-analysis-3/index.pmd",
+    "powerpoint": "examples/se-course/dataflow-analysis-3/dist/Dataflow-Analysis-3.pptx",
+    "pdf": "examples/se-course/dataflow-analysis-3/dist/Dataflow-Analysis-3.pdf",
+    "notes": 72,
+    "preview": "http://21.6.226.148:4485/slides/?view=present",
+    "online": "https://profile.aoyangfang.top/presmium/se-course/dataflow-analysis-3/slides/",
+    "verification": "examples/se-course/dataflow-analysis-3/reviews/verification.md"
+  }
+}
