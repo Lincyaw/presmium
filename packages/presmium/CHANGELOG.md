@@ -1,5 +1,37 @@
 # @lincyaw/presmium
 
+## 1.0.0-rc.154
+
+### Patch Changes
+
+- 3048f8b: Add the Dataflow Analysis 5 course example with animated partial orders, lattices and fixed-point proofs, reading text and step-by-step speaker notes.
+- @lincyaw/addon-assistant@1.0.0-rc.154
+  - @lincyaw/addon-classroom@1.0.0-rc.154
+  - @lincyaw/addon-code@1.0.0-rc.154
+  - @lincyaw/addon-content@1.0.0-rc.154
+  - @lincyaw/addon-exec@1.0.0-rc.154
+  - @lincyaw/addon-exec-jupyter@1.0.0-rc.154
+  - @lincyaw/addon-exec-local@1.0.0-rc.154
+  - @lincyaw/addon-exec-wasi@1.0.0-rc.154
+  - @lincyaw/addon-exec-webgpu@1.0.0-rc.154
+  - @lincyaw/addon-guide@1.0.0-rc.154
+  - @lincyaw/addon-lecture@1.0.0-rc.154
+  - @lincyaw/addon-motion@1.0.0-rc.154
+  - @lincyaw/addon-publish@1.0.0-rc.154
+  - @lincyaw/addon-session@1.0.0-rc.154
+  - @lincyaw/addon-speech@1.0.0-rc.154
+  - @lincyaw/addon-stage@1.0.0-rc.154
+  - @lincyaw/cli@1.0.0-rc.154
+  - create-presmium@1.0.0-rc.154
+  - @lincyaw/host@1.0.0-rc.154
+  - @lincyaw/kernel@1.0.0-rc.154
+  - @lincyaw/mcp@1.0.0-rc.154
+  - @lincyaw/render-notebook@1.0.0-rc.154
+  - @lincyaw/render-slides@1.0.0-rc.154
+  - @lincyaw/viewer@1.0.0-rc.154
+  - @lincyaw/web@1.0.0-rc.154
+  - @lincyaw/studio@0.2.0-rc.153
+
 ## 1.0.0-rc.153
 
 ### Patch Changes
