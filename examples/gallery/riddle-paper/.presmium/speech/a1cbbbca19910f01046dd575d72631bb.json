@@ -1,0 +1,233 @@
+{
+  "key": "a1cbbbca19910f01046dd575d72631bb",
+  "audio": "a1cbbbca19910f01046dd575d72631bb.ogg",
+  "mime": "audio/ogg",
+  "duration": 17.382875,
+  "words": [
+    {
+      "text": "So",
+      "start": 0.535,
+      "end": 0.725
+    },
+    {
+      "text": "why",
+      "start": 0.725,
+      "end": 0.865
+    },
+    {
+      "text": "not",
+      "start": 0.865,
+      "end": 1.065
+    },
+    {
+      "text": "ask",
+      "start": 1.065,
+      "end": 1.305
+    },
+    {
+      "text": "the",
+      "start": 1.305,
+      "end": 1.395
+    },
+    {
+      "text": "agent",
+      "start": 1.395,
+      "end": 1.685
+    },
+    {
+      "text": "to",
+      "start": 1.685,
+      "end": 1.765
+    },
+    {
+      "text": "explain",
+      "start": 1.765,
+      "end": 2.265
+    },
+    {
+      "text": "in",
+      "start": 2.265,
+      "end": 2.365
+    },
+    {
+      "text": "more",
+      "start": 2.365,
+      "end": 2.635
+    },
+    {
+      "text": "detail?",
+      "start": 2.635,
+      "end": 3.205
+    },
+    {
+      "text": "On",
+      "start": 3.8050418,
+      "end": 4.0250416
+    },
+    {
+      "text": "300",
+      "start": 4.0850415,
+      "end": 4.1150417
+    },
+    {
+      "text": "replayed",
+      "start": 4.7150416,
+      "end": 5.3450418
+    },
+    {
+      "text": "sessions,",
+      "start": 5.3450418,
+      "end": 6.0250416
+    },
+    {
+      "text": "replies",
+      "start": 6.0250416,
+      "end": 6.6050415
+    },
+    {
+      "text": "with",
+      "start": 6.6050415,
+      "end": 6.7750416
+    },
+    {
+      "text": "no",
+      "start": 6.7750416,
+      "end": 7.1550417
+    },
+    {
+      "text": "extra",
+      "start": 7.1550417,
+      "end": 7.455042
+    },
+    {
+      "text": "instruction,",
+      "start": 7.455042,
+      "end": 8.155042
+    },
+    {
+      "text": "which",
+      "start": 8.255084,
+      "end": 8.475083
+    },
+    {
+      "text": "the",
+      "start": 8.475083,
+      "end": 8.575084
+    },
+    {
+      "text": "paper",
+      "start": 8.575084,
+      "end": 8.915084
+    },
+    {
+      "text": "calls",
+      "start": 8.915084,
+      "end": 9.265083
+    },
+    {
+      "text": "Vanilla,",
+      "start": 9.265083,
+      "end": 9.805084
+    },
+    {
+      "text": "are",
+      "start": 10.005084,
+      "end": 10.155084
+    },
+    {
+      "text": "cryptic",
+      "start": 10.155084,
+      "end": 10.735084
+    },
+    {
+      "text": "14.3",
+      "start": 11.805084,
+      "end": 11.835084
+    },
+    {
+      "text": "percent",
+      "start": 11.835084,
+      "end": 12.205084
+    },
+    {
+      "text": "of",
+      "start": 12.205084,
+      "end": 12.285084
+    },
+    {
+      "text": "the",
+      "start": 12.285084,
+      "end": 12.365084
+    },
+    {
+      "text": "time.",
+      "start": 12.365084,
+      "end": 12.495084
+    },
+    {
+      "text": "The",
+      "start": 13.325126,
+      "end": 13.445126
+    },
+    {
+      "text": "detailed",
+      "start": 13.445126,
+      "end": 13.985126
+    },
+    {
+      "text": "prompt",
+      "start": 13.985126,
+      "end": 14.415126
+    },
+    {
+      "text": "raises",
+      "start": 14.445126,
+      "end": 14.895126
+    },
+    {
+      "text": "that",
+      "start": 14.895126,
+      "end": 15.115126
+    },
+    {
+      "text": "to",
+      "start": 15.115126,
+      "end": 15.205126
+    },
+    {
+      "text": "19.1",
+      "start": 15.205126,
+      "end": 15.235126
+    },
+    {
+      "text": "percent.",
+      "start": 15.315126,
+      "end": 15.585126
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "So why not ask the agent to explain in more detail? On 300 replayed sessions, replies with no extra instruction, which the paper calls Vanilla, are cryptic 14.3 percent of the time. The detailed prompt raises that to 19.1 percent.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "a1cbbbca19910f01046dd575d72631bb",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "86a48487668b71d9d2d468b2a02f2cc6c3e1f2dc55f01c06c157f66cd6f8122a",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "b62a8c1d0faa8b81ba206da7a18afb2e",
+  "request": {
+    "spoken": "So why not ask the agent to explain in more detail? On 300 replayed sessions, replies with no extra instruction, which the paper calls Vanilla, are cryptic 14.3 percent of the time. The detailed prompt raises that to 19.1 percent.",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

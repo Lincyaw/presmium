@@ -1,6 +1,6 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 
-// Riddle Me This, a 60-second paper video in one scene. A cover opens it (cover): the paper's title, authors and a
+// Riddle Me This, a two-minute narrated paper video in one scene. A cover opens it (cover): the paper's title, authors and a
 // small riddle reply; the title then flies into the corner mark. One object carries the rest: the agent's reply from the
 // paper's Figure 1. Its five spans pull lookup lines (s1); it shrinks into one cryptic dot among many sessions (s2);
 // the cryptic dots line up and split by wording vs context (s3); they gather back into the reply, which a "more detail"
@@ -221,7 +221,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   </style>
     <div class="brand"><b class="brand__t">Riddle Me This</b><span class="brand__a">Liang, Zhong, Chen, He · CUHK-Shenzhen</span></div>
 
-    <div class="p cv-k" style="${pos(7, 27)}">A PAPER IN ONE MINUTE</div>
+    <div class="p cv-k" style="${pos(7, 27)}">A PAPER IN TWO MINUTES</div>
     <div class="p cv-t" style="${pos(7, 31)}">Riddle Me This</div>
     <div class="p cv-s" style="${pos(7, 46)}">When Developers Must Decipher<br>LLM-Agent Responses</div>
     <div class="p cv-a" style="${pos(7, 63)}">Linxi Liang · Zhiqing Zhong · Mingyu Chen · Pinjia He</div>
@@ -366,12 +366,12 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     const els = dots.flatMap((d, k) => (Math.floor(d.si / COLS) === r ? [q('.gd')[k]!] : []))
     tl.fromTo(els, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, stagger: 0.004, immediateRender: false }, T(2, 0.14) + r * 0.11)
   }
-  tl.to(reds.map((_, i) => `.rd${i}`).filter(s => s !== h), { autoAlpha: 1, duration: 0.25, stagger: 0.03 }, T(2, 0.3))
-  tl.fromTo('.s2a', { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(2, 0.38))
-  tl.to('.sess--c', { autoAlpha: 1, duration: 0.3, stagger: 0.05 }, T(2, 0.52))
-  tl.fromTo('.s2b', { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(2, 0.62))
-  tl.fromTo('.s2c', { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(2, 0.8))
-  tl.to('.s2n', { autoAlpha: 1, duration: 0.3 }, T(2, 0.4))
+  tl.to(reds.map((_, i) => `.rd${i}`).filter(s => s !== h), { autoAlpha: 1, duration: 0.25, stagger: 0.03 }, T(2, 0.2))
+  tl.fromTo('.s2a', { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(2, 0.28))
+  tl.to('.sess--c', { autoAlpha: 1, duration: 0.3, stagger: 0.05 }, T(2, 0.4))
+  tl.fromTo('.s2b', { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(2, 0.44))
+  tl.fromTo('.s2c', { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(2, 0.62))
+  tl.to('.s2n', { autoAlpha: 1, duration: 0.3 }, T(2, 0.3))
 
   // s3: the cryptic replies leave their sessions, line up, and split: opaque wording on the left, missing context right.
   tl.to(['.gd', '.sess', '.stat', '.s2n'], { autoAlpha: 0, duration: 0.3 }, T(3))
@@ -379,10 +379,10 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   reds.forEach((_, i) => tl.to(`.rd${i}`, { attr: { cx: lineX(i), r: 1.05 }, duration: 0.5, ease: 'power3.out' }, T(3, 0.15) + (i % 12) * 0.015))
   tl.to(reds.slice(0, N_WORD).map((_, i) => `.rd${i}`), { attr: { fill: C.word }, duration: 0.3 }, T(3, 0.15))
   tl.fromTo('.s3a', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(3, 0.25))
-  tl.fromTo('.s3b', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(3, 0.33))
-  tl.fromTo('.s3b .big', { scale: 1 }, { scale: 1.1, duration: 0.15, yoyo: true, repeat: 1, transformOrigin: '0% 70%', immediateRender: false }, T(3, 0.42))
-  tl.fromTo('.s3c', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', stagger: 0.35, immediateRender: false }, T(3, 0.58))
-  tl.to('.s3n', { autoAlpha: 1, duration: 0.3 }, T(3, 0.5))
+  tl.fromTo('.s3b', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(3, 0.52))
+  tl.fromTo('.s3b .big', { scale: 1 }, { scale: 1.1, duration: 0.15, yoyo: true, repeat: 1, transformOrigin: '0% 70%', immediateRender: false }, T(3, 0.56))
+  tl.fromTo('.s3c', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', stagger: 0.35, immediateRender: false }, T(3, 0.62))
+  tl.to('.s3n', { autoAlpha: 1, duration: 0.3 }, T(3, 0.56))
 
   // s4: the cryptic replies gather back into the reply; "explain in more detail" raises the meter.
   tl.to(['.s3a', '.s3b', '.s3c', '.s3n'], { autoAlpha: 0, duration: 0.3 }, T(4))
@@ -396,33 +396,33 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     tl.set(`.bb${i}`, { '--l': B4.x }, T(4))
     tl.set(`.bv${i}`, { '--l': B4.x + TABLE[i]!.v * B4.k + 0.8 }, T(4))
   }
-  tl.to('.m4t', { autoAlpha: 1, duration: 0.3 }, T(4, 0.14))
-  tl.to([`.bl${VAN}`, `.bb${VAN}`], { autoAlpha: 1, duration: 0.25 }, T(4, 0.16))
-  tl.fromTo(`.bb${VAN}`, { '--w': 0 }, { '--w': TABLE[VAN]!.v * B4.k, duration: 0.7, ease: 'power2.out', immediateRender: false }, T(4, 0.16))
-  tl.to(`.bv${VAN}`, { autoAlpha: 1, duration: 0.3 }, T(4, 0.16) + 0.6)
-  tl.fromTo('.ask', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', immediateRender: false }, T(4, 0.34))
-  tl.to([`.bl${DET}`, `.bb${DET}`], { autoAlpha: 1, duration: 0.25 }, T(4, 0.52))
-  tl.fromTo(`.bb${DET}`, { '--w': 0 }, { '--w': TABLE[DET]!.v * B4.k, duration: 0.9, ease: 'power2.out', immediateRender: false }, T(4, 0.52))
-  tl.to(`.bv${DET}`, { autoAlpha: 1, duration: 0.3 }, T(4, 0.52) + 0.8)
-  tl.fromTo('.m4d', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', immediateRender: false }, T(4, 0.68))
+  tl.to('.m4t', { autoAlpha: 1, duration: 0.3 }, T(4, 0.44))
+  tl.to([`.bl${VAN}`, `.bb${VAN}`], { autoAlpha: 1, duration: 0.25 }, T(4, 0.46))
+  tl.fromTo(`.bb${VAN}`, { '--w': 0 }, { '--w': TABLE[VAN]!.v * B4.k, duration: 0.7, ease: 'power2.out', immediateRender: false }, T(4, 0.46))
+  tl.to(`.bv${VAN}`, { autoAlpha: 1, duration: 0.3 }, T(4, 0.46) + 0.6)
+  tl.fromTo('.ask', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', immediateRender: false }, T(4, 0.1))
+  tl.to([`.bl${DET}`, `.bb${DET}`], { autoAlpha: 1, duration: 0.25 }, T(4, 0.74))
+  tl.fromTo(`.bb${DET}`, { '--w': 0 }, { '--w': TABLE[DET]!.v * B4.k, duration: 0.9, ease: 'power2.out', immediateRender: false }, T(4, 0.74))
+  tl.to(`.bv${DET}`, { autoAlpha: 1, duration: 0.3 }, T(4, 0.74) + 0.8)
+  tl.fromTo('.m4d', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', immediateRender: false }, T(4, 0.88))
 
   // s5: UnRiddler's shared state fills in from the dialogue; each row it needs rewrites one line; the lookups go to 0.
   tl.to(['.ask', '.m4t', '.m4d', `.bl${VAN}`, `.bb${VAN}`, `.bv${VAN}`, `.bl${DET}`, `.bb${DET}`, `.bv${DET}`], { autoAlpha: 0, duration: 0.3 }, T(5))
   tl.to('.ph0', { autoAlpha: 1, duration: 0.35 }, T(5) + 0.35)
   tl.to('.ph1', { autoAlpha: 1, duration: 0.35 }, T(5) + 0.5)
-  tl.fromTo(['.pr0', '.pr1', '.pr2', '.pr3'], { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', stagger: 0.55, immediateRender: false }, T(5, 0.1))
-  tl.to('.pr-rule', { autoAlpha: 1, duration: 0.3 }, T(5, 0.36))
-  tl.fromTo('.pr4', { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(5, 0.38))
+  tl.fromTo(['.pr0', '.pr1', '.pr2', '.pr3'], { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', stagger: 0.45, immediateRender: false }, T(5, 0.34))
+  tl.to('.pr-rule', { autoAlpha: 1, duration: 0.3 }, T(5, 0.56))
+  tl.fromTo('.pr4', { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(5, 0.58))
   REWRITES.forEach(({ line, row }, n) => {
-    const t = T(5, 0.44 + n * 0.08)
+    const t = T(5, 0.62 + n * 0.06)
     tl.to(`.hl${row}`, { autoAlpha: 1, duration: 0.2 }, t)
     tl.to(`.old${line}`, { autoAlpha: 0, y: -8, duration: 0.25, ease: 'power2.in' }, t + 0.2)
     tl.fromTo(`.new${line}`, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', immediateRender: false }, t + 0.4)
     count(5 - n, 4 - n, t + 0.45)
     tl.to(`.hl${row}`, { autoAlpha: 0, duration: 0.2 }, t + 0.7)
   })
-  tl.to(['.card__ring', '.plus'], { autoAlpha: 1, duration: 0.35 }, T(5, 0.86))
-  tl.fromTo('.nofit', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', immediateRender: false }, T(5, 0.88))
+  tl.to(['.card__ring', '.plus'], { autoAlpha: 1, duration: 0.35 }, T(5, 0.94))
+  tl.fromTo('.nofit', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', immediateRender: false }, T(5, 0.76))
 
   // s6: Table 2. The previous page clears first; the clear reply shrinks into UnRiddler's bar; only then the Vanilla
   // line and the baselines grow above it, and the UnRiddler value lands last.
@@ -447,7 +447,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     tl.to(`.bv${i}`, { autoAlpha: 1, duration: 0.25 }, t + 0.5)
   })
   tl.fromTo(`.bv${UNR}`, { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', immediateRender: false }, t6 + 2.7)
-  tl.fromTo('.t6m', { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, t6 + 3.2)
+  tl.fromTo('.t6m', { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, Math.max(t6 + 3.2, T(6, 0.6)))
 
   // s7: the title card; UnRiddler's bar becomes the title's underline.
   tl.to(['.vline', '.bl', '.bv', '.t6m', '.brand', ...base.map(i => `.bb${i}`)], { autoAlpha: 0, duration: 0.3 }, T(7))

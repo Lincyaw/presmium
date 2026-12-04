@@ -1,0 +1,148 @@
+{
+  "key": "9881c94af08e94435c9df0a14a78758c",
+  "audio": "9881c94af08e94435c9df0a14a78758c.ogg",
+  "mime": "audio/ogg",
+  "duration": 8.221,
+  "words": [
+    {
+      "text": "The",
+      "start": 0.575,
+      "end": 0.675
+    },
+    {
+      "text": "takeaway:",
+      "start": 1.225,
+      "end": 1.255
+    },
+    {
+      "text": "judge",
+      "start": 1.545,
+      "end": 1.905
+    },
+    {
+      "text": "coding",
+      "start": 1.905,
+      "end": 2.325
+    },
+    {
+      "text": "agents",
+      "start": 2.325,
+      "end": 2.735
+    },
+    {
+      "text": "not",
+      "start": 2.735,
+      "end": 3.045
+    },
+    {
+      "text": "only",
+      "start": 3.045,
+      "end": 3.335
+    },
+    {
+      "text": "by",
+      "start": 3.335,
+      "end": 3.505
+    },
+    {
+      "text": "whether",
+      "start": 3.505,
+      "end": 3.785
+    },
+    {
+      "text": "their",
+      "start": 3.785,
+      "end": 3.975
+    },
+    {
+      "text": "code",
+      "start": 3.975,
+      "end": 4.305
+    },
+    {
+      "text": "works,",
+      "start": 4.305,
+      "end": 4.775
+    },
+    {
+      "text": "but",
+      "start": 4.915,
+      "end": 5.095
+    },
+    {
+      "text": "by",
+      "start": 5.095,
+      "end": 5.225
+    },
+    {
+      "text": "how",
+      "start": 5.225,
+      "end": 5.445
+    },
+    {
+      "text": "much",
+      "start": 5.445,
+      "end": 5.695
+    },
+    {
+      "text": "effort",
+      "start": 5.735,
+      "end": 6.105
+    },
+    {
+      "text": "their",
+      "start": 6.105,
+      "end": 6.235
+    },
+    {
+      "text": "reports",
+      "start": 6.235,
+      "end": 6.715
+    },
+    {
+      "text": "ask",
+      "start": 6.755,
+      "end": 7.135
+    },
+    {
+      "text": "of",
+      "start": 7.135,
+      "end": 7.225
+    },
+    {
+      "text": "the",
+      "start": 7.225,
+      "end": 7.335
+    },
+    {
+      "text": "reader.",
+      "start": 7.335,
+      "end": 7.725
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "The takeaway: judge coding agents not only by whether their code works, but by how much effort their reports ask of the reader.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "9881c94af08e94435c9df0a14a78758c",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "282eb377a887783a63cf7822c11b187c6b41e63d93b5e04a599c39f04d468f86",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "6eef8a9c0d0c06780fe4b7e89c355ecd",
+  "request": {
+    "spoken": "The takeaway: judge coding agents not only by whether their code works, but by how much effort their reports ask of the reader.",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

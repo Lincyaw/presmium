@@ -1,0 +1,253 @@
+{
+  "key": "13ade580ae2fdc464e40b45f385be149",
+  "audio": "13ade580ae2fdc464e40b45f385be149.ogg",
+  "mime": "audio/ogg",
+  "duration": 18.375,
+  "words": [
+    {
+      "text": "The",
+      "start": 0.565,
+      "end": 0.675
+    },
+    {
+      "text": "paper's",
+      "start": 0.675,
+      "end": 1.135
+    },
+    {
+      "text": "answer",
+      "start": 1.135,
+      "end": 1.545
+    },
+    {
+      "text": "is",
+      "start": 1.545,
+      "end": 1.795
+    },
+    {
+      "text": "UnRiddler,",
+      "start": 2.585,
+      "end": 2.615
+    },
+    {
+      "text": "an",
+      "start": 2.865,
+      "end": 3.005
+    },
+    {
+      "text": "agent",
+      "start": 3.085,
+      "end": 3.505
+    },
+    {
+      "text": "skill.",
+      "start": 3.505,
+      "end": 3.995
+    },
+    {
+      "text": "It",
+      "start": 4.5000415,
+      "end": 4.6050415
+    },
+    {
+      "text": "tracks",
+      "start": 4.6050415,
+      "end": 5.0250416
+    },
+    {
+      "text": "the",
+      "start": 5.0250416,
+      "end": 5.1150417
+    },
+    {
+      "text": "dialogue's",
+      "start": 5.1150417,
+      "end": 5.7150416
+    },
+    {
+      "text": "shared",
+      "start": 5.7150416,
+      "end": 6.075042
+    },
+    {
+      "text": "state,",
+      "start": 6.075042,
+      "end": 6.5550413
+    },
+    {
+      "text": "the",
+      "start": 6.7450414,
+      "end": 6.8550415
+    },
+    {
+      "text": "goal,",
+      "start": 6.8550415,
+      "end": 7.3450413
+    },
+    {
+      "text": "the",
+      "start": 7.5250416,
+      "end": 7.6850414
+    },
+    {
+      "text": "objects,",
+      "start": 7.6850414,
+      "end": 8.495041
+    },
+    {
+      "text": "the",
+      "start": 8.500083,
+      "end": 8.595083
+    },
+    {
+      "text": "constraints",
+      "start": 8.595083,
+      "end": 9.345083
+    },
+    {
+      "text": "and",
+      "start": 9.375083,
+      "end": 9.535083
+    },
+    {
+      "text": "what",
+      "start": 9.535083,
+      "end": 9.685083
+    },
+    {
+      "text": "has",
+      "start": 9.685083,
+      "end": 9.815083
+    },
+    {
+      "text": "been",
+      "start": 9.815083,
+      "end": 10.005083
+    },
+    {
+      "text": "verified,",
+      "start": 10.005083,
+      "end": 10.655083
+    },
+    {
+      "text": "and",
+      "start": 10.935083,
+      "end": 11.125083
+    },
+    {
+      "text": "checks",
+      "start": 11.125083,
+      "end": 11.435083
+    },
+    {
+      "text": "for",
+      "start": 11.435083,
+      "end": 11.615083
+    },
+    {
+      "text": "risks",
+      "start": 11.615083,
+      "end": 12.045083
+    },
+    {
+      "text": "before",
+      "start": 12.045083,
+      "end": 12.395082
+    },
+    {
+      "text": "replying.",
+      "start": 12.395082,
+      "end": 12.965083
+    },
+    {
+      "text": "No",
+      "start": 13.610125,
+      "end": 13.765124
+    },
+    {
+      "text": "fine-tuning",
+      "start": 13.765124,
+      "end": 13.795125
+    },
+    {
+      "text": "is",
+      "start": 14.475124,
+      "end": 14.635124
+    },
+    {
+      "text": "needed,",
+      "start": 14.635124,
+      "end": 15.055124
+    },
+    {
+      "text": "and",
+      "start": 15.215124,
+      "end": 15.375125
+    },
+    {
+      "text": "the",
+      "start": 15.375125,
+      "end": 15.445125
+    },
+    {
+      "text": "same",
+      "start": 15.445125,
+      "end": 15.775125
+    },
+    {
+      "text": "five",
+      "start": 15.775125,
+      "end": 16.125124
+    },
+    {
+      "text": "lines",
+      "start": 16.125124,
+      "end": 16.585125
+    },
+    {
+      "text": "now",
+      "start": 16.585125,
+      "end": 16.785124
+    },
+    {
+      "text": "need",
+      "start": 16.785124,
+      "end": 17.025124
+    },
+    {
+      "text": "no",
+      "start": 17.025124,
+      "end": 17.235125
+    },
+    {
+      "text": "lookups.",
+      "start": 17.235125,
+      "end": 17.265125
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "The paper's answer is UnRiddler, an agent skill. It tracks the dialogue's shared state, the goal, the objects, the constraints and what has been verified, and checks for risks before replying. No fine-tuning is needed, and the same five lines now need no lookups.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "13ade580ae2fdc464e40b45f385be149",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "1309be18eab6222ddd7b4f3d726c76ac425d055eea881667c1340277ea9977eb",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "95287af5916a2c63dcf2a46f689de1f3",
+  "request": {
+    "spoken": "The paper's answer is UnRiddler, an agent skill. It tracks the dialogue's shared state, the goal, the objects, the constraints and what has been verified, and checks for risks before replying. No fine-tuning is needed, and the same five lines now need no lookups.",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

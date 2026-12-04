@@ -1,0 +1,148 @@
+{
+  "key": "725f83757f1b24d565879313278688b8",
+  "audio": "725f83757f1b24d565879313278688b8.ogg",
+  "mime": "audio/ogg",
+  "duration": 8.607625,
+  "words": [
+    {
+      "text": "You",
+      "start": 0.525,
+      "end": 0.825
+    },
+    {
+      "text": "ask",
+      "start": 0.825,
+      "end": 1.065
+    },
+    {
+      "text": "your",
+      "start": 1.065,
+      "end": 1.175
+    },
+    {
+      "text": "coding",
+      "start": 1.175,
+      "end": 1.595
+    },
+    {
+      "text": "agent",
+      "start": 1.595,
+      "end": 1.965
+    },
+    {
+      "text": "what",
+      "start": 1.965,
+      "end": 2.235
+    },
+    {
+      "text": "changed",
+      "start": 2.235,
+      "end": 2.785
+    },
+    {
+      "text": "in",
+      "start": 2.785,
+      "end": 2.875
+    },
+    {
+      "text": "the",
+      "start": 2.875,
+      "end": 2.975
+    },
+    {
+      "text": "cache",
+      "start": 2.975,
+      "end": 3.365
+    },
+    {
+      "text": "adapter,",
+      "start": 3.365,
+      "end": 4.095
+    },
+    {
+      "text": "and",
+      "start": 4.135,
+      "end": 4.345
+    },
+    {
+      "text": "whether",
+      "start": 4.345,
+      "end": 4.565
+    },
+    {
+      "text": "you",
+      "start": 4.565,
+      "end": 4.695
+    },
+    {
+      "text": "can",
+      "start": 4.695,
+      "end": 4.875
+    },
+    {
+      "text": "merge",
+      "start": 4.875,
+      "end": 5.225
+    },
+    {
+      "text": "it.",
+      "start": 5.225,
+      "end": 5.365
+    },
+    {
+      "text": "It",
+      "start": 5.9000416,
+      "end": 6.035042
+    },
+    {
+      "text": "replies",
+      "start": 6.035042,
+      "end": 6.6050415
+    },
+    {
+      "text": "in",
+      "start": 6.6050415,
+      "end": 6.7350416
+    },
+    {
+      "text": "five",
+      "start": 6.7350416,
+      "end": 7.1850414
+    },
+    {
+      "text": "short",
+      "start": 7.1850414,
+      "end": 7.5250416
+    },
+    {
+      "text": "lines.",
+      "start": 7.5250416,
+      "end": 8.215042
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "You ask your coding agent what changed in the cache adapter, and whether you can merge it. It replies in five short lines.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "725f83757f1b24d565879313278688b8",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "133e1cb9f417d55afcb87bcf4e1b7eb72be821698bda6e09244f16e2eaf0a41f",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "9cfcec8e543adf94c18a2a48a9468bc4",
+  "request": {
+    "spoken": "You ask your coding agent what changed in the cache adapter, and whether you can merge it. It replies in five short lines.",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

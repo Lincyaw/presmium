@@ -1,0 +1,233 @@
+{
+  "key": "e531f256ed2405373b0b9820a5b8972d",
+  "audio": "e531f256ed2405373b0b9820a5b8972d.ogg",
+  "mime": "audio/ogg",
+  "duration": 13.773583333333333,
+  "words": [
+    {
+      "text": "Every",
+      "start": 0.555,
+      "end": 0.895
+    },
+    {
+      "text": "line",
+      "start": 0.895,
+      "end": 1.195
+    },
+    {
+      "text": "is",
+      "start": 1.195,
+      "end": 1.345
+    },
+    {
+      "text": "fluent,",
+      "start": 1.345,
+      "end": 1.905
+    },
+    {
+      "text": "yet",
+      "start": 1.955,
+      "end": 2.185
+    },
+    {
+      "text": "none",
+      "start": 2.185,
+      "end": 2.445
+    },
+    {
+      "text": "of",
+      "start": 2.445,
+      "end": 2.575
+    },
+    {
+      "text": "them",
+      "start": 2.575,
+      "end": 2.775
+    },
+    {
+      "text": "stands",
+      "start": 2.775,
+      "end": 3.175
+    },
+    {
+      "text": "on",
+      "start": 3.175,
+      "end": 3.295
+    },
+    {
+      "text": "its",
+      "start": 3.295,
+      "end": 3.455
+    },
+    {
+      "text": "own.",
+      "start": 3.455,
+      "end": 3.785
+    },
+    {
+      "text": "Each",
+      "start": 4.3200417,
+      "end": 4.5950418
+    },
+    {
+      "text": "one",
+      "start": 4.5950418,
+      "end": 4.8450418
+    },
+    {
+      "text": "sends",
+      "start": 4.8450418,
+      "end": 5.1550417
+    },
+    {
+      "text": "you",
+      "start": 5.1550417,
+      "end": 5.2350416
+    },
+    {
+      "text": "back",
+      "start": 5.2350416,
+      "end": 5.515042
+    },
+    {
+      "text": "to",
+      "start": 5.515042,
+      "end": 5.6250415
+    },
+    {
+      "text": "the",
+      "start": 5.6250415,
+      "end": 5.7150416
+    },
+    {
+      "text": "chat",
+      "start": 5.7150416,
+      "end": 6.0250416
+    },
+    {
+      "text": "history,",
+      "start": 6.0250416,
+      "end": 6.5050416
+    },
+    {
+      "text": "the",
+      "start": 6.7250414,
+      "end": 6.835042
+    },
+    {
+      "text": "code",
+      "start": 6.835042,
+      "end": 7.1850414
+    },
+    {
+      "text": "search",
+      "start": 7.1850414,
+      "end": 7.6350417
+    },
+    {
+      "text": "or",
+      "start": 7.665042,
+      "end": 7.835042
+    },
+    {
+      "text": "the",
+      "start": 7.835042,
+      "end": 7.9250417
+    },
+    {
+      "text": "test",
+      "start": 7.9250417,
+      "end": 8.265041
+    },
+    {
+      "text": "records.",
+      "start": 8.265041,
+      "end": 8.745042
+    },
+    {
+      "text": "The",
+      "start": 9.155084,
+      "end": 9.265083
+    },
+    {
+      "text": "paper",
+      "start": 9.265083,
+      "end": 9.615084
+    },
+    {
+      "text": "calls",
+      "start": 9.615084,
+      "end": 9.975083
+    },
+    {
+      "text": "these",
+      "start": 9.975083,
+      "end": 10.215083
+    },
+    {
+      "text": "cryptic",
+      "start": 10.215083,
+      "end": 10.695084
+    },
+    {
+      "text": "responses,",
+      "start": 10.695084,
+      "end": 11.445084
+    },
+    {
+      "text": "and",
+      "start": 11.475083,
+      "end": 11.635083
+    },
+    {
+      "text": "sorts",
+      "start": 11.635083,
+      "end": 12.015083
+    },
+    {
+      "text": "them",
+      "start": 12.015083,
+      "end": 12.195084
+    },
+    {
+      "text": "into",
+      "start": 12.195084,
+      "end": 12.395083
+    },
+    {
+      "text": "five",
+      "start": 12.395083,
+      "end": 12.805083
+    },
+    {
+      "text": "kinds.",
+      "start": 12.805083,
+      "end": 13.365084
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "Every line is fluent, yet none of them stands on its own. Each one sends you back to the chat history, the code search or the test records. The paper calls these cryptic responses, and sorts them into five kinds.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "e531f256ed2405373b0b9820a5b8972d",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "b3f7d51ebd53cab704ba071704c63a99eb486b8692ab32a6c3c787168a1e6940",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "c2efdf677ce3fd37f62f847c21084a97",
+  "request": {
+    "spoken": "Every line is fluent, yet none of them stands on its own. Each one sends you back to the chat history, the code search or the test records. The paper calls these cryptic responses, and sorts them into five kinds.",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

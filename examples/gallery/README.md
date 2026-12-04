@@ -29,7 +29,7 @@
 |---|---|
 | [傅里叶级数小课](learn/index.pmd) | 转动的圆怎样画出音符与五角星，含英文译文 |
 | [产品宣传片](promo/index.pmd) | 真实工作台、课堂与网站画面组成的产品短片 |
-| [论文视频：Riddle Me This](riddle-paper/index.pmd) | 一分钟英文论文视频：同一段智能体回复贯穿全片，从五处难懂的说法到会话统计、风格指令的反效果与 UnRiddler 的改写；静音，带字幕 |
+| [论文视频：Riddle Me This](riddle-paper/index.pmd) | 两分钟英文论文视频：同一段智能体回复贯穿全片，从五处难懂的说法到会话统计、风格指令的反效果与 UnRiddler 的改写；火山引擎英文配音，带字幕 |
 | [冒泡排序](bubble-sort/index.pmd) | 一趟冒泡排序：代码、GSAP 动画、讲解点击的计数组件与光标提示，合成为带字幕的讲授 |
 | [代码写成的动画](libraries/index.pmd) | GSAP、Anime.js、Motion、Three.js 与 Remotion 各写一节动画，再到讲授视频 |
 | [动画效果参考](animation-library/) | 按场景整理的动画：算法与代码、数据与图表、数学与机器学习、文字与字幕、强调与标注、概念与结构、产品演示、转场与镜头、路径与三维、动效技法；另有时长规格、宣传片、分镜示范与时间轴 |

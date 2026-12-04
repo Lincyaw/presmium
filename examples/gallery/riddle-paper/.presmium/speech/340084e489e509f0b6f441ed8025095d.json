@@ -1,0 +1,193 @@
+{
+  "key": "340084e489e509f0b6f441ed8025095d",
+  "audio": "340084e489e509f0b6f441ed8025095d.ogg",
+  "mime": "audio/ogg",
+  "duration": 15.390708333333333,
+  "words": [
+    {
+      "text": "How",
+      "start": 0.575,
+      "end": 0.755
+    },
+    {
+      "text": "common",
+      "start": 0.755,
+      "end": 1.225
+    },
+    {
+      "text": "are",
+      "start": 1.225,
+      "end": 1.435
+    },
+    {
+      "text": "they?",
+      "start": 1.435,
+      "end": 1.725
+    },
+    {
+      "text": "Across",
+      "start": 2.1800416,
+      "end": 2.3850415
+    },
+    {
+      "text": "11,472",
+      "start": 2.3850415,
+      "end": 2.4150414
+    },
+    {
+      "text": "real",
+      "start": 2.4150414,
+      "end": 2.5050416
+    },
+    {
+      "text": "coding",
+      "start": 2.5650415,
+      "end": 2.7350416
+    },
+    {
+      "text": "sessions,",
+      "start": 2.7850416,
+      "end": 3.0850415
+    },
+    {
+      "text": "about",
+      "start": 3.0850415,
+      "end": 3.2050414
+    },
+    {
+      "text": "one",
+      "start": 3.4950416,
+      "end": 3.6350417
+    },
+    {
+      "text": "reply",
+      "start": 3.6350417,
+      "end": 3.7950416
+    },
+    {
+      "text": "in",
+      "start": 3.9050417,
+      "end": 3.9650416
+    },
+    {
+      "text": "ten",
+      "start": 3.9650416,
+      "end": 4.0950413
+    },
+    {
+      "text": "is",
+      "start": 4.0950413,
+      "end": 4.1550417
+    },
+    {
+      "text": "cryptic.",
+      "start": 4.995042,
+      "end": 5.2550416
+    },
+    {
+      "text": "Yet",
+      "start": 6.1950836,
+      "end": 6.2850833
+    },
+    {
+      "text": "31",
+      "start": 6.2850833,
+      "end": 6.3150835
+    },
+    {
+      "text": "percent",
+      "start": 7.0750837,
+      "end": 7.4650836
+    },
+    {
+      "text": "of",
+      "start": 7.4650836,
+      "end": 7.5250835
+    },
+    {
+      "text": "sessions",
+      "start": 7.5250835,
+      "end": 7.7050834
+    },
+    {
+      "text": "have",
+      "start": 7.7050834,
+      "end": 7.7950835
+    },
+    {
+      "text": "at",
+      "start": 7.8350835,
+      "end": 7.8950834
+    },
+    {
+      "text": "least",
+      "start": 7.8950834,
+      "end": 8.035084
+    },
+    {
+      "text": "one,",
+      "start": 8.305083,
+      "end": 8.395083
+    },
+    {
+      "text": "and",
+      "start": 8.395083,
+      "end": 8.485084
+    },
+    {
+      "text": "for",
+      "start": 9.145083,
+      "end": 9.245084
+    },
+    {
+      "text": "the",
+      "start": 9.355083,
+      "end": 9.465083
+    },
+    {
+      "text": "highest-rate",
+      "start": 9.465083,
+      "end": 9.495084
+    },
+    {
+      "text": "models,",
+      "start": 9.495084,
+      "end": 9.675083
+    },
+    {
+      "text": "59",
+      "start": 9.675083,
+      "end": 9.705084
+    },
+    {
+      "text": "percent.",
+      "start": 9.795084,
+      "end": 10.145083
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "How common are they? Across 11,472 real coding sessions, about one reply in ten is cryptic. Yet 31 percent of sessions have at least one, and for the highest-rate models, 59 percent.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "340084e489e509f0b6f441ed8025095d",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "d5597cf4e9974c6028dc76f475159d6f9319ff4e3d6c3493007aba495a7fc969",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "6535cbf46e27886e5bcf2a6e2c69b479",
+  "request": {
+    "spoken": "How common are they? Across 11,472 real coding sessions, about one reply in ten is cryptic. Yet 31 percent of sessions have at least one, and for the highest-rate models, 59 percent.",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

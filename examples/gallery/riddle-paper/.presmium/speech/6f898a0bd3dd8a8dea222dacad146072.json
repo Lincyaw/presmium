@@ -1,0 +1,238 @@
+{
+  "key": "6f898a0bd3dd8a8dea222dacad146072",
+  "audio": "6f898a0bd3dd8a8dea222dacad146072.ogg",
+  "mime": "audio/ogg",
+  "duration": 19.002958333333332,
+  "words": [
+    {
+      "text": "UnRiddler",
+      "start": 0,
+      "end": 0.045
+    },
+    {
+      "text": "comes",
+      "start": 0.905,
+      "end": 1.215
+    },
+    {
+      "text": "in",
+      "start": 1.215,
+      "end": 1.355
+    },
+    {
+      "text": "below",
+      "start": 1.355,
+      "end": 1.745
+    },
+    {
+      "text": "every",
+      "start": 1.745,
+      "end": 2.085
+    },
+    {
+      "text": "baseline:",
+      "start": 2.085,
+      "end": 2.115
+    },
+    {
+      "text": "nine",
+      "start": 3.065,
+      "end": 3.455
+    },
+    {
+      "text": "point",
+      "start": 3.455,
+      "end": 3.765
+    },
+    {
+      "text": "nine",
+      "start": 3.765,
+      "end": 4.045
+    },
+    {
+      "text": "eight",
+      "start": 4.045,
+      "end": 4.205
+    },
+    {
+      "text": "percent,",
+      "start": 4.205,
+      "end": 4.735
+    },
+    {
+      "text": "down",
+      "start": 5.120042,
+      "end": 5.295042
+    },
+    {
+      "text": "from",
+      "start": 5.295042,
+      "end": 5.4850416
+    },
+    {
+      "text": "14.29.",
+      "start": 7.145042,
+      "end": 7.175042
+    },
+    {
+      "text": "The",
+      "start": 7.375042,
+      "end": 7.495042
+    },
+    {
+      "text": "detailed",
+      "start": 7.495042,
+      "end": 8.015041
+    },
+    {
+      "text": "prompt,",
+      "start": 8.015041,
+      "end": 8.525042
+    },
+    {
+      "text": "Caveman",
+      "start": 8.715042,
+      "end": 9.275042
+    },
+    {
+      "text": "and",
+      "start": 9.275042,
+      "end": 9.425041
+    },
+    {
+      "text": "Humanizer",
+      "start": 10.095041,
+      "end": 10.125042
+    },
+    {
+      "text": "all",
+      "start": 10.155042,
+      "end": 10.405042
+    },
+    {
+      "text": "do",
+      "start": 10.405042,
+      "end": 10.635042
+    },
+    {
+      "text": "worse",
+      "start": 10.635042,
+      "end": 10.955042
+    },
+    {
+      "text": "than",
+      "start": 10.955042,
+      "end": 11.055042
+    },
+    {
+      "text": "Vanilla.",
+      "start": 11.055042,
+      "end": 11.235042
+    },
+    {
+      "text": "The",
+      "start": 11.985084,
+      "end": 12.105083
+    },
+    {
+      "text": "gain",
+      "start": 12.105083,
+      "end": 12.455084
+    },
+    {
+      "text": "is",
+      "start": 12.455084,
+      "end": 12.625084
+    },
+    {
+      "text": "large",
+      "start": 12.625084,
+      "end": 13.015083
+    },
+    {
+      "text": "on",
+      "start": 13.015083,
+      "end": 13.115084
+    },
+    {
+      "text": "GPT",
+      "start": 13.115084,
+      "end": 13.145083
+    },
+    {
+      "text": "5.6",
+      "start": 13.145083,
+      "end": 13.175083
+    },
+    {
+      "text": "sol",
+      "start": 13.175083,
+      "end": 13.265083
+    },
+    {
+      "text": "and",
+      "start": 13.265083,
+      "end": 13.355083
+    },
+    {
+      "text": "Fable",
+      "start": 13.355083,
+      "end": 13.505084
+    },
+    {
+      "text": "five,",
+      "start": 13.765083,
+      "end": 14.055084
+    },
+    {
+      "text": "and",
+      "start": 15.475084,
+      "end": 15.655084
+    },
+    {
+      "text": "small",
+      "start": 15.855083,
+      "end": 16.025084
+    },
+    {
+      "text": "on",
+      "start": 16.125084,
+      "end": 16.185083
+    },
+    {
+      "text": "Opus",
+      "start": 16.185083,
+      "end": 16.305084
+    },
+    {
+      "text": "4.8.",
+      "start": 16.305084,
+      "end": 16.335083
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "UnRiddler comes in below every baseline: nine point nine eight percent, down from 14.29. The detailed prompt, Caveman and Humanizer all do worse than Vanilla. The gain is large on GPT 5.6 sol and Fable five, and small on Opus 4.8.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "6f898a0bd3dd8a8dea222dacad146072",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "25d4e286a228d1c702bde78d1a56c61b9f170b23a608eba4484ffe7991914fea",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "c4917f37a9504abb7ef4c9531e92e4cf",
+  "request": {
+    "spoken": "UnRiddler comes in below every baseline: nine point nine eight percent, down from 14.29. The detailed prompt, Caveman and Humanizer all do worse than Vanilla. The gain is large on GPT 5.6 sol and Fable five, and small on Opus 4.8.",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

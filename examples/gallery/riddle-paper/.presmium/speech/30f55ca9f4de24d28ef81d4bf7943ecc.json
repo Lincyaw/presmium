@@ -1,0 +1,158 @@
+{
+  "key": "30f55ca9f4de24d28ef81d4bf7943ecc",
+  "audio": "30f55ca9f4de24d28ef81d4bf7943ecc.ogg",
+  "mime": "audio/ogg",
+  "duration": 12.392791666666668,
+  "words": [
+    {
+      "text": "And",
+      "start": 0.165,
+      "end": 0.355
+    },
+    {
+      "text": "it",
+      "start": 0.355,
+      "end": 0.465
+    },
+    {
+      "text": "is",
+      "start": 0.465,
+      "end": 0.625
+    },
+    {
+      "text": "mostly",
+      "start": 0.625,
+      "end": 1.105
+    },
+    {
+      "text": "not",
+      "start": 1.105,
+      "end": 1.535
+    },
+    {
+      "text": "jargon:",
+      "start": 2.145,
+      "end": 2.175
+    },
+    {
+      "text": "only",
+      "start": 2.305,
+      "end": 2.865
+    },
+    {
+      "text": "31.7",
+      "start": 4.495,
+      "end": 4.525
+    },
+    {
+      "text": "percent",
+      "start": 4.525,
+      "end": 4.975
+    },
+    {
+      "text": "contain",
+      "start": 4.975,
+      "end": 5.465
+    },
+    {
+      "text": "opaque",
+      "start": 5.545,
+      "end": 6.035
+    },
+    {
+      "text": "wording.",
+      "start": 6.035,
+      "end": 6.575
+    },
+    {
+      "text": "The",
+      "start": 6.9550414,
+      "end": 7.0950418
+    },
+    {
+      "text": "other",
+      "start": 7.0950418,
+      "end": 7.2750416
+    },
+    {
+      "text": "68.3",
+      "start": 8.295042,
+      "end": 8.325042
+    },
+    {
+      "text": "percent",
+      "start": 8.325042,
+      "end": 8.775042
+    },
+    {
+      "text": "leave",
+      "start": 8.775042,
+      "end": 9.005041
+    },
+    {
+      "text": "out",
+      "start": 9.005041,
+      "end": 9.175041
+    },
+    {
+      "text": "context:",
+      "start": 9.885042,
+      "end": 9.915042
+    },
+    {
+      "text": "which",
+      "start": 9.955042,
+      "end": 10.245042
+    },
+    {
+      "text": "object,",
+      "start": 10.245042,
+      "end": 10.795042
+    },
+    {
+      "text": "which",
+      "start": 10.845041,
+      "end": 11.175041
+    },
+    {
+      "text": "tests,",
+      "start": 11.175041,
+      "end": 11.375042
+    },
+    {
+      "text": "and",
+      "start": 11.375042,
+      "end": 11.465042
+    },
+    {
+      "text": "why.",
+      "start": 11.495041,
+      "end": 11.555042
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "And it is mostly not jargon: only 31.7 percent contain opaque wording. The other 68.3 percent leave out context: which object, which tests, and why.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "30f55ca9f4de24d28ef81d4bf7943ecc",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "27b7b840494724371f8bae8305b4ebe61ca00af15e38f214748e5a939e78c4de",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "aebd71d8b996c11cfb9e3de47ffd7e3f",
+  "request": {
+    "spoken": "And it is mostly not jargon: only 31.7 percent contain opaque wording. The other 68.3 percent leave out context: which object, which tests, and why.",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

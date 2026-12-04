@@ -6,9 +6,9 @@
     "rank": "aB"
   },
   "metadata": {
-    "title": "Riddle Me This: a one-minute paper video",
+    "title": "Riddle Me This: a two-minute paper video",
     "lang": "en",
-    "description": "A 60-second explainer of \"Riddle Me This: When Developers Must Decipher LLM-Agent Responses\" (Liang, Zhong, Chen, He, CUHK-Shenzhen, preprint 2026).",
+    "description": "A two-minute narrated explainer of \"Riddle Me This: When Developers Must Decipher LLM-Agent Responses\" (Liang, Zhong, Chen, He, CUHK-Shenzhen, preprint 2026).",
     "tags": [
       "影片",
       "论文",
@@ -37,7 +37,7 @@
   "sections": {
     "p-film": {
       "id": "p-film",
-      "title": "Riddle Me This in one minute",
+      "title": "Riddle Me This in two minutes",
       "level": 2,
       "children": [
         "film--scene"
@@ -197,7 +197,9 @@
           "state": "s7"
         }
       ],
-      "narrationIds": []
+      "narrationIds": [
+        "film--step-7--n0"
+      ]
     },
     "notes--step-0": {
       "id": "notes--step-0",
@@ -222,7 +224,9 @@
           "state": "cover"
         }
       ],
-      "narrationIds": []
+      "narrationIds": [
+        "film--step-cover--n0"
+      ]
     }
   },
   "blocks": {
@@ -392,12 +396,30 @@
     }
   },
   "narrations": {
+    "film--step-cover--n0": {
+      "id": "film--step-cover--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "This is Riddle Me This, a paper from "
+        },
+        {
+          "type": "pronunciation",
+          "display": "CUHK-Shenzhen",
+          "spoken": "the Chinese University of Hong Kong, Shenzhen"
+        },
+        {
+          "type": "text",
+          "text": ". It asks: when a coding agent reports back, can developers understand it?"
+        }
+      ]
+    },
     "film--step-0--n0": {
       "id": "film--step-0--n0",
       "content": [
         {
           "type": "text",
-          "text": "You ask your coding agent: can I merge this fix? It replies with this."
+          "text": "You ask your coding agent what changed in the cache adapter, and whether you can merge it. It replies in five short lines."
         }
       ]
     },
@@ -406,7 +428,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Every line is fluent, yet each one sends you back to the chat, the code or the test log. The paper calls these cryptic responses."
+          "text": "Every line is fluent, yet none of them stands on its own. Each one sends you back to the chat history, the code search or the test records. The paper calls these cryptic responses, and sorts them into five kinds."
         }
       ]
     },
@@ -415,7 +437,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In 11,472 real coding sessions, one reply in ten is cryptic. Yet "
+          "text": "How common are they? Across 11,472 real coding sessions, about one reply in ten is cryptic. Yet "
         },
         {
           "type": "pronunciation",
@@ -424,7 +446,16 @@
         },
         {
           "type": "text",
-          "text": " of sessions hit at least one; for the worst models, over half."
+          "text": " of sessions have at least one, and for the highest-rate models, "
+        },
+        {
+          "type": "pronunciation",
+          "display": "59%",
+          "spoken": "59 percent"
+        },
+        {
+          "type": "text",
+          "text": "."
         }
       ]
     },
@@ -433,16 +464,25 @@
       "content": [
         {
           "type": "text",
-          "text": "And "
+          "text": "And it is mostly not jargon: only "
         },
         {
           "type": "pronunciation",
-          "display": "68%",
-          "spoken": "68 percent"
+          "display": "31.7%",
+          "spoken": "31.7 percent"
         },
         {
           "type": "text",
-          "text": " contain no odd wording at all. What is missing is context: which object, which tests, why."
+          "text": " contain opaque wording. The other "
+        },
+        {
+          "type": "pronunciation",
+          "display": "68.3%",
+          "spoken": "68.3 percent"
+        },
+        {
+          "type": "text",
+          "text": " leave out context: which object, which tests, and why."
         }
       ]
     },
@@ -451,16 +491,16 @@
       "content": [
         {
           "type": "text",
-          "text": "So just ask the agent to explain in more detail? Cryptic replies go up, from "
+          "text": "So why not ask the agent to explain in more detail? On 300 replayed sessions, replies with no extra instruction, which the paper calls Vanilla, are cryptic "
         },
         {
           "type": "pronunciation",
           "display": "14.3%",
-          "spoken": "14.3"
+          "spoken": "14.3 percent"
         },
         {
           "type": "text",
-          "text": " to "
+          "text": " of the time. The detailed prompt raises that to "
         },
         {
           "type": "pronunciation",
@@ -478,7 +518,7 @@
       "content": [
         {
           "type": "text",
-          "text": "UnRiddler keeps track of the dialogue's shared state: the goal, the objects, what has been verified. It checks for risks before replying, with no fine-tuning."
+          "text": "The paper's answer is UnRiddler, an agent skill. It tracks the dialogue's shared state, the goal, the objects, the constraints and what has been verified, and checks for risks before replying. No fine-tuning is needed, and the same five lines now need no lookups."
         }
       ]
     },
@@ -487,25 +527,52 @@
       "content": [
         {
           "type": "text",
-          "text": "Across three models, cryptic replies drop from "
+          "text": "UnRiddler comes in below every baseline: "
         },
         {
           "type": "pronunciation",
-          "display": "14.3%",
-          "spoken": "14.3"
+          "display": "9.98%",
+          "spoken": "nine point nine eight percent"
         },
         {
           "type": "text",
-          "text": " to under "
+          "text": ", down from "
         },
         {
           "type": "pronunciation",
-          "display": "10%",
-          "spoken": "10 percent"
+          "display": "14.29%",
+          "spoken": "14.29"
         },
         {
           "type": "text",
-          "text": ", below every baseline."
+          "text": ". The detailed prompt, Caveman and Humanizer all do worse than Vanilla. The gain is large on "
+        },
+        {
+          "type": "pronunciation",
+          "display": "GPT-5.6-sol",
+          "spoken": "GPT 5.6 sol"
+        },
+        {
+          "type": "text",
+          "text": " and "
+        },
+        {
+          "type": "pronunciation",
+          "display": "Fable 5.0",
+          "spoken": "Fable five"
+        },
+        {
+          "type": "text",
+          "text": ", and small on Opus 4.8."
+        }
+      ]
+    },
+    "film--step-7--n0": {
+      "id": "film--step-7--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The takeaway: judge coding agents not only by whether their code works, but by how much effort their reports ask of the reader."
         }
       ]
     }
@@ -516,7 +583,8 @@
         "type": "tts",
         "voice": {
           "engine": "volcengine",
-          "voice": "en_male_tim_uranus_bigtts"
+          "voice": "en_male_tim_uranus_bigtts",
+          "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
         }
       },
       "narrationStart": "with-animation",
