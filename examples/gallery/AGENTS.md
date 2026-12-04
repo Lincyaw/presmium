@@ -1,9 +1,10 @@
 # Presmium Gallery
 
-This workspace contains 25 main documents: two complete courses, five feature collections, two tutorials, a Fourier lesson, a product film and 14 animation references (ten by scenario, plus pieces by length, films, a storyboard example and the timeline). Every index.pmd is its document’s editable authority.
+This workspace contains 26 main documents: two complete courses, five feature collections, two tutorials, a Fourier lesson, a product film, a one-minute paper video and 14 animation references (ten by scenario, plus pieces by length, films, a storyboard example and the timeline). Every index.pmd is its document’s editable authority.
 
 - `learn/` is the Fourier lesson, with its English translation.
 - `promo/` is the product film; read its storyboard before editing its scenes.
+- `riddle-paper/` is a one-minute English paper video (silent, captioned; narration timed for a voice): one scene of eight states in `scenes/film.ts`, planned in `storyboard.md`.
 - `showcase-*/` are the feature collections (one feature per page) and `tutorial-*/` the hands-on tutorials, indexed in FEATURES.md and features.json.
 - `animation-library/` comes from the presmium-animate skill gallery. In the source checkout it is a symlink; the editable workspace copy contains regular files. Keep shared scene imports intact.
 
