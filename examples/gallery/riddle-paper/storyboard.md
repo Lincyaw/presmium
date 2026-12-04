@@ -2,16 +2,16 @@
 
 ## A. Brief
 
-- Kind: paper video (explainer). English narration, voiced by Volcengine (`seed-tts-2.0`, voice Tim,
-  `en_male_tim_uranus_bigtts`, natural speed, with a style instruction: a researcher presenting a paper to colleagues,
+- Kind: paper video (explainer). English narration, voiced by Volcengine (`seed-tts-2.0`, female voice Dacey,
+  `en_female_dacey_uranus_bigtts`, natural speed, with a style instruction: a researcher presenting a paper to colleagues,
   natural and warm, curious on questions, light stress on key numbers; it is the voice's `style` in `index.pmd`), with
   burned captions; each scene state follows its sentence's length. "9.98%" is spoken as "nine point nine eight percent"
-  (the voice garbled the digits).
+  (the styled voice garbled the digits).
 - Audience: developers and researchers who use coding agents (Claude Code, Codex).
 - Before: "Agent replies are hard to read because of odd words and jargon."
 - After: "A fluent reply can still be a riddle; most of the trouble is missing context, and asking for more detail
   makes it worse. UnRiddler fixes it from the dialogue's shared state."
-- Length: about 2:05 with the voice (63.5 s on the silent timing), 16:9, 1920 × 1080: a narrated cover, then eight
+- Length: about 1:56 with the voice (63.5 s on the silent timing), 16:9, 1920 × 1080: a narrated cover, then eight
   states of the same scene, the last one a narrated end card.
 
 ## B. Claim
@@ -43,15 +43,15 @@ Times are those of the voiced cut (each state lasts as long as its sentence); th
 
 | # | Time | Rest frame | What moves (cause → effect) | Narration | Carries into next |
 |---|---|---|---|---|---|
-| cover | 0–11.6 | "A paper in two minutes", title, subtitle, authors, CUHK-Shenzhen; a small agent reply with five underlined lines and a yellow "?" | title rises → subtitle, authors → reply card slides in, its lines underline, the "?" pops | This is Riddle Me This, a paper from CUHK-Shenzhen. It asks: when a coding agent reports back, can developers understand it? | the title flies into the corner mark |
-| s0 | 11.6–20.2 | Dev question; agent's five-line reply | bubble enters, reply lines rise one by one | You ask your coding agent what changed in the cache adapter, and whether you can merge it. It replies in five short lines. | the card stays |
-| s1 | 20.2–34 | five spans labelled C1–C5, five yellow lines to three sources; "Lookups 5" | span i underlines → its line draws → source pulses, counter +1 | Every line is fluent, yet none of them stands on its own. Each one sends you back to the chat history, the code search or the test records. The paper calls these cryptic responses, and sorts them into five kinds. | the card shrinks into one red dot |
-| s2 | 34–49.3 | 48 session strips (illustrative), 34 of 317 replies red, 15 sessions outlined; 10.6% / 31.3% / 59% | dots fill → cryptic ones turn red → sessions holding one get outlined | How common are they? Across 11,472 real coding sessions, about one reply in ten is cryptic. Yet 31% of sessions have at least one, and for the highest-rate models, 59%. | the red dots fly out |
-| s3 | 49.3–61.7 | 34 dots in one row: 11 orange (31.7% opaque wording), 23 red (68.3% no opaque wording) | dots line up → split → labels → which object · which tests · why | And it is mostly not jargon: only 31.7% contain opaque wording. The other 68.3% leave out context: which object, which tests, and why. | dots converge back into the card |
-| s4 | 61.7–79.1 | card again; bubble + "Explain in more detail."; meter Vanilla 14.29% vs Detailed 19.13% | card re-forms → the "more detail" chip → the Vanilla bar → the red bar grows past it | So why not ask the agent to explain in more detail? On 300 replayed sessions, replies with no extra instruction, which the paper calls Vanilla, are cryptic 14.3% of the time. The detailed prompt raises that to 19.1%. | the card stays; the chip leaves |
-| s5 | 79.1–97.5 | shared-state panel (goal, objects, constraint, status, risk check); the card in clear wording; "Lookups 0" | row i lights → line i rewrites → counter −1 | The paper's answer is UnRiddler, an agent skill. It tracks the dialogue's shared state, the goal, the objects, the constraints and what has been verified, and checks for risks before replying. No fine-tuning is needed, and the same five lines now need no lookups. | the clear card shrinks into the UnRiddler bar |
-| s6 | 97.5–116.5 | seven bars of Table 2, a dashed Vanilla line; per-model before → after | baseline bars grow → UnRiddler bar grows last, below the line | UnRiddler comes in below every baseline: 9.98%, down from 14.29%. The detailed prompt, Caveman and Humanizer all do worse than Vanilla. The gain is large on GPT-5.6-sol and Fable 5.0, and small on Opus 4.8. | the green bar becomes the title's underline |
-| s7 | 116.5–124.7 | title card | title rises over the green line, holds | The takeaway: judge coding agents not only by whether their code works, but by how much effort their reports ask of the reader. | end |
+| cover | 0–7.8 | "A paper in two minutes", title, subtitle, authors, CUHK-Shenzhen; a small agent reply with five underlined lines and a yellow "?" | title rises → subtitle, authors → reply card slides in, its lines underline, the "?" pops | This is Riddle Me This, a paper that asks: when a coding agent reports back, can developers understand it? | the title flies into the corner mark |
+| s0 | 7.8–14.8 | Dev question; agent's five-line reply | bubble enters, reply lines rise one by one | You ask your coding agent what changed in the cache adapter, and whether you can merge it. It replies in five short lines. | the card stays |
+| s1 | 14.8–29 | five spans labelled C1–C5, five yellow lines to three sources; "Lookups 5" | span i underlines → its line draws → source pulses, counter +1 | Every line is fluent, yet none of them stands on its own. Each one sends you back to the chat history, the code search or the test records. The paper calls these cryptic responses, and sorts them into five kinds. | the card shrinks into one red dot |
+| s2 | 29–44.5 | 48 session strips (illustrative), 34 of 317 replies red, 15 sessions outlined; 10.6% / 31.3% / 59% | dots fill → cryptic ones turn red → sessions holding one get outlined | How common are they? Across 11,472 real coding sessions, about one reply in ten is cryptic. Yet 31% of sessions have at least one, and for the highest-rate models, 59%. | the red dots fly out |
+| s3 | 44.5–55.7 | 34 dots in one row: 11 orange (31.7% opaque wording), 23 red (68.3% no opaque wording) | dots line up → split → labels → which object · which tests · why | And it is mostly not jargon: only 31.7% contain opaque wording. The other 68.3% leave out context: which object, which tests, and why. | dots converge back into the card |
+| s4 | 55.7–71.9 | card again; bubble + "Explain in more detail."; meter Vanilla 14.29% vs Detailed 19.13% | card re-forms → the "more detail" chip → the Vanilla bar → the red bar grows past it | So why not ask the agent to explain in more detail? On 300 replayed sessions, replies with no extra instruction, which the paper calls Vanilla, are cryptic 14.3% of the time. The detailed prompt raises that to 19.1%. | the card stays; the chip leaves |
+| s5 | 71.9–88.9 | shared-state panel (goal, objects, constraint, status, risk check); the card in clear wording; "Lookups 0" | row i lights → line i rewrites → counter −1 | The paper's answer is UnRiddler, an agent skill. It tracks the dialogue's shared state, the goal, the objects, the constraints and what has been verified, and checks for risks before replying. No fine-tuning is needed, and the same five lines now need no lookups. | the clear card shrinks into the UnRiddler bar |
+| s6 | 88.9–108.3 | seven bars of Table 2, a dashed Vanilla line; per-model before → after | baseline bars grow → UnRiddler bar grows last, below the line | UnRiddler comes in below every baseline: 9.98%, down from 14.29%. The detailed prompt, Caveman and Humanizer all do worse than Vanilla. The gain is large on GPT-5.6-sol and Fable 5.0, and small on Opus 4.8. | the green bar becomes the title's underline |
+| s7 | 108.3–115.7 | title card | title rises over the green line, holds | The takeaway: judge coding agents not only by whether their code works, but by how much effort their reports ask of the reader. | end |
 
 ## E. Numbers and sources
 

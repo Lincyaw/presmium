@@ -1,128 +1,128 @@
 {
-  "key": "9881c94af08e94435c9df0a14a78758c",
-  "audio": "9881c94af08e94435c9df0a14a78758c.ogg",
+  "key": "aef8772d1623696446867e49ba0c0547",
+  "audio": "aef8772d1623696446867e49ba0c0547.ogg",
   "mime": "audio/ogg",
-  "duration": 8.221,
+  "duration": 7.389541666666666,
   "words": [
     {
       "text": "The",
-      "start": 0.575,
-      "end": 0.675
+      "start": 0.235,
+      "end": 0.335
     },
     {
       "text": "takeaway:",
-      "start": 1.225,
-      "end": 1.255
+      "start": 0.975,
+      "end": 1.005
     },
     {
       "text": "judge",
-      "start": 1.545,
-      "end": 1.905
+      "start": 1.065,
+      "end": 1.495
     },
     {
       "text": "coding",
-      "start": 1.905,
-      "end": 2.325
+      "start": 1.495,
+      "end": 1.885
     },
     {
       "text": "agents",
-      "start": 2.325,
-      "end": 2.735
+      "start": 1.885,
+      "end": 2.325
     },
     {
       "text": "not",
-      "start": 2.735,
-      "end": 3.045
+      "start": 2.325,
+      "end": 2.595
     },
     {
       "text": "only",
-      "start": 3.045,
-      "end": 3.335
+      "start": 2.595,
+      "end": 2.835
     },
     {
       "text": "by",
-      "start": 3.335,
-      "end": 3.505
+      "start": 2.835,
+      "end": 3.025
     },
     {
       "text": "whether",
-      "start": 3.505,
-      "end": 3.785
+      "start": 3.025,
+      "end": 3.335
     },
     {
       "text": "their",
-      "start": 3.785,
-      "end": 3.975
+      "start": 3.335,
+      "end": 3.465
     },
     {
       "text": "code",
-      "start": 3.975,
-      "end": 4.305
+      "start": 3.465,
+      "end": 3.725
     },
     {
       "text": "works,",
-      "start": 4.305,
-      "end": 4.775
+      "start": 3.725,
+      "end": 4.225
     },
     {
       "text": "but",
-      "start": 4.915,
-      "end": 5.095
+      "start": 4.525,
+      "end": 4.665
     },
     {
       "text": "by",
-      "start": 5.095,
-      "end": 5.225
+      "start": 4.665,
+      "end": 4.795
     },
     {
       "text": "how",
-      "start": 5.225,
-      "end": 5.445
+      "start": 4.795,
+      "end": 4.975
     },
     {
       "text": "much",
-      "start": 5.445,
-      "end": 5.695
+      "start": 4.975,
+      "end": 5.205
     },
     {
       "text": "effort",
-      "start": 5.735,
-      "end": 6.105
+      "start": 5.245,
+      "end": 5.585
     },
     {
       "text": "their",
-      "start": 6.105,
-      "end": 6.235
+      "start": 5.585,
+      "end": 5.715
     },
     {
       "text": "reports",
-      "start": 6.235,
-      "end": 6.715
+      "start": 5.715,
+      "end": 6.215
     },
     {
       "text": "ask",
-      "start": 6.755,
-      "end": 7.135
+      "start": 6.255,
+      "end": 6.535
     },
     {
       "text": "of",
-      "start": 7.135,
-      "end": 7.225
+      "start": 6.535,
+      "end": 6.615
     },
     {
       "text": "the",
-      "start": 7.225,
-      "end": 7.335
+      "start": 6.615,
+      "end": 6.735
     },
     {
       "text": "reader.",
-      "start": 7.335,
-      "end": 7.725
+      "start": 6.735,
+      "end": 7.155
     }
   ],
   "engine": "volcengine",
   "model": "seed-tts-2.0",
-  "voice": "en_male_tim_uranus_bigtts",
+  "voice": "en_female_dacey_uranus_bigtts",
   "provider": "Volcengine",
   "cloned": false,
   "lang": "en",
@@ -131,15 +131,15 @@
   "AIGC": {
     "Label": "1",
     "ContentProducer": "Volcengine",
-    "ProduceID": "9881c94af08e94435c9df0a14a78758c",
+    "ProduceID": "aef8772d1623696446867e49ba0c0547",
     "ReservedCode1": "",
     "ContentPropagator": "",
     "PropagateID": "",
     "ReservedCode2": ""
   },
-  "sha256": "282eb377a887783a63cf7822c11b187c6b41e63d93b5e04a599c39f04d468f86",
+  "sha256": "bbe294bc07f49354faf72a008df72584ed96a17efd1d68b56c07935893e7f54a",
   "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
-  "requestKey": "6eef8a9c0d0c06780fe4b7e89c355ecd",
+  "requestKey": "0981dcde390abc8643ce487bbfc82866",
   "request": {
     "spoken": "The takeaway: judge coding agents not only by whether their code works, but by how much effort their reports ask of the reader.",
     "rate": 1,

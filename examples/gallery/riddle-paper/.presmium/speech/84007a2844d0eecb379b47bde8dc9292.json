@@ -1,68 +1,68 @@
 {
-  "key": "340084e489e509f0b6f441ed8025095d",
-  "audio": "340084e489e509f0b6f441ed8025095d.ogg",
+  "key": "84007a2844d0eecb379b47bde8dc9292",
+  "audio": "84007a2844d0eecb379b47bde8dc9292.ogg",
   "mime": "audio/ogg",
-  "duration": 15.390708333333333,
+  "duration": 15.567291666666666,
   "words": [
     {
       "text": "How",
-      "start": 0.575,
-      "end": 0.755
+      "start": 0.105,
+      "end": 0.295
     },
     {
       "text": "common",
-      "start": 0.755,
-      "end": 1.225
+      "start": 0.295,
+      "end": 0.715
     },
     {
       "text": "are",
-      "start": 1.225,
-      "end": 1.435
+      "start": 0.715,
+      "end": 0.925
     },
     {
       "text": "they?",
-      "start": 1.435,
-      "end": 1.725
+      "start": 0.925,
+      "end": 1.225
     },
     {
       "text": "Across",
-      "start": 2.1800416,
-      "end": 2.3850415
+      "start": 1.7800417,
+      "end": 2.0950418
     },
     {
       "text": "11,472",
-      "start": 2.3850415,
-      "end": 2.4150414
+      "start": 2.2250416,
+      "end": 2.2550416
     },
     {
       "text": "real",
-      "start": 2.4150414,
-      "end": 2.5050416
+      "start": 2.2550416,
+      "end": 2.3450418
     },
     {
       "text": "coding",
-      "start": 2.5650415,
-      "end": 2.7350416
+      "start": 2.3450418,
+      "end": 2.6050417
     },
     {
       "text": "sessions,",
-      "start": 2.7850416,
-      "end": 3.0850415
+      "start": 2.6450417,
+      "end": 2.8250418
     },
     {
       "text": "about",
-      "start": 3.0850415,
-      "end": 3.2050414
+      "start": 2.8250418,
+      "end": 2.9450417
     },
     {
       "text": "one",
-      "start": 3.4950416,
-      "end": 3.6350417
+      "start": 3.4650416,
+      "end": 3.6050417
     },
     {
       "text": "reply",
-      "start": 3.6350417,
-      "end": 3.7950416
+      "start": 3.6050417,
+      "end": 3.7950418
     },
     {
       "text": "in",
@@ -72,102 +72,102 @@
     {
       "text": "ten",
       "start": 3.9650416,
-      "end": 4.0950413
+      "end": 4.085042
     },
     {
       "text": "is",
-      "start": 4.0950413,
-      "end": 4.1550417
+      "start": 4.085042,
+      "end": 4.1450415
     },
     {
       "text": "cryptic.",
-      "start": 4.995042,
-      "end": 5.2550416
+      "start": 4.9350414,
+      "end": 5.165042
     },
     {
       "text": "Yet",
-      "start": 6.1950836,
-      "end": 6.2850833
+      "start": 7.1350837,
+      "end": 7.2250834
     },
     {
       "text": "31",
-      "start": 6.2850833,
-      "end": 6.3150835
+      "start": 7.2250834,
+      "end": 7.2550836
     },
     {
       "text": "percent",
-      "start": 7.0750837,
-      "end": 7.4650836
+      "start": 7.2550836,
+      "end": 7.5150833
     },
     {
       "text": "of",
-      "start": 7.4650836,
-      "end": 7.5250835
+      "start": 7.5150833,
+      "end": 7.5750837
     },
     {
       "text": "sessions",
-      "start": 7.5250835,
-      "end": 7.7050834
-    },
-    {
-      "text": "have",
-      "start": 7.7050834,
+      "start": 7.5750837,
       "end": 7.7950835
     },
     {
-      "text": "at",
-      "start": 7.8350835,
-      "end": 7.8950834
+      "text": "have",
+      "start": 7.8850837,
+      "end": 7.9750834
     },
     {
-      "text": "least",
-      "start": 7.8950834,
+      "text": "at",
+      "start": 7.9750834,
       "end": 8.035084
     },
     {
+      "text": "least",
+      "start": 8.035084,
+      "end": 8.155084
+    },
+    {
       "text": "one,",
+      "start": 8.215084,
+      "end": 8.305083
+    },
+    {
+      "text": "and",
       "start": 8.305083,
       "end": 8.395083
     },
     {
-      "text": "and",
+      "text": "for",
       "start": 8.395083,
       "end": 8.485084
     },
     {
-      "text": "for",
-      "start": 9.145083,
-      "end": 9.245084
-    },
-    {
       "text": "the",
-      "start": 9.355083,
-      "end": 9.465083
+      "start": 8.955084,
+      "end": 9.045084
     },
     {
       "text": "highest-rate",
-      "start": 9.465083,
-      "end": 9.495084
+      "start": 9.045084,
+      "end": 9.075084
     },
     {
       "text": "models,",
-      "start": 9.495084,
-      "end": 9.675083
+      "start": 9.075084,
+      "end": 9.255083
     },
     {
       "text": "59",
-      "start": 9.675083,
-      "end": 9.705084
+      "start": 9.825084,
+      "end": 9.855083
     },
     {
       "text": "percent.",
-      "start": 9.795084,
-      "end": 10.145083
+      "start": 9.855083,
+      "end": 10.175083
     }
   ],
   "engine": "volcengine",
   "model": "seed-tts-2.0",
-  "voice": "en_male_tim_uranus_bigtts",
+  "voice": "en_female_dacey_uranus_bigtts",
   "provider": "Volcengine",
   "cloned": false,
   "lang": "en",
@@ -176,15 +176,15 @@
   "AIGC": {
     "Label": "1",
     "ContentProducer": "Volcengine",
-    "ProduceID": "340084e489e509f0b6f441ed8025095d",
+    "ProduceID": "84007a2844d0eecb379b47bde8dc9292",
     "ReservedCode1": "",
     "ContentPropagator": "",
     "PropagateID": "",
     "ReservedCode2": ""
   },
-  "sha256": "d5597cf4e9974c6028dc76f475159d6f9319ff4e3d6c3493007aba495a7fc969",
+  "sha256": "063b4c2ac1ff65b9d3927f57921bc89b957269a1ccbb0a2f3c4c7701de7bca56",
   "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
-  "requestKey": "6535cbf46e27886e5bcf2a6e2c69b479",
+  "requestKey": "b6a2d870db99e52e696732ae652efbb4",
   "request": {
     "spoken": "How common are they? Across 11,472 real coding sessions, about one reply in ten is cryptic. Yet 31 percent of sessions have at least one, and for the highest-rate models, 59 percent.",
     "rate": 1,

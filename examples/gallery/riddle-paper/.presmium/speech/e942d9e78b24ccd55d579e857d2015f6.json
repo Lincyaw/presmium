@@ -1,0 +1,128 @@
+{
+  "key": "e942d9e78b24ccd55d579e857d2015f6",
+  "audio": "e942d9e78b24ccd55d579e857d2015f6.ogg",
+  "mime": "audio/ogg",
+  "duration": 7.785041666666666,
+  "words": [
+    {
+      "text": "This",
+      "start": 0.175,
+      "end": 0.505
+    },
+    {
+      "text": "is",
+      "start": 0.505,
+      "end": 0.765
+    },
+    {
+      "text": "Riddle",
+      "start": 0.795,
+      "end": 1.155
+    },
+    {
+      "text": "Me",
+      "start": 1.155,
+      "end": 1.385
+    },
+    {
+      "text": "This,",
+      "start": 1.385,
+      "end": 1.915
+    },
+    {
+      "text": "a",
+      "start": 2.225,
+      "end": 2.305
+    },
+    {
+      "text": "paper",
+      "start": 2.305,
+      "end": 2.715
+    },
+    {
+      "text": "that",
+      "start": 2.715,
+      "end": 3.055
+    },
+    {
+      "text": "asks:",
+      "start": 3.245,
+      "end": 3.275
+    },
+    {
+      "text": "when",
+      "start": 3.625,
+      "end": 3.865
+    },
+    {
+      "text": "a",
+      "start": 3.865,
+      "end": 3.935
+    },
+    {
+      "text": "coding",
+      "start": 3.935,
+      "end": 4.415
+    },
+    {
+      "text": "agent",
+      "start": 4.415,
+      "end": 4.735
+    },
+    {
+      "text": "reports",
+      "start": 4.735,
+      "end": 5.175
+    },
+    {
+      "text": "back,",
+      "start": 5.175,
+      "end": 5.645
+    },
+    {
+      "text": "can",
+      "start": 5.895,
+      "end": 6.055
+    },
+    {
+      "text": "developers",
+      "start": 6.055,
+      "end": 6.675
+    },
+    {
+      "text": "understand",
+      "start": 6.675,
+      "end": 7.235
+    },
+    {
+      "text": "it?",
+      "start": 7.235,
+      "end": 7.365
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_female_dacey_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "This is Riddle Me This, a paper that asks: when a coding agent reports back, can developers understand it?",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "e942d9e78b24ccd55d579e857d2015f6",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "7432c2bbd8339fe2f5f0a4df371b67b01cbfad242307368563d1426587d5eef7",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "85c6de7c210632f5c4fad481aa9bdcbd",
+  "request": {
+    "spoken": "This is Riddle Me This, a paper that asks: when a coding agent reports back, can developers understand it?",
+    "rate": 1,
+    "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+  }
+}

@@ -1,8 +1,8 @@
 {
-  "key": "6f898a0bd3dd8a8dea222dacad146072",
-  "audio": "6f898a0bd3dd8a8dea222dacad146072.ogg",
+  "key": "4a2bf744ee4385ac6811c5bd4cd7afa9",
+  "audio": "4a2bf744ee4385ac6811c5bd4cd7afa9.ogg",
   "mime": "audio/ogg",
-  "duration": 19.002958333333332,
+  "duration": 19.40125,
   "words": [
     {
       "text": "UnRiddler",
@@ -11,208 +11,208 @@
     },
     {
       "text": "comes",
-      "start": 0.905,
-      "end": 1.215
+      "start": 1.355,
+      "end": 1.805
     },
     {
       "text": "in",
-      "start": 1.215,
-      "end": 1.355
-    },
-    {
-      "text": "below",
-      "start": 1.355,
-      "end": 1.745
-    },
-    {
-      "text": "every",
-      "start": 1.745,
+      "start": 1.805,
       "end": 2.085
     },
     {
-      "text": "baseline:",
+      "text": "below",
       "start": 2.085,
-      "end": 2.115
+      "end": 2.465
+    },
+    {
+      "text": "every",
+      "start": 2.625,
+      "end": 3.135
+    },
+    {
+      "text": "baseline:",
+      "start": 3.695,
+      "end": 3.725
     },
     {
       "text": "nine",
-      "start": 3.065,
-      "end": 3.455
+      "start": 4.155,
+      "end": 4.535
     },
     {
       "text": "point",
-      "start": 3.455,
-      "end": 3.765
+      "start": 4.535,
+      "end": 4.825
     },
     {
       "text": "nine",
-      "start": 3.765,
-      "end": 4.045
+      "start": 4.825,
+      "end": 5.035
     },
     {
       "text": "eight",
-      "start": 4.045,
-      "end": 4.205
+      "start": 5.035,
+      "end": 5.185
     },
     {
       "text": "percent,",
-      "start": 4.205,
-      "end": 4.735
+      "start": 5.185,
+      "end": 5.775
     },
     {
       "text": "down",
-      "start": 5.120042,
-      "end": 5.295042
+      "start": 6.140042,
+      "end": 6.305042
     },
     {
       "text": "from",
-      "start": 5.295042,
-      "end": 5.4850416
+      "start": 6.3850417,
+      "end": 6.625042
     },
     {
       "text": "14.29.",
-      "start": 7.145042,
-      "end": 7.175042
+      "start": 7.9250417,
+      "end": 7.955042
     },
     {
       "text": "The",
-      "start": 7.375042,
-      "end": 7.495042
+      "start": 8.535042,
+      "end": 8.655042
     },
     {
       "text": "detailed",
-      "start": 7.495042,
-      "end": 8.015041
+      "start": 8.655042,
+      "end": 9.1050415
     },
     {
       "text": "prompt,",
-      "start": 8.015041,
-      "end": 8.525042
+      "start": 9.1050415,
+      "end": 9.585042
     },
     {
       "text": "Caveman",
-      "start": 8.715042,
-      "end": 9.275042
+      "start": 9.845041,
+      "end": 10.395042
     },
     {
       "text": "and",
-      "start": 9.275042,
-      "end": 9.425041
+      "start": 10.395042,
+      "end": 10.535042
     },
     {
       "text": "Humanizer",
-      "start": 10.095041,
-      "end": 10.125042
+      "start": 10.535042,
+      "end": 10.5650425
     },
     {
       "text": "all",
-      "start": 10.155042,
-      "end": 10.405042
+      "start": 11.295042,
+      "end": 11.5650425
     },
     {
       "text": "do",
-      "start": 10.405042,
-      "end": 10.635042
+      "start": 11.5650425,
+      "end": 11.785042
     },
     {
       "text": "worse",
-      "start": 10.635042,
-      "end": 10.955042
+      "start": 11.785042,
+      "end": 12.055042
     },
     {
       "text": "than",
-      "start": 10.955042,
-      "end": 11.055042
+      "start": 12.055042,
+      "end": 12.145042
     },
     {
       "text": "Vanilla.",
-      "start": 11.055042,
-      "end": 11.235042
+      "start": 12.145042,
+      "end": 12.3550415
     },
     {
       "text": "The",
-      "start": 11.985084,
-      "end": 12.105083
-    },
-    {
-      "text": "gain",
-      "start": 12.105083,
-      "end": 12.455084
-    },
-    {
-      "text": "is",
-      "start": 12.455084,
-      "end": 12.625084
-    },
-    {
-      "text": "large",
-      "start": 12.625084,
-      "end": 13.015083
-    },
-    {
-      "text": "on",
-      "start": 13.015083,
-      "end": 13.115084
-    },
-    {
-      "text": "GPT",
-      "start": 13.115084,
-      "end": 13.145083
-    },
-    {
-      "text": "5.6",
-      "start": 13.145083,
-      "end": 13.175083
-    },
-    {
-      "text": "sol",
-      "start": 13.175083,
-      "end": 13.265083
-    },
-    {
-      "text": "and",
-      "start": 13.265083,
+      "start": 13.195084,
       "end": 13.355083
     },
     {
-      "text": "Fable",
+      "text": "gain",
       "start": 13.355083,
-      "end": 13.505084
+      "end": 13.625084
     },
     {
-      "text": "five,",
+      "text": "is",
+      "start": 13.625084,
+      "end": 13.765083
+    },
+    {
+      "text": "large",
       "start": 13.765083,
-      "end": 14.055084
-    },
-    {
-      "text": "and",
-      "start": 15.475084,
-      "end": 15.655084
-    },
-    {
-      "text": "small",
-      "start": 15.855083,
-      "end": 16.025084
+      "end": 14.055083
     },
     {
       "text": "on",
-      "start": 16.125084,
-      "end": 16.185083
+      "start": 14.055083,
+      "end": 14.205084
+    },
+    {
+      "text": "GPT",
+      "start": 14.205084,
+      "end": 14.235084
+    },
+    {
+      "text": "5.6",
+      "start": 14.235084,
+      "end": 14.265083
+    },
+    {
+      "text": "sol",
+      "start": 14.265083,
+      "end": 14.355083
+    },
+    {
+      "text": "and",
+      "start": 14.405084,
+      "end": 14.495084
+    },
+    {
+      "text": "Fable",
+      "start": 14.545084,
+      "end": 14.695084
+    },
+    {
+      "text": "five,",
+      "start": 14.695084,
+      "end": 14.925083
+    },
+    {
+      "text": "and",
+      "start": 15.955084,
+      "end": 16.155083
+    },
+    {
+      "text": "small",
+      "start": 16.535084,
+      "end": 16.655083
+    },
+    {
+      "text": "on",
+      "start": 16.655083,
+      "end": 16.735085
     },
     {
       "text": "Opus",
-      "start": 16.185083,
-      "end": 16.305084
+      "start": 16.735085,
+      "end": 16.855083
     },
     {
       "text": "4.8.",
-      "start": 16.305084,
-      "end": 16.335083
+      "start": 17.205084,
+      "end": 17.235085
     }
   ],
   "engine": "volcengine",
   "model": "seed-tts-2.0",
-  "voice": "en_male_tim_uranus_bigtts",
+  "voice": "en_female_dacey_uranus_bigtts",
   "provider": "Volcengine",
   "cloned": false,
   "lang": "en",
@@ -221,15 +221,15 @@
   "AIGC": {
     "Label": "1",
     "ContentProducer": "Volcengine",
-    "ProduceID": "6f898a0bd3dd8a8dea222dacad146072",
+    "ProduceID": "4a2bf744ee4385ac6811c5bd4cd7afa9",
     "ReservedCode1": "",
     "ContentPropagator": "",
     "PropagateID": "",
     "ReservedCode2": ""
   },
-  "sha256": "25d4e286a228d1c702bde78d1a56c61b9f170b23a608eba4484ffe7991914fea",
+  "sha256": "1455a89151d1b50d24fcc7e5aeb12f4182a49e6ead99f53c947ab6b0075af2b9",
   "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
-  "requestKey": "c4917f37a9504abb7ef4c9531e92e4cf",
+  "requestKey": "03a68534559c259dedecad014d97a813",
   "request": {
     "spoken": "UnRiddler comes in below every baseline: nine point nine eight percent, down from 14.29. The detailed prompt, Caveman and Humanizer all do worse than Vanilla. The gain is large on GPT 5.6 sol and Fable five, and small on Opus 4.8.",
     "rate": 1,

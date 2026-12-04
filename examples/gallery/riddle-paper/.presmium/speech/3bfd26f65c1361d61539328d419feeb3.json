@@ -1,138 +1,138 @@
 {
-  "key": "30f55ca9f4de24d28ef81d4bf7943ecc",
-  "audio": "30f55ca9f4de24d28ef81d4bf7943ecc.ogg",
+  "key": "3bfd26f65c1361d61539328d419feeb3",
+  "audio": "3bfd26f65c1361d61539328d419feeb3.ogg",
   "mime": "audio/ogg",
-  "duration": 12.392791666666668,
+  "duration": 11.16125,
   "words": [
     {
       "text": "And",
-      "start": 0.165,
-      "end": 0.355
+      "start": 0,
+      "end": 0.135
     },
     {
       "text": "it",
-      "start": 0.355,
-      "end": 0.465
+      "start": 0.135,
+      "end": 0.275
     },
     {
       "text": "is",
-      "start": 0.465,
-      "end": 0.625
+      "start": 0.275,
+      "end": 0.495
     },
     {
       "text": "mostly",
-      "start": 0.625,
-      "end": 1.105
+      "start": 0.495,
+      "end": 0.945
     },
     {
       "text": "not",
-      "start": 1.105,
-      "end": 1.535
+      "start": 0.945,
+      "end": 1.255
     },
     {
       "text": "jargon:",
-      "start": 2.145,
-      "end": 2.175
+      "start": 1.745,
+      "end": 1.775
     },
     {
       "text": "only",
-      "start": 2.305,
-      "end": 2.865
+      "start": 2.085,
+      "end": 2.395
     },
     {
       "text": "31.7",
-      "start": 4.495,
-      "end": 4.525
+      "start": 3.385,
+      "end": 3.415
     },
     {
       "text": "percent",
-      "start": 4.525,
-      "end": 4.975
+      "start": 3.415,
+      "end": 3.915
     },
     {
       "text": "contain",
-      "start": 4.975,
-      "end": 5.465
+      "start": 3.915,
+      "end": 4.275
     },
     {
       "text": "opaque",
-      "start": 5.545,
-      "end": 6.035
+      "start": 4.275,
+      "end": 4.425
     },
     {
       "text": "wording.",
-      "start": 6.035,
-      "end": 6.575
+      "start": 4.425,
+      "end": 4.575
     },
     {
       "text": "The",
-      "start": 6.9550414,
-      "end": 7.0950418
+      "start": 5.535042,
+      "end": 5.755042
     },
     {
       "text": "other",
-      "start": 7.0950418,
-      "end": 7.2750416
+      "start": 5.755042,
+      "end": 5.915042
     },
     {
       "text": "68.3",
-      "start": 8.295042,
-      "end": 8.325042
+      "start": 5.915042,
+      "end": 5.9450417
     },
     {
       "text": "percent",
-      "start": 8.325042,
-      "end": 8.775042
+      "start": 5.9450417,
+      "end": 6.165042
     },
     {
       "text": "leave",
-      "start": 8.775042,
-      "end": 9.005041
+      "start": 6.275042,
+      "end": 6.375042
     },
     {
       "text": "out",
-      "start": 9.005041,
-      "end": 9.175041
+      "start": 6.375042,
+      "end": 6.435042
     },
     {
       "text": "context:",
-      "start": 9.885042,
-      "end": 9.915042
+      "start": 6.575042,
+      "end": 6.605042
     },
     {
       "text": "which",
-      "start": 9.955042,
-      "end": 10.245042
+      "start": 6.605042,
+      "end": 6.6950417
     },
     {
       "text": "object,",
-      "start": 10.245042,
-      "end": 10.795042
+      "start": 7.165042,
+      "end": 7.345042
     },
     {
       "text": "which",
-      "start": 10.845041,
-      "end": 11.175041
+      "start": 7.345042,
+      "end": 7.4850416
     },
     {
       "text": "tests,",
-      "start": 11.175041,
-      "end": 11.375042
+      "start": 7.955042,
+      "end": 8.285042
     },
     {
       "text": "and",
-      "start": 11.375042,
-      "end": 11.465042
+      "start": 8.285042,
+      "end": 8.375042
     },
     {
       "text": "why.",
-      "start": 11.495041,
-      "end": 11.555042
+      "start": 8.575042,
+      "end": 8.635042
     }
   ],
   "engine": "volcengine",
   "model": "seed-tts-2.0",
-  "voice": "en_male_tim_uranus_bigtts",
+  "voice": "en_female_dacey_uranus_bigtts",
   "provider": "Volcengine",
   "cloned": false,
   "lang": "en",
@@ -141,15 +141,15 @@
   "AIGC": {
     "Label": "1",
     "ContentProducer": "Volcengine",
-    "ProduceID": "30f55ca9f4de24d28ef81d4bf7943ecc",
+    "ProduceID": "3bfd26f65c1361d61539328d419feeb3",
     "ReservedCode1": "",
     "ContentPropagator": "",
     "PropagateID": "",
     "ReservedCode2": ""
   },
-  "sha256": "27b7b840494724371f8bae8305b4ebe61ca00af15e38f214748e5a939e78c4de",
+  "sha256": "1732ff89baf1a1529a24d348bac468b758450b3913d1f7795c6a625d249d82ef",
   "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
-  "requestKey": "aebd71d8b996c11cfb9e3de47ffd7e3f",
+  "requestKey": "3650bbfecb0d43885ffbb5a7b3eae8e1",
   "request": {
     "spoken": "And it is mostly not jargon: only 31.7 percent contain opaque wording. The other 68.3 percent leave out context: which object, which tests, and why.",
     "rate": 1,

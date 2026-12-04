@@ -1,233 +1,233 @@
 {
-  "key": "13ade580ae2fdc464e40b45f385be149",
-  "audio": "13ade580ae2fdc464e40b45f385be149.ogg",
+  "key": "ca88a9d109ded32563bea5e3d0c1b828",
+  "audio": "ca88a9d109ded32563bea5e3d0c1b828.ogg",
   "mime": "audio/ogg",
-  "duration": 18.375,
+  "duration": 16.9795,
   "words": [
     {
       "text": "The",
-      "start": 0.565,
-      "end": 0.675
+      "start": 0.145,
+      "end": 0.245
     },
     {
       "text": "paper's",
-      "start": 0.675,
-      "end": 1.135
+      "start": 0.245,
+      "end": 0.635
     },
     {
       "text": "answer",
-      "start": 1.135,
-      "end": 1.545
+      "start": 0.635,
+      "end": 1.045
     },
     {
       "text": "is",
-      "start": 1.545,
-      "end": 1.795
+      "start": 1.045,
+      "end": 1.335
     },
     {
       "text": "UnRiddler,",
-      "start": 2.585,
-      "end": 2.615
+      "start": 2.095,
+      "end": 2.125
     },
     {
       "text": "an",
-      "start": 2.865,
-      "end": 3.005
+      "start": 2.425,
+      "end": 2.515
     },
     {
       "text": "agent",
-      "start": 3.085,
-      "end": 3.505
+      "start": 2.575,
+      "end": 2.945
     },
     {
       "text": "skill.",
-      "start": 3.505,
-      "end": 3.995
+      "start": 2.945,
+      "end": 3.415
     },
     {
       "text": "It",
-      "start": 4.5000415,
-      "end": 4.6050415
+      "start": 3.8400416,
+      "end": 3.9150417
     },
     {
       "text": "tracks",
-      "start": 4.6050415,
-      "end": 5.0250416
+      "start": 3.9150417,
+      "end": 4.2250414
     },
     {
       "text": "the",
-      "start": 5.0250416,
-      "end": 5.1150417
+      "start": 4.2250414,
+      "end": 4.3150415
     },
     {
       "text": "dialogue's",
-      "start": 5.1150417,
-      "end": 5.7150416
+      "start": 4.3150415,
+      "end": 4.825042
     },
     {
       "text": "shared",
-      "start": 5.7150416,
-      "end": 6.075042
+      "start": 4.825042,
+      "end": 5.165042
     },
     {
       "text": "state,",
-      "start": 6.075042,
-      "end": 6.5550413
+      "start": 5.165042,
+      "end": 5.6050415
     },
     {
       "text": "the",
-      "start": 6.7450414,
-      "end": 6.8550415
+      "start": 5.9850416,
+      "end": 6.0950418
     },
     {
       "text": "goal,",
-      "start": 6.8550415,
-      "end": 7.3450413
+      "start": 6.0950418,
+      "end": 6.5150414
     },
     {
       "text": "the",
-      "start": 7.5250416,
-      "end": 7.6850414
+      "start": 6.5950418,
+      "end": 6.785042
     },
     {
       "text": "objects,",
-      "start": 7.6850414,
-      "end": 8.495041
+      "start": 6.785042,
+      "end": 7.4350414
     },
     {
       "text": "the",
-      "start": 8.500083,
-      "end": 8.595083
+      "start": 7.5800834,
+      "end": 7.655083
     },
     {
       "text": "constraints",
-      "start": 8.595083,
-      "end": 9.345083
+      "start": 7.655083,
+      "end": 8.305083
     },
     {
       "text": "and",
-      "start": 9.375083,
-      "end": 9.535083
+      "start": 8.605083,
+      "end": 8.8150835
     },
     {
       "text": "what",
-      "start": 9.535083,
-      "end": 9.685083
+      "start": 8.8150835,
+      "end": 8.915083
     },
     {
       "text": "has",
-      "start": 9.685083,
-      "end": 9.815083
+      "start": 8.915083,
+      "end": 9.025084
     },
     {
       "text": "been",
-      "start": 9.815083,
-      "end": 10.005083
+      "start": 9.025084,
+      "end": 9.185083
     },
     {
       "text": "verified,",
-      "start": 10.005083,
-      "end": 10.655083
+      "start": 9.185083,
+      "end": 9.825083
     },
     {
       "text": "and",
-      "start": 10.935083,
-      "end": 11.125083
+      "start": 10.155084,
+      "end": 10.305083
     },
     {
       "text": "checks",
-      "start": 11.125083,
-      "end": 11.435083
+      "start": 10.305083,
+      "end": 10.605083
     },
     {
       "text": "for",
-      "start": 11.435083,
-      "end": 11.615083
+      "start": 10.605083,
+      "end": 10.755083
     },
     {
       "text": "risks",
-      "start": 11.615083,
-      "end": 12.045083
+      "start": 10.755083,
+      "end": 11.145083
     },
     {
       "text": "before",
-      "start": 12.045083,
-      "end": 12.395082
+      "start": 11.145083,
+      "end": 11.485084
     },
     {
       "text": "replying.",
-      "start": 12.395082,
-      "end": 12.965083
+      "start": 11.485084,
+      "end": 12.055083
     },
     {
       "text": "No",
-      "start": 13.610125,
-      "end": 13.765124
+      "start": 12.560125,
+      "end": 12.635125
     },
     {
       "text": "fine-tuning",
-      "start": 13.765124,
-      "end": 13.795125
+      "start": 12.635125,
+      "end": 12.665125
     },
     {
       "text": "is",
-      "start": 14.475124,
-      "end": 14.635124
+      "start": 13.175125,
+      "end": 13.315125
     },
     {
       "text": "needed,",
-      "start": 14.635124,
-      "end": 15.055124
+      "start": 13.315125,
+      "end": 13.735126
     },
     {
       "text": "and",
-      "start": 15.215124,
-      "end": 15.375125
+      "start": 14.0251255,
+      "end": 14.195126
     },
     {
       "text": "the",
-      "start": 15.375125,
-      "end": 15.445125
+      "start": 14.195126,
+      "end": 14.2751255
     },
     {
       "text": "same",
-      "start": 15.445125,
-      "end": 15.775125
+      "start": 14.2751255,
+      "end": 14.675125
     },
     {
       "text": "five",
-      "start": 15.775125,
-      "end": 16.125124
+      "start": 14.675125,
+      "end": 15.005125
     },
     {
       "text": "lines",
-      "start": 16.125124,
-      "end": 16.585125
+      "start": 15.005125,
+      "end": 15.405126
     },
     {
       "text": "now",
-      "start": 16.585125,
-      "end": 16.785124
+      "start": 15.405126,
+      "end": 15.615126
     },
     {
       "text": "need",
-      "start": 16.785124,
-      "end": 17.025124
+      "start": 15.615126,
+      "end": 15.835125
     },
     {
       "text": "no",
-      "start": 17.025124,
-      "end": 17.235125
+      "start": 15.835125,
+      "end": 16.085125
     },
     {
       "text": "lookups.",
-      "start": 17.235125,
-      "end": 17.265125
+      "start": 16.085125,
+      "end": 16.115126
     }
   ],
   "engine": "volcengine",
   "model": "seed-tts-2.0",
-  "voice": "en_male_tim_uranus_bigtts",
+  "voice": "en_female_dacey_uranus_bigtts",
   "provider": "Volcengine",
   "cloned": false,
   "lang": "en",
@@ -236,15 +236,15 @@
   "AIGC": {
     "Label": "1",
     "ContentProducer": "Volcengine",
-    "ProduceID": "13ade580ae2fdc464e40b45f385be149",
+    "ProduceID": "ca88a9d109ded32563bea5e3d0c1b828",
     "ReservedCode1": "",
     "ContentPropagator": "",
     "PropagateID": "",
     "ReservedCode2": ""
   },
-  "sha256": "1309be18eab6222ddd7b4f3d726c76ac425d055eea881667c1340277ea9977eb",
+  "sha256": "4a1179d2d3971be8ad3d57784629b8e5c26885185d628acb411115fa96625ff8",
   "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
-  "requestKey": "95287af5916a2c63dcf2a46f689de1f3",
+  "requestKey": "bf19f5370b3486c5a43439b61cbf1422",
   "request": {
     "spoken": "The paper's answer is UnRiddler, an agent skill. It tracks the dialogue's shared state, the goal, the objects, the constraints and what has been verified, and checks for risks before replying. No fine-tuning is needed, and the same five lines now need no lookups.",
     "rate": 1,
