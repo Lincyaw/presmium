@@ -1,5 +1,38 @@
 # @lincyaw/presmium
 
+## 1.0.0-rc.162
+
+### Patch Changes
+
+- Fix development previews of TSX document components by providing the React JSX development runtime that Vite imports.
+- Updated dependencies
+  - @lincyaw/web@1.0.0-rc.162
+  - @lincyaw/addon-publish@1.0.0-rc.162
+  - @lincyaw/render-notebook@1.0.0-rc.162
+  - @lincyaw/render-slides@1.0.0-rc.162
+  - @lincyaw/addon-assistant@1.0.0-rc.162
+  - @lincyaw/addon-classroom@1.0.0-rc.162
+  - @lincyaw/addon-code@1.0.0-rc.162
+  - @lincyaw/addon-content@1.0.0-rc.162
+  - @lincyaw/addon-exec@1.0.0-rc.162
+  - @lincyaw/addon-exec-jupyter@1.0.0-rc.162
+  - @lincyaw/addon-exec-local@1.0.0-rc.162
+  - @lincyaw/addon-exec-wasi@1.0.0-rc.162
+  - @lincyaw/addon-exec-webgpu@1.0.0-rc.162
+  - @lincyaw/addon-guide@1.0.0-rc.162
+  - @lincyaw/addon-lecture@1.0.0-rc.162
+  - @lincyaw/addon-motion@1.0.0-rc.162
+  - @lincyaw/addon-session@1.0.0-rc.162
+  - @lincyaw/addon-speech@1.0.0-rc.162
+  - @lincyaw/addon-stage@1.0.0-rc.162
+  - @lincyaw/cli@1.0.0-rc.162
+  - create-presmium@1.0.0-rc.162
+  - @lincyaw/host@1.0.0-rc.162
+  - @lincyaw/kernel@1.0.0-rc.162
+  - @lincyaw/mcp@1.0.0-rc.162
+  - @lincyaw/viewer@1.0.0-rc.162
+  - @lincyaw/studio@0.2.0-rc.161
+
 ## 1.0.0-rc.161
 
 ### Patch Changes
