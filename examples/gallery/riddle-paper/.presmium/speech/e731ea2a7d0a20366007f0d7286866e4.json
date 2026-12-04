@@ -1,0 +1,128 @@
+{
+  "key": "e731ea2a7d0a20366007f0d7286866e4",
+  "audio": "e731ea2a7d0a20366007f0d7286866e4.ogg",
+  "mime": "audio/ogg",
+  "duration": 11.003583333333333,
+  "words": [
+    {
+      "text": "And",
+      "start": 0.245,
+      "end": 0.845
+    },
+    {
+      "text": "68",
+      "start": 1.255,
+      "end": 1.285
+    },
+    {
+      "text": "percent",
+      "start": 1.785,
+      "end": 2.255
+    },
+    {
+      "text": "contain",
+      "start": 2.255,
+      "end": 2.725
+    },
+    {
+      "text": "no",
+      "start": 2.725,
+      "end": 3.195
+    },
+    {
+      "text": "odd",
+      "start": 3.195,
+      "end": 3.495
+    },
+    {
+      "text": "wording",
+      "start": 3.495,
+      "end": 3.835
+    },
+    {
+      "text": "at",
+      "start": 3.835,
+      "end": 3.925
+    },
+    {
+      "text": "all.",
+      "start": 3.925,
+      "end": 4.065
+    },
+    {
+      "text": "What",
+      "start": 4.9750414,
+      "end": 5.495042
+    },
+    {
+      "text": "is",
+      "start": 5.495042,
+      "end": 5.7150416
+    },
+    {
+      "text": "missing",
+      "start": 5.7150416,
+      "end": 6.4850416
+    },
+    {
+      "text": "is",
+      "start": 6.5550413,
+      "end": 6.8150415
+    },
+    {
+      "text": "context:",
+      "start": 7.7750416,
+      "end": 7.8050413
+    },
+    {
+      "text": "which",
+      "start": 7.9250417,
+      "end": 8.365042
+    },
+    {
+      "text": "object,",
+      "start": 8.415041,
+      "end": 9.115042
+    },
+    {
+      "text": "which",
+      "start": 9.115042,
+      "end": 9.485042
+    },
+    {
+      "text": "tests,",
+      "start": 9.485042,
+      "end": 10.175041
+    },
+    {
+      "text": "why.",
+      "start": 10.235042,
+      "end": 10.965042
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "And 68 percent contain no odd wording at all. What is missing is context: which object, which tests, why.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "e731ea2a7d0a20366007f0d7286866e4",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "cacdff7843f6a012c1e569dfba64a6e89558f08e16babc09fe4eeb33c2999941",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "117bd25d05d31d70b9e276e2002a7b82",
+  "request": {
+    "spoken": "And 68 percent contain no odd wording at all. What is missing is context: which object, which tests, why.",
+    "rate": 1,
+    "style": ""
+  }
+}

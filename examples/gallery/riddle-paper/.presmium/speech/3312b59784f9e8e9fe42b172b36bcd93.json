@@ -1,0 +1,163 @@
+{
+  "key": "3312b59784f9e8e9fe42b172b36bcd93",
+  "audio": "3312b59784f9e8e9fe42b172b36bcd93.ogg",
+  "mime": "audio/ogg",
+  "duration": 10.778625,
+  "words": [
+    {
+      "text": "In",
+      "start": 0.225,
+      "end": 0.355
+    },
+    {
+      "text": "11,472",
+      "start": 0.355,
+      "end": 0.385
+    },
+    {
+      "text": "real",
+      "start": 0.385,
+      "end": 0.475
+    },
+    {
+      "text": "coding",
+      "start": 0.475,
+      "end": 0.655
+    },
+    {
+      "text": "sessions,",
+      "start": 0.825,
+      "end": 1.015
+    },
+    {
+      "text": "one",
+      "start": 1.235,
+      "end": 1.385
+    },
+    {
+      "text": "reply",
+      "start": 1.385,
+      "end": 1.545
+    },
+    {
+      "text": "in",
+      "start": 1.545,
+      "end": 1.605
+    },
+    {
+      "text": "ten",
+      "start": 1.605,
+      "end": 1.835
+    },
+    {
+      "text": "is",
+      "start": 1.835,
+      "end": 1.895
+    },
+    {
+      "text": "cryptic.",
+      "start": 2.585,
+      "end": 2.825
+    },
+    {
+      "text": "Yet",
+      "start": 3.2000418,
+      "end": 3.3050418
+    },
+    {
+      "text": "31",
+      "start": 3.3050418,
+      "end": 3.3350418
+    },
+    {
+      "text": "percent",
+      "start": 4.145042,
+      "end": 4.495042
+    },
+    {
+      "text": "of",
+      "start": 4.495042,
+      "end": 4.555042
+    },
+    {
+      "text": "sessions",
+      "start": 4.555042,
+      "end": 4.8650417
+    },
+    {
+      "text": "hit",
+      "start": 5.1550417,
+      "end": 5.3650417
+    },
+    {
+      "text": "at",
+      "start": 5.8550415,
+      "end": 5.975042
+    },
+    {
+      "text": "least",
+      "start": 6.005042,
+      "end": 6.125042
+    },
+    {
+      "text": "one;",
+      "start": 6.3550415,
+      "end": 6.515042
+    },
+    {
+      "text": "for",
+      "start": 6.5800834,
+      "end": 6.6850834
+    },
+    {
+      "text": "the",
+      "start": 6.6850834,
+      "end": 6.7450833
+    },
+    {
+      "text": "worst",
+      "start": 7.2350836,
+      "end": 7.3550835
+    },
+    {
+      "text": "models,",
+      "start": 7.4350834,
+      "end": 7.6550837
+    },
+    {
+      "text": "over",
+      "start": 7.6550837,
+      "end": 7.7450833
+    },
+    {
+      "text": "half.",
+      "start": 8.0650835,
+      "end": 8.155084
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "In 11,472 real coding sessions, one reply in ten is cryptic. Yet 31 percent of sessions hit at least one; for the worst models, over half.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "3312b59784f9e8e9fe42b172b36bcd93",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "6b0efe01b1f4387d99102cb7ad1e6474e0d1b2fb75e6980868390e808fe127b9",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "0c3176b2efc89f2a1332c26fd101a288",
+  "request": {
+    "spoken": "In 11,472 real coding sessions, one reply in ten is cryptic. Yet 31 percent of sessions hit at least one; for the worst models, over half.",
+    "rate": 1,
+    "style": ""
+  }
+}

@@ -2,14 +2,14 @@
 
 ## A. Brief
 
-- Kind: paper video (explainer). English narration and captions. This cut is a silent preview with burned captions,
-  each step timed for the narration read at about 2.5 words a second, so the synthesized voice drops in later
-  without changing the storyboard.
+- Kind: paper video (explainer). English narration, voiced by Volcengine (`seed-tts-2.0`, voice Tim,
+  `en_male_tim_uranus_bigtts`, natural speed), with burned captions; each scene state follows its sentence's length.
 - Audience: developers and researchers who use coding agents (Claude Code, Codex).
 - Before: "Agent replies are hard to read because of odd words and jargon."
 - After: "A fluent reply can still be a riddle; most of the trouble is missing context, and asking for more detail
   makes it worse. UnRiddler fixes it from the dialogue's shared state."
-- Length: 63.5 s, 16:9, 1920 × 1080: a 3.5 s cover, then eight states of the same scene (the end card holds 4 s).
+- Length: about 71 s with the voice (63.5 s on the silent timing), 16:9, 1920 × 1080: a 3.5 s cover, then eight
+  states of the same scene (the end card holds 4 s).
 
 ## B. Claim
 

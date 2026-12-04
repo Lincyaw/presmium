@@ -1,0 +1,158 @@
+{
+  "key": "320222c82946220d4872d6a7db3f914e",
+  "audio": "320222c82946220d4872d6a7db3f914e.ogg",
+  "mime": "audio/ogg",
+  "duration": 9.794333333333332,
+  "words": [
+    {
+      "text": "UnRiddler",
+      "start": 0,
+      "end": 0.045
+    },
+    {
+      "text": "keeps",
+      "start": 1.095,
+      "end": 1.415
+    },
+    {
+      "text": "track",
+      "start": 1.415,
+      "end": 1.795
+    },
+    {
+      "text": "of",
+      "start": 1.795,
+      "end": 1.885
+    },
+    {
+      "text": "the",
+      "start": 1.885,
+      "end": 1.985
+    },
+    {
+      "text": "dialogue's",
+      "start": 1.985,
+      "end": 2.555
+    },
+    {
+      "text": "shared",
+      "start": 2.555,
+      "end": 2.935
+    },
+    {
+      "text": "state:",
+      "start": 3.025,
+      "end": 3.055
+    },
+    {
+      "text": "the",
+      "start": 3.505,
+      "end": 3.625
+    },
+    {
+      "text": "goal,",
+      "start": 3.625,
+      "end": 4.055
+    },
+    {
+      "text": "the",
+      "start": 4.115,
+      "end": 4.275
+    },
+    {
+      "text": "objects,",
+      "start": 4.275,
+      "end": 4.845
+    },
+    {
+      "text": "what",
+      "start": 4.965,
+      "end": 5.115
+    },
+    {
+      "text": "has",
+      "start": 5.115,
+      "end": 5.225
+    },
+    {
+      "text": "been",
+      "start": 5.225,
+      "end": 5.395
+    },
+    {
+      "text": "verified.",
+      "start": 5.395,
+      "end": 6.035
+    },
+    {
+      "text": "It",
+      "start": 6.4000416,
+      "end": 6.5250416
+    },
+    {
+      "text": "checks",
+      "start": 6.5250416,
+      "end": 6.8350415
+    },
+    {
+      "text": "for",
+      "start": 6.8350415,
+      "end": 7.0250416
+    },
+    {
+      "text": "risks",
+      "start": 7.0250416,
+      "end": 7.4350414
+    },
+    {
+      "text": "before",
+      "start": 7.4350414,
+      "end": 7.7650414
+    },
+    {
+      "text": "replying,",
+      "start": 7.7650414,
+      "end": 8.3550415
+    },
+    {
+      "text": "with",
+      "start": 8.3550415,
+      "end": 8.525042
+    },
+    {
+      "text": "no",
+      "start": 8.525042,
+      "end": 8.815042
+    },
+    {
+      "text": "fine-tuning.",
+      "start": 9.725041,
+      "end": 9.755041
+    }
+  ],
+  "engine": "volcengine",
+  "model": "seed-tts-2.0",
+  "voice": "en_male_tim_uranus_bigtts",
+  "provider": "Volcengine",
+  "cloned": false,
+  "lang": "en",
+  "text": "UnRiddler keeps track of the dialogue's shared state: the goal, the objects, what has been verified. It checks for risks before replying, with no fine-tuning.",
+  "synthetic": true,
+  "AIGC": {
+    "Label": "1",
+    "ContentProducer": "Volcengine",
+    "ProduceID": "320222c82946220d4872d6a7db3f914e",
+    "ReservedCode1": "",
+    "ContentPropagator": "",
+    "PropagateID": "",
+    "ReservedCode2": ""
+  },
+  "sha256": "65f0f566d9df64586bcc9ad1ae12a64b07dcfc2f45586e45c9cce06878081de1",
+  "profile": "690d5ae216b5e2235e2ea04afbb839b644f2da78da4c1c010caf76bd7d25d975",
+  "requestKey": "f72da8ba1804f027c5aa5da6adb7d74f",
+  "request": {
+    "spoken": "UnRiddler keeps track of the dialogue's shared state: the goal, the objects, what has been verified. It checks for risks before replying, with no fine-tuning.",
+    "rate": 1,
+    "style": ""
+  }
+}
