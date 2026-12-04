@@ -1,5 +1,15 @@
 # @lincyaw/cli
 
+## 1.0.0-rc.163
+
+### Patch Changes
+
+- @lincyaw/compiler@1.0.0-rc.163
+  - @lincyaw/kernel@1.0.0-rc.163
+  - @lincyaw/server@1.0.0-rc.163
+  - @lincyaw/skills@1.0.0-rc.163
+  - @lincyaw/workspace@1.0.0-rc.163
+
 ## 1.0.0-rc.162
 
 ### Patch Changes
