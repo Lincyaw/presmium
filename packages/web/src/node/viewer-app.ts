@@ -412,6 +412,20 @@ export async function buildViewerApp(cacheDir: string, plugins: readonly AppPlug
    * default export too when it has one).
    */
   const sharedModule = async (ctx: BuildContext, specifier: string): Promise<string> => {
+    // Vite compiles document components in development mode, whose automatic JSX transform imports jsxDEV. The app is
+    // a production build, so React's jsx-dev-runtime entry is the production stub with jsxDEV set to undefined.
+    if (specifier === 'react/jsx-dev-runtime') {
+      const resolved = await ctx.resolve(specifiers['react/jsx-runtime']!, importer)
+      if (!resolved || resolved.external) throw new Error('react/jsx-runtime cannot be resolved for the viewer app')
+      return `import { Fragment, jsx, jsxs } from ${JSON.stringify(resolved.id)}
+export function jsxDEV(type, props, key, isStaticChildren) {
+  return (isStaticChildren ? jsxs : jsx)(type, props, key)
+}
+const runtime = { Fragment, jsxDEV }
+export { Fragment }
+export default runtime
+`
+    }
     const resolved = await ctx.resolve(specifiers[specifier]!, importer)
     if (!resolved || resolved.external) throw new Error(`${specifier} cannot be resolved for the viewer app`)
     const source = JSON.stringify(resolved.id)
