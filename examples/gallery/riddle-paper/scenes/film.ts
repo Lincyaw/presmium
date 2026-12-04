@@ -361,8 +361,8 @@ export default gsapScene(({ root, gsap, at, durations }) => {
 
   // s5: UnRiddler's shared state fills in from the dialogue; each row it needs rewrites one line; the lookups go to 0.
   tl.to(['.ask', '.m4t', '.m4d', `.bl${VAN}`, `.bb${VAN}`, `.bv${VAN}`, `.bl${DET}`, `.bb${DET}`, `.bv${DET}`], { autoAlpha: 0, duration: 0.3 }, T(5))
-  tl.to('.ph0', { autoAlpha: 1, duration: 0.35 }, T(5, 0.02))
-  tl.to('.ph1', { autoAlpha: 1, duration: 0.35 }, T(5, 0.06))
+  tl.to('.ph0', { autoAlpha: 1, duration: 0.35 }, T(5) + 0.35)
+  tl.to('.ph1', { autoAlpha: 1, duration: 0.35 }, T(5) + 0.5)
   tl.fromTo(['.pr0', '.pr1', '.pr2', '.pr3'], { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', stagger: 0.55, immediateRender: false }, T(5, 0.1))
   tl.to('.pr-rule', { autoAlpha: 1, duration: 0.3 }, T(5, 0.36))
   tl.fromTo('.pr4', { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(5, 0.38))
@@ -377,28 +377,30 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   tl.to(['.card__ring', '.plus'], { autoAlpha: 1, duration: 0.35 }, T(5, 0.86))
   tl.fromTo('.nofit', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', immediateRender: false }, T(5, 0.88))
 
-  // s6: Table 2. The baselines and the Vanilla line, then the clear reply shrinks into UnRiddler's bar.
-  tl.to(['.panel', '.ph0', '.ph1', '.pr', '.pr-rule', '.nofit', '.bubble'], { autoAlpha: 0, duration: 0.3 }, T(6))
+  // s6: Table 2. The previous page clears first; the clear reply shrinks into UnRiddler's bar; only then the Vanilla
+  // line and the baselines grow above it, and the UnRiddler value lands last.
+  const t6 = T(6)
+  tl.to(['.panel', '.ph0', '.ph1', '.pr', '.pr-rule', '.nofit', '.bubble'], { autoAlpha: 0, duration: 0.3 }, t6)
   for (const i of [VAN, DET]) {
-    tl.set([`.bl${i}`, `.bb${i}`, `.bv${i}`], { '--t': B6.y(i) }, T(6))
-    tl.set(`.bl${i}`, { '--l': B6.x - 19 }, T(6))
-    tl.set(`.bb${i}`, { '--l': B6.x }, T(6))
-    tl.set(`.bv${i}`, { '--l': B6.x + TABLE[i]!.v * B6.k + 0.8 }, T(6))
+    tl.set([`.bl${i}`, `.bb${i}`, `.bv${i}`], { '--t': B6.y(i) }, t6)
+    tl.set(`.bl${i}`, { '--l': B6.x - 19 }, t6)
+    tl.set(`.bb${i}`, { '--l': B6.x }, t6)
+    tl.set(`.bv${i}`, { '--l': B6.x + TABLE[i]!.v * B6.k + 0.8 }, t6)
   }
+  tl.to('.card', { '--l': B6.x - 18, '--t': B6.y(UNR) - CARD.h / 2, scale: 0.1, duration: 0.55, ease: 'power3.in' }, t6 + 0.15)
+  tl.to('.card', { autoAlpha: 0, duration: 0.12 }, t6 + 0.6)
+  tl.to([`.bl${UNR}`, `.bb${UNR}`], { autoAlpha: 1, duration: 0.15 }, t6 + 0.65)
+  tl.fromTo(`.bb${UNR}`, { '--w': 0 }, { '--w': TABLE[UNR]!.v * B6.k, duration: 0.6, ease: 'power2.out', immediateRender: false }, t6 + 0.65)
   const base = TABLE.map((_, i) => i).filter(i => i !== UNR)
-  tl.to('.vline', { autoAlpha: 1, duration: 0.3 }, T(6, 0.04))
+  tl.to('.vline', { autoAlpha: 1, duration: 0.3 }, t6 + 1.3)
   base.forEach((i, n) => {
-    const t = T(6, 0.06) + n * 0.12
+    const t = t6 + 1.35 + n * 0.12
     tl.to([`.bl${i}`, `.bb${i}`], { autoAlpha: 1, duration: 0.2 }, t)
     tl.fromTo(`.bb${i}`, { '--w': 0 }, { '--w': TABLE[i]!.v * B6.k, duration: 0.6, ease: 'power2.out', immediateRender: false }, t)
     tl.to(`.bv${i}`, { autoAlpha: 1, duration: 0.25 }, t + 0.5)
   })
-  tl.to('.card', { '--l': B6.x - 18, '--t': B6.y(UNR) - CARD.h / 2, scale: 0.1, duration: 0.6, ease: 'power3.in' }, T(6, 0.3))
-  tl.to('.card', { autoAlpha: 0, duration: 0.15 }, T(6, 0.3) + 0.5)
-  tl.to([`.bl${UNR}`, `.bb${UNR}`], { autoAlpha: 1, duration: 0.15 }, T(6, 0.3) + 0.5)
-  tl.fromTo(`.bb${UNR}`, { '--w': 0 }, { '--w': TABLE[UNR]!.v * B6.k, duration: 0.7, ease: 'power2.out', immediateRender: false }, T(6, 0.3) + 0.5)
-  tl.fromTo(`.bv${UNR}`, { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', immediateRender: false }, T(6, 0.3) + 1.1)
-  tl.fromTo('.t6m', { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(6, 0.6))
+  tl.fromTo(`.bv${UNR}`, { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', immediateRender: false }, t6 + 2.7)
+  tl.fromTo('.t6m', { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, t6 + 3.2)
 
   // s7: the title card; UnRiddler's bar becomes the title's underline.
   tl.to(['.vline', '.bl', '.bv', '.t6m', '.brand', ...base.map(i => `.bb${i}`)], { autoAlpha: 0, duration: 0.3 }, T(7))
