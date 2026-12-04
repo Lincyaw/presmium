@@ -9,7 +9,7 @@
 - Before: "Agent replies are hard to read because of odd words and jargon."
 - After: "A fluent reply can still be a riddle; most of the trouble is missing context, and asking for more detail
   makes it worse. UnRiddler fixes it from the dialogue's shared state."
-- Length: 60 s (one scene, eight states), 16:9, 1920 × 1080.
+- Length: 63.5 s, 16:9, 1920 × 1080: a 3.5 s cover, then eight states of the same scene (the end card holds 4 s).
 
 ## B. Claim
 
@@ -36,8 +36,11 @@ prediction).
 
 ## D. Steps
 
+Times are counted from the end of the cover (add 3.5 s for the video clock).
+
 | # | Time | Rest frame | What moves (cause → effect) | Narration | Carries into next |
 |---|---|---|---|---|---|
+| cover | −3.5–0 | "A paper in one minute", title, subtitle, authors, CUHK-Shenzhen; a small agent reply with five underlined lines and a yellow "?" | title rises → subtitle, authors → reply card slides in, its lines underline, the "?" pops | — | the title flies into the corner mark |
 | s0 | 0–5.5 | Dev question; agent's five-line reply | bubble enters, reply lines rise one by one | You ask your coding agent: can I merge this fix? It replies with this. | the card stays |
 | s1 | 5.5–15 | five spans labelled C1–C5, five yellow lines to three sources; "Lookups 5" | span i underlines → its line draws → source pulses, counter +1 | Every line is fluent, yet each sends you back to the chat, the code or the test log. The paper calls these cryptic responses. | the card shrinks into one red dot |
 | s2 | 15–25 | 48 session strips (illustrative), 34 of 317 replies red, 15 sessions outlined; 10.6% / 31.3% / 59% | dots fill → cryptic ones turn red → sessions holding one get outlined | In 11,472 real coding sessions, one reply in ten is cryptic. Yet 31 percent of sessions hit at least one; for the worst models, over half. | the red dots fly out |
@@ -45,7 +48,7 @@ prediction).
 | s4 | 32.5–40 | card again; bubble + "Explain in more detail."; meter Vanilla 14.29% vs Detailed 19.13% | card re-forms → baseline bar → prompt chip types → red bar grows past it | So just ask the agent to explain in more detail? Cryptic replies go up, from 14.3 to 19.1 percent. | the card stays; the chip leaves |
 | s5 | 40–49.5 | shared-state panel (goal, objects, constraint, status, risk check); the card in clear wording; "Lookups 0" | row i lights → line i rewrites → counter −1 | UnRiddler keeps track of the dialogue's shared state: the goal, the objects, what has been verified. It checks for risks before replying, with no fine-tuning. | the clear card shrinks into the UnRiddler bar |
 | s6 | 49.5–56 | seven bars of Table 2, a dashed Vanilla line; per-model before → after | baseline bars grow → UnRiddler bar grows last, below the line | Across three models, cryptic replies drop from 14.3 to under 10 percent, below every baseline. | the green bar becomes the title's underline |
-| s7 | 56–61 | title card | title rises over the green line, holds | — | end |
+| s7 | 56–60 | title card | title rises over the green line, holds | — | end |
 
 ## E. Numbers and sources
 

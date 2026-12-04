@@ -1,6 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 
-// Riddle Me This, a 60-second paper video in one scene. One object carries the whole film: the agent's reply from the
+// Riddle Me This, a 60-second paper video in one scene. A cover opens it (cover): the paper's title, authors and a
+// small riddle reply; the title then flies into the corner mark. One object carries the rest: the agent's reply from the
 // paper's Figure 1. Its five spans pull lookup lines (s1); it shrinks into one cryptic dot among many sessions (s2);
 // the cryptic dots line up and split by wording vs context (s3); they gather back into the reply, which a "more detail"
 // prompt makes worse on the meter (s4); UnRiddler's shared state rewrites it line by line (s5); the clear reply becomes
@@ -128,7 +129,10 @@ const REWRITES = [0, 1, 2, 3, 4].map(i => ({ line: i, row: SPANS[i]!.state }))
 const pos = (l: number, t: number, w?: number) => `--l:${l};--t:${t};${w === undefined ? '' : `--w:${w};`}`
 
 export default gsapScene(({ root, gsap, at, durations }) => {
-  const T = clock(at, durations)
+  const clk = clock(at, durations)
+  // State 0 is the cover; the film's states s0–s7 follow it.
+  const C0 = (f = 0) => clk(0, f)
+  const T = (k: number, f = 0) => clk(k + 1, f)
 
   root.innerHTML = `<div class="fx"><style>
     .fx { position: absolute; inset: 0; container-type: size; overflow: hidden; font-family: var(--pm-font-sans);
@@ -140,7 +144,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
       .note { font-size: ${TYPE.tiny}cqw; color: var(--pm-color-muted); white-space: nowrap; }
       svg.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
       .brand { position: absolute; left: 2.4cqw; top: 2.6cqh; font-size: ${TYPE.small}cqw; white-space: nowrap; color: var(--pm-color-muted); }
-      .brand b { color: var(--pm-color-ink); margin-right: 0.8cqw; }
+      .brand b { color: var(--pm-color-ink); margin-right: 0.8cqw; font-weight: 800; }
 
       .bubble { width: 46cqw; height: 11.5cqh; display: flex; gap: 1.2cqw; align-items: center; padding: 0 1.4cqw;
         border-radius: 1cqw; background: color-mix(in srgb, ${C.dev} 10%, var(--pm-color-surface));
@@ -200,9 +204,33 @@ export default gsapScene(({ root, gsap, at, durations }) => {
         color: ${C.clear}; background: color-mix(in srgb, ${C.clear} 14%, var(--pm-color-surface)); white-space: nowrap; }
 
       .center { position: absolute; left: 0; width: 100cqw; text-align: center; }
+
+      .cv-k { font-size: ${TYPE.small}cqw; font-weight: 700; letter-spacing: 0.12em; color: ${C.clear}; white-space: nowrap; }
+      .cv-t { font-size: 6.4cqw; font-weight: 800; line-height: 1.3; white-space: nowrap; transform-origin: 0 0; }
+      .cv-s { font-size: ${TYPE.lead}cqw; line-height: 1.3; white-space: nowrap; }
+      .cv-a { font-size: ${TYPE.body}cqw; white-space: nowrap; }
+      .cv-f { font-size: ${TYPE.small}cqw; white-space: nowrap; color: var(--pm-color-muted); }
+      .cv-m { width: 31cqw; height: 46cqh; border-radius: 1.2cqw; background: var(--pm-color-surface);
+        border: 0.14cqw solid var(--pm-color-line-strong); box-shadow: 0 1.2cqh 3cqh color-mix(in srgb, var(--pm-color-ink) 10%, transparent); }
+      .cv-m__h { position: absolute; left: 2cqw; top: 2.4cqh; font-size: ${TYPE.label}cqw; font-weight: 700; }
+      .cv-r { position: absolute; left: 2cqw; height: 1.6cqh; border-radius: 99cqw; background: var(--pm-color-line); }
+      .cv-u { position: absolute; left: 0; right: 0; bottom: -1.2cqh; height: 0.5cqh; border-radius: 99cqw; transform-origin: 0 50%; }
+      .cv-q { position: absolute; right: -2cqw; top: -3cqh; width: 6cqw; height: 6cqw; border-radius: 50%; display: grid; place-items: center;
+        font-size: 3.6cqw; font-weight: 800; color: var(--pm-color-surface); background: ${C.look}; }
     }
   </style>
-    <div class="brand"><b>Riddle Me This</b>Liang, Zhong, Chen, He · CUHK-Shenzhen</div>
+    <div class="brand"><b class="brand__t">Riddle Me This</b><span class="brand__a">Liang, Zhong, Chen, He · CUHK-Shenzhen</span></div>
+
+    <div class="p cv-k" style="${pos(7, 27)}">A PAPER IN ONE MINUTE</div>
+    <div class="p cv-t" style="${pos(7, 31)}">Riddle Me This</div>
+    <div class="p cv-s" style="${pos(7, 46)}">When Developers Must Decipher<br>LLM-Agent Responses</div>
+    <div class="p cv-a" style="${pos(7, 63)}">Linxi Liang · Zhiqing Zhong · Mingyu Chen · Pinjia He</div>
+    <div class="p cv-f" style="${pos(7, 68)}">The Chinese University of Hong Kong, Shenzhen · preprint, December 2026</div>
+    <div class="p cv-m" style="${pos(62, 28)}">
+      <div class="cv-m__h">Agent</div>
+      ${[70, 84, 62, 46, 56].map((w, i) => `<div class="cv-r cv-r${i}" style="top:${11 + i * 6.6}cqh;width:${w * 0.27}cqw"><i class="cv-u cv-u${i}" style="background:${SPANS[i]!.color}"></i></div>`).join('')}
+      <div class="cv-q">?</div>
+    </div>
 
     <svg class="layer" viewBox="0 0 160 90">
       ${SPANS.map((s, i) => {
@@ -276,7 +304,9 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   // Everything starts hidden; each state brings in its own.
   gsap.set(['.bubble', '.ask', '.card', '.card__ring', '.plus', '.old', '.new', '.lab', '.src', '.look', '.sess', '.gd', '.rd',
     '.stat', '.s2n', '.s3a', '.s3b', '.s3c', '.s3n', '.vline', '.bl', '.bb', '.bv', '.m4t', '.m4d', '.t6m',
-    '.ph0', '.ph1', '.pr', '.pr__hl', '.pr-rule', '.nofit', '.ttl', '.sub', '.auth', '.aff', '.cn'], { autoAlpha: 0 })
+    '.ph0', '.ph1', '.pr', '.pr__hl', '.pr-rule', '.nofit', '.ttl', '.sub', '.auth', '.aff', '.cn',
+    '.brand', '.cv-k', '.cv-t', '.cv-s', '.cv-a', '.cv-f', '.cv-m', '.cv-r', '.cv-q'], { autoAlpha: 0 })
+  gsap.set('.cv-u', { scaleX: 0 })
   gsap.set('.cnt', { autoAlpha: 0 })
   gsap.set('.ul', { scaleX: 0 })
   gsap.set('.look', { drawSVG: '0%' })
@@ -290,10 +320,27 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     tl.fromTo('.cnt', { scale: 1.18 }, { scale: 1, duration: 0.35, ease: 'back.out(2)', immediateRender: false }, t)
   }
 
-  // s0: the developer asks; the reply arrives line by line.
-  tl.fromTo('.bubble', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out', immediateRender: false }, T(0, 0.04))
-  tl.fromTo('.card', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out', immediateRender: false }, T(0, 0.2))
-  tl.fromTo('.old', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', stagger: 0.28, immediateRender: false }, T(0, 0.3))
+  // Cover: the series line, the title, the subtitle and authors; a small reply whose lines get underlined, and a "?".
+  tl.to('.cv-k', { autoAlpha: 1, duration: 0.35 }, C0(0.03))
+  tl.fromTo('.cv-t', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out', immediateRender: false }, C0(0.06))
+  tl.fromTo('.cv-s', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, C0(0.16))
+  tl.to(['.cv-a', '.cv-f'], { autoAlpha: 1, duration: 0.4, stagger: 0.12 }, C0(0.28))
+  tl.fromTo('.cv-m', { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 0.55, ease: 'expo.out', immediateRender: false }, C0(0.24))
+  tl.to('.cv-r', { autoAlpha: 1, duration: 0.25, stagger: 0.06 }, C0(0.32))
+  tl.to('.cv-u', { scaleX: 1, duration: 0.35, ease: 'power2.out', stagger: 0.1 }, C0(0.44))
+  tl.fromTo('.cv-q', { autoAlpha: 0, scale: 0.5 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(2.2)', immediateRender: false }, C0(0.62))
+
+  // s0: the cover clears and its title flies into the corner mark; the developer asks; the reply arrives line by line.
+  tl.to(['.cv-k', '.cv-s', '.cv-a', '.cv-f'], { autoAlpha: 0, duration: 0.3 }, T(0))
+  tl.to('.cv-m', { autoAlpha: 0, scale: 0.92, duration: 0.3, ease: 'power2.in' }, T(0))
+  tl.to('.cv-t', { '--l': 2.4, '--t': 2.6, scale: 1.45 / 6.4, duration: 0.6, ease: 'power3.inOut' }, T(0) + 0.05)
+  // On landing the title becomes the corner mark in one frame; the authors beside it follow.
+  tl.set('.cv-t', { autoAlpha: 0 }, T(0) + 0.65)
+  tl.set('.brand', { autoAlpha: 1 }, T(0) + 0.65)
+  tl.fromTo('.brand__a', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, immediateRender: false }, T(0) + 0.65)
+  tl.fromTo('.bubble', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out', immediateRender: false }, T(0) + 0.8)
+  tl.fromTo('.card', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out', immediateRender: false }, T(0, 0.24))
+  tl.fromTo('.old', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', stagger: 0.28, immediateRender: false }, T(0, 0.34))
 
   // s1: each span is marked, then its lookup line runs to where the developer must look; the counter keeps the tally.
   tl.fromTo('.src', { autoAlpha: 0, x: 20 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', stagger: 0.08, immediateRender: false }, T(1, 0.02))

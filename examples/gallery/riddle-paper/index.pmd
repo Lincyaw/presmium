@@ -43,6 +43,7 @@
         "film--scene"
       ],
       "stepOrder": [
+        "film--step-cover",
         "film--step-0",
         "film--step-1",
         "film--step-2",
@@ -209,6 +210,19 @@
         }
       ],
       "narrationIds": []
+    },
+    "film--step-cover": {
+      "id": "film--step-cover",
+      "sectionId": "p-film",
+      "title": "Cover",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "cover"
+        }
+      ],
+      "narrationIds": []
     }
   },
   "blocks": {
@@ -318,6 +332,9 @@
       },
       "states": [
         {
+          "id": "cover"
+        },
+        {
           "id": "s0"
         },
         {
@@ -346,6 +363,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          3500,
           5500,
           9500,
           10000,
@@ -353,7 +371,7 @@
           7500,
           9500,
           6500,
-          5000
+          4000
         ],
         "fallback": {
           "type": "root",
