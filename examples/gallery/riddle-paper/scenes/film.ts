@@ -236,14 +236,12 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <div class="p stat s2a" style="${pos(61, 15)}"><b style="color:${C.ctx}">10.6%</b><span>of replies are cryptic</span></div>
     <div class="p stat s2b" style="${pos(61, 28)}"><b style="color:${C.ctx}">31.3%</b><span>of sessions have at least one</span></div>
     <div class="p stat s2c" style="${pos(61, 41)}"><b style="color:${C.ctx}">59%</b><span>for the highest-rate models</span></div>
-    <div class="p note s2n" style="${pos(61, 55)}">Fig. 3 · 76,158 replies, 11,472 sessions, 11 model versions</div>
-    <div class="p note s2n" style="${pos(61, 59)}">each strip is one session (illustrative layout)</div>
+    <div class="p note s2n" style="${pos(61, 55)}">each strip is one session (illustrative layout)</div>
 
     <div class="p s3a" style="${pos(10, 20)}"><div class="big" style="color:${C.word}">31.7%</div><div class="cap">opaque wording</div></div>
     <div class="p s3b" style="${pos(41, 20)}"><div class="big" style="color:${C.ctx}">68.3%</div><div class="cap">no opaque wording</div></div>
     ${['which object?', 'which tests?', 'why?'].map((w, i) => `<div class="p chip s3c s3c${i}" style="${pos(41 + i * 13, 45)}">${w}</div>`).join('')}
     <div class="p note s3n" style="${pos(41, 53)}">relations · references · scope · naming (C2–C5)</div>
-    <div class="p note s3n" style="${pos(10, 66)}">§5.1 · share of the 8,086 cryptic replies</div>
 
     <div class="vline" style="left:${B6.x + TABLE[VAN]!.v * B6.k}cqw; top:${B6.y(0) - 4}cqh; height:${B6.y(6) - B6.y(0) + 8}cqh"></div>
     ${TABLE.map((r, i) => `
@@ -252,8 +250,6 @@ export default gsapScene(({ root, gsap, at, durations }) => {
       <div class="p bv bv${i}" style="${pos(B6.x + r.v * B6.k + 0.8, B6.y(i))}${i === UNR ? `color:${C.clear}` : i === DET ? `color:${C.ctx}` : ''}">${r.v.toFixed(2)}%</div>`).join('')}
     <div class="p m4t" style="${pos(59, 21)}"><span class="cap" style="font-weight:700">Cryptic replies</span></div>
     <div class="p chip m4d" style="${pos(72, 46)}">+4.84 pts</div>
-    <div class="p note m4n" style="${pos(59, 55)}">Table 2 · 300 replayed turns · 3 models</div>
-    <div class="p note t6n" style="${pos(11, 68)}">Table 2 · overall cryptic-response rate · 300 replayed turns · GPT-5.6-sol, Fable 5.0, Opus 4.8</div>
     <div class="p t6m" style="${pos(80, 13)}">
       <div class="cap" style="font-weight:700;margin-bottom:1.6cqh">Per model</div>
       ${[['GPT-5.6-sol', '8.22', '3.44'], ['Fable 5.0', '17.52', '9.96'], ['Opus 4.8', '17.13', '16.53']].map(([m, a, b]) =>
@@ -279,7 +275,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
 
   // Everything starts hidden; each state brings in its own.
   gsap.set(['.bubble', '.ask', '.card', '.card__ring', '.plus', '.old', '.new', '.lab', '.src', '.look', '.sess', '.gd', '.rd',
-    '.stat', '.s2n', '.s3a', '.s3b', '.s3c', '.s3n', '.vline', '.bl', '.bb', '.bv', '.m4t', '.m4d', '.m4n', '.t6n', '.t6m',
+    '.stat', '.s2n', '.s3a', '.s3b', '.s3c', '.s3n', '.vline', '.bl', '.bb', '.bv', '.m4t', '.m4d', '.t6m',
     '.ph0', '.ph1', '.pr', '.pr__hl', '.pr-rule', '.nofit', '.ttl', '.sub', '.auth', '.aff', '.cn'], { autoAlpha: 0 })
   gsap.set('.cnt', { autoAlpha: 0 })
   gsap.set('.ul', { scaleX: 0 })
@@ -357,7 +353,6 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   tl.to([`.bl${VAN}`, `.bb${VAN}`], { autoAlpha: 1, duration: 0.25 }, T(4, 0.16))
   tl.fromTo(`.bb${VAN}`, { '--w': 0 }, { '--w': TABLE[VAN]!.v * B4.k, duration: 0.7, ease: 'power2.out', immediateRender: false }, T(4, 0.16))
   tl.to(`.bv${VAN}`, { autoAlpha: 1, duration: 0.3 }, T(4, 0.16) + 0.6)
-  tl.to('.m4n', { autoAlpha: 1, duration: 0.3 }, T(4, 0.2))
   tl.fromTo('.ask', { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', immediateRender: false }, T(4, 0.34))
   tl.to([`.bl${DET}`, `.bb${DET}`], { autoAlpha: 1, duration: 0.25 }, T(4, 0.52))
   tl.fromTo(`.bb${DET}`, { '--w': 0 }, { '--w': TABLE[DET]!.v * B4.k, duration: 0.9, ease: 'power2.out', immediateRender: false }, T(4, 0.52))
@@ -365,7 +360,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   tl.fromTo('.m4d', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'expo.out', immediateRender: false }, T(4, 0.68))
 
   // s5: UnRiddler's shared state fills in from the dialogue; each row it needs rewrites one line; the lookups go to 0.
-  tl.to(['.ask', '.m4t', '.m4d', '.m4n', `.bl${VAN}`, `.bb${VAN}`, `.bv${VAN}`, `.bl${DET}`, `.bb${DET}`, `.bv${DET}`], { autoAlpha: 0, duration: 0.3 }, T(5))
+  tl.to(['.ask', '.m4t', '.m4d', `.bl${VAN}`, `.bb${VAN}`, `.bv${VAN}`, `.bl${DET}`, `.bb${DET}`, `.bv${DET}`], { autoAlpha: 0, duration: 0.3 }, T(5))
   tl.to('.ph0', { autoAlpha: 1, duration: 0.35 }, T(5, 0.02))
   tl.to('.ph1', { autoAlpha: 1, duration: 0.35 }, T(5, 0.06))
   tl.fromTo(['.pr0', '.pr1', '.pr2', '.pr3'], { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', stagger: 0.55, immediateRender: false }, T(5, 0.1))
@@ -403,11 +398,10 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   tl.to([`.bl${UNR}`, `.bb${UNR}`], { autoAlpha: 1, duration: 0.15 }, T(6, 0.3) + 0.5)
   tl.fromTo(`.bb${UNR}`, { '--w': 0 }, { '--w': TABLE[UNR]!.v * B6.k, duration: 0.7, ease: 'power2.out', immediateRender: false }, T(6, 0.3) + 0.5)
   tl.fromTo(`.bv${UNR}`, { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', immediateRender: false }, T(6, 0.3) + 1.1)
-  tl.to('.t6n', { autoAlpha: 1, duration: 0.3 }, T(6, 0.4))
   tl.fromTo('.t6m', { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false }, T(6, 0.6))
 
   // s7: the title card; UnRiddler's bar becomes the title's underline.
-  tl.to(['.vline', '.bl', '.bv', '.t6n', '.t6m', '.brand', ...base.map(i => `.bb${i}`)], { autoAlpha: 0, duration: 0.3 }, T(7))
+  tl.to(['.vline', '.bl', '.bv', '.t6m', '.brand', ...base.map(i => `.bb${i}`)], { autoAlpha: 0, duration: 0.3 }, T(7))
   tl.to(`.bb${UNR}`, { '--l': 30, '--t': 48, '--w': 40, '--h': 0.9, duration: 0.7, ease: 'power3.inOut' }, T(7, 0.03))
   tl.fromTo('.ttl', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, T(7, 0.12))
   tl.fromTo('.sub', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, T(7, 0.18))

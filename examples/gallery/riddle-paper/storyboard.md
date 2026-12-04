@@ -32,6 +32,7 @@ prediction).
   (C2–C5); yellow = lookups (decoding effort); green = clear reply / UnRiddler; grey = baselines.
 - TERMS: "cryptic reply" (not riddle response, unclear answer); "lookup"; "shared state"; "UnRiddler".
 - LOOK: light surface, the paper's Figure 1 hues, no glow, no particles; one move at a time.
+- No source citations on screen (figure, section or table numbers); sources live in E below and on the reading page.
 
 ## D. Steps
 
