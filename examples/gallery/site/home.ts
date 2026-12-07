@@ -3,8 +3,8 @@ import { iconMarkup } from '@lincyaw/design'
 import { prefetchPresentation, whenPresentationReady } from '@lincyaw/presmium/site'
 import type { SiteContent } from '@lincyaw/presmium/site'
 import './style.css'
-import { pathData, shapeSeries, trace } from '../learn/scenes/epicycles.ts'
-import type { Point } from '../learn/scenes/epicycles.ts'
+import { pathData, shapeSeries, trace } from '../cases/fourier/scenes/epicycles.ts'
+import type { Point } from '../cases/fourier/scenes/epicycles.ts'
 
 type Locale = 'zh-CN' | 'en'
 const messages = {
@@ -25,13 +25,11 @@ const messages = {
     filmHint: '60 秒 · 由文稿直接播放', filmPlay: '播放影片', filmDownload: '下载视频文件', filmSource: '打开影片中的那堂课', filmScript: '影片文稿',
     chapters: ['深夜提问', '换一种讲法', '课堂讲解', '课后'],
     galleryTag: '示例', galleryTitle: '示例库',
-    galleryLead: '功能合集逐页演示单项功能；教程按步骤介绍工作台中的操作；课程、影片与动画参考展示完整作品。每份示例均可在网页中阅读，或在工作台中打开编辑。',
+    galleryLead: '教程按顺序动手学；范例是完整的课程与影片；动画参考按场景收录可复用的动画。每份都能在网页中阅读，或在工作台中打开编辑。',
     galleryAll: '查看全部示例', all: '全部', count: (n: number) => `${n} 份`, pages: (n: number) => `${n} 页`, open: '打开', empty: '该类别暂无示例。', filters: '按类别筛选', children: (title: string) => `${title}之下的文稿`,
     categories: {
-      collections: ['功能合集', '每页演示一项功能，涵盖内容排版、步骤与动画、代码运行、课堂互动、阅读与发布。'],
-      tutorials: ['教程', '按编号步骤介绍工作台中的编辑、讲稿、配音与导出。'],
-      courses: ['课程', '带讲解的完整课程，可放映，也可导出为讲授视频。'],
-      films: ['影片', '由文稿生成的产品短片。'],
+      tutorials: ['教程', '七课，从编辑讲义到正文、步骤、代码、配音、上课与发布，每页一个可动手的演示。'],
+      cases: ['范例', '完整的课程、宣传片与论文视频，可放映，也可导出为视频。'],
       animation: ['动画参考', '按场景整理的动画：算法、数据、数学、文字、标注、产品演示、转场与三维等，可直接复用。'],
     },
     collectionTag: '本站同样由 Presmium 构建', collectionTitle: '搭建自己的网站',
@@ -68,13 +66,11 @@ const messages = {
     filmHint: '60 seconds · played from its document', filmPlay: 'Play the film', filmDownload: 'Download video file', filmSource: 'Open the lesson from the film', filmScript: 'The film\'s document',
     chapters: ['A question at night', 'Another way to explain', 'Presenting', 'Afterwards'],
     galleryTag: 'Examples', galleryTitle: 'Example library',
-    galleryLead: 'Feature collections demonstrate one feature per page; tutorials walk through the workbench step by step; courses, films and animation references show complete work. Every example can be read on the web or opened for editing in the workbench.',
+    galleryLead: 'Tutorials teach hands-on, in order; examples are complete courses and films; animation references collect reusable animations by scenario. Every one can be read on the web or opened for editing in the workbench.',
     galleryAll: 'Browse all examples', all: 'All', count: (n: number) => `${n} ${n === 1 ? 'document' : 'documents'}`, pages: (n: number) => `${n} ${n === 1 ? 'page' : 'pages'}`, open: 'Open', empty: 'No examples in this category yet.', filters: 'Filter by category', children: (title: string) => `Documents under ${title}`,
     categories: {
-      collections: ['Feature collections', 'One feature per page: content and layout, steps and animation, code, classroom, reading and publishing.'],
-      tutorials: ['Tutorials', 'Numbered steps through editing, scripts, voiceover and export in the workbench.'],
-      courses: ['Courses', 'Complete narrated courses, ready to present or export as lecture videos.'],
-      films: ['Films', 'Product films made from documents.'],
+      tutorials: ['Tutorials', 'Seven lessons, from editing a document to content, steps, code, voiceover, presenting and publishing, one hands-on demo per page.'],
+      cases: ['Examples', 'Complete courses, a product film and a paper video, ready to present or export as video.'],
       animation: ['Animation references', 'Animations by scenario: algorithms, data, mathematics, text, annotation, product demos, transitions and 3D, ready to reuse.'],
     },
     collectionTag: 'This website was made with Presmium too', collectionTitle: 'Build your own website',
@@ -108,22 +104,22 @@ let locale: Locale = asLocale(new URL(location.href).searchParams.get('lang')) ?
 const repoUrl = 'https://github.com/Lincyaw/presmium'
 const sourceUrl = `${repoUrl}/tree/main/examples/gallery/site`
 const papersUrl = `${base}papers/`, courseUrl = `${base}se-course/`, npmUrl = 'https://www.npmjs.com/package/@lincyaw/presmium'
-const docUrl = site.documents?.find(doc => doc.id === 'learn')?.href || `${base}learn/`
+const docUrl = site.documents?.find(doc => doc.id === 'cases/fourier')?.href || `${base}cases/fourier/`
 type SiteDocument = NonNullable<typeof site.documents>[number]
 // A document's first tag that names a category files it in the example library; the rest are its topics.
-const CATEGORIES = [['collections', '功能合集', 'overview'], ['tutorials', '教程', 'edit'], ['courses', '课程', 'notebook'], ['films', '影片', 'video'], ['animation', '动画参考', 'sparkle']] as const
+const CATEGORIES = [['tutorials', '教程', 'edit'], ['cases', '范例', 'notebook'], ['animation', '动画参考', 'sparkle']] as const
 type Category = typeof CATEGORIES[number][0]
 // Within a category the library follows this reading order; any other document keeps the site's order after them.
-const ORDER = ['showcase-content', 'showcase-steps', 'showcase-code', 'showcase-classroom', 'showcase-publishing', 'tutorial-editing', 'tutorial-narration', 'learn', 'bubble-sort', 'libraries', ...['algorithms', 'data', 'math-ml', 'text', 'emphasis', 'structure', 'product', 'transitions', 'paths-3d', 'craft', 'timeline', 'lengths', 'story', 'films'].map(name => `animation-library/${name}`)]
+const ORDER = [...['editing', 'content', 'steps', 'code', 'narration', 'classroom', 'publishing'].map(name => `tutorials/${name}`), ...['fourier', 'bubble-sort', 'animation-libraries', 'promo', 'riddle-paper'].map(name => `cases/${name}`), ...['algorithms', 'data', 'math-ml', 'text', 'emphasis', 'structure', 'product', 'transitions', 'paths-3d', 'craft', 'timeline', 'lengths', 'story', 'films'].map(name => `animation-library/${name}`)]
 const rank = (doc: SiteDocument) => { const at = ORDER.indexOf(doc.id); return at === -1 ? ORDER.length : at }
 const documents = (site.documents ?? []).map((doc, index) => ({ doc, index })).sort((a, b) => rank(a.doc) - rank(b.doc) || a.index - b.index).map(({ doc }) => doc)
 const categoryOf = (doc: SiteDocument) => CATEGORIES.find(([, tag]) => doc.tags?.includes(tag))?.[0]
 const inCategory = (category: Category) => documents.filter(doc => categoryOf(doc) === category)
 const GALLERY = /^#\/examples(?:\/([a-z]+))?$/
 const route = () => { const match = GALLERY.exec(location.hash); return match ? { gallery: true, category: CATEGORIES.find(([id]) => id === match[1])?.[0] } : { gallery: false, category: undefined } }
-const promo = site.documents?.find(doc => doc.id === 'promo')
-const slidesUrl = promo?.slides ?? `${promo?.href ?? `${base}promo/`}slides/`
-const promoUrl = promo?.href || `${base}promo/`
+const promo = site.documents?.find(doc => doc.id === 'cases/promo')
+const slidesUrl = promo?.slides ?? `${promo?.href ?? `${base}cases/promo/`}slides/`
+const promoUrl = promo?.href || `${base}cases/promo/`
 const command = 'presmium new my-site --type site'
 // The film is played from its source: the film document's presentation with its lecture, drawn live by the browser
 // at the viewer's resolution. Each chapter starts at a step of a section: the film from the studio on is one section

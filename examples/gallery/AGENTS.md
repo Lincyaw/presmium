@@ -1,17 +1,12 @@
 # Presmium Gallery
 
-This workspace contains 26 main documents: two complete courses, five feature collections, two tutorials, a Fourier lesson, a product film, a two-minute paper video and 14 animation references (ten by scenario, plus pieces by length, films, a storyboard example and the timeline). Every index.pmd is its document’s editable authority.
+Every `index.pmd` is its document's editable authority. Documents are filed by category, one folder each; the first entry of `metadata.tags` names the category and `placement.rank` orders them.
 
-- `learn/` is the Fourier lesson, with its English translation.
-- `promo/` is the product film; read its storyboard before editing its scenes.
-- `riddle-paper/` is a two-minute English paper video, narrated (Volcengine voiceover committed in `.presmium/speech/`) and captioned: one scene of eight states in `scenes/film.ts`, planned in `storyboard.md`.
-- `showcase-*/` are the feature collections (one feature per page) and `tutorial-*/` the hands-on tutorials, indexed in FEATURES.md and features.json.
-- `animation-library/` comes from the presmium-animate skill gallery. In the source checkout it is a symlink; the editable workspace copy contains regular files. Keep shared scene imports intact.
+- `tutorials/` (教程): seven hands-on lessons in order: `editing`, `content`, `steps`, `code`, `narration`, `classroom`, `publishing` (with an English translation). One short line per page says what to look at or do; the demo carries the rest. Features they show are indexed in `features.json`.
+- `cases/` (范例): complete work. `fourier/` is the Fourier lesson with its English translation; `bubble-sort/` and `animation-libraries/` are narrated courses; `promo/` is the product film (read its storyboard before editing its scenes); `riddle-paper/` is a two-minute English paper video (Volcengine voiceover in `.presmium/speech/`, one scene of eight states in `scenes/film.ts`, planned in `storyboard.md`).
+- `animation-library/` (动画参考) comes from the presmium-animate skill gallery. In the source checkout it is a symlink; the editable workspace copy contains regular files. Keep shared scene imports intact.
 
-The two original complete courses are:
-
-- `bubble-sort/` (冒泡排序): one pass of bubble sort, from the code to an animation, a counter the narration clicks and a guided cursor, ending in a narrated lecture.
-- `libraries/` (代码写成的动画): one section for each animation library a scene can be written with: GSAP, Anime.js, Motion, Three.js and Remotion, then the narration's clicks and the lecture video.
+To add an example, put a folder with its `index.pmd` under the matching category folder, set the category tag and a rank, keep page text to one line that the demo does not already show, and run `presmium check <folder>`.
 
 In each lecture's directory:
 

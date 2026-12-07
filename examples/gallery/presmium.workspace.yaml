@@ -12,7 +12,7 @@ site:
   landing:
     template: ./site/home.html
   head:
-    description: Presmium 示例合集：功能合集、教程、完整课程、傅里叶小课、宣传片与动画效果参考。
+    description: Presmium 示例库：七课教程、完整范例与动画效果参考。
   footer:
     message: Presmium 示例
   nav:

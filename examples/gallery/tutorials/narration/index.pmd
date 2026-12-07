@@ -1,0 +1,944 @@
+{
+  "schemaVersion": 2,
+  "id": "presmium-tutorial-narration",
+  "placement": {
+    "parent": null,
+    "rank": "a4"
+  },
+  "metadata": {
+    "title": "讲稿与配音",
+    "lang": "zh-CN",
+    "description": "动手练习：讲稿标记、播放时机、时间线预览、静音讲授、AI 配音、录音与导出视频。",
+    "plugins": [
+      "@lincyaw/addon-lecture",
+      "@lincyaw/addon-speech",
+      "@lincyaw/addon-stage",
+      "@lincyaw/addon-motion"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {},
+      "notebook": {},
+      "lecture": {}
+    },
+    "tags": [
+      "教程"
+    ]
+  },
+  "sectionOrder": [
+    "start",
+    "script",
+    "timing",
+    "timeline",
+    "silent",
+    "voices",
+    "recording",
+    "media-editing",
+    "deliver"
+  ],
+  "sections": {
+    "start": {
+      "id": "start",
+      "title": "开始之前",
+      "level": 1,
+      "children": [
+        "text-1"
+      ],
+      "stepOrder": [
+        "start-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "script": {
+      "id": "script",
+      "title": "讲稿里的读音、动作与停顿",
+      "level": 1,
+      "children": [
+        "text-4",
+        "production-counter"
+      ],
+      "stepOrder": [
+        "script-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "timing": {
+      "id": "timing",
+      "title": "随动画讲，还是动画后讲",
+      "level": 1,
+      "children": [
+        "timing-instructions",
+        "timing-scene"
+      ],
+      "stepOrder": [
+        "timing-during",
+        "timing-after"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "timeline": {
+      "id": "timeline",
+      "title": "在时间线上预览",
+      "level": 1,
+      "children": [
+        "timeline-practice"
+      ],
+      "stepOrder": [
+        "timeline-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "silent": {
+      "id": "silent",
+      "title": "做一份静音讲授",
+      "level": 1,
+      "children": [
+        "silent-practice"
+      ],
+      "stepOrder": [
+        "silent-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "voices": {
+      "id": "voices",
+      "title": "选择音色，生成配音",
+      "level": 1,
+      "children": [
+        "text-6"
+      ],
+      "stepOrder": [
+        "voices-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "recording": {
+      "id": "recording",
+      "title": "用自己的声音录音",
+      "level": 1,
+      "children": [
+        "text-13"
+      ],
+      "stepOrder": [
+        "recording-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "media-editing": {
+      "id": "media-editing",
+      "title": "加入音频片段",
+      "level": 1,
+      "children": [
+        "text-16"
+      ],
+      "stepOrder": [
+        "media-editing-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "deliver": {
+      "id": "deliver",
+      "title": "导出视频",
+      "level": 1,
+      "children": [
+        "text-19"
+      ],
+      "stepOrder": [
+        "deliver-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "blocks": {
+    "text-1": {
+      "id": "text-1",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-1-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "讲稿决定念什么、何时动作、在哪停顿。本教程静音；要听声音，打开“冒泡排序”。"
+            }
+          ]
+        }
+      ]
+    },
+    "production-counter": {
+      "id": "production-counter",
+      "type": "component",
+      "definitionId": "action-definition",
+      "parameters": {
+        "label": "讲稿动作",
+        "targetId": "production-action"
+      }
+    },
+    "text-4": {
+      "id": "text-4",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-4-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "本步讲稿带三种标记：读音（SQL 读作 sequel）、动作（计数器加一）、停顿 240 毫秒。点工具栏“字幕”查看。"
+            }
+          ]
+        }
+      ]
+    },
+    "timing-scene": {
+      "id": "timing-scene",
+      "type": "component",
+      "definitionId": "timing-definition",
+      "parameters": {
+        "value": 25
+      }
+    },
+    "text-6": {
+      "id": "text-6",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-6-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "text-6-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "text-6-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "在“设置 › 语音服务”中填写服务密钥。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "text-6-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "text-6-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "“视频制作”中点“选择音色”，选定范围：本步、本页或整份文稿。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "text-6-l0-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "text-6-l0-2-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点“播放”：缺少的配音自动生成；或点“生成配音”一次备齐。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text-13": {
+      "id": "text-13",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-13-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "text-13-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "text-13-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "在“原音频”卡点“开始录音”，允许使用麦克风。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "text-13-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "text-13-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点“停止录音”，试听后“保存为音频素材”。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "text-13-l0-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "text-13-l0-2-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "选中录音，点“采用为本步配音”。配置转写服务后还能“采用讲稿”。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text-16": {
+      "id": "text-16",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-16-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "text-16-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "text-16-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "在“音频片段”中导入本地音频。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "text-16-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "text-16-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "设置入点、出点、延后与音量，点“采用到本步”。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "text-19": {
+      "id": "text-19",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-19-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "在“视频制作”中点“导出 › 导出视频”，得到带字幕的讲授视频。"
+            }
+          ]
+        }
+      ]
+    },
+    "timing-instructions": {
+      "id": "timing-instructions",
+      "type": "text",
+      "content": [
+        {
+          "id": "timing-instructions-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "第一步随动画讲，第二步等动画结束再讲。在讲稿栏“播放时机”中切换。"
+            }
+          ]
+        }
+      ]
+    },
+    "timeline-practice": {
+      "id": "timeline-practice",
+      "type": "text",
+      "content": [
+        {
+          "id": "timeline-practice-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "timeline-practice-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "timeline-practice-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "打开“冒泡排序”，点工具栏“视频制作”。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "timeline-practice-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "timeline-practice-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点时间线上的某一步跳过去，拖动播放头精确定位。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "timeline-practice-l0-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "timeline-practice-l0-2-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点“播放”，把“播放速度”设为 1.5 倍。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "silent-practice": {
+      "id": "silent-practice",
+      "type": "text",
+      "content": [
+        {
+          "id": "silent-practice-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "silent-practice-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "silent-practice-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "新建一份文稿，在讲稿里写一句话。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "silent-practice-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "silent-practice-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "进入“视频制作”，“选择音色”中把“声音来源”设为“静音”。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "silent-practice-l0-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "silent-practice-l0-2-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "最短停留设为 2000 毫秒，点“播放”：只有字幕按时推进。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "start-step": {
+      "id": "start-step",
+      "sectionId": "start",
+      "visuals": [
+        {
+          "blockId": "text-1",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "start-narration"
+      ]
+    },
+    "script-step": {
+      "id": "script-step",
+      "sectionId": "script",
+      "visuals": [
+        {
+          "blockId": "text-4",
+          "visible": true
+        },
+        {
+          "blockId": "production-counter",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "script-intro"
+      ]
+    },
+    "timing-during": {
+      "id": "timing-during",
+      "sectionId": "timing",
+      "visuals": [
+        {
+          "blockId": "timing-scene",
+          "visible": true,
+          "state": "during",
+          "parameters": {
+            "value": 25
+          }
+        },
+        {
+          "blockId": "timing-instructions",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "timing-script-0"
+      ]
+    },
+    "timing-after": {
+      "id": "timing-after",
+      "sectionId": "timing",
+      "visuals": [
+        {
+          "blockId": "timing-scene",
+          "visible": true,
+          "state": "after",
+          "parameters": {
+            "value": 75
+          }
+        },
+        {
+          "blockId": "timing-instructions",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "timing-script-1"
+      ]
+    },
+    "voices-step": {
+      "id": "voices-step",
+      "sectionId": "voices",
+      "visuals": [
+        {
+          "blockId": "text-6",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "voices-narration"
+      ]
+    },
+    "recording-step": {
+      "id": "recording-step",
+      "sectionId": "recording",
+      "visuals": [
+        {
+          "blockId": "text-13",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "recording-narration"
+      ]
+    },
+    "media-editing-step": {
+      "id": "media-editing-step",
+      "sectionId": "media-editing",
+      "visuals": [
+        {
+          "blockId": "text-16",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "media-editing-narration"
+      ]
+    },
+    "deliver-step": {
+      "id": "deliver-step",
+      "sectionId": "deliver",
+      "visuals": [
+        {
+          "blockId": "text-19",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "deliver-narration"
+      ]
+    },
+    "timeline-step": {
+      "id": "timeline-step",
+      "sectionId": "timeline",
+      "visuals": [
+        {
+          "blockId": "timeline-practice",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "timeline-narration"
+      ]
+    },
+    "silent-step": {
+      "id": "silent-step",
+      "sectionId": "silent",
+      "visuals": [
+        {
+          "blockId": "silent-practice",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "silent-narration"
+      ]
+    }
+  },
+  "narrations": {
+    "script-intro": {
+      "id": "script-intro",
+      "content": [
+        {
+          "type": "text",
+          "text": "读音标记让 "
+        },
+        {
+          "type": "pronunciation",
+          "display": "SQL",
+          "spoken": "sequel"
+        },
+        {
+          "type": "text",
+          "text": " 按指定的读法念出来。"
+        },
+        {
+          "id": "add-cue",
+          "type": "cue",
+          "action": "call",
+          "target": {
+            "blockId": "production-counter"
+          },
+          "parameters": {
+            "arg": "add"
+          }
+        },
+        {
+          "type": "text",
+          "text": "动作标记一到，计数器就加一。"
+        },
+        {
+          "id": "pause-cue",
+          "type": "cue",
+          "action": "pause"
+        },
+        {
+          "type": "text",
+          "text": "停顿过后，配音接着往下念。"
+        }
+      ]
+    },
+    "timing-script-0": {
+      "id": "timing-script-0",
+      "content": [
+        {
+          "type": "text",
+          "text": "这一句和动画同时开始，适合讲解正在发生的变化。"
+        }
+      ]
+    },
+    "timing-script-1": {
+      "id": "timing-script-1",
+      "content": [
+        {
+          "type": "text",
+          "text": "这一句等动画结束才开始，适合评论变化的结果。"
+        }
+      ]
+    },
+    "start-narration": {
+      "id": "start-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "讲授视频由讲稿驱动。讲稿决定念什么、何时触发动作、在哪里停。配音可以用 AI、用录音，也可以静音。"
+        }
+      ]
+    },
+    "timeline-narration": {
+      "id": "timeline-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "时间线把画面、配音和字幕排成三条轨道。点一下某一步就跳过去，拖动播放头可以细调位置。"
+        }
+      ]
+    },
+    "silent-narration": {
+      "id": "silent-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "静音讲授没有声音，只放字幕。每一步至少停两秒，字幕按时往下走。可以先排好节奏，再配音。"
+        }
+      ]
+    },
+    "voices-narration": {
+      "id": "voices-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "AI 配音要先填语音服务的密钥。音色可以只用于一步、一页，或整份文稿。播放时缺少的配音会自动生成。"
+        }
+      ]
+    },
+    "recording-narration": {
+      "id": "recording-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "用自己的声音，就在原音频卡里录音，保存成素材，再采用为这一步的配音。录音还能转写成讲稿。"
+        }
+      ]
+    },
+    "media-editing-narration": {
+      "id": "media-editing-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "音频片段和配音同时播放。导入本地音频，截取一段，调好延后和音量，原文件不会被改动。"
+        }
+      ]
+    },
+    "deliver-narration": {
+      "id": "deliver-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "设置好配音或静音，就能导出带字幕的视频。声音、字幕和动作都来自讲稿；改了讲稿，重新配音再导出即可。"
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "action-definition": {
+      "id": "action-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "components/ActionCounter.tsx"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "显示文字"
+          },
+          "targetId": {
+            "type": "string",
+            "title": "交互目标标识",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "label",
+          "targetId"
+        ]
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "讲稿可以让计数器加一。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "timing-definition": {
+      "id": "timing-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/semantic.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "数值"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "states": [
+        {
+          "id": "during",
+          "title": "随动画讲"
+        },
+        {
+          "id": "after",
+          "title": "结束后讲"
+        }
+      ],
+      "data": {
+        "durations": [
+          1200,
+          1200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "第一步随动画讲，第二步等待动画结束再讲。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "none"
+      },
+      "minimumHoldMs": 800,
+      "trailingPauseMs": 200
+    },
+    "stepOverrides": {
+      "timing-during": {
+        "narrationStart": "with-animation",
+        "minimumHoldMs": 1600,
+        "trailingPauseMs": 300
+      },
+      "timing-after": {
+        "narrationStart": "after-animation",
+        "minimumHoldMs": 1600,
+        "trailingPauseMs": 300
+      }
+    },
+    "mediaClips": [],
+    "cueTimings": {
+      "pause-cue": {
+        "pauseMs": 240
+      }
+    }
+  }
+}

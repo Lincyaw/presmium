@@ -1,0 +1,965 @@
+{
+  "schemaVersion": 2,
+  "id": "presmium-showcase-steps",
+  "placement": {
+    "parent": null,
+    "rank": "a2"
+  },
+  "metadata": {
+    "title": "步骤与动画",
+    "lang": "zh-CN",
+    "description": "逐项揭示、继承上一步、动画状态与参数、D3 数据绑定、交互与光标提示。",
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-guide",
+      "@lincyaw/addon-lecture",
+      "@lincyaw/addon-speech"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {},
+      "notebook": {},
+      "lecture": {}
+    },
+    "tags": [
+      "教程"
+    ]
+  },
+  "sectionOrder": [
+    "reveal",
+    "inherits",
+    "semantic",
+    "d3",
+    "guidance"
+  ],
+  "sections": {
+    "reveal": {
+      "id": "reveal",
+      "title": "逐项揭示",
+      "level": 1,
+      "children": [
+        "reveal-intro",
+        "reveal-list"
+      ],
+      "stepOrder": [
+        "reveal-one",
+        "reveal-two",
+        "reveal-three"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          }
+        }
+      }
+    },
+    "inherits": {
+      "id": "inherits",
+      "title": "继承上一步",
+      "level": 1,
+      "children": [
+        "inherits-intro",
+        "inherit-input",
+        "inherit-explanation"
+      ],
+      "stepOrder": [
+        "inherits-step",
+        "inherits-explain"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "semantic": {
+      "id": "semantic",
+      "title": "动画状态与参数",
+      "level": 1,
+      "children": [
+        "text-9",
+        "semantic-scene"
+      ],
+      "stepOrder": [
+        "semantic-ready",
+        "semantic-compare",
+        "semantic-complete"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "d3": {
+      "id": "d3",
+      "title": "D3 数据绑定",
+      "level": 1,
+      "children": [
+        "d3-intro",
+        "d3-scene"
+      ],
+      "stepOrder": [
+        "d3-dataviz",
+        "d3-datajoin",
+        "d3-enter",
+        "d3-exit"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "guidance": {
+      "id": "guidance",
+      "title": "交互与光标提示",
+      "level": 1,
+      "children": [
+        "guidance-intro",
+        "guide-counter",
+        "guide-cursor",
+        "guide-spot",
+        "guide-hint"
+      ],
+      "stepOrder": [
+        "guidance-move",
+        "guidance-hover",
+        "guidance-click"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "blocks": {
+    "reveal-list": {
+      "id": "reveal-list",
+      "type": "text",
+      "content": [
+        {
+          "id": "reveal-items",
+          "type": "list",
+          "ordered": false,
+          "children": [
+            {
+              "id": "reveal-item-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "paragraph-4",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "先给出问题"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "reveal-item-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "paragraph-5",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "再比较方案"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "reveal-item-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "paragraph-6",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "最后总结理由"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "reveal": {
+        "type": "items",
+        "order": [
+          "reveal-item-0",
+          "reveal-item-1",
+          "reveal-item-2"
+        ]
+      }
+    },
+    "inherit-input": {
+      "id": "inherit-input",
+      "type": "text",
+      "content": [
+        {
+          "id": "paragraph-7",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "输入：[3, 1, 2]。"
+            }
+          ]
+        }
+      ]
+    },
+    "inherit-explanation": {
+      "id": "inherit-explanation",
+      "type": "text",
+      "content": [
+        {
+          "id": "paragraph-8",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "规则：每次只比较相邻的两个值。"
+            }
+          ]
+        }
+      ]
+    },
+    "semantic-scene": {
+      "id": "semantic-scene",
+      "type": "component",
+      "definitionId": "semantic-definition",
+      "parameters": {
+        "value": 20
+      }
+    },
+    "text-9": {
+      "id": "text-9",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-9-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "每一步选定动画的一个状态和参数。"
+            }
+          ]
+        }
+      ]
+    },
+    "d3-scene": {
+      "id": "d3-scene",
+      "type": "component",
+      "definitionId": "d3-definition",
+      "parameters": {}
+    },
+    "guide-counter": {
+      "id": "guide-counter",
+      "type": "component",
+      "definitionId": "counter-definition",
+      "parameters": {
+        "label": "提示目标",
+        "targetId": "feature-action"
+      }
+    },
+    "guide-cursor": {
+      "id": "guide-cursor",
+      "type": "component",
+      "definitionId": "guide-cursor-definition",
+      "parameters": {
+        "path": [
+          {
+            "to": "#feature-action-add",
+            "action": "move",
+            "at": 0
+          },
+          {
+            "to": "#feature-action-add",
+            "action": "hover",
+            "at": 1
+          },
+          {
+            "to": "#feature-action-add",
+            "action": "click",
+            "at": 2
+          }
+        ]
+      }
+    },
+    "guide-spot": {
+      "id": "guide-spot",
+      "type": "component",
+      "definitionId": "guide-spot-definition",
+      "parameters": {
+        "target": "#feature-action-add",
+        "until": 3,
+        "title": "加一次",
+        "text": "聚光标出要点的按钮。"
+      }
+    },
+    "guide-hint": {
+      "id": "guide-hint",
+      "type": "component",
+      "definitionId": "guide-hint-definition",
+      "parameters": {
+        "target": "#feature-action-reset",
+        "until": 3,
+        "title": "重置",
+        "text": "清零后重新开始。"
+      }
+    },
+    "d3-intro": {
+      "id": "d3-intro",
+      "type": "text",
+      "content": [
+        {
+          "id": "d3-intro-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "每一步换一个单词，看字母更新、进入与退出。"
+            }
+          ]
+        }
+      ]
+    },
+    "guidance-intro": {
+      "id": "guidance-intro",
+      "type": "text",
+      "content": [
+        {
+          "id": "guidance-intro-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "计数器可以直接点；光标、聚光与提示框按步骤指出该点哪里。"
+            }
+          ]
+        }
+      ]
+    },
+    "reveal-intro": {
+      "id": "reveal-intro",
+      "type": "text",
+      "content": [
+        {
+          "id": "reveal-intro-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "按 → 前进、← 后退：列表逐项出现。跳到任一步，画面立即还原。"
+            }
+          ]
+        }
+      ]
+    },
+    "inherits-intro": {
+      "id": "inherits-intro",
+      "type": "text",
+      "content": [
+        {
+          "id": "inherits-intro-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "第二步继承第一步，只写变化：显示“规则”。"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "reveal-one": {
+      "id": "reveal-one",
+      "sectionId": "reveal",
+      "title": "先给出问题",
+      "visuals": [
+        {
+          "blockId": "reveal-intro",
+          "visible": true
+        },
+        {
+          "blockId": "reveal-list",
+          "visible": true,
+          "parameters": {
+            "revealedItems": 1
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "reveal-two": {
+      "id": "reveal-two",
+      "sectionId": "reveal",
+      "title": "再比较方案",
+      "visuals": [
+        {
+          "blockId": "reveal-intro",
+          "visible": true
+        },
+        {
+          "blockId": "reveal-list",
+          "visible": true,
+          "parameters": {
+            "revealedItems": 2
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "reveal-three": {
+      "id": "reveal-three",
+      "sectionId": "reveal",
+      "title": "最后总结理由",
+      "visuals": [
+        {
+          "blockId": "reveal-intro",
+          "visible": true
+        },
+        {
+          "blockId": "reveal-list",
+          "visible": true,
+          "parameters": {
+            "revealedItems": 3
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "inherits-step": {
+      "id": "inherits-step",
+      "sectionId": "inherits",
+      "visuals": [
+        {
+          "blockId": "inherits-intro",
+          "visible": true
+        },
+        {
+          "blockId": "inherit-input",
+          "visible": true
+        },
+        {
+          "blockId": "inherit-explanation",
+          "visible": false
+        }
+      ],
+      "narrationIds": []
+    },
+    "inherits-explain": {
+      "id": "inherits-explain",
+      "sectionId": "inherits",
+      "inherits": "inherits-step",
+      "visuals": [
+        {
+          "blockId": "inherit-explanation",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "semantic-ready": {
+      "id": "semantic-ready",
+      "sectionId": "semantic",
+      "title": "准备",
+      "visuals": [
+        {
+          "blockId": "text-9",
+          "visible": true
+        },
+        {
+          "blockId": "semantic-scene",
+          "visible": true,
+          "state": "ready",
+          "parameters": {
+            "value": 20
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "semantic-compare": {
+      "id": "semantic-compare",
+      "sectionId": "semantic",
+      "title": "比较",
+      "visuals": [
+        {
+          "blockId": "text-9",
+          "visible": true
+        },
+        {
+          "blockId": "semantic-scene",
+          "visible": true,
+          "state": "compare",
+          "parameters": {
+            "value": 55
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "semantic-complete": {
+      "id": "semantic-complete",
+      "sectionId": "semantic",
+      "title": "完成",
+      "visuals": [
+        {
+          "blockId": "text-9",
+          "visible": true
+        },
+        {
+          "blockId": "semantic-scene",
+          "visible": true,
+          "state": "complete",
+          "parameters": {
+            "value": 90
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "d3-dataviz": {
+      "id": "d3-dataviz",
+      "sectionId": "d3",
+      "visuals": [
+        {
+          "blockId": "d3-intro",
+          "visible": true
+        },
+        {
+          "blockId": "d3-scene",
+          "visible": true,
+          "state": "dataviz"
+        }
+      ],
+      "narrationIds": []
+    },
+    "d3-datajoin": {
+      "id": "d3-datajoin",
+      "sectionId": "d3",
+      "visuals": [
+        {
+          "blockId": "d3-intro",
+          "visible": true
+        },
+        {
+          "blockId": "d3-scene",
+          "visible": true,
+          "state": "datajoin"
+        }
+      ],
+      "narrationIds": []
+    },
+    "d3-enter": {
+      "id": "d3-enter",
+      "sectionId": "d3",
+      "visuals": [
+        {
+          "blockId": "d3-intro",
+          "visible": true
+        },
+        {
+          "blockId": "d3-scene",
+          "visible": true,
+          "state": "enter"
+        }
+      ],
+      "narrationIds": []
+    },
+    "d3-exit": {
+      "id": "d3-exit",
+      "sectionId": "d3",
+      "visuals": [
+        {
+          "blockId": "d3-intro",
+          "visible": true
+        },
+        {
+          "blockId": "d3-scene",
+          "visible": true,
+          "state": "exit"
+        }
+      ],
+      "narrationIds": []
+    },
+    "guidance-move": {
+      "id": "guidance-move",
+      "sectionId": "guidance",
+      "visuals": [
+        {
+          "blockId": "guidance-intro",
+          "visible": true
+        },
+        {
+          "blockId": "guide-counter",
+          "visible": true
+        },
+        {
+          "blockId": "guide-cursor",
+          "visible": true,
+          "state": "waypoint-0"
+        },
+        {
+          "blockId": "guide-spot",
+          "visible": true
+        },
+        {
+          "blockId": "guide-hint",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "guidance-hover": {
+      "id": "guidance-hover",
+      "sectionId": "guidance",
+      "visuals": [
+        {
+          "blockId": "guidance-intro",
+          "visible": true
+        },
+        {
+          "blockId": "guide-counter",
+          "visible": true
+        },
+        {
+          "blockId": "guide-cursor",
+          "visible": true,
+          "state": "waypoint-1"
+        },
+        {
+          "blockId": "guide-spot",
+          "visible": true
+        },
+        {
+          "blockId": "guide-hint",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "guidance-click": {
+      "id": "guidance-click",
+      "sectionId": "guidance",
+      "visuals": [
+        {
+          "blockId": "guidance-intro",
+          "visible": true
+        },
+        {
+          "blockId": "guide-counter",
+          "visible": true
+        },
+        {
+          "blockId": "guide-cursor",
+          "visible": true,
+          "state": "waypoint-2"
+        },
+        {
+          "blockId": "guide-spot",
+          "visible": true
+        },
+        {
+          "blockId": "guide-hint",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    }
+  },
+  "narrations": {},
+  "assets": {},
+  "definitions": {
+    "semantic-definition": {
+      "id": "semantic-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/semantic.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "数值",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "states": [
+        {
+          "id": "ready",
+          "title": "准备"
+        },
+        {
+          "id": "compare",
+          "title": "比较"
+        },
+        {
+          "id": "complete",
+          "title": "完成"
+        }
+      ],
+      "data": {
+        "durations": [
+          1200,
+          1200,
+          1200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "准备 20 → 比较 55 → 完成 90。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "d3-definition": {
+      "id": "d3-definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/data-join.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "dataviz"
+        },
+        {
+          "id": "datajoin"
+        },
+        {
+          "id": "enter"
+        },
+        {
+          "id": "exit"
+        }
+      ],
+      "data": {
+        "durations": [
+          1200,
+          1200,
+          1200,
+          1200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "dataviz → datajoin → enter → exit：字母依次保留、加入和退出。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "counter-definition": {
+      "id": "counter-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "components/ActionCounter.tsx"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "显示文字"
+          },
+          "targetId": {
+            "type": "string",
+            "title": "交互目标标识",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "label",
+          "targetId"
+        ]
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "可点击的计数器。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "guide-cursor-definition": {
+      "id": "guide-cursor-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.guide",
+        "name": "PmCursor"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "waypoint-0"
+        },
+        {
+          "id": "waypoint-1"
+        },
+        {
+          "id": "waypoint-2"
+        }
+      ],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "光标依次移动到按钮、停留并提示点击。"
+                }
+              ]
+            }
+          ]
+        },
+        "layer": "overlay"
+      }
+    },
+    "guide-spot-definition": {
+      "id": "guide-spot-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.guide",
+        "name": "PmSpotlight"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "标题"
+          },
+          "text": {
+            "type": "string",
+            "title": "提示文字"
+          }
+        }
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "提示计数按钮。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "guide-hint-definition": {
+      "id": "guide-hint-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.guide",
+        "name": "PmHint"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "标题"
+          },
+          "text": {
+            "type": "string",
+            "title": "提示文字"
+          }
+        }
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "重置按钮可以清零。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "none"
+      }
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}

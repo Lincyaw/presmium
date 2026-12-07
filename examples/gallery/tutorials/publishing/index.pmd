@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 2,
+  "id": "presmium-showcase-publishing",
+  "placement": {
+    "parent": null,
+    "rank": "a6"
+  },
+  "metadata": {
+    "title": "阅读与发布",
+    "lang": "zh-CN",
+    "description": "搜索与脚注、读者工具、按媒介输出、网页组件与导出。",
+    "plugins": [
+      "@lincyaw/addon-publish",
+      "@lincyaw/addon-stage",
+      "@lincyaw/addon-assistant",
+      "./plugin"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {},
+      "notebook": {}
+    },
+    "translations": {
+      "en": "locales/en/index.pmd"
+    },
+    "tags": [
+      "教程"
+    ]
+  },
+  "sectionOrder": [
+    "reading",
+    "offline",
+    "scope",
+    "extension",
+    "export"
+  ],
+  "sections": {
+    "reading": {
+      "id": "reading",
+      "title": "搜索与脚注",
+      "level": 1,
+      "children": [
+        "text-7"
+      ],
+      "stepOrder": [
+        "reading-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "scope": {
+      "id": "scope",
+      "title": "按媒介输出",
+      "level": 1,
+      "children": [
+        "text-18",
+        "web-only",
+        "notebook-only",
+        "slides-only"
+      ],
+      "stepOrder": [
+        "scope-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "extension": {
+      "id": "extension",
+      "title": "网页组件",
+      "level": 1,
+      "children": [
+        "text-20",
+        "text-23"
+      ],
+      "stepOrder": [
+        "extension-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "offline": {
+      "id": "offline",
+      "title": "读者工具",
+      "level": 1,
+      "children": [
+        "text-24",
+        "contrast"
+      ],
+      "stepOrder": [
+        "offline-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "export": {
+      "id": "export",
+      "title": "导出",
+      "level": 1,
+      "children": [
+        "text-33",
+        "export-commands"
+      ],
+      "stepOrder": [
+        "export-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "blocks": {
+    "text-7": {
+      "id": "text-7",
+      "type": "text",
+      "content": [
+        {
+          "id": "paragraph-4",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "网页提供全文搜索：搜索“星河笔记”，结果会定位到这一句。"
+            },
+            {
+              "type": "extension",
+              "kind": "presmium.mdast",
+              "schemaVersion": 1,
+              "data": {
+                "node": {
+                  "type": "footnoteReference",
+                  "identifier": "reading-footnote",
+                  "label": "reading-footnote"
+                }
+              },
+              "fallback": "[注]"
+            }
+          ]
+        },
+        {
+          "id": "paragraph-5",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "页内链接可以跳到文稿的任一页，例如"
+            },
+            {
+              "type": "link",
+              "href": "#scope",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "“按媒介输出”"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "。"
+            }
+          ]
+        },
+        {
+          "id": "footnote-definition",
+          "type": "extension",
+          "kind": "presmium.mdast",
+          "schemaVersion": 1,
+          "data": {
+            "node": {
+              "type": "footnoteDefinition",
+              "identifier": "reading-footnote",
+              "label": "reading-footnote",
+              "children": [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "脚注适合放出处与补充说明：读者需要时再看，正文读起来不被打断。"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "fallback": [
+            {
+              "id": "paragraph-6",
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "脚注适合放出处与补充说明：读者需要时再看，正文读起来不被打断。"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "only": [
+        "web",
+        "notebook"
+      ]
+    },
+    "web-only": {
+      "id": "web-only",
+      "type": "text",
+      "content": [
+        {
+          "id": "paragraph-15",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "这一段只在网页中显示。"
+            }
+          ]
+        }
+      ],
+      "only": [
+        "web"
+      ]
+    },
+    "notebook-only": {
+      "id": "notebook-only",
+      "type": "text",
+      "content": [
+        {
+          "id": "paragraph-16",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "这一段只在 notebook 中显示。"
+            }
+          ]
+        }
+      ],
+      "only": [
+        "notebook"
+      ]
+    },
+    "text-18": {
+      "id": "text-18",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-18-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "only",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " 决定内容块出现在哪些媒介：在网页、notebook 与幻灯片之间切换，看下面哪段出现。"
+            }
+          ]
+        }
+      ]
+    },
+    "text-20": {
+      "id": "text-20",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-20-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "本文稿自带的插件注册了下面这个计数器组件。"
+            }
+          ]
+        }
+      ]
+    },
+    "text-23": {
+      "id": "text-23",
+      "type": "text",
+      "content": [
+        {
+          "id": "web-component-node",
+          "type": "extension",
+          "kind": "presmium.mdast",
+          "schemaVersion": 1,
+          "data": {
+            "node": {
+              "type": "html",
+              "value": "<presmium-feature-counter label=\"Web Component\" start=\"2\"></presmium-feature-counter>"
+            }
+          },
+          "fallback": [
+            {
+              "id": "paragraph-22",
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Web Component 计数器，初值 2，点击后增加。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "contrast": {
+      "id": "contrast",
+      "type": "component",
+      "definitionId": "contrast-definition",
+      "parameters": {}
+    },
+    "text-24": {
+      "id": "text-24",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-24-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "右上角可以切换高对比度和语言（本文有英文版），也可以向 AI 提问。网页可离线阅读。"
+            }
+          ]
+        }
+      ]
+    },
+    "text-33": {
+      "id": "text-33",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-33-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "一份 index.pmd 导出网页、notebook、学生版、PDF、图片与 PowerPoint："
+            }
+          ]
+        }
+      ]
+    },
+    "export-commands": {
+      "id": "export-commands",
+      "type": "code",
+      "language": "shell",
+      "value": "presmium build tutorials/publishing --to web,notebook\npresmium build tutorials/publishing --to web --audience student\n# presmium-export --help 查看 PDF、图片与 PowerPoint 导出"
+    },
+    "slides-only": {
+      "id": "slides-only",
+      "type": "text",
+      "content": [
+        {
+          "id": "slides-only-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "这一行只在幻灯片中显示：幻灯片放关键词，网页与 notebook 放完整段落。"
+            }
+          ]
+        }
+      ],
+      "only": [
+        "slides",
+        "lecture"
+      ]
+    }
+  },
+  "steps": {
+    "reading-step": {
+      "id": "reading-step",
+      "sectionId": "reading",
+      "visuals": [
+        {
+          "blockId": "text-7",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "scope-step": {
+      "id": "scope-step",
+      "sectionId": "scope",
+      "visuals": [
+        {
+          "blockId": "text-18",
+          "visible": true
+        },
+        {
+          "blockId": "web-only",
+          "visible": true
+        },
+        {
+          "blockId": "notebook-only",
+          "visible": true
+        },
+        {
+          "blockId": "slides-only",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "extension-step": {
+      "id": "extension-step",
+      "sectionId": "extension",
+      "visuals": [
+        {
+          "blockId": "text-20",
+          "visible": true
+        },
+        {
+          "blockId": "text-23",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "offline-step": {
+      "id": "offline-step",
+      "sectionId": "offline",
+      "visuals": [
+        {
+          "blockId": "text-24",
+          "visible": true
+        },
+        {
+          "blockId": "contrast",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "export-step": {
+      "id": "export-step",
+      "sectionId": "export",
+      "visuals": [
+        {
+          "blockId": "text-33",
+          "visible": true
+        },
+        {
+          "blockId": "export-commands",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    }
+  },
+  "narrations": {},
+  "assets": {},
+  "definitions": {
+    "contrast-definition": {
+      "id": "contrast-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.publish",
+        "name": "PmContrastToggle"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "网页支持高对比度模式。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "none"
+      }
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}

@@ -1,0 +1,882 @@
+{
+  "schemaVersion": 2,
+  "id": "presmium-showcase-classroom",
+  "placement": {
+    "parent": null,
+    "rank": "a5"
+  },
+  "metadata": {
+    "title": "放映与课堂",
+    "lang": "zh-CN",
+    "description": "放映与演讲者视图、测验、预测、代码练习、课堂提问与投票、教师版与学生版。",
+    "plugins": [
+      "@lincyaw/addon-classroom",
+      "@lincyaw/addon-session",
+      "@lincyaw/addon-exec",
+      "@lincyaw/addon-stage"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {},
+      "notebook": {}
+    },
+    "tags": [
+      "教程"
+    ]
+  },
+  "sectionOrder": [
+    "present",
+    "quiz",
+    "prediction",
+    "exercise",
+    "questions",
+    "teacher"
+  ],
+  "sections": {
+    "quiz": {
+      "id": "quiz",
+      "title": "单选与多选",
+      "level": 1,
+      "children": [
+        "text-6",
+        "quiz-widget",
+        "multi-quiz"
+      ],
+      "stepOrder": [
+        "quiz-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "prediction": {
+      "id": "prediction",
+      "title": "先预测，再揭晓",
+      "level": 1,
+      "children": [
+        "text-9",
+        "prediction-widget"
+      ],
+      "stepOrder": [
+        "prediction-step",
+        "prediction-reveal"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "exercise": {
+      "id": "exercise",
+      "title": "代码练习",
+      "level": 1,
+      "children": [
+        "text-12",
+        "exercise-widget"
+      ],
+      "stepOrder": [
+        "exercise-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "questions": {
+      "id": "questions",
+      "title": "课堂：提问、投票与跟随",
+      "level": 1,
+      "children": [
+        "questions-text",
+        "question-target",
+        "questions-widget",
+        "pulse"
+      ],
+      "stepOrder": [
+        "questions-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "teacher": {
+      "id": "teacher",
+      "title": "教师版与学生版",
+      "level": 1,
+      "children": [
+        "teacher-note",
+        "text-23"
+      ],
+      "stepOrder": [
+        "teacher-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "present": {
+      "id": "present",
+      "title": "放映与演讲者视图",
+      "level": 1,
+      "children": [
+        "present-text"
+      ],
+      "stepOrder": [
+        "present-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "blocks": {
+    "quiz-prompt": {
+      "id": "quiz-prompt",
+      "type": "text",
+      "content": [
+        {
+          "id": "sr-2",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "冒泡排序完成一趟后，哪个元素一定在正确位置？"
+            }
+          ]
+        }
+      ]
+    },
+    "quiz-widget": {
+      "id": "quiz-widget",
+      "type": "component",
+      "definitionId": "quiz-widget-definition",
+      "parameters": {
+        "options": [
+          "最大的元素",
+          "最小的元素",
+          "第一个元素"
+        ],
+        "correct": [
+          0
+        ]
+      },
+      "children": [
+        "quiz-prompt"
+      ]
+    },
+    "multi-prompt": {
+      "id": "multi-prompt",
+      "type": "text",
+      "content": [
+        {
+          "id": "sr-3",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "下面哪些是稳定的排序算法？"
+            }
+          ]
+        }
+      ]
+    },
+    "multi-quiz": {
+      "id": "multi-quiz",
+      "type": "component",
+      "definitionId": "multi-quiz-definition",
+      "parameters": {
+        "options": [
+          "冒泡排序",
+          "归并排序",
+          "快速排序"
+        ],
+        "correct": [
+          0,
+          1
+        ]
+      },
+      "children": [
+        "multi-prompt"
+      ]
+    },
+    "text-6": {
+      "id": "text-6",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-6-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "选好答案提交，立即看到正误。"
+            }
+          ]
+        }
+      ]
+    },
+    "prediction-answer": {
+      "id": "prediction-answer",
+      "type": "text",
+      "content": [
+        {
+          "id": "paragraph-8",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "答案是 6：0 + 1 + 2 + 3 = 6。"
+            }
+          ]
+        }
+      ]
+    },
+    "prediction-widget": {
+      "id": "prediction-widget",
+      "type": "component",
+      "definitionId": "prediction-widget-definition",
+      "parameters": {
+        "question": "total = 0，依次累加 1、2、3，最后是多少？",
+        "choices": [
+          "3",
+          "6",
+          "9"
+        ],
+        "reveal": [
+          "prediction-answer"
+        ]
+      },
+      "children": [
+        "prediction-answer"
+      ]
+    },
+    "text-9": {
+      "id": "text-9",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-9-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "先提交你的预测，下一步才揭晓答案。"
+            }
+          ]
+        }
+      ]
+    },
+    "exercise-prompt": {
+      "id": "exercise-prompt",
+      "type": "text",
+      "content": [
+        {
+          "id": "sr-6",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "实现 square(n)，返回 n 的平方。"
+            }
+          ]
+        }
+      ]
+    },
+    "exercise-widget": {
+      "id": "exercise-widget",
+      "type": "component",
+      "definitionId": "exercise-widget-definition",
+      "parameters": {
+        "lang": "python",
+        "starter": "def square(n):\n    return n",
+        "checks": "assert square(2) == 4, \"2 的平方应为 4\"\nassert square(-3) == 9, \"负数的平方也为正\""
+      },
+      "children": [
+        "exercise-prompt"
+      ]
+    },
+    "text-12": {
+      "id": "text-12",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-12-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "补全 "
+            },
+            {
+              "type": "text",
+              "text": "square(n)",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "，点“校验”运行用例。"
+            }
+          ]
+        }
+      ]
+    },
+    "question-target": {
+      "id": "question-target",
+      "type": "text",
+      "content": [
+        {
+          "id": "sr-8",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "选中这段文字，即可针对它向主讲提问。"
+            }
+          ]
+        }
+      ]
+    },
+    "question-prompt": {
+      "id": "question-prompt",
+      "type": "text",
+      "content": [
+        {
+          "id": "sr-9",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "哪里还不清楚？"
+            }
+          ]
+        }
+      ]
+    },
+    "questions-widget": {
+      "id": "questions-widget",
+      "type": "component",
+      "definitionId": "questions-widget-definition",
+      "parameters": {
+        "target": "question-target"
+      },
+      "children": [
+        "question-prompt"
+      ]
+    },
+    "pulse": {
+      "id": "pulse",
+      "type": "component",
+      "definitionId": "pulse-definition",
+      "parameters": {
+        "question": "这一节你理解了吗？",
+        "levels": [
+          "完全理解",
+          "还需要一个例子",
+          "需要帮助"
+        ]
+      }
+    },
+    "teacher-note": {
+      "id": "teacher-note",
+      "type": "text",
+      "content": [
+        {
+          "id": "paragraph-22",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "教师提示：先请学生陈述思路，再展示答案。"
+            }
+          ]
+        }
+      ],
+      "audience": [
+        "teacher"
+      ]
+    },
+    "text-23": {
+      "id": "text-23",
+      "type": "text",
+      "content": [
+        {
+          "id": "text-23-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "上面的教师提示只在教师版出现，构建学生版时自动移除。"
+            }
+          ]
+        }
+      ]
+    },
+    "questions-text": {
+      "id": "questions-text",
+      "type": "text",
+      "content": [
+        {
+          "id": "questions-text-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "主讲开启课堂、学生扫码加入后：选中文字即可提问或记笔记，用投票告诉主讲懂了多少；翻页默认跟随主讲。"
+            }
+          ]
+        }
+      ]
+    },
+    "present-text": {
+      "id": "present-text",
+      "type": "text",
+      "content": [
+        {
+          "id": "present-text-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "点右上角视图菜单进入放映：可以画笔标注、黑屏、冻结画面；演讲者视图另开窗口，显示下一页和讲稿。"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "quiz-step": {
+      "id": "quiz-step",
+      "sectionId": "quiz",
+      "visuals": [
+        {
+          "blockId": "text-6",
+          "visible": true
+        },
+        {
+          "blockId": "quiz-widget",
+          "visible": true
+        },
+        {
+          "blockId": "quiz-prompt",
+          "visible": true
+        },
+        {
+          "blockId": "multi-quiz",
+          "visible": true
+        },
+        {
+          "blockId": "multi-prompt",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "prediction-step": {
+      "id": "prediction-step",
+      "sectionId": "prediction",
+      "visuals": [
+        {
+          "blockId": "text-9",
+          "visible": true
+        },
+        {
+          "blockId": "prediction-widget",
+          "visible": true
+        },
+        {
+          "blockId": "prediction-answer",
+          "visible": false
+        }
+      ],
+      "narrationIds": []
+    },
+    "prediction-reveal": {
+      "id": "prediction-reveal",
+      "sectionId": "prediction",
+      "visuals": [
+        {
+          "blockId": "text-9",
+          "visible": true
+        },
+        {
+          "blockId": "prediction-widget",
+          "visible": true
+        },
+        {
+          "blockId": "prediction-answer",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "exercise-step": {
+      "id": "exercise-step",
+      "sectionId": "exercise",
+      "visuals": [
+        {
+          "blockId": "text-12",
+          "visible": true
+        },
+        {
+          "blockId": "exercise-widget",
+          "visible": true
+        },
+        {
+          "blockId": "exercise-prompt",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "questions-step": {
+      "id": "questions-step",
+      "sectionId": "questions",
+      "visuals": [
+        {
+          "blockId": "question-target",
+          "visible": true
+        },
+        {
+          "blockId": "questions-widget",
+          "visible": true
+        },
+        {
+          "blockId": "question-prompt",
+          "visible": true
+        },
+        {
+          "blockId": "pulse",
+          "visible": true
+        },
+        {
+          "blockId": "questions-text",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "teacher-step": {
+      "id": "teacher-step",
+      "sectionId": "teacher",
+      "visuals": [
+        {
+          "blockId": "teacher-note",
+          "visible": true
+        },
+        {
+          "blockId": "text-23",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "present-step": {
+      "id": "present-step",
+      "sectionId": "present",
+      "title": "放映与演讲者视图",
+      "visuals": [
+        {
+          "blockId": "present-text",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    }
+  },
+  "narrations": {},
+  "assets": {},
+  "definitions": {
+    "quiz-widget-definition": {
+      "id": "quiz-widget-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.classroom",
+        "name": "PmQuiz"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "title": "选项",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correct": {
+            "type": "array",
+            "title": "正确选项序号（从 0 开始）",
+            "description": "序号须对应当前选项。",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "required": [
+          "options",
+          "correct"
+        ]
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "答案：最大的元素。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "multi-quiz-definition": {
+      "id": "multi-quiz-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.classroom",
+        "name": "PmQuiz"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "title": "选项",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correct": {
+            "type": "array",
+            "title": "正确选项序号（从 0 开始）",
+            "description": "序号须对应当前选项。",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "required": [
+          "options",
+          "correct"
+        ]
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "正确：冒泡排序、归并排序。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "prediction-widget-definition": {
+      "id": "prediction-widget-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.classroom",
+        "name": "PmPredict"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "问题"
+          },
+          "choices": {
+            "type": "array",
+            "title": "选项",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reveal": {
+            "type": "array",
+            "title": "揭晓内容标识",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          },
+          "notes": {
+            "type": "array",
+            "title": "备注内容标识",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "先写下预测再揭晓：0+1+2+3=6。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "exercise-widget-definition": {
+      "id": "exercise-widget-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.classroom",
+        "name": "PmExercise"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "timeout": {
+            "type": "number",
+            "title": "执行时限（毫秒）",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "参考实现：def square(n): return n * n。校验包含 square(2)==4 和 square(-3)==9。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "questions-widget-definition": {
+      "id": "questions-widget-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.classroom",
+        "name": "PmQuestionBox"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "课堂提问，加入课堂后可用。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "pulse-definition": {
+      "id": "pulse-definition",
+      "kind": "component",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.classroom",
+        "name": "PmPulse"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "问题"
+          },
+          "levels": {
+            "type": "array",
+            "title": "反馈选项",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "states": [],
+      "data": {
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "理解度投票：完全理解 / 还需要一个例子 / 需要帮助。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "none"
+      }
+    },
+    "stepOverrides": {
+      "quiz-step": {
+        "narrationStart": "after-animation"
+      }
+    },
+    "mediaClips": []
+  }
+}

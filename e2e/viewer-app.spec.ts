@@ -77,24 +77,24 @@ test('a lecture opens in the prebuilt viewer with its own scenes and components,
   const devPages: string[] = []
   let loads = 0
   page.on('request', (request) => {
-    if (new URL(request.url()).pathname.startsWith('/bubble-sort/')) devPages.push(request.url())
+    if (new URL(request.url()).pathname.startsWith('/cases/bubble-sort/')) devPages.push(request.url())
   })
   page.on('load', () => loads++)
   page.on('pageerror', error => { throw error })
 
-  await page.goto(`${served.url}/__app/view?document=bubble-sort`, { timeout: 120_000 })
+  await page.goto(`${served.url}/__app/view?document=cases/bubble-sort`, { timeout: 120_000 })
   // The scene comes from the document's bundle (a plugin's document module), the component too.
   await expect(page.locator('.bs__bar').first()).toBeVisible({ timeout: 60_000 })
   await expect(page.locator('.compare-count')).toContainText('比较次数')
   await expect(page.locator('script[type="importmap"]')).toHaveCount(1)
   expect(devPages).toEqual([])
 
-  const lecture = join(dir, 'bubble-sort/lecture.md')
+  const lecture = join(dir, 'cases/bubble-sort/lecture.md')
   writeFileSync(lecture, readFileSync(lecture, 'utf8').replace('用一个动画讲清楚冒泡排序的一趟。', '改过的文字 capybara'))
   await expect(page.locator('.pm-section').first()).toContainText('改过的文字 capybara')
   expect(loads).toBe(1)
 
-  const component = join(dir, 'bubble-sort/components/CompareCount.tsx')
+  const component = join(dir, 'cases/bubble-sort/components/CompareCount.tsx')
   writeFileSync(component, readFileSync(component, 'utf8').replace('比较次数：', '比较的次数：'))
   await expect(page.locator('.compare-count')).toContainText('比较的次数', { timeout: 60_000 })
   expect(loads).toBe(2)
@@ -108,7 +108,7 @@ test('a lecture opens in the prebuilt viewer with its own scenes and components,
 test('a second session takes the viewer and the bundles from the cache', async ({ page }) => {
   await stop(served)
   served = await serve(dir, cache)
-  await page.goto(`${served.url}/__app/view?document=bubble-sort`)
+  await page.goto(`${served.url}/__app/view?document=cases/bubble-sort`)
   await expect(page.locator('.bs__bar').first()).toBeVisible()
   await expect(page.locator('.compare-count')).toContainText('比较的次数')
   expect(await pageFiles(page)).toEqual(loaded)
@@ -126,9 +126,9 @@ test('a lecture whose plugin has run-time files of its own is shown by the viewe
 
 test('an existing lecture with legacy plugin and scene imports opens with only the renamed packages installed', async ({ page }) => {
   await stop(served)
-  const lecture = join(dir, 'bubble-sort/lecture.md')
+  const lecture = join(dir, 'cases/bubble-sort/lecture.md')
   writeFileSync(lecture, readFileSync(lecture, 'utf8').replaceAll('@lincyaw/addon-', '@lincyaw/slidev-addon-'))
-  const scene = join(dir, 'bubble-sort/scenes/bubble.ts')
+  const scene = join(dir, 'cases/bubble-sort/scenes/bubble.ts')
   writeFileSync(scene, readFileSync(scene, 'utf8').replaceAll('@lincyaw/addon-', '@lincyaw/slidev-addon-') + `
 import { gsapScene as currentScene } from '@lincyaw/addon-motion/scene'
 if (gsapScene !== currentScene) throw new Error('legacy and current scene imports must share one runtime')
@@ -137,7 +137,7 @@ if (gsapScene !== currentScene) throw new Error('legacy and current scene import
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   served = await serve(dir, cache)
-  await page.goto(`${served.url}/bubble-sort/`, { timeout: 120_000 })
+  await page.goto(`${served.url}/cases/bubble-sort/`, { timeout: 120_000 })
   await expect(page.locator('.bs__bar').first()).toBeVisible({ timeout: 60_000 })
   await expect(page.locator('.compare-count')).toContainText(/比较(?:的)?次数/)
   expect(errors).toEqual([])

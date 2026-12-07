@@ -9,7 +9,7 @@ import { serve as staticSite } from './fixtures/deck.ts'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const EXAMPLE = join(ROOT, 'examples/gallery')
 const PRESMIUM = join(ROOT, 'packages/cli/bin/presmium.mjs')
-const LECTURES = [{ dir: 'bubble-sort', title: '冒泡排序' }, { dir: 'libraries', title: '代码写成的动画' }]
+const LECTURES = [{ dir: 'cases/bubble-sort', title: '冒泡排序' }, { dir: 'cases/animation-libraries', title: '代码写成的动画' }]
 
 /** The environment of a machine with no speech engine and no credentials. */
 function clean(): NodeJS.ProcessEnv {
@@ -63,8 +63,8 @@ test('the copy pnpm studio opens is its own repository, with the lectures, their
   try {
     execFileSync(process.execPath, [join(EXAMPLE, 'try.mjs'), dir], { stdio: 'pipe' })
     const files = execFileSync('git', ['ls-files'], { cwd: dir, encoding: 'utf8' }).split('\n')
-    expect(files).toEqual(expect.arrayContaining(['AGENTS.md', 'bubble-sort/lecture.md', 'bubble-sort/scenes/bubble.ts', 'bubble-sort/.presmium/speech.lock.json', 'libraries/lecture.md']))
-    expect(files.some(file => file.startsWith('libraries/.presmium/speech/'))).toBe(true)
+    expect(files).toEqual(expect.arrayContaining(['AGENTS.md', 'cases/bubble-sort/lecture.md', 'cases/bubble-sort/scenes/bubble.ts', 'cases/bubble-sort/.presmium/speech.lock.json', 'cases/animation-libraries/lecture.md']))
+    expect(files.some(file => file.startsWith('cases/animation-libraries/.presmium/speech/'))).toBe(true)
     expect(files.filter(file => file === 'node_modules' || file.startsWith('node_modules/') || file.includes('/dist/'))).toEqual([])
     for (const { dir: lecture } of LECTURES) expect(execFileSync(process.execPath, [PRESMIUM, 'check', lecture], { cwd: dir, env: clean(), encoding: 'utf8' })).toContain('no problems')
     server = await serve(dir)
@@ -88,7 +88,7 @@ test('a new copy\'s lecture opens with every library pre-bundled at once: the pa
     let loads = 0
     page.on('load', () => loads++)
     page.on('pageerror', error => { throw error })
-    await page.goto(`${server.url}/bubble-sort/`, { timeout: 120_000 })
+    await page.goto(`${server.url}/cases/bubble-sort/`, { timeout: 120_000 })
     // The scene draws with GSAP, which only the scene's file loads: a library Vite would otherwise find this late.
     await expect(page.locator('.bs__bar').first()).toBeVisible({ timeout: 120_000 })
     await page.waitForLoadState('networkidle')

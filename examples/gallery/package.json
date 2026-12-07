@@ -7,10 +7,10 @@
     "build": "node tools/build.mjs",
     "check": "node tools/course.mjs check",
     "ir": "node tools/course.mjs ir",
-    "score": "node promo/tools/score.mjs",
-    "lesson-film": "presmium-lecture export learn --out public/presmium-lesson.webm --size 1280x720 --fps 24",
-    "film": "presmium-lecture export promo --out public/presmium-60s.webm --size 1920x1080 --fps 30",
-    "check:site": "presmium check promo && presmium check learn"
+    "score": "node cases/promo/tools/score.mjs",
+    "lesson-film": "presmium-lecture export cases/fourier --out public/presmium-lesson.webm --size 1280x720 --fps 24",
+    "film": "presmium-lecture export cases/promo --out public/presmium-60s.webm --size 1920x1080 --fps 30",
+    "check:site": "presmium check cases/promo && presmium check cases/fourier"
   },
   "dependencies": {
     "@lincyaw/addon-assistant": "workspace:*",
@@ -48,5 +48,5 @@
       "restartable": true
     }
   },
-  "description": "Presmium gallery: courses, feature collections, tutorials, Fourier lesson and product film"
+  "description": "Presmium gallery: tutorials, examples and animation references"
 }

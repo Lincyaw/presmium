@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 2,
+  "id": "riddle-me-this-paper-video",
+  "placement": {
+    "parent": null,
+    "rank": "aAV"
+  },
+  "metadata": {
+    "title": "Riddle Me This: a two-minute paper video",
+    "lang": "en",
+    "description": "A two-minute narrated explainer of \"Riddle Me This: When Developers Must Decipher LLM-Agent Responses\" (Liang, Zhong, Chen, He, CUHK-Shenzhen, preprint 2026).",
+    "tags": [
+      "范例",
+      "论文",
+      "coding agents"
+    ],
+    "plugins": [
+      "@lincyaw/addon-motion",
+      "@lincyaw/addon-lecture",
+      "@lincyaw/addon-speech"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {},
+      "lecture": {
+        "video": {
+          "burn": "en",
+          "contactSheet": true
+        }
+      }
+    }
+  },
+  "sectionOrder": [
+    "p-film",
+    "p-notes"
+  ],
+  "sections": {
+    "p-film": {
+      "id": "p-film",
+      "title": "Riddle Me This in two minutes",
+      "level": 2,
+      "children": [
+        "film--scene"
+      ],
+      "stepOrder": [
+        "film--step-cover",
+        "film--step-0",
+        "film--step-1",
+        "film--step-2",
+        "film--step-3",
+        "film--step-4",
+        "film--step-5",
+        "film--step-6",
+        "film--step-7"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-notes": {
+      "id": "p-notes",
+      "title": "Sources and notes",
+      "level": 2,
+      "children": [
+        "notes--text"
+      ],
+      "stepOrder": [
+        "notes--step-0"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "steps": {
+    "film--step-0": {
+      "id": "film--step-0",
+      "sectionId": "p-film",
+      "title": "Can I merge it?",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "s0"
+        }
+      ],
+      "narrationIds": [
+        "film--step-0--n0"
+      ]
+    },
+    "film--step-1": {
+      "id": "film--step-1",
+      "sectionId": "p-film",
+      "title": "Five lookups",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "s1"
+        }
+      ],
+      "narrationIds": [
+        "film--step-1--n0"
+      ]
+    },
+    "film--step-2": {
+      "id": "film--step-2",
+      "sectionId": "p-film",
+      "title": "One reply in ten, one session in three",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "s2"
+        }
+      ],
+      "narrationIds": [
+        "film--step-2--n0"
+      ]
+    },
+    "film--step-3": {
+      "id": "film--step-3",
+      "sectionId": "p-film",
+      "title": "Missing context, not odd words",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "s3"
+        }
+      ],
+      "narrationIds": [
+        "film--step-3--n0"
+      ]
+    },
+    "film--step-4": {
+      "id": "film--step-4",
+      "sectionId": "p-film",
+      "title": "More detail makes it worse",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "s4"
+        }
+      ],
+      "narrationIds": [
+        "film--step-4--n0"
+      ]
+    },
+    "film--step-5": {
+      "id": "film--step-5",
+      "sectionId": "p-film",
+      "title": "UnRiddler",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "s5"
+        }
+      ],
+      "narrationIds": [
+        "film--step-5--n0"
+      ]
+    },
+    "film--step-6": {
+      "id": "film--step-6",
+      "sectionId": "p-film",
+      "title": "Below every baseline",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "s6"
+        }
+      ],
+      "narrationIds": [
+        "film--step-6--n0"
+      ]
+    },
+    "film--step-7": {
+      "id": "film--step-7",
+      "sectionId": "p-film",
+      "title": "Title",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "s7"
+        }
+      ],
+      "narrationIds": [
+        "film--step-7--n0"
+      ]
+    },
+    "notes--step-0": {
+      "id": "notes--step-0",
+      "sectionId": "p-notes",
+      "title": "Sources and notes",
+      "visuals": [
+        {
+          "blockId": "notes--text",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "film--step-cover": {
+      "id": "film--step-cover",
+      "sectionId": "p-film",
+      "title": "Cover",
+      "visuals": [
+        {
+          "blockId": "film--scene",
+          "visible": true,
+          "state": "cover"
+        }
+      ],
+      "narrationIds": [
+        "film--step-cover--n0"
+      ]
+    }
+  },
+  "blocks": {
+    "film--scene": {
+      "id": "film--scene",
+      "type": "component",
+      "definitionId": "film--scene--definition",
+      "parameters": {
+        "scene": "film",
+        "alt": "A coding agent answers \"Can I merge it?\" with five cryptic lines (opaque wording, unclear relation, ambiguous reference, unspecified scope, inconsistent naming), each needing a lookup in the chat history, code search or test records. In 11,472 real sessions 10.6% of replies and 31.3% of sessions are cryptic; 68.3% of cryptic replies contain no opaque wording. Asking for more detail raises the cryptic rate from 14.29% to 19.13%; UnRiddler, which keeps the dialogue's shared state, rewrites the reply clearly and lowers the rate to 9.98% (Table 2)."
+      }
+    },
+    "notes--text": {
+      "id": "notes--text",
+      "type": "text",
+      "only": [
+        "web"
+      ],
+      "content": [
+        {
+          "id": "notes--t0",
+          "type": "heading",
+          "level": 3,
+          "children": [
+            {
+              "type": "text",
+              "text": "Paper"
+            }
+          ]
+        },
+        {
+          "id": "notes--t1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Linxi Liang, Zhiqing Zhong, Mingyu Chen, Pinjia He. Riddle Me This: When Developers Must Decipher LLM-Agent Responses. Preprint, December 4, 2026 (working draft targeting ICML 2027). The Chinese University of Hong Kong, Shenzhen."
+            }
+          ]
+        },
+        {
+          "id": "notes--t2",
+          "type": "heading",
+          "level": 3,
+          "children": [
+            {
+              "type": "text",
+              "text": "Where the numbers come from"
+            }
+          ]
+        },
+        {
+          "id": "notes--t3",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Corpus: 11,472 sessions and 76,158 replies across 11 model versions (§3.3, Table 3). 10.62% of replies and 31.34% of sessions are cryptic; the highest-rate models are Claude Opus 4.8 (59.26% of sessions) and Claude Fable 5.0 (59.20%) (§5.1, Figure 3, Table 3). 31.67% of cryptic replies involve opaque wording (C1); 68.33% do not (§5.1, Figure 4). Table 2, 300 held-out replay sessions, overall over GPT-5.6-sol, Claude Fable 5.0 and Claude Opus 4.8: Vanilla 14.29%, Detailed Prompt 19.13%, Caveman 15.29%, Humanizer 14.54%, Karpathy Skill 12.51%, ELI5 Prompt 12.18%, UnRiddler 9.98%. Per model, UnRiddler moves GPT-5.6-sol from 8.22% to 3.44%, Fable 5.0 from 17.52% to 9.96% and Opus 4.8 from 17.13% to 16.53%."
+            }
+          ]
+        },
+        {
+          "id": "notes--t4",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "The dialogue is the paper's constructed example (Figure 1). The session field is illustrative: 48 sessions of mean length 6.6 (Table 3), 34 of their 317 replies cryptic (10.7%) in 15 sessions (31.3%), about 2.25 cryptic replies per cryptic session as in Table 3 (8,086 / 3,595). The mapping of each span to a lookup source follows the developer questions of Figure 1(B)."
+            }
+          ]
+        },
+        {
+          "id": "notes--t5",
+          "type": "heading",
+          "level": 3,
+          "children": [
+            {
+              "type": "text",
+              "text": "Left out of the video"
+            }
+          ]
+        },
+        {
+          "id": "notes--t6",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Linear probes on Qwen3.8-27B separate clear from cryptic replies (peak ROC-AUC 0.80) and predict cryptic-reply risk before generation (0.81 in §1, 0.82 in §5.3). The detector reaches 85.25% precision and 92.22% recall on 2,487 human-verified replies (Table 1). Cryptic rates stay flat across context-length strata (§5.1)."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "film--scene--definition": {
+      "id": "film--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/film.ts"
+      },
+      "parameterSchema": {
+        "type": "object"
+      },
+      "states": [
+        {
+          "id": "cover"
+        },
+        {
+          "id": "s0"
+        },
+        {
+          "id": "s1"
+        },
+        {
+          "id": "s2"
+        },
+        {
+          "id": "s3"
+        },
+        {
+          "id": "s4"
+        },
+        {
+          "id": "s5"
+        },
+        {
+          "id": "s6"
+        },
+        {
+          "id": "s7"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3500,
+          5500,
+          9500,
+          10000,
+          7500,
+          7500,
+          9500,
+          6500,
+          4000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A coding agent answers \"Can I merge it?\" with five cryptic lines (opaque wording, unclear relation, ambiguous reference, unspecified scope, inconsistent naming), each needing a lookup in the chat history, code search or test records. In 11,472 real sessions 10.6% of replies and 31.3% of sessions are cryptic; 68.3% of cryptic replies contain no opaque wording. Asking for more detail raises the cryptic rate from 14.29% to 19.13%; UnRiddler, which keeps the dialogue's shared state, rewrites the reply clearly and lowers the rate to 9.98% (Table 2)."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "narrations": {
+    "film--step-cover--n0": {
+      "id": "film--step-cover--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "This is Riddle Me This, a paper that asks: when a coding agent reports back, can developers understand it?"
+        }
+      ]
+    },
+    "film--step-0--n0": {
+      "id": "film--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "You ask your coding agent what changed in the cache adapter, and whether you can merge it. It replies in five short lines."
+        }
+      ]
+    },
+    "film--step-1--n0": {
+      "id": "film--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Every line is fluent, yet none of them stands on its own. Each one sends you back to the chat history, the code search or the test records. The paper calls these cryptic responses, and sorts them into five kinds."
+        }
+      ]
+    },
+    "film--step-2--n0": {
+      "id": "film--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "How common are they? Across 11,472 real coding sessions, about one reply in ten is cryptic. Yet "
+        },
+        {
+          "type": "pronunciation",
+          "display": "31%",
+          "spoken": "31 percent"
+        },
+        {
+          "type": "text",
+          "text": " of sessions have at least one, and for the highest-rate models, "
+        },
+        {
+          "type": "pronunciation",
+          "display": "59%",
+          "spoken": "59 percent"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    },
+    "film--step-3--n0": {
+      "id": "film--step-3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "And it is mostly not jargon: only "
+        },
+        {
+          "type": "pronunciation",
+          "display": "31.7%",
+          "spoken": "31.7 percent"
+        },
+        {
+          "type": "text",
+          "text": " contain opaque wording. The other "
+        },
+        {
+          "type": "pronunciation",
+          "display": "68.3%",
+          "spoken": "68.3 percent"
+        },
+        {
+          "type": "text",
+          "text": " leave out context: which object, which tests, and why."
+        }
+      ]
+    },
+    "film--step-4--n0": {
+      "id": "film--step-4--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "So why not ask the agent to explain in more detail? On 300 replayed sessions, replies with no extra instruction, which the paper calls Vanilla, are cryptic "
+        },
+        {
+          "type": "pronunciation",
+          "display": "14.3%",
+          "spoken": "14.3 percent"
+        },
+        {
+          "type": "text",
+          "text": " of the time. The detailed prompt raises that to "
+        },
+        {
+          "type": "pronunciation",
+          "display": "19.1%",
+          "spoken": "19.1 percent"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ]
+    },
+    "film--step-5--n0": {
+      "id": "film--step-5--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The paper's answer is UnRiddler, an agent skill. It tracks the dialogue's shared state, the goal, the objects, the constraints and what has been verified, and checks for risks before replying. No fine-tuning is needed, and the same five lines now need no lookups."
+        }
+      ]
+    },
+    "film--step-6--n0": {
+      "id": "film--step-6--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "UnRiddler comes in below every baseline: "
+        },
+        {
+          "type": "pronunciation",
+          "display": "9.98%",
+          "spoken": "nine point nine eight percent"
+        },
+        {
+          "type": "text",
+          "text": ", down from "
+        },
+        {
+          "type": "pronunciation",
+          "display": "14.29%",
+          "spoken": "14.29"
+        },
+        {
+          "type": "text",
+          "text": ". The detailed prompt, Caveman and Humanizer all do worse than Vanilla. The gain is large on "
+        },
+        {
+          "type": "pronunciation",
+          "display": "GPT-5.6-sol",
+          "spoken": "GPT 5.6 sol"
+        },
+        {
+          "type": "text",
+          "text": " and "
+        },
+        {
+          "type": "pronunciation",
+          "display": "Fable 5.0",
+          "spoken": "Fable five"
+        },
+        {
+          "type": "text",
+          "text": ", and small on Opus 4.8."
+        }
+      ]
+    },
+    "film--step-7--n0": {
+      "id": "film--step-7--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The takeaway: judge coding agents not only by whether their code works, but by how much effort their reports ask of the reader."
+        }
+      ]
+    }
+  },
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "tts",
+        "voice": {
+          "engine": "volcengine",
+          "voice": "en_female_dacey_uranus_bigtts",
+          "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
+        }
+      },
+      "narrationStart": "with-animation",
+      "trailingPauseMs": 0
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  },
+  "assets": {}
+}

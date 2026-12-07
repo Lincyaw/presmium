@@ -56,7 +56,7 @@ test('document and presentation reuse one compiled viewer and show edits without
     await expect(web.locator('.pm-section').first()).toBeVisible()
     await expect(web.locator('.pm-lecture-player')).toHaveCount(0)
   }
-  const entry = join(studio.workspace.dir, 'bubble-sort/lecture.md')
+  const entry = join(studio.workspace.dir, 'cases/bubble-sort/lecture.md')
   const originalSource = readFileSync(entry, 'utf8')
   writeFileSync(entry, originalSource.replace('用一个动画讲清楚冒泡排序的一趟。', '共享预览：修改后文档和讲授视频都使用最新内容。'))
   await expect(web.locator('.pm-section').first()).toContainText('共享预览：修改后', { timeout: 30_000 })
@@ -90,7 +90,7 @@ test('the Export pane makes the slides into a PDF and the notebook, with the fil
 test('a job started elsewhere (as the AI\'s build) shows in the pane as it runs, and the author can cancel it', async ({ page }) => {
   await openExport(page)
   const pane = page.locator('.pmw-document__aside')
-  const started = await page.request.post(`${studio.service.url}/__presmium/presmium.workspace/jobs?document=bubble-sort`, {
+  const started = await page.request.post(`${studio.service.url}/__presmium/presmium.workspace/jobs?document=cases/bubble-sort`, {
     headers: { Authorization: `Bearer ${studio.service.token}` },
     data: { target: 'video' },
   })
@@ -168,7 +168,7 @@ test('one presentation entry plays the configured lecture and keeps video creati
 
 test('a sentence the voice cannot say yet plays silent in the presentation with its caption, and Export says why its video is not made', async ({ page }) => {
   // A new sentence: not in the synthesis cache, and this machine names no engine for the voice.
-  const lecture = join(studio.workspace.dir, 'bubble-sort/lecture.md')
+  const lecture = join(studio.workspace.dir, 'cases/bubble-sort/lecture.md')
   writeFileSync(lecture, readFileSync(lecture, 'utf8').replace('用一个动画讲清楚冒泡排序的一趟。', '这一句是新写的，还没有合成语音。'))
   await studio.open(page)
   await page.locator('.pmw-home__card').filter({ hasText: '冒泡排序' }).locator('.pmw-home__open').click()

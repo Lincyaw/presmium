@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["site/**/*.ts", "promo/scenes/**/*.ts", "promo/tools/**/*.ts", "learn/scenes/**/*.ts"]
+  "include": ["site/**/*.ts", "cases/promo/scenes/**/*.ts", "cases/promo/tools/**/*.ts", "cases/fourier/scenes/**/*.ts"]
 }

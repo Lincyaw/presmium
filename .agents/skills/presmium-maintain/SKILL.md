@@ -90,8 +90,8 @@ a directory it prepares an independent copy of `examples/gallery` in `.presmium/
 first run and reuses it afterwards; linked animation references become regular files. Preserve the older
 `.presmium/example-workspace`; never overwrite user copies to refresh examples.
 
-The unified gallery has 31 main documents: two courses, nine guides, the Fourier lesson, product film
-and 18 animation references. `animation-library` links to `presmium-animate/gallery`; complete product
+The gallery files documents by category: `tutorials/` (seven hands-on lessons), `cases/` (courses, the
+Fourier lesson, product film, paper video) and `animation-library/` (14 animation references). `animation-library` links to `presmium-animate/gallery`; complete product
 examples stay in the public gallery and method guidance stays in skill references.
 
 The example's narration audio is committed in `<document>/.presmium/speech/` with `speech.lock.json`;

@@ -1,0 +1,995 @@
+{
+  "schemaVersion": 2,
+  "id": "presmium-tutorial-editing",
+  "placement": {
+    "parent": null,
+    "rank": "a0"
+  },
+  "metadata": {
+    "title": "编辑一份讲义",
+    "lang": "zh-CN",
+    "description": "动手练习：复制页面、改正文与讲稿、调整播放时机、批注与历史、放映与导出。",
+    "plugins": [
+      "@lincyaw/addon-lecture"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {},
+      "notebook": {},
+      "lecture": {}
+    },
+    "tags": [
+      "教程"
+    ]
+  },
+  "sectionOrder": [
+    "start",
+    "budget",
+    "copy",
+    "scripts",
+    "timing",
+    "comments",
+    "delivery"
+  ],
+  "sections": {
+    "start": {
+      "id": "start",
+      "title": "开始之前",
+      "level": 1,
+      "children": [
+        "start-goal"
+      ],
+      "stepOrder": [
+        "start-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "budget": {
+      "id": "budget",
+      "title": "练习材料：午餐预算",
+      "level": 1,
+      "children": [
+        "budget-question",
+        "budget-details",
+        "budget-conclusion"
+      ],
+      "stepOrder": [
+        "budget-read",
+        "budget-total"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "copy": {
+      "id": "copy",
+      "title": "复制页面并修改",
+      "level": 1,
+      "children": [
+        "copy-actions"
+      ],
+      "stepOrder": [
+        "copy-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "scripts": {
+      "id": "scripts",
+      "title": "编辑每一步的讲稿",
+      "level": 1,
+      "children": [
+        "scripts-actions"
+      ],
+      "stepOrder": [
+        "scripts-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "timing": {
+      "id": "timing",
+      "title": "调整播放时机",
+      "level": 1,
+      "children": [
+        "timing-actions"
+      ],
+      "stepOrder": [
+        "timing-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "comments": {
+      "id": "comments",
+      "title": "批注、撤消与历史",
+      "level": 1,
+      "children": [
+        "comments-actions"
+      ],
+      "stepOrder": [
+        "comments-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "delivery": {
+      "id": "delivery",
+      "title": "放映与导出",
+      "level": 1,
+      "children": [
+        "delivery-actions"
+      ],
+      "stepOrder": [
+        "delivery-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "blocks": {
+    "start-goal": {
+      "id": "start-goal",
+      "type": "text",
+      "content": [
+        {
+          "id": "start-goal-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "照着下面几页操作，把“午餐预算”复制成“午餐方案 B”并改好。修改自动保存，全程不需要模型。"
+            }
+          ]
+        }
+      ]
+    },
+    "budget-question": {
+      "id": "budget-question",
+      "type": "text",
+      "content": [
+        {
+          "id": "budget-question-p1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "每人预算 30 元，主食、配菜、饮品各选一份。怎样确认没有超支？"
+            }
+          ]
+        }
+      ]
+    },
+    "budget-table": {
+      "id": "budget-table",
+      "type": "text",
+      "content": [
+        {
+          "id": "budget-price-table",
+          "type": "table",
+          "headerRows": 1,
+          "columnWidths": [
+            180,
+            100
+          ],
+          "children": [
+            {
+              "id": "budget-row-0",
+              "type": "tableRow",
+              "children": [
+                {
+                  "id": "budget-cell-0-0",
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "项目"
+                    }
+                  ]
+                },
+                {
+                  "id": "budget-cell-0-1",
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "价格（¥）"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "budget-row-1",
+              "type": "tableRow",
+              "children": [
+                {
+                  "id": "budget-cell-1-0",
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "主食"
+                    }
+                  ]
+                },
+                {
+                  "id": "budget-cell-1-1",
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "12"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "budget-row-2",
+              "type": "tableRow",
+              "children": [
+                {
+                  "id": "budget-cell-2-0",
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "配菜"
+                    }
+                  ]
+                },
+                {
+                  "id": "budget-cell-2-1",
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "8"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "budget-row-3",
+              "type": "tableRow",
+              "children": [
+                {
+                  "id": "budget-cell-3-0",
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "饮品"
+                    }
+                  ]
+                },
+                {
+                  "id": "budget-cell-3-1",
+                  "type": "tableCell",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "5"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "budget-method": {
+      "id": "budget-method",
+      "type": "text",
+      "content": [
+        {
+          "id": "budget-method-list",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "budget-method-item1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "budget-method-line1",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "先估算：12 + 8 是 20，再加 5 也不到 30。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "budget-method-item2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "budget-method-line2",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "再精算：12 + 8 + 5 = 25。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "budget-method-item3",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "budget-method-line3",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "最后核对余额：30 − 25 = 5，预算内还剩 5 元。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "budget-conclusion": {
+      "id": "budget-conclusion",
+      "type": "text",
+      "content": [
+        {
+          "id": "budget-conclusion-p1",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "结论：合计 25 元，剩余 5 元。"
+            }
+          ]
+        }
+      ]
+    },
+    "budget-details": {
+      "id": "budget-details",
+      "type": "container",
+      "layout": "stack",
+      "children": [
+        "budget-table",
+        "budget-method"
+      ],
+      "properties": {
+        "title": "价格与计算过程"
+      }
+    },
+    "copy-actions": {
+      "id": "copy-actions",
+      "type": "text",
+      "content": [
+        {
+          "id": "copy-actions-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "copy-actions-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "copy-actions-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "在页面栏打开“练习材料：午餐预算”的更多菜单，选“复制页面”。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "copy-actions-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "copy-actions-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点“撤消”再点“恢复”，看副本消失又回来。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "copy-actions-l0-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "copy-actions-l0-2-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "把副本重命名为“午餐方案 B”，配菜价格从 8 改为 10。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "copy-actions-l0-3",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "copy-actions-l0-3-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "结论改为：12 + 10 + 5 = 27，余额 3 元。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "scripts-actions": {
+      "id": "scripts-actions",
+      "type": "text",
+      "content": [
+        {
+          "id": "scripts-actions-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "scripts-actions-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "scripts-actions-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "选中“午餐方案 B”，点工具栏“字幕”打开讲稿栏。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "scripts-actions-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "scripts-actions-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "第一步讲稿：“配菜八元”改为“配菜十元”。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "scripts-actions-l0-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "scripts-actions-l0-2-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点“下一步”，讲稿改为：十二加十加五，合计二十七元，还剩三元。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "scripts-actions-l0-3",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "scripts-actions-l0-3-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "刷新页面，确认已保存。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "timing-actions": {
+      "id": "timing-actions",
+      "type": "text",
+      "content": [
+        {
+          "id": "timing-actions-p0",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "最短停留：这一步至少显示多久；结束停顿：讲稿念完后再停多久。"
+            }
+          ]
+        },
+        {
+          "id": "timing-actions-l1",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "timing-actions-l1-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "timing-actions-l1-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "在讲稿栏找到“播放时机”：本页继承 1200 毫秒与 250 毫秒。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "timing-actions-l1-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "timing-actions-l1-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点“统一本步时机”，把“配音开始”改为“动画后”。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "timing-actions-l1-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "timing-actions-l1-2-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点“恢复继承”，回到页面的设置。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "comments-actions": {
+      "id": "comments-actions",
+      "type": "text",
+      "content": [
+        {
+          "id": "comments-actions-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "comments-actions-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "comments-actions-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "选中结论里的“3 元”，点“新建批注”，写：能否再加一份配菜？"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "comments-actions-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "comments-actions-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "在正文里打一句话，依次点“撤消”“恢复”。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "comments-actions-l0-2",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "comments-actions-l0-2-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "打开“版本历史”，查看保存过的版本。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "comments-actions-l0-3",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "comments-actions-l0-3-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "配置模型后，可以把批注一起“发送给 AI”修改。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "delivery-actions": {
+      "id": "delivery-actions",
+      "type": "text",
+      "content": [
+        {
+          "id": "delivery-actions-l0",
+          "type": "list",
+          "ordered": true,
+          "children": [
+            {
+              "id": "delivery-actions-l0-0",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "delivery-actions-l0-0-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "点“放映”，在第一步与第二步之间切换，结论随之出现、消失。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "delivery-actions-l0-1",
+              "type": "listItem",
+              "children": [
+                {
+                  "id": "delivery-actions-l0-1-p",
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "结束放映，点“导出”，选网站或 Notebook。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "start-step": {
+      "id": "start-step",
+      "sectionId": "start",
+      "visuals": [
+        {
+          "blockId": "start-goal",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "start-narration"
+      ]
+    },
+    "budget-read": {
+      "id": "budget-read",
+      "sectionId": "budget",
+      "title": "先读三项价格",
+      "visuals": [
+        {
+          "blockId": "budget-question",
+          "visible": true
+        },
+        {
+          "blockId": "budget-details",
+          "visible": true
+        },
+        {
+          "blockId": "budget-table",
+          "visible": true
+        },
+        {
+          "blockId": "budget-method",
+          "visible": false
+        },
+        {
+          "blockId": "budget-conclusion",
+          "visible": false
+        }
+      ],
+      "narrationIds": [
+        "budget-prices",
+        "budget-condition"
+      ]
+    },
+    "budget-total": {
+      "id": "budget-total",
+      "sectionId": "budget",
+      "title": "核算合计和余额",
+      "inherits": "budget-read",
+      "visuals": [
+        {
+          "blockId": "budget-method",
+          "visible": true
+        },
+        {
+          "blockId": "budget-conclusion",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "budget-condition",
+        "budget-result"
+      ]
+    },
+    "copy-step": {
+      "id": "copy-step",
+      "sectionId": "copy",
+      "visuals": [
+        {
+          "blockId": "copy-actions",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "copy-narration"
+      ]
+    },
+    "scripts-step": {
+      "id": "scripts-step",
+      "sectionId": "scripts",
+      "visuals": [
+        {
+          "blockId": "scripts-actions",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "scripts-narration"
+      ]
+    },
+    "timing-step": {
+      "id": "timing-step",
+      "sectionId": "timing",
+      "visuals": [
+        {
+          "blockId": "timing-actions",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "timing-narration"
+      ]
+    },
+    "comments-step": {
+      "id": "comments-step",
+      "sectionId": "comments",
+      "visuals": [
+        {
+          "blockId": "comments-actions",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "comments-narration"
+      ]
+    },
+    "delivery-step": {
+      "id": "delivery-step",
+      "sectionId": "delivery",
+      "visuals": [
+        {
+          "blockId": "delivery-actions",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "delivery-narration"
+      ]
+    }
+  },
+  "narrations": {
+    "start-narration": {
+      "id": "start-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "这份教程用一道午餐预算题做练习。复制页面，改正文和讲稿，最后放映、导出。全程不用配置模型。"
+        }
+      ]
+    },
+    "budget-prices": {
+      "id": "budget-prices",
+      "content": [
+        {
+          "type": "text",
+          "text": "三项价格是：主食十二元，配菜八元，饮品五元。表头的 "
+        },
+        {
+          "type": "pronunciation",
+          "display": "¥",
+          "spoken": "人民币"
+        },
+        {
+          "type": "text",
+          "text": " 符号表示价格以元为单位。"
+        },
+        {
+          "id": "budget-pause",
+          "type": "cue",
+          "action": "pause",
+          "target": {
+            "blockId": "budget-table"
+          }
+        },
+        {
+          "type": "text",
+          "text": "先自己估算一下，会超支吗？"
+        }
+      ]
+    },
+    "budget-condition": {
+      "id": "budget-condition",
+      "content": [
+        {
+          "type": "text",
+          "text": "每样各买一份，按一个人计算。"
+        }
+      ]
+    },
+    "budget-result": {
+      "id": "budget-result",
+      "content": [
+        {
+          "type": "text",
+          "text": "十二加八加五，合计二十五元。三十减二十五，还剩五元，没有超支。"
+        }
+      ]
+    },
+    "copy-narration": {
+      "id": "copy-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "先复制练习页，再在副本上改价格。副本有自己的正文、步骤和讲稿，原页保持不变。"
+        }
+      ]
+    },
+    "scripts-narration": {
+      "id": "scripts-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "讲稿按步骤保存，既是配音的文本，也是字幕。所以正文里的价格改了，讲稿里的数字也要跟着改。"
+        }
+      ]
+    },
+    "timing-narration": {
+      "id": "timing-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "播放时机决定每一步停多久。这一页每步至少停一点二秒，讲完再停零点二五秒；单独一步可以另设，也能恢复。"
+        }
+      ]
+    },
+    "comments-narration": {
+      "id": "comments-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "批注记下要改的地方。几条批注可以一起交给 AI 修改；没有模型时，编辑和批注也照常可用。"
+        }
+      ]
+    },
+    "delivery-narration": {
+      "id": "delivery-narration",
+      "content": [
+        {
+          "type": "text",
+          "text": "放映和导出都用最近保存的版本。正文、讲稿和时机改好后，可以直接放映，也能导出成网站。"
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {},
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "none"
+      },
+      "minimumHoldMs": 800,
+      "trailingPauseMs": 200
+    },
+    "sectionOverrides": {
+      "budget": {
+        "minimumHoldMs": 1200,
+        "trailingPauseMs": 250
+      }
+    },
+    "stepOverrides": {},
+    "narrationOverrides": {
+      "budget-prices": {
+        "narrationStart": "with-animation"
+      },
+      "budget-condition": {
+        "narrationStart": "after-animation"
+      }
+    },
+    "cueTimings": {
+      "budget-pause": {
+        "pauseMs": 180
+      }
+    },
+    "mediaClips": []
+  }
+}
