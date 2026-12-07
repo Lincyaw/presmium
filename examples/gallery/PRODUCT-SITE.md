@@ -22,7 +22,7 @@ presmium new my-site --type site
 
 ## 首页
 
-`presmium.workspace.yaml` 的 `site.landing.template` 指向 `site/home.html`。HTML、CSS、TypeScript 由 Vite 构建，媒体位于 `public/`。页面读取注入的 `presmium-site-data`，让资源与文稿入口随部署前缀变化。中文／英文与亮／暗外观由首页维护；控件与视觉令牌来自 `@lincyaw/design`。
+`presmium.workspace.yaml` 的 `site.landing.template` 指向 `site/home.html`。HTML、CSS、TypeScript 由 Vite 构建，媒体位于 `public/`。页面读取注入的 `presmium-site-data`，让资源与文稿入口随部署前缀变化。默认英文，`?lang=zh-CN` 或页头的语言按钮切换为中文（选择记在浏览器中）；中文／英文与亮／暗外观由首页维护；控件与视觉令牌来自 `@lincyaw/design`。
 
 首页延续用户参考的 CGFS Figma 方向：轻玻璃导航、环境光背景、编号能力卡、常见问题和独立影片区域。它可独立设计，不要求采用文稿布局。
 

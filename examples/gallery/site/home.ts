@@ -10,9 +10,9 @@ type Locale = 'zh-CN' | 'en'
 const messages = {
   'zh-CN': {
     title: '把复杂的内容讲清楚', description: 'Presmium 是开源的演示工具：同一份文稿既能用于课堂讲授，也能发布为网站或导出为视频。',
-    nav: ['功能', '影片', '示例', '软件工程课', 'GitHub'], mainNav: '主导航', menu: '打开菜单', closeMenu: '关闭菜单', ready: '准备就绪', start: '开始使用',
-    eyebrow: '为需要讲解的人而做', hero: '一份文稿，\n讲课、建站、出片',
-    lead: '课程、论文报告、技术分享与产品发布，都可以把公式、代码、数据和动画写进同一份文稿；需要修改时，圈出段落交给 AI。\n课上逐步讲解，课后发布为网站或导出为视频。',
+    nav: ['功能', '示例', '论文', '课程', 'GitHub'], mainNav: '主导航', menu: '打开菜单', closeMenu: '关闭菜单', ready: '准备就绪', start: '开始使用',
+    eyebrow: '开源的演示工具', hero: '一份文稿，\n讲课、建站、出片',
+    lead: '把公式、代码、数据和动画写进同一份文稿，圈出段落就能让 AI 修改。课上逐步讲解，课后发布为网站或导出为视频。',
     watch: '观看 60 秒影片', source: '打开示例文稿', sourceLabel: '一份文稿，三种用途',
     file: '转动的圆如何画出音符', sourceNote: '傅里叶级数 · 公式 · 代码 · 动画', formats: ['网站', '放映', '视频'],
     statement: '把时间留给讲解本身。', substatement: '排版、动画与发布由 Presmium 完成',
@@ -21,7 +21,7 @@ const messages = {
       ['02', '按步骤讲解', '复杂过程拆成若干步骤，每按一次前进一步，公式、数据与图形同步变化。听众没跟上时，可退回上一步重讲。', 'steps'],
       ['03', '课后可以回看', '同一份文稿可发布为网站、幻灯片与视频，听众课后能按自己的节奏重看。', 'website'],
     ],
-    filmTag: '示例', filmTitle: '以一堂难讲的课为例。', filmLead: '深夜，学生发来一个问题。老师在文稿中圈出相关段落，请 AI 补上动画；第二天在课堂上逐步讲解，课后再用同一份文稿生成网站、导出视频。论文报告、技术分享与产品发布也是同样的流程。影片为英文，下方播放器直接运行影片的文稿：改动一句讲稿或一个数据，重新编译即可得到新版本，无需重新剪辑；跳到任一章节，画面会立即还原到对应的步骤。',
+    filmTag: '示例', filmTitle: '一堂难讲的课，从头到尾。', filmLead: '深夜，学生发来一个问题。老师圈出段落请 AI 补上动画，第二天逐步讲解，课后用同一份文稿生成网站与视频。下方播放器直接运行影片的文稿，跳到任一章节，画面立即还原到对应步骤。',
     filmHint: '60 秒 · 由文稿直接播放', filmPlay: '播放影片', filmDownload: '下载视频文件', filmSource: '打开影片中的那堂课', filmScript: '影片文稿',
     chapters: ['深夜提问', '换一种讲法', '课堂讲解', '课后'],
     galleryTag: '示例', galleryTitle: '示例库',
@@ -49,13 +49,13 @@ const messages = {
       ['已有内容，如何开始？', '先新建站点并选择主题，再把文稿放入。如需自行设计首页，将 site.landing 指向首页文件即可。'],
     ],
     cta: '下一次讲解，就用 Presmium 准备。', ctaLead: '开源免费，安装即可使用。', install: '首次使用，请先安装', copy: '复制命令', copied: '已复制',
-    footer: '由 Presmium 构建 · 开源演示工具', appearance: '切换亮暗外观', language: 'English', skip: '跳到正文',
+    footer: '开源演示工具：一份文稿，讲课、建站、出片。', footerGroups: ['产品', '示例', '资源'], footerLinks: ['功能', '影片', '开始使用', '示例库', '论文速读', '软件工程课', 'GitHub', 'npm', '首页源码'], appearance: '切换亮暗外观', languageLabel: 'Switch to English', language: 'EN', skip: '跳到正文',
   },
   en: {
     title: 'Make complex things clear', description: 'Write one document and present it live, publish it as a website, or export it as a video. Presmium is an open-source presentation tool.',
-    nav: ['Features', 'Watch the film', 'Examples', 'Course', 'GitHub'], mainNav: 'Main navigation', menu: 'Open menu', closeMenu: 'Close menu', ready: 'Ready to present', start: 'Get started',
-    eyebrow: 'For anyone with something to explain', hero: 'Write it once.\nPresent it anywhere.',
-    lead: 'Lectures, paper talks, tech talks, product launches. Equations, code, data and animation live in one document; to change something, mark it and tell the AI.\nPresent it step by step, then share it as a website or a video.',
+    nav: ['Features', 'Examples', 'Papers', 'Course', 'GitHub'], mainNav: 'Main navigation', menu: 'Open menu', closeMenu: 'Close menu', ready: 'Ready to present', start: 'Get started',
+    eyebrow: 'Open-source presentation tool', hero: 'Write it once.\nPresent it anywhere.',
+    lead: 'Equations, code, data and animation in one document. Mark a passage and the AI edits it. Present it step by step, then share it as a website or a video.',
     watch: 'Watch the 60-second film', source: 'Open the example', sourceLabel: 'One document, three ways to use it',
     file: 'Turning circles draw a note', sourceNote: 'Fourier series · Math · Code · Animation', formats: ['Website', 'Slides', 'Video'],
     statement: 'Spend your time on making it clear.', substatement: 'Layout, animation and publishing, taken care of',
@@ -64,7 +64,7 @@ const messages = {
       ['02', 'One step at a time', 'Break a complex process into steps. Each click moves one step, and the equation, data and plot change together. Lost the room? Go back a step.', 'steps'],
       ['03', 'Still there afterwards', 'The same document becomes a website, slides and a video, so your audience can go through it again on their own.', 'website'],
     ],
-    filmTag: 'One example', filmTitle: 'Take one hard lesson.', filmLead: 'A student asks a question late at night. The teacher marks a paragraph and asks the AI for an animation, walks the class through it step by step the next day, then shares the same document as a website and a video. A paper talk, a tech talk or a product launch works the same way. The film is in English, and the player below runs its document directly: change a line of the script or a number and rebuild for a new cut, with no re-editing; jump to any chapter and the picture returns to that step at once.',
+    filmTag: 'One example', filmTitle: 'One hard lesson, start to finish.', filmLead: 'A student asks a question late at night. The teacher marks a paragraph, asks the AI for an animation, walks the class through it the next day, then shares the same document as a website and a video. The player below runs the film\'s own document: jump to any chapter and the picture returns to that step.',
     filmHint: '60 seconds · played from its document', filmPlay: 'Play the film', filmDownload: 'Download video file', filmSource: 'Open the lesson from the film', filmScript: 'The film\'s document',
     chapters: ['A question at night', 'Another way to explain', 'Presenting', 'Afterwards'],
     galleryTag: 'Examples', galleryTitle: 'Example library',
@@ -92,21 +92,22 @@ const messages = {
       ['I already have material. How do I start?', 'Create a site, pick a theme and add your documents. For your own homepage, point site.landing at your homepage file.'],
     ],
     cta: 'Make your next talk with it.', ctaLead: 'Open source, free, and ready once installed.', install: 'First time? Install Presmium', copy: 'Copy command', copied: 'Copied',
-    footer: 'Made with Presmium · An open-source presentation tool', appearance: 'Switch appearance', language: '中文', skip: 'Skip to content',
+    footer: 'An open-source presentation tool. Write it once, present it anywhere.', footerGroups: ['Product', 'Examples', 'Resources'], footerLinks: ['Features', 'The film', 'Get started', 'Example library', 'Paper digests', 'Software Engineering course', 'GitHub', 'npm', 'Homepage source'], appearance: 'Switch appearance', languageLabel: '切换到中文', language: '中文', skip: 'Skip to content',
   },
 } as const
 
 const site = JSON.parse(document.getElementById('presmium-site-data')?.textContent || '{}') as Partial<SiteContent>
 const base = site.base || new URL('./',document.baseURI).pathname
-// The page speaks the visitor's language: `?lang=` first, then the choice made on this page before, then the browser's.
+// The page is in English unless the visitor asks otherwise: `?lang=` first, then the choice made on this page before.
 const LOCALE_KEY = 'presmium-site-locale'
 const asLocale = (value: string | null | undefined): Locale | undefined => !value ? undefined : value.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'
 function remembered(): Locale | undefined {
   try { return asLocale(localStorage.getItem(LOCALE_KEY)) } catch { return undefined }
 }
-let locale: Locale = asLocale(new URL(location.href).searchParams.get('lang')) ?? remembered() ?? asLocale(navigator.languages?.[0] ?? navigator.language) ?? 'en'
+let locale: Locale = asLocale(new URL(location.href).searchParams.get('lang')) ?? remembered() ?? 'en'
 const repoUrl = 'https://github.com/Lincyaw/presmium'
 const sourceUrl = `${repoUrl}/tree/main/examples/gallery/site`
+const papersUrl = `${base}papers/`, courseUrl = `${base}se-course/`, npmUrl = 'https://www.npmjs.com/package/@lincyaw/presmium'
 const docUrl = site.documents?.find(doc => doc.id === 'learn')?.href || `${base}learn/`
 type SiteDocument = NonNullable<typeof site.documents>[number]
 // A document's first tag that names a category files it in the example library; the rest are its topics.
@@ -175,26 +176,26 @@ function render() {
   document.getElementById('app')!.innerHTML = `
     <a class="skip pm-ui-link" href="#main">${t.skip}</a>
     <div class="ambient" aria-hidden="true"><img class="ambient-blue" src="${new URL('./assets/ambient-blue.svg', import.meta.url)}" alt=""><img class="ambient-teal" src="${new URL('./assets/ambient-teal.svg', import.meta.url)}" alt=""><img class="ambient-violet" src="${new URL('./assets/ambient-violet.svg', import.meta.url)}" alt=""></div>
-    <header class="topbar"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a>
-      <nav id="site-nav" aria-label="${t.mainNav}"><a href="#features">${t.nav[0]}</a><a href="#film">${t.nav[1]}</a><a href="#/examples"${view.gallery ? ' aria-current="page"' : ''}>${t.nav[2]}</a><a href="https://profile.aoyangfang.top/presmium/se-course/testing-basics/slides/">${t.nav[3]}</a><a href="${repoUrl}" target="_blank" rel="noopener">${t.nav[4]}</a></nav>
-      <div class="nav-actions"><button class="pm-ui-icon-button pm-ui-icon-button--ghost" id="appearance" aria-label="${t.appearance}">${icon('contrast')}</button><button class="pm-ui-button pm-ui-button--ghost" id="language">${t.language}</button>${button('#start',t.start,true)}<button class="pm-ui-icon-button pm-ui-icon-button--ghost menu-button" id="menu" aria-label="${t.menu}" aria-expanded="false" aria-controls="site-nav">${icon('menu')}</button></div>
-    </header>
-    <main id="main">${view.gallery ? gallery(view.category) : home()}</main><footer class="wrap"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a><p>${t.footer}</p><a class="pm-ui-link" href="https://github.com/Lincyaw/presmium">GitHub ${icon('external')}</a></footer>`
+    <header class="topbar"><div class="topbar-inner wrap"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a>
+      <nav id="site-nav" aria-label="${t.mainNav}"><a href="#features">${t.nav[0]}</a><a href="#/examples"${view.gallery ? ' aria-current="page"' : ''}>${t.nav[1]}</a><a href="${papersUrl}">${t.nav[2]}</a><a href="${courseUrl}">${t.nav[3]}</a><a class="nav-external" href="${repoUrl}" target="_blank" rel="noopener">${t.nav[4]}${icon('external')}</a></nav>
+      <div class="nav-actions"><button class="pm-ui-button pm-ui-button--ghost" id="language" aria-label="${t.languageLabel}">${icon('language')}<span>${t.language}</span></button><button class="pm-ui-icon-button pm-ui-icon-button--ghost" id="appearance" aria-label="${t.appearance}">${icon('contrast')}</button>${button('#start',t.start,true)}<button class="pm-ui-icon-button pm-ui-icon-button--ghost menu-button" id="menu" aria-label="${t.menu}" aria-expanded="false" aria-controls="site-nav">${icon('menu')}</button></div>
+    </div></header>
+    <main id="main">${view.gallery ? gallery(view.category) : home()}</main><footer><div class="footer-inner wrap"><div class="footer-brand"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a><p>${t.footer}</p></div>${[[['#features',0],['#film',1],['#start',2]],[['#/examples',3],[papersUrl,4],[courseUrl,5]],[[repoUrl,6],[npmUrl,7],[sourceUrl,8]]].map((links,g)=>`<div class="footer-group"><h2>${t.footerGroups[g]}</h2>${links.map(([href,i])=>`<a href="${href}">${t.footerLinks[i as number]}</a>`).join('')}</div>`).join('')}</div></footer>`
   bind(t)
 }
 function home() {
   const t = messages[locale]
   return `
       <section class="hero wrap">
-        <div class="hero-copy"><p class="eyebrow">${t.eyebrow}</p><h1>${t.hero.replace('\n','<br>')}</h1><p class="lead">${t.lead.replace('\n','<br>')}</p><div class="hero-actions">${button('#film',t.watch,true)}${button(docUrl,t.source)}</div><p class="hero-note">${t.sourceLabel}</p></div>
-        <div class="hero-art" role="img" aria-label="${t.sourceLabel}"><div class="document-card"><div class="window-bar"><span>index.pmd</span>${icon('document')}</div><span class="tiny-label">PRESMIUM / 001</span><h2>${t.file}</h2><p>${t.sourceNote}</p><div class="content-lines"><i></i><i></i></div>${chart()}<div class="document-bottom"><span>${icon('check')} ${t.ready}</span><span>01 / 03</span></div></div><div class="output-row">${t.formats.map((f,i)=>`<div class="output-card">${icon((['website','slides','video'] as const)[i]!)}<span>${f}</span><b>0${i+1}</b></div>`).join('')}</div><div class="art-caption"><span class="status-dot"></span>${t.sourceLabel}</div></div>
+        <div class="hero-copy"><p class="eyebrow">${t.eyebrow}</p><h1>${t.hero.replace('\n','<br>')}</h1><p class="lead">${t.lead.replace('\n','<br>')}</p><div class="hero-actions">${button('#film',t.watch,true)}${button(docUrl,t.source)}</div><p class="hero-note"><code>pnpm add -g @lincyaw/presmium</code></p></div>
+        <div class="hero-art" role="img" aria-label="${t.sourceLabel}"><div class="document-card"><div class="window-bar"><span>index.pmd</span>${icon('document')}</div><h2>${t.file}</h2><p>${t.sourceNote}</p>${chart()}<div class="document-bottom"><span>${icon('check')} ${t.ready}</span><span>01 / 03</span></div></div><div class="output-row">${t.formats.map((f,i)=>`<div class="output-card">${icon((['website','slides','video'] as const)[i]!)}<span>${f}</span><b>0${i+1}</b></div>`).join('')}</div></div>
       </section>
-      <section class="features wrap" id="features"><div class="section-heading"><p class="eyebrow">PRESMIUM / ${t.substatement}</p><h2>${t.statement}</h2></div><div class="feature-grid">${t.features.map(([n,title,body,i])=>`<article><div class="feature-top"><span>${n}</span>${icon(i as Parameters<typeof iconMarkup>[0])}</div><h3>${title}</h3><p>${body}</p></article>`).join('')}</div></section>
+      <section class="features wrap" id="features"><div class="section-heading"><p class="eyebrow">${t.substatement}</p><h2>${t.statement}</h2></div><div class="feature-grid">${t.features.map(([n,title,body,i])=>`<article><div class="feature-top"><span class="feature-icon">${icon(i as Parameters<typeof iconMarkup>[0])}</span><span>${n}</span></div><h3>${title}</h3><p>${body}</p></article>`).join('')}</div></section>
       <section class="film-section wrap" id="film"><div class="section-heading film-heading"><div><p class="eyebrow">${t.filmTag}</p><h2>${t.filmTitle}</h2></div><p>${t.filmLead}</p></div><div class="player-frame" id="film-frame"><button class="film-poster" id="film-play" aria-label="${t.filmPlay}"><img src="${base}presmium-60s-poster.jpg" alt=""><span class="film-play">${icon('play')}</span></button></div><div class="film-meta"><span>${t.filmHint}</span><div><a class="pm-ui-link" href="${base}presmium-60s.webm" download>${t.filmDownload}${icon('download')}</a><a class="pm-ui-link" href="${docUrl}">${t.filmSource}${icon('chevron-right')}</a><a class="pm-ui-link" href="${promoUrl}">${t.filmScript}${icon('chevron-right')}</a></div></div><div class="chapter-list">${t.chapters.map((c,i)=>`<button class="pm-ui-button pm-ui-button--ghost" data-section="${CHAPTERS[i]![0]}" data-step="${CHAPTERS[i]![1]}"><span>${CHAPTERS[i]![2]}</span>${c}</button>`).join('')}</div></section>
       <section class="collection wrap" id="examples"><div class="section-heading"><p class="eyebrow">${t.galleryTag}</p><h2>${t.galleryTitle}</h2><p class="section-lead">${t.galleryLead}</p></div><div class="category-grid">${CATEGORIES.filter(([id]) => inCategory(id).length).map(([id,,i])=>`<a class="category-card" href="#/examples/${id}"><div class="card-label">${icon(i)}<span>${t.count(inCategory(id).length)}</span></div><h3>${t.categories[id][0]}</h3><p>${t.categories[id][1]}</p></a>`).join('')}</div><div class="section-actions">${button('#/examples',t.galleryAll)}</div></section>
       <section class="collection wrap" id="source"><div class="section-heading"><p class="eyebrow">${t.collectionTag}</p><h2>${t.collectionTitle}</h2><p class="section-lead">${t.collectionLead}</p></div><div class="collection-grid">${t.cards.map(([tag,title,body,label,i],index)=>`<article><div class="card-label">${icon(i as Parameters<typeof iconMarkup>[0])}<span>${tag}</span></div><h3>${title}</h3><p>${body}</p><a class="pm-ui-link" href="${[docUrl,sourceUrl,'#start'][index]}">${label}${icon('chevron-right')}</a></article>`).join('')}</div></section>
       <section class="faq wrap"><h2>${t.faqTitle}</h2><div>${t.faqs.map(([q,a],i)=>`<details${i===0?' open':''}><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}</div></section>
-      <section class="start wrap" id="start"><p class="eyebrow">PRESMIUM</p><h2>${t.cta}</h2><p>${t.ctaLead}</p><div class="command"><code>${command}</code><button class="pm-ui-icon-button pm-ui-icon-button--ghost" id="copy" aria-label="${t.copy}">${icon('copy')}</button></div><span id="copy-status" role="status"></span><p class="install">${t.install} <code>pnpm add -g @lincyaw/presmium</code></p></section>
+      <section class="start wrap" id="start"><h2>${t.cta}</h2><p>${t.ctaLead}</p><div class="command"><code>${command}</code><button class="pm-ui-icon-button pm-ui-icon-button--ghost" id="copy" aria-label="${t.copy}">${icon('copy')}</button></div><span id="copy-status" role="status"></span><p class="install">${t.install} <code>pnpm add -g @lincyaw/presmium</code></p></section>
 `
 }
 // The documents of a category as the workspace's document tree nests them (`parent`): a document whose parent is in

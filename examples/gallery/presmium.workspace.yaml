@@ -18,9 +18,11 @@ site:
   nav:
     - text: 首页
       link: /
-    - text: 示例
+    - text: 示例库
       link: /#/examples
-    - text: 教程
-      link: /#/examples/tutorials
+    - text: 论文
+      link: /papers/
+    - text: 课程
+      link: /se-course/
     - text: GitHub
       link: https://github.com/Lincyaw/presmium
