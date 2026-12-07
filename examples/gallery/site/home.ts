@@ -10,7 +10,7 @@ type Locale = 'zh-CN' | 'en'
 const messages = {
   'zh-CN': {
     title: '把复杂的内容讲清楚', description: 'Presmium 是开源的演示工具：同一份文稿既能用于课堂讲授，也能发布为网站或导出为视频。',
-    nav: ['功能', '示例', '论文', '课程', 'GitHub'], mainNav: '主导航', menu: '打开菜单', closeMenu: '关闭菜单', ready: '准备就绪', start: '开始使用',
+    nav: ['功能', '影片', '示例', 'GitHub'], mainNav: '主导航', menu: '打开菜单', closeMenu: '关闭菜单', ready: '准备就绪', start: '开始使用',
     eyebrow: '开源的演示工具', hero: '一份文稿，\n讲课、建站、出片',
     lead: '把公式、代码、数据和动画写进同一份文稿，圈出段落就能让 AI 修改。课上逐步讲解，课后发布为网站或导出为视频。',
     watch: '观看 60 秒影片', source: '打开示例文稿', sourceLabel: '一份文稿，三种用途',
@@ -47,11 +47,12 @@ const messages = {
       ['已有内容，如何开始？', '先新建站点并选择主题，再把文稿放入。如需自行设计首页，将 site.landing 指向首页文件即可。'],
     ],
     cta: '下一次讲解，就用 Presmium 准备。', ctaLead: '开源免费，安装即可使用。', install: '首次使用，请先安装', copy: '复制命令', copied: '已复制',
-    footer: '开源演示工具：一份文稿，讲课、建站、出片。', footerGroups: ['产品', '示例', '资源'], footerLinks: ['功能', '影片', '开始使用', '示例库', '论文速读', '软件工程课', 'GitHub', 'npm', '首页源码'], appearance: '切换亮暗外观', languageLabel: 'Switch to English', language: 'EN', skip: '跳到正文',
+    footer: '开源演示工具：一份文稿，讲课、建站、出片。', footerGroups: ['产品', '资源'], footerLinks: ['功能', '影片', '示例', '开始使用', 'GitHub', 'npm', '首页源码'],
+    sites: [['软件工程课', '九讲软件工程课，从 PDF 讲义改写为浏览器中放映的讲座，带动画与课堂互动。英文。', ['完整网站', '英文']], ['三分钟读完一篇论文', '每篇论文一段三分钟的配音动画：问题、为何重要、方法与证据。', ['完整网站', '论文']]], appearance: '切换亮暗外观', languageLabel: 'Switch to English', language: 'EN', skip: '跳到正文',
   },
   en: {
     title: 'Make complex things clear', description: 'Write one document and present it live, publish it as a website, or export it as a video. Presmium is an open-source presentation tool.',
-    nav: ['Features', 'Examples', 'Papers', 'Course', 'GitHub'], mainNav: 'Main navigation', menu: 'Open menu', closeMenu: 'Close menu', ready: 'Ready to present', start: 'Get started',
+    nav: ['Features', 'Film', 'Examples', 'GitHub'], mainNav: 'Main navigation', menu: 'Open menu', closeMenu: 'Close menu', ready: 'Ready to present', start: 'Get started',
     eyebrow: 'Open-source presentation tool', hero: 'Write it once.\nPresent it anywhere.',
     lead: 'Equations, code, data and animation in one document. Mark a passage and the AI edits it. Present it step by step, then share it as a website or a video.',
     watch: 'Watch the 60-second film', source: 'Open the example', sourceLabel: 'One document, three ways to use it',
@@ -88,7 +89,8 @@ const messages = {
       ['I already have material. How do I start?', 'Create a site, pick a theme and add your documents. For your own homepage, point site.landing at your homepage file.'],
     ],
     cta: 'Make your next talk with it.', ctaLead: 'Open source, free, and ready once installed.', install: 'First time? Install Presmium', copy: 'Copy command', copied: 'Copied',
-    footer: 'An open-source presentation tool. Write it once, present it anywhere.', footerGroups: ['Product', 'Examples', 'Resources'], footerLinks: ['Features', 'The film', 'Get started', 'Example library', 'Paper digests', 'Software Engineering course', 'GitHub', 'npm', 'Homepage source'], appearance: 'Switch appearance', languageLabel: '切换到中文', language: '中文', skip: 'Skip to content',
+    footer: 'An open-source presentation tool. Write it once, present it anywhere.', footerGroups: ['Product', 'Resources'], footerLinks: ['Features', 'The film', 'Examples', 'Get started', 'GitHub', 'npm', 'Homepage source'],
+    sites: [['Software Engineering course', 'Nine lectures converted from PDF slides into talks presented in the browser, with animation and classroom interaction.', ['Full website', 'English']], ['Papers in three minutes', 'One three-minute narrated animation per paper: the problem, why it matters, the method and the evidence. In Chinese.', ['Full website', 'Papers']]], appearance: 'Switch appearance', languageLabel: '切换到中文', language: '中文', skip: 'Skip to content',
   },
 } as const
 
@@ -103,7 +105,7 @@ function remembered(): Locale | undefined {
 let locale: Locale = asLocale(new URL(location.href).searchParams.get('lang')) ?? remembered() ?? 'en'
 const repoUrl = 'https://github.com/Lincyaw/presmium'
 const sourceUrl = `${repoUrl}/tree/main/examples/gallery/site`
-const papersUrl = `${base}papers/`, courseUrl = `${base}se-course/`, npmUrl = 'https://www.npmjs.com/package/@lincyaw/presmium'
+const npmUrl = 'https://www.npmjs.com/package/@lincyaw/presmium'
 const docUrl = site.documents?.find(doc => doc.id === 'cases/fourier')?.href || `${base}cases/fourier/`
 type SiteDocument = NonNullable<typeof site.documents>[number]
 // A document's first tag that names a category files it in the example library; the rest are its topics.
@@ -113,8 +115,13 @@ type Category = typeof CATEGORIES[number][0]
 const ORDER = [...['editing', 'content', 'steps', 'code', 'narration', 'classroom', 'publishing'].map(name => `tutorials/${name}`), ...['fourier', 'bubble-sort', 'animation-libraries', 'promo', 'riddle-paper'].map(name => `cases/${name}`), ...['algorithms', 'data', 'math-ml', 'text', 'emphasis', 'structure', 'product', 'transitions', 'paths-3d', 'craft', 'timeline', 'lengths', 'story', 'films'].map(name => `animation-library/${name}`)]
 const rank = (doc: SiteDocument) => { const at = ORDER.indexOf(doc.id); return at === -1 ? ORDER.length : at }
 const documents = (site.documents ?? []).map((doc, index) => ({ doc, index })).sort((a, b) => rank(a.doc) - rank(b.doc) || a.index - b.index).map(({ doc }) => doc)
+// Two examples are whole websites of their own, built from their workspaces and published under this one; the
+// library files them with the other complete examples.
+const SITES = [['se-course', '范例'], ['papers', '范例']] as const
+const siteEntries = (): SiteDocument[] => SITES.map(([dir, tag], i) => { const [title, description, topics] = messages[locale].sites[i]!; return { id: `site:${dir}`, title, description, href: `${base}${dir}/`, tags: [tag, ...topics] } as SiteDocument })
+const allDocuments = () => [...documents, ...siteEntries()]
 const categoryOf = (doc: SiteDocument) => CATEGORIES.find(([, tag]) => doc.tags?.includes(tag))?.[0]
-const inCategory = (category: Category) => documents.filter(doc => categoryOf(doc) === category)
+const inCategory = (category: Category) => allDocuments().filter(doc => categoryOf(doc) === category)
 const GALLERY = /^#\/examples(?:\/([a-z]+))?$/
 const route = () => { const match = GALLERY.exec(location.hash); return match ? { gallery: true, category: CATEGORIES.find(([id]) => id === match[1])?.[0] } : { gallery: false, category: undefined } }
 const promo = site.documents?.find(doc => doc.id === 'cases/promo')
@@ -173,10 +180,10 @@ function render() {
     <a class="skip pm-ui-link" href="#main">${t.skip}</a>
     <div class="ambient" aria-hidden="true"><img class="ambient-blue" src="${new URL('./assets/ambient-blue.svg', import.meta.url)}" alt=""><img class="ambient-teal" src="${new URL('./assets/ambient-teal.svg', import.meta.url)}" alt=""><img class="ambient-violet" src="${new URL('./assets/ambient-violet.svg', import.meta.url)}" alt=""></div>
     <header class="topbar"><div class="topbar-inner wrap"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a>
-      <nav id="site-nav" aria-label="${t.mainNav}"><a href="#features">${t.nav[0]}</a><a href="#/examples"${view.gallery ? ' aria-current="page"' : ''}>${t.nav[1]}</a><a href="${papersUrl}">${t.nav[2]}</a><a href="${courseUrl}">${t.nav[3]}</a><a class="nav-external" href="${repoUrl}" target="_blank" rel="noopener">${t.nav[4]}${icon('external')}</a></nav>
+      <nav id="site-nav" aria-label="${t.mainNav}"><a href="#features">${t.nav[0]}</a><a href="#film">${t.nav[1]}</a><a href="#/examples"${view.gallery ? ' aria-current="page"' : ''}>${t.nav[2]}</a><a class="nav-external" href="${repoUrl}" target="_blank" rel="noopener">${t.nav[3]}${icon('external')}</a></nav>
       <div class="nav-actions"><button class="pm-ui-button pm-ui-button--ghost" id="language" aria-label="${t.languageLabel}">${icon('language')}<span>${t.language}</span></button><button class="pm-ui-icon-button pm-ui-icon-button--ghost" id="appearance" aria-label="${t.appearance}">${icon('contrast')}</button>${button('#start',t.start,true)}<button class="pm-ui-icon-button pm-ui-icon-button--ghost menu-button" id="menu" aria-label="${t.menu}" aria-expanded="false" aria-controls="site-nav">${icon('menu')}</button></div>
     </div></header>
-    <main id="main">${view.gallery ? gallery(view.category) : home()}</main><footer><div class="footer-inner wrap"><div class="footer-brand"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a><p>${t.footer}</p></div>${[[['#features',0],['#film',1],['#start',2]],[['#/examples',3],[papersUrl,4],[courseUrl,5]],[[repoUrl,6],[npmUrl,7],[sourceUrl,8]]].map((links,g)=>`<div class="footer-group"><h2>${t.footerGroups[g]}</h2>${links.map(([href,i])=>`<a href="${href}">${t.footerLinks[i as number]}</a>`).join('')}</div>`).join('')}</div></footer>`
+    <main id="main">${view.gallery ? gallery(view.category) : home()}</main><footer><div class="footer-inner wrap"><div class="footer-brand"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a><p>${t.footer}</p></div>${[[['#features',0],['#film',1],['#/examples',2],['#start',3]],[[repoUrl,4],[npmUrl,5],[sourceUrl,6]]].map((links,g)=>`<div class="footer-group"><h2>${t.footerGroups[g]}</h2>${links.map(([href,i])=>`<a href="${href}">${t.footerLinks[i as number]}</a>`).join('')}</div>`).join('')}</div></footer>`
   bind(t)
 }
 function home() {
@@ -209,7 +216,7 @@ function gallery(category?: Category) {
   const children = (nodes: TreeNode[], title?: string): string => nodes.length ? `<ul class="example-children"${title ? ` aria-label="${t.children(title)}"` : ''}>${nodes.map(({ doc, children: below }) => `<li><a href="${doc.href}"><span>${doc.title}</span>${doc.pages ? `<span class="example-child-meta">${t.pages(doc.pages)}</span>` : ''}</a>${children(below)}</li>`).join('')}</ul>` : ''
   const card = ({ doc, children: below }: TreeNode, index: number) => { const id = categoryOf(doc)!, topics = (doc.tags ?? []).filter(tag => !CATEGORIES.some(([, name]) => name === tag)); return `<article class="example-card"><a class="example-link" href="${doc.href}"><div class="example-thumb"><span>${t.categories[id][0]} / ${String(index + 1).padStart(2, '0')}</span>${icon(CATEGORIES.find(([key]) => key === id)![2])}</div><div class="example-body"><h3>${doc.title}</h3>${doc.description ? `<p>${doc.description}</p>` : ''}<div class="example-meta">${doc.pages ? `<span>${t.pages(doc.pages)}</span>` : ''}${topics.slice(0, 3).map(topic => `<span>${topic}</span>`).join('')}<b>${t.open}${icon('chevron-right')}</b></div></div></a>${children(below, doc.title)}</article>` }
   const group = (id: Category, heading: boolean) => { const docs = inCategory(id); return docs.length ? `<section class="example-group" aria-label="${t.categories[id][0]}">${heading ? `<div class="example-group-heading"><h2>${t.categories[id][0]}</h2><p>${t.categories[id][1]}</p></div>` : ''}<div class="example-grid">${treeOf(docs).map(card).join('')}</div></section>` : '' }
-  const filters = [['', t.all, documents.filter(categoryOf).length] as const, ...CATEGORIES.map(([id]) => [id, t.categories[id][0], inCategory(id).length] as const).filter(([, , n]) => n)]
+  const filters = [['', t.all, allDocuments().filter(categoryOf).length] as const, ...CATEGORIES.map(([id]) => [id, t.categories[id][0], inCategory(id).length] as const).filter(([, , n]) => n)]
   return `<section class="gallery wrap"><div class="section-heading"><p class="eyebrow">${t.galleryTag}</p><h1>${t.galleryTitle}</h1><p class="section-lead">${t.galleryLead}</p></div>
     <div class="pm-ui-segmented gallery-filters" role="group" aria-label="${t.filters}">${filters.map(([id, label, n]) => `<a class="pm-ui-segmented__option" href="#/examples${id ? `/${id}` : ''}" aria-pressed="${(category ?? '') === id}">${label}<span>${n}</span></a>`).join('')}</div>
     ${category ? group(category, false) || `<p class="section-lead">${t.empty}</p>` : CATEGORIES.map(([id]) => group(id, true)).join('')}</section>`
