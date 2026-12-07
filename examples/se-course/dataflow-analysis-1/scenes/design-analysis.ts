@@ -1,42 +1,48 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { cfg, SIGNS } from './data.ts'
-import { chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { arrow, card, frame, group, ROLE, sign, text, tools, TYPE } from './kit.ts'
 
-const WORDS={data:'1  Data abstraction',transfer:'2  Transfer function',flow:'3  Control-flow handling',question:'?',sum:'+  +  +  =  +',join:'merge(+, −) = ⊤'}
-export default gsapScene(ctx=>{
- frame(ctx.root,cfg('da')+
-  text(7,9,WORDS.data,'df-heavy',TYPE.body)+rect(7,13,65,12)+
-  text(7,34,WORDS.transfer,'df-heavy',TYPE.body)+rect(7,38,65,12)+
-  text(7,59,WORDS.flow,'df-heavy',TYPE.body)+rect(7,63,65,10)+
-  group('da-q1',text(39.5,22,WORDS.question,'df-muted',TYPE.lead,'middle'))+
-  group('da-q2',text(39.5,47,WORDS.question,'df-muted',TYPE.lead,'middle'))+
-  group('da-q3',text(39.5,70.5,WORDS.question,'df-muted',TYPE.lead,'middle'))+
-  group('da-data',SIGNS.map((s,i)=>text(15+i*12,22,s,'df-heavy',TYPE.lead,'middle')).join(''))+
-  group('da-rule',text(28,46.5,'+','df-mono',TYPE.lead,'middle')+text(50,46.5,'=','df-mono',TYPE.lead,'middle'))+
-  group('da-operand-left',text(15,46.5,'+','df-mono',TYPE.lead,'middle'))+
-  group('da-operand-right',text(40,46.5,'+','df-mono',TYPE.lead,'middle'))+
-  group('da-transfer-result',text(62,46.5,'+','df-mono df-accent',TYPE.lead,'middle'))+
-  group('da-merge-rule',text(39.5,70,WORDS.join,'df-mono',TYPE.small,'middle'))+
-  chip(110,18,'+','da-x',ROLE.abstract,12)+
-  group('da-plus',`<circle cx="91" cy="42" r="3.4" fill="${ROLE.surface}" stroke="${ROLE.abstract}" stroke-width=".5"/>`+text(91,43.5,'+','df-heavy',TYPE.lead,'middle'))+
-  group('da-minus',`<circle cx="141" cy="42" r="3.4" fill="${ROLE.surface}" stroke="${ROLE.negative}" stroke-width=".5"/>`+text(141,43.5,'−','df-heavy',TYPE.lead,'middle')))
- const {tl,q,T,D,hideAtStart,show,hide}=tools(ctx)
- hideAtStart('.da-data,.da-rule,.da-operand-left,.da-operand-right,.da-transfer-result,.da-merge-rule,.da-x,.da-plus,.da-minus')
- hide('.da-q1',1,.04);show('.da-data',1,.18)
- hide('.da-q2',2,.04)
- // Operands from the displayed sign domain feed the source's transfer rule.
- show('.da-rule',2,.09)
- show('.da-operand-left',2,.08,{y:-12})
- show('.da-operand-right',2,.25,{y:-12})
- show('.da-transfer-result',2,.45)
- show('.da-x',2,.57,{y:-7})
- tl.to(q('.da-x'),{opacity:0,duration:D(2,.08)},T(2,.72))
- show('.da-plus',3,.04);show('.da-minus',3,.08)
- tl.to(q('.da-plus'),{x:18,y:5,duration:D(3,.19),ease:'power2.inOut'},T(3,.16))
- tl.to(q('.da-minus'),{x:-18,y:5,duration:D(3,.19),ease:'power2.inOut'},T(3,.39))
- tl.to(q('.da-minus'),{opacity:0,duration:D(3,.06)},T(3,.59))
- tl.to(q('.da-plus'),{x:25,duration:D(3,.1),ease:'power2.inOut'},T(3,.66))
- tl.set(q('.da-plus text'),{textContent:'⊤'},T(3,.79))
- hide('.da-q3',3,.79);show('.da-merge-rule',3,.82)
- return tl
+// The question of dataflow analysis as keywords on top; under each keyword, the design choice that answers it.
+const KEYS = [
+  { x: 4, w: 40, head: 'Data', sub: 'application-specific' },
+  { x: 68, w: 30, head: 'Nodes', sub: 'statements' },
+  { x: 102, w: 30, head: 'Edges', sub: 'control flow' },
+  { x: 140, w: 16, head: 'CFG', sub: 'program' },
+]
+const ANSWERS = [
+  { x: 4, title: '1  Abstraction' },
+  { x: 57, title: '2  Transfer function' },
+  { x: 110, title: '3  Control-flow handling' },
+]
+const AW = 46, AY = 31, AH = 32
+const keyCard = (k: typeof KEYS[number]) => card(k.x, 4, k.w, 14, '', ROLE.surface, ROLE.accent, .45) +
+  text(k.x + k.w / 2, 10.4, k.head, 'df-accent df-heavy', TYPE.body, 'middle') + text(k.x + k.w / 2, 15.6, k.sub, 'df-muted', TYPE.small, 'middle')
+const answer = (i: number) => group(`da-answer da-answer-${i}`, card(ANSWERS[i]!.x, AY, AW, AH, `da-box-${i}`) +
+  text(ANSWERS[i]!.x + 3, AY + 6.4, ANSWERS[i]!.title, 'df-heavy', TYPE.body) + group(`da-q-${i}`, text(ANSWERS[i]!.x + AW / 2, AY + 22, '?', 'df-muted', TYPE.big, 'middle')))
+
+export default gsapScene(ctx => {
+  frame(ctx.root,
+    KEYS.map(keyCard).join('') +
+    text(56, 12.6, 'flows through', 'df-muted', TYPE.small, 'middle') + text(136, 12.6, 'of', 'df-muted', TYPE.small, 'middle') +
+    arrow(`M24 19V${AY - 1}`, 24, AY - 1, 'da-link-0', ROLE.accent) +
+    arrow(`M83 19L80 ${AY - 1}`, 80, AY - 1, 'da-link-1', ROLE.accent) +
+    arrow(`M117 19L133 ${AY - 1}`, 133, AY - 1, 'da-link-2', ROLE.accent) +
+    [0, 1, 2].map(answer).join('') +
+    group('da-fill-0', ['+', '−', '0', '⊥', '⊤'].map((s, i) => sign(6.5 + i * 8.6, AY + 13, s, '', s === '⊥' ? ROLE.danger : ROLE.abstract, 7.4, 8, TYPE.body)).join('') +
+      text(27, AY + 28.5, 'signs', 'df-muted', TYPE.small, 'middle')) +
+    group('da-fill-1', text(60, AY + 17, '+ op − = −', 'df-mono', TYPE.lead) + text(60, AY + 26, '+ op + = +', 'df-mono', TYPE.lead)) +
+    group('da-fill-2', text(113, AY + 15, 'union the signs', '', TYPE.small) + text(113, AY + 20.5, 'at merges', '', TYPE.small) + text(113, AY + 28, 'merge(+, −) = ⊤', 'df-mono', TYPE.body)) +
+    group('da-other', text(80, 72, 'other applications: other data, other rules', 'df-accent df-heavy', TYPE.body, 'middle')))
+  const { tl, q, T, D, hideAtStart, show, hide, draw } = tools(ctx)
+  hideAtStart('.da-fill-0, .da-fill-1, .da-fill-2, .da-other')
+  // Each answer: its keyword points down to the card, the question mark leaves, the answer fills in.
+  ;[0, 1, 2].forEach(i => {
+    const k = i + 1
+    draw(`.da-link-${i}`, k, .04)
+    tl.to(q(`.da-box-${i}`), { stroke: ctx.color('accent'), duration: D(k, .1) }, T(k, .2))
+    hide(`.da-q-${i}`, k, .24)
+    show(`.da-fill-${i}`, k, .32, { y: 2 })
+    if (i > 0) tl.to(q(`.da-box-${i - 1}`), { stroke: ctx.color('line-strong'), duration: D(k, .1) }, T(k, .02))
+  })
+  show('.da-other', 3, .74)
+  return tl
 })

@@ -1,26 +1,37 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { cross, frame, group, line, node, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORD={integers:'ℤ with ≤',pair:'Pair: {1,3}',minimum:'min = 1',maximum:'max = 3',positive:'All positive integers',candidate:'Upper bound? u',larger:'u + 1 > u',fails:'Not an upper bound',conclusion:'No least upper bound in ℤ',outside:'+∞ ∉ ℤ'}
+// Page `infinite`: (ℤ, ≤) is a lattice, but S⁺ = all positive integers has no ⊔S⁺ in ℤ.
+const Y = 30
+const XS: [number, string][] = [[14, '−1'], [30, '0'], [46, '1'], [62, '2'], [78, '3'], [94, '4'], [110, '5']]
+const U = 130, U1 = 148
+const point = (x: number, s: string, cls = '') => group(cls, `<circle cx="${x}" cy="${Y}" r=".9" fill="${ROLE.ink}"/>` + text(x, Y + 8, s, '', TYPE.lead, 'middle'))
 
-export default gsapScene(ctx=>{
-  frame(ctx.root,text(5,8,WORD.integers,'df5-muted',TYPE.small)+
-    `<path d="M12 32H145" stroke="${ROLE.line}" stroke-width=".5" fill="none"/>`+
-    text(25,28,'1','',TYPE.big,'middle')+text(65,28,'3','',TYPE.big,'middle')+
-    group('if-pair',text(80,12,WORD.pair,'',TYPE.lead,'middle')+text(25,44,WORD.minimum,'df5-ok',TYPE.body,'middle')+text(65,44,WORD.maximum,'df5-accent',TYPE.body,'middle'))+
-    group('if-positive',text(80,12,WORD.positive,'',TYPE.lead,'middle')+text(45,28,'2','',TYPE.big,'middle')+text(90,28,'…','',TYPE.big,'middle'))+
-    arrow('M145 32H155',155,32,'if-ray',ROLE.line,'right')+
-    group('if-candidate',rect(107,18,18,16)+text(116,29,'u','df5-warn',TYPE.big,'middle')+text(5,54,WORD.candidate,'df5-warn',TYPE.body))+
-    group('if-larger',text(141,28,'u+1','df5-heavy',TYPE.lead,'middle')+text(96,45,WORD.larger,'df5-accent',TYPE.body))+
-    group('if-fails',text(5,65,WORD.fails,'df5-warn',TYPE.body))+
-    group('if-conclusion',text(5,55,WORD.conclusion,'df5-heavy',TYPE.lead)+text(5,67,WORD.outside,'df5-muted',TYPE.body))+
-    `<circle class="if-token" cx="116" cy="37" r="1.7" fill="${ROLE.accent}"/>`)
-  const{tl,q,T,D,hideAtStart,show,hide,move,draw}=tools(ctx)
-  hideAtStart('.if-positive,.if-candidate,.if-larger,.if-fails,.if-conclusion,.if-token')
-  hide('.if-pair',1,.02);show('.if-positive',1,.28);draw('.if-ray',1,.47)
-  show('.if-candidate',2,.06);show('.if-token',2,.26)
-  move('.if-token',25,0,2,.40);show('.if-larger',2,.61);show('.if-fails',2,.78)
-  hide('.if-candidate,.if-fails,.if-token',3,.02)
-  show('.if-conclusion',3,.31)
+export default gsapScene(ctx => {
+  frame(ctx.root,
+    text(4, 8, '(ℤ, ≤)', 'df5-heavy', TYPE.lead) +
+    group('if-s', `<rect x="${XS[2]![0] - 4}" y="${Y - 4}" width="${U1 + 8 - XS[2]![0]}" height="8" rx="4" fill="${ROLE.firstSoft}"/>` +
+      `<path d="M${XS[2]![0]} ${Y - 9}V${Y - 11}H157" fill="none" stroke="${ROLE.first}" stroke-width=".5"/>` + text(XS[2]![0] + 2, Y - 13, 'S⁺ = {1, 2, 3, …}', 'df5-first df5-heavy', TYPE.body)) +
+    `<path d="M4 ${Y}H156" stroke="${ROLE.line}" stroke-width=".45"/>` + line(150, Y, 157, Y, '', ROLE.line, .45) +
+    XS.map(([x, s]) => point(x, s)).join('') + text(120, Y + 8, '…', 'df5-muted', TYPE.lead, 'middle') +
+    group('if-pair', `<circle cx="46" cy="${Y}" r="2.2" fill="none" stroke="${ROLE.accent}" stroke-width=".6"/><circle cx="78" cy="${Y}" r="2.2" fill="none" stroke="${ROLE.accent}" stroke-width=".6"/>` +
+      text(4, 52, '1 ⊔ 3 = max = 3,   1 ⊓ 3 = min = 1', '', TYPE.body)) +
+    group('if-q', text(4, 59.5, '⊔S⁺ = ?', 'df5-heavy', TYPE.body)) +
+    group('if-u', node(U, Y - 0.5, 'u', '', { w: 8, h: 8, size: TYPE.lead, role: ROLE.warn, fill: ROLE.warnSoft, sw: .6 }) + text(U, Y + 15, 'upper bound?', 'df5-warn', TYPE.body, 'middle')) +
+    group('if-u1', `<circle cx="${U1}" cy="${Y}" r="1.2" fill="${ROLE.first}"/>` + text(U1, Y + 8.5, 'u+1', 'df5-first df5-heavy', TYPE.body, 'middle')) +
+    group('if-fail', text(4, 67, 'u + 1 ∈ S⁺,  u + 1 > u', '', TYPE.body) + cross(53, 65.8)) +
+    group('if-end', text(70, 59.5, 'no ⊔S⁺ in ℤ   (+∞ ∉ ℤ)', 'df5-danger df5-heavy', TYPE.body) +
+      text(70, 67, '(ℤ, ≤): lattice, not complete', 'df5-heavy', TYPE.body)),
+  )
+  const { tl, hideAtStart, show } = tools(ctx)
+  hideAtStart('.if-s,.if-q,.if-u,.if-u1,.if-fail,.if-end')
+  // pair: a pair has max and min
+  show('.if-pair', 0, .2)
+  // positive: select all positive integers; ask for their join
+  show('.if-s', 1, .1); show('.if-q', 1, .55)
+  // challenge: any proposed u is beaten by u + 1
+  show('.if-u', 2, .08); show('.if-u1', 2, .42); show('.if-fail', 2, .7)
+  // conclusion
+  show('.if-end', 3, .2)
   return tl
 })

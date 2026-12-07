@@ -1,25 +1,32 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
-import { lattice, ring } from './lattice.ts'
+import { card, frame, group, ROLE, text, tools, TYPE } from './kit.ts'
+import { lattice, mark, pos } from './lattice.ts'
 
-const WORD={pair:'Every pair',subset:'Every subset',selection:'S = {{a}, {b}, {c}}',join:'⊔S = {a,b,c}',top:'Top: ⊤ = {a,b,c}',bottom:'Bottom: ⊥ = ∅',finite:'Finite lattice',complete:'⇒ complete',all:'All subsets, including ∅'}
+// Page `complete`: every subset has ⊔ and ⊓; top ⊤ = ⊔P, bottom ⊥ = ⊓P; every finite lattice is complete.
+const TOP = pos(7), BOT = pos(0)
 
-export default gsapScene(ctx=>{
-  frame(ctx.root,lattice('cl')+ring(1,'cl-a',ROLE.first)+ring(2,'cl-b',ROLE.second)+ring(3,'cl-c',ROLE.compare)+
-    ring(7,'cl-top',ROLE.accent)+ring(0,'cl-bottom',ROLE.ok)+
-    group('cl-pair',text(5,17,WORD.pair,'',TYPE.lead)+text(5,29,'S = {{a}, {b}}','',TYPE.body))+
-    group('cl-subset',text(5,17,WORD.subset,'df5-heavy',TYPE.lead)+text(5,29,WORD.selection,'',TYPE.body))+
-    group('cl-join',text(5,41,WORD.join,'df5-accent',TYPE.lead)+text(5,51,'⊓S = ∅','df5-ok',TYPE.lead))+
-    group('cl-extrema',text(5,52,WORD.top,'df5-accent',TYPE.body)+text(5,63,WORD.bottom,'df5-ok',TYPE.body))+
-    group('cl-finite',text(5,13,WORD.finite,'df5-heavy',TYPE.lead)+text(5,24,WORD.complete,'df5-heavy',TYPE.lead)+text(5,36,WORD.all,'df5-muted',TYPE.small))+
-    `<circle class="cl-ta" cx="88" cy="42" r="1.5" fill="${ROLE.first}"/><circle class="cl-tb" cx="116" cy="42" r="1.5" fill="${ROLE.second}"/><circle class="cl-tc" cx="144" cy="42" r="1.5" fill="${ROLE.compare}"/>`)
-  const{tl,q,T,D,hideAtStart,show,hide,move}=tools(ctx)
-  hideAtStart('.cl-c,.cl-top,.cl-bottom,.cl-subset,.cl-join,.cl-extrema,.cl-finite,.cl-ta,.cl-tb,.cl-tc')
-  hide('.cl-pair',1,.02);show('.cl-subset',1,.22);show('.cl-c',1,.25)
-  show('.cl-ta,.cl-tb,.cl-tc',1,.31)
-  move('.cl-ta',23,-26,1,.45);move('.cl-tb',0,-26,1,.45);move('.cl-tc',-23,-26,1,.45)
-  hide('.cl-ta,.cl-tb,.cl-tc',1,.70);show('.cl-top',1,.73);show('.cl-join',1,.79)
-  hide('.cl-join',2,.04);show('.cl-bottom',2,.28);show('.cl-extrema',2,.54)
-  hide('.cl-subset',3,.02);show('.cl-finite',3,.25)
+export default gsapScene(ctx => {
+  frame(ctx.root,
+    card(3, 3, 71, 70) +
+    text(7, 11, 'complete lattice (P, ⊑):', 'df5-heavy', TYPE.body) + text(7, 18, '∀S ⊆ P:  ⊔S and ⊓S exist', '', TYPE.body) +
+    group('cl-pair', text(7, 29, 'S = {{a}, {b}}', 'df5-first df5-heavy', TYPE.body) + text(7, 35.5, '⊔S = {a,b},  ⊓S = ∅', '', TYPE.body)) +
+    group('cl-subset', text(7, 45.5, 'S = {{a}, {b}, {c}}', 'df5-first df5-heavy', TYPE.body) + text(7, 52, '⊔S = {a,b,c},  ⊓S = ∅', '', TYPE.body) +
+      text(7, 58.5, 'bounds ∈ P, not necessarily ∈ S', 'df5-muted', TYPE.body)) +
+    group('cl-finite', text(7, 68.5, 'finite lattice ⟹ complete', 'df5-ok df5-heavy', TYPE.lead)) +
+    lattice('cl', { under: mark(1, 'cl-a', ROLE.first) + mark(2, 'cl-b', ROLE.first) + mark(3, 'cl-c', ROLE.first) +
+      mark(4, 'cl-j2', ROLE.accent) + mark(7, 'cl-j3', ROLE.accent) + mark(0, 'cl-m', ROLE.compare) }) +
+    group('cl-top', text(TOP.x + 13, TOP.y + 1.2, '⊤ = ⊔P  top', 'df5-accent df5-heavy', TYPE.body)) +
+    group('cl-bot', text(BOT.x + 13, BOT.y + 1.2, '⊥ = ⊓P  bottom', 'df5-compare df5-heavy', TYPE.body)),
+  )
+  const { tl, hideAtStart, show, hide } = tools(ctx)
+  hideAtStart('.cl-pair,.cl-subset,.cl-finite,.cl-a,.cl-b,.cl-c,.cl-j2,.cl-j3,.cl-m,.cl-top,.cl-bot')
+  // pair: the familiar pair and its bounds
+  show('.cl-a,.cl-b', 0, .1); show('.cl-j2,.cl-m', 0, .35); show('.cl-pair', 0, .55)
+  // subset: a third element; the join moves up to {a,b,c}
+  show('.cl-c', 1, .08); hide('.cl-j2', 1, .3); show('.cl-j3', 1, .45); show('.cl-subset', 1, .62)
+  // extrema: top and bottom of the whole lattice
+  hide('.cl-a,.cl-b,.cl-c', 2, 0); show('.cl-top', 2, .25); show('.cl-bot', 2, .45)
+  // finite: every finite lattice is complete
+  show('.cl-finite', 3, .2)
   return tl
 })

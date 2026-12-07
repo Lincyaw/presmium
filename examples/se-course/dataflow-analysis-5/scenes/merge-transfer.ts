@@ -1,43 +1,38 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { card, chip, frame, group, halo, line, node, ROLE, text, tools, TYPE } from './kit.ts'
+import { lattice, mark, trace } from './lattice.ts'
 
-const WORDS = {
-  s1: 's1', s3: 's3', s2: 's2', out1: 'OUT[s1]', out3: 'OUT[s3]', input: 'IN[s2]', output: 'OUT[s2]',
-  a: '{a}', b: '{b}', joined: '{a,b}', result: '{a,b,c}', join: '⊔ = ∪', transfer: 'f₂',
-  inputValue: 'IN[s2] = {a,b}', outputValue: 'OUT[s2] = {a,b,c}',
-}
+// Page `merge-transfer`: OUT[s1] = {a} and OUT[s3] = {b} join into IN[s2] = {a,b}; f₂ gives OUT[s2] = {a,b,c}.
+// The same values are marked in the powerset lattice on the right.
+const S1 = [22, 10], S3 = [54, 10], S2 = [38, 37]
 
 export default gsapScene(ctx => {
   frame(ctx.root,
-    rect(9, 5, 30, 10) + text(24, 12, WORDS.s1, '', TYPE.body, 'middle') +
-    rect(55, 5, 30, 10) + text(70, 12, WORDS.s3, '', TYPE.body, 'middle') +
-    text(24, 21, WORDS.out1, 'df5-muted', TYPE.small, 'middle') + text(70, 21, WORDS.out3, 'df5-muted', TYPE.small, 'middle') +
-    arrow('M24 34L38 41', 38, 41, 'mt-edge-a') + arrow('M70 34L56 41', 56, 41, 'mt-edge-b') +
-    group('mt-target', rect(28, 41, 40, 17) + text(19, 58, WORDS.s2, '', TYPE.body, 'middle') + text(48, 63, WORDS.input, 'df5-muted', TYPE.small, 'middle')) +
-    group('mt-transfer', rect(91, 44, 22, 11) + text(102, 38, WORDS.transfer, 'df5-accent', TYPE.lead, 'middle')) +
-    arrow('M70 49.5H90', 90, 49.5, 'mt-to-transfer', ROLE.accent, 'right') +
-    arrow('M114 49.5H124', 124, 49.5, 'mt-to-output', ROLE.accent, 'right') +
-    group('mt-output-label', text(138, 63, WORDS.output, 'df5-muted', TYPE.small, 'middle')) +
-    group('mt-join-label', text(9, 49, WORDS.join, 'df5-accent', TYPE.body)) +
-    group('mt-input-summary', text(8, 72, WORDS.inputValue, 'df5-muted', TYPE.small)) +
-    group('mt-output-summary', text(104, 72, WORDS.outputValue, 'df5-ok', TYPE.small)) +
-    chip(12.5, 25, WORDS.a, 'mt-operand-a', ROLE.first) + chip(58.5, 25, WORDS.b, 'mt-operand-b', ROLE.second) +
-    chip(36.5, 45, WORDS.joined, 'mt-value', ROLE.accent))
-  const { tl, q, T, D, hideAtStart, show, hide, move, draw } = tools(ctx)
-  hideAtStart('.mt-target,.mt-transfer,.mt-join-label,.mt-value,.mt-output-label,.mt-input-summary,.mt-output-summary')
-  draw('.mt-edge-a', 0, .13); draw('.mt-edge-b', 0, .42)
-  show('.mt-target,.mt-join-label', 1, .04)
-  move('.mt-operand-a', 11, 9, 1, .12)
-  move('.mt-operand-b', -11, 9, 1, .39)
-  hide('.mt-operand-a,.mt-operand-b', 1, .64)
-  show('.mt-value', 1, .79)
-  show('.mt-input-summary', 2, .02)
-  show('.mt-transfer', 2, .08); draw('.mt-to-transfer', 2, .23)
-  move('.mt-value', 54, 0, 2, .48)
-  // The same set token leaves the transfer with the sourced output value.
-  tl.set(q('.mt-value text'), { textContent: WORDS.result }, T(3, .10))
-  draw('.mt-to-output', 3, .15)
-  move('.mt-value', 89, 0, 3, .40)
-  show('.mt-output-label,.mt-output-summary', 3, .73)
+    card(3, 3, 72, 70) +
+    node(S1[0]!, S1[1]!, 's1', '', { w: 16, h: 8, mono: true }) + node(S3[0]!, S3[1]!, 's3', '', { w: 16, h: 8, mono: true }) +
+    group('mt-s2-f', halo(S2[0]!, S2[1]!, '', ROLE.ok, 18, 11) + text(S2[0]! - 11, S2[1]! + 1.6, 'f₂', 'df5-ok df5-heavy', TYPE.lead, 'end')) +
+    node(S2[0]!, S2[1]!, 's2', '', { w: 16, h: 9, mono: true }) +
+    line(S1[0]!, 14, S2[0]! - 3, 32.3, '', ROLE.line, .45) + line(S3[0]!, 14, S2[0]! + 3, 32.3, '', ROLE.line, .45) +
+    line(S2[0]!, 41.5, S2[0]!, 49, '', ROLE.line, .45) +
+    text(S2[0]!, 22.5, '⊔ = ∪', 'df5-accent df5-heavy', TYPE.body, 'middle') +
+    group('mt-lbl', text(5, 27.8, 'OUT[s1]', 'df5-mono df5-muted', TYPE.small) + text(73, 27.8, 'OUT[s3]', 'df5-mono df5-muted', TYPE.small, 'end')) +
+    chip(5, 15, '{a}', 'mt-a', ROLE.first, 12) + chip(61, 15, '{b}', 'mt-b', ROLE.second, 12) +
+    text(49, 33.5, 'IN[s2]', 'df5-mono df5-muted', TYPE.small) + chip(49, 36, '{a,b}', 'mt-in', ROLE.accent, 20) +
+    text(S2[0]!, 64, 'OUT[s2]', 'df5-mono df5-muted', TYPE.small, 'middle') + chip(S2[0]! - 12, 51, '{a,b,c}', 'mt-out', ROLE.ok, 24) +
+    lattice('mt', { under: mark(1, 'mt-m-a', ROLE.first) + mark(2, 'mt-m-b', ROLE.second) + mark(4, 'mt-m-ab', ROLE.accent) + mark(7, 'mt-m-abc', ROLE.ok) }) +
+    trace(1, 4, 'mt-t-a', ROLE.first) + trace(2, 4, 'mt-t-b', ROLE.second) + trace(4, 7, 'mt-t-f', ROLE.ok),
+  )
+  const { tl, hideAtStart, show, hide, move, draw } = tools(ctx)
+  hideAtStart('.mt-in,.mt-out,.mt-s2-f,.mt-m-a,.mt-m-b,.mt-m-ab,.mt-m-abc')
+  // inputs: the two predecessor values, and where they sit in the lattice
+  show('.mt-m-a', 0, .3); show('.mt-m-b', 0, .5)
+  // join: the values travel to IN[s2]; their join is {a,b}
+  hide('.mt-lbl', 1, 0); move('.mt-a', 44, 21, 1, .22); move('.mt-b', -1, 21, 1, .36)
+  draw('.mt-t-a', 1, .5); draw('.mt-t-b', 1, .5)
+  hide('.mt-a,.mt-b', 1, .66); show('.mt-in', 1, .78); show('.mt-m-ab', 1, .78)
+  // transfer: f₂ acts on IN[s2]
+  show('.mt-s2-f', 2, .1); draw('.mt-t-f', 2, .45)
+  // output: OUT[s2] = {a,b,c}
+  show('.mt-out', 3, .1, { y: -3 }); show('.mt-m-abc', 3, .35)
   return tl
 })

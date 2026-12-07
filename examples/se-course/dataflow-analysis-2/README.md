@@ -1,6 +1,6 @@
 # Dataflow Analysis 2: Reaching Definitions
 
-20 pages and 74 steps follow one question: which assignment can still reach a program point after branches and loops? The source is Pinjia He's `DataflowAnalysis2.pdf` (122 pages), including material credited to Yue Li. The course uses the original five-block, eight-definition example.
+20 pages and 75 steps follow one question: which assignment can still reach a program point after branches and loops? The source is Pinjia He's `DataflowAnalysis2.pdf` (122 pages), including material credited to Yue Li. The course uses the original five-block, eight-definition example.
 
 The browser presentation preserves animated propagation and a solver the instructor can advance by block or pass. English narration is stored in each step. The reading version explains the same figures in prose.
 

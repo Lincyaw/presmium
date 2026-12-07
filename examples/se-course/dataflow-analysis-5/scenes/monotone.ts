@@ -1,35 +1,32 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { card, frame, group, ROLE, text, tick, tools, TYPE } from './kit.ts'
+import { lattice, mark, trace } from './lattice.ts'
 
-const WORDS = {
-  rule: 'g(S) = S ∪ {c}', x: 'x', y: 'y', a: '{a}', ab: '{a,b}',
-  ac: '{a,c}', abc: '{a,b,c}', inputOrder: 'x ⊆ y', outputOrder: 'g(x) ⊆ g(y)',
-  definition: 'x ⊑ y  ⇒  g(x) ⊑ g(y)', label: 'Order preserved',
-}
+// Page `monotone`: x = {a} ⊑ y = {a,b}; g(S) = S ∪ {c} maps them to {a,c} ⊑ {a,b,c}: the order is kept.
+// x and g(x): category-1; y and g(y): category-2; an order relation: accent.
 
 export default gsapScene(ctx => {
   frame(ctx.root,
-    text(80, 15, WORDS.rule, 'df5-heavy', TYPE.lead, 'middle') +
-    rect(66, 22, 28, 35, '', ROLE.sunk) +
-    text(5, 35, WORDS.x, 'df5-first', TYPE.body) + text(5, 53, WORDS.y, 'df5-second', TYPE.body) +
-    group('mo-input-order', text(28, 66, WORDS.inputOrder, 'df5-heavy', TYPE.lead, 'middle')) +
-    group('mo-output-order', text(131, 66, WORDS.outputOrder, 'df5-ok', TYPE.body, 'middle')) +
-    group('mo-definition', text(80, 74, WORDS.definition, 'df5-accent', TYPE.body, 'middle')) +
-    arrow('M49 33H65', 65, 33, 'mo-in-a', ROLE.first, 'right') + arrow('M49 51H65', 65, 51, 'mo-in-b', ROLE.second, 'right') +
-    arrow('M95 33H113', 113, 33, 'mo-out-a', ROLE.first, 'right') + arrow('M95 51H113', 113, 51, 'mo-out-b', ROLE.second, 'right') +
-    chip(25, 29, WORDS.a, 'mo-x-token', ROLE.first) + chip(25, 47, WORDS.ab, 'mo-y-token', ROLE.second) +
-    group('mo-preserved', text(132, 23, WORDS.label, 'df5-ok', TYPE.small, 'middle')))
-  const { tl, q, T, hideAtStart, show, move, draw } = tools(ctx)
-  hideAtStart('.mo-input-order,.mo-output-order,.mo-definition,.mo-preserved')
-  show('.mo-input-order', 0, .25)
-  draw('.mo-in-a', 1, .04); draw('.mo-in-b', 1, .07)
-  move('.mo-x-token', 43, 0, 1, .20); move('.mo-y-token', 43, 0, 1, .52)
-  // Both objects cross the same function; identity is retained in their row and border.
-  tl.set(q('.mo-x-token text'), { textContent: WORDS.ac }, T(2, .06))
-  tl.set(q('.mo-y-token text'), { textContent: WORDS.abc }, T(2, .06))
-  draw('.mo-out-a', 2, .12); draw('.mo-out-b', 2, .14)
-  move('.mo-x-token', 91, 0, 2, .26); move('.mo-y-token', 91, 0, 2, .54)
-  show('.mo-preserved,.mo-output-order', 2, .82)
-  show('.mo-definition', 3, .24)
+    card(3, 3, 71, 70) +
+    group('mo-in', text(7, 12, 'x = {a}', 'df5-first df5-heavy', TYPE.lead) + text(40, 12, 'y = {a,b}', 'df5-second df5-heavy', TYPE.lead) +
+      text(7, 20, 'x ⊑ y', 'df5-accent df5-heavy', TYPE.body)) +
+    group('mo-g', text(7, 31, 'g(S) = S ∪ {c}', 'df5-heavy', TYPE.lead)) +
+    group('mo-out', text(7, 41, 'g(x) = {a,c}', 'df5-first', TYPE.body) + text(40, 41, 'g(y) = {a,b,c}', 'df5-second', TYPE.body) +
+      tick(8.5, 47.3) + text(13, 48.5, 'g(x) ⊑ g(y)', 'df5-accent df5-heavy', TYPE.body)) +
+    group('mo-def', `<path d="M7 54H70" stroke="${ROLE.faint}" stroke-width=".3"/>` + text(7, 61, 'monotone f : L → L', 'df5-heavy', TYPE.body) +
+      text(7, 68.5, '∀x, y ∈ L:  x ⊑ y ⟹ f(x) ⊑ f(y)', 'df5-ok df5-heavy', TYPE.body)) +
+    lattice('mo', { under: mark(1, 'mo-x', ROLE.first) + mark(4, 'mo-y', ROLE.second) + mark(5, 'mo-gx', ROLE.first) + mark(7, 'mo-gy', ROLE.second) }) +
+    trace(1, 4, 'mo-r-in', ROLE.accent) + trace(1, 5, 'mo-a-x', ROLE.first) + trace(4, 7, 'mo-a-y', ROLE.second) + trace(5, 7, 'mo-r-out', ROLE.accent),
+  )
+  const { tl, hideAtStart, show, draw } = tools(ctx)
+  hideAtStart('.mo-g,.mo-out,.mo-def,.mo-x,.mo-y,.mo-gx,.mo-gy')
+  // inputs: an ordered pair
+  show('.mo-x', 0, .1); show('.mo-y', 0, .3); draw('.mo-r-in', 0, .5)
+  // apply: the same g moves each input up by adding c
+  show('.mo-g', 1, .05); draw('.mo-a-x', 1, .25); draw('.mo-a-y', 1, .5)
+  // outputs: the images, still ordered
+  show('.mo-gx', 2, .05); show('.mo-gy', 2, .2); draw('.mo-r-out', 2, .4); show('.mo-out', 2, .62)
+  // definition
+  show('.mo-def', 3, .2)
   return tl
 })

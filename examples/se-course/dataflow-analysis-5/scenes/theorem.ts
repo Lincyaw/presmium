@@ -1,35 +1,41 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, frame, group, ROLE, text, tools, TYPE } from './kit.ts'
+import { card, frame, group, line, node, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORDS = {
-  finite: 'Finite complete lattice L', monotone: 'Monotone f : L → L', bottom: 'Start at ⊥', least: 'Least fixed point ℓ',
-  top: 'Start at ⊤', greatest: 'Greatest fixed point u', lower: 'f(ℓ) = ℓ', upper: 'f(u) = u',
-  comparison: 'ℓ ⊑ x ⊑ u', every: 'any fixed point x', order: 'Order chains',
-}
-const token = (cls: string, x: number, y: number, s: string, role: string) => group(cls,
-  `<circle cx="${x}" cy="${y}" r="5" fill="${ROLE.surface}" stroke="${role}" stroke-width=".7"/>` + text(x, y + 1.5, s, '', TYPE.body, 'middle'))
+// Page `theorem`: the fixed-point theorem. Left: its statement; right: a schematic order axis from ⊥ to ⊤ with the
+// fixed points in between, an ascending run from ⊥ and a descending run from ⊤. Heights show order only.
+const AX = 122, YB = 69, YT = 7
+const FP = [{ y: 48, s: 'least fixed point' }, { y: 38, s: 'fixed point' }, { y: 28, s: 'greatest fixed point' }]
+const up = [YB, 62, 55], down = [YT, 14, 21]
 
 export default gsapScene(ctx => {
   frame(ctx.root,
-    text(7, 12, WORDS.finite, 'df5-heavy', TYPE.lead) + text(7, 23, WORDS.monotone, '', TYPE.lead) +
-    group('th-bottom-words', text(7, 39, WORDS.bottom, 'df5-muted', TYPE.body) + text(7, 48, WORDS.least, 'df5-accent', TYPE.lead)) +
-    group('th-top-words', text(7, 59, WORDS.top, 'df5-muted', TYPE.body) + text(7, 68, WORDS.greatest, 'df5-compare', TYPE.lead)) +
-    group('th-rails', `<path d="M106 12V65M145 12V65" stroke="${ROLE.line}" stroke-width=".4"/>` + text(125, 5, WORDS.order, 'df5-muted', TYPE.small, 'middle')) +
-    token('th-bottom-token', 106, 65, '⊥', ROLE.accent) + token('th-top-token', 145, 12, '⊤', ROLE.compare) +
-    arrow('M106 58V42', 106, 42, 'th-rise', ROLE.accent, 'up') + arrow('M145 19V25', 145, 25, 'th-fall', ROLE.compare) +
-    group('th-least-equation', text(106, 49, WORDS.lower, 'df5-accent', TYPE.small, 'middle')) +
-    group('th-greatest-equation', text(145, 43, WORDS.upper, 'df5-compare', TYPE.small, 'middle')) +
-    group('th-compare', text(125, 61, WORDS.comparison, 'df5-heavy', TYPE.body, 'middle') + text(125, 72, WORDS.every, 'df5-muted', TYPE.small, 'middle')))
-  const { tl, q, T, hideAtStart, show, move, draw } = tools(ctx)
-  hideAtStart('.th-bottom-words,.th-top-words,.th-rails,.th-bottom-token,.th-top-token,.th-least-equation,.th-greatest-equation,.th-compare')
-  show('.th-rails,.th-bottom-words,.th-bottom-token', 1, .04)
-  draw('.th-rise', 1, .25); move('.th-bottom-token', 0, -30, 1, .47)
-  tl.set(q('.th-bottom-token text'), { textContent: 'ℓ' }, T(1, .73))
-  show('.th-least-equation', 1, .78)
-  show('.th-top-words,.th-top-token', 2, .05)
-  draw('.th-fall', 2, .24); move('.th-top-token', 0, 17, 2, .45)
-  tl.set(q('.th-top-token text'), { textContent: 'u' }, T(2, .72))
-  show('.th-greatest-equation', 2, .79)
-  show('.th-compare', 3, .30)
+    card(3, 3, 81, 70) +
+    group('th-a', text(7, 11, 'complete lattice (L, ⊑)', 'df5-heavy', TYPE.body) + text(7, 18.5, '(1) f : L → L monotone', '', TYPE.body) + text(7, 25, '(2) L finite', '', TYPE.body)) +
+    group('th-l', text(7, 36, 'least fixed point:', 'df5-accent df5-heavy', TYPE.body) + text(7, 43, 'f(⊥), f(f(⊥)), …, fᵏ(⊥)', '', TYPE.body)) +
+    group('th-g', text(7, 53, 'greatest fixed point:', 'df5-compare df5-heavy', TYPE.body) + text(7, 60, 'f(⊤), f(f(⊤)), …, fᵏ(⊤)', '', TYPE.body)) +
+    group('th-c', text(7, 69.5, 'both: until a fixed point is reached', 'df5-muted', TYPE.body)) +
+    group('th-axis', `<path d="M${AX} ${YB}V${YT}" stroke="${ROLE.line}" stroke-width=".45"/>` +
+      node(AX, YB, '⊥', '', { w: 10, h: 7, size: TYPE.lead }) + node(AX, YT, '⊤', '', { w: 10, h: 7, size: TYPE.lead }) +
+      FP.map((f, i) => `<circle class="th-fp th-fp-${i}" cx="${AX}" cy="${f.y}" r="1.8" fill="${ROLE.surface}" stroke="${ROLE.ok}" stroke-width=".6"/>`).join('') +
+      text(AX + 4, FP[1]!.y + 1.2, 'fixed point', 'df5-ok', TYPE.small)) +
+    group('th-up', up.map((y, i) => `<circle cx="${AX - 8}" cy="${y - (i ? 0 : 3.5)}" r="1.1" fill="${ROLE.accent}"/>`).join('') +
+      line(AX - 8, YB - 5, AX - 8, FP[0]!.y + 2.5, '', ROLE.accent, .55) + text(AX - 11, 63, 'f(⊥)', 'df5-accent', TYPE.small, 'end') + text(AX - 11, 56, 'f²(⊥)', 'df5-accent', TYPE.small, 'end')) +
+    group('th-lfp', `<circle cx="${AX}" cy="${FP[0]!.y}" r="2.2" fill="${ROLE.accentSoft}" stroke="${ROLE.accent}" stroke-width=".8"/>` + text(AX - 11, FP[0]!.y + 1.2, 'least', 'df5-accent df5-heavy', TYPE.body, 'end')) +
+    group('th-down', down.map((y, i) => `<circle cx="${AX + 8}" cy="${y + (i ? 0 : 3.5)}" r="1.1" fill="${ROLE.compare}"/>`).join('') +
+      line(AX + 8, YT + 5, AX + 8, FP[2]!.y - 2.5, '', ROLE.compare, .55) + text(AX + 11, 15, 'f(⊤)', 'df5-compare', TYPE.small) + text(AX + 11, 22, 'f²(⊤)', 'df5-compare', TYPE.small)) +
+    group('th-gfp', `<circle cx="${AX}" cy="${FP[2]!.y}" r="2.2" fill="${ROLE.compareSoft}" stroke="${ROLE.compare}" stroke-width=".8"/>` + text(AX + 11, FP[2]!.y + 1.2, 'greatest', 'df5-compare df5-heavy', TYPE.body)) +
+    group('th-may', text(AX - 11, 39.2, 'may differ', 'df5-heavy', TYPE.body, 'end') +
+      `<path d="M${AX - 3.5} ${FP[0]!.y - 1}V${FP[2]!.y + 1}" stroke="${ROLE.ink}" stroke-width=".4"/>`),
+  )
+  const { tl, hideAtStart, show } = tools(ctx)
+  hideAtStart('.th-l,.th-g,.th-c,.th-up,.th-lfp,.th-down,.th-gfp,.th-may')
+  // assumptions: statement and the lattice from ⊥ to ⊤ with its fixed points
+  show('.th-axis', 0, .4)
+  // bottom: iterate upward from ⊥
+  show('.th-l', 1, .05); show('.th-up', 1, .25); show('.th-lfp', 1, .6)
+  // top: iterate downward from ⊤
+  show('.th-g', 2, .05); show('.th-down', 2, .25); show('.th-gfp', 2, .6)
+  // compare: two extrema, possibly different
+  show('.th-may', 3, .15); show('.th-c', 3, .45)
   return tl
 })

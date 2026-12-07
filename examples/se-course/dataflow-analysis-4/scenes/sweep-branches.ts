@@ -33,5 +33,9 @@ export default gsapScene(ctx => {
   show('.sb-right-packet',3,.06);show('.sb-left-packet',3,.06)
   tl.to(q('.sb-right-packet'),{attr:{cx:62,cy:59},duration:D(3,.25),ease:'power2.inOut'},T(3,.19))
   tl.to(q('.sb-left-packet'),{attr:{cx:49,cy:59},duration:D(3,.25),ease:'power2.inOut'},T(3,.43))
+  // Once both have arrived, the dots give way to the two coloured incoming edges.
+  tl.to(q('.sb-35 path'),{attr:{stroke:ctx.color('category-2')},duration:D(3,.1)},T(3,.72))
+  tl.to(q('.sb-45 path'),{attr:{stroke:ctx.color('category-1')},duration:D(3,.1)},T(3,.72))
+  hide('.sb-right-packet,.sb-left-packet',3,.74)
   return tl
 })

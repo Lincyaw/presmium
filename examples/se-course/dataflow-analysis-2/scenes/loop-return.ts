@@ -1,50 +1,51 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { after, bits, GEN, KILL, PASSES } from './data.ts'
-import { cfg, chip, edge, frame, group, POS, ROLE, text, tools, TYPE } from './kit.ts'
+import { cfg, edge, frame, group, POS, ROLE, text, tools, TYPE } from './kit.ts'
 
+// The same bit table as the first pass, now for B2 at the start of pass 2:
+// both predecessor outputs, their union, kill, gen, and the new OUT.
+const col = (i: number) => 113 + i * 5.8
+const ROW = { b1: 20, b4: 28, in: 39, kill: 49, gen: 57, out: 69 }
 export default gsapScene(ctx => {
-  const second=after(7),incoming=second.incoming.B2,remaining=incoming.filter(d=>!KILL.B2.includes(d)),p=POS.B4
-  const mergeBits=(value:readonly number[],y:number,cls='')=>[...bits(value)].map((v,i)=>text(111+i*5.7,y,v,`${cls} rd-mono`,TYPE.lead,'middle')).join('')
-  frame(ctx.root,cfg()+
-    `<rect class="lr-focus" x="${p.x-1}" y="${p.y-1}" width="${p.w+2}" height="${p.h+2}" rx="2" fill="none" stroke="${ROLE.accent}" stroke-width=".8"/>`+
-    '<circle class="lr-packet" cx="0" cy="0" r="1" fill="var(--pm-color-accent)"/>'+
-    group('lr-return',text(94,12,'Pass 2 · back edge','rd-accent rd-heavy',TYPE.lead)+text(94,28,'OUT[B4]','rd-muted',TYPE.body)+text(94,39,bits(PASSES[1]!.outgoing.B4),'rd-mono rd-fact',TYPE.big)+text(94,56,'B4 → B2','rd-accent',TYPE.lead)+text(94,70,'D3, D4, D5, D6 return','rd-muted',TYPE.small))+
-    group('lr-merge',text(94,8,'Merge predecessors','rd-heavy',TYPE.lead)+text(94,21,'B1','rd-muted',TYPE.small)+mergeBits(second.outgoing.B1,21)+text(94,33,'B4','rd-muted',TYPE.small)+mergeBits(PASSES[1]!.outgoing.B4,33)+edge('M109 39H156','',ROLE.line)+text(94,53,'IN','rd-muted',TYPE.small)+group('lr-union-result',mergeBits(incoming,53,'rd-accent'))+text(94,70,'IN[B2] = OUT[B1] ∪ OUT[B4]','rd-muted',TYPE.small))+
-    group('lr-kill',text(94,9,'Remove overwritten y','rd-heavy',TYPE.lead)+text(94,23,bits(incoming),'rd-mono',TYPE.big)+chip(95,34,'D2','lr-d2',ROLE.danger)+text(113,40,'kill[B2]','rd-danger',TYPE.body)+edge('M96 42L107 34','lr-strike',ROLE.danger)+text(94,58,bits(remaining),'lr-survivors rd-mono rd-accent',TYPE.big)+text(94,72,'D1, D3, D4, D5, D6 survive','rd-muted',TYPE.small))+
-    group('lr-out',text(94,9,'Generate D3 and D4','rd-heavy',TYPE.lead)+text(94,24,bits(remaining),'rd-mono',TYPE.big)+chip(95,33,`D${GEN.B2[0]}`,'lr-gen3',ROLE.ok)+chip(114,33,`D${GEN.B2[1]}`,'lr-gen4',ROLE.ok)+group('lr-final',text(94,54,'OUT[B2]','rd-muted',TYPE.body)+text(94,66,bits(second.outgoing.B2),'rd-mono rd-ok',TYPE.big))))
-  const {tl,q,T,D,hideAtStart,show,hide}=tools(ctx)
-  hideAtStart('.lr-packet, .lr-merge, .lr-kill, .lr-out, .lr-union-result, .lr-survivors, .lr-strike, .lr-final')
-  ctx.gsap.set(q('.lr-packet'),{x:5,y:56})
-  show('.lr-packet',0,.06)
-  tl.to(q('.cfg-edge-back path'),{stroke:ctx.color('accent'),duration:D(0,.08)},T(0,.05))
-  tl.to(q('.lr-packet'),{x:1,duration:D(0,.05)},T(0,.10))
-  tl.to(q('.lr-packet'),{y:36,duration:D(0,.12),ease:'none'},T(0,.16))
-  tl.to(q('.lr-packet'),{x:26,duration:D(0,.13),ease:'none'},T(0,.30))
-  hide('.lr-packet',0,.47)
-  const b2=POS.B2
-  tl.to(q('.lr-focus'),{attr:{x:b2.x-1,y:b2.y-1,width:b2.w+2,height:b2.h+2},duration:D(0,.13),ease:'power2.inOut'},T(0,.44))
-  hide('.lr-return',1,0);show('.lr-merge',1,.10)
-  // Bring both predecessor memberships down to their shared incoming row.
-  incoming.forEach(d=>{
-    const cx=111+(d-1)*5.7+2.3,source=d<=2?19:31
-    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle')
-    circle.setAttribute('class',`lr-merge-dot lr-dot-${d}`);circle.setAttribute('cx',String(cx));circle.setAttribute('cy',String(source));circle.setAttribute('r','.6');circle.setAttribute('fill',ROLE.accent)
-    ctx.root.querySelector('svg')!.append(circle)
-    ctx.gsap.set(circle,{opacity:0})
-    tl.to(circle,{opacity:1,duration:D(1,.04)},T(1,.22))
-    tl.to(circle,{attr:{cy:49},duration:D(1,.16),ease:'power2.inOut'},T(1,.28))
-    tl.to(circle,{opacity:0,duration:D(1,.04)},T(1,.48))
-  })
-  show('.lr-union-result',1,.52)
-  hide('.lr-merge',2,0);show('.lr-kill',2,.10)
-  show('.lr-strike',2,.23)
-  tl.to(q('.lr-d2'),{y:8,duration:D(2,.12),ease:'power2.inOut'},T(2,.33))
-  hide('.lr-d2',2,.40);show('.lr-survivors',2,.51)
-  hide('.lr-kill',3,0);show('.lr-out',3,.10)
-  // D3 and D4 already survive: gen retains these memberships rather than
-  // inventing a second copy of either definition.
-  tl.to(q('.lr-gen3, .lr-gen4'),{y:20,duration:D(3,.14),ease:'power2.inOut'},T(3,.24))
-  hide('.lr-gen3, .lr-gen4',3,.40)
-  show('.lr-final',3,.52)
+  const second = after(7), incoming = second.incoming.B2, out = second.outgoing.B2, p = POS.B4
+  const b1 = PASSES[1]!.outgoing.B1, b4 = PASSES[1]!.outgoing.B4
+  const row = (label: string, y: number, set: readonly number[], cls: string, tone = '') =>
+    group(cls, text(92, y, label, 'rd-muted', TYPE.small) + [...bits(set)].map((v, i) => text(col(i), y, v, `${cls}-bit bit-${i + 1} rd-mono ${v === '1' ? tone : ''}`, TYPE.lead, 'middle')).join(''))
+  frame(ctx.root, cfg() +
+    `<rect class="lr-focus" x="${p.x - 1}" y="${p.y - 1}" width="${p.w + 2}" height="${p.h + 2}" rx="2" fill="none" stroke="${ROLE.accent}" stroke-width=".8"/>` +
+    '<circle class="lr-packet" cx="0" cy="0" r="1.4" fill="var(--pm-color-accent)"/>' +
+    text(92, 6, 'Pass 2 · B2', 'rd-accent rd-heavy', TYPE.lead) +
+    Array.from({ length: 8 }, (_, i) => text(col(i), 12.5, `D${i + 1}`, 'rd-muted rd-mono', TYPE.small, 'middle')).join('') +
+    row('OUT[B1]', ROW.b1, b1, 'lr-b1') + row('OUT[B4]', ROW.b4, b4, 'lr-b4', 'rd-accent') +
+    group('lr-rule', edge(`M110 ${ROW.b4 + 3}H158`, '', ROLE.line)) +
+    row('IN ∪', ROW.in, incoming, 'lr-in') +
+    row('kill', ROW.kill, KILL.B2, 'lr-kill', 'rd-danger') + row('gen', ROW.gen, GEN.B2, 'lr-gen', 'rd-ok') +
+    group('lr-cross', edge(`M${col(1) - 2} ${ROW.in + .5}L${col(1) + 2} ${ROW.in - 4}`, '', ROLE.danger)) +
+    row('OUT', ROW.out, out, 'lr-out', 'rd-ok') +
+    group('lr-new', text(92, 75, 'new: D5, D6', 'rd-ok', TYPE.small)))
+  const { tl, q, T, D, hideAtStart, show, hide } = tools(ctx)
+  hideAtStart('.lr-packet, .lr-b4, .lr-rule, .lr-in, .lr-kill, .lr-gen, .lr-cross, .lr-out, .lr-new')
+  // return: B4's output rides the back edge into B2, then its row appears.
+  ctx.gsap.set(q('.lr-packet'), { x: 6, y: 54.5 })
+  show('.lr-packet', 0, .04)
+  tl.to(q('.cfg-edge-back path'), { stroke: ctx.color('accent'), duration: D(0, .08) }, T(0, .04))
+  tl.to(q('.lr-packet'), { x: 2, duration: .3, ease: 'none' }, T(0, .10))
+  tl.to(q('.lr-packet'), { y: 33.5, duration: .7, ease: 'none' }, T(0, .16))
+  tl.to(q('.lr-packet'), { x: 28, duration: .7, ease: 'none' }, T(0, .30))
+  hide('.lr-packet', 0, .45)
+  const b2 = POS.B2
+  tl.to(q('.lr-focus'), { attr: { x: b2.x - 1, y: b2.y - 1, width: b2.w + 2, height: b2.h + 2 }, duration: D(0, .13) }, T(0, .46))
+  show('.lr-b4', 0, .58)
+  // merge: the union row is drawn under both predecessor rows.
+  show('.lr-rule', 1, .06)
+  show('.lr-in', 1, .14)
+  // kill: the kill row appears, then D2 is struck out of the input.
+  show('.lr-kill', 2, .06)
+  tl.to(q(`.lr-in .bit-${KILL.B2[0]}`), { fill: ctx.color('danger'), duration: D(2, .08) }, T(2, .28))
+  show('.lr-cross', 2, .32)
+  // out: gen appears, then the output row.
+  show('.lr-gen', 3, .06)
+  show('.lr-out', 3, .30)
+  show('.lr-new', 3, .52)
   return tl
 })

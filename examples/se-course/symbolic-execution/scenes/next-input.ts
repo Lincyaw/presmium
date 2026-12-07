@@ -1,9 +1,9 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { TYPE, frame, text, box, edge, codePanel } from './kit.ts'
+import { PROGRAM, TYPE, frame, text, box, edge } from './kit.ts'
 
 const WORDS = { concrete: 'Concrete execution', seed: 'x = 22   y = 7', z: 'z = 14', test: '14 == 22 ?', exit: 'false → return', next: 'Next input?', route: ['Symbolic execution', 'Concolic testing', 'Hybrid concolic testing'] }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
-  root.innerHTML = frame(`${codePanel()}<path class="ni-marker" d="M1 25.4l2 1.4-2 1.4z" fill="var(--pm-color-accent)"/>
+  root.innerHTML = frame(`<g class="se-program">${box(2, 10, 64, PROGRAM.length * 6.4 + 6)}${PROGRAM.map((s, i) => text(4, 16 + i * 6.4, s, `se-code se-line-${i}`, TYPE.body)).join('')}</g><path class="ni-marker" d="M1 25.4l2 1.4-2 1.4z" fill="var(--pm-color-accent)"/>
     ${text(76, 9, WORDS.concrete, 'se-concrete', TYPE.lead)}
     <g class="ni-seed">${box(76, 14, 76, 12)}${text(80, 22, WORDS.seed, 'se-concrete se-code', TYPE.lead)}</g>
     ${edge('M76 20H70V28H64', 'ni-input')}

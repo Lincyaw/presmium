@@ -1,31 +1,33 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
-import { lattice, POS, ring, SETS } from './lattice.ts'
+import { card, frame, group, ROLE, text, tick, tools, TYPE } from './kit.ts'
+import { lattice, mark, SETS, trace } from './lattice.ts'
 
-const WORDS={base:'Base set {a,b,c}',all:'Every subset',power:'P({a,b,c})',order:'Subset order ⊆',example:'{a} ⊆ {a,b}',full:'{a,b} ⊆ {a,b,c}',incomparable:'{a} and {b}',neither:'Incomparable'}
+// Page `powerset`: the eight subsets of {a,b,c}, ordered by ⊆ (a poset), a chain and an incomparable pair.
+const RANK = [0, 1, 1, 1, 2, 2, 2, 3]
 
-export default gsapScene(ctx=>{
-  const token=(cls:string,index:number)=>{const p=POS[index]!;return `<circle class="${cls}" cx="${p.x}" cy="${p.y}" r="1.1" fill="${ROLE.accent}"/>`}
+export default gsapScene(ctx => {
   frame(ctx.root,
-    lattice('pw')+
-    group('pw-intro',text(7,12,WORDS.base,'df5-heavy',TYPE.body)+text(7,27,WORDS.all,'df5-muted',TYPE.body)+text(7,41,WORDS.power,'df5-accent',TYPE.lead))+
-    group('pw-order-name',text(7,59,WORDS.order,'',TYPE.body))+
-    group('pw-comparison',text(7,12,WORDS.example,'df5-first',TYPE.body)+text(7,24,WORDS.full,'df5-first',TYPE.body))+
-    group('pw-incomparable',text(7,12,WORDS.incomparable,'df5-heavy',TYPE.body)+text(7,25,WORDS.neither,'df5-muted',TYPE.small))+
-    ring(1,'pw-ring-a',ROLE.first)+ring(2,'pw-ring-b',ROLE.second)+ring(4,'pw-ring-ab',ROLE.accent)+ring(7,'pw-ring-all',ROLE.accent)+
-    token('pw-walker',1))
-  const{tl,q,T,D,hideAtStart,show,hide}=tools(ctx)
-  hideAtStart('.pw-intro,.pw-order-name,.pw-comparison,.pw-incomparable,.pw-ring-a,.pw-ring-b,.pw-ring-ab,.pw-ring-all,.pw-walker')
-  ctx.gsap.set(q('.pw-edges path'),{drawSVG:'0%'})
-  SETS.forEach((_,i)=>{hideAtStart(`.pw-n-${i}`);show(`.pw-n-${i}`,0,.04+i*.09)})
-  show('.pw-intro',0,.03)
-  tl.to(q('.pw-edges path'),{drawSVG:'100%',duration:.8,stagger:.06,ease:'power2.inOut'},T(1,.12))
-  show('.pw-order-name',1,.74)
-  hide('.pw-intro',2,.01);show('.pw-comparison',2,.18);show('.pw-ring-a',2,.12);show('.pw-walker',2,.15)
-  tl.to(q('.pw-walker'),{y:-20,duration:D(2,.23),ease:'power2.inOut'},T(2,.26));show('.pw-ring-ab',2,.5)
-  tl.to(q('.pw-walker'),{x:28,y:-39,duration:D(2,.23),ease:'power2.inOut'},T(2,.57));show('.pw-ring-all',2,.82)
-  hide('.pw-walker',2,.83)
-  hide('.pw-comparison,.pw-ring-ab,.pw-ring-all,.pw-walker',3,.01)
-  show('.pw-ring-b',3,.24);show('.pw-incomparable',3,.45)
+    card(3, 3, 71, 70) +
+    group('pw-intro', text(7, 12, 'S = {a, b, c}', 'df5-heavy', TYPE.lead) + text(7, 20, 'P(S): all 2³ = 8 subsets', '', TYPE.body)) +
+    group('pw-poset', text(7, 31, '⊑ = ⊆ (subset)', 'df5-heavy df5-accent', TYPE.body) +
+      ['(1) Reflexivity', '(2) Antisymmetry', '(3) Transitivity'].map((s, i) => tick(8.5, 37.3 + i * 6.3) + text(13, 38.5 + i * 6.3, s, '', TYPE.body)).join('')) +
+    group('pw-chain', text(7, 61, '{a} ⊆ {a,b} ⊆ {a,b,c}', 'df5-first df5-heavy', TYPE.body)) +
+    group('pw-incomparable', text(7, 68.5, '{a}, {b}: incomparable', 'df5-warn df5-heavy', TYPE.body)) +
+    lattice('pw', { under: mark(1, 'pw-m-a', ROLE.first) + mark(4, 'pw-m-ab', ROLE.first) + mark(7, 'pw-m-abc', ROLE.first) + mark(2, 'pw-m-b', ROLE.warn) + mark(1, 'pw-m-a2', ROLE.warn) }) +
+    trace(1, 4, 'pw-t-1', ROLE.first) + trace(4, 7, 'pw-t-2', ROLE.first),
+  )
+  const { tl, q, T, hideAtStart, show, hide, draw } = tools(ctx)
+  hideAtStart('.pw-poset,.pw-chain,.pw-incomparable,.pw-m-a,.pw-m-ab,.pw-m-abc,.pw-m-b,.pw-m-a2')
+  // sets: the subsets appear rank by rank, ∅ first
+  SETS.forEach((_, i) => { hideAtStart(`.pw-n-${i}`); show(`.pw-n-${i}`, 0, .12 + RANK[i]! * .2) })
+  // order: the cover edges draw from the bottom up; ⊆ is a partial order
+  ctx.gsap.set(q('.pw-e'), { drawSVG: '0%' })
+  tl.to(q('.pw-e'), { drawSVG: '100%', duration: .6, stagger: .05, ease: 'power2.inOut' }, T(1, .04))
+  show('.pw-poset', 1, .55)
+  // compare: a chain upward from {a}
+  show('.pw-m-a', 2, .05); draw('.pw-t-1', 2, .18); show('.pw-m-ab', 2, .36); draw('.pw-t-2', 2, .48); show('.pw-m-abc', 2, .66); show('.pw-chain', 2, .8)
+  // incomparable: {a} and {b} on different branches
+  hide('.pw-m-a,.pw-m-ab,.pw-m-abc,.pw-t-1,.pw-t-2', 3, 0)
+  show('.pw-m-a2', 3, .14); show('.pw-m-b', 3, .3); show('.pw-incomparable', 3, .55)
   return tl
 })

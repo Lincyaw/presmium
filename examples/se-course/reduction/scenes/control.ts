@@ -1,31 +1,62 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { frame, text, rect, arrow, ROLE, TYPE } from './kit.ts'
-const WORDS = { subset: 'Subset fails', complement: 'Complement fails', refine: 'Neither fails', done: 'Singletons · no F', minimal: '1-minimal' }
-export default gsapScene(({ root, gsap, at, durations }) => {
-  const rows = [10, 29, 48]
-  root.innerHTML = frame(`${rows.map((y, row) => `<g class="ct-row ct-row-${row}">${text(4, y+1, `${row+1}`, TYPE.lead, ROLE.accent)}${text(13, y+1, WORDS[['subset','complement','refine'][row]! as keyof typeof WORDS], TYPE.body)}
-    ${Array.from({length:8},(_,i)=>`<g class="ct-cell-${row}-${i}">${rect(13+i*7.5,y+5,6,7,ROLE.soft,ROLE.accent)}</g>`).join('')}
-    ${arrow(77,y+8.5,96,y+8.5)}${text(101,y+1,['keep Δᵢ','keep ∇ᵢ','refine'][row]!,TYPE.body,ROLE.accent)}${text(101,y+17,['n = 2','n = max(2, n − 1)','n = min(2n, |c|)'][row]!,TYPE.small,ROLE.ink)}
-    ${row===2?Array.from({length:7},(_,i)=>`<path class="ct-cut" d="M${19.75+i*7.5} ${y+4}v9" stroke="${ROLE.ink}" stroke-width="0.4"/>`).join(''):''}</g>`).join('')}
-    <g class="ct-done">${text(4,69,WORDS.done,TYPE.small)}${text(139,69,WORDS.minimal,TYPE.body,ROLE.accent,'text-anchor="end"')}</g>`)
-  const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)]
-  const T=(k:number,f:number)=>(at(k)+durations[k]!*f)/1000
-  const tl=gsap.timeline()
-  gsap.set(q('.ct-row,.ct-done,.ct-cut'),{opacity:0})
-  for(let row=0;row<3;row++){
-    tl.to(q(`.ct-row-${row}`),{opacity:1,duration:0.35},T(row,0.03))
-    if(row===0){
-      for(let i=2;i<8;i++)tl.to(q(`.ct-cell-${row}-${i}`),{y:4,opacity:0.15,duration:0.6},T(row,0.22))
-      tl.to(q('.ct-cell-0-0,.ct-cell-0-1'),{x:73,duration:0.75,ease:'power2.inOut'},T(row,0.43))
-    }else if(row===1){
-      for(let i=2;i<4;i++)tl.to(q(`.ct-cell-${row}-${i}`),{y:4,opacity:0.15,duration:0.6},T(row,0.22))
-      for(const i of [0,1,4,5,6,7])tl.to(q(`.ct-cell-${row}-${i}`),{x:73,duration:0.75,ease:'power2.inOut'},T(row,0.43))
-    }else{
-      tl.to(q('.ct-cut'),{opacity:1,duration:0.5,stagger:0.05},T(row,0.24))
-    }
-    if(row<2)tl.to(q(`.ct-row-${row}`),{opacity:0.38,duration:0.25},T(row+1,0))
+import { arrow, block, frame, ROLE, text, TYPE } from './kit.ts'
+
+// The three outcomes of one round with n = 4, one row each. Left: the test that decides (solid = applied).
+// Right: the next round's test set, cut into its new number of parts. The part that fails moves over (cause),
+// then its new cut and the rule appear (effect).
+const WORDS = {
+  head: 'Test each Δ₁ … Δₙ and each ∇₁ … ∇ₙ',
+  a: 'Some Δᵢ fails', b: 'Some ∇ᵢ fails', c: 'No test fails',
+  ra: 'Δ = Δᵢ, n = 2', rb: 'Δ = ∇ᵢ, n = n − 1', rc: 'n = n × 2',
+  done: 'Cannot refine: done, 1-minimal',
+}
+const Y = [12, 31, 50], H = 7
+const LX = 50, BW = 7.4, GAP = 0.8, RX = 106
+const lx = (i: number) => LX + i * (BW + GAP)
+// The next test set: `count` parts filling the same width as the kept blocks.
+const parts = (x: number, y: number, width: number, count: number) => {
+  const w = (width - (count - 1) * GAP) / count
+  return Array.from({ length: count }, (_, i) => block(x + i * (w + GAP), y, w, H, '', true)).join('')
+}
+const row = (r: number, on: (i: number) => boolean, verdict: string, tone: string) => `<g class="ct-row ct-row-${r}">
+  ${text(6, Y[r]! + 5.4, 'abc'[r]!, TYPE.lead, ROLE.accent, 'font-weight="600"')}${text(12, Y[r]! + 5.2, [WORDS.a, WORDS.b, WORDS.c][r]!, TYPE.body)}
+  ${Array.from({ length: 4 }, (_, i) => block(lx(i), Y[r]!, BW, H, `Δ${'₁₂₃₄'[i]}`, on(i), TYPE.small)).join('')}
+  ${text(lx(4) + 1.5, Y[r]! + 5.4, verdict, TYPE.lead, tone, 'font-weight="600"')}</g>`
+
+export default gsapScene(({ root, gsap, at }) => {
+  const kept = { a: [1], b: [0, 2, 3] }
+  root.innerHTML = frame(`
+    ${text(6, 5.5, WORDS.head, TYPE.body, ROLE.muted)}
+    ${row(0, i => kept.a.includes(i), 'F', ROLE.failure)}
+    ${row(1, i => kept.b.includes(i), 'F', ROLE.failure)}
+    ${row(2, () => true, 'no F', ROLE.muted)}
+    ${[0, 1, 2].map(r => `<g class="ct-arrow-${r}">${arrow(lx(4) + (r === 2 ? 12 : 6), Y[r]! + 3.5, RX - 2, Y[r]! + 3.5)}</g>`).join('')}
+    <g class="ct-move-a" data-behind>${block(lx(1), Y[0]!, BW, H, 'Δ₂', true)}</g>
+    <g class="ct-next-a">${parts(RX, Y[0]!, BW * 2, 2)}${text(RX, Y[0]! + 13, WORDS.ra, TYPE.body, ROLE.accent)}</g>
+    <g class="ct-move-b" data-behind>${[0, 2, 3].map(i => block(lx(i), Y[1]!, BW, H, `Δ${'₁₂₃₄'[i]}`, true)).join('')}</g>
+    <g class="ct-next-b">${parts(RX, Y[1]!, BW * 4, 3)}${text(RX, Y[1]! + 13, WORDS.rb, TYPE.body, ROLE.accent)}</g>
+    <g class="ct-next-c">${parts(RX, Y[2]!, BW * 4 + GAP * 3, 8)}${text(RX, Y[2]! + 13, WORDS.rc, TYPE.body, ROLE.accent)}</g>
+    <g class="ct-done">${text(12, 72, WORDS.done, TYPE.body, ROLE.accent, 'font-weight="600"')}</g>`)
+  const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
+  const T = (k: number, s: number) => at(k) / 1000 + s
+  const tl = gsap.timeline()
+  gsap.set(q('.ct-row, [class^="ct-arrow"], [class^="ct-move"], [class^="ct-next"], .ct-done'), { opacity: 0 })
+  for (const r of [0, 1, 2]) {
+    tl.to(q(`.ct-row-${r}`), { opacity: 1, duration: 0.45 }, T(r, 0.2))
+    tl.to(q(`.ct-arrow-${r}`), { opacity: 1, duration: 0.3 }, T(r, 1.0))
   }
-  tl.to(q('.ct-row'),{opacity:0.38,duration:0.25},T(3,0))
-  tl.to(q('.ct-done'),{opacity:1,duration:0.35},T(3,0.22))
+  // a: the failing subset moves over and becomes the whole test set, cut in two.
+  tl.set(q('.ct-move-a'), { opacity: 1 }, T(0, 1.2))
+  tl.to(q('.ct-move-a'), { x: RX - lx(1), duration: 0.8, ease: 'power2.inOut' }, T(0, 1.2))
+  tl.to(q('.ct-move-a'), { opacity: 0, duration: 0.2 }, T(0, 2.0))
+  tl.to(q('.ct-next-a'), { opacity: 1, duration: 0.35 }, T(0, 2.0))
+  // b: the failing complement moves over and is cut into one part fewer.
+  tl.set(q('.ct-move-b'), { opacity: 1 }, T(1, 1.2))
+  tl.to(q('.ct-move-b'), { x: RX - LX, duration: 0.8, ease: 'power2.inOut' }, T(1, 1.2))
+  tl.to(q('.ct-move-b'), { opacity: 0, duration: 0.2 }, T(1, 2.0))
+  tl.to(q('.ct-next-b'), { opacity: 1, duration: 0.35 }, T(1, 2.0))
+  // c: nothing fails, so the same set is cut twice as fine.
+  tl.to(q('.ct-next-c'), { opacity: 1, duration: 0.45 }, T(2, 1.3))
+  tl.to(q('.ct-done'), { opacity: 1, duration: 0.45 }, T(3, 0.3))
   return tl
 })

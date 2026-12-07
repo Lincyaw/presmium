@@ -1,33 +1,43 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { diamond } from './data.ts'
-import { frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { DIAMOND, diamond, factChip } from './data.ts'
+import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 
-const fact=(cls:string,x:number,y:number,s='e¹⁶*x',role=ROLE.ok)=>group(cls,`<rect x="${x}" y="${y}" width="22" height="6" rx="1" fill="${ROLE.surface}" stroke="${role}" stroke-width=".5"/>`+text(x+11,y+4.2,s,'df-mono',TYPE.small,'middle'))
-export default gsapScene(ctx=>{
-  frame(ctx.root,diamond('ru')+
-    group('ru-question',text(113,65,'Reuse?','df-accent',TYPE.lead))+
-    fact('ru-left-old',48,20)+fact('ru-token-left',8,48)+fact('ru-right-fact',93,38)+
-    group('ru-guarantee',text(126,18,'Every path','df-ok',TYPE.body)+text(126,26,'Operands','',TYPE.body)+text(126,32,'preserved','',TYPE.body))+
-    group('ru-available',text(126,48,'Available','df-ok',TYPE.body))+
-    group('ru-temp-top',text(63,14,'t = e¹⁶ * x','df-mono',TYPE.body,'middle'))+
-    group('ru-temp-left',text(5,42,'t = e¹⁶ * x','df-mono',TYPE.body))+
-    group('ru-temp-join',text(63,66,'c = t','df-mono df-ok',TYPE.body,'middle'))+
-    fact('ru-t-left',38,49,'t',ROLE.concrete)+fact('ru-t-right',66,49,'t',ROLE.abstract))
-  const {tl,q,T,D,hideAtStart,show,hide,move}=tools(ctx)
-  hideAtStart('.ru-left-old,.ru-token-left,.ru-right-fact,.ru-guarantee,.ru-available,.ru-temp-top,.ru-temp-left,.ru-temp-join,.ru-t-left,.ru-t-right')
-  // The left path invalidates the first evaluation, then supplies its own last evaluation.
-  show('.ru-left-old',1,.02);move('.ru-left-old',-35,5,1,.10)
-  tl.to(q('.ru-left-old'),{opacity:0,duration:D(1,.08)},T(1,.34))
-  show('.ru-token-left',1,.48);show('.ru-right-fact',1,.10,{y:-16})
-  hide('.ru-question',2,0)
-  move('.ru-token-left',31,1,2,.08);move('.ru-right-fact',-26,11,2,.34)
-  show('.ru-guarantee',2,.61);show('.ru-available',2,.75)
-  hide('.ru-token-left,.ru-right-fact',3,0)
-  // Keep the same blocks while replacing their assignments, without two readable labels crossing.
-  hide('.ru-top text,.ru-left > text:nth-of-type(2),.ru-join text',3,.04)
-  show('.ru-temp-top,.ru-temp-left',3,.20)
-  show('.ru-t-left',3,.35,{x:-30,y:-2});show('.ru-t-right',3,.35,{x:28,y:-12})
-  move('.ru-t-left',10,3,3,.53);move('.ru-t-right',-10,3,3,.53)
-  hide('.ru-t-left,.ru-t-right',3,.78);show('.ru-temp-join',3,.87)
+// Opening page: the source diamond, a question at the join, the two paths' facts, then t on both paths.
+const S = DIAMOND.slot, R = 122
+const code = (cls: string, x: number, y: number, body: string, anchor = 'start') =>
+  `<text class="${cls} df-mono" x="${x}" y="${y}" text-anchor="${anchor}" style="font-size:${TYPE.lead}px">${body}</text>`
+const T_ = '<tspan class="df-accent df-heavy">t</tspan>'
+export default gsapScene(ctx => {
+  frame(ctx.root, diamond('ru') +
+    `<rect class="ru-ask-ring" x="${DIAMOND.join.x - 1.2}" y="${DIAMOND.join.y - 1.2}" width="${DIAMOND.join.w + 2.4}" height="${DIAMOND.join.h + 2.4}" rx="2.6" fill="none" stroke="${ROLE.accent}" stroke-width=".7"/>` +
+    group('ru-question', text(R, 24, 'Reuse e¹⁶*x', 'df-accent', TYPE.lead) + text(R, 31, 'at c?', 'df-accent', TYPE.lead)) +
+    factChip('ru-fact-left', S.low.x, S.low.y) + factChip('ru-fact-right', S.right.x, S.right.y) +
+    factChip('ru-meet', S.meet.x, S.meet.y) +
+    group('ru-cond-1', text(R, 12, '✓ All paths', 'df-ok', TYPE.body) + text(R + 4, 17.5, 'evaluate e¹⁶*x', '', TYPE.body)) +
+    group('ru-cond-2', text(R, 27, '✓ x not redefined', 'df-ok', TYPE.body) + text(R + 4, 32.5, 'after it', '', TYPE.body)) +
+    group('ru-available', text(R, 47, 'Available', 'df-ok df-heavy', TYPE.lead)) +
+    group('ru-t-top', code('', 68, 8.6, `${T_} = e¹⁶ * x`, 'middle')) +
+    group('ru-t-left', code('', 30, DIAMOND.line(1) + 1.4, `${T_} = e¹⁶ * x`)) +
+    group('ru-t-join', code('', 68, 69.6, `c = ${T_}`, 'middle')) +
+    group('ru-replace', text(R, 60, 'last result', 'df-muted', TYPE.body) + text(R, 66, 'kept in t', 'df-muted', TYPE.body)))
+  const { tl, q, T, D, hideAtStart, show, hide, move } = tools(ctx)
+  hideAtStart('.ru-fact-left,.ru-fact-right,.ru-meet,.ru-cond-1,.ru-cond-2,.ru-available,.ru-t-top,.ru-t-left,.ru-t-join,.ru-replace')
+  // paths: the left block's last evaluation, then the top evaluation along the right edge.
+  show('.ru-fact-left', 1, .06, { y: -7 })
+  show('.ru-fact-right', 1, .36, { y: -22 })
+  // guarantee: the two facts meet before c; then the two conditions that made them.
+  move('.ru-fact-left', S.meet.x - S.low.x, S.meet.y - S.low.y, 2, .02)
+  move('.ru-fact-right', S.meet.x - S.right.x, S.meet.y - S.right.y, 2, .26)
+  for (const s of ['.ru-fact-left', '.ru-fact-right']) ctx.root.querySelector(s)?.setAttribute('data-behind', '')
+  tl.set(q('.ru-meet'), { opacity: 1 }, T(2, .5)); tl.set(q('.ru-fact-left,.ru-fact-right'), { opacity: 0 }, T(2, .5))
+  hide('.ru-question', 2, .5)
+  tl.to(q('.ru-ask-ring'), { attr: { stroke: ctx.color('ok') }, duration: D(2, .1) }, T(2, .52))
+  show('.ru-cond-1', 2, .56); show('.ru-cond-2', 2, .68); show('.ru-available', 2, .8)
+  // reuse: t takes the result on both paths, then c reads t.
+  hide('.ru-meet', 3, 0)
+  hide('.ru-top-text', 3, .04); show('.ru-t-top', 3, .1)
+  hide('.ru-left-1', 3, .26); show('.ru-t-left', 3, .32)
+  hide('.ru-join-text', 3, .5); show('.ru-t-join', 3, .56)
+  show('.ru-replace', 3, .7)
   return tl
 })

@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { TRACE, ROUNDS } from './data.ts'
 import { cfg, frame, tools } from './kit.ts'
-import { factTable, animateTable, initTable, focusMarkup, focusBlock, transferMarkup, runTransfer, packet, travelDemand, panelLine } from './iteration-view.ts'
+import { factTable, animateTable, initTable, focusMarkup, focusBlock, transferMarkup, runTransfer, packet, travelDemand, panelLine, markCells } from './iteration-view.ts'
 
 const WORDS={start:['Sweep 2'],early:['B5, B3: unchanged'],changed:['Changed: IN[B4]','OUT[B2] + k'],packets:{B4:'k',B2:'y',B1:'k'}}
 export default gsapScene(ctx=>{
@@ -23,5 +23,6 @@ export default gsapScene(ctx=>{
  tl.to(q('.ss-op-2-op'),{opacity:1,duration:.22},T(3,.84))
  tl.to(q('.ss-op-2-op,.it-focus'),{opacity:0,duration:.14},T(4,0))
  tl.to(q('.ss-changed'),{opacity:1,duration:.35},T(4,.15))
+ markCells(clock,'ss','mark',[['input','B4']],4,.3)
  return tl
 })

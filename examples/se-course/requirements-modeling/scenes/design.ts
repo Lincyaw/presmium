@@ -1,32 +1,85 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { frame, text, lines, box, arrow, timing, TYPE, ROLE } from './kit.ts'
+import { frame, text, card, tile, code, verbs, TYPE, ROLE } from './kit.ts'
 
-const WORDS={system:'System',architecture:'System design',components:['Filter','Database','Layer'],connectors:'Connectors',detail:'Detailed design',details:['Data structures','Algorithms','Subclass hierarchies'],map:'Map',get:'get(key)',null:'null',questions:['Present key, null value?','Missing key?'],choices:['Return null','Raise exception','Separate result','Return iterator'],noNull:['Null values excluded','Reject put / ignore put'],other:['Iteration order','Thread safety'],missing:'Missing key?'}
-export default gsapScene(({root,gsap,at,durations})=>{
-  root.innerHTML=frame('rm-design',`
-    <g class="rg-system"><rect class="rm-panel" x="15" y="19" width="130" height="30" rx="2"/>${text(80,36,WORDS.system,'bold',TYPE.lead,'middle')}</g>
-    <g class="rg-architecture">${text(80,10,WORDS.architecture,'bold',TYPE.lead,'middle')}${WORDS.components.map((s,i)=>box(19+i*44,25,34,18,s,`rg-component rg-component-${i}`)).join('')}
-      ${arrow(53,34,62,34,'rg-connector rg-connector-0')}${arrow(97,34,106,34,'rg-connector rg-connector-1')}${text(80,57,WORDS.connectors,'',TYPE.body,'middle')}</g>
-    <g class="rg-detail">${text(80,9,WORDS.detail,'bold',TYPE.lead,'middle')}${WORDS.details.map((s,i)=>`<path d="M53 34H71V${26+i*13}H79" class="rm-edge"/>${box(80,19+i*13,69,12,s)}`).join('')}</g>
-    <g class="rg-map">${text(22,10,WORDS.map,'bold',TYPE.lead)}${box(10,25,38,16,WORDS.get)}${arrow(49,33,68,33)}${text(80,36,WORDS.null,'rg-null accent bold',TYPE.big,'middle')}<g class="rg-questions">${lines(101,28,WORDS.questions,'',TYPE.body,11)}</g>${lines(10,58,WORDS.other,'muted',TYPE.body,6)}</g>
-    <g class="rg-choices">${text(80,10,WORDS.missing,'',TYPE.body,'middle')}${WORDS.choices.map((s,i)=>`${arrow(87,34,110,15+i*12,`rg-choice-arrow rg-choice-arrow-${i}`)}${text(114,16.3+i*12,s,'',TYPE.body)}`).join('')}${lines(80,60,WORDS.noNull,'',TYPE.body,6,'middle')}</g>
-  `,`.rm-design .rg-component .rm-panel{fill:${ROLE.accentSoft};stroke:${ROLE.accent}}`)
-  const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
-  gsap.set(q('.rg-system,.rg-architecture,.rg-component,.rg-connector,.rg-detail,.rg-map,.rg-choices'),{opacity:0})
-  gsap.set(q('.rg-connector .rm-edge,.rg-detail .rm-edge,.rg-map .rm-edge,.rg-choice-arrow .rm-edge'),{drawSVG:'0%'})
-  gsap.set(q('.rm-head'),{opacity:0})
-  const show=(s:string,k:number,f:number)=>tl.to(q(s),{opacity:1,duration:D(k,.08)},T(k,f))
-  const draw=(s:string,k:number,f:number)=>{show(s,k,f);tl.to(q(`${s} .rm-edge`),{drawSVG:'100%',duration:D(k,.12)},T(k,f));show(`${s} .rm-head`,k,f+.12)}
-  show('.rg-system',0,.02)
-  tl.to(q('.rg-system>text'),{opacity:0,duration:D(0,.08)},T(0,.19));show('.rg-architecture',0,.29)
-  WORDS.components.forEach((_,i)=>{show(`.rg-component-${i}`,0,.31+i*.18);if(i<2)draw(`.rg-connector-${i}`,0,.4+i*.18)})
-  tl.to(q('.rg-system,.rg-architecture>text,.rg-component-1,.rg-component-2,.rg-connector'),{opacity:0,duration:D(1,.08)},T(1,.02))
-  show('.rg-detail',1,.2);tl.to(q('.rg-detail .rm-edge'),{drawSVG:'100%',duration:D(1,.13)},T(1,.38))
-  tl.to(q('.rg-architecture,.rg-detail'),{opacity:0,duration:D(2,.09)},T(2,.02))
-  show('.rg-map',2,.21);tl.to(q('.rg-map .rm-edge'),{drawSVG:'100%',duration:D(2,.12)},T(2,.38));show('.rg-map .rm-head',2,.5)
-  tl.to(q('.rg-questions'),{opacity:0,duration:D(3,.08)},T(3,.02))
-  tl.set(q('.rg-null'),{textContent:'?'},T(3,.14))
-  show('.rg-choices',3,.2)
-  q('.rg-choice-arrow').forEach((_,i)=>draw(`.rg-choice-arrow-${i}`,3,.23+i*.13))
+// Page 8: system design (components joined by connectors), detailed design inside one component, then the map
+// example: the lookup's code, the two lookups that both give null, and the design alternatives for that case.
+const COMP = [
+  { name: 'filter', x: 8, y: 16 }, { name: 'database', x: 62, y: 16 }, { name: 'layer', x: 35, y: 50 },
+]
+const CW = 30, CH = 13
+const CONN = [
+  { label: 'pipe', d: 'M38.5 22.5H61.5', lx: 50, ly: 20.4 },
+  { label: 'method call', d: 'M77 29.5V56.5H65.5', lx: 79, ly: 46 },
+  { label: 'event', d: 'M34.5 56.5H23V29.5', lx: 21, ly: 46 },
+]
+const CODE = [
+  'class HashMap<K,V> … {', '  V get( Object key ) { … }', '  V put( K key, V value ) { … }', '}',
+  'HashMap<String, String> m =', '  new HashMap<String, String>( );', 'm.put( "key", null );', 'String r1 = m.get( "key" );', 'String r2 = m.get( "no key" );',
+]
+const LINE = (i: number) => 2 + 2.4 + 4.6 * (i + 0.72)
+const QUESTIONS = ['null as a value?', 'iteration · stable order?', 'thread-safe?']
+const PERMIT = ['returns null (Java)', 'throws an exception (.NET)', 'second result value (C#)', 'find returns an iterator (C++)']
+const FORBID = ['put throws an exception', 'put does nothing']
+
+export default gsapScene(({ root, gsap, at, durations }) => {
+  const head = (x: number, y: number, s: string, cls = '') => `<g class="${cls}">${text(x, y, s, 'accent bold', TYPE.body)}</g>`
+  const opt = (x: number, y: number, w: number, s: string, cls: string) => `<g class="${cls}">${card(x, y, w, 6.6)}${text(x + 2.4, y + 4.6, s, '', TYPE.small)}</g>`
+  root.innerHTML = frame('rm-design', `
+    <g class="dg-system"><rect class="dg-frame" x="2" y="4" width="98" height="68" rx="2"/>${text(5, 10, 'system design', 'muted bold', TYPE.small)}
+      ${CONN.map((c, i) => `<g class="dg-conn dg-conn-${i}"><path class="rm-edge dg-wire" d="${c.d}"/>${text(c.lx, c.ly, c.label, 'muted', TYPE.small, i === 2 ? 'end' : i === 1 ? 'start' : 'middle')}</g>`).join('')}
+      ${COMP.map((c, i) => `<g class="dg-comp dg-comp-${i}">${card(c.x, c.y, CW, CH, `dg-comp-card dg-comp-card-${i}`, 'system')}<circle class="dg-port" cx="${c.x + CW / 2}" cy="${c.y}" r="1.1"/>${text(c.x + CW / 2, c.y + 8.2, c.name, 'bold', TYPE.body, 'middle')}</g>`).join('')}</g>
+    <g class="dg-legend">${tile(106, 10, 52, 22, 'components', ['computational units', 'with specified interface'], 'dg-legend-0', 'system')}${tile(106, 38, 52, 22, 'connectors', ['interactions', 'between components'], 'dg-legend-1')}</g>
+    <g class="dg-zoom"><path class="dg-cone" d="M92 16L106 8M92 29L106 66"/>${card(106, 8, 52, 58, '', 'accent')}${text(110, 15, 'detailed design', 'accent bold', TYPE.body)}
+      ${['data structures', 'algorithms', 'subclass hierarchies'].map((s, i) => `<g class="dg-detail dg-detail-${i}">${card(110, 21 + i * 14, 44, 10)}${text(132, 27.4 + i * 14, s, 'bold', TYPE.body, 'middle')}</g>`).join('')}</g>
+    ${code(2, 2, 72, CODE, 'dg-code')}
+    <g class="dg-marks">${[7, 8].map(i => `<rect class="dg-mark dg-mark-${i}" x="3" y="${LINE(i) - 3.6}" width="70" height="4.8" rx="0.6"/>`).join('')}</g>
+    <g class="dg-questions">${QUESTIONS.map((s, i) => opt(2, 52 + i * 7.6, 72, s, `dg-q dg-q-${i}`)).join('')}</g>
+    <g class="dg-results">${[7, 8].map((i, k) => { const y = k === 0 ? 20 : 34, cy = y + 4; return `<g class="dg-result dg-result-${k}"><path class="rm-edge dg-pointer" d="M74.5 ${LINE(i) - 1.1}C88 ${LINE(i) - 1.1} 86 ${cy} 99.5 ${cy}"/>${card(100, y, 22, 8, '', 'accent')}${text(111, y + 5.5, 'null', 'rm-mono bold', TYPE.body, 'middle')}${text(125, y + 5.5, k === 0 ? 'value is null' : 'key is missing', 'muted', TYPE.small)}</g>` }).join('')}
+      <g class="dg-same">${text(100, 53, 'same result?', 'accent bold', TYPE.lead)}</g></g>
+    <g class="dg-alts">${head(80, 6, 'null values permitted: get on a missing key', 'dg-alt-head-0')}${PERMIT.map((s, i) => opt(80, 9 + i * 7.6, 78, s, `dg-alt dg-alt-0-${i}`)).join('')}
+      ${head(80, 48, 'null values not permitted', 'dg-alt-head-1')}${FORBID.map((s, i) => opt(80, 51 + i * 7.6, 78, s, `dg-alt dg-alt-1-${i}`)).join('')}</g>
+  `, `
+    .rm-design .dg-frame{fill:none;stroke:${ROLE.line};stroke-width:.4;stroke-dasharray:1.4 1}
+    .rm-design .dg-wire{stroke:${ROLE.ink};stroke-width:.5}
+    .rm-design .dg-port{fill:${ROLE.surface};stroke:${ROLE.system};stroke-width:.4}
+    .rm-design .dg-cone{fill:none;stroke:${ROLE.accent};stroke-width:.3;stroke-dasharray:1 .8}
+    .rm-design .dg-mark{fill:none;stroke:${ROLE.accent};stroke-width:.4}
+    .rm-design .dg-pointer{stroke:${ROLE.accent}}
+  `)
+  const { q, tl, T, D, show, hide, draw, to, hidden } = verbs(root, gsap, at, durations)
+  hidden('.dg-system,.dg-comp,.dg-conn,.dg-legend,.dg-legend-0,.dg-legend-1,.dg-zoom,.dg-detail,.dg-code,.dg-marks,.dg-mark,.dg-questions,.dg-q,.dg-results,.dg-result,.dg-same,.dg-alts,.dg-alt,.dg-alt-head-0,.dg-alt-head-1')
+  gsap.set(q('.dg-wire,.dg-pointer'), { drawSVG: '0%' })
+  // 0 architecture: the system as components; connectors join them; the two terms.
+  show('.dg-system', 0, 0.02)
+  COMP.forEach((_, i) => show(`.dg-comp-${i}`, 0, 0.08 + i * 0.08, { y: 2 }))
+  CONN.forEach((_, i) => draw(`.dg-conn-${i}`, 0, 0.34 + i * 0.1, 0.08))
+  tl.set(q('.dg-legend'), { opacity: 1 }, T(0, 0.62))
+  show('.dg-legend-0', 0, 0.62, { x: 3 })
+  show('.dg-legend-1', 0, 0.76, { x: 3 })
+  // 1 detail: the legend gives way; one component opens into its detailed design.
+  hide('.dg-legend', 1, 0.02)
+  to('.dg-comp-0, .dg-comp-2, .dg-conn', 1, 0.08, { opacity: 0.35 }, 0.06)
+  show('.dg-zoom', 1, 0.16, { x: -3 })
+  ;[0, 1, 2].forEach(i => show(`.dg-detail-${i}`, 1, 0.3 + i * 0.14, { x: 3 }))
+  // 2 map: the architecture leaves; the map's code; two lookups give the same null; the design questions.
+  hide('.dg-system, .dg-zoom', 2, 0.02)
+  show('.dg-code', 2, 0.1, { y: 2 })
+  tl.set(q('.dg-results, .dg-marks'), { opacity: 1 }, T(2, 0.3))
+  ;[0, 1].forEach(k => {
+    show(`.dg-mark-${7 + k}`, 2, 0.3 + k * 0.16)
+    draw(`.dg-result-${k}`, 2, 0.32 + k * 0.16, 0.07)
+    show(`.dg-result-${k}`, 2, 0.32 + k * 0.16)
+  })
+  show('.dg-same', 2, 0.66, { x: -2 })
+  tl.set(q('.dg-questions'), { opacity: 1 }, T(2, 0.74))
+  QUESTIONS.forEach((_, i) => show(`.dg-q-${i}`, 2, 0.74 + i * 0.06, { y: 2 }))
+  // 3 choices: the results give way to the alternatives, permitted null first.
+  hide('.dg-results', 3, 0.02)
+  tl.set(q('.dg-alts'), { opacity: 1 }, T(3, 0.1))
+  show('.dg-alt-head-0', 3, 0.1)
+  PERMIT.forEach((_, i) => show(`.dg-alt-0-${i}`, 3, 0.16 + i * 0.08, { x: 3 }))
+  show('.dg-alt-head-1', 3, 0.56)
+  FORBID.forEach((_, i) => show(`.dg-alt-1-${i}`, 3, 0.62 + i * 0.1, { x: 3 }))
+  void D
   return tl
 })

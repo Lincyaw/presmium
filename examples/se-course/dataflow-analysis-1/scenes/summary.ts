@@ -1,39 +1,43 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { cfg } from './data.ts'
-import { arrow, chip, frame, group, ROLE, text, tools, TYPE } from './kit.ts'
+import { arrow, card, chip, frame, group, ROLE, sign, text, tools, TYPE } from './kit.ts'
 
-const WORDS={integers:'Concrete integers',signs:'Abstract signs',claim1:'Abstraction',claim2:'+ safe approximation',question:'Errors before execution',tradeoff:'Soundness · precision · effort'}
-export default gsapScene(ctx=>{
- frame(ctx.root,cfg('su')+
-  group('su-source-guide',text(7,7,WORDS.integers,'df-muted',TYPE.small)+text(16,20.2,'10','',TYPE.lead,'middle')+text(16,36.2,'−1','',TYPE.lead,'middle')+
-   text(44,7,WORDS.signs,'df-muted',TYPE.small)+
-   arrow('M29 18.5H42',42,18.5,'su-map1',ROLE.line,'right')+
-   arrow('M29 34.5H42',42,34.5,'su-map2',ROLE.line,'right'))+
-  chip(7,14,'10','su-value',ROLE.concrete,18)+chip(7,30,'−1','su-negative-token',ROLE.concrete,18)+
-  group('su-carry',text(7,53,'Transfer → flow → merge','df-accent',TYPE.small))+
-  group('su-result',text(116,70,'y = ⊤','df-accent',TYPE.lead,'middle'))+
-  group('su-conclusion',text(7,48,WORDS.claim1,'df-heavy',TYPE.lead)+text(7,55,WORDS.claim2,'df-heavy',TYPE.lead)+text(7,64,WORDS.question,'df-accent',TYPE.body)+text(7,72,WORDS.tradeoff,'df-muted',TYPE.small)))
- // A departing abstract token intentionally crosses its still-visible concrete provenance.
- ctx.root.querySelectorAll('.su-value,.su-negative-token').forEach(el=>el.setAttribute('data-behind',''))
- const {tl,q,T,D,hideAtStart,show,hide,move,draw}=tools(ctx)
- hideAtStart('.su-carry,.su-result,.su-conclusion,.su-map1,.su-map2')
- show('.su-map1',0,.04);show('.su-map2',0,.32)
- draw('.su-map1',0,.04);draw('.su-map2',0,.32)
- // The concrete tokens themselves become signs at their abstract-domain locations.
- move('.su-value',38,0,0,.08)
- tl.set(q('.su-value text'),{textContent:'+'},T(0,.32))
- move('.su-negative-token',38,0,0,.36)
- tl.set(q('.su-negative-token text'),{textContent:'−'},T(0,.6))
- show('.su-carry',1,.02)
- // Carry both existing signs to the corresponding CFG branches, then to the same join.
- tl.to(q('.su-value'),{x:75,y:23,duration:D(1,.18),ease:'power2.inOut'},T(1,.1))
- tl.to(q('.su-negative-token'),{x:125,y:7,duration:D(1,.18),ease:'power2.inOut'},T(1,.28))
- tl.to(q('.su-value'),{x:93,y:28,duration:D(1,.13),ease:'power2.inOut'},T(1,.46))
- tl.to(q('.su-negative-token'),{x:107,y:12,opacity:0,duration:D(1,.13),ease:'power2.inOut'},T(1,.60))
- tl.to(q('.su-value'),{x:100,duration:D(1,.09),ease:'power2.inOut'},T(1,.74))
- tl.set(q('.su-value text'),{textContent:'⊤'},T(1,.83))
- show('.su-result',1,.84)
- hide('.su-source-guide',1,.84)
- hide('.su-carry',2,.04);show('.su-conclusion',2,.16)
- return tl
+// The two values of the branch become signs, the signs travel through the CFG to the merge, and the two words
+// that sum up the lecture stay.
+const W = 15, H = 7.5
+const fact = (x: number, y: number, label: string, cls: string, role: string) => sign(x - W / 2, y - H / 2, label, cls, role, W, H, TYPE.body)
+const ROW = [17, 31], START = 6, SIGN_AT = 38
+const AT = [{ x: 76.5, y: 40.5 }, { x: 141.5, y: 40.5 }], MID = { x: 116, y: 45.5 }
+
+export default gsapScene(ctx => {
+  frame(ctx.root, cfg('su') +
+    group('su-abstraction', text(4, 9, '1  Abstraction', 'df-heavy', TYPE.body) +
+      arrow(`M22 ${ROW[0]! + 4.5}H35`, 35, ROW[0]! + 4.5, 'su-map-0', ROLE.line, 'right') + arrow(`M22 ${ROW[1]! + 4.5}H35`, 35, ROW[1]! + 4.5, 'su-map-1', ROLE.line, 'right')) +
+    group('su-guide', chip(START, ROW[0]!, '10', '', ROLE.concrete, 14) + chip(START, ROW[1]!, '−1', '', ROLE.concrete, 14)) +
+    chip(SIGN_AT, ROW[0]!, '+', 'su-left su-left-0', ROLE.abstract, 14) + chip(SIGN_AT, ROW[1]!, '−', 'su-left su-left-1', ROLE.negative, 14) +
+    chip(START, ROW[0]!, '10', 'su-token su-token-0', ROLE.concrete, 14) + chip(START, ROW[1]!, '−1', 'su-token su-token-1', ROLE.concrete, 14) +
+    group('su-propagation', text(4, 48, '2  Safe propagation', 'df-heavy', TYPE.body) + text(4, 54, 'transfer · flow · merge', 'df-muted', TYPE.small)) +
+    fact(MID.x, MID.y, 'y = ⊤', 'su-top', ROLE.abstract) +
+    group('su-conclusion', card(4, 58, 64, 16, '', 'var(--pm-color-accent-soft)', ROLE.accent, .5) +
+      text(36, 65, 'Abstraction + Over-approximation', 'df-accent df-heavy', TYPE.body, 'middle') + text(36, 71.4, 'errors found before execution', '', TYPE.small, 'middle')))
+  ctx.root.querySelectorAll('.su-token').forEach(el => el.setAttribute('data-behind', ''))
+  const { tl, q, T, D, hideAtStart, show, move, draw } = tools(ctx)
+  hideAtStart('.su-abstraction, .su-guide, .su-left, .su-propagation, .su-top, .su-conclusion')
+  // recall: each concrete value is carried to the right and becomes its sign; a copy of the value stays behind
+  show('.su-abstraction', 0, .02)
+  tl.set(q('.su-guide'), { opacity: 1 }, T(0, .06))
+  ;[0, 1].forEach(i => {
+    draw(`.su-map-${i}`, 0, .08 + i * .3)
+    move(`.su-token-${i}`, SIGN_AT - START, 0, 0, .14 + i * .3)
+    tl.set(q(`.su-token-${i} text`), { textContent: i === 0 ? '+' : '−' }, T(0, .3 + i * .3))
+    tl.to(q(`.su-token-${i} rect`), { stroke: ctx.color(i === 0 ? 'category-2' : 'category-3'), duration: D(0, .06) }, T(0, .3 + i * .3))
+  })
+  // propagate: each sign goes to its branch, then both meet at the merge
+  show('.su-propagation', 1, .02)
+  ;[0, 1].forEach(i => { tl.set(q(`.su-left-${i}`), { opacity: 1 }, T(1, .08 + i * .2)); move(`.su-token-${i}`, AT[i]!.x - START, AT[i]!.y - ROW[i]!, 1, .08 + i * .2) })
+  ;[0, 1].forEach(i => tl.to(q(`.su-token-${i}`), { x: MID.x - 7 - START, y: MID.y - 4.5 - ROW[i]!, opacity: 0, duration: D(1, .15), ease: 'power2.in' }, T(1, .5 + i * .08)))
+  show('.su-top', 1, .72)
+  // conclude
+  show('.su-conclusion', 2, .1, { y: 2 })
+  return tl
 })

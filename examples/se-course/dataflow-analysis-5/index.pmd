@@ -131,6 +131,7 @@
         "questions-terminate",
         "questions-solutions",
         "questions-extreme",
+        "questions-when",
         "questions-route"
       ],
       "layout": {
@@ -641,7 +642,7 @@
           "children": [
             {
               "type": "text",
-              "text": "An iterative may/forward analysis repeatedly merges predecessor outputs and applies each block’s transfer function. The stopping test is that every OUT value remains unchanged. This lecture asks why that test is eventually reached and how the resulting solution is ordered relative to other solutions."
+              "text": "The iterative algorithm for may and forward analysis sets OUT[B]=∅ for every block, then repeats while any OUT changes: IN[B] is the union of the predecessors' OUT, and OUT[B]=gen_B∪(IN[B]−kill_B). This lecture asks whether that loop stops, which solution it finds, and when."
             }
           ]
         }
@@ -695,7 +696,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Let X₀ be the initial analysis tuple and Xᵢ₊₁=F(Xᵢ). A tuple X is a fixed point when F(X)=X. Equality of two consecutive whole-analysis tuples is exactly the stopping condition expressed in terms of F."
+              "text": "Let X₀=(⊥,…,⊥) be the initial tuple and Xᵢ₊₁=F(Xᵢ). If Xᵢ₊₁=Xᵢ for some i, then Xᵢ=F(Xᵢ): X is a fixed point of F when F(X)=X. Equal consecutive tuples are exactly the algorithm's stopping condition."
             }
           ]
         }
@@ -722,7 +723,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Termination, the existence and multiplicity of fixed points, and the order of the computed solution are distinct questions. Partial orders, lattices and monotonicity provide the mathematical language for answering them under explicit assumptions."
+              "text": "Three questions: is the algorithm guaranteed to terminate, that is, to reach a fixed point? If so, is there only one fixed point, and if there are several, is ours the best (most precise)? And when is the fixed point reached? Partial orders, lattices and monotonicity lead to the fixed-point theorem that answers the first two."
             }
           ]
         }
@@ -830,7 +831,7 @@
           "children": [
             {
               "type": "text",
-              "text": "For a subset S of a poset P, an upper bound u∈P satisfies x⊑u for every x∈S. A lower bound l∈P satisfies l⊑x for every x∈S. For the selected pair {{a},{b}} in the powerset domain, {a,b} and {a,b,c} are upper bounds, and ∅ is a lower bound."
+              "text": "For a subset S of a poset P, an upper bound u∈P satisfies x⊑u for every x∈S; a lower bound l∈P satisfies l⊑x for every x∈S. For S={{a},{b},{a,b}} in the powerset of {a,b,c}, the upper bounds are {a,b} and {a,b,c} and the lower bound is ∅. Bounds belong to P; they need not belong to S."
             }
           ]
         }
@@ -857,7 +858,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The join ⊔S is an upper bound below every other upper bound of S. The meet ⊓S is a lower bound above every other lower bound of S. For two elements write x⊔y and x⊓y. Under subset order, {a}⊔{b}={a,b} and {a}⊓{b}=∅."
+              "text": "The join (least upper bound, lub) ⊔S is an upper bound with ⊔S⊑u for every upper bound u; the meet (greatest lower bound, glb) ⊓S is a lower bound with l⊑⊓S for every lower bound l. For S={{a},{b},{a,b}}, ⊔S={a,b} and ⊓S=∅. For two elements write a⊔b and a⊓b: {a}⊔{b}={a,b}, {a}⊓{b}=∅."
             }
           ]
         }
@@ -884,7 +885,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Consider the subposet containing only {a}, {c}, {a,c} and {a,b,c}, ordered by inclusion. The pair {a},{c} has no lower bound inside this poset. When a greatest lower bound does exist it is unique: if g₁ and g₂ are both greatest lower bounds of the same subset, each lies below the other, and antisymmetry gives g₁=g₂. The dual argument applies to joins."
+              "text": "Not every poset has a lub or glb: in P={{a},{c},{a,c},{a,b,c}} ordered by ⊆, the pair {a},{c} has no lower bound at all. If a glb exists it is unique: if g₁ and g₂ are both glbs, then g₁⊑g₂ and g₂⊑g₁, and antisymmetry gives g₁=g₂. The same holds for a lub."
             }
           ]
         }
@@ -1019,7 +1020,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A product lattice has tuples as elements. Tuple order and the join and meet operations are defined coordinate by coordinate using the corresponding factor lattices. A finite product of complete lattices is complete. For example, the join of ({a},∅) and ({b},{c}) is ({a,b},{c}); their meet is (∅,∅)."
+              "text": "Given lattices L₁,…,Lₙ, the product lattice Lⁿ=(P,⊑) has P=P₁×…×Pₙ; (x₁,…,xₙ)⊑(y₁,…,yₙ) iff xᵢ⊑yᵢ for every i; joins and meets are taken coordinate by coordinate. For x=({a},∅) and y=({b},{c}) neither is below the other; x⊔y=({a,b},{c}) and x⊓y=(∅,∅). A product lattice is a lattice, and a product of complete lattices is complete."
             }
           ]
         }
@@ -1073,7 +1074,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The CFG has predecessors s1 and s3 feeding s2. Their outputs {a} and {b} join by union into IN[s2]={a,b}. The local transfer f₂ then produces OUT[s2]={a,b,c}. Its statement body is unspecified; the figure presents the supplied input/output pair."
+              "text": "In the CFG, s1 and s3 feed s2. OUT[s1]={a} and OUT[s3]={b} are joined by union into IN[s2]={a,b}; the transfer function f₂ of s2 then gives OUT[s2]={a,b,c}. Each value is an element of the powerset lattice: data flow analysis iteratively applies transfer functions and meet/join operations to lattice values."
             }
           ]
         }
@@ -1100,7 +1101,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A function g:L→L is monotone when x⊑y implies g(x)⊑g(y). On the powerset lattice, take g(S)=S∪{c}: {a}⊆{a,b} maps to {a,c}⊆{a,b,c}. The definition compares two ordered inputs and their images."
+              "text": "A function f:L→L on a lattice L is monotone if x⊑y implies f(x)⊑f(y) for all x,y∈L. With g(S)=S∪{c}: {a}⊆{a,b}, and the images {a,c}⊆{a,b,c} keep that order."
             }
           ]
         }
@@ -1262,7 +1263,7 @@
           "children": [
             {
               "type": "text",
-              "text": "To apply the theorem to a specific dataflow algorithm, identify the product lattice of whole-analysis states, the complete iteration map F, the initialization and the relevant finiteness and monotonicity properties. Under those assumptions, bottom iteration reaches the least fixed point and top iteration reaches the greatest. Relating the algorithm to these assumptions is the next step."
+              "text": "The fixed-point theorem is a property of a monotone function on a finite lattice. To use it for the iterative algorithm, relate the two: the OUT tuple is an element of the product lattice Lᵏ, one iteration is the function on it, and the update must be monotone (OUT never shrinks) on a finite lattice. Then iteration from ⊥ reaches the least fixed point and iteration from ⊤ the greatest."
             }
           ]
         }
@@ -3142,6 +3143,25 @@
       "narrationIds": [
         "cover-n"
       ]
+    },
+    "questions-when": {
+      "id": "questions-when",
+      "sectionId": "questions",
+      "title": "when",
+      "visuals": [
+        {
+          "blockId": "questions-scene",
+          "visible": true,
+          "state": "when"
+        },
+        {
+          "blockId": "questions-reading",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "questions-when-n"
+      ]
     }
   },
   "narrations": {
@@ -3150,7 +3170,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The familiar dataflow algorithm updates IN from predecessor outputs and then updates OUT using gen and kill. Each pass may change the analysis results. What guarantees that repeatedly doing this will eventually stop?"
+          "text": "Here is the iterative algorithm for may and forward analysis. It sets every OUT to the empty set, then repeats while any OUT changes: IN of a block is the union of its predecessors' OUT, and OUT is gen union IN minus kill. What guarantees that this while loop eventually stops?"
         }
       ]
     },
@@ -3159,7 +3179,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Follow the output around the loop: the current analysis results become the input to the next pass. The algorithm continues while some OUT value changes. We will study this repeated update as a mathematical function."
+          "text": "Each pass of the loop body turns the current OUT values into new ones, OUT prime. If anything changed, the loop runs again with OUT prime as its input. We will study this repeated update as a mathematical function."
         }
       ]
     },
@@ -3168,7 +3188,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Three questions guide this lecture: does a solution exist, which solution does iteration find, and when is it reached? We first need a way to compare analysis results and combine them."
+          "text": "Three questions guide this lecture: does it stop, which solution does it find, and when does it get there? We first need a way to compare analysis results and combine them."
         }
       ]
     },
@@ -3177,7 +3197,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An analysis state records the OUT value at every CFG node. These three nodes illustrate the general case of k nodes; the values describe analysis results rather than a concrete program execution."
+          "text": "Given a CFG with k nodes, the algorithm updates OUT of every node in each iteration. Each node's OUT value sits under its node."
         }
       ]
     },
@@ -3186,7 +3206,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Collect the same OUT values into matching tuple slots. One tuple now records the entire analysis, so we can compare complete passes by comparing tuples rather than inspecting separate tables."
+          "text": "Collect the k OUT values, in node order, into one k-tuple and call it X. One tuple now records the entire analysis after an iteration."
         }
       ]
     },
@@ -3195,7 +3215,7 @@
       "content": [
         {
           "type": "text",
-          "text": "One full iteration performs the transfer and control-flow operations, mapping the current tuple X to a new tuple X prime. Call this complete update F. The individual block transfer functions are parts of this update."
+          "text": "Each iteration applies the transfer functions and the control-flow handling to all nodes. Abstracted, it maps the tuple X to a new tuple X prime. Call this function F."
         }
       ]
     },
@@ -3204,7 +3224,7 @@
       "content": [
         {
           "type": "text",
-          "text": "If each node’s analysis value lies in V and there are k nodes, the whole state lies in the product V to the k. Therefore F maps V to the k back into itself."
+          "text": "If the values of each node lie in V, the tuple lies in V one times V two up to V k, written V to the k. So F maps V to the k back into itself."
         }
       ]
     },
@@ -3213,7 +3233,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Start with the initial tuple X zero. In the algorithm every non-entry OUT value starts empty. The mathematical view records this initialization as a single starting state."
+          "text": "Start with the initial tuple: every node holds bottom. Call it X zero."
         }
       ]
     },
@@ -3222,7 +3242,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Apply F to obtain X one, then apply the same F again to obtain X two. Each arrow is an entire iteration over the analysis results. The sequence continues while successive tuples differ."
+          "text": "Iteration one gives a new tuple X one, which is F of X zero. Iteration two gives X two, which is F of X one, and so on."
         }
       ]
     },
@@ -3231,7 +3251,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Suppose the next update returns the same tuple. Nothing changes in the analysis state, so the algorithm’s stopping test succeeds. The input and output of this update are equal."
+          "text": "Suppose iteration i plus one produces exactly the values of iteration i. Then X i plus one equals X i, and since X i plus one is F of X i, X i equals F of X i."
         }
       ]
     },
@@ -3240,7 +3260,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A fixed point of F is a value X for which F of X equals X. Thus a terminating iteration has reached a fixed point. We still need conditions ensuring that such a point is reached."
+          "text": "A value X with F of X equal to X is a fixed point of F. No OUT changed, so the algorithm stops: it has reached a fixed point."
         }
       ]
     },
@@ -3249,7 +3269,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An update loop by itself does not tell us whether some iteration will stop changing. The first question is whether the process reaches a fixed point."
+          "text": "The iterative algorithm produces a solution to a data flow analysis. First question: is it guaranteed to terminate, to reach a fixed point? Does it always have a solution?"
         }
       ]
     },
@@ -3258,7 +3278,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Even if fixed points exist, there may be several of them. Reaching one fixed point does not establish that it is the only possible solution."
+          "text": "Second: if so, is there only one solution, only one fixed point? There might be several."
         }
       ]
     },
@@ -3267,7 +3287,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The next question is how the computed solution compares with other solutions. To express least and greatest precisely, we need a declared order on analysis results."
+          "text": "And if there is more than one, is our solution the best one, the most precise?"
         }
       ]
     },
@@ -3276,7 +3296,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We will build that language in three stages: an order compares results, a lattice combines them, and monotonicity relates the order before and after an update. Then we can return to the iteration."
+          "text": "To answer these questions we need some mathematics first: partial orders, then lattices, then monotonicity, which together lead to the fixed-point theorem."
         }
       ]
     },
@@ -3321,7 +3341,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The usual less-than-or-equal relation on integers is reflexive, antisymmetric and transitive. For example, one is below two, two is below three, and therefore one is below three."
+          "text": "Example one: integers with less-than-or-equal. Reflexivity: one is at most one. Antisymmetry: x at most y and y at most x give x equals y. Transitivity: one at most two and two at most three give one at most three. All three hold, so this is a poset."
         }
       ]
     },
@@ -3330,7 +3350,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Would strict less-than work instead? Test reflexivity on one. One is not strictly less than itself, so strict less-than fails this definition of a partial order."
+          "text": "Example two: what about strict less-than? Check reflexivity on one: one is not less than one. Reflexivity fails, so strict less-than is not a partial order."
         }
       ]
     },
@@ -3339,7 +3359,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Now compare the displayed words using the substring relation. The word in occurs inside sin, and sin occurs inside singing. These comparisons form an ordered chain under the substring relation."
+          "text": "Example three: English words ordered by the substring relation. Every word is a substring of itself; two words that are substrings of each other are equal; and in is in sin, which is in singing. All three properties hold."
         }
       ]
     },
@@ -3348,7 +3368,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Compare pin with sin. Neither is a substring of the other. They are incomparable. A partial order permits such pairs; it does not require every pair to be comparable."
+          "text": "Now compare pin and sin. Neither is a substring of the other: they are incomparable. That is what partial means: not every pair has to be ordered."
         }
       ]
     },
@@ -3357,7 +3377,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The powerset of a set is the set of all its subsets. For a, b and c there are eight subsets, from the empty set to the full set. These are possible values in our running mathematical domain."
+          "text": "Example four: the powerset of a, b and c, all eight of its subsets, from the empty set up to the full set."
         }
       ]
     },
@@ -3366,7 +3386,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Order these subsets by inclusion. Moving upward along one edge adds one element. The empty set is at the bottom and the full set is at the top; the spacing carries no numerical meaning."
+          "text": "Order them by subset inclusion. Each edge upward adds one element. Inclusion is reflexive, antisymmetric and transitive, so the powerset is a poset."
         }
       ]
     },
@@ -3375,7 +3395,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Trace from the singleton a through the pair a b to the full set. Each comparison is inclusion, and transitivity compares the first set directly with the last."
+          "text": "Follow a chain upward: singleton a is in a b, which is in a b c. Transitivity compares the first directly with the last."
         }
       ]
     },
@@ -3384,7 +3404,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The singleton a and the singleton b lie on different branches. Neither contains the other, so they are incomparable even though they belong to the same ordered domain."
+          "text": "Singleton a and singleton b sit on different branches. Neither contains the other, so they are incomparable."
         }
       ]
     },
@@ -3393,7 +3413,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Select two elements of the powerset: the singleton a and the singleton b. We now ask for elements that bound both of them under inclusion."
+          "text": "Take a subset S of the poset P: here S holds singleton a, singleton b and the pair a b. We now look for elements of P that bound all of S."
         }
       ]
     },
@@ -3402,7 +3422,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An upper bound lies above every selected element. Both the pair a b and the full set contain each singleton, so both qualify as upper bounds. Covering only one singleton would not be sufficient."
+          "text": "An upper bound u is an element of P above every element of S. Both singletons lie under a b, and a b lies under a b c. So a b and the full set a b c are upper bounds."
         }
       ]
     },
@@ -3411,7 +3431,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A lower bound lies below every selected element. The empty set is contained in both singletons. In this domain it is their only common lower bound."
+          "text": "A lower bound l lies below every element of S. The empty set lies below both singletons and below a b: it is a lower bound."
         }
       ]
     },
@@ -3420,7 +3440,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A bound must belong to the ambient poset P. It may lie outside the selected subset S. Here the upper bounds and lower bound are members of the powerset even though neither singleton was selected as a bound."
+          "text": "Bounds come from P and need not be in S. Here the upper bound a b happens to be in S, while a b c and the empty set are not."
         }
       ]
     },
@@ -3429,7 +3449,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Retain the selected singletons and their two upper bounds. A bound alone need not be the most specific one. We now compare the bounds with each other."
+          "text": "Keep S and its bounds: upper bounds a b and a b c, lower bound the empty set. Which upper bound is the most specific?"
         }
       ]
     },
@@ -3438,7 +3458,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The pair a b is contained in every upper bound of the selected pair. It is the least upper bound, called the join and written with the join symbol."
+          "text": "a b lies below the other upper bound, a b c, so it is below every upper bound. It is the least upper bound, also called lub or join, written join of S."
         }
       ]
     },
@@ -3447,7 +3467,7 @@
       "content": [
         {
           "type": "text",
-          "text": "At the other end, the empty set is a lower bound above every other lower bound of this selected pair. It is the greatest lower bound, called the meet."
+          "text": "The empty set is the only lower bound, so every lower bound lies below it. It is the greatest lower bound, also called glb or meet."
         }
       ]
     },
@@ -3456,7 +3476,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For a two-element selection, write a binary join or meet. In this powerset order, join is union and meet is intersection. Those concrete operations depend on the order we chose."
+          "text": "When S has just two elements a and b, we write a join b and a meet b. For singleton a and singleton b, the join is a b and the meet is the empty set."
         }
       ]
     },
@@ -3465,7 +3485,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Keep only four elements: the singletons a and c, their pair, and the full set. The ambient poset now contains these four elements; the empty set is absent."
+          "text": "Not every poset has a lub or a glb. Take only four sets: singletons a and c, the pair a c and the full set, ordered by inclusion."
         }
       ]
     },
@@ -3474,7 +3494,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Search for a common lower bound of the two singletons inside this poset. There is none. The empty set would work in the larger powerset, but it is not a member of this four-element domain."
+          "text": "Is there a greatest lower bound of a and c? Search below both: nothing in this poset lies below them. The empty set would, but it is not in P. So there is no glb."
         }
       ]
     },
@@ -3483,7 +3503,7 @@
       "content": [
         {
           "type": "text",
-          "text": "When a greatest lower bound exists, can two different elements both have that role? Suppose g one and g two are greatest lower bounds of the same selected subset."
+          "text": "But if a poset has a lub or a glb, it is unique. Assume g one and g two are both greatest lower bounds. By the definition of glb, each lies below the other."
         }
       ]
     },
@@ -3492,7 +3512,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each greatest lower bound is above every lower bound, including the other candidate. Thus each is below the other. Antisymmetry makes them equal. The same dual reasoning proves uniqueness of a join."
+          "text": "By antisymmetry of the partial order, g one equals g two. The same argument works for the least upper bound."
         }
       ]
     },
@@ -3501,7 +3521,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A lattice is a poset in which every pair of elements has both a join and a meet. Requiring both operations for every pair is stronger than requiring a partial order alone."
+          "text": "Given a poset, if every pair a, b has a join and a meet, the poset is called a lattice."
         }
       ]
     },
@@ -3510,7 +3530,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For integers under less-than-or-equal, the maximum of a pair is its join and the minimum is its meet. Every pair has these two values, so the integer domain is a lattice."
+          "text": "Example one: integers with less-than-or-equal. The join of one and three is the max, three; the meet is the min, one. Every pair has both, so this is a lattice."
         }
       ]
     },
@@ -3519,7 +3539,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In the displayed finite word set, pin and sin have no common upper element under the substring relation. This pair has no join in that domain, so that poset is not a lattice."
+          "text": "Example two: words with the substring relation. What is pin join sin? No word in the set contains both, so the pair has no join, and this poset is not a lattice."
         }
       ]
     },
@@ -3528,7 +3548,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Return to the full powerset. Every pair has its union and intersection inside the domain. These are its join and meet, so the powerset is a lattice."
+          "text": "Example three: the powerset with subset inclusion. Join is union, meet is intersection, and both always exist. The powerset is a lattice."
         }
       ]
     },
@@ -3564,7 +3584,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A complete lattice extends the guarantee from every pair to every subset. Begin with the familiar pair in the powerset diagram, then consider selecting more elements at once."
+          "text": "A lattice guarantees bounds for every pair. A complete lattice asks more: for every subset S of P, both the join of S and the meet of S exist. Start with the pair a, b: join a b, meet the empty set."
         }
       ]
     },
@@ -3573,7 +3593,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Select three elements. Their union is their join, and their intersection is their meet. The full powerset supplies such bounds for every selection, including selections with no elements."
+          "text": "Add a third singleton: S is a, b and c. Its join is a b c and its meet is the empty set. These bounds are not in S; they only have to be in the lattice."
         }
       ]
     },
@@ -3582,7 +3602,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Every complete lattice has a greatest element called top and a least element called bottom. In this powerset, top is the full set and bottom is the empty set. These symbols denote order extrema here."
+          "text": "Every complete lattice has a greatest element, top, the join of the whole lattice, and a least element, bottom, its meet. Here top is a b c and bottom is the empty set."
         }
       ]
     },
@@ -3591,7 +3611,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Every finite lattice is complete. The empty selection has bottom as its join and top as its meet. Finite lattices give the setting in which monotone iteration provably terminates."
+          "text": "Every finite lattice is a complete lattice. Complete lattices are the ones data flow analysis mostly works with."
         }
       ]
     },
@@ -3600,7 +3620,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Integers under less-than-or-equal form a lattice because each pair has a minimum and maximum. For one and three, those bounds are one and three."
+          "text": "Integers with less-than-or-equal form a lattice: each pair has a max and a min. For one and three these are three and one."
         }
       ]
     },
@@ -3609,7 +3629,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Now select all positive integers rather than a pair. The selection continues without a largest member, so a finite drawing can show only its beginning."
+          "text": "Is it a complete lattice? Select S plus, all positive integers. What is the join of S plus?"
         }
       ]
     },
@@ -3618,7 +3638,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Try any integer u as an upper bound. There is a positive integer larger than u; when u is positive, u plus one already defeats the proposal. No integer can bound the whole selection above."
+          "text": "Suppose some integer u is an upper bound. Then u plus one is a positive integer larger than u, so u is not an upper bound after all."
         }
       ]
     },
@@ -3627,7 +3647,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The positive integers therefore have no join in the integer domain. Positive infinity is not an integer. The integer lattice satisfies the pairwise guarantee but fails completeness."
+          "text": "So S plus has no join in the integers; plus infinity is not an integer. The integers with less-than-or-equal form a lattice, but not a complete lattice."
         }
       ]
     },
@@ -3636,7 +3656,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A product lattice collects values from component lattices into tuples. Our two-coordinate example uses the same powerset domain in each coordinate. In a CFG analysis there is one coordinate for each node."
+          "text": "Given lattices L one to L n, the product lattice has tuples as elements: P is P one times up to P n. Our example uses pairs of subsets of a b c: x is a and empty, y is b and c."
         }
       ]
     },
@@ -3645,7 +3665,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Compare tuples coordinate by coordinate. One tuple is below another exactly when every coordinate is below its matching coordinate. This is not lexicographic sorting of the tuple labels."
+          "text": "Tuples compare coordinate by coordinate: x is below y only if every coordinate is. Coordinate one: a is not in b. Coordinate two: empty is in c. So neither tuple is below the other."
         }
       ]
     },
@@ -3654,7 +3674,7 @@
       "content": [
         {
           "type": "text",
-          "text": "To join two tuples, pair their first coordinates and take their join, then do the same for the second coordinates. The resulting tuple contains those coordinatewise joins."
+          "text": "The join is taken coordinate by coordinate: a join b is a b, and empty join c is c. So x join y is a b and c."
         }
       ]
     },
@@ -3663,7 +3683,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Compute the meet in the same way, using a meet in each coordinate. For these tuples, the corresponding intersections are both empty."
+          "text": "The meet works the same way: a meet b is empty, and empty meet c is empty. So x meet y is empty and empty."
         }
       ]
     },
@@ -3672,7 +3692,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The product of lattices is a lattice. When the factor lattices are complete, their finite product is complete too. This connects a node’s value domain to the domain of whole-analysis tuples."
+          "text": "A product lattice is a lattice. If its factors are complete lattices, the product is complete too. This is the domain of the whole-analysis tuple."
         }
       ]
     },
@@ -3681,7 +3701,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A dataflow framework specifies three ingredients. Direction D says whether information flows forwards or backwards along the CFG. The edge direction determines where a node receives information."
+          "text": "A data flow analysis framework has three parts. D is the direction of data flow: forwards or backwards."
         }
       ]
     },
@@ -3690,7 +3710,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The lattice L specifies the analysis values and the order used to combine them. A meet or join operation combines incoming information according to the framework."
+          "text": "L is a lattice: the domain of the values V together with a meet or a join operator. In our running example it is the powerset of a b c, with join as union."
         }
       ]
     },
@@ -3699,7 +3719,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The family of transfer functions maps values through individual statements or blocks. Each local function acts on the same value domain. We use a script F for this family."
+          "text": "Script F is a family of transfer functions from V to V, one for each node, like f two for s two."
         }
       ]
     },
@@ -3708,7 +3728,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Direction, lattice and the transfer-function family form the framework. Their combination defines the whole-iteration function F on all node results. Local transfer functions and this whole-iteration map have different roles."
+          "text": "Together, D, L and script F form the framework."
         }
       ]
     },
@@ -3717,7 +3737,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here, s one contributes the singleton a and s three contributes the singleton b to s two. Keep both predecessor outputs visible as we compute the incoming information."
+          "text": "Here s one and s three both flow into s two. OUT of s one is singleton a, OUT of s three is singleton b. On the right, each value is an element of the powerset lattice."
         }
       ]
     },
@@ -3726,7 +3746,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Carry both predecessor values along their CFG edges. The join is union in this lattice, so their combined input at s two is the pair a b. The result appears after both inputs arrive."
+          "text": "The two values meet at s two. Join is union, so IN of s two is a b: in the lattice, the join of a and b."
         }
       ]
     },
@@ -3735,7 +3755,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The local transfer function f two acts on that merged input. Only the input and output values are given; the statement body is unspecified."
+          "text": "The transfer function f two of s two acts on that input."
         }
       ]
     },
@@ -3744,7 +3764,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The output is the full set a b c. This example exhibits the two operations in sequence: combine incoming lattice values, then apply the node’s transfer function."
+          "text": "It produces OUT of s two, a b c. Data flow analysis iteratively applies transfer functions and joins or meets to the values of a lattice."
         }
       ]
     },
@@ -3753,7 +3773,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A function is monotone when it preserves the order of inputs. Begin with the ordered pair x equal to singleton a and y equal to the pair a b."
+          "text": "A function is monotone when it keeps the order of its inputs. Take x, singleton a, and y, the pair a b. x is below y."
         }
       ]
     },
@@ -3762,7 +3782,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Take g of S equal to S union singleton c. Apply the same rule to both inputs, keeping the identity of each input as it moves through the function."
+          "text": "Apply the same g, which adds c, to both: x moves up to a c, and y moves up to a b c."
         }
       ]
     },
@@ -3771,7 +3791,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The images are the pair a c and the full set a b c. The first image is still contained in the second, so this input comparison is preserved."
+          "text": "The images are a c and a b c, and a c is still below a b c. The order is preserved."
         }
       ]
     },
@@ -3780,7 +3800,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The definition requires this implication for every ordered pair: x below y implies g of x below g of y. It compares two inputs; the ascending iteration argument will start specifically at bottom."
+          "text": "The definition: f from L to L is monotone if, for all x and y in L, x below y implies f of x below f of y."
         }
       ]
     },
@@ -3789,7 +3809,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The fixed-point theorem assumes a finite complete lattice and a monotone function from that lattice into itself. These conditions are the basis for the following two conclusions."
+          "text": "The fixed-point theorem. Given a complete lattice L, if f from L to L is monotone and L is finite, two things follow."
         }
       ]
     },
@@ -3798,7 +3818,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Starting at bottom and repeatedly applying f reaches the least fixed point. Least means it lies below every fixed point in the declared lattice order."
+          "text": "The least fixed point of f is found by iterating f from bottom: f of bottom, f of f of bottom, and so on, until a fixed point is reached."
         }
       ]
     },
@@ -3807,7 +3827,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Starting at top and repeatedly applying the same f reaches the greatest fixed point. Greatest means it lies above every fixed point in that order."
+          "text": "The greatest fixed point of f is found by iterating f from top in the same way, until a fixed point is reached."
         }
       ]
     },
@@ -3816,7 +3836,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The least and greatest fixed points may be different. The theorem identifies extremal solutions under its assumptions; it does not require the function to have only one fixed point."
+          "text": "The two may differ: a function can have several fixed points, and the theorem tells us how to reach its least and its greatest."
         }
       ]
     },
@@ -3825,7 +3845,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Bottom is below every lattice element. Since f of bottom is a lattice element, bottom is below f of bottom. This gives the initial comparison."
+          "text": "First, a fixed point exists. By the definition of bottom, and since f maps L to L, bottom is below f of bottom."
         }
       ]
     },
@@ -3834,7 +3854,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Apply monotonicity to that pair. Its images remain ordered, giving f of bottom below f squared of bottom. The next iterate extends the chain upwards."
+          "text": "f is monotone, so applying f to both sides keeps the order: f of bottom is below f squared of bottom."
         }
       ]
     },
@@ -3843,7 +3863,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Repeat the same reasoning to obtain an ascending chain of iterates. Each comparison follows from the previous comparison and monotonicity of the same function."
+          "text": "Repeating this gives an ascending chain: bottom, f of bottom, f squared of bottom, and so on."
         }
       ]
     },
@@ -3852,7 +3872,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A finite lattice cannot provide infinitely many distinct elements in this ascending sequence. Eventually two consecutive iterates are equal. The diagram’s chain positions are schematic, without a prescribed iteration count."
+          "text": "L is finite, so the chain cannot rise forever: for some k, f to the k of bottom equals f to the k plus one of bottom. Call this value X."
         }
       ]
     },
@@ -3861,7 +3881,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Call the repeated value X. Its next image equals itself, so f of X equals X. This proves that the iteration reaches a fixed point. Next we show why this fixed point is least."
+          "text": "Then f of X equals X: a fixed point exists. Next we show that it is the least one."
         }
       ]
     },
@@ -3870,7 +3890,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose an arbitrary fixed point x, so f of x equals x. We will compare our entire iteration from bottom with this unchanged reference."
+          "text": "Assume x is another fixed point: f of x equals x. It stays where it is while we climb from bottom."
         }
       ]
     },
@@ -3879,7 +3899,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Bottom lies below x by the definition of bottom. This is the base case for showing that every iterate remains below the reference fixed point."
+          "text": "By the definition of bottom, bottom is below x."
         }
       ]
     },
@@ -3888,7 +3908,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Suppose the current iterate lies below x. Apply monotonicity to both sides. The next iterate is below f of x, which is x again because x is a fixed point."
+          "text": "f is monotone, so f of bottom is below f of x, which is x. In general, if f to the i of bottom is below x, then f to the i plus one of bottom is below f of x, which is x."
         }
       ]
     },
@@ -3897,7 +3917,7 @@
       "content": [
         {
           "type": "text",
-          "text": "By induction, every iterate from bottom lies below x. The stabilized iterate is one member of that sequence, so it also lies below x."
+          "text": "By induction every iterate is below x, including the value X reached at step k."
         }
       ]
     },
@@ -3906,7 +3926,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The choice of x was arbitrary. The reached fixed point therefore lies below every fixed point, which is exactly the definition of the least fixed point."
+          "text": "x was any fixed point, so X is below every fixed point: it is the least fixed point."
         }
       ]
     },
@@ -3915,7 +3935,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For the dual argument, start at top and retain an arbitrary fixed point x below it. The image of top is also below top, providing the initial descending comparison."
+          "text": "The proof for the greatest fixed point is similar, starting at top. Every element is below top: the fixed point x is below top, and so is f of top."
         }
       ]
     },
@@ -3924,7 +3944,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Monotonicity lifts that comparison repeatedly to a descending chain. Finiteness again forces equal consecutive iterates and therefore a fixed point."
+          "text": "Monotonicity turns this into a descending chain: top, f of top, f squared of top. L is finite, so the chain stops at some value Y."
         }
       ]
     },
@@ -3933,7 +3953,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The arbitrary fixed point x starts below top and stays below every iterate. Applying f preserves the comparison, while f of x remains x."
+          "text": "x stays below every iterate: if x is below f to the i of top, then x, which is f of x, is below f to the i plus one of top."
         }
       ]
     },
@@ -3942,7 +3962,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The stabilized value is above every fixed point x. It is therefore the greatest fixed point. The same logic as the bottom proof works with every order comparison reversed."
+          "text": "So x is below Y. x was any fixed point, so Y is the greatest fixed point."
         }
       ]
     },
@@ -3951,7 +3971,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Use g of S equals S union singleton c. Starting at the empty set, predict the next value and the eventual fixed point before advancing."
+          "text": "Use g of S equals S union c on the powerset. Starting at the empty set, predict the fixed point before we iterate."
         }
       ]
     },
@@ -3960,7 +3980,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The first update adds c to the empty set, giving singleton c. Follow the same iterate token from bottom to that node in the powerset lattice."
+          "text": "The first update adds c to the empty set: g of the empty set is singleton c."
         }
       ]
     },
@@ -3969,7 +3989,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Applying the rule again changes nothing: singleton c union singleton c is singleton c. This is the least fixed point reached from bottom."
+          "text": "Applying g again changes nothing: g of c is c. This is the least fixed point, reached from bottom."
         }
       ]
     },
@@ -3978,7 +3998,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Starting at the full set changes nothing on the first update. That is the greatest fixed point. The two starts reach different extrema because this function has several fixed points."
+          "text": "Starting at the full set, g gives the full set again. That is the greatest fixed point. The two differ because this g has several fixed points."
         }
       ]
     },
@@ -3987,7 +4007,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Return to the complete OUT tuple. Its ordered domain is the product of the node value lattices. This identifies the mathematical state on which a whole iteration acts."
+          "text": "Back to the algorithm. Its state, the tuple of all OUT values, has to be an element of a lattice: the product lattice L to the k."
         }
       ]
     },
@@ -3996,7 +4016,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Assemble the transfer and merge operations into the whole-iteration map F. The connection must describe the algorithm’s actual update, not merely name its individual operations."
+          "text": "One iteration, joins plus transfer functions, has to be the function f from L to L."
         }
       ]
     },
@@ -4005,7 +4025,7 @@
       "content": [
         {
           "type": "text",
-          "text": "To use the theorem, establish the required finite lattice and monotone self-map, together with the appropriate initialization. Each analysis must establish this connection between the algorithm and the theorem."
+          "text": "Then we must show the theorem's conditions. Is the update monotone? Recall that OUT never shrinks: that is about monotonicity. And is the lattice finite?"
         }
       ]
     },
@@ -4014,7 +4034,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Under those conditions, iteration from bottom reaches the least fixed point, and iteration from top reaches the greatest. Finiteness forces stabilization; monotonicity preserves the comparisons that make the reached solution extremal."
+          "text": "If we can relate the algorithm to the theorem in this way, iteration from bottom reaches the least fixed point and iteration from top reaches the greatest. Relating the algorithm to the theorem is the step still ahead."
         }
       ]
     },
@@ -4024,6 +4044,15 @@
         {
           "type": "text",
           "text": "Dataflow Analysis 5. The question for today: why does dataflow iteration stop?"
+        }
+      ]
+    },
+    "questions-when-n": {
+      "id": "questions-when-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "The third question asks when the algorithm reaches the fixed point: after how many iterations can we read off the solution?"
         }
       ]
     }
@@ -4068,7 +4097,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "An iterative may/forward analysis repeatedly merges predecessor outputs and applies each block’s transfer function. The stopping test is that every OUT value remains unchanged. This lecture asks why that test is eventually reached and how the resulting solution is ordered relative to other solutions."
+                  "value": "The iterative algorithm for may and forward analysis sets OUT[B]=∅ for every block, then repeats while any OUT changes: IN[B] is the union of the predecessors' OUT, and OUT[B]=gen_B∪(IN[B]−kill_B). This lecture asks whether that loop stops, which solution it finds, and when."
                 }
               ]
             }
@@ -4170,7 +4199,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Let X₀ be the initial analysis tuple and Xᵢ₊₁=F(Xᵢ). A tuple X is a fixed point when F(X)=X. Equality of two consecutive whole-analysis tuples is exactly the stopping condition expressed in terms of F."
+                  "value": "Let X₀=(⊥,…,⊥) be the initial tuple and Xᵢ₊₁=F(Xᵢ). If Xᵢ₊₁=Xᵢ for some i, then Xᵢ=F(Xᵢ): X is a fixed point of F when F(X)=X. Equal consecutive tuples are exactly the algorithm's stopping condition."
                 }
               ]
             }
@@ -4201,6 +4230,9 @@
           "id": "extreme"
         },
         {
+          "id": "when"
+        },
+        {
           "id": "route"
         }
       ],
@@ -4208,6 +4240,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          5000,
           5000,
           5000,
           5000,
@@ -4221,7 +4254,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Termination, the existence and multiplicity of fixed points, and the order of the computed solution are distinct questions. Partial orders, lattices and monotonicity provide the mathematical language for answering them under explicit assumptions."
+                  "value": "Three questions: is the algorithm guaranteed to terminate, that is, to reach a fixed point? If so, is there only one fixed point, and if there are several, is ours the best (most precise)? And when is the fixed point reached? Partial orders, lattices and monotonicity lead to the fixed-point theorem that answers the first two."
                 }
               ]
             }
@@ -4425,7 +4458,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "For a subset S of a poset P, an upper bound u∈P satisfies x⊑u for every x∈S. A lower bound l∈P satisfies l⊑x for every x∈S. For the selected pair {{a},{b}} in the powerset domain, {a,b} and {a,b,c} are upper bounds, and ∅ is a lower bound."
+                  "value": "For a subset S of a poset P, an upper bound u∈P satisfies x⊑u for every x∈S; a lower bound l∈P satisfies l⊑x for every x∈S. For S={{a},{b},{a,b}} in the powerset of {a,b,c}, the upper bounds are {a,b} and {a,b,c} and the lower bound is ∅. Bounds belong to P; they need not belong to S."
                 }
               ]
             }
@@ -4476,7 +4509,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The join ⊔S is an upper bound below every other upper bound of S. The meet ⊓S is a lower bound above every other lower bound of S. For two elements write x⊔y and x⊓y. Under subset order, {a}⊔{b}={a,b} and {a}⊓{b}=∅."
+                  "value": "The join (least upper bound, lub) ⊔S is an upper bound with ⊔S⊑u for every upper bound u; the meet (greatest lower bound, glb) ⊓S is a lower bound with l⊑⊓S for every lower bound l. For S={{a},{b},{a,b}}, ⊔S={a,b} and ⊓S=∅. For two elements write a⊔b and a⊓b: {a}⊔{b}={a,b}, {a}⊓{b}=∅."
                 }
               ]
             }
@@ -4527,7 +4560,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Consider the subposet containing only {a}, {c}, {a,c} and {a,b,c}, ordered by inclusion. The pair {a},{c} has no lower bound inside this poset. When a greatest lower bound does exist it is unique: if g₁ and g₂ are both greatest lower bounds of the same subset, each lies below the other, and antisymmetry gives g₁=g₂. The dual argument applies to joins."
+                  "value": "Not every poset has a lub or glb: in P={{a},{c},{a,c},{a,b,c}} ordered by ⊆, the pair {a},{c} has no lower bound at all. If a glb exists it is unique: if g₁ and g₂ are both glbs, then g₁⊑g₂ and g₂⊑g₁, and antisymmetry gives g₁=g₂. The same holds for a lub."
                 }
               ]
             }
@@ -4782,7 +4815,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A product lattice has tuples as elements. Tuple order and the join and meet operations are defined coordinate by coordinate using the corresponding factor lattices. A finite product of complete lattices is complete. For example, the join of ({a},∅) and ({b},{c}) is ({a,b},{c}); their meet is (∅,∅)."
+                  "value": "Given lattices L₁,…,Lₙ, the product lattice Lⁿ=(P,⊑) has P=P₁×…×Pₙ; (x₁,…,xₙ)⊑(y₁,…,yₙ) iff xᵢ⊑yᵢ for every i; joins and meets are taken coordinate by coordinate. For x=({a},∅) and y=({b},{c}) neither is below the other; x⊔y=({a,b},{c}) and x⊓y=(∅,∅). A product lattice is a lattice, and a product of complete lattices is complete."
                 }
               ]
             }
@@ -4884,7 +4917,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The CFG has predecessors s1 and s3 feeding s2. Their outputs {a} and {b} join by union into IN[s2]={a,b}. The local transfer f₂ then produces OUT[s2]={a,b,c}. Its statement body is unspecified; the figure presents the supplied input/output pair."
+                  "value": "In the CFG, s1 and s3 feed s2. OUT[s1]={a} and OUT[s3]={b} are joined by union into IN[s2]={a,b}; the transfer function f₂ of s2 then gives OUT[s2]={a,b,c}. Each value is an element of the powerset lattice: data flow analysis iteratively applies transfer functions and meet/join operations to lattice values."
                 }
               ]
             }
@@ -4935,7 +4968,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A function g:L→L is monotone when x⊑y implies g(x)⊑g(y). On the powerset lattice, take g(S)=S∪{c}: {a}⊆{a,b} maps to {a,c}⊆{a,b,c}. The definition compares two ordered inputs and their images."
+                  "value": "A function f:L→L on a lattice L is monotone if x⊑y implies f(x)⊑f(y) for all x,y∈L. With g(S)=S∪{c}: {a}⊆{a,b}, and the images {a,c}⊆{a,b,c} keep that order."
                 }
               ]
             }
@@ -5249,7 +5282,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "To apply the theorem to a specific dataflow algorithm, identify the product lattice of whole-analysis states, the complete iteration map F, the initialization and the relevant finiteness and monotonicity properties. Under those assumptions, bottom iteration reaches the least fixed point and top iteration reaches the greatest. Relating the algorithm to these assumptions is the next step."
+                  "value": "The fixed-point theorem is a property of a monotone function on a finite lattice. To use it for the iterative algorithm, relate the two: the OUT tuple is an element of the product lattice Lᵏ, one iteration is the function on it, and the update must be monotone (OUT never shrinks) on a finite lattice. Then iteration from ⊥ reaches the least fixed point and iteration from ⊤ the greatest."
                 }
               ]
             }

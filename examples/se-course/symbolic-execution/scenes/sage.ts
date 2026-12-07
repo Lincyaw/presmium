@@ -1,49 +1,80 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { box, edge, frame, text, TYPE } from './kit.ts'
+import { ROLE, TYPE, box, edge, esc, frame, text } from './kit.ts'
 
-const WORDS = { file: 'Input file', binary: 'Instrumented binary', trace: 'Execution trace', pc: 'Path constraints', next: 'Generated file', crash: 'Media parser crash' }
-
+// SAGE on a media parser: the input file is a hex dump that the loop rewrites. Each iteration runs the x86 binary,
+// collects constraints, solves a changed one and writes new bytes; the bytes that changed are marked.
+const Z = '00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00'
+const DOTS = '................'
+const OFF = (n: number) => `000000${n}0h: `
+const line = (n: number, hex: string, ascii: string) => `${OFF(n)}${hex.padEnd(47)} ; ${ascii}`
+const ITER: string[][] = [
+  [line(0, Z, DOTS)],
+  [line(0, '52 49 46 46 00 00 00 00 00 00 00 00 00 00 00 00', 'RIFF............')],
+  [line(0, '52 49 46 46 00 00 00 00 ** ** ** 20 00 00 00 00', 'RIFF....*** ....')],
+  [line(0, '52 49 46 46 3D 00 00 00 ** ** ** 20 00 00 00 00', 'RIFF=...*** ....'),
+    line(3, '00 00 00 00 73 74 72 68 00 00 00 00 76 69 64 73', '....strh....vids'),
+    line(4, '00 00 00 00 73 74 72 66 B2 75 76 3A 28 00 00 00', '....strf²uv:(...'),
+    line(5, '00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00', DOTS)],
+]
+const CW = TYPE.body * .6
+const X = 5
+const Y = (r: number) => 23 + r * 6.3
+const byteX = (j: number) => X + (11 + 3 * j) * CW
+const asciiX = (j: number) => X + (61 + j) * CW
+// The bytes each iteration changes: [row, first byte, last byte].
+const CHANGED: [number, number, number][][] = [[], [[0, 0, 3]], [[0, 8, 11]], [[0, 4, 4], [3, 4, 7], [3, 12, 15], [4, 4, 12], [5, 12, 12]]]
+const STAGES = ['input file', 'x86 binary', 'constraints', 'solve']
 export default gsapScene(({ root, gsap, at, durations, color }) => {
-  const bytes = Array.from({ length: 6 }, (_, i) => `<rect class="sg-byte sg-byte-${i}" x="${9 + i % 3 * 8}" y="${23 + Math.floor(i / 3) * 9}" width="6" height="6" rx=".8" fill="var(--pm-color-category-1-soft)" stroke="var(--pm-color-category-1)" stroke-width=".3"/>`).join('')
-  root.innerHTML = frame(`
-    <g class="sg-file">${box(2, 12, 40, 36)}${text(22, 19, WORDS.file, 'se-mid se-bold')}${bytes}</g>
-    <g class="sg-binary">${box(55, 18, 47, 24)}${text(78.5, 27, 'Instrumented', 'se-mid')}${text(78.5, 33, 'binary', 'se-mid se-bold')}</g>
-    ${edge('M42 30H53', 'sg-input-edge')}<path class="sg-input-head" d="M54 30l-2-1.4v2.8z" fill="var(--pm-color-line-strong)"/>
-    ${edge('M102 30H113', 'sg-trace-edge')}<path class="sg-trace-head" d="M114 30l-2-1.4v2.8z" fill="var(--pm-color-line-strong)"/>
-    <g class="sg-trace">${box(116, 12, 42, 36)}${text(137, 19, WORDS.trace, 'se-mid se-bold')}${text(120, 29, 'branch → taken', 'se-code', TYPE.small)}${text(120, 36, WORDS.pc, 'se-symbolic', TYPE.small)}${text(120, 43, 'PC ∧ ¬K', 'se-code se-symbolic')}</g>
-    ${edge('M137 48V60H22V48', 'sg-return')}<path class="sg-return-head" d="M22 47l-1.4 2h2.8z" fill="var(--pm-color-accent)"/>
-    <g class="sg-next">${box(114, 54, 36, 12)}${text(132, 61.8, WORDS.next, 'se-mid se-concrete', TYPE.small)}</g>
-    <g class="sg-crash">${box(53, 19, 51, 22)}${text(78.5, 28, 'Media parser', 'se-mid se-bold')}${text(78.5, 35, 'crash', 'se-mid se-danger se-bold', TYPE.lead)}</g>
-    <circle class="sg-token" cx="22" cy="30" r="1.8" fill="var(--pm-color-accent)"/>
-  `, 'sage')
+  // Each byte and character is placed on its own column, so the marks line up whatever the font's advance width.
+  const t = (x: number, y: number, s: string, cls = '') => {
+    const cells: string[] = []
+    ;[...s].forEach((c, i) => { if (c !== ' ') cells.push(`<tspan x="${x + i * CW}">${esc(c)}</tspan>`) })
+    return `<text y="${y}" class="se-code ${cls}" font-size="${TYPE.body}">${cells.join('')}</text>`
+  }
+  const base = [0, 1, 2, 3, 4, 5].map(r => t(X, Y(r), line(r, Z, DOTS), 'sg-base')).join('') + t(X, Y(6), `${OFF(6)}00 00 00 00${' '.repeat(36)} ; ....`, '')
+  const marks = CHANGED.map((list, k) => `<g class="sg-mark sg-mark-${k}">${list.map(([r, a, b]) => `<rect x="${byteX(a) - .5}" y="${Y(r) - 3.7}" width="${(3 * (b - a) + 2) * CW + 1}" height="4.9" rx=".6"/><rect x="${asciiX(a) - .3}" y="${Y(r) - 3.7}" width="${(b - a + 1) * CW + .6}" height="4.9" rx=".6"/>`).join('')}</g>`).join('')
+  const versions = ITER.map((rows, k) => `<g class="sg-v sg-v-${k}">${rows.map(s => t(X, Y(Number(s[6])), s)).join('')}</g>`).join('')
+  const stage = (i: number) => `<g class="sg-stage sg-stage-${i}">${box(6 + i * 39, 3, 32, 9)}${text(22 + i * 39, 9.2, STAGES[i]!, 'se-mid', TYPE.small)}</g>`
+  root.innerHTML = frame(`<style>
+      .se-sage .sg-card{fill:${ROLE.surface};stroke:${ROLE.line};stroke-width:.3}
+      .se-sage .sg-mark rect{fill:var(--pm-color-accent-soft)} .se-sage .sg-mark-3 rect{fill:var(--pm-color-danger-soft)}
+      .se-sage .sg-hot{fill:none;stroke:${ROLE.error};stroke-width:.45}
+    </style>
+    ${[0, 1, 2, 3].map(stage).join('')}
+    ${[0, 1, 2].map(i => `${edge(`M${38 + i * 39} 7.5H${44 + i * 39}`, 'sg-link')}`).join('')}
+    ${edge('M147 12V15H22V12.4', 'sg-return')}<path class="sg-return-head" d="M22 12.2l-1.1 1.8h2.2z" fill="var(--pm-color-accent)"/>
+    <circle class="sg-token" cx="22" cy="7.5" r="1.5" fill="var(--pm-color-accent)" data-behind=""/>
+    <rect class="sg-card" x="3" y="17.5" width="154" height="47" rx="1.6"/>
+    ${marks}${base}${versions}
+    <g class="sg-hot"><rect x="${byteX(9) - .7}" y="${Y(4) - 3.9}" width="${8 * CW + 1.4}" height="5.3" rx=".6"/><rect x="${asciiX(9) - .5}" y="${Y(4) - 3.9}" width="${3 * CW + 1}" height="5.3" rx=".6"/></g>
+    <g class="sg-crash">${text(6, 72.5, 'after a few more iterations:', 'se-muted', TYPE.small)}${box(92, 66.5, 64, 9, 'sg-crash-box')}${text(124, 72.8, 'media parser crash', 'se-mid se-danger se-bold', TYPE.body)}</g>`, 'sage')
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
   const tl = gsap.timeline()
-  gsap.set(q('.sg-file,.sg-binary,.sg-trace,.sg-next,.sg-crash,.sg-token,.sg-input-head,.sg-trace-head,.sg-return-head'), { opacity: 0 })
-  gsap.set(q('.sg-input-edge,.sg-trace-edge,.sg-return'), { drawSVG: '0%' })
-  tl.to(q('.sg-file,.sg-binary'), { opacity: 1, duration: .4 }, T(0, .04))
-  tl.to(q('.sg-input-edge'), { drawSVG: '100%', duration: .45 }, T(0, .20))
-  tl.to(q('.sg-input-head'), { opacity: 1, duration: .1 }, T(0, .34))
-  tl.to(q('.sg-token'), { opacity: 1, duration: .1 }, T(0, .22))
-  tl.to(q('.sg-token'), { attr: { cx: 78.5, cy: 38 }, duration: .65, ease: 'power2.inOut' }, T(0, .28))
-  tl.to(q('.sg-trace-edge'), { drawSVG: '100%', duration: .45 }, T(1, .10))
-  tl.to(q('.sg-trace-head'), { opacity: 1, duration: .1 }, T(1, .24))
-  tl.to(q('.sg-token'), { attr: { cx: 137, cy: 46 }, duration: .55, ease: 'power2.inOut' }, T(1, .24))
-  tl.to(q('.sg-trace'), { opacity: 1, duration: .35 }, T(1, .45))
-  tl.to(q('.sg-token'), { opacity: 0, duration: .12 }, T(2, .18))
-  tl.to(q('.sg-return'), { drawSVG: '100%', stroke: color('accent'), duration: .75 }, T(2, .10))
-  tl.to(q('.sg-next'), { opacity: 1, duration: .2 }, T(2, .22))
-  tl.to(q('.sg-next'), { x: -110, duration: .8, ease: 'power2.inOut' }, T(2, .30))
-  tl.to(q('.sg-token'), { attr: { cx: 137, cy: 60 }, duration: .22, ease: 'none' }, T(2, .20))
-  tl.to(q('.sg-token'), { attr: { cx: 22, cy: 60 }, duration: .6, ease: 'none' }, T(2, .27))
-  tl.to(q('.sg-token'), { attr: { cx: 22, cy: 46 }, duration: .22, ease: 'none' }, T(2, .46))
-  tl.to(q('.sg-return-head'), { opacity: 1, duration: .1 }, T(2, .53))
-  tl.to(q('.sg-byte-2'), { fill: color('accent-soft'), stroke: color('accent'), duration: .35 }, T(2, .59))
-  tl.to(q('.sg-token'), { opacity: 1, duration: .12 }, T(3, .04))
-  tl.to(q('.sg-token'), { attr: { cx: 78.5, cy: 38 }, duration: .65, ease: 'power2.inOut' }, T(3, .13))
-  tl.to(q('.sg-token'), { opacity: 0, duration: .15 }, T(3, .34))
-  tl.to(q('.sg-binary'), { opacity: 0, duration: .2 }, T(3, .36))
-  tl.to(q('.sg-crash'), { opacity: 1, duration: .4 }, T(3, .43))
-  tl.to(q('.sg-crash rect'), { stroke: color('danger'), fill: color('danger-soft'), duration: .3 }, T(3, .43))
+  gsap.set(q('.sg-mark,.sg-v,.sg-hot,.sg-crash,.sg-return-head,.sg-token'), { opacity: 0 })
+  gsap.set(q('.sg-return'), { drawSVG: '0%' })
+  gsap.set(q('.sg-crash-box'), { fill: color('danger-soft'), stroke: color('danger') })
+  // seed: the loop and a file of zero bytes.
+  q('.sg-stage').forEach((el, i) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, T(0, .06 + i * .1)))
+  q('.sg-link').forEach((el, i) => tl.fromTo(el, { drawSVG: '0%' }, { drawSVG: '100%', duration: .3, immediateRender: false }, T(0, .12 + i * .1)))
+  tl.to(q('.sg-return'), { drawSVG: '100%', duration: .5 }, T(0, .46))
+  tl.to(q('.sg-return-head'), { opacity: 1, duration: .1 }, T(0, .6))
+  tl.to(q('.sg-stage-0 rect'), { stroke: color('accent'), duration: .3 }, T(0, .62))
+  // Each iteration: the token runs the loop once; then the file's changed bytes appear, marked.
+  for (let k = 1; k <= 3; k++) {
+    tl.set(q('.sg-token'), { opacity: 1, attr: { cx: 22, cy: 7.5 } }, T(k, .04))
+    tl.to(q('.sg-token'), { attr: { cx: 139 }, duration: .8, ease: 'power1.inOut' }, T(k, .04))
+    tl.to(q('.sg-token'), { attr: { cy: 15 }, duration: .15, ease: 'none' }, T(k, .04) + .8)
+    tl.to(q('.sg-token'), { attr: { cx: 22 }, duration: .5, ease: 'power1.inOut' }, T(k, .04) + .95)
+    tl.to(q('.sg-token'), { opacity: 0, duration: .15 }, T(k, .04) + 1.45)
+    tl.to(q(`.sg-mark-${k - 1}`), { opacity: 0, duration: .3 }, T(k, .48))
+    tl.to(q(`.sg-v-${k - 1}`), { opacity: 0, duration: .3 }, T(k, .5))
+    if (k === 1) tl.to(q('.sg-base').slice(0, 1), { opacity: 0, duration: .3 }, T(k, .5))
+    if (k === 3) tl.to(q('.sg-base').filter((_, r) => r >= 3 && r <= 5), { opacity: 0, duration: .3 }, T(k, .5))
+    tl.to(q(`.sg-v-${k}`), { opacity: 1, duration: .35 }, T(k, .56))
+    tl.to(q(`.sg-mark-${k}`), { opacity: 1, duration: .35 }, T(k, .56))
+  }
+  tl.to(q('.sg-hot'), { opacity: 1, duration: .35 }, T(3, .7))
+  tl.to(q('.sg-crash'), { opacity: 1, duration: .4 }, T(3, .78))
   return tl
 })

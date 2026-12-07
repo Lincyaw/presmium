@@ -97,8 +97,9 @@
         "binary-original",
         "binary-half",
         "binary-quarter",
-        "binary-pair",
-        "binary-single"
+        "binary-eighth",
+        "binary-sixteenth",
+        "binary-result"
       ],
       "layout": {
         "type": "stack",
@@ -163,10 +164,10 @@
         "html-trace-view"
       ],
       "stepOrder": [
-        "html-trace-original",
-        "html-trace-halves",
-        "html-trace-quarters",
+        "html-trace-recap",
+        "html-trace-quarter",
         "html-trace-middle",
+        "html-trace-continue",
         "html-trace-result"
       ],
       "layout": {
@@ -395,6 +396,7 @@
       "stepOrder": [
         "summary-loop",
         "summary-minimal",
+        "summary-learned",
         "summary-tools"
       ],
       "layout": {
@@ -435,7 +437,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Test case reduction simplifies an input that already reproduces a failure. Each proposed removal must be checked against the same failure. Smaller inputs make reports easier to communicate, reduce the state and execution that a developer must inspect, and expose duplicate reports by retaining the material relevant to the failure."
+              "text": "After finding a bug-triggering input, we need to shrink it to find what is relevant: does the failure really depend on 10,000 lines of code, on this exact schedule of events, on this sequence of function calls? Test case reduction removes material and tests again, keeping a smaller input only while it reproduces the same failure. Simplifying pays off three ways: a small, simplified test is much easier to report; smaller tests lead to smaller states and shorter executions, which makes debugging easier; and simplified tests reveal duplicates, because they highlight what is relevant for the failure."
             }
           ]
         }
@@ -462,7 +464,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Mozilla's July 1999 BugAThon included an HTML printing failure. A failure-inducing input shrank from 896 lines to one line in 57 tests. The one-line result is <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. The failure is a segmentation fault after File → Print."
+              "text": "In July 1999, Bugzilla listed more than 370 open bugs for Mozilla's web browser. They were not even simplified, and the engineers were overwhelmed, so they created the Mozilla BugAThon: a call for volunteers to simplify bug reports by cutting away HTML, CSS and JavaScript until cutting any more makes the bug disappear. One report was an HTML page that made the browser crash with a segmentation fault after File → Print. It was simplified from 896 lines to the single line <SELECT NAME=\"priority\" MULTIPLE SIZE=7> in only 57 tests, and that line still crashes the browser the same way."
             }
           ]
         }
@@ -489,7 +491,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Binary reduction tests one half of the current failing candidate and retains a half that still fails. If that half passes, it tries the other half. The sixteen-part example uses an illustrative oracle: a candidate fails exactly when it contains part 6. This produces the retained sizes 16, 8, 4, 2, and 1. The next page examines an input whose failure depends on parts in both halves."
+              "text": "Binary search reduces a failing input by throwing away half of it and testing whether the output is still wrong. If it is, the smaller half becomes the new input. If not, go back to the previous state and discard the other half instead. In the sequence shown, the whole input, its first half and its first quarter fail; the first eighth passes, so the second eighth is tested and fails. Both halves of that eighth pass, so binary search stops: the second eighth is the simplified input."
             }
           ]
         }
@@ -516,7 +518,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Both halves of a failing input can pass individually. In the SELECT example, the complete input fails, but both half-input tests pass. Binary reduction cannot select a smaller failing half at that partition. Testing smaller removals produces candidates that retain material from both halves."
+              "text": "Binary search on the SELECT line: the whole line fails, but the first half passes and the second half passes too. Binary search has no half to keep. The failure needs material from both halves."
             }
           ]
         }
@@ -543,7 +545,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Delta debugging starts with a coarse partition of the current failing change set. For a partition Δᵢ, it tests both Δᵢ and its complement ∇ᵢ = c − Δᵢ. A failing subset or complement supplies a smaller candidate. If none fails, the algorithm refines the partition so that each removal is smaller. The partition cells in the figure illustrate the method; they are not measured browser executions."
+              "text": "There are two conflicting ways to cut the change set. Few and large changes need few tests: with two parts, test Δ₁ and Δ₂. More and smaller changes need many tests: with eight parts, test each subset Δᵢ and each complement ∇ᵢ = c − Δᵢ, and many more. The general delta debugging algorithm starts with the two large changes, and applies the more and smaller changes only if both of those pass."
             }
           ]
         }
@@ -570,7 +572,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Delta debugging tests progressively smaller removals of <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. One failing reduced input is <SELECT NAty\" MULTIPLE SIZE=7>, obtained by deleting the ten-character sequence ME=\"priori at zero-based position 10. Continuing the process eventually gives <SELECT>. The figure shows selected milestones, not every test."
+              "text": "Delta debugging on <SELECT NAME=\"priority\" MULTIPLE SIZE=7>, one test per row. Both halves pass. With smaller parts, removing the first quarter passes, but removing ME=\"priori still fails, so <SELECT NAty\" MULTIPLE SIZE=7> becomes the new input. Removing ty\" MULTIP still fails as well; removing the rest of the line passes. Continuing the same way, the 40-character input is reduced to <SELECT> in 48 tests."
             }
           ]
         }
@@ -597,7 +599,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A change δ is a mapping R → R on the set R of inputs. One such mapping inserts ME=\"priori at position 10 in <SELECT NAty\" MULTIPLE SIZE=7>, producing <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. Both strings in this insertion example are failing inputs. The general minimization model separately chooses a passing baseline rP and a failing change set cF such that applying all changes in cF to rP yields rF."
+              "text": "Let R be the set of possible inputs, with rP ∈ R an input that passes and rF ∈ R an input that fails. We go from one input to another by a series of changes: a change δ is a mapping R → R which takes one input and changes it to another. For example, δ′ inserts ME=\"priori at input position 10: with r1 = <SELECT NAty\" MULTIPLE SIZE=7>, δ′(r1) = <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. In summary, we have a set of changes cF = {δ₁, δ₂, …, δₙ} such that rF = (δ₁ ∘ δ₂ ∘ … ∘ δₙ)(rP), and each subset c of cF is a test case."
             }
           ]
         }
@@ -624,7 +626,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A larger edit can be decomposed into elementary changes. In the insertion example, δ1 inserts M at position 10, δ2 inserts E at position 11, and the remaining changes insert the other characters in order. Applying the ten elementary changes has the same effect as inserting ME=\"priori in one operation. The decomposition defines what one-change removal means during minimization."
+              "text": "A change δ can be decomposed into a number of elementary changes δ₁, δ₂, …, δₙ, where δ = δ₁ ∘ δ₂ ∘ … ∘ δₙ and (δᵢ ∘ δⱼ)(r) = δⱼ(δᵢ(r)). For example, δ′ = insert ME=\"priori at input position 10 decomposes as δ′ = δ₁ ∘ δ₂ ∘ … ∘ δ₁₀, where δ₁ = insert M at position 10, δ₂ = insert E at position 11, and so on. In the same way, deleting part of an input file decomposes into deleting characters one by one."
             }
           ]
         }
@@ -651,7 +653,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The test function maps subsets of cF to {P, F, ?}. Given c, it applies those changes to rP and evaluates the resulting input. F means that the input causes the same failure as rF, P denotes a passing outcome, and ? denotes an unresolved outcome. Only an F result justifies retaining a smaller failing candidate."
+              "text": "Given a test case c, we want to know whether the input generated by applying the changes in c to rP causes the same failure as rF. We define the function test: Powerset(cF) → {P, F, ?} such that, given c = {δ₁, δ₂, …, δₙ} ⊆ cF, test(c) = F iff (δ₁ ∘ δ₂ ∘ … ∘ δₙ)(rP) is a failing input."
             }
           ]
         }
@@ -678,7 +680,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The global minimum has the smallest cardinality over every failing subset. A 1-minimal set c instead satisfies test(c − {δ}) ≠ F for each δ in c. To distinguish these properties, the figure uses an illustrative oracle: F exactly when {a,b} ⊆ c or {c,d,e} ⊆ c. The set {c,d,e} is 1-minimal, while the smaller set {a,b} also fails. The example formalizes the two definitions; it is not an additional result from the historical browser case."
+              "text": "The goal is the smallest test case c such that test(c) = F. A failing test case c ⊆ cF is the global minimum of cF if for all c′ ⊆ cF, |c′| < |c| ⇒ test(c′) ≠ F: the smallest set of changes that makes the program fail. Finding it may require an exponential number of tests. A 1-minimal test case only requires that removing any single change no longer fails. In the example, F means {a,b} ⊆ c or {c,d,e} ⊆ c: {c,d,e} is 1-minimal, yet {a,b} is smaller."
             }
           ]
         }
@@ -705,7 +707,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The naive algorithm repeatedly tests single-change deletions. It accepts a deletion when the resulting candidate still gives F, and repeats on the smaller set. It stops when no retained change can be removed alone while preserving F. The five-change trace is illustrative and uses the predicate F iff b and d are both retained."
+              "text": "To find a 1-minimal subset of c: if for all δᵢ ∈ c, test(c − {δᵢ}) ≠ F, then c is 1-minimal; else recurse on c − {δ} for some δ ∈ c with test(c − {δ}) = F. In the trace, F means b and d are both present."
             }
           ]
         }
@@ -732,7 +734,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The worked delta-debugging example uses eight illustrative changes and fails iff b and g are both retained. Half-input tests pass, so the partition is refined to four parts. Removing {a,b} passes, but removing {c,d} preserves F. The next candidate is {a,b,e,f,g,h}, with n reduced from 4 to 3 by the algorithm. The example ends at this accepted reduction so that the three control outcomes can be examined separately."
+              "text": "A worked run of delta debugging on eight changes, where F means b and g are both present. With n = 2, neither half fails, and with two parts each complement is the other half, so the partition is refined to n = 4. Removing Δ₁ = {a,b} passes, but removing Δ₂ = {c,d} still fails: the complement {a,b,e,f,g,h} becomes the new test set, and n becomes n − 1 = 3."
             }
           ]
         }
@@ -759,7 +761,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The algorithm has three update rules. A failing subset becomes the current candidate and resets n to 2. A failing complement becomes the current candidate and reduces n by one. When no candidate fails, n doubles up to the current set size. At singleton granularity, unsuccessful complement tests establish 1-minimality. Partition counts are bounded by the candidate size; a singleton candidate goes directly to its remaining removal check."
+              "text": "Steps of the minimization algorithm: (1) start with n = 2 and Δ as test set; (2) test each Δ₁, Δ₂, …, Δₙ and each ∇₁, ∇₂, …, ∇ₙ; (3) there are three possible outcomes. (a) Some Δᵢ causes failure: go to step 1 with Δ = Δᵢ and n = 2. (b) Some ∇ᵢ causes failure: go to step 1 with Δ = ∇ᵢ and n = n − 1. (c) No test causes failure: if the granularity can be refined, go to step 1 with Δ = Δ and n = n × 2; otherwise, done: the 1-minimal subset is found."
             }
           ]
         }
@@ -786,7 +788,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Convergence is logarithmic in the favorable single-failure case, where binary-style reductions keep succeeding. The worst case is quadratic because repeated singleton scans can cost N + (N−1) + (N−2) + … tests. Searching for a globally smallest failing subset may instead require exponential work. These are asymptotic descriptions of test counts, not measurements of runtime or guarantees for every failure predicate."
+              "text": "For a single failure, delta debugging converges in log N: it is binary search again. In the worst case, one element is removed from the set per iteration, after trying every other element, so the work is potentially N + (N−1) + (N−2) + …, which is O(N²); delta debugging subdivides until each set is of size 1 and is then reduced to the naive algorithm. Finding the global minimum may require an exponential number of tests."
             }
           ]
         }
@@ -813,7 +815,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The lab implements an illustrative predicate rather than running Mozilla: test(c) = F exactly when b and g are both retained. Toggle changes, then use Test to evaluate the selected subset. Reset restores the default candidate for the current step. The second step starts with {b,g}; the final step shows its single-deletion checks. The example lets a teacher demonstrate the reduction rules without depending on live external software."
+              "text": "In the lab, test(c) = F exactly when b and g are both present. Toggle changes, then press Test. Reset restores the starting candidate of the current step. The second step starts with {b, g}; the last step shows its single-deletion checks."
             }
           ]
         }
@@ -840,7 +842,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Delta debugging automates the search for a simpler input that preserves a target failure. Applying it means adapting the technique to a system's changes and test predicate. Related techniques and tools include Hierarchical Delta Debugging (HDD), C-Reduce for C/C++, Perses for language-agnostic reduction, and domain-specific reducers for SMT formulas and SQL queries."
+              "text": "Delta debugging tests a smaller candidate, keeps it when it still fails, and refines the partition when no test fails; when the partition cannot be refined, the result is 1-minimal. Delta debugging is a technique, not a tool. The good news: it is a relatively simple algorithm with a big payoff, and it is worth re-implementing. The bad news: it likely needs to be re-implemented for each significant system to exploit knowledge of that system. Other techniques and tools include Hierarchical Delta Debugging (HDD), C-Reduce for C/C++, Perses for language-agnostic reduction, and customized reduction tools for domains such as SMT formulas and SQL queries."
             }
           ]
         }
@@ -1062,10 +1064,10 @@
         "binary-quarter-n"
       ]
     },
-    "binary-pair": {
-      "id": "binary-pair",
+    "binary-eighth": {
+      "id": "binary-eighth",
       "sectionId": "binary",
-      "title": "pair",
+      "title": "eighth",
       "visuals": [
         {
           "blockId": "binary-reading",
@@ -1074,17 +1076,17 @@
         {
           "blockId": "binary-view",
           "visible": true,
-          "state": "pair"
+          "state": "eighth"
         }
       ],
       "narrationIds": [
-        "binary-pair-n"
+        "binary-eighth-n"
       ]
     },
-    "binary-single": {
-      "id": "binary-single",
+    "binary-sixteenth": {
+      "id": "binary-sixteenth",
       "sectionId": "binary",
-      "title": "single",
+      "title": "sixteenth",
       "visuals": [
         {
           "blockId": "binary-reading",
@@ -1093,11 +1095,30 @@
         {
           "blockId": "binary-view",
           "visible": true,
-          "state": "single"
+          "state": "sixteenth"
         }
       ],
       "narrationIds": [
-        "binary-single-n"
+        "binary-sixteenth-n"
+      ]
+    },
+    "binary-result": {
+      "id": "binary-result",
+      "sectionId": "binary",
+      "title": "result",
+      "visuals": [
+        {
+          "blockId": "binary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "binary-view",
+          "visible": true,
+          "state": "result"
+        }
+      ],
+      "narrationIds": [
+        "binary-result-n"
       ]
     },
     "halves-whole": {
@@ -1233,10 +1254,10 @@
         "partitions-refine-n"
       ]
     },
-    "html-trace-original": {
-      "id": "html-trace-original",
+    "html-trace-recap": {
+      "id": "html-trace-recap",
       "sectionId": "html-trace",
-      "title": "original",
+      "title": "recap",
       "visuals": [
         {
           "blockId": "html-trace-reading",
@@ -1245,17 +1266,17 @@
         {
           "blockId": "html-trace-view",
           "visible": true,
-          "state": "original"
+          "state": "recap"
         }
       ],
       "narrationIds": [
-        "html-trace-original-n"
+        "html-trace-recap-n"
       ]
     },
-    "html-trace-halves": {
-      "id": "html-trace-halves",
+    "html-trace-quarter": {
+      "id": "html-trace-quarter",
       "sectionId": "html-trace",
-      "title": "halves",
+      "title": "quarter",
       "visuals": [
         {
           "blockId": "html-trace-reading",
@@ -1264,30 +1285,11 @@
         {
           "blockId": "html-trace-view",
           "visible": true,
-          "state": "halves"
+          "state": "quarter"
         }
       ],
       "narrationIds": [
-        "html-trace-halves-n"
-      ]
-    },
-    "html-trace-quarters": {
-      "id": "html-trace-quarters",
-      "sectionId": "html-trace",
-      "title": "quarters",
-      "visuals": [
-        {
-          "blockId": "html-trace-reading",
-          "visible": true
-        },
-        {
-          "blockId": "html-trace-view",
-          "visible": true,
-          "state": "quarters"
-        }
-      ],
-      "narrationIds": [
-        "html-trace-quarters-n"
+        "html-trace-quarter-n"
       ]
     },
     "html-trace-middle": {
@@ -1307,6 +1309,25 @@
       ],
       "narrationIds": [
         "html-trace-middle-n"
+      ]
+    },
+    "html-trace-continue": {
+      "id": "html-trace-continue",
+      "sectionId": "html-trace",
+      "title": "continue",
+      "visuals": [
+        {
+          "blockId": "html-trace-reading",
+          "visible": true
+        },
+        {
+          "blockId": "html-trace-view",
+          "visible": true,
+          "state": "continue"
+        }
+      ],
+      "narrationIds": [
+        "html-trace-continue-n"
       ]
     },
     "html-trace-result": {
@@ -2037,6 +2058,25 @@
         "summary-minimal-n"
       ]
     },
+    "summary-learned": {
+      "id": "summary-learned",
+      "sectionId": "summary",
+      "title": "learned",
+      "visuals": [
+        {
+          "blockId": "summary-reading",
+          "visible": true
+        },
+        {
+          "blockId": "summary-view",
+          "visible": true,
+          "state": "learned"
+        }
+      ],
+      "narrationIds": [
+        "summary-learned-n"
+      ]
+    },
     "summary-tools": {
       "id": "summary-tools",
       "sectionId": "summary",
@@ -2077,7 +2117,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A failure-inducing input may contain thousands of lines, a long event schedule, or many function calls. Reduction simplifies that input while preserving the same failure."
+          "text": "After finding a bug-triggering input, we need to shrink it to find what is relevant. Does the failure really depend on 10,000 lines of code? On this exact schedule of events? On this sequence of function calls?"
         }
       ]
     },
@@ -2095,7 +2135,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A small reproducer is easier to communicate and debug. It has fewer states and a shorter execution, and can reveal duplicate bug reports. We will follow one crash, describe changes, and automate reduction."
+          "text": "Why simplify? A small, simplified test is much easier to report. Smaller tests lead to smaller states and shorter executions, so debugging is easier. And simplified tests reveal duplicates, because they highlight what is relevant for the failure."
         }
       ]
     },
@@ -2104,7 +2144,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In July 1999, Bugzilla listed more than 370 open bugs for Mozilla. Engineers were overwhelmed by reports that had not been simplified, so the Mozilla BugAThon called for volunteers to reduce them."
+          "text": "In July 1999, Bugzilla listed more than 370 open bugs for Mozilla's web browser. They were not even simplified, and the engineers were overwhelmed. So they created the Mozilla BugAThon: volunteers cut away HTML, CSS and JavaScript until cutting any more makes the bug disappear."
         }
       ]
     },
@@ -2113,7 +2153,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The example is an HTML input that causes a segmentation fault when the user chooses File, then Print. The target is this printing failure throughout reduction."
+          "text": "Here is one of those reports: an HTML page of 896 lines. Load it, choose File, then Print, and the browser crashes with a segmentation fault."
         }
       ]
     },
@@ -2122,7 +2162,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The failing input shrinks from 896 lines to one line in 57 tests. Each reduction keeps the same printing failure."
+          "text": "This input was simplified from 896 lines to one single line, in only 57 tests."
         }
       ]
     },
@@ -2131,7 +2171,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The remaining line is a SELECT element with NAME, MULTIPLE, and SIZE attributes. Reducing this line further will show why simply testing two halves is insufficient."
+          "text": "The line is a SELECT element: SELECT NAME equals priority, MULTIPLE, SIZE equals 7. Print it, and the browser still crashes the same way. How do we get from the first input to this one automatically?"
         }
       ]
     },
@@ -2140,7 +2180,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A candidate is an input proposed for testing. In this illustrative example, sixteen ordered parts contain a single necessary part, numbered six. A candidate fails exactly when it retains that part."
+          "text": "Start with the original input. It fails: the output is wrong."
         }
       ]
     },
@@ -2149,7 +2189,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Test the left half. It still fails, so discard the right half and retain the eight parts on the left."
+          "text": "Throw away half of the input and test again. The first half still fails, so we keep it."
         }
       ]
     },
@@ -2158,25 +2198,34 @@
       "content": [
         {
           "type": "text",
-          "text": "Test the right half of the retained region. It still contains part six and fails, so retain those four parts."
+          "text": "Throw away half again. The first quarter still fails."
         }
       ]
     },
-    "binary-pair-n": {
-      "id": "binary-pair-n",
+    "binary-eighth-n": {
+      "id": "binary-eighth-n",
       "content": [
         {
           "type": "text",
-          "text": "Test the left pair in the retained region. It fails, so the candidate now consists of parts five and six."
+          "text": "The first eighth passes. So we go back to the previous state and discard the other half instead: the second eighth fails, and we keep it."
         }
       ]
     },
-    "binary-single-n": {
-      "id": "binary-single-n",
+    "binary-sixteenth-n": {
+      "id": "binary-sixteenth-n",
       "content": [
         {
           "type": "text",
-          "text": "Test part five alone: it passes. Restore the pair and test part six alone: it fails. The same failure now needs only one part in this single-trigger example."
+          "text": "Now split the second eighth. Its first half passes. Its second half passes too."
+        }
+      ]
+    },
+    "binary-result-n": {
+      "id": "binary-result-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Neither half fails, so binary search stops here. The second eighth is the simplified input."
         }
       ]
     },
@@ -2185,7 +2234,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The complete SELECT input fails. We now divide its characters into a left half and a right half, preserving their original order."
+          "text": "Back to the one-line input. The whole line fails."
         }
       ]
     },
@@ -2194,7 +2243,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Predict the outcomes of testing the two halves separately. Does one of them have to preserve the failure? Pause before revealing the observations."
+          "text": "Binary search keeps the first half, then the second half. What will each test give? Make a guess before we look."
         }
       ]
     },
@@ -2203,7 +2252,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Both halves pass even though the full input fails. A failure may depend on material distributed across both halves. We need candidates that preserve that interaction while removing other material."
+          "text": "Both halves pass. The failure needs material from both halves, so binary search cannot go on. What do we do if both halves pass?"
         }
       ]
     },
@@ -2212,7 +2261,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Delta debugging simplifies a failing input by testing parts, testing what remains without each part, and refining the partition when these tests do not reduce it. Start by dividing the current changes into two disjoint parts."
+          "text": "One way to cut the input is a few large changes. With two parts, test delta one alone, then delta two alone. Only two tests."
         }
       ]
     },
@@ -2221,7 +2270,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A subset, delta i, is one part of the partition. Test each subset on its own. A failing subset can become the next candidate."
+          "text": "The other way is more and smaller changes. With eight parts, a subset delta i is one small part, tested alone."
         }
       ]
     },
@@ -2230,7 +2279,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The complement, nabla i, contains all current changes except delta i. Testing a complement asks whether that entire part can be removed while preserving the failure."
+          "text": "The complement, nabla i, is everything except delta i. Testing it removes one small part only. With eight parts there are many more tests to run."
         }
       ]
     },
@@ -2239,34 +2288,25 @@
       "content": [
         {
           "type": "text",
-          "text": "With two parts, each complement is the other subset. If neither fails, split into four smaller parts. Their complements remove less material and can preserve interactions that the half-input tests lost."
+          "text": "The two solutions conflict: few tests, or small steps. Delta debugging starts first with the two large changes, and applies the more and smaller changes only if both of those pass."
         }
       ]
     },
-    "html-trace-original-n": {
-      "id": "html-trace-original-n",
+    "html-trace-recap-n": {
+      "id": "html-trace-recap-n",
       "content": [
         {
           "type": "text",
-          "text": "Return to the exact SELECT input. The complete input reproduces the printing failure."
+          "text": "The whole line fails. Keeping only the first half passes, keeping only the second half passes too."
         }
       ]
     },
-    "html-trace-halves-n": {
-      "id": "html-trace-halves-n",
+    "html-trace-quarter-n": {
+      "id": "html-trace-quarter-n",
       "content": [
         {
           "type": "text",
-          "text": "Testing either half alone passes. Neither half preserves the failure."
-        }
-      ]
-    },
-    "html-trace-quarters-n": {
-      "id": "html-trace-quarters-n",
-      "content": [
-        {
-          "type": "text",
-          "text": "Try smaller removals by refining the partition. Each complement retains more of the input than a half-input test."
+          "text": "So try smaller parts. Remove the first quarter: the input passes. That part is needed."
         }
       ]
     },
@@ -2275,7 +2315,16 @@
       "content": [
         {
           "type": "text",
-          "text": "Another failing input has the middle text removed: SELECT, a space, N A, t y, and the remaining attributes. Removing the ten characters M E equals quote p r i o r i preserves the failure."
+          "text": "Remove the second quarter, M E equals quote p r i o r i. The input still fails. We keep this smaller input."
+        }
+      ]
+    },
+    "html-trace-continue-n": {
+      "id": "html-trace-continue-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Continue from the smaller input. Removing the next ten characters still fails. Removing the rest of the line passes."
         }
       ]
     },
@@ -2284,7 +2333,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Continuing delta debugging eventually leaves SELECT between angle brackets. This final result follows further character removals. The earlier 57-test count belongs to the 896-line reduction, not to this shorter trace."
+          "text": "Delta debugging continues like this. From 40 characters, it reaches SELECT in angle brackets, eight characters, after 48 tests."
         }
       ]
     },
@@ -2293,7 +2342,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Let R be the set of possible inputs. We distinguish a passing input r P and a failing input r F in that set."
+          "text": "Let R be the set of possible inputs. r P in R is an input that passes; r F in R is an input that fails."
         }
       ]
     },
@@ -2302,7 +2351,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A change, delta, is a mapping from R to R. It takes one input and transforms it into another input."
+          "text": "We go from one input to another by a series of changes. A change, delta, is a mapping from R to R: it takes one input and changes it to another input."
         }
       ]
     },
@@ -2311,7 +2360,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For example, insert the ten-character sequence M E equals quote p r i o r i at position ten in the reduced SELECT input. This produces the full SELECT input. This string transformation illustrates a change; the reduced input itself is also failing."
+          "text": "For example, delta prime inserts M E equals quote p r i o r i at input position 10. Applied to r1, SELECT N A t y and the rest of the line, it gives the full SELECT line."
         }
       ]
     },
@@ -2320,7 +2369,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For minimization, choose a passing baseline r P and a set of changes c F that produces the failing input r F. Every subset of those changes is a test case to evaluate."
+          "text": "In summary: a passing input r P, a failing input r F, and a set of changes c F, delta 1 to delta n, such that applying all of them to r P gives r F. Each subset c of c F is a test case."
         }
       ]
     },
@@ -2329,7 +2378,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An elementary change is one atomic operation in a chosen decomposition. Here, the ten-character insertion decomposes into individual character insertions."
+          "text": "A change can be decomposed into a number of elementary changes. Take delta prime, which inserts ten characters at position 10."
         }
       ]
     },
@@ -2338,7 +2387,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The first elementary change inserts M at position ten. The text on either side of the gap stays in the same order."
+          "text": "Delta 1 inserts M at position 10."
         }
       ]
     },
@@ -2347,7 +2396,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The second elementary change inserts E at position eleven. The gap advances by one character after each insertion."
+          "text": "Delta 2 inserts E at position 11."
         }
       ]
     },
@@ -2356,7 +2405,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Continue with equals, quote, p, r, i, o, r, and i. The ten elementary changes, applied in order, reconstruct the same complete insertion. Deleting a region can likewise be decomposed into single-character deletions."
+          "text": "And so on for the other characters. Delta prime is delta 1 composed with delta 2, up to delta 10, applied in that order. In the same way, deleting part of an input file decomposes into deleting characters one by one."
         }
       ]
     },
@@ -2365,7 +2414,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For a subset c of the original changes, apply its changes to the passing baseline r P. Execute the resulting input and check for the target failure."
+          "text": "Given a test case c, apply its changes to the passing input r P."
         }
       ]
     },
@@ -2374,7 +2423,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The test function returns P for pass, F for the same failure, or a question mark when the result is unresolved. An unresolved result supplies no failing candidate."
+          "text": "The function test maps every subset of c F to P, F, or a question mark: pass, the same failure as r F, or unresolved."
         }
       ]
     },
@@ -2383,7 +2432,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A reduction is accepted when test of the smaller candidate is F. The predicate must recognize the target failure consistently as the input changes."
+          "text": "Test of c is F exactly when applying the changes in c to r P gives a failing input, with the same failure as r F."
         }
       ]
     },
@@ -2392,7 +2441,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A global minimum is a failing subset with the smallest number of changes among all failing subsets. Finding it may require exponentially many tests."
+          "text": "Our goal is the smallest test case c with test of c equal to F. Here, F means a and b are both present, or c, d and e are all present. A failing c is the global minimum if no smaller subset fails. Finding it may require an exponential number of tests."
         }
       ]
     },
@@ -2401,7 +2450,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A set is 1-minimal when removing any one retained change no longer produces F. This definition checks the immediate one-deletion neighbors of that set."
+          "text": "Suppose reduction has reached c d e, which fails. 1-minimal asks a smaller question: for each change in c, does removing just that one change still fail?"
         }
       ]
     },
@@ -2410,7 +2459,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Use an illustrative oracle that fails when a and b are both retained, or when c, d, and e are all retained. The set c d e fails. Each one-change deletion passes, so c d e is 1-minimal."
+          "text": "Removing c, d or e alone always passes. So c d e is 1-minimal."
         }
       ]
     },
@@ -2419,7 +2468,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The set a b also fails and has only two changes. Thus the three-change set is 1-minimal even though a smaller failing set exists. A local deletion stopping condition does not prove a global minimum."
+          "text": "But a b also fails, with only two changes. A 1-minimal test case need not be the global minimum."
         }
       ]
     },
@@ -2428,7 +2477,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The naive reduction algorithm tries removing one elementary change at a time. This illustrative five-change example fails exactly when b and d are retained."
+          "text": "The naive algorithm finds a 1-minimal subset one deletion at a time. Here, F means b and d are both present."
         }
       ]
     },
@@ -2437,7 +2486,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Remove a and test. The candidate still contains b and d, so it fails. Accept the deletion."
+          "text": "Remove a and test: still F. So recurse on the smaller set."
         }
       ]
     },
@@ -2446,7 +2495,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Now try removing b. The candidate passes, so restore b. Passing candidates cannot replace the current failing set."
+          "text": "Remove b and test: P. So b stays."
         }
       ]
     },
@@ -2455,7 +2504,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Removing c preserves F, so accept it. Removing e also preserves F. The retained set is now b d."
+          "text": "Removing c still fails, and removing e still fails. The set is now b d."
         }
       ]
     },
@@ -2464,7 +2513,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Test the two one-change deletions of b d. Both pass, so neither remaining change can be removed alone. The retained set is 1-minimal."
+          "text": "Removing b passes, removing d passes. No single deletion fails, so b d is 1-minimal."
         }
       ]
     },
@@ -2473,7 +2522,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Start with eight illustrative changes. The target failure needs b and g together. With two halves, neither subset fails; their complements are the same two halves."
+          "text": "Eight changes, where F means b and g are both present. Start with n equals 2. Neither half fails; with two parts, the complements are the same two halves."
         }
       ]
     },
@@ -2482,7 +2531,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Refine the partition from two parts to four. Each part now contains two changes, while its complement contains six."
+          "text": "No test fails, so refine: n becomes 4. Each part now has two changes, and its complement has six."
         }
       ]
     },
@@ -2491,7 +2540,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Try removing the first part, a b. The candidate loses b and passes, so retain the current failing input."
+          "text": "Remove the first part, a b. The input loses b and passes."
         }
       ]
     },
@@ -2500,7 +2549,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Try removing the second part, c d. Its complement still contains b and g and fails. This larger candidate preserves the interaction that both half-input tests lost."
+          "text": "Remove the second part, c d. The complement still contains b and g, and fails."
         }
       ]
     },
@@ -2509,7 +2558,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Accept the failing complement, a b e f g h. Set the partition count to three, one fewer than before, and continue. Six retained changes are an intermediate result; the stopping condition still needs to be checked."
+          "text": "Keep the failing complement, a b e f g h, and set n to n minus 1, that is 3. Then the algorithm continues."
         }
       ]
     },
@@ -2518,7 +2567,7 @@
       "content": [
         {
           "type": "text",
-          "text": "If a subset delta i fails, retain that subset as the new candidate and restart with two parts."
+          "text": "Start with n equals 2, and test each subset delta i and each complement nabla i. Outcome a: some delta i fails. Go back to step one with that delta i as the test set, and n equals 2."
         }
       ]
     },
@@ -2527,7 +2576,7 @@
       "content": [
         {
           "type": "text",
-          "text": "If a complement nabla i fails, retain that complement and reduce the partition count by one, with at least two parts while the candidate has two or more changes."
+          "text": "Outcome b: some complement nabla i fails. Go back to step one with nabla i as the test set, and n equals n minus 1."
         }
       ]
     },
@@ -2536,7 +2585,7 @@
       "content": [
         {
           "type": "text",
-          "text": "If no tested subset or complement fails, refine the partition by doubling its count, capped at the number of retained changes."
+          "text": "Outcome c: no test fails. If the granularity can be refined, go back to step one with the same set and n times 2."
         }
       ]
     },
@@ -2545,7 +2594,7 @@
       "content": [
         {
           "type": "text",
-          "text": "When the partition already consists of single changes and no complement gives F, every one-change deletion has been checked. The current failing candidate is 1-minimal."
+          "text": "Otherwise we are done: the algorithm has found the 1-minimal subset."
         }
       ]
     },
@@ -2554,7 +2603,7 @@
       "content": [
         {
           "type": "text",
-          "text": "When a single necessary part can be isolated by halving, reduction converges in logarithmically many rounds. Each round tests a bounded number of halves in this favorable case."
+          "text": "Good news first. For a single failure, delta debugging converges in log N tests. It is binary search again."
         }
       ]
     },
@@ -2563,7 +2612,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The worst case remains quadratic. Granularity can reach one change per part, and repeated scans may remove only one change at a time. The work can follow N plus N minus one, plus N minus two, and so on."
+          "text": "In the worst case, we remove one element from the set per iteration, after trying every other element. The work is N, plus N minus 1, plus N minus 2, and so on: order N squared. Delta debugging subdivides until each set has size 1, where it is the naive algorithm, so its worst case is still quadratic."
         }
       ]
     },
@@ -2572,7 +2621,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Requiring the global minimum is a different goal. Searching across all subsets can require exponentially many tests. Delta debugging seeks a 1-minimal failing input while exploiting successful large removals."
+          "text": "Finding the global minimum may require testing every subset: an exponential number of tests. With four changes there are already sixteen."
         }
       ]
     },
@@ -2581,7 +2630,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Try reducing this illustrative input. The test returns F exactly when both b and g are retained. Select changes to keep, then press Test. Keep the failure while removing as many other changes as possible."
+          "text": "Try it yourself. The test returns F exactly when b and g are both present. Choose the changes to keep, then press Test. Keep the failure while removing as many changes as you can."
         }
       ]
     },
@@ -2590,7 +2639,7 @@
       "content": [
         {
           "type": "text",
-          "text": "This step supplies the candidate b g even if no controls were used. Try removing either remaining change and test the result. Reset restores the default candidate for the current step."
+          "text": "This step starts from b g. Try removing either one and test again. Reset brings back the starting candidate."
         }
       ]
     },
@@ -2599,7 +2648,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The set b g fails, while b alone and g alone pass. Both one-change deletions have been checked, so this candidate is 1-minimal. Use Reset to repeat the experiment."
+          "text": "b g fails, while b alone and g alone pass. Both single deletions have been checked, so b g is 1-minimal."
         }
       ]
     },
@@ -2608,7 +2657,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Reduction keeps the same failure as its invariant. Propose a smaller candidate, test it, then retain a failing result or refine the next removal."
+          "text": "Reduction in one loop: test a smaller candidate. If it still fails, keep it. If no test fails, refine the partition and double n."
         }
       ]
     },
@@ -2617,7 +2666,16 @@
       "content": [
         {
           "type": "text",
-          "text": "Delta debugging tests subsets and complements at progressively finer granularity. Its stopping condition gives a 1-minimal input: no retained change can be deleted alone while preserving the failure."
+          "text": "When the partition cannot be refined any further, we are done: the candidate is 1-minimal."
+        }
+      ]
+    },
+    "summary-learned-n": {
+      "id": "summary-learned-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "What have we learned? Delta debugging is a technique, not a tool. The good news: a relatively simple algorithm with a big payoff, worth re-implementing. The bad news: it likely needs to be re-implemented for each significant system, to exploit knowledge of that system."
         }
       ]
     },
@@ -2626,7 +2684,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Related tools include Hierarchical Delta Debugging, C-Reduce for C and C plus plus, Perses for language-agnostic reduction, and customized reducers for SMT formulas and SQL queries. Applying the technique requires choosing changes and a test predicate for the target system."
+          "text": "Other techniques and tools: Hierarchical Delta Debugging, C-Reduce for C and C plus plus, Perses for language-agnostic reduction, and customized reduction tools for SMT formulas and SQL queries."
         }
       ]
     },
@@ -2680,7 +2738,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Test case reduction simplifies an input that already reproduces a failure. Each proposed removal must be checked against the same failure. Smaller inputs make reports easier to communicate, reduce the state and execution that a developer must inspect, and expose duplicate reports by retaining the material relevant to the failure."
+                  "value": "After finding a bug-triggering input, we need to shrink it to find what is relevant: does the failure really depend on 10,000 lines of code, on this exact schedule of events, on this sequence of function calls? Test case reduction removes material and tests again, keeping a smaller input only while it reproduces the same failure. Simplifying pays off three ways: a small, simplified test is much easier to report; smaller tests lead to smaller states and shorter executions, which makes debugging easier; and simplified tests reveal duplicates, because they highlight what is relevant for the failure."
                 }
               ]
             }
@@ -2731,7 +2789,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Mozilla's July 1999 BugAThon included an HTML printing failure. A failure-inducing input shrank from 896 lines to one line in 57 tests. The one-line result is <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. The failure is a segmentation fault after File → Print."
+                  "value": "In July 1999, Bugzilla listed more than 370 open bugs for Mozilla's web browser. They were not even simplified, and the engineers were overwhelmed, so they created the Mozilla BugAThon: a call for volunteers to simplify bug reports by cutting away HTML, CSS and JavaScript until cutting any more makes the bug disappear. One report was an HTML page that made the browser crash with a segmentation fault after File → Print. It was simplified from 896 lines to the single line <SELECT NAME=\"priority\" MULTIPLE SIZE=7> in only 57 tests, and that line still crashes the browser the same way."
                 }
               ]
             }
@@ -2762,21 +2820,25 @@
           "id": "quarter"
         },
         {
-          "id": "pair"
+          "id": "eighth"
         },
         {
-          "id": "single"
+          "id": "sixteenth"
+        },
+        {
+          "id": "result"
         }
       ],
       "data": {
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3600,
-          3600,
-          3600,
-          3600,
-          6000
+          3200,
+          3200,
+          3200,
+          6000,
+          6000,
+          3600
         ],
         "fallback": {
           "type": "root",
@@ -2786,7 +2848,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Binary reduction tests one half of the current failing candidate and retains a half that still fails. If that half passes, it tries the other half. The sixteen-part example uses an illustrative oracle: a candidate fails exactly when it contains part 6. This produces the retained sizes 16, 8, 4, 2, and 1. The next page examines an input whose failure depends on parts in both halves."
+                  "value": "Binary search reduces a failing input by throwing away half of it and testing whether the output is still wrong. If it is, the smaller half becomes the new input. If not, go back to the previous state and discard the other half instead. In the sequence shown, the whole input, its first half and its first quarter fail; the first eighth passes, so the second eighth is tested and fails. Both halves of that eighth pass, so binary search stops: the second eighth is the simplified input."
                 }
               ]
             }
@@ -2821,8 +2883,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3600,
-          6000,
+          3200,
+          5200,
           3600
         ],
         "fallback": {
@@ -2833,7 +2895,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Both halves of a failing input can pass individually. In the SELECT example, the complete input fails, but both half-input tests pass. Binary reduction cannot select a smaller failing half at that partition. Testing smaller removals produces candidates that retain material from both halves."
+                  "value": "Binary search on the SELECT line: the whole line fails, but the first half passes and the second half passes too. Binary search has no half to keep. The failure needs material from both halves."
                 }
               ]
             }
@@ -2872,7 +2934,7 @@
         "name": "PmScene",
         "durations": [
           3600,
-          3600,
+          3200,
           3600,
           3600
         ],
@@ -2884,7 +2946,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Delta debugging starts with a coarse partition of the current failing change set. For a partition Δᵢ, it tests both Δᵢ and its complement ∇ᵢ = c − Δᵢ. A failing subset or complement supplies a smaller candidate. If none fails, the algorithm refines the partition so that each removal is smaller. The partition cells in the figure illustrate the method; they are not measured browser executions."
+                  "value": "There are two conflicting ways to cut the change set. Few and large changes need few tests: with two parts, test Δ₁ and Δ₂. More and smaller changes need many tests: with eight parts, test each subset Δᵢ and each complement ∇ᵢ = c − Δᵢ, and many more. The general delta debugging algorithm starts with the two large changes, and applies the more and smaller changes only if both of those pass."
                 }
               ]
             }
@@ -2906,16 +2968,16 @@
       },
       "states": [
         {
-          "id": "original"
+          "id": "recap"
         },
         {
-          "id": "halves"
-        },
-        {
-          "id": "quarters"
+          "id": "quarter"
         },
         {
           "id": "middle"
+        },
+        {
+          "id": "continue"
         },
         {
           "id": "result"
@@ -2925,10 +2987,10 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          4000,
+          3200,
           3600,
-          4800,
-          4800,
-          3600,
+          4400,
           3600
         ],
         "fallback": {
@@ -2939,7 +3001,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Delta debugging tests progressively smaller removals of <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. One failing reduced input is <SELECT NAty\" MULTIPLE SIZE=7>, obtained by deleting the ten-character sequence ME=\"priori at zero-based position 10. Continuing the process eventually gives <SELECT>. The figure shows selected milestones, not every test."
+                  "value": "Delta debugging on <SELECT NAME=\"priority\" MULTIPLE SIZE=7>, one test per row. Both halves pass. With smaller parts, removing the first quarter passes, but removing ME=\"priori still fails, so <SELECT NAty\" MULTIPLE SIZE=7> becomes the new input. Removing ty\" MULTIP still fails as well; removing the rest of the line passes. Continuing the same way, the 40-character input is reduced to <SELECT> in 48 tests."
                 }
               ]
             }
@@ -2990,7 +3052,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A change δ is a mapping R → R on the set R of inputs. One such mapping inserts ME=\"priori at position 10 in <SELECT NAty\" MULTIPLE SIZE=7>, producing <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. Both strings in this insertion example are failing inputs. The general minimization model separately chooses a passing baseline rP and a failing change set cF such that applying all changes in cF to rP yields rF."
+                  "value": "Let R be the set of possible inputs, with rP ∈ R an input that passes and rF ∈ R an input that fails. We go from one input to another by a series of changes: a change δ is a mapping R → R which takes one input and changes it to another. For example, δ′ inserts ME=\"priori at input position 10: with r1 = <SELECT NAty\" MULTIPLE SIZE=7>, δ′(r1) = <SELECT NAME=\"priority\" MULTIPLE SIZE=7>. In summary, we have a set of changes cF = {δ₁, δ₂, …, δₙ} such that rF = (δ₁ ∘ δ₂ ∘ … ∘ δₙ)(rP), and each subset c of cF is a test case."
                 }
               ]
             }
@@ -3041,7 +3103,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A larger edit can be decomposed into elementary changes. In the insertion example, δ1 inserts M at position 10, δ2 inserts E at position 11, and the remaining changes insert the other characters in order. Applying the ten elementary changes has the same effect as inserting ME=\"priori in one operation. The decomposition defines what one-change removal means during minimization."
+                  "value": "A change δ can be decomposed into a number of elementary changes δ₁, δ₂, …, δₙ, where δ = δ₁ ∘ δ₂ ∘ … ∘ δₙ and (δᵢ ∘ δⱼ)(r) = δⱼ(δᵢ(r)). For example, δ′ = insert ME=\"priori at input position 10 decomposes as δ′ = δ₁ ∘ δ₂ ∘ … ∘ δ₁₀, where δ₁ = insert M at position 10, δ₂ = insert E at position 11, and so on. In the same way, deleting part of an input file decomposes into deleting characters one by one."
                 }
               ]
             }
@@ -3088,7 +3150,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The test function maps subsets of cF to {P, F, ?}. Given c, it applies those changes to rP and evaluates the resulting input. F means that the input causes the same failure as rF, P denotes a passing outcome, and ? denotes an unresolved outcome. Only an F result justifies retaining a smaller failing candidate."
+                  "value": "Given a test case c, we want to know whether the input generated by applying the changes in c to rP causes the same failure as rF. We define the function test: Powerset(cF) → {P, F, ?} such that, given c = {δ₁, δ₂, …, δₙ} ⊆ cF, test(c) = F iff (δ₁ ∘ δ₂ ∘ … ∘ δₙ)(rP) is a failing input."
                 }
               ]
             }
@@ -3139,7 +3201,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The global minimum has the smallest cardinality over every failing subset. A 1-minimal set c instead satisfies test(c − {δ}) ≠ F for each δ in c. To distinguish these properties, the figure uses an illustrative oracle: F exactly when {a,b} ⊆ c or {c,d,e} ⊆ c. The set {c,d,e} is 1-minimal, while the smaller set {a,b} also fails. The example formalizes the two definitions; it is not an additional result from the historical browser case."
+                  "value": "The goal is the smallest test case c such that test(c) = F. A failing test case c ⊆ cF is the global minimum of cF if for all c′ ⊆ cF, |c′| < |c| ⇒ test(c′) ≠ F: the smallest set of changes that makes the program fail. Finding it may require an exponential number of tests. A 1-minimal test case only requires that removing any single change no longer fails. In the example, F means {a,b} ⊆ c or {c,d,e} ⊆ c: {c,d,e} is 1-minimal, yet {a,b} is smaller."
                 }
               ]
             }
@@ -3194,7 +3256,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The naive algorithm repeatedly tests single-change deletions. It accepts a deletion when the resulting candidate still gives F, and repeats on the smaller set. It stops when no retained change can be removed alone while preserving F. The five-change trace is illustrative and uses the predicate F iff b and d are both retained."
+                  "value": "To find a 1-minimal subset of c: if for all δᵢ ∈ c, test(c − {δᵢ}) ≠ F, then c is 1-minimal; else recurse on c − {δ} for some δ ∈ c with test(c − {δ}) = F. In the trace, F means b and d are both present."
                 }
               ]
             }
@@ -3249,7 +3311,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The worked delta-debugging example uses eight illustrative changes and fails iff b and g are both retained. Half-input tests pass, so the partition is refined to four parts. Removing {a,b} passes, but removing {c,d} preserves F. The next candidate is {a,b,e,f,g,h}, with n reduced from 4 to 3 by the algorithm. The example ends at this accepted reduction so that the three control outcomes can be examined separately."
+                  "value": "A worked run of delta debugging on eight changes, where F means b and g are both present. With n = 2, neither half fails, and with two parts each complement is the other half, so the partition is refined to n = 4. Removing Δ₁ = {a,b} passes, but removing Δ₂ = {c,d} still fails: the complement {a,b,e,f,g,h} becomes the new test set, and n becomes n − 1 = 3."
                 }
               ]
             }
@@ -3300,7 +3362,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The algorithm has three update rules. A failing subset becomes the current candidate and resets n to 2. A failing complement becomes the current candidate and reduces n by one. When no candidate fails, n doubles up to the current set size. At singleton granularity, unsuccessful complement tests establish 1-minimality. Partition counts are bounded by the candidate size; a singleton candidate goes directly to its remaining removal check."
+                  "value": "Steps of the minimization algorithm: (1) start with n = 2 and Δ as test set; (2) test each Δ₁, Δ₂, …, Δₙ and each ∇₁, ∇₂, …, ∇ₙ; (3) there are three possible outcomes. (a) Some Δᵢ causes failure: go to step 1 with Δ = Δᵢ and n = 2. (b) Some ∇ᵢ causes failure: go to step 1 with Δ = ∇ᵢ and n = n − 1. (c) No test causes failure: if the granularity can be refined, go to step 1 with Δ = Δ and n = n × 2; otherwise, done: the 1-minimal subset is found."
                 }
               ]
             }
@@ -3347,7 +3409,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Convergence is logarithmic in the favorable single-failure case, where binary-style reductions keep succeeding. The worst case is quadratic because repeated singleton scans can cost N + (N−1) + (N−2) + … tests. Searching for a globally smallest failing subset may instead require exponential work. These are asymptotic descriptions of test counts, not measurements of runtime or guarantees for every failure predicate."
+                  "value": "For a single failure, delta debugging converges in log N: it is binary search again. In the worst case, one element is removed from the set per iteration, after trying every other element, so the work is potentially N + (N−1) + (N−2) + …, which is O(N²); delta debugging subdivides until each set is of size 1 and is then reduced to the naive algorithm. Finding the global minimum may require an exponential number of tests."
                 }
               ]
             }
@@ -3387,7 +3449,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The lab implements an illustrative predicate rather than running Mozilla: test(c) = F exactly when b and g are both retained. Toggle changes, then use Test to evaluate the selected subset. Reset restores the default candidate for the current step. The second step starts with {b,g}; the final step shows its single-deletion checks. The example lets a teacher demonstrate the reduction rules without depending on live external software."
+                  "value": "In the lab, test(c) = F exactly when b and g are both present. Toggle changes, then press Test. Reset restores the starting candidate of the current step. The second step starts with {b, g}; the last step shows its single-deletion checks."
                 }
               ]
             }
@@ -3414,6 +3476,9 @@
           "id": "minimal"
         },
         {
+          "id": "learned"
+        },
+        {
           "id": "tools"
         }
       ],
@@ -3421,6 +3486,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          3600,
           3600,
           3600,
           3600
@@ -3433,7 +3499,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Delta debugging automates the search for a simpler input that preserves a target failure. Applying it means adapting the technique to a system's changes and test predicate. Related techniques and tools include Hierarchical Delta Debugging (HDD), C-Reduce for C/C++, Perses for language-agnostic reduction, and domain-specific reducers for SMT formulas and SQL queries."
+                  "value": "Delta debugging tests a smaller candidate, keeps it when it still fails, and refines the partition when no test fails; when the partition cannot be refined, the result is 1-minimal. Delta debugging is a technique, not a tool. The good news: it is a relatively simple algorithm with a big payoff, and it is worth re-implementing. The bad news: it likely needs to be re-implemented for each significant system to exploit knowledge of that system. Other techniques and tools include Hierarchical Delta Debugging (HDD), C-Reduce for C/C++, Perses for language-agnostic reduction, and customized reduction tools for domains such as SMT formulas and SQL queries."
                 }
               ]
             }

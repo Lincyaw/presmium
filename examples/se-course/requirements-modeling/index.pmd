@@ -1427,7 +1427,7 @@
           "children": [
             {
               "type": "text",
-              "text": "An alt fragment describes alternative scenarios, with only one option executed. The purchase example contrasts payment by card with information for a wire transfer, and uses a gift-wrapping option. Guards make the conditions visible alongside the message paths."
+              "text": "An alt fragment describes alternative scenarios, with only one option executed. The purchase example has a gift-wrapping option and two alternatives: payment with card or payment with wire transfer. Guards make the conditions visible alongside the message paths."
             }
           ]
         }
@@ -3481,7 +3481,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Requirements describe what the system must do. Architecture and implementation decisions belong to design."
+          "text": "Requirements describe what the system must do: functionality, user interaction, error handling and environmental conditions. System structure, implementation technology, system design and development methodology are not part of them."
         }
       ]
     },
@@ -3490,7 +3490,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Requirements engineering gathers these conditions into a requirements specification that clients and developers can review together."
+          "text": "Requirements engineering gathers what the client needs into a requirements specification, a document that clients and developers can review together."
         }
       ]
     },
@@ -3535,7 +3535,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Constraints add required standards and operating conditions. Together these dimensions describe the conditions of acceptance."
+          "text": "Design constraints add imposed conditions: standard compliance, implementation, operations and legal requirements. Together these dimensions describe the conditions of acceptance."
         }
       ]
     },
@@ -3580,7 +3580,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For every exchange, identify the source of the input, its purpose and the destination of the output."
+          "text": "The software system exchanges data with users, hardware, networks and other software. Take one interface and specify its purpose, the source of its input and the destination of its output."
         }
       ]
     },
@@ -3589,7 +3589,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Specify units and representation. This includes screen formats, data formats and command formats."
+          "text": "Specify the units of measure and the representation: screen and window formats, data and command formats."
         }
       ]
     },
@@ -3598,7 +3598,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Add valid ranges, accuracy, tolerance and relationships with other inputs or outputs. The endpoints alone are not a complete interface."
+          "text": "Add the valid range, accuracy and tolerance, and the relationships to other inputs or outputs. The endpoints alone are not a complete interface."
         }
       ]
     },
@@ -3616,7 +3616,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Dynamic numerical requirements relate completed transactions to time, under a stated workload. Consider these twenty equal transaction marks."
+          "text": "Dynamic numerical requirements count the transactions processed within a time period, for the average and the peak workload. Consider these twenty equal transaction marks."
         }
       ]
     },
@@ -3634,7 +3634,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Clients and developers review the specification together, checking quality criteria and considering how later tests will validate it."
+          "text": "Validation is a quality assurance step, usually after requirements elicitation or analysis. Clients and developers review the specification, checking all quality criteria and the later validations by testing."
         }
       ]
     },
@@ -3643,7 +3643,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A prototype gives the client an impression of the future system and helps study feasibility. User interfaces are a typical example."
+          "text": "A prototype made from the specification helps study feasibility and gives the client an impression of the future system. User interfaces are a typical example."
         }
       ]
     },
@@ -3661,7 +3661,7 @@
       "content": [
         {
           "type": "text",
-          "text": "System design divides the system into components with specified interfaces and connectors describing their interactions."
+          "text": "System design composes the system from components, computational units with a specified interface such as filters, databases or layers, and connectors, the interactions between them, such as pipes, method calls and events."
         }
       ]
     },
@@ -3670,7 +3670,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Detailed design chooses data structures, algorithms and subclass hierarchies within that architecture."
+          "text": "Detailed design works inside one component: it chooses data structures, algorithms and subclass hierarchies."
         }
       ]
     },
@@ -3679,7 +3679,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Consider a map that permits null values. What does a lookup mean when the key is missing?"
+          "text": "Here is a hash map that permits null values. We put null under key, then look up key and no key. Both lookups return null: was the value null, or was the key missing? Iteration order and thread safety raise further questions."
         }
       ]
     },
@@ -3688,7 +3688,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose the lookup contract and the null policy explicitly. Iteration order and thread safety are further detailed design decisions."
+          "text": "If null values are permitted, a lookup on a missing key must say so differently: return null as in Java, throw an exception as in .NET, give a second result value as in C#, or return an iterator as C++ find does. If null values are not permitted, put either throws an exception or does nothing."
         }
       ]
     },
@@ -3715,7 +3715,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Reviews and verification compare the work with preceding artifacts. Add those feedback relationships to the staged view."
+          "text": "Each stage is verified against the one before: design reviews, design walkthroughs and formal inspections; code reviews and walkthroughs; testing results; executions in the operational environment."
         }
       ]
     },
@@ -3769,7 +3769,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A model retains relevant details and relationships. Its purpose determines what counts as relevant."
+          "text": "A model is an abstraction of reality: abstractions of things, people and processes, and the relationships between them. It ignores irrelevant details, and its purpose decides what is relevant. That is how modeling deals with complexity."
         }
       ]
     },
@@ -3778,7 +3778,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Specifications make requirements precise at several boundaries: user and developer, architect and implementer, or module user and module developer."
+          "text": "Modeling gives us specifications, precise statements of requirements. They appear at three stages: a requirement specification between end user and software developer, a design specification between system architect and implementers, and a module specification between module user and module developer."
         }
       ]
     },
@@ -3787,7 +3787,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The Unified Modeling Language provides visual ways to describe a software system. Choose the view according to the question."
+          "text": "UML is a general-purpose modeling language to visualize system design. It shows activities, components and how they interact, how the system will run, how entities interact, and the external user interface."
         }
       ]
     },
@@ -3796,7 +3796,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A structural view describes the system’s organization. A class diagram is one such view."
+          "text": "UML diagrams divide into structure diagrams, the static view, and behavior diagrams, the dynamic view. Among the structure diagrams, we will use the class diagram."
         }
       ]
     },
@@ -3805,7 +3805,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Behavioral views describe execution and interaction. We will follow messages in a sequence diagram, then events in a finite state machine."
+          "text": "Behavior diagrams include activity, use case, state machine and interaction diagrams; the sequence diagram is an interaction diagram. We will use the use case and sequence diagrams, then finite state machines."
         }
       ]
     },
@@ -3877,7 +3877,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The amount of detail depends on the model’s purpose. A class view containing just its name is also valid UML."
+          "text": "How much detail to show depends on the model’s purpose. The same class with untyped members, or with only its name, is still valid UML: the class name is the only mandatory part."
         }
       ]
     },
@@ -3886,7 +3886,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An association relates classes. Give the relationship a label and name the endpoint roles when those names help."
+          "text": "An association relates classes; its label and its role names are optional. Between objects, a link means that A can send a message to B, holds B in an attribute, creates B, or receives B as an argument."
         }
       ]
     },
@@ -3895,7 +3895,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Multiplicity belongs to an end. The three-or-more label at the Point end means each Polygon is associated with at least three Points."
+          "text": "Multiplicity belongs to an end. City and Country form a one-to-at-most-one association: 1 at the City end, 0..1 at the Country end. The three-or-more label at the Point end means each Polygon is associated with at least three Points."
         }
       ]
     },
@@ -3913,7 +3913,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Composition expresses an exclusive part-of relationship. Put the filled diamond at the whole."
+          "text": "Composition expresses an exclusive part-of relationship with no sharing: a Person has a Head, Hands and Legs. Put the filled diamond at the whole."
         }
       ]
     },
@@ -3922,7 +3922,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Aggregation allows a part to exist independently of its parent. Its diamond is hollow, and remains at the whole."
+          "text": "Aggregation lets a part exist independently of its parent: the Engine belongs to a Car and is also used by EngineInspection. Its diamond is hollow and stays at the whole. Both can carry multiplicity, labels and roles."
         }
       ]
     },
@@ -3931,7 +3931,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Generalization expresses a kind-of relationship. Rectangle specializes Polygon, so the hollow triangle points toward Polygon."
+          "text": "Generalization expresses a kind-of relationship, implemented by inheritance. Rectangle specializes Polygon, so the hollow triangle points toward Polygon, the superclass."
         }
       ]
     },
@@ -4093,7 +4093,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Name the state set Q, the input set I, and the transition function delta. Some state and input combinations may be undefined."
+          "text": "Name the finite set of states Q, the finite set of inputs I, and the transition function delta. An arrow from q j to q k labelled i means delta of q j and i is q k; delta may be undefined for some combinations."
         }
       ]
     },
@@ -4237,7 +4237,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose with the model’s limits in mind. An FSM has finite memory, and the number of states can grow rapidly."
+          "text": "Choose with the model’s limits in mind. An FSM is simple and widely used, but its memory is finite, its number of states may explode, and it is a synchronous model, unsuited to concurrent and asynchronous components."
         }
       ]
     },

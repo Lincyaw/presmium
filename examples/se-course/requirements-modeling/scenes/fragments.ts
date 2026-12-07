@@ -1,9 +1,9 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, box, frame, text, timing, TYPE, ROLE } from './kit.ts'
 
-const WORDS={actors:['User','App','PaymentGateway','Bank'], opt:'opt',guard:'[has gift wrapping]',wrap:'Choose gift wrapping',
-  yes:'true',no:'false',skip:'skip optional action',alt:'alt',card:'[payment with card]',details:'Enter card details',pay:'Pay with card',
-  transfer:'[information for wire transfer]',info:'Information for wire transfer',wire:'Pay with wire transfer'}
+const WORDS={actors:['User','App','PaymentGateway','Bank'], opt:'opt',guard:'[gift wrapping]',wrap:'Choose gift wrapping',
+  yes:'true',no:'false',skip:'skipped',alt:'alt',card:'[payment with card]',details:'Enter card details',pay:'Pay with card',
+  transfer:'[payment with wire transfer]',info:'Information for wire transfer',wire:'Pay with wire transfer'}
 export default gsapScene(({root,gsap,at,durations,color})=>{
   const xs=[15,55,105,145]
   root.innerHTML=frame('rm-fragments',`${xs.map((x,i)=>`${box(x-(i===2?20:13),1,i===2?40:26,8,WORDS.actors[i]!)}<path class="fg-life" d="M${x} 9V68"/>`).join('')}

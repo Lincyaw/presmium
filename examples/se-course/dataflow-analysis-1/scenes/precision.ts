@@ -1,34 +1,43 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { card, frame, group, ROLE, sign, text, tools, TYPE } from './kit.ts'
 import { code } from './data.ts'
 
-const LABEL = { code:['if (input)','  x = 1;','else','  x = 0;'], question:'x after the branch?', paths:'Keep the conditions', t:'input = true', f:'input = false', more:'More precision', effort:'More effort', merged:'Merge the values', less:'Less precision', cheaper:'Less effort', sound:'Sound', query:'x = ?' }
+// Two results for the same branch, compared row by row: what each says about x, and what it costs.
+const CODE = ['if (input)', '  x = 1;', 'else', '  x = 0;']
+const TAGS = [['sound', 'precise', 'expensive'], ['sound', 'imprecise', 'cheap']]
+const tags = (cls: string, y: number, words: string[]) => group(cls, card(124, y, 32, 21, '', ROLE.sunk, ROLE.sunk) +
+  words.map((w, i) => text(140, y + 6 + i * 6.2, w, i === 0 ? 'df-ok df-heavy' : '', TYPE.small, 'middle')).join(''))
+const value = (x: number, y: number, v: string, cls: string, role: string) => sign(x, y, v, cls, role, 8, 7, TYPE.body)
 
 export default gsapScene(ctx => {
   frame(ctx.root,
-    group('pr-code', rect(5, 12, 56, 44) + code(LABEL.code, 10, 21, 9) + text(33, 66, LABEL.query, 'df-mono', TYPE.lead, 'middle')) +
-    group('pr-question', text(116, 35, '?', 'df-accent', TYPE.big, 'middle') + text(116, 56, LABEL.question, '', TYPE.body, 'middle')) +
-    group('pr-path-label', text(79, 9, LABEL.paths, 'df-heavy', TYPE.body)) +
-    group('pr-conditions', text(79, 25, LABEL.t, '', TYPE.body) + text(79, 45, LABEL.f, '', TYPE.body)) +
-    arrow('M112 23H130', 130, 23, 'pr-true-edge', ROLE.abstract, 'right') +
-    arrow('M112 43H130', 130, 43, 'pr-false-edge', ROLE.negative, 'right') +
-    chip(133, 18, '1', 'pr-one', ROLE.abstract) + chip(133, 38, '0', 'pr-zero', ROLE.negative) +
-    group('pr-more', text(79, 58, LABEL.more, '', TYPE.body) + text(79, 67, LABEL.effort, 'df-muted', TYPE.body)) +
-    group('pr-merged-label', text(79, 19, LABEL.merged, 'df-heavy', TYPE.body)) +
-    group('pr-braces', text(99, 42, '{', '', TYPE.big) + text(119, 41.5, ',', '', TYPE.lead) + text(140, 42, '}', '', TYPE.big)) +
-    group('pr-less', text(79, 58, LABEL.less, '', TYPE.body) + text(79, 67, LABEL.cheaper, 'df-muted', TYPE.body) + text(150, 67, LABEL.sound, 'df-ok', TYPE.small, 'end')))
-  const { tl, q, T, D, hideAtStart, show, hide, draw, move } = tools(ctx)
-  hideAtStart('.pr-code,.pr-question,.pr-path-label,.pr-conditions,.pr-one,.pr-zero,.pr-more,.pr-merged-label,.pr-braces,.pr-less')
-  draw('.pr-true-edge', 1, .24); draw('.pr-false-edge', 1, .45)
+    group('pr-code', card(4, 8, 46, 56) + code(CODE, 9, 19, 9, '', TYPE.lead) + text(9, 57, '→ x = ?', 'df-mono df-accent df-heavy', TYPE.lead)) +
+    group('pr-question', `<rect x="56" y="8" width="100" height="56" rx="2" fill="none" stroke="${ROLE.line}" stroke-width=".35" stroke-dasharray="1.4 1"/>` + text(106, 41, '?', 'df-accent', TYPE.big, 'middle')) +
+    group('pr-one', card(56, 8, 66, 25) + text(60, 14, '1', 'df-muted df-heavy', TYPE.small) +
+      text(64, 20.5, 'input true', '', TYPE.body) + text(91, 20.5, '→  x =', 'df-mono', TYPE.body) +
+      text(64, 29, 'input false', '', TYPE.body) + text(91, 29, '→  x =', 'df-mono', TYPE.body)) +
+    value(108, 15.5, '1', 'pr-v1', ROLE.concrete) + value(108, 24, '0', 'pr-v0', ROLE.concrete) +
+    tags('pr-tags-1', 10, TAGS[0]!) +
+    group('pr-two', card(56, 39, 66, 25) + text(60, 45, '2', 'df-muted df-heavy', TYPE.small) +
+      text(64, 54.6, 'x =', 'df-mono', TYPE.body) + text(85.5, 54.6, 'or', '', TYPE.body) + text(93, 54.6, 'x =', 'df-mono', TYPE.body)) +
+    value(108, 15.5, '1', 'pr-m1', ROLE.concrete) + value(108, 24, '0', 'pr-m0', ROLE.concrete) +
+    tags('pr-tags-2', 41, TAGS[1]!) +
+    group('pr-tradeoff', text(80, 72.5, 'keep soundness · trade precision against speed', 'df-accent', TYPE.body, 'middle')))
+  // The copies leave from the first result's values, which stay where they are.
+  ctx.root.querySelectorAll('.pr-m1, .pr-m0').forEach(el => el.setAttribute('data-behind', ''))
+  const { tl, hideAtStart, show, hide, move } = tools(ctx)
+  hideAtStart('.pr-code,.pr-question,.pr-one,.pr-v1,.pr-v0,.pr-tags-1,.pr-two,.pr-m1,.pr-m0,.pr-tags-2,.pr-tradeoff')
   show('.pr-code', 0, .04); show('.pr-question', 0, .25)
+  // result 1: each condition keeps its own value
   hide('.pr-question', 1, 0)
-  show('.pr-path-label,.pr-conditions', 1, .05)
-  show('.pr-one', 1, .42); show('.pr-zero', 1, .64); show('.pr-more', 1, .79)
-  hide('.pr-path-label,.pr-conditions,.pr-true-edge,.pr-false-edge,.pr-more', 2, 0)
-  show('.pr-merged-label', 2, .13)
-  move('.pr-zero', -28, -3, 2, .2); move('.pr-one', -9, 17, 2, .2)
-  show('.pr-braces', 2, .47); show('.pr-less', 2, .63)
-  // Keep the source question visible while the right-hand representation changes its precision.
-  tl.to(q('.pr-code > rect'), {stroke:ctx.color('accent'),duration:D(2,.12)},T(2,.64))
+  show('.pr-one', 1, .06)
+  show('.pr-v1', 1, .26, { x: -3 }); show('.pr-v0', 1, .4, { x: -3 })
+  show('.pr-tags-1', 1, .6)
+  // result 2: the two values are carried down together and their conditions are left behind
+  show('.pr-two', 2, .04)
+  show('.pr-m1, .pr-m0', 2, .14)
+  move('.pr-m1', -32, 33, 2, .18); move('.pr-m0', -5, 24.5, 2, .34)
+  show('.pr-tags-2', 2, .6)
+  show('.pr-tradeoff', 2, .78)
   return tl
 })

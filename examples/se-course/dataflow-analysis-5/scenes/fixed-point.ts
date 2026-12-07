@@ -1,31 +1,37 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { card, frame, group, line, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORDS={initial:'X₀ = (∅, …, ∅)',first:'X₁ = F(X₀)',second:'X₂ = F(X₁)',iterate:'F',stable:'Xᵢ₊₁ = F(Xᵢ)',equal:'Xᵢ₊₁ = Xᵢ',name:'Fixed point',definition:'F(X) = X'}
+// Page `fixed-point`: the iterations as a sequence of k-tuples X₀, X₁, … ; equal consecutive tuples are a fixed point of F.
+const ROWS = [
+  { label: 'init', tuple: '(⊥, ⊥, …, ⊥)', name: '= X₀', by: '', y: 9 },
+  { label: 'iter 1', tuple: '(v₁¹, v₂¹, …, vₖ¹)', name: '= X₁', by: '= F(X₀)', y: 19 },
+  { label: 'iter 2', tuple: '(v₁², v₂², …, vₖ²)', name: '= X₂', by: '= F(X₁)', y: 29 },
+  { label: 'iter i', tuple: '(v₁ⁱ, v₂ⁱ, …, vₖⁱ)', name: '= Xᵢ', by: '= F(Xᵢ₋₁)', y: 47 },
+  { label: 'iter i+1', tuple: '(v₁ⁱ, v₂ⁱ, …, vₖⁱ)', name: '= Xᵢ₊₁', by: '= F(Xᵢ)', y: 57 },
+]
+const row = (r: typeof ROWS[number], i: number) => group(`fp-row fp-row-${i}`,
+  text(4, r.y + 1.2, r.label, 'df5-muted', TYPE.body) + line(19, r.y, 26, r.y, '', i === 4 ? ROLE.accent : ROLE.line, .5) +
+  text(29, r.y + 1.6, r.tuple, '', TYPE.lead) + text(72, r.y + 1.6, r.name, 'df5-heavy', TYPE.lead) + text(88, r.y + 1.6, r.by, 'df5-muted', TYPE.body))
 
-export default gsapScene(ctx=>{
+export default gsapScene(ctx => {
   frame(ctx.root,
-    group('fp-initial',text(7,12,WORDS.initial,'df5-mono',TYPE.body))+
-    group('fp-first',text(7,26,WORDS.first,'df5-mono',TYPE.body))+
-    group('fp-second',text(7,40,WORDS.second,'df5-mono',TYPE.body))+
-    arrow('M27 15V20',27,20,'fp-down-1')+arrow('M27 29V34',27,34,'fp-down-2')+
-    group('fp-loop',chip(83,18,'Xᵢ','fp-current',ROLE.first,24)+rect(121,18,20,9)+text(131,24.5,WORDS.iterate,'df5-heavy',TYPE.body,'middle'))+
-    arrow('M109 22.5H119',119,22.5,'fp-to-f',ROLE.accent,'right')+
-    arrow('M143 22.5H150V45H95V29',95,29,'fp-return',ROLE.accent,'up')+
-    group('fp-evaluation',text(117,54,WORDS.stable,'df5-mono',TYPE.small,'middle'))+
-    group('fp-equal',text(7,57,WORDS.equal,'df5-ok',TYPE.lead))+
-    group('fp-name',text(7,70,WORDS.name,'df5-heavy',TYPE.body)+text(117,70,WORDS.definition,'df5-accent',TYPE.lead,'middle'))+
-    `<circle class="fp-token" cx="109" cy="22.5" r="1.2" fill="${ROLE.first}"/>`)
-  const{tl,q,T,D,hideAtStart,show,draw}=tools(ctx)
-  hideAtStart('.fp-initial,.fp-first,.fp-second,.fp-loop,.fp-evaluation,.fp-equal,.fp-name,.fp-token')
-  show('.fp-initial',0,.06)
-  draw('.fp-down-1',1,.03);show('.fp-first',1,.27);draw('.fp-down-2',1,.43);show('.fp-second',1,.7)
-  show('.fp-loop',2,.02);draw('.fp-to-f',2,.13);draw('.fp-return',2,.26);show('.fp-token',2,.14)
-  tl.to(q('.fp-token'),{x:41,duration:D(2,.17),ease:'none'},T(2,.28))
-  tl.to(q('.fp-token'),{y:22.5,duration:D(2,.13),ease:'none'},T(2,.45))
-  tl.to(q('.fp-token'),{x:-14,duration:D(2,.17),ease:'none'},T(2,.59))
-  tl.to(q('.fp-token'),{y:6.5,duration:D(2,.13),ease:'none'},T(2,.69))
-  show('.fp-evaluation',2,.38);show('.fp-equal',2,.84)
-  show('.fp-name',3,.09)
+    group('fp-same', rect(27.5, ROWS[3]!.y - 4.8, 42, 19.6, '', ROLE.okSoft, ROLE.ok, .6)) +
+    ROWS.map(row).join('') +
+    group('fp-dots', text(48, 39.5, '⋮', 'df5-muted', TYPE.lead, 'middle')) +
+    group('fp-equal', text(112, 50, 'Xᵢ₊₁ = Xᵢ', 'df5-ok df5-heavy', TYPE.lead) + text(112, 58.6, '∴ Xᵢ = F(Xᵢ)', 'df5-ok', TYPE.lead)) +
+    group('fp-name', card(108, 3, 49, 29) + text(132.5, 12, 'fixed point of F', 'df5-heavy', TYPE.body, 'middle') +
+      text(132.5, 24, 'X = F(X)', 'df5-accent df5-heavy', TYPE.big, 'middle')) +
+    group('fp-stop', text(112, 69.5, 'no OUT changes → stop', 'df5-muted', TYPE.body)),
+  )
+  const { tl, hideAtStart, show } = tools(ctx)
+  hideAtStart('.fp-row,.fp-dots,.fp-same,.fp-equal,.fp-name,.fp-stop')
+  // initial: the start tuple
+  show('.fp-row-0', 0, .15, { x: -3 })
+  // iterate: each row is F applied to the row above
+  show('.fp-row-1', 1, .08, { x: -3 }); show('.fp-row-2', 1, .4, { x: -3 }); show('.fp-dots', 1, .72)
+  // equal: two consecutive tuples carry the same values
+  show('.fp-row-3', 2, .05, { x: -3 }); show('.fp-row-4', 2, .3, { x: -3 }); show('.fp-same', 2, .55); show('.fp-equal', 2, .78)
+  // name: that tuple is a fixed point, and the loop's test succeeds
+  show('.fp-name', 3, .1); show('.fp-stop', 3, .5)
   return tl
 })

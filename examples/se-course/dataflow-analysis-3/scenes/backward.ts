@@ -1,34 +1,48 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { card, chip, frame, group, line, ROLE, SOFT, text, tools, TYPE } from './kit.ts'
 
+// P (v = 3) flows into block B, whose successors are S1 (reads v) and S2. Control goes down; demand comes up.
 const WORDS = {
-  block: 'B', left: 'S₁: … = v', right: 'S₂: …', input: 'IN[B]', output: 'OUT[B]',
-  cfg: 'Control-flow graph (CFG)', before: 'Live before B', after: 'Live after B',
-  leftIn: 'IN[S₁] = {v}', rightIn: 'IN[S₂] = ∅', v: 'v', unknown: '?', out: 'OUT[B] = {v}',
-  may: 'Any successor', forward: 'Control: forward', reverse: 'Demand: backward',
+  p: 'P', value: 'v = 3', b: 'B', unknown: '?', s1: 'S₁', s2: 'S₂', read: '… = v', other: '… …',
+  in: 'IN[B]', inAsk: 'IN[B] = {?}', out: 'OUT[B]', outV: 'OUT[B] = {v}', v: 'v',
+  inS1: 'IN[S₁] = {v}', inS2: 'IN[S₂] = { }',
+  formula: 'OUT[B] = ∪ IN[S]', successors: 'S: each successor of B',
+  control: 'Control flow', demand: 'Live information',
 }
 export default gsapScene(ctx => {
   frame(ctx.root,
-    text(8, 7, WORDS.cfg, 'df-muted', TYPE.small) +
-    rect(66, 13, 28, 12) + text(80, 21, WORDS.block, 'df-heavy', TYPE.lead, 'middle') +
-    arrow('M72 25L43 43', 43, 43, 'bw-control bw-left') + arrow('M88 25L119 43', 119, 43, 'bw-control bw-right') +
-    rect(24, 45, 38, 12) + text(43, 53, WORDS.left, 'df-mono', TYPE.body, 'middle') +
-    rect(101, 45, 38, 12) + text(120, 53, WORDS.right, 'df-mono', TYPE.body, 'middle') +
-    text(53, 15, WORDS.input, 'df-muted', TYPE.small, 'end') + text(107, 27, WORDS.output, 'df-muted', TYPE.small) +
-    text(53, 21, WORDS.before, 'df-muted', TYPE.small, 'end') + text(107, 33, WORDS.after, 'df-muted', TYPE.small) +
-    group('bw-demand', chip(32, 32, WORDS.v, 'bw-token', ROLE.abstract, 12)) +
-    group('bw-local', text(43, 65, WORDS.leftIn, 'df-accent', TYPE.small, 'middle') +
-      text(120, 65, WORDS.rightIn, 'df-muted', TYPE.small, 'middle')) +
-    group('bw-out', text(80, 42, WORDS.out, 'df-accent df-heavy', TYPE.body, 'middle')) +
-    group('bw-may', text(80, 74, WORDS.may, 'df-heavy', TYPE.body, 'middle')) +
-    group('bw-directions', text(8, 74, WORDS.forward, 'df-muted', TYPE.small) + text(98, 74, WORDS.reverse, 'df-accent', TYPE.small)) +
-    `<path class="bw-reverse" d="M51 42L73 28" fill="none" stroke="${ROLE.accent}" stroke-width=".8"/><path class="bw-reverse" d="M70 28L73 28L72 31" fill="none" stroke="${ROLE.accent}" stroke-width=".8"/>`)
-  const { tl, q, T, D, hideAtStart, show, hide } = tools(ctx)
-  hideAtStart('.bw-demand,.bw-local,.bw-out,.bw-may,.bw-directions,.bw-reverse')
-  show('.bw-local', 1, .15); show('.bw-demand', 1, .26)
-  tl.to(q('.bw-token'), { x: 35, y: -5, duration: D(2, .24), ease: 'power2.inOut' }, T(2, .13))
-  show('.bw-out', 2, .47); show('.bw-may', 2, .55)
-  hide('.bw-may', 3)
-  show('.bw-reverse', 3, .18); show('.bw-directions', 3, .43)
+    card(30, 3, 28, 10) + text(44, 9.8, WORDS.value, 'df-mono', TYPE.body, 'middle') + text(60, 9.8, WORDS.p, 'df-muted', TYPE.small) +
+    line(44, 13, 44, 22, 'bw-control') +
+    group('bw-in', text(47, 19, WORDS.in, 'df-muted', TYPE.small)) +
+    group('bw-in-ask', text(47, 19, WORDS.inAsk, 'df-accent df-heavy', TYPE.small)) +
+    card(30, 22, 28, 12) + text(44, 30.2, WORDS.unknown, 'df-heavy', TYPE.lead, 'middle') + text(60, 29.5, WORDS.b, 'df-muted', TYPE.small) +
+    group('bw-out', text(60, 40, WORDS.out, 'df-muted', TYPE.small)) +
+    group('bw-out-v', text(60, 40, WORDS.outV, 'df-accent df-heavy', TYPE.small)) +
+    line(33, 34, 23, 50, 'bw-control') + line(55, 34, 65, 50, 'bw-control') +
+    card(10, 50, 28, 12) + group('bw-s1-hit', card(10, 50, 28, 12, '', ROLE.accent, SOFT.accent)) +
+    text(24, 58, WORDS.read, 'df-mono', TYPE.body, 'middle') + text(8, 57.5, WORDS.s1, 'df-muted', TYPE.small, 'end') +
+    card(52, 50, 28, 12) + text(66, 58, WORDS.other, 'df-mono df-muted', TYPE.body, 'middle') + text(82, 57.5, WORDS.s2, 'df-muted', TYPE.small) +
+    group('bw-local', text(24, 69, WORDS.inS1, 'df-accent', TYPE.small, 'middle') + text(66, 69, WORDS.inS2, 'df-muted', TYPE.small, 'middle')) +
+    chip(19, 41.5, WORDS.v, 'bw-token', ROLE.abstract, 8) +
+    group('bw-formula', card(96, 6, 60, 20, '', ROLE.line, ROLE.sunk) +
+      text(126, 15, WORDS.formula, 'df-mono df-heavy', TYPE.lead, 'middle') + text(126, 22, WORDS.successors, 'df-muted', TYPE.small, 'middle')) +
+    group('bw-arrow', line(90, 66, 90, 6, '', ROLE.accent, .9)) +
+    group('bw-legend',
+      line(98, 38, 98, 46, '', ROLE.line) + text(102, 43.5, WORDS.control, 'df-muted', TYPE.body) +
+      line(98, 60, 98, 52, '', ROLE.accent, .9) + text(102, 57.5, WORDS.demand, 'df-accent df-heavy', TYPE.body)))
+  const { tl, q, T, D, hideAtStart, show, hide, draw } = tools(ctx)
+  hideAtStart('.bw-in-ask,.bw-out-v,.bw-s1-hit,.bw-local,.bw-token,.bw-formula,.bw-arrow,.bw-legend')
+  // one: S1 reads v, so v is live at its entry.
+  show('.bw-s1-hit', 1, .08)
+  show('.bw-local', 1, .3)
+  show('.bw-token', 1, .48)
+  // union: the demand climbs the edge to the exit of B; the union rule names what just happened.
+  tl.to(q('.bw-token'), { x: 21, y: -6, duration: D(2, .26), ease: 'power2.inOut' }, T(2, .08))
+  hide('.bw-out', 2, .36); show('.bw-out-v', 2, .4)
+  show('.bw-formula', 2, .6, { y: 2 })
+  // direction: control flows down, the analysis moves up; the open question is IN[B].
+  draw('.bw-arrow', 3, .06); tl.set(q('.bw-arrow'), { opacity: 1 }, T(3, .06))
+  show('.bw-legend', 3, .36)
+  hide('.bw-in', 3, .6); show('.bw-in-ask', 3, .64)
   return tl
 })

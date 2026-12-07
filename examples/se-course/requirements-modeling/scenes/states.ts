@@ -1,55 +1,63 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, frame, lines, text, timing, TYPE, ROLE } from './kit.ts'
+import { frame, text, card, verbs, TYPE, ROLE } from './kit.ts'
 
-const WORDS={on:'On',off:'Off',switch:'Push switch',pressure:'High-pressure alarm',temperature:'High-temperature alarm',restart:'Restart',
-  states:'Q: finite states',inputs:'I: finite inputs',delta:'δ: Q × I → Q',partial:'δ may be partial'}
-const node=(x:number,y:number,name:string)=>`<circle class="st-state" cx="${x}" cy="${y}" r="8"/>${text(x,y+1.3,name,'',TYPE.body,'middle')}`
-export default gsapScene(({root,gsap,at,durations,color})=>{
-  root.innerHTML=frame('rm-states',`
-    <g class="st-switch">${node(35,23,WORDS.on)}${node(125,23,WORDS.off)}
-      <g class="st-switch-edge"><path class="rm-edge" d="M35 15V7H125V15"/><path class="rm-head" d="M125 15l-1.1-2.1h2.2Z"/>${text(80,5,WORDS.switch,'',TYPE.small,'middle')}</g>
-      <g class="st-switch-back"><path class="rm-edge" d="M125 31V38H35V31"/><path class="rm-head" d="M35 31l-1.1 2.1h2.2Z"/>${text(80,43,WORDS.switch,'',TYPE.small,'middle')}</g>
-      <circle class="st-token" cx="35" cy="23" r="10"/>
-    </g>
-    <g class="st-alarm">${node(35,23,WORDS.on)}${node(125,23,WORDS.off)}
-      <g class="st-alarm-edge st-pressure"><path class="rm-edge" d="M35 15V7H125V15"/><path class="rm-head" d="M125 15l-1.1-2.1h2.2Z"/>${text(80,5,WORDS.pressure,'',TYPE.small,'middle')}</g>
-      <g class="st-alarm-edge st-temperature">${arrow(43,23,117,23)}${text(80,20,WORDS.temperature,'',TYPE.small,'middle')}</g>
-      <g class="st-alarm-edge st-restart"><path class="rm-edge" d="M125 31V39H35V31"/><path class="rm-head" d="M35 31l-1.1 2.1h2.2Z"/>${text(80,44,WORDS.restart,'',TYPE.small,'middle')}</g>
-      <circle class="st-alarm-token st-token" cx="35" cy="23" r="10"/>
-    </g>
-    <g class="st-formal">${text(5,54,WORDS.states,'',TYPE.body)}${text(5,61,WORDS.inputs,'',TYPE.body)}
-      ${text(91,54,WORDS.delta,'bold',TYPE.lead)}${text(91,62,WORDS.partial,'muted',TYPE.small)}</g>`,`
-      .rm-states .st-state{fill:${ROLE.surface};stroke:${ROLE.line};stroke-width:.5}
-      .rm-states .st-token{fill:none;stroke:${ROLE.accent};stroke-width:.65}
+// Page 21: two state machines side by side, each with a token that follows its events: a push switch (left),
+// then an alarm (right). Then the formal elements under them: Q, I, and δ with its notation.
+const R = 7, Y = 26
+const node = (x: number, name: string, cls: string) => `<g class="${cls}"><circle class="sm-state" cx="${x}" cy="${Y}" r="${R}"/>${text(x, Y + 1.3, name, 'bold', TYPE.body, 'middle')}</g>`
+const head = (x: number, y: number, rot: number) => `<path class="rm-head" d="M0 0l-2.1 -1.1v2.2Z" transform="translate(${x} ${y}) rotate(${rot})"/>`
+const edge = (d: string, hx: number, hy: number, rot: number, label: string, lx: number, ly: number, cls: string) =>
+  `<g class="sm-edge ${cls}"><path class="rm-edge" d="${d}"/>${head(hx, hy, rot)}${text(lx, ly, label, '', TYPE.small, 'middle')}</g>`
+
+export default gsapScene(({ root, gsap, at, durations }) => {
+  const top = Y - R, bottom = Y + R
+  root.innerHTML = frame('rm-states', `
+    <g class="sm-left">${text(4, 4.6, 'switch', 'muted bold', TYPE.small)}
+      ${edge(`M16 ${top}V9H62V${top - 1.6}`, 62, top - 0.3, 90, 'Push switch', 39, 6.4, 'sm-l0')}
+      ${edge(`M62 ${bottom}V42H16V${bottom + 1.6}`, 16, bottom + 0.3, -90, 'Push switch', 39, 47.6, 'sm-l1')}
+      ${node(16, 'On', 'sm-node')}${node(62, 'Off', 'sm-node')}<circle class="sm-token sm-token-l" cx="16" cy="${Y - 4.2}" r="1.5"/></g>
+    <g class="sm-right">${text(84, 4.6, 'alarm', 'muted bold', TYPE.small)}
+      ${edge(`M96 ${top + 0.6}V5.5H144V${top - 1.6}`, 144, top - 0.3, 90, 'High-pressure alarm', 120, 4.3, 'sm-r0')}
+      ${edge(`M100 ${top + 1.4}V14H140V${top - 0.8}`, 140, top + 0.5, 90, 'High-temperature alarm', 120, 11.2, 'sm-r1')}
+      ${edge(`M144 ${bottom}V42H98V${bottom + 1.6}`, 98, bottom + 0.3, -90, 'Restart', 121, 47.6, 'sm-r2')}
+      ${node(98, 'On', 'sm-node')}${node(144, 'Off', 'sm-node')}<circle class="sm-token sm-token-r" cx="98" cy="${Y - 4.2}" r="1.5"/></g>
+    <g class="sm-formal">
+      <g class="sm-f0">${card(2, 52, 74, 9, '', 'user')}${text(5, 57.9, 'Q', 'bold rm-mono', TYPE.body)}${text(12, 57.9, 'a finite set of states', '', TYPE.small)}</g>
+      <g class="sm-f1">${card(2, 63, 74, 9, '', 'user')}${text(5, 68.9, 'I', 'bold rm-mono', TYPE.body)}${text(12, 68.9, 'a finite set of inputs', '', TYPE.small)}</g>
+      <g class="sm-f2">${card(84, 52, 74, 20, '', 'accent')}${text(87, 58.4, 'δ: Q × I → Q', 'bold', TYPE.lead)}${text(155, 58.4, 'may be partial', 'muted', TYPE.small, 'end')}
+        <circle class="sm-mini" cx="93" cy="65.6" r="3.2"/>${text(93, 66.7, 'qj', '', TYPE.small, 'middle')}<path class="sm-mini-edge" d="M96.6 65.6H111"/>${head(113, 65.6, 0)}${text(104.5, 64.2, 'i', 'bold', TYPE.small, 'middle')}<circle class="sm-mini" cx="117" cy="65.6" r="3.2"/>${text(117, 66.7, 'qk', '', TYPE.small, 'middle')}${text(123, 66.7, 'iff δ(qj, i) = qk', '', TYPE.small)}</g></g>
+  `, `
+    .rm-states .sm-state{fill:${ROLE.surface};stroke:${ROLE.ink};stroke-width:.5}
+    .rm-states .sm-token{fill:${ROLE.accent}}
+    .rm-states .sm-edge .rm-edge{stroke:${ROLE.ink}} .rm-states .rm-head{fill:${ROLE.ink}}
+    .rm-states .sm-mini{fill:${ROLE.surface};stroke:${ROLE.ink};stroke-width:.4}
+    .rm-states .sm-mini-edge{stroke:${ROLE.ink};stroke-width:.4}
   `)
-  const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
-  gsap.set(q('.st-alarm,.st-formal'),{opacity:0})
-  gsap.set(q('.st-switch-edge .rm-edge,.st-switch-back .rm-edge,.st-alarm-edge .rm-edge'),{drawSVG:'0%'})
-  gsap.set(q('.st-switch-edge .rm-head,.st-switch-back .rm-head,.st-alarm-edge .rm-head'),{opacity:0})
-  const draw=(s:string,k:number,f:number)=>{
-    tl.to(q(`${s} .rm-edge`),{drawSVG:'100%',duration:D(k,.08)},T(k,f))
-    tl.to(q(`${s} .rm-head`),{opacity:1,duration:D(k,.025)},T(k,f+.09))
-  }
-  draw('.st-switch-edge',0,.04)
-  tl.to(q('.st-switch .st-token'),{attr:{cy:7,r:2},duration:D(0,.04)},T(0,.2))
-  tl.to(q('.st-switch .st-token'),{attr:{cx:125},duration:D(0,.07),ease:'power2.inOut'},T(0,.25))
-  tl.to(q('.st-switch .st-token'),{attr:{cy:23,r:10},duration:D(0,.04)},T(0,.33))
-  draw('.st-switch-back',0,.4)
-  tl.to(q('.st-switch .st-token'),{attr:{cy:38,r:2},duration:D(0,.04)},T(0,.56))
-  tl.to(q('.st-switch .st-token'),{attr:{cx:35},duration:D(0,.07),ease:'power2.inOut'},T(0,.61))
-  tl.to(q('.st-switch .st-token'),{attr:{cy:23,r:10},duration:D(0,.04)},T(0,.69))
-  tl.to(q('.st-switch'),{opacity:0,duration:D(1,.06)},T(1,.02))
-  tl.to(q('.st-alarm'),{opacity:1,duration:D(1,.06)},T(1,.13))
-  draw('.st-pressure',1,.2)
-  tl.to(q('.st-alarm-token'),{attr:{cy:7,r:2},duration:D(1,.03)},T(1,.32))
-  tl.to(q('.st-alarm-token'),{attr:{cx:125},duration:D(1,.06),ease:'power2.inOut'},T(1,.36))
-  tl.to(q('.st-alarm-token'),{attr:{cy:23,r:10},duration:D(1,.03)},T(1,.43))
-  draw('.st-temperature',1,.49)
-  draw('.st-restart',1,.64)
-  tl.to(q('.st-alarm-token'),{attr:{cy:39,r:2},duration:D(1,.025)},T(1,.77))
-  tl.to(q('.st-alarm-token'),{attr:{cx:35},duration:D(1,.05),ease:'power2.inOut'},T(1,.81))
-  tl.to(q('.st-alarm-token'),{attr:{cy:23,r:10},duration:D(1,.025)},T(1,.87))
-  tl.to(q('.st-formal'),{opacity:1,duration:D(2,.07)},T(2,.08))
-  tl.to(q('.st-restart .rm-edge'),{stroke:color('accent'),duration:D(2,.06)},T(2,.24))
+  const { q, tl, T, show, draw, hidden, undrawn } = verbs(root, gsap, at, durations)
+  hidden('.sm-left,.sm-right,.sm-edge,.sm-token,.sm-formal,.sm-f0,.sm-f1,.sm-f2')
+  undrawn('.sm-edge')
+  // The token rides an edge: up to it, along it, down into the target.
+  const ride = (cls: string, k: number, f: number, pts: [number, number][]) => pts.forEach(([cx, cy], i) =>
+    tl.to(q(cls), { attr: { cx, cy }, duration: 0.42, ease: 'power1.inOut' }, T(k, f) + i * 0.42))
+  // 0 switch: two states; the push switch takes the token to Off, and back to On.
+  show('.sm-left', 0, 0.02)
+  draw('.sm-l0', 0, 0.12, 0.08)
+  show('.sm-token-l', 0, 0.24)
+  ride('.sm-token-l', 0, 0.28, [[16, 9], [62, 9], [62, Y - 4.2]])
+  draw('.sm-l1', 0, 0.5, 0.08)
+  ride('.sm-token-l', 0, 0.62, [[62, 42], [16, 42], [16, Y - 4.2]])
+  // 1 alarm: a second machine; either alarm turns it Off, Restart returns it On.
+  show('.sm-right', 1, 0.02)
+  draw('.sm-r0', 1, 0.1, 0.07)
+  draw('.sm-r1', 1, 0.2, 0.07)
+  show('.sm-token-r', 1, 0.3)
+  ride('.sm-token-r', 1, 0.32, [[100, 14], [140, 14], [140, 20.5], [144, Y - 4.2]])
+  draw('.sm-r2', 1, 0.56, 0.07)
+  ride('.sm-token-r', 1, 0.66, [[144, 42], [98, 42], [98, Y - 4.2]])
+  // 2 formal: the finite sets, then the transition function and how an arrow reads.
+  tl.set(q('.sm-formal'), { opacity: 1 }, T(2, 0.04))
+  show('.sm-f0', 2, 0.04, { y: 2 })
+  show('.sm-f1', 2, 0.18, { y: 2 })
+  show('.sm-f2', 2, 0.36, { y: 2 })
   return tl
 })

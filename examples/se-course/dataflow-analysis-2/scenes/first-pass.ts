@@ -12,7 +12,7 @@ export default gsapScene(ctx => {
       Array.from({length:8},(_,i)=>text(col(i),14,`D${i+1}`,'rd-muted rd-mono',TYPE.small,'middle')).join('')+
       row('IN',24,input,'fp-input')+row('kill',35,KILL[block],'fp-mask')+row('gen',46,GEN[block],'fp-gen')+row('OUT',63,[],'fp-result')+
       input.filter(d=>KILL[block].includes(d)).map(d=>edge(`M${col(d-1)-2} 24L${col(d-1)+2} 20`,`fp-cross fp-cross-${d}`,ROLE.danger)).join('')+
-      output.map(d=>`<circle class="fp-carrier fp-c${d}" cx="${col(d-1)+2.3}" cy="${GEN[block].includes(d)?44:22}" r=".65" fill="${GEN[block].includes(d)?ROLE.ok:ROLE.accent}"/>`).join('')+
+      output.map(d=>`<circle class="fp-carrier fp-c${d}" cx="${col(d-1)+2.3}" cy="${GEN[block].includes(d)?44:22}" r="1.1" fill="${GEN[block].includes(d)?ROLE.ok:ROLE.accent}"/>`).join('')+
       text(92,74,'OUT = gen ∪ (IN − kill)','fp-equation rd-muted',TYPE.small))
   }).join('')
   const p=POS.B1

@@ -1,67 +1,54 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { ROLE, TYPE, arrow, frame, rect, text } from './kit.ts'
-import { BASELINE, HTML, MINIMIZED } from './data.ts'
+import { HTML, MINIMIZED } from './data.ts'
+import { charRow, frame, ROLE, text, TYPE } from './kit.ts'
 
-const WORDS = {
-  input: 'Failing input', candidate: 'Candidate', test: 'test',
-  halves: 'Both halves: P', quarters: 'n = 4',
-  middle: 'Delete positions 10…19', done: 'Continue →', discarded: 'Removed',
-}
-const X = 7, DX = 2.04
-const mono = 'font-family="var(--pm-font-mono)" xml:space="preserve"'
-const chars = [...HTML].map((ch, i) => `<g class="ht-char ht-char-${i}">${text(X + DX * i, 31, ch, TYPE.body, ROLE.accent, mono)}</g>`).join('')
-const candidateRow = (key: string, value: string, y: number, result: string) => `<g class="ht-${key}">${text(X, y, value, TYPE.body, ROLE.ink, mono)}${arrow(99, y - 1, 119, y - 1)}${text(127, y, result, TYPE.lead, result === 'F' ? ROLE.failure : ROLE.pass)}</g>`
+// The delta-debugging trace of the SELECT line, one row per test, in the original order.
+// Kept characters are accent, removed ones muted. Each row slides in, then its verdict appears.
+const ROWS: { removed: [number, number][], v: 'F' | 'P', note?: string }[] = [
+  { removed: [], v: 'F' },
+  { removed: [[20, 40]], v: 'P' },
+  { removed: [[0, 20]], v: 'P' },
+  { removed: [[0, 10]], v: 'P' },
+  { removed: [[10, 20]], v: 'F', note: 'smaller input' },
+  { removed: [[10, 30]], v: 'F', note: 'smaller input' },
+  { removed: [[10, 40]], v: 'P' },
+]
+const X = 6, SIZE = TYPE.lead, Y = (r: number) => 12.5 + r * 7.1
+const VX = 117, NX = 123
+const keptAt = (r: number) => (i: number) => !ROWS[r]!.removed.some(([a, b]) => i >= a && i < b)
 
-export default gsapScene(({ root, gsap, at, durations }) => {
+export default gsapScene(({ root, gsap, at }) => {
+  const rows = ROWS.map((row, r) => `<g class="ht-row ht-row-${r}">${charRow(`ht-c${r}`, X, Y(r), HTML, SIZE, keptAt(r))}</g>
+    <g class="ht-v ht-v-${r}">${text(VX, Y(r) + 0.3, row.v, TYPE.lead, row.v === 'F' ? ROLE.failure : ROLE.pass, 'text-anchor="middle" font-weight="600"')}</g>
+    ${row.note ? `<g class="ht-note ht-note-${r}">${text(NX, Y(r) - 0.2, row.note, TYPE.small, ROLE.accent)}</g>` : ''}`).join('')
   root.innerHTML = frame(`
-    ${text(7, 6, WORDS.input, TYPE.small, ROLE.muted)}
-    ${text(7, 13, HTML, TYPE.body, ROLE.ink, mono)}${text(127, 13, 'F', TYPE.lead, ROLE.failure)}
-    <path d="M7 18H151" stroke="${ROLE.line}" stroke-width="0.25"/>
-    <g class="ht-work">${chars}</g>
-    <g class="ht-test">${arrow(99, 30, 119, 30)}${rect(120, 24, 25, 11)}${text(132.5, 31, WORDS.test, TYPE.small, ROLE.ink, 'text-anchor="middle"')}</g>
-    <g class="ht-first-f">${text(150, 31, 'F', TYPE.lead, ROLE.failure, 'text-anchor="middle"')}</g>
-    <g class="ht-half-p1">${text(150, 31, 'P', TYPE.lead, ROLE.pass, 'text-anchor="middle"')}</g>
-    <g class="ht-half-p2">${arrow(99, 45, 119, 45)}${text(132.5, 46, 'P', TYPE.lead, ROLE.pass, 'text-anchor="middle"')}</g>
-    <g class="ht-note-halves">${text(7, 59, WORDS.halves, TYPE.body)}</g>
-    <g class="ht-partitions">${[10, 20, 30].map(i => `<path d="M${X + i * DX - 0.6} 24V35" stroke="${ROLE.muted}" stroke-width="0.3" stroke-dasharray="1 1"/>`).join('')}</g>
-    <g class="ht-note-quarter">${text(7, 43, WORDS.quarters, TYPE.body)}</g>
-    ${candidateRow('quarter-row', HTML.slice(0, 30), 57, 'P')}
-    <g class="ht-note-middle">${text(7, 43, WORDS.middle, TYPE.body)}${text(7, 64, WORDS.discarded, TYPE.small, ROLE.muted)}</g>
-    <g class="ht-middle-f">${text(150, 31, 'F', TYPE.lead, ROLE.failure, 'text-anchor="middle"')}</g>
-    <g class="ht-final">${text(7, 49, WORDS.done, TYPE.body, ROLE.muted)}${text(66, 51, MINIMIZED, TYPE.big, ROLE.accent, mono)}${text(127, 51, 'F', TYPE.lead, ROLE.failure)}</g>
-  `)
-  const q = (s: string) => root.querySelectorAll<SVGElement>(s)
-  const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
-  const D = (k: number, f = 0.18) => Math.min(0.85, durations[k]! * f / 1000)
+    <g class="ht-legend">${text(X, 5, 'kept', TYPE.small, ROLE.accent, 'font-weight="600"')}${text(X + 10, 5, 'removed', TYPE.small, ROLE.muted, 'opacity="0.6"')}</g>
+    ${rows}
+    <path class="ht-rule" d="M${X} 59.5H154" stroke="${ROLE.line}" stroke-width="0.25"/>
+    <g class="ht-result">${text(X, 71, MINIMIZED, TYPE.big, ROLE.accent, 'font-family="var(--pm-font-mono)" font-weight="600"')}
+      ${text(VX, 70, 'F', TYPE.lead, ROLE.failure, 'text-anchor="middle" font-weight="600"')}
+      ${text(56, 66, '40 → 8 characters', TYPE.body, ROLE.ink)}${text(56, 72, '48 tests', TYPE.body, ROLE.ink)}</g>`)
+  const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
+  const T = (k: number, s: number) => at(k) / 1000 + s
   const tl = gsap.timeline()
-  gsap.set(q('.ht-work,.ht-test,.ht-first-f,.ht-half-p1,.ht-half-p2,.ht-note-halves,.ht-partitions,.ht-note-quarter,.ht-quarter-row,.ht-note-middle,.ht-middle-f,.ht-final'), { opacity: 0 })
-  tl.to(q('.ht-work'), { opacity: 1, duration: D(0) }, T(0, 0.08))
-  tl.to(q('.ht-test'), { opacity: 1, duration: D(0, 0.12) }, T(0, 0.32))
-  tl.to(q('.ht-first-f'), { opacity: 1, duration: D(0, 0.1) }, T(0, 0.53))
-  // The original characters split into the two candidate halves, preserving their order.
-  tl.to(q('.ht-first-f'), { opacity: 0, duration: D(1, 0.06) }, T(1, 0.02))
-  for (let i = 20; i < 40; i++) {
-    tl.to(q(`.ht-char-${i}`), { y: 15, duration: 0.6, ease: 'power2.inOut' }, T(1, 0.08))
-    tl.to(q(`.ht-char-${i}`), { x: -20 * DX, duration: 0.6, ease: 'power2.inOut' }, T(1, 0.24))
+  gsap.set(q('.ht-row, .ht-v, .ht-note, .ht-rule, .ht-result'), { opacity: 0 })
+  gsap.set(q('.ht-row'), { y: -2 })
+  const test = (r: number, k: number, s: number) => {
+    tl.to(q(`.ht-row-${r}`), { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, T(k, s))
+    tl.to(q(`.ht-v-${r}`), { opacity: 1, duration: 0.3 }, T(k, s + 0.75))
+    if (ROWS[r]!.note) tl.to(q(`.ht-note-${r}`), { opacity: 1, duration: 0.3 }, T(k, s + 1.1))
   }
-  tl.to(q('.ht-half-p1'), { opacity: 1, duration: D(1, 0.08) }, T(1, 0.40))
-  tl.to(q('.ht-half-p2'), { opacity: 1, duration: D(1, 0.08) }, T(1, 0.53))
-  tl.to(q('.ht-note-halves'), { opacity: 1, duration: D(1, 0.08) }, T(1, 0.65))
-  tl.to(q('.ht-half-p1,.ht-half-p2,.ht-note-halves'), { opacity: 0, duration: D(2, 0.06) }, T(2, 0.02))
-  for (let i = 20; i < 40; i++) {
-    tl.to(q(`.ht-char-${i}`), { x: 0, duration: 0.55, ease: 'power2.inOut' }, T(2, 0.06))
-    tl.to(q(`.ht-char-${i}`), { y: 0, duration: 0.55, ease: 'power2.inOut' }, T(2, 0.24))
-  }
-  tl.to(q('.ht-partitions'), { opacity: 1, duration: D(2, 0.1) }, T(2, 0.43))
-  tl.to(q('.ht-note-quarter'), { opacity: 1, duration: D(2, 0.08) }, T(2, 0.54))
-  tl.to(q('.ht-quarter-row'), { opacity: 1, duration: D(2, 0.16) }, T(2, 0.66))
-  tl.to(q('.ht-partitions,.ht-note-quarter,.ht-quarter-row'), { opacity: 0, duration: D(3, 0.07) }, T(3, 0.02))
-  tl.to(q('.ht-note-middle'), { opacity: 1, duration: D(3, 0.1) }, T(3, 0.54))
-  for (let i = 10; i < 20; i++) tl.to(q(`.ht-char-${i}`), { y: 23, opacity: 0.65, duration: D(3, 0.23), ease: 'power2.inOut' }, T(3, 0.18))
-  for (let i = 20; i < 40; i++) tl.to(q(`.ht-char-${i}`), { x: -10 * DX, duration: D(3, 0.18), ease: 'power2.inOut' }, T(3, 0.35))
-  tl.to(q('.ht-middle-f'), { opacity: 1, duration: D(3, 0.1) }, T(3, 0.59))
-  // The final result comes from later reductions, not from one untested deletion.
-  tl.to(q('.ht-work,.ht-test,.ht-middle-f,.ht-note-middle'), { opacity: 0, duration: D(4, 0.12) }, T(4, 0.08))
-  tl.to(q('.ht-final'), { opacity: 1, duration: D(4, 0.2) }, T(4, 0.31))
+  // Recap: the whole line and its two halves, as on the page before.
+  tl.to(q('.ht-legend'), { opacity: 1, duration: 0.3 }, T(0, 0.1))
+  test(0, 0, 0.2)
+  test(1, 0, 1.2)
+  test(2, 0, 2.2)
+  test(3, 1, 0.3)
+  test(4, 2, 0.3)
+  test(5, 3, 0.3)
+  test(6, 3, 2.0)
+  tl.to(q('.ht-row, .ht-v, .ht-note'), { opacity: 0.35, duration: 0.5 }, T(4, 0.2))
+  tl.to(q('.ht-rule'), { opacity: 1, duration: 0.3 }, T(4, 0.6))
+  tl.to(q('.ht-result'), { opacity: 1, duration: 0.5 }, T(4, 0.9))
   return tl
 })

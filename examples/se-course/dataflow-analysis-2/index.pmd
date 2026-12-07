@@ -78,6 +78,7 @@
         "points-before",
         "points-transform",
         "points-sequence",
+        "points-branch",
         "points-join"
       ],
       "layout": {
@@ -2495,6 +2496,25 @@
       "narrationIds": [
         "cover-n"
       ]
+    },
+    "points-branch": {
+      "id": "points-branch",
+      "sectionId": "points",
+      "title": "branch",
+      "visuals": [
+        {
+          "blockId": "points-view",
+          "visible": true,
+          "state": "branch"
+        },
+        {
+          "blockId": "points-read",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "points-branch-n"
+      ]
     }
   },
   "narrations": {
@@ -2503,7 +2523,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Suppose this assignment defines x. At the later point, which assignment could still supply x? We will follow the assignment through the control-flow graph, rather than execute the program for just one input."
+          "text": "Here is an assignment to x, D one: x equals p plus one. At the later point q, could this assignment still supply x? We will follow the assignment through the control-flow graph, rather than execute the program for just one input."
         }
       ]
     },
@@ -2512,7 +2532,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Follow the definition along a path with no further assignment to x. The definition survives to the target. This is a reaching definition: the earlier assignment can still be responsible for the variable there."
+          "text": "Follow D one along the upper route. No other assignment to x appears on it, so D one arrives at q. D one reaches q: this earlier assignment can still be responsible for x there."
         }
       ]
     },
@@ -2521,7 +2541,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Now place another assignment to x on the route. It overwrites the earlier definition on this path. Our question becomes which definitions survive the available paths, including paths that go around a loop."
+          "text": "The lower route passes D five, x equals four. D five overwrites x, so D one is killed on this route, and D five continues to q instead. Our question becomes which definitions survive the available paths, including paths that go around a loop."
         }
       ]
     },
@@ -2548,7 +2568,7 @@
       "content": [
         {
           "type": "text",
-          "text": "When s two follows s one directly, the outgoing state of the first statement is the incoming state of the next. Both labels describe the same boundary. No extra transformation happens on this straight edge."
+          "text": "When s two follows s one directly, the outgoing state of s one is the incoming state of s two: IN of s two equals OUT of s one. Both labels name the same program point."
         }
       ]
     },
@@ -2557,7 +2577,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A join has more than one incoming control-flow edge. We must combine contributions from its predecessors. This combining operation is called the meet operator. The operation depends on the analysis; for reaching definitions, it is union."
+          "text": "At a join, s two has two predecessors, s one and s three. Their contributions must be combined: IN of s two is OUT of s one meet OUT of s three. The meet operator depends on the analysis, for example union or intersection; for reaching definitions it is union."
         }
       ]
     },
@@ -2593,7 +2613,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Two kinds of constraints determine the result. A statement constrains how its input becomes its output. Control flow constrains how the states of connected points relate. Solving them together gives the analysis."
+          "text": "Two kinds of constraints determine the result. Statements constrain how an input becomes an output: these are the transfer functions. The flows of control constrain how the states of connected points relate. Solving them together gives the analysis."
         }
       ]
     },
@@ -2656,7 +2676,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Between blocks, a join combines predecessor outputs before applying the block transfer. The meet operator summarizes the contributions of the incoming paths. Its concrete operation is chosen for the analysis."
+          "text": "Between blocks, a join combines predecessor outputs before applying the block transfer. IN of B is the meet over the OUT sets of all predecessors P of B. The meet operator summarizes the contributions of the incoming paths."
         }
       ]
     },
@@ -2710,7 +2730,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Consider the set containing D one, D three and D four. Each member gets its own fixed position. A definition belongs to the set or it does not; the vector only records that membership."
+          "text": "Consider the set S containing D one, D three and D four. Each member keeps its own card and its own fixed position; the other definitions are not in S."
         }
       ]
     },
@@ -2719,7 +2739,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Read the positions from D one on the left to D eight on the right. The selected definitions become one, and the others become zero. This gives one zero one one zero zero zero zero."
+          "text": "Give each definition one bit, D one on the left to D eight on the right. The cells of the members become one, and the others stay zero. S becomes one zero one one zero zero zero zero."
         }
       ]
     },
@@ -2728,7 +2748,7 @@
       "content": [
         {
           "type": "text",
-          "text": "To combine alternatives, take the bitwise OR. A position is one if either incoming vector contains its definition. This is the same set union we will use at a control-flow merge."
+          "text": "To combine two sets, take the bitwise OR. Under S, write the vector for D three, D four, D five and D six. A position is one if either vector has a one there. The result is one zero one one one one zero zero. This is the set union we will use at a control-flow merge."
         }
       ]
     },
@@ -2746,7 +2766,7 @@
       "content": [
         {
           "type": "text",
-          "text": "D seven redefines x. Remove the incoming x definition D one. The kill set also contains D five, another x definition in the program, even though D five is not in this particular incoming set."
+          "text": "D seven redefines x. D one, the incoming x definition, is pulled into the kill set and removed. The kill set also contains D five, another x definition in the program, even though D five is not in this incoming set. D three and D four pass through unchanged."
         }
       ]
     },
@@ -2872,7 +2892,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here is the program as a control-flow graph. Read D one and D two in B one, D three and D four in B two, D five and D six on the left, D seven on the right, and D eight after the merge."
+          "text": "Here is the program: a do-while loop with an if-else inside, and on the right its control-flow graph. D one and D two are in B one, D three and D four in B two, D five and D six on the left in B four, D seven on the right in B three, and D eight after the merge in B five. The break leaves the loop from B three."
         }
       ]
     },
@@ -2944,7 +2964,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The first sweep computed the left branch after visiting B two. Follow D five and D six around the back edge. They must be included when B two is visited again."
+          "text": "The second sweep starts again at B one, which does not change. Now B two. Its predecessor B four was computed after B two in the first sweep. Follow B four’s output around the back edge: D three, D four, D five and D six."
         }
       ]
     },
@@ -2953,7 +2973,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Union the output of B one with the output of B four. The input of B two now contains D one through D six. The bit vector is one one one one one one zero zero."
+          "text": "Union the output of B one with the output of B four. The input of B two now contains D one through D six: one one one one one one zero zero."
         }
       ]
     },
@@ -2962,7 +2982,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Apply the fixed summary for B two. Its y assignment kills D two. The other incoming definitions survive unless they are overwritten by this block."
+          "text": "Apply the fixed summary for B two. Its kill set is D two, the other definition of y, so D two is removed from the input. The other incoming definitions survive."
         }
       ]
     },
@@ -2971,7 +2991,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Generate D three and D four, which are already included in this incoming set. The new output is D one, D three, D four, D five and D six. Compared with pass one, D five and D six are new."
+          "text": "Generate D three and D four, which are already present. The new output is one zero one one one one zero zero. Compared with the first sweep, D five and D six are new."
         }
       ]
     },
@@ -3088,7 +3108,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An additional definition either survives the fixed transfer or is killed. Watch D six travel through to the output, then watch D one be removed by the fixed kill set. D seven, the generated definition, remains present throughout."
+          "text": "In the second sweep, B three receives two more facts: D five and D six. The transfer is the same as before. D six defines z, so it survives to the output, next to the generated D seven. D five defines x, so the fixed kill set removes it."
         }
       ]
     },
@@ -3097,7 +3117,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Starting from empty outputs, this propagation makes each output grow or remain unchanged across iterations. A membership can change from zero to one; it does not later change back to zero. This is growth of analysis sets across sweeps."
+          "text": "Look at OUT of B three after each pass. Between pass one and pass two, the D six position changes from zero to one; afterwards it stays one. A fact added to an OUT set stays there, through gen or as a survivor, so OUT never shrinks: zero to one, or one to one."
         }
       ]
     },
@@ -3106,7 +3126,7 @@
       "content": [
         {
           "type": "text",
-          "text": "There are finitely many program definitions and finitely many blocks. The analysis therefore has only finitely many memberships to add. Eventually a full sweep adds none, and the iterative algorithm terminates."
+          "text": "The set of facts is finite: here, eight definitions. Since OUT sets only grow within this finite set, there must be a pass during which nothing is added to any OUT. Then the algorithm terminates."
         }
       ]
     },
@@ -3115,7 +3135,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Why is it safe to stop when a complete sweep changes no OUT set? Start with those stable outgoing sets. Every predecessor will contribute the same facts on another sweep."
+          "text": "Is it safe to stop when no OUT set changes during a full sweep? Look at the loop condition: we stop exactly when a sweep changes no OUT."
         }
       ]
     },
@@ -3124,7 +3144,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The input of each block is a union of predecessor outputs. If those outputs are unchanged, the union is unchanged as well. Therefore every input set will stay the same."
+          "text": "Each IN is the union of predecessor OUTs. So the INs will not change if the OUTs do not change."
         }
       ]
     },
@@ -3133,7 +3153,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The transfer functions are fixed, so unchanged inputs reproduce unchanged outputs. Another sweep would repeat the same calculation. This is an analysis fixed point, even when the program itself can keep looping."
+          "text": "Each OUT is computed from IN with fixed gen and kill sets. So the OUTs will not change if the INs do not change. Another sweep would repeat the same calculation: the analysis has reached a fixed point."
         }
       ]
     },
@@ -3170,6 +3190,15 @@
         {
           "type": "text",
           "text": "Dataflow Analysis 2: Reaching Definitions. The question for today: which assignment can reach this point?"
+        }
+      ]
+    },
+    "points-branch-n": {
+      "id": "points-branch-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "At a branch, s one has two successors. The same outgoing state flows along both edges, so IN of s two and IN of s three both equal OUT of s one."
         }
       ]
     }
@@ -3245,6 +3274,9 @@
           "id": "sequence"
         },
         {
+          "id": "branch"
+        },
+        {
           "id": "join"
         }
       ],
@@ -3252,6 +3284,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          5000,
           5000,
           5000,
           5000,

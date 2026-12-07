@@ -1,25 +1,48 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { TYPE, ROLE, frame, text, rect, group, chip, arrow, tools } from './kit.ts'
+import { TYPE, ROLE, frame, text, card, group, dot, arrow, edge, tools } from './kit.ts'
 
+// Three panels side by side: a straight sequence, a branch, a join.
+// Each statement is a card; a dot is a state sitting on a program point.
+const S = (x: number, y: number, label: string, cls = '') => group(cls, `${card(x, y, 22, 10)}${text(x + 11, y + 6.6, label, 'rd-mono', TYPE.lead, 'middle')}`)
+const panel = (x: number, label: string, cls: string) => group(cls, `${edge(`M${x} 13H${x + 46}`, '', ROLE.line)}${text(x, 9.5, label, 'rd-heavy', TYPE.lead)}`)
 export default gsapScene(ctx => {
-  const { root }=ctx
-  frame(root,`${text(5,8,'Program point','rd-muted',TYPE.lead)}
-    ${text(6,20,'IN[s1]','rd-mono',TYPE.body)}${rect(36,24,36,12)}${text(64,32,'s1','rd-mono',TYPE.lead,'middle')}
-    ${arrow('M54 17V24',54,24,'pt-in')}${group('pt-out',`${arrow('M54 36V43',54,43,'pt-out-edge')}${text(6,43,'OUT[s1]','rd-mono',TYPE.body)}`)}
-    ${group('pt-state',`<circle cx="54" cy="14" r="1.6" fill="${ROLE.fact}"/>`)}${text(61,16,'state','rd-fact',TYPE.small)}
-    ${group('pt-second',`${rect(36,52,36,12)}${text(64,60,'s2','rd-mono',TYPE.lead,'middle')}${text(6,52,'IN[s2]','rd-mono',TYPE.body)}${text(6,73,'OUT[s2]','rd-mono',TYPE.body)}${arrow('M54 43V52',54,52,'pt-link')}${arrow('M54 64V73',54,73,'pt-out2')}`)}
-    ${group('pt-join',`${text(104,8,'Merge','rd-heavy',TYPE.lead)}${rect(94,16,23,10)}${text(105.5,23,'P1','rd-mono',TYPE.body,'middle')}${rect(133,16,23,10)}${text(144.5,23,'P2','rd-mono',TYPE.body,'middle')}${arrow('M105 26L125 43',125,43,'pt-left')}${arrow('M145 26L125 43',125,43,'pt-right')}${rect(113,43,24,12)}${text(125,51,'s','rd-mono',TYPE.lead,'middle')}${text(125,67,'IN[s] = meet(OUT[P])','rd-mono',TYPE.small,'middle')}`)}
-    ${chip(99,29,'a','pt-a',ROLE.fact,10)}${chip(139,29,'b','pt-b',ROLE.fact,10)}`)
-  const {tl,q,T,D,hideAtStart,show,move,draw}=tools(ctx)
-  hideAtStart('.pt-out,.pt-second,.pt-join,.pt-a,.pt-b')
-  draw('.pt-in',0,.08)
-  move('.pt-state',0,28,1,.08)
-  show('.pt-out',1,.27)
-  show('.pt-second',2,.03)
-  move('.pt-state',0,55,2,.18)
-  tl.to(q('.pt-state'),{opacity:0,duration:D(3,.06)},T(3,0))
-  show('.pt-join',3,.10)
-  show('.pt-a',3,.11);move('.pt-a',16,8,3,.20)
-  show('.pt-b',3,.36);move('.pt-b',-14,8,3,.44)
+  const { root } = ctx
+  frame(root, `
+    ${panel(4, 'Sequence', 'pt-p1')}
+    ${S(16, 24, 's1')}
+    ${arrow('M27 16V24', 27, 24, 'pt-in')}
+    ${group('pt-point', `${edge('M30 18H36', '', ROLE.muted)}${text(37, 19.2, 'program point', 'rd-muted', TYPE.small)}`)}
+    ${text(14, 19.2, 'IN[s1]', 'rd-mono', TYPE.body, 'end')}
+    ${group('pt-out', `${arrow('M27 34V44', 27, 44, 'pt-out-edge')}${text(25, 40.6, 'OUT[s1]', 'rd-mono', TYPE.body, 'end')}`)}
+    ${group('pt-second', `${S(16, 44, 's2')}${arrow('M27 54V62', 27, 62, 'pt-out2')}${text(29, 40.6, '= IN[s2]', 'rd-mono rd-accent', TYPE.body)}${text(4, 70, 'IN[s2] = OUT[s1]', 'rd-mono rd-accent', TYPE.body)}`)}
+    ${dot(27, 17, 'pt-state')}
+    ${group('pt-branch', `${panel(57, 'Branch', '')}${S(69, 24, 's1')}${S(58, 46, 's2')}${S(82, 46, 's3')}${arrow('M76 34L69 46', 69, 46, '')}${arrow('M84 34L93 46', 93, 46, '')}
+      ${text(57, 64, 'IN[s2] = IN[s3]', 'rd-mono rd-accent', TYPE.body)}${text(57, 70, '      = OUT[s1]', 'rd-mono rd-accent', TYPE.body)}`)}
+    ${dot(80, 36, 'pt-b-left')}${dot(80, 36, 'pt-b-right')}
+    ${group('pt-join', `${panel(110, 'Join', '')}${S(110, 24, 's1')}${S(134, 24, 's3')}${S(122, 46, 's2')}${arrow('M121 34L129 46', 129, 46, '')}${arrow('M145 34L137 46', 137, 46, '')}
+      ${text(110, 64, 'IN[s2] =', 'rd-mono rd-accent', TYPE.body)}${text(110, 70, 'OUT[s1] ∧ OUT[s3]', 'rd-mono rd-accent', TYPE.body)}`)}
+    ${dot(121, 36, 'pt-j-left')}${dot(145, 36, 'pt-j-right', ROLE.ok)}
+    ${group('pt-meet', `${card(128, 1, 30, 9, '', ROLE.accent)}${text(143, 7.3, '∧ meet: ∪, ∩, …', 'rd-accent', TYPE.small, 'middle')}`)}`)
+  const { tl, hideAtStart, show, hide, move, draw } = tools(ctx)
+  hideAtStart('.pt-out,.pt-second,.pt-branch,.pt-b-left,.pt-b-right,.pt-join,.pt-j-left,.pt-j-right,.pt-meet')
+  draw('.pt-in', 0, .08)
+  // transform: the state passes through s1 and lands on the point after it.
+  move('.pt-state', 0, 22, 1, .08, .7)
+  show('.pt-out', 1, .30)
+  // sequence: s2 hangs from the same point, which gets its second name.
+  show('.pt-second', 2, .06)
+  move('.pt-state', 0, 42, 2, .24, .6)
+  // branch: the state is copied to both successors.
+  hide('.pt-state', 3, 0)
+  show('.pt-branch', 3, .06)
+  show('.pt-b-left,.pt-b-right', 3, .22)
+  move('.pt-b-left', -11, 9, 3, .28, .6)
+  move('.pt-b-right', 13, 9, 3, .28, .6)
+  // join: two different states meet at s2's input.
+  show('.pt-join', 4, .06)
+  show('.pt-j-left,.pt-j-right', 4, .20)
+  move('.pt-j-left', 8, 9, 4, .26, .6)
+  move('.pt-j-right', -8, 9, 4, .40, .6)
+  show('.pt-meet', 4, .58)
   return tl
 })

@@ -12,6 +12,9 @@ export const rowY = (i:number) => 19 + i*7.2
 export const factTable = (snapshots:Snapshot[], prefix:string, sets=false) => {
  // Each monospace letter occupies exactly the corresponding bit's column.
  let html = text(cellX.input,5.5,WORDS.variables,'df-muted df-mono',TYPE.small) + text(cellX.output,5.5,WORDS.variables,'df-muted df-mono',TYPE.small) + text(cellX.input,11.5,WORDS.input,'df-accent',TYPE.small) + text(cellX.output,11.5,WORDS.output,'df-accent',TYPE.small)
+ // Marks sit behind the cells: accent for a value that just changed, ok for a value found equal.
+ for(const [i,b] of BLOCKS.entries()) for(const field of ['input','output'] as const) for(const [kind,fill,stroke] of [['mark','var(--pm-color-accent-soft)',ROLE.accent],['same','var(--pm-color-ok-soft)',ROLE.ok]] as const)
+  html += `<rect class="${prefix}-${kind} ${prefix}-${kind}-${field}-${b.id}" x="${cellX[field]-1.2}" y="${rowY(i)-3.5}" width="${sets?22:14.6}" height="4.9" rx=".8" fill="${fill}" stroke="${stroke}" stroke-width=".3"/>`
  for(const [i,b] of BLOCKS.entries()){
   html += text(101,rowY(i),b.id,'df-muted',TYPE.small)
   for(const field of ['input','output'] as const){
@@ -39,12 +42,16 @@ export const animateTable = (clock:Clock, snapshots:Snapshot[], prefix:string, o
    if(k===0){old=current;return}
    tl.to(q(old),{opacity:0,duration:.14},T(k,offsets[k]??.66))
    tl.to(q(current),{opacity:1,duration:.26},T(k,(offsets[k]??.66)+.06))
+   // The changed cell is marked for the rest of its state.
+   const mark=q(`.${prefix}-mark-${field}-${b.id}`)
+   tl.to(mark,{opacity:1,duration:.26},T(k,(offsets[k]??.66)+.06))
+   if(k+1<snapshots.length)tl.to(mark,{opacity:0,duration:.14},T(k+1,0))
    old=current
   })
  }
 }
 export const initTable = ({gsap}:Ctx,{q}:Clock,prefix:string) => {
- gsap.set(q(`.${prefix}-value`),{opacity:0})
+ gsap.set(q(`.${prefix}-value,.${prefix}-mark,.${prefix}-same`),{opacity:0})
  for(const b of BLOCKS) for(const field of ['input','output']) gsap.set(q(`.${prefix}-${field}-${b.id}-0`),{opacity:1})
 }
 export const cursor = (cls:string) => rect(0,0,1,1,cls,'none')
@@ -116,3 +123,6 @@ export const travelDemand = (ctx:Ctx,clock:Clock,cls:string,id:string,k:number,l
  clock.tl.to(clock.q(`.${cls}`),{motionPath:{path:routes[id],alignOrigin:[.5,.5]},duration,ease:'power2.inOut'},clock.T(k,.14))
  clock.tl.to(clock.q(`.${cls}`),{opacity:0,duration:.15},clock.T(k,.45))
 }
+// Marks a set of cells at once, e.g. every IN that changed in a sweep, or every IN found equal.
+export const markCells = (clock:Clock, prefix:string, kind:'mark'|'same', cells:[('input'|'output'),string][], k:number, f=.2, stagger=0) =>
+ cells.forEach(([field,id],i)=>clock.tl.to(clock.q(`.${prefix}-${kind}-${field}-${id}`),{opacity:1,duration:.26},clock.T(k,f+i*stagger)))

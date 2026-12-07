@@ -1,36 +1,37 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
+import { apply, rulesFrame, rulesSetup, SLOTS } from './rules.ts'
+import type { Rule } from './rules.ts'
 
-// Source pp.35–39, using its idealized arithmetic. The denominator is isolated before the undefined result.
-const WORDS = { numerator: 'Numerator', denominator: 'Denominator', result: 'Result', question: 'Zero: numerator or denominator?', rules: '− / − = +;  + / − = −', zero: '0 / − = 0', undefined: 'undefined', error: 'Division by zero' }
+// The division rules of the sign analysis (idealized arithmetic). The denominator is marked before ⊥ appears.
+const RULES: Rule[] = [
+  { a: '+', op: '/', b: '+', r: '+' },
+  { a: '−', op: '/', b: '−', r: '+' },
+  { a: '+', op: '/', b: '−', r: '−' },
+  { a: '0', op: '/', b: '−', r: '0' },
+  { a: '⊤', op: '/', b: '0', r: '⊥', danger: true },
+]
+
 export default gsapScene(ctx => {
   const { root, gsap } = ctx
-  frame(root,
-    text(51, 15, WORDS.numerator, 'df-muted', TYPE.small, 'middle') + text(86, 15, WORDS.denominator, 'df-muted', TYPE.small, 'middle') + text(138, 15, WORDS.result, 'df-muted', TYPE.small, 'middle') +
-    rect(44, 26, 14, 13) + rect(79, 26, 14, 13) + text(68, 35, '/', '', TYPE.big, 'middle') + rect(131, 26, 14, 13) +
-    arrow('M100 32.5H125', 125, 32.5, 'div-evaluate', ROLE.accent, 'right') +
-    chip(9, 28, '?', 'div-numerator', ROLE.abstract) + chip(26, 28, '?', 'div-denominator', ROLE.abstract) +
-    group('div-result', text(138, 35.2, '+', 'df-heavy', TYPE.lead, 'middle')) +
-    group('div-question', text(80, 58, WORDS.question, 'df-accent', TYPE.lead, 'middle')) +
-    group('div-rules', text(80, 58, WORDS.rules, 'df-mono', TYPE.lead, 'middle')) +
-    group('div-zero', text(80, 58, WORDS.zero, 'df-mono', TYPE.lead, 'middle')) +
-    group('div-undefined', text(137, 47, WORDS.undefined, 'df-muted', TYPE.small, 'middle') + text(80, 66, WORDS.error, 'df-danger df-heavy', TYPE.lead, 'middle')) +
-    group('div-cause', `<rect x="77" y="24" width="18" height="17" rx="3" fill="none" stroke="${ROLE.danger}" stroke-width=".8"/>`))
-  const { tl, q, T, D, hideAtStart, show, hide, move, draw } = tools(ctx)
-  hideAtStart('.div-result, .div-rules, .div-zero, .div-undefined, .div-cause')
-  gsap.set(q('.div-evaluate .df-shaft'), { drawSVG: '0%' }); gsap.set(q('.div-evaluate .df-head'), { opacity: 0 })
-  move('.div-numerator', 36, 0, 0, .1); move('.div-denominator', 54, 0, 0, .1)
+  frame(root, rulesFrame('div', RULES, 'c = a / b', '/', ['numerator', 'denominator', 'result']) +
+    group('div-question', text(110, 58, 'Which operand makes it undefined?', 'df-accent', TYPE.body, 'middle')) +
+    group('div-cause', `<rect x="${SLOTS.b - 1.6}" y="${SLOTS.y - 1.6}" width="${SLOTS.w + 3.2}" height="${SLOTS.h + 3.2}" rx="3" fill="none" stroke="${ROLE.danger}" stroke-width=".8"/>`) +
+    group('div-undefined', text(110, 58, 'Division by zero', 'df-danger df-heavy', TYPE.lead, 'middle') + text(110, 66, '⊥ = undefined', 'df-muted', TYPE.body, 'middle')))
+  const t = tools(ctx)
+  const { tl, hideAtStart, hide, show } = t
+  rulesSetup('div', RULES, t, root, gsap)
+  hideAtStart('.div-cause, .div-undefined')
+  // nonzero: three rules with nonzero denominators, one after another
   hide('.div-question', 1, 0)
-  tl.set(q('.div-numerator text, .div-denominator text'), { textContent: '+' }, T(1, .12))
-  draw('.div-evaluate', 1, .2); show('.div-result', 1, .38); show('.div-rules', 1, .39)
-  hide('.div-result, .div-rules', 2, 0)
-  tl.set(q('.div-numerator text'), { textContent: '0' }, T(2, .12)); tl.set(q('.div-denominator text'), { textContent: '−' }, T(2, .12))
-  tl.set(q('.div-result text'), { textContent: '0' }, T(2, .32)); show('.div-result', 2, .34); show('.div-zero', 2, .36)
-  hide('.div-result, .div-zero', 3, 0)
-  tl.set(q('.div-numerator text'), { textContent: '⊤' }, T(3, .12)); tl.set(q('.div-denominator text'), { textContent: '0' }, T(3, .12))
-  show('.div-cause', 3, .17)
-  tl.to(q('.div-denominator rect'), { stroke: ROLE.danger, duration: D(3, .13) }, T(3, .19))
-  tl.to(q('.div-evaluate .df-shaft, .div-evaluate .df-head'), { stroke: ROLE.danger, duration: D(3, .14) }, T(3, .26))
-  tl.set(q('.div-result text'), { textContent: '⊥', fill: ROLE.danger }, T(3, .38)); show('.div-result', 3, .39); show('.div-undefined', 3, .4)
+  apply('div', 0, 1, .04, t)
+  apply('div', 1, 1, .34, t, 0)
+  apply('div', 2, 1, .64, t, 1)
+  // zero-numerator
+  apply('div', 3, 2, .04, t, 2)
+  // zero-denominator: the zero denominator is marked first, then the undefined result follows from it
+  apply('div', 4, 3, .04, t, 3, .2)
+  show('.div-cause', 3, .26)
+  show('.div-undefined', 3, .7, { y: 2 })
   return tl
 })

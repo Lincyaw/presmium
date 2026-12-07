@@ -111,3 +111,19 @@ The final candidate is rebuilt only after this batch of corrections is complete.
 Final delivery: 144 rest frames and 154 timed samples were independently read, with no confirmed P0/P1/P2. Two complete real transition scans checked all71changes and each returned0errors/0unchecked. Final reverse pairs total71; remaining raster differences are at most41pixels above8/255 out of748946pixels. PPTX/PDF have72step pages, with72PowerPoint notes; exported PDF was reopened and sampled. Repository test suites were not run.
 
 Workspace export declares web/slides, matching the classroom-course environment. An unused lecture declaration caused a CI provider lookup failure even though the single-document --to web,slides build passed; a scoped workspace build now verifies this composition. This metadata-only correction leaves the scene bundle and all72scripts unchanged. All298pictures were recaptured:265byte-identical and33with maximum channel difference7/255.
+
+## H3. Animation and content revision
+
+This section supersedes the page table (E) where they differ. Page list and step count (17 pages, 72 steps) unchanged.
+
+- `old-value` (pp3–7): register R never empties; a copy of v = 3 travels from point p to `use(v)` before `exit`. Added the register context of p7: all registers full, need one (`All full`, three slots, two holding `…`). `route` is three numbered cards.
+- `witness` (pp3–7): both paths end at `use(v)` and `exit`; the redefinition `v = 2` is a statement box on the second path, labelled `redefined before use`. The stopped old value turns danger; the new value (category-2) continues to the read.
+- `backward` (pp11–15): source picture restored: P (`v = 3`) → B (`?`) → S1 (`… = v`), S2 (`… …`). `OUT[B] = ∪ IN[S]` formula card (p12). `direction` ends on `IN[B] = {?}` (p14).
+- `bits` (p8): general fact `V1, V2, …, V100 → 100 bits` and bit positions 1–7 (bit i from the left ↔ variable i). The set `{p}` stays; a copy carries its membership.
+- `block-effects` (pp16–23): source's accumulating answers restored. Left: fixed P/B/S1/S2 picture with `OUT[B] = {v}`; right: four numbered cards, filled one per step and kept. The demand rises from OUT[B]; it crosses B (cases 1, 2), stops at the definition (case 3), or stops and restarts from the read (case 4).
+- `order` (pp24–28): cases 5 and 6 numbered after the four cards. The demand rises in its own lane at the right of each block, last statement first; `rule` card: read before any definition in B → v ∈ IN[B].
+- `transfer` (pp12, 27–28): the block's code is inside B; `k = v` is inserted above `v = 2` in `generate`. The formula card grows: `IN[B] = ?` → `OUT[B] − def_B = { }` → `use_B ∪ (OUT[B] − def_B) = {v}` → both equations.
+- `algorithm` (pp29–33): the source's INPUT/OUTPUT/METHOD listing, one highlighted part per step (initialization, OUT line, IN line, while test with its loop), next to one block B with successor sets rising into OUT[B] and through B into IN[B].
+- Iteration tables (`first-sweep`, `second-sweep`, `convergence`): the cell a step changes is marked (accent) for the rest of that step; `changed` marks all IN that changed in the sweep (all five, then IN[B4]); `compare` marks all five IN as equal (ok), kept in `stop` (pp53, 71, 89 highlight the same cells).
+- `takeaway`: x and y travel down separate lanes of B4 to their first statement; the answer stays while the five rule cards line up below, ending at register reuse.
+- Kept: `cover`, `local-facts`, `source-cfg`, `block-sets`, `loop-demand`, `result`.

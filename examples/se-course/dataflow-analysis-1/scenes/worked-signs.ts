@@ -23,11 +23,12 @@ export default gsapScene(ctx => {
     group('wk-operator', text(132, 31, '+', 'df-mono', TYPE.lead, 'middle') + arrow('M131 35V39', 131, 39, 'wk-result-arrow', ROLE.accent)) +
     group('wk-denominator', `<rect x="138" y="24.8" width="14" height="8.6" rx="2" fill="none" stroke="${ROLE.danger}" stroke-width=".8"/>`) +
     token(88, Y(1), '−', 'wk-index-y', ROLE.negative) + token(88, Y(3), '⊤', 'wk-index-a') +
+    token(88, Y(6), '⊥', 'wk-p', ROLE.danger) + token(88, Y(7), '⊥', 'wk-q', ROLE.danger) +
     group('wk-index-labels', text(110, Y(6), WORDS.indexY, 'df-muted', TYPE.small) + text(110, Y(7), WORDS.indexA, 'df-muted', TYPE.small)))
   // Operand and index copies deliberately depart from the still-visible source sign.
   root.querySelectorAll('.wk-use, .wk-index-y, .wk-index-a').forEach(el => el.setAttribute('data-behind', ''))
   const { tl, q, T, D, hideAtStart, show, hide } = tools(ctx)
-  hideAtStart('.wk-constant, .wk-use, .wk-output, .wk-operator, .wk-denominator, .wk-index-y, .wk-index-a, .wk-index-labels')
+  hideAtStart('.wk-constant, .wk-use, .wk-output, .wk-operator, .wk-denominator, .wk-index-y, .wk-index-a, .wk-index-labels, .wk-p, .wk-q')
   for (let i = 0; i < 3; i++) {
     show(`.wk-constant-${i}`, 0, .02 + .06 * i)
     tl.to(q(`.wk-constant-${i}`), { x: 38, duration: D(0, .18), ease: 'power2.inOut' }, T(0, .11 + .06 * i))
@@ -47,9 +48,13 @@ export default gsapScene(ctx => {
   })
   hide('.wk-c-left, .wk-c-right, .wk-operator, .wk-denominator', 4, 0)
   tl.to(q('.wk-highlight'), { attr: { y: Y(6)-4.9, height: 15 }, duration: D(4, .16), ease: 'power2.inOut' }, T(4, .02))
-  show('.wk-index-y', 4, .07); show('.wk-index-a', 4, .12)
-  tl.to(q('.wk-index-y'), { x: 55, y: Y(6)-Y(1), duration: D(4, .22), ease: 'power2.inOut' }, T(4, .12))
-  tl.to(q('.wk-index-a'), { x: 55, y: Y(7)-Y(3), duration: D(4, .22), ease: 'power2.inOut' }, T(4, .17))
-  show('.wk-index-labels', 4, .43)
+  // Each index is checked in turn: its sign is carried to the check, then the access is marked undefined.
+  show('.wk-index-labels', 4, .05)
+  show('.wk-index-y', 4, .07)
+  tl.to(q('.wk-index-y'), { x: 55, y: Y(6)-Y(1), duration: D(4, .2), ease: 'power2.inOut' }, T(4, .1))
+  show('.wk-p', 4, .34, { x: 6 })
+  show('.wk-index-a', 4, .44)
+  tl.to(q('.wk-index-a'), { x: 55, y: Y(7)-Y(3), duration: D(4, .2), ease: 'power2.inOut' }, T(4, .47))
+  show('.wk-q', 4, .71, { x: 6 })
   return tl
 })

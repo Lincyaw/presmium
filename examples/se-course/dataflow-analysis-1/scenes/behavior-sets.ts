@@ -1,32 +1,49 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
+import { card, frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 
-const LABEL = { truth: 'Truth', estimate: 'Behavior estimate', sound: 'Sound', covering: 'Truth ⊆ estimate', fp: 'False positives', complete: 'Complete', contained: 'Estimate ⊆ truth', fn: 'False negatives', prefer: 'Keep every possibility', accept: 'Accept extra reports' }
+// Nested sets: Sound ⊇ Truth ⊇ Complete. The sound estimate grows out of the truth outline and the complete one
+// shrinks inside it, so both are read against the same fixed truth. Areas are not measured counts.
+const TRUTH = { cx: 54, cy: 46, rx: 28, ry: 22 }
+const SOUND = { cx: 46, cy: 40, rx: 42, ry: 32 }
+const COMPLETE = { cx: 62, cy: 52, rx: 13, ry: 11 }
+const ell = (cls: string, g: typeof TRUTH, fill: string, stroke: string, sw = .6) => `<ellipse class="${cls}" cx="${g.cx}" cy="${g.cy}" rx="${g.rx}" ry="${g.ry}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+const ROWS = [
+  { cls: 'bs-row-truth', head: 'Truth', sub: 'all possible true behaviors', tone: 'df-heavy' },
+  { cls: 'bs-row-sound', head: 'Sound ⊇ Truth', sub: 'over-approximate', tone: 'df-heavy' },
+  { cls: 'bs-row-complete', head: 'Complete ⊆ Truth', sub: 'under-approximate', tone: 'df-heavy' },
+]
 
 export default gsapScene(ctx => {
-  const points = [[32,39],[41,47],[51,35],[61,49],[70,39]]
   frame(ctx.root,
-    group('bs-truth', `<ellipse cx="51" cy="37" rx="27" ry="22" fill="var(--pm-color-category-1-soft)" stroke="${ROLE.concrete}" stroke-width=".6"/>` + text(51, 22, LABEL.truth, '', TYPE.lead, 'middle') + points.map(([x,y],i)=>`<circle class="bs-point bs-point-${i}" cx="${x}" cy="${y}" r="1.5" fill="${ROLE.concrete}"/>`).join('')) +
-    `<ellipse class="bs-estimate" cx="51" cy="37" rx="27" ry="22" fill="none" stroke="${ROLE.abstract}" stroke-width=".9"/>` +
-    group('bs-estimate-label', text(51, 72, LABEL.estimate, 'df-muted', TYPE.small, 'middle')) +
-    group('bs-sound', text(100, 19, LABEL.sound, 'df-heavy', TYPE.lead) + text(100, 30, LABEL.covering, '', TYPE.body)) +
-    group('bs-fp', `<circle cx="17" cy="37" r="2.1" fill="${ROLE.warn}"/>` + text(100, 47, LABEL.fp, 'df-warn', TYPE.body)) +
-    group('bs-complete', text(100, 19, LABEL.complete, 'df-heavy', TYPE.lead) + text(100, 30, LABEL.contained, '', TYPE.body)) +
-    group('bs-fn', text(100, 47, LABEL.fn, 'df-danger', TYPE.body)) +
-    group('bs-tradeoff', text(100, 59, LABEL.prefer, '', TYPE.small) + text(100, 67, LABEL.accept, 'df-muted', TYPE.small)))
-  const { tl, q, T, D, hideAtStart, show, hide } = tools(ctx)
-  hideAtStart('.bs-truth,.bs-estimate,.bs-estimate-label,.bs-sound,.bs-fp,.bs-complete,.bs-fn,.bs-tradeoff')
-  show('.bs-truth', 0, .08)
-  show('.bs-estimate,.bs-estimate-label', 1, .02)
-  tl.to(q('.bs-estimate'), { attr: { rx:40, ry:30 }, duration:D(1,.22), ease:'power2.inOut' }, T(1,.12))
-  show('.bs-sound', 1, .37); show('.bs-fp', 1, .53)
-  hide('.bs-sound,.bs-fp', 2, 0)
-  tl.to(q('.bs-estimate'), { attr: { rx:15, ry:12 }, duration:D(2,.22), ease:'power2.inOut' }, T(2,.12))
-  tl.to(q('.bs-point-0,.bs-point-1,.bs-point-3,.bs-point-4'), { fill:ctx.color('danger'), duration:D(2,.12) }, T(2,.36))
-  show('.bs-complete', 2, .4); show('.bs-fn', 2, .57)
-  hide('.bs-complete,.bs-fn', 3, 0)
-  tl.to(q('.bs-estimate'), { attr: { rx:40, ry:30 }, duration:D(3,.22), ease:'power2.inOut' }, T(3,.12))
-  tl.to(q('.bs-point-0,.bs-point-1,.bs-point-3,.bs-point-4'), { fill:ctx.color('category-1'), duration:D(3,.12) }, T(3,.36))
-  show('.bs-sound', 3, .4); show('.bs-fp', 3, .52); show('.bs-tradeoff', 3, .69)
+    ell('bs-sound', TRUTH, 'var(--pm-color-warn-soft)', ROLE.abstract, .8) +
+    ell('bs-truth', TRUTH, 'var(--pm-color-category-1-soft)', ROLE.concrete) +
+    ell('bs-complete', TRUTH, 'var(--pm-color-category-1-soft)', ROLE.abstract, .8) +
+    group('bs-sound-label', text(46, 15, 'Sound', 'df-heavy', TYPE.body, 'middle')) +
+    group('bs-truth-label', text(54, 31, 'Truth', 'df-heavy', TYPE.body, 'middle')) +
+    group('bs-complete-label', text(62, 53.2, 'Complete', 'df-heavy', TYPE.small, 'middle')) +
+    group('bs-fp', text(15, 44, 'False', 'df-warn df-heavy', TYPE.small, 'middle') + text(15, 49, 'positives', 'df-warn df-heavy', TYPE.small, 'middle')) +
+    group('bs-fn', text(38, 52, 'False', 'df-danger df-heavy', TYPE.small, 'middle') + text(38, 57, 'negatives', 'df-danger df-heavy', TYPE.small, 'middle')) +
+    ROWS.map((r, i) => group(r.cls, text(97, 10 + i * 15, r.head, r.tone, TYPE.lead) + text(97, 16 + i * 15, r.sub, 'df-muted', TYPE.small))).join('') +
+    group('bs-row-sound-fp', text(127, 16 + 15, '· false positives', 'df-warn', TYPE.small)) +
+    group('bs-row-complete-fn', text(128, 16 + 30, '· false negatives', 'df-danger', TYPE.small)) +
+    group('bs-useful', card(96, 55, 60, 17, '', 'var(--pm-color-accent-soft)', ROLE.accent, .5) + text(126, 62, 'Mostly give up completeness', 'df-accent df-heavy', TYPE.body, 'middle') + text(126, 68.5, 'sound, not fully precise', '', TYPE.body, 'middle')))
+  const { tl, q, T, D, hideAtStart, show } = tools(ctx)
+  hideAtStart('.bs-truth,.bs-truth-label,.bs-row-truth,.bs-sound,.bs-complete,.bs-sound-label,.bs-complete-label,.bs-fp,.bs-fn,.bs-row-sound,.bs-row-complete,.bs-row-sound-fp,.bs-row-complete-fn,.bs-useful')
+  tl.set(q('.bs-sound'), { opacity: 1 }, T(1, .06))
+  tl.set(q('.bs-complete'), { opacity: 1 }, T(2, .06))
+  // truth
+  show('.bs-truth,.bs-truth-label,.bs-row-truth', 0, .06)
+  // sound: the estimate grows out of the truth outline; the extra ring is what it reports falsely
+  tl.to(q('.bs-sound'), { attr: SOUND, duration: D(1, .26), ease: 'power2.inOut' }, T(1, .06))
+  show('.bs-sound-label,.bs-row-sound', 1, .36)
+  show('.bs-fp,.bs-row-sound-fp', 1, .56)
+  // complete: the estimate shrinks inside the truth; the truth it leaves out turns into missed behaviors
+  tl.fromTo(q('.bs-complete'), { attr: TRUTH }, { attr: COMPLETE, duration: D(2, .26), ease: 'power2.inOut', immediateRender: false }, T(2, .06))
+  show('.bs-complete-label,.bs-row-complete', 2, .36)
+  tl.to(q('.bs-truth'), { fill: ctx.color('danger-soft'), duration: D(2, .14) }, T(2, .5))
+  show('.bs-fn,.bs-row-complete-fn', 2, .56)
+  // tradeoff
+  tl.to(q('.bs-row-complete, .bs-row-complete-fn, .bs-complete-label, .bs-fn'), { opacity: .45, duration: D(3, .12) }, T(3, .06))
+  show('.bs-useful', 3, .3, { y: 2 })
   return tl
 })

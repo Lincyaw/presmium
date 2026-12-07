@@ -464,7 +464,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Static analysis reasons about a program before execution. This lecture uses sign analysis to connect useful error reports with abstraction, transfer functions and control-flow handling."
+              "text": "Static analysis reasons about a program before execution: it asks whether the program leaks private information, dereferences null pointers, casts unsafely, aliases two variables, fails an assert or contains dead code. This lecture uses sign analysis to check division by zero and negative array indices, connecting useful error reports with abstraction, transfer functions and control-flow handling."
             }
           ]
         }
@@ -599,7 +599,7 @@
           "children": [
             {
               "type": "text",
-              "text": "For this branch, a path-sensitive result records input=true implies x=1 and input=false implies x=0. A merged result retains x∈{0,1}, losing the relation to input. Both cover the possible values; preserving the path relation requires more analysis effort."
+              "text": "For this branch, one result records input=true implies x=1 and input=false implies x=0: sound, precise and expensive. Another records x=1 or x=0: sound, imprecise and cheap, because it loses the relation to input. Static analysis keeps soundness while trading precision against analysis speed."
             }
           ]
         }
@@ -707,7 +707,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator and is undefined. The later array expressions are independent source-level checks; the lecture does not infer array element signs or runtime continuation after an exception."
+              "text": "The program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator, so c=⊥. The index y is negative and the index a may be negative, so p=⊥ and q=⊥."
             }
           ]
         }
@@ -842,7 +842,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A may analysis reports facts that may hold and safely over-approximates possible facts. A must analysis reports guaranteed facts and safely under-approximates those guaranteed facts. The small fact-set diagram is illustrative. These approximation directions depend on the question; they are not interchangeable claims about covering all program behaviors."
+              "text": "A may analysis reports facts that may hold and safely over-approximates possible facts. A must analysis reports guaranteed facts and safely under-approximates those guaranteed facts. These approximation directions depend on the question; they are not interchangeable claims about covering all program behaviors."
             }
           ]
         }
@@ -869,7 +869,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Designing a dataflow analysis requires an abstraction for its data, transfer functions for statements, and control-flow handling for propagation and merges. Different applications make different choices. The sign analysis uses five abstract symbols and merges differing known signs into unknown."
+              "text": "Dataflow analysis asks how application-specific data flows through the nodes and edges of a CFG. The abstraction chooses the data, transfer functions handle the nodes, and control-flow handling covers the edges and merges. The sign analysis uses +, −, 0, ⊥ and ⊤ and unions the signs at merges. Different applications make different choices."
             }
           ]
         }
@@ -2147,7 +2147,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Static analysis reasons about program behavior before execution. It can check properties such as division safety without selecting one concrete input and running the program."
+          "text": "Static analysis reasons about a program P before running it and asks whether P has certain properties: does it leak private information, dereference a null pointer, perform an unsafe cast, let two variables point to the same memory location, fail an assert, or contain dead code? This lecture follows two of them: division by zero and negative array indices."
         }
       ]
     },
@@ -2201,7 +2201,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The question concerns a non-trivial semantic property in a Turing-complete setting. Such a property holds for some programs and fails for others."
+          "text": "Rice’s theorem concerns any non-trivial property of the behavior of programs in an r.e. language, where r.e. means recognizable by a Turing machine. A property is trivial if no r.e. language satisfies it or every one does; the interesting properties about run-time behavior are non-trivial."
         }
       ]
     },
@@ -2210,7 +2210,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Rice’s theorem rules out that universal exact decider. Useful static analysis therefore uses approximation, choosing how to preserve safety while controlling precision and analysis cost."
+          "text": "Rice’s theorem says that such a property is undecidable, so no perfect static analysis exists. A useful static analysis approximates instead: it gives up soundness or completeness, and chooses how to control precision and analysis cost."
         }
       ]
     },
@@ -2219,7 +2219,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The fixed inner region represents the true program behaviors. The outlines are illustrative sets; their areas do not represent measured numbers."
+          "text": "This set is the truth: all possible true behaviors of the program. Every estimate on this page is compared with it."
         }
       ]
     },
@@ -2246,7 +2246,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Analyses usually preserve soundness and accept false positives. Covering all possibilities matters when the result will justify a program transformation or a verification claim."
+          "text": "A perfect analysis would be both sound and complete. Useful analyses mostly give up completeness: they stay sound and accept false positives, so they are not fully precise. Covering all possibilities matters when the result justifies a program transformation or a verification claim."
         }
       ]
     },
@@ -2300,7 +2300,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A precise result keeps the conditions: when input is true, x is one; when input is false, x is zero. The pairing remains visible."
+          "text": "The first result keeps the conditions: when input is true, x is one; when input is false, x is zero. It is sound and precise, but expensive to compute."
         }
       ]
     },
@@ -2309,7 +2309,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A cheaper result merges the possibilities into zero or one. It remains sound, but loses the relation between input and x. Precision and analysis effort trade off."
+          "text": "The second result says only that x is one or zero. It is still sound, but imprecise and cheap, because it loses the relation between input and x. Static analysis aims to stay sound while trading precision against analysis speed."
         }
       ]
     },
@@ -2363,7 +2363,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A transfer function describes how a statement transforms abstract values. For a equals x plus y, we combine the abstract signs of x and y."
+          "text": "A transfer function describes how a statement transforms abstract values. The rules for addition on signs are still empty; for a equals x plus y, we combine the signs of x and y."
         }
       ]
     },
@@ -2471,7 +2471,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Array indices are also checked independently: y is negative, while a has unknown sign. These index properties will produce different kinds of warning."
+          "text": "The array accesses are checked next. y is negative, so arr[y] uses a negative index; a has unknown sign, so arr[a] may use a negative index. Both accesses are marked undefined, ⊥."
         }
       ]
     },
@@ -2507,7 +2507,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For arr[a], the sign analysis knows only unknown. Yet concrete a is nine. This negative-index warning is a false positive caused by losing magnitude information."
+          "text": "For arr[a], the sign analysis knows only unknown. Yet concrete a is nine, so this negative-index warning is a false positive caused by losing magnitude information. The first two warnings show that static analysis is useful; the third shows that over-approximation produces false positives."
         }
       ]
     },
@@ -2615,7 +2615,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Consider two paths with one shared fact and one path-specific fact each. This illustrative fact-set picture asks two different questions about those paths."
+          "text": "Consider two paths: both have fact A, path 1 also has B and path 2 also has C. We ask two different questions about these paths."
         }
       ]
     },
@@ -2633,7 +2633,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Must analysis asks which facts are guaranteed across the paths. Only the shared fact qualifies. A safe must approximation reports only guaranteed facts, an under-approximation."
+          "text": "Must analysis asks which facts hold on every path. Only the shared fact qualifies. A safe must approximation reports only guaranteed facts, an under-approximation. Over- and under-approximation are both ways of keeping an analysis safe."
         }
       ]
     },
@@ -2642,7 +2642,7 @@
       "content": [
         {
           "type": "text",
-          "text": "To design a dataflow analysis, answer three questions on this same graph: what data travel, how statements transform them, and how control flow combines them."
+          "text": "Dataflow analysis asks how application-specific data flows through the nodes and edges of a CFG. Each keyword of that question is a design choice we must answer."
         }
       ]
     },
@@ -2651,7 +2651,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose the data abstraction. Our example replaces integers with positive, negative, zero, unknown and undefined, matching the properties we want to check."
+          "text": "The data are answered by the abstraction. Our example replaces integers with positive, negative, zero, undefined and unknown, matching the properties we want to check."
         }
       ]
     },
@@ -2660,7 +2660,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose transfer functions from the statement semantics. For example, adding two positive values produces a positive abstract result."
+          "text": "The nodes are answered by transfer functions, defined from the statement semantics: for example, positive op negative gives negative, and positive op positive gives positive."
         }
       ]
     },
@@ -2669,7 +2669,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose control-flow handling. Here, merging positive and negative gives unknown. Other applications use different data and different safe propagation rules."
+          "text": "The edges are answered by control-flow handling: here we union the signs at merges, so positive and negative give unknown. Different applications choose a different abstraction, different transfer functions and different control-flow handling."
         }
       ]
     },
@@ -2696,7 +2696,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Dataflow analysis combines abstraction with safe approximation. It can expose errors before execution while trading precision against analysis effort. That is the answer to our opening question."
+          "text": "Two words sum up static analysis: abstraction plus over-approximation. Together they expose errors before execution while trading precision against analysis effort. That is the answer to our opening question."
         }
       ]
     },
@@ -2750,7 +2750,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Static analysis reasons about a program before execution. This lecture uses sign analysis to connect useful error reports with abstraction, transfer functions and control-flow handling."
+                  "value": "Static analysis reasons about a program before execution: it asks whether the program leaks private information, dereferences null pointers, casts unsafely, aliases two variables, fails an assert or contains dead code. This lecture uses sign analysis to check division by zero and negative array indices, connecting useful error reports with abstraction, transfer functions and control-flow handling."
                 }
               ]
             }
@@ -2993,7 +2993,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "For this branch, a path-sensitive result records input=true implies x=1 and input=false implies x=0. A merged result retains x∈{0,1}, losing the relation to input. Both cover the possible values; preserving the path relation requires more analysis effort."
+                  "value": "For this branch, one result records input=true implies x=1 and input=false implies x=0: sound, precise and expensive. Another records x=1 or x=0: sound, imprecise and cheap, because it loses the relation to input. Static analysis keeps soundness while trading precision against analysis speed."
                 }
               ]
             }
@@ -3205,7 +3205,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator and is undefined. The later array expressions are independent source-level checks; the lecture does not infer array element signs or runtime continuation after an exception."
+                  "value": "The program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator, so c=⊥. The index y is negative and the index a may be negative, so p=⊥ and q=⊥."
                 }
               ]
             }
@@ -3452,7 +3452,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A may analysis reports facts that may hold and safely over-approximates possible facts. A must analysis reports guaranteed facts and safely under-approximates those guaranteed facts. The small fact-set diagram is illustrative. These approximation directions depend on the question; they are not interchangeable claims about covering all program behaviors."
+                  "value": "A may analysis reports facts that may hold and safely over-approximates possible facts. A must analysis reports guaranteed facts and safely under-approximates those guaranteed facts. These approximation directions depend on the question; they are not interchangeable claims about covering all program behaviors."
                 }
               ]
             }
@@ -3503,7 +3503,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Designing a dataflow analysis requires an abstraction for its data, transfer functions for statements, and control-flow handling for propagation and merges. Different applications make different choices. The sign analysis uses five abstract symbols and merges differing known signs into unknown."
+                  "value": "Dataflow analysis asks how application-specific data flows through the nodes and edges of a CFG. The abstraction chooses the data, transfer functions handle the nodes, and control-flow handling covers the edges and merges. The sign analysis uses +, −, 0, ⊥ and ⊤ and unions the signs at merges. Different applications make different choices."
                 }
               ]
             }

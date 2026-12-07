@@ -1,36 +1,31 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { CODES, EXPRESSIONS, GEN, KILL, OUT } from './data.ts'
-import { arrow, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { bitRow, CODES, codeCard, COL, header } from './data.ts'
+import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 
+// B5 with its first-sweep input: IN, then gen from its two evaluations, then kill from assigning y, then OUT.
+const caption = (cls: string, lines: [string, string][]) => group(cls, lines.map(([s, role], i) => text(3, 64 + i * 6.5, s, role, TYPE.body)).join(''))
 export default gsapScene(ctx => {
-  const slots=EXPRESSIONS.map((s,i)=>text(65+i*18,8,s,'df-mono',TYPE.small,'middle')).join('')
-  const genTokens=[1,3].map(i=>group(`lx-gen-${i}`,rect(57+i*18,31,16,10)+text(65+i*18,38,EXPRESSIONS[i],'df-mono df-ok',TYPE.body,'middle'))).join('')
-  const kills=[2,4].map(i=>group(`lx-kill-${i}`,rect(57+i*18,57,16,9)+text(65+i*18,63,EXPRESSIONS[i],'df-mono df-danger',TYPE.body,'middle'))).join('')
   frame(ctx.root,
-    text(4,7,'B5','df-muted',TYPE.small)+rect(3,12,46,22,'lx-code-box',ROLE.sunk)+
-    text(6,21,CODES.B5[0],'df-mono',TYPE.body)+text(6,29,CODES.B5[1],'df-mono',TYPE.body)+
-    slots+
-    text(53,20,'IN','df-muted',TYPE.small)+
-    group('lx-input',rect(111,13,16,10)+text(119,20,EXPRESSIONS[3],'df-mono',TYPE.body,'middle'))+
-    text(5,47,'IN  00010','df-mono',TYPE.body)+
-    group('lx-evaluate',text(53,38,'gen','df-muted',TYPE.small)+genTokens+
-      text(5,55,`gen ${GEN.B5}`,'df-mono df-ok',TYPE.body))+
-    group('lx-kills',text(53,63,'kill','df-muted',TYPE.small)+kills+
-      text(5,63,`kill ${KILL.B5}`,'df-mono df-danger',TYPE.body))+
-    group('lx-out',arrow('M64 43V44H145V43',145,43,'lx-out-arrow',ROLE.accent)+
-      text(105,52,`OUT  ${OUT.B5}`,'df-mono df-accent',TYPE.lead,'middle')))
-  const {tl,q,T,D,hideAtStart,show,hide,move,draw}=tools(ctx)
-  hideAtStart('.lx-evaluate,.lx-gen-1,.lx-gen-3,.lx-kills,.lx-out')
-  show('.lx-evaluate',1,.02)
-  // The existing expression is evaluated again, then the second statement adds z/5.
-  show('.lx-gen-3',1,.09,{x:-59,y:-12})
-  show('.lx-gen-1',1,.38,{x:-23,y:-9})
-  show('.lx-kills',2,.03)
-  // Killed expressions are properties of the block, even though neither belongs to this IN.
-  move('.lx-kill-2',0,4,2,.14)
-  move('.lx-kill-4',0,4,2,.32)
-  tl.to(q('.lx-kill-2,.lx-kill-4'),{opacity:.5,duration:D(2,.12)},T(2,.51))
-  show('.lx-out',2,.55);draw('.lx-out-arrow',2,.55)
-  hide('.lx-input',2,.5)
+    header('lx', 5) +
+    codeCard('lx-b5', 3, 11, 40, 'B5', CODES.B5) +
+    bitRow('lx', 'IN', 11) + group('lx-gen-row', bitRow('lx', 'gen', 21)) + group('lx-kill-row', bitRow('lx', 'kill', 31)) +
+    group('lx-out-row', `<path d="M${COL(0) - 8} 43.5H${COL(4) + 8}" fill="none" stroke="${ROLE.line}" stroke-width=".4"/>` + bitRow('lx', 'OUT', 46)) +
+    caption('lx-cap-0', [['IN[B5] = 00010', 'df-mono df-accent'], ['from the join', 'df-muted']]) +
+    caption('lx-cap-1', [['m = e⁷ * x → gen e⁷*x', 'df-ok'], ['y = z / 5 → gen z/5', 'df-ok']]) +
+    caption('lx-cap-2', [['assign y → kill 2*y, y+3', 'df-danger'], ['OUT = gen ∪ (IN − kill)', 'df-mono df-accent']]))
+  const { tl, q, hideAtStart, show, hide } = tools(ctx)
+  ctx.gsap.set(q('[class*="-on"]'), { opacity: 0 })
+  // IN is the set arriving at B5; it is shown at rest from the first frame.
+  ctx.gsap.set(q('.lx-IN-3-on'), { opacity: 1 }); ctx.gsap.set(q('.lx-IN-3-zero'), { opacity: 0 })
+  hideAtStart('.lx-gen-row,.lx-kill-row,.lx-out-row,.lx-b5-hit-0,.lx-b5-hit-1,.lx-cap-1,.lx-cap-2')
+  const on = (row: string, i: number, k: number, f: number) => { hide(`.lx-${row}-${i}-zero`, k, f); show(`.lx-${row}-${i}-on`, k, f + .03) }
+  // evaluate: each statement's evaluation, in source order.
+  hide('.lx-cap-0', 1, 0); show('.lx-gen-row', 1, .04); show('.lx-cap-1', 1, .08)
+  show('.lx-b5-hit-0', 1, .14); on('gen', 3, 1, .24)
+  hide('.lx-b5-hit-0', 1, .44); show('.lx-b5-hit-1', 1, .46); on('gen', 1, 1, .56)
+  // kill: the assignment to y, then OUT row by row of the equation.
+  hide('.lx-cap-1', 2, 0); show('.lx-kill-row', 2, .04); show('.lx-cap-2', 2, .08)
+  on('kill', 2, 2, .18); on('kill', 4, 2, .3)
+  show('.lx-out-row', 2, .46); on('OUT', 1, 2, .56); on('OUT', 3, 2, .64)
   return tl
 })

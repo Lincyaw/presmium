@@ -1,49 +1,46 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { HTML } from './data.ts'
-import { arrow, frame, rect, ROLE, text, TYPE } from './kit.ts'
+import { charRow, frame, ROLE, text, TYPE } from './kit.ts'
 
-const WORDS = { whole: 'Whole input', first: 'First half', second: 'Second half', question: 'Predict: F or P?', interaction: 'F needs both halves' }
+// The binary search of the SELECT line: the whole line, then each half on its own row.
+// A new row is made by the kept half dropping from the whole line (a copy that leaves the original, so it is marked
+// data-behind); the removed half then shows in muted grey.
+const WORDS = { whole: 'whole', first: 'first half', second: 'second half', kept: 'kept', removed: 'removed', both: 'F needs both halves' }
+const X = 6, SIZE = TYPE.lead
+const Y = [22, 36, 50]
+const VX = 121, KX = 128
+const HALF = HTML.length / 2
+const row = (r: number, kept: (i: number) => boolean) => `<g class="hv-row-${r}"><g class="hv-k hv-k-${r}"${r ? " data-behind" : ""}>${charRow(`hv-c${r}`, X, Y[r]!, HTML, SIZE, kept, 'k')}</g><g class="hv-r hv-r-${r}">${charRow(`hv-c${r}`, X, Y[r]!, HTML, SIZE, kept, 'r')}</g></g>`
+
 export default gsapScene(({ root, gsap, at, durations }) => {
   root.innerHTML = frame(`
-    ${text(6, 7, WORDS.whole, TYPE.body)}
-    <g class="rh-whole-outline">${rect(4, 12, 112, 13, ROLE.soft, ROLE.accent)}</g>
-    <g class="rh-full-summary">${text(60, 21, 'Both halves', TYPE.body, ROLE.accent, 'text-anchor="middle"')}</g>
-    <g class="rh-halves"><path d="M4 12v13M116 12v13" fill="none" stroke="${ROLE.line}" stroke-width="0.3"/>${rect(4, 32, 64, 12, ROLE.surface, ROLE.accent)}${rect(4, 50, 64, 12, ROLE.surface, ROLE.accent)}<g class="rh-half-labels">${text(77, 40, WORDS.first, TYPE.body)}${text(77, 58, WORDS.second, TYPE.body)}</g></g>
-    <g class="rh-code">${[...HTML].map((s, i) => `<g class="rh-char rh-char-${i}">${text(7 + i * 2.55, 21, s === ' ' ? '\u00a0' : s, TYPE.lead, ROLE.accent, 'font-family="var(--pm-font-mono)" xml:space="preserve"')}</g>`).join('')}</g>
-    <g class="rh-whole-f">${text(133, 22, 'F', TYPE.big, ROLE.failure)}${text(128, 30, 'same failure', TYPE.small, ROLE.failure)}</g>
-    <g class="rh-question">${text(6, 72, WORDS.question, TYPE.lead)}${text(126, 40, '?', TYPE.big, ROLE.muted)}${text(126, 58, '?', TYPE.big, ROLE.muted)}</g>
-    <g class="rh-pass-1">${text(126, 40, 'P', TYPE.big, ROLE.pass)}</g>
-    <g class="rh-pass-2">${text(126, 58, 'P', TYPE.big, ROLE.pass)}</g>
-    <g class="rh-conclusion">${text(6, 72, WORDS.interaction, TYPE.lead, ROLE.accent)}</g>
-    <circle class="rh-packet" cx="112" cy="38" r="1.5" fill="${ROLE.accent}"/>`)
+    <g class="hv-legend">${text(X, 8, WORDS.kept, TYPE.small, ROLE.accent, 'font-weight="600"')}${text(X + 10, 8, WORDS.removed, TYPE.small, ROLE.muted, 'opacity="0.6"')}</g>
+    ${row(0, () => true)}${row(1, i => i < HALF)}${row(2, i => i >= HALF)}
+    ${[WORDS.whole, WORDS.first, WORDS.second].map((w, r) => `<g class="hv-name hv-name-${r}">${text(KX, Y[r]! - 0.6, w, TYPE.small, ROLE.muted)}</g>`).join('')}
+    <g class="hv-v hv-f0">${text(VX, Y[0]!, 'F', TYPE.lead, ROLE.failure, 'text-anchor="middle" font-weight="600"')}</g>
+    ${[1, 2].map(r => `<g class="hv-v hv-q${r}">${text(VX, Y[r]!, '?', TYPE.lead, ROLE.muted, 'text-anchor="middle" font-weight="600"')}</g><g class="hv-v hv-p${r}">${text(VX, Y[r]!, 'P', TYPE.lead, ROLE.pass, 'text-anchor="middle" font-weight="600"')}</g>`).join('')}
+    <g class="hv-both">${text(X, 66, WORDS.both, TYPE.lead, ROLE.accent, 'font-weight="600"')}</g>`)
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
-  const T = (k: number, f: number) => (at(k) + durations[k]! * f) / 1000
+  const T = (k: number, s: number) => at(k) / 1000 + s
   const tl = gsap.timeline()
-  gsap.set(q('.rh-half-labels, .rh-whole-f, .rh-full-summary, .rh-halves, .rh-question, .rh-pass-1, .rh-pass-2, .rh-conclusion, .rh-packet'), { opacity: 0 })
-  tl.fromTo(q('.rh-whole-f'), { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, T(0, 0.2))
-  tl.to(q('.rh-halves'), { opacity: 1, duration: 0.25 }, T(1, 0.07))
-  // Move the first half down, then the second down, then left below it.
-  // The second half never crosses the already placed first-half glyphs.
-  for (let i = 0; i < 20; i++) {
-    tl.to(q(`.rh-char-${i}`), { y: 19, duration: 0.6, ease: 'power2.inOut' }, T(1, 0.08))
+  gsap.set(q('.hv-legend, .hv-r, .hv-name-1, .hv-name-2, .hv-v, .hv-both'), { opacity: 0 })
+  for (const r of [1, 2]) gsap.set(q(`.hv-k-${r}`), { opacity: 0, y: Y[0]! - Y[r]! })
+  tl.to(q('.hv-f0'), { opacity: 1, duration: 0.3 }, T(0, 0.6))
+  // Question: each half drops from the whole line; the half it lacks appears muted; its verdict is still open.
+  const half = (r: number, s: number) => {
+    tl.to(q(`.hv-name-${r}`), { opacity: 1, duration: 0.3 }, T(1, s))
+    tl.set(q(`.hv-k-${r}`), { opacity: 1 }, T(1, s))
+    tl.to(q(`.hv-k-${r}`), { y: 0, duration: 0.8, ease: 'power2.inOut' }, T(1, s))
+    tl.to(q(`.hv-r-${r}`), { opacity: 1, duration: 0.35 }, T(1, s + 0.85))
+    tl.to(q(`.hv-q${r}`), { opacity: 1, duration: 0.3 }, T(1, s + 1.2))
   }
-  for (let i = 20; i < HTML.length; i++) {
-    tl.to(q(`.rh-char-${i}`), { y: 37, duration: 0.6, ease: 'power2.inOut' }, T(1, 0.20))
-    tl.to(q(`.rh-char-${i}`), { x: -51, duration: 0.6, ease: 'power2.inOut' }, T(1, 0.32))
+  tl.to(q('.hv-legend'), { opacity: 1, duration: 0.3 }, T(1, 0.2))
+  half(1, 0.4)
+  half(2, 2.2)
+  for (const [r, s] of [[1, 0.3], [2, 1.0]] as const) {
+    tl.to(q(`.hv-q${r}`), { opacity: 0, duration: 0.2 }, T(2, s))
+    tl.to(q(`.hv-p${r}`), { opacity: 1, duration: 0.3 }, T(2, s + 0.2))
   }
-  // The outline remains as an empty reference to the original whole, whose failure is already known.
-  tl.to(q('.rh-half-labels'), { opacity: 1, duration: 0.3 }, T(1, 0.46))
-  tl.to(q('.rh-full-summary'), { opacity: 1, duration: 0.3 }, T(1, 0.46))
-  tl.to(q('.rh-question'), { opacity: 1, duration: 0.35 }, T(1, 0.56))
-  tl.to(q('.rh-question'), { opacity: 0, duration: 0.18 }, T(2, 0.02))
-  tl.set(q('.rh-packet'), { opacity: 1 }, T(2, 0.11))
-  tl.to(q('.rh-packet'), { x: 10, duration: 0.45, ease: 'power2.inOut' }, T(2, 0.12))
-  tl.to(q('.rh-packet'), { opacity: 0, duration: 0.1 }, T(2, 0.27))
-  tl.to(q('.rh-pass-1'), { opacity: 1, duration: 0.22 }, T(2, 0.31))
-  tl.set(q('.rh-packet'), { x: 0, y: 18, opacity: 1 }, T(2, 0.4))
-  tl.to(q('.rh-packet'), { x: 10, duration: 0.45, ease: 'power2.inOut' }, T(2, 0.41))
-  tl.to(q('.rh-packet'), { opacity: 0, duration: 0.1 }, T(2, 0.56))
-  tl.to(q('.rh-pass-2'), { opacity: 1, duration: 0.22 }, T(2, 0.6))
-  tl.to(q('.rh-conclusion'), { opacity: 1, duration: 0.35 }, T(2, 0.72))
+  tl.to(q('.hv-both'), { opacity: 1, duration: 0.4 }, T(2, 1.9))
   return tl
 })

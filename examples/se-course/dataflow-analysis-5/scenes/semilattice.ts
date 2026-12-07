@@ -1,23 +1,36 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
+import { card, frame, group, node, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORD={join:'Join semilattice',meet:'Meet semilattice',every:'Every pair has',joinOp:'a join',meetOp:'a meet',lattice:'Both → lattice'}
-const dot=(x:number,y:number,cls:string,role:string)=>`<circle class="${cls}" cx="${x}" cy="${y}" r="1.7" fill="${role}"/>`
-const n=(x:number,y:number,s:string)=>rect(x-10,y-4,20,8)+text(x,y+1.2,s,'',TYPE.body,'middle')
+// Page `semilattice`: every pair has a join (join semilattice) or a meet (meet semilattice); both make a lattice.
+const L = 41, R = 119
+const dot = (x: number, y: number, cls: string, role: string) => `<circle class="${cls}" cx="${x}" cy="${y}" r="1.4" fill="${role}"/>`
+const pair = (cx: number, y: number) => node(cx - 17, y, 'a', '', { w: 12, h: 9, size: TYPE.lead, role: ROLE.first, fill: ROLE.firstSoft, sw: .6 }) +
+  node(cx + 17, y, 'b', '', { w: 12, h: 9, size: TYPE.lead, role: ROLE.first, fill: ROLE.firstSoft, sw: .6 })
 
-export default gsapScene(ctx=>{
+export default gsapScene(ctx => {
   frame(ctx.root,
-    group('sl-join',text(40,8,WORD.join,'df5-accent',TYPE.lead,'middle')+`<path d="M24 43L39 25M56 43L41 25" fill="none" stroke="${ROLE.line}" stroke-width=".5"/>`+n(24,47,'x')+n(56,47,'y')+group('sl-join-result',n(40,20,'x ⊔ y'))+dot(24,40,'sl-ja',ROLE.first)+dot(56,40,'sl-jb',ROLE.second)+group('sl-descriptor',text(40,64,WORD.every,'df5-muted',TYPE.small,'middle')+text(40,71,WORD.joinOp,'df5-accent',TYPE.body,'middle')))+
-    group('sl-meet',text(120,8,WORD.meet,'df5-ok',TYPE.lead,'middle')+`<path d="M104 25L119 43M136 25L121 43" fill="none" stroke="${ROLE.line}" stroke-width=".5"/>`+n(104,20,'x')+n(136,20,'y')+group('sl-meet-result',n(120,48,'x ⊓ y'))+dot(104,27,'sl-ma',ROLE.first)+dot(136,27,'sl-mb',ROLE.second)+group('sl-descriptor',text(120,64,WORD.every,'df5-muted',TYPE.small,'middle')+text(120,71,WORD.meetOp,'df5-ok',TYPE.body,'middle')))+
-    group('sl-bracket',`<path d="M5 57V60H155V57" fill="none" stroke="${ROLE.accent}" stroke-width=".7"/>`)+
-    group('sl-both',rect(34,61,92,13)+text(80,70,WORD.lattice,'df5-heavy',TYPE.lead,'middle')))
-  const{tl,q,T,D,hideAtStart,show,hide,move}=tools(ctx)
-  hideAtStart('.sl-meet,.sl-join-result,.sl-meet-result,.sl-bracket,.sl-both')
-  move('.sl-ja',12,-16,0,.12);move('.sl-jb',-12,-16,0,.38)
-  hide('.sl-ja,.sl-jb',0,.64);show('.sl-join-result',0,.72)
-  show('.sl-meet',1,.05)
-  move('.sl-ma',12,15,1,.22);move('.sl-mb',-12,15,1,.48)
-  hide('.sl-ma,.sl-mb',1,.71);show('.sl-meet-result',1,.78)
-  hide('.sl-descriptor',2,.02);show('.sl-bracket',2,.22);show('.sl-both',2,.48)
+    group('sl-join', card(4, 3, 74, 56) + text(L, 11.5, 'join semilattice', 'df5-accent df5-heavy', TYPE.lead, 'middle') +
+      `<path d="M${L - 17} 38.5L${L - 4} 26.5M${L + 17} 38.5L${L + 4} 26.5" stroke="${ROLE.line}" stroke-width=".4" fill="none"/>` +
+      pair(L, 43) + text(L, 55, '∀a, b ∈ P:  a ⊔ b exists', '', TYPE.body, 'middle')) +
+    group('sl-jr', node(L, 22, 'a ⊔ b', '', { w: 20, h: 9, size: TYPE.lead, role: ROLE.accent, fill: ROLE.accentSoft, sw: .6 })) +
+    dot(L - 15, 36.5, 'sl-ja', ROLE.accent) + dot(L + 15, 36.5, 'sl-jb', ROLE.accent) +
+    group('sl-meet', card(82, 3, 74, 56) + text(R, 11.5, 'meet semilattice', 'df5-compare df5-heavy', TYPE.lead, 'middle') +
+      `<path d="M${R - 17} 26.5L${R - 4} 38.5M${R + 17} 26.5L${R + 4} 38.5" stroke="${ROLE.line}" stroke-width=".4" fill="none"/>` +
+      pair(R, 22) + text(R, 55, '∀a, b ∈ P:  a ⊓ b exists', '', TYPE.body, 'middle')) +
+    group('sl-mr', node(R, 43, 'a ⊓ b', '', { w: 20, h: 9, size: TYPE.lead, role: ROLE.compare, fill: ROLE.compareSoft, sw: .6 })) +
+    dot(R - 15, 28.5, 'sl-ma', ROLE.compare) + dot(R + 15, 28.5, 'sl-mb', ROLE.compare) +
+    group('sl-both', `<path d="M8 62V64.5H152V62" fill="none" stroke="${ROLE.ok}" stroke-width=".6"/>` +
+      text(80, 72, 'both ⟹ lattice', 'df5-ok df5-heavy', TYPE.lead, 'middle')),
+  )
+  const { hideAtStart, show, hide, move, tl } = tools(ctx)
+  hideAtStart('.sl-jr,.sl-meet,.sl-mr,.sl-both,.sl-ja,.sl-jb,.sl-ma,.sl-mb')
+  // join: two inputs climb to their join
+  show('.sl-ja,.sl-jb', 0, .12); move('.sl-ja', 9, -8.5, 0, .25); move('.sl-jb', -9, -8.5, 0, .25)
+  hide('.sl-ja,.sl-jb', 0, .55); show('.sl-jr', 0, .62)
+  // meet: two inputs descend to their meet
+  show('.sl-meet', 1, .04); show('.sl-ma,.sl-mb', 1, .22); move('.sl-ma', 9, 8.5, 1, .32); move('.sl-mb', -9, 8.5, 1, .32)
+  hide('.sl-ma,.sl-mb', 1, .62); show('.sl-mr', 1, .7)
+  // both
+  show('.sl-both', 2, .2)
   return tl
 })

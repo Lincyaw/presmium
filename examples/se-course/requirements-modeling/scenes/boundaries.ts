@@ -1,34 +1,53 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { frame, text, lines, box, arrow, timing, TYPE, ROLE } from './kit.ts'
+import { frame, text, card, code, verbs, TYPE, ROLE } from './kit.ts'
 
-const COPY={classes:['University','Student','Program'],choices:[['Set of students','students: Set<Student>'],['Student → program map','enrollment: Map<Student, Program>']],label:'Structure',choice:'Data structure',next:'Behavior'}
+// Page 17: one class diagram (University, Student, Program) and two implementations that both fit it, so the
+// data structure is left open; then what the diagram does not say at all: the order of messages in time.
+const D = { x: 118, w: 34 }
+const A = ['class University {', '  Set<Student> students;', '}', 'class Student {', '  Program major;', '}']
+const B = ['class University {', '  Map<Student, Program> enrollment;', '}', 'class Student {', '}']
+const gap = 4.4, hA = A.length * gap + 3.2
 
-export default gsapScene(({root,gsap,at,durations})=>{
-  root.innerHTML=frame('rmb',`
-    <g class="rmb-structure">${text(40,5,COPY.label,'bold',TYPE.lead,'middle')}${COPY.classes.map((s,i)=>box(17,10+i*22,46,12,s,`rmb-class rmb-class-${i}`)).join('')}<path class="rmb-link" d="M40 22V32M40 44V54"/>${text(44,30,'*','bold',TYPE.lead)}${text(44,48,'*','bold',TYPE.lead)}</g>
-    <g class="rmb-alternatives">${text(116,5,COPY.choice,'bold',TYPE.lead,'middle')}
-      <g class="rmb-choice rmb-choice-0">${box(78,10,79,24,'')}${text(82,18,COPY.choices[0]![0]!,'bold',TYPE.body)}${text(82,25,COPY.choices[0]![1]!,'',TYPE.small)}${text(82,31,'Student: major: Program','muted',TYPE.small)}</g>
-      <g class="rmb-choice rmb-choice-1">${box(78,40,79,25,'')}${text(82,47,COPY.choices[1]![0]!,'bold',TYPE.body)}${lines(82,55,['enrollment:', 'Map<Student, Program>'],'',TYPE.small,6)}</g>
-      <path class="rmb-possibility" d="M64 38H71V21H77M71 38V52H77"/>
-    </g>
-    <g class="rmb-behavior">${arrow(68,37,85,37,'rmb-question-arrow')}${text(119,24,COPY.next,'accent bold',TYPE.lead,'middle')}${box(91,30,57,21,'','rmb-question')}${text(119.5,44,'?','accent bold',TYPE.big,'middle')}</g>`,`
-      .rmb .rmb-link,.rmb .rmb-possibility{fill:none;stroke:${ROLE.line};stroke-width:.45}
-      .rmb .rmb-class .rm-panel{stroke:${ROLE.user}}
-      .rmb .rmb-question .rm-panel{fill:${ROLE.accentSoft};stroke:${ROLE.accent}}
-    `)
-  const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
-  gsap.set(q('.rmb-structure,.rmb-alternatives,.rmb-choice,.rmb-behavior'),{opacity:0})
-  gsap.set(q('.rmb-link,.rmb-possibility,.rmb-question-arrow .rm-edge'),{drawSVG:'0%'})
-  gsap.set(q('.rmb-question-arrow .rm-head'),{opacity:0})
-  tl.to(q('.rmb-structure'),{opacity:1,duration:D(0,.12)},T(0,.06))
-  tl.to(q('.rmb-link'),{drawSVG:'100%',duration:D(0,.14)},T(0,.29))
-  tl.set(q('.rmb-alternatives'),{opacity:1},T(1,.05))
-  tl.to(q('.rmb-possibility'),{drawSVG:'100%',duration:D(1,.12)},T(1,.1))
-  tl.to(q('.rmb-choice-0'),{opacity:1,duration:D(1,.12)},T(1,.27))
-  tl.to(q('.rmb-choice-1'),{opacity:1,duration:D(1,.12)},T(1,.51))
-  tl.to(q('.rmb-alternatives'),{opacity:0,duration:D(2,.1)},T(2,.03))
-  tl.to(q('.rmb-behavior'),{opacity:1,duration:D(2,.1)},T(2,.19))
-  tl.to(q('.rmb-question-arrow .rm-edge'),{drawSVG:'100%',duration:D(2,.12)},T(2,.34))
-  tl.to(q('.rmb-question-arrow .rm-head'),{opacity:1,duration:D(2,.04)},T(2,.48))
+export default gsapScene(({ root, gsap, at, durations }) => {
+  const box = (y: number, name: string) => `${card(D.x, y, D.w, 9, '', 'user')}${text(D.x + D.w / 2, y + 6.2, name, 'bold', TYPE.body, 'middle')}`
+  root.innerHTML = frame('rm-boundaries', `
+    <g class="bd-diagram">${text(D.x + D.w / 2, 5.4, 'class diagram', 'muted bold', TYPE.small, 'middle')}
+      <path class="bd-assoc" d="M${D.x + D.w / 2} 17.5V31M${D.x + D.w / 2} 40V53.5"/>${box(8.5, 'University')}${box(31, 'Student')}${box(53.5, 'Program')}
+      ${text(D.x + D.w / 2 + 1.8, 29.4, '*', 'bd-star bold', TYPE.lead)}${text(D.x + D.w / 2 + 1.8, 45, '*', 'bd-star bold', TYPE.lead)}</g>
+    <g class="bd-a">${code(2, 4, 70, A, '', TYPE.small, gap)}${text(70, 8.6, 'A', 'accent bold', TYPE.lead, 'end')}</g>
+    <g class="bd-b">${code(2, 4 + hA + 5, 70, B, '', TYPE.small, gap)}${text(70, 8.6 + hA + 5, 'B', 'accent bold', TYPE.lead, 'end')}</g>
+    <g class="bd-fit bd-fit-a"><path class="rm-edge bd-link" d="M72.5 ${4 + hA / 2}C96 ${4 + hA / 2} 96 35.5 ${D.x - 1.4} 35.5"/><path class="rm-head bd-head" d="M0 0l-2.1 -1.1v2.2Z" transform="translate(${D.x - 0.2} 35.5)"/></g>
+    <g class="bd-fit bd-fit-b"><path class="rm-edge bd-link" d="M72.5 ${4 + hA + 5 + 12}C96 ${4 + hA + 5 + 12} 96 35.5 ${D.x - 1.4} 35.5"/></g>
+    <g class="bd-open">${text(96, 62, 'data structure', 'accent bold', TYPE.body, 'middle')}${text(96, 67, 'unspecified', 'accent bold', TYPE.body, 'middle')}</g>
+    <g class="bd-structure">${text(D.x + D.w / 2, 72.4, 'structure only', 'pass bold', TYPE.body, 'middle')}</g>
+    <g class="bd-behavior">${card(4, 6, 92, 62, '', 'accent')}${text(9, 13.4, 'dynamic behavior', 'accent bold', TYPE.lead)}
+      ${['University', 'Student', 'Program'].map((s, i) => `<g>${text(22 + i * 30, 22, s, 'muted', TYPE.small, 'middle')}<path class="bd-life" d="M${22 + i * 30} 24V62"/></g>`).join('')}
+      ${[0, 1, 2].map(i => `<g class="bd-q bd-q-${i}"><path class="bd-ghost" d="M${i === 1 ? 82 : 22} ${31 + i * 10}H${i === 1 ? 22 : 52 + 30 * (i % 2)}"/>${text(37, 29.4 + i * 10, '?', 'accent bold', TYPE.lead, 'middle')}</g>`).join('')}
+      <path class="bd-time" d="M92 24V60"/><path class="bd-time-head" d="M92 62l-1.1 -2.1h2.2Z"/>${text(90, 66, 'time', 'muted', TYPE.small, 'end')}</g>
+  `, `
+    .rm-boundaries .bd-assoc{stroke:${ROLE.ink};stroke-width:.45}
+    .rm-boundaries .bd-star{fill:${ROLE.ink}}
+    .rm-boundaries .bd-link{stroke:${ROLE.accent};stroke-dasharray:1.2 .9}
+    .rm-boundaries .bd-head{fill:${ROLE.accent}}
+    .rm-boundaries .bd-life{stroke:${ROLE.line};stroke-width:.35;stroke-dasharray:1 1}
+    .rm-boundaries .bd-ghost{stroke:${ROLE.accent};stroke-width:.4;stroke-dasharray:1.2 1}
+    .rm-boundaries .bd-time{stroke:${ROLE.muted};stroke-width:.4} .rm-boundaries .bd-time-head{fill:${ROLE.muted}}
+  `)
+  const { q, tl, T, show, hide, draw, hidden, undrawn } = verbs(root, gsap, at, durations)
+  hidden('.bd-diagram,.bd-a,.bd-b,.bd-fit,.bd-open,.bd-structure,.bd-behavior,.bd-q')
+  undrawn('.bd-fit')
+  // 0 classes: the diagram, box by box.
+  show('.bd-diagram', 0, 0.04, { y: 2 })
+  // 1 alternatives: implementation A fits the diagram; so does B; the data structure is left open.
+  show('.bd-a', 1, 0.04, { x: -3 })
+  draw('.bd-fit-a', 1, 0.22, 0.1)
+  show('.bd-b', 1, 0.42, { x: -3 })
+  draw('.bd-fit-b', 1, 0.58, 0.1)
+  show('.bd-open', 1, 0.76, { y: 2 })
+  // 2 behavior: the code leaves; the diagram is structure only; the order of messages in time is not in it.
+  hide('.bd-a,.bd-b,.bd-fit,.bd-open', 2, 0.02)
+  show('.bd-structure', 2, 0.14)
+  show('.bd-behavior', 2, 0.3, { x: -3 })
+  ;[0, 1, 2].forEach(i => show(`.bd-q-${i}`, 2, 0.48 + i * 0.12))
   return tl
 })

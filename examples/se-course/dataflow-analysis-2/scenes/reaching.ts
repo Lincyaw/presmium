@@ -5,7 +5,7 @@ import { TYPE, ROLE, frame, text, rect, group, chip, arrow, edge, tools } from '
 // from the eight real definitions and the empty Entry boundary used later.
 export default gsapScene(ctx=>{
   const {root}=ctx
-  const path=`${rect(57,8,46,12,'',ROLE.fact)}${text(80,16,'d: v = …','rd-mono',TYPE.lead,'middle')}${text(109,16,'Definition','rd-muted',TYPE.small)}
+  const path=`${rect(57,8,46,12,'',ROLE.fact)}${text(80,16,'d: v = …','rd-mono',TYPE.lead,'middle')}${text(105,16,'at point p','rd-muted',TYPE.body)}
     ${rect(57,59,46,12)}${text(109,67,'point q','',TYPE.lead)}
     ${arrow('M65 20L31 32V48L65 59',65,59,'reach-clear')}
     ${group('reach-right',`${arrow('M95 20L127 32V48L95 59',95,59,'reach-other')}${rect(108,33,39,12,'',ROLE.danger)}${text(127.5,41,'v = …','rd-mono',TYPE.body,'middle')}`)}

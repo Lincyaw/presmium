@@ -8,9 +8,9 @@ const lines=[
  'OUT[entry] = ∅',
  'for B ≠ entry: OUT[B] = ∅',
  'repeat',
- '  for B in B1…B5:',
- '    IN[B] = ⋃ OUT[P]',
- '    OUT[B] = genB ∪ (IN[B] − killB)',
+ ' for B in B1…B5:',
+ '  IN[B] = ⋃ OUT[P]',
+ '  OUT[B] = genB ∪ (IN[B] − killB)',
  'until no OUT changes',
 ]
 export default gsapScene(ctx=>{
@@ -22,7 +22,7 @@ export default gsapScene(ctx=>{
   group('ra-particle-one',`<circle cx="19" cy="23" r="1.6" fill="${ROLE.accent}"/>`)+
   group('ra-particle-two',`<circle cx="61" cy="23" r="1.6" fill="${ROLE.fact}"/>`)+
   rect(85,7,74,8,'ra-code-focus',ROLE.accent)+
-  group('ra-code',lines.map((line,i)=>text(88,13+i*8,line,`ra-line-${i} rd-mono`,TYPE.small)).join(''))+
+  group('ra-code',lines.map((line,i)=>text(88,13.2+i*8,line,`ra-line-${i} rd-mono`,TYPE.body)).join(''))+
   arrow('M88 65H82V31H88',88,31,'ra-loop','right',ROLE.accent)
  )
  const{tl,q,T,hideAtStart,show,hide,draw}=tools(ctx)

@@ -1,31 +1,42 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, frame, text, timing, TYPE, ROLE } from './kit.ts'
+import { frame, text, arrow, card, tile, verbs, TYPE, ROLE } from './kit.ts'
 
-const WORDS={questions:['Acceptance','Structure','Collaboration','Event response'],
- models:['Requirements','Class diagram','Sequence diagram','FSM'],
- limits:['finite memory','state growth'],claim:'Precise models → checkable behavior'}
-export default gsapScene(({root,gsap,at,durations})=>{
- const rows=WORDS.questions.map((s,i)=>{
-  const y=7+i*12
-  return `<g class="tk-row tk-r${i}">${text(3,y,s,'',TYPE.body)}<g class="tk-answer">${arrow(88,y-1,104,y-1)}${text(109,y,WORDS.models[i]!,'bold',TYPE.body)}</g></g>`
- }).join('')
- root.innerHTML=frame('rm-takeaway',`${rows}
-   <g class="tk-limits">${text(3,58,'FSM','muted bold',TYPE.small)}${WORDS.limits.map((s,i)=>`${i?text(15+i*43,58,'·','muted',TYPE.small):''}${text(26+i*43,58,s,'muted',TYPE.small)}`).join('')}</g>
-   <g class="tk-claim"><path class="tk-rule" d="M3 65H157"/>${text(80,71,WORDS.claim,'accent bold',TYPE.lead,'middle')}</g>`,`
-     .rm-takeaway .tk-rule{fill:none;stroke:${ROLE.line};stroke-width:.3}
-   `)
- const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
- gsap.set(q('.tk-row,.tk-answer,.tk-limits,.tk-claim'),{opacity:0})
- gsap.set(q('.tk-answer .rm-edge'),{drawSVG:'0%'})
- gsap.set(q('.tk-answer .rm-head'),{opacity:0})
- for(let i=0;i<4;i++)tl.to(q(`.tk-r${i}`),{opacity:1,duration:D(0,.06)},T(0,.04+i*.2))
- for(let i=0;i<4;i++){
-  const s=`.tk-r${i} .tk-answer`,f=.04+i*.2
-  tl.to(q(s),{opacity:1,duration:D(1,.03)},T(1,f))
-  tl.to(q(`${s} .rm-edge`),{drawSVG:'100%',duration:D(1,.05)},T(1,f+.04))
-  tl.to(q(`${s} .rm-head`),{opacity:1,duration:D(1,.02)},T(1,f+.1))
- }
- tl.to(q('.tk-limits'),{opacity:1,duration:D(2,.07)},T(2,.04))
- tl.to(q('.tk-claim'),{opacity:1,duration:D(2,.07)},T(2,.28))
- return tl
+// Page 25: four questions about the same request, each matched to the specification or model that answers it;
+// then the FSM's strengths and limits, and the closing link from precise model to checkable behavior.
+const ROWS = [
+  { q: 'What is accepted?', m: 'Requirements', d: 'specification' },
+  { q: 'How is it structured?', m: 'Class diagram', d: 'structure' },
+  { q: 'Who collaborates, when?', m: 'Sequence diagram', d: 'messages in time' },
+  { q: 'How does it respond?', m: 'FSM', d: 'events → states' },
+]
+const Y = (i: number) => 4 + i * 14
+const PROS = ['simple', 'widely used: compilers, PL, AI']
+const CONS = [['finite memory', 'e.g. real numbers'], ['number of states', 'may explode'], ['synchronous model: not for', 'concurrent, asynchronous parts']]
+
+export default gsapScene(({ root, gsap, at, durations }) => {
+  root.innerHTML = frame('rm-takeaway', `
+    ${ROWS.map((r, i) => `<g class="tk-q tk-q-${i}">${card(2, Y(i), 46, 11, '', 'user')}${text(25, Y(i) + 7, r.q, 'bold', TYPE.small, 'middle')}</g>
+      ${arrow(49, Y(i) + 5.5, 56, Y(i) + 5.5, `tk-link tk-link-${i}`)}
+      ${tile(57, Y(i), 42, 11, r.m, [r.d], `tk-m tk-m-${i}`, i === 3 ? 'accent' : 'system')}`).join('')}
+    <g class="tk-limits">${card(104, 4, 54, 53)}${text(107, 10, 'FSM', 'accent bold', TYPE.body)}
+      ${PROS.map((s, i) => `<g class="tk-pro tk-pro-${i}"><path class="tk-tick" d="M107.4 ${15.6 + i * 5.6}l1.2 1.2l2.4 -2.4"/>${text(113, 17 + i * 5.6, s, '', TYPE.small)}</g>`).join('')}
+      ${CONS.map(([a, b], i) => { return `<g class="tk-con tk-con-${i}"><path class="tk-cross" d="M107.6 ${28.6 + i * 9.6}l2.4 2.4m0 -2.4l-2.4 2.4"/>${text(113, 31 + i * 9.6, a!, '', TYPE.small)}${b ? text(113, 35.2 + i * 9.6, b, '', TYPE.small) : ''}</g>` }).join('')}</g>
+    <g class="tk-end">${card(2, 61, 156, 12, '', 'accent')}${text(80, 68.8, 'precise model → checkable behavior', 'accent bold', TYPE.lead, 'middle')}</g>
+  `, `
+    .rm-takeaway .tk-tick{fill:none;stroke:${ROLE.pass};stroke-width:.6;stroke-linecap:round;stroke-linejoin:round}
+    .rm-takeaway .tk-cross{fill:none;stroke:${ROLE.fail};stroke-width:.6;stroke-linecap:round}
+  `)
+  const { tl, show, draw, hidden, undrawn } = verbs(root, gsap, at, durations)
+  hidden('.tk-q,.tk-link,.tk-m,.tk-limits,.tk-pro,.tk-con,.tk-end')
+  undrawn('.tk-link')
+  // 0 questions: four separate questions about the request.
+  ROWS.forEach((_, i) => show(`.tk-q-${i}`, 0, 0.06 + i * 0.14, { x: -2 }))
+  // 1 models: each question gets its model, top to bottom.
+  ROWS.forEach((_, i) => { draw(`.tk-link-${i}`, 1, 0.06 + i * 0.2, 0.05); show(`.tk-m-${i}`, 1, 0.12 + i * 0.2, { x: -2 }) })
+  // 2 limits: what the FSM is good for, what it cannot do; then the closing link.
+  show('.tk-limits', 2, 0.04, { x: 3 })
+  PROS.forEach((_, i) => show(`.tk-pro-${i}`, 2, 0.12 + i * 0.08))
+  CONS.forEach((_, i) => show(`.tk-con-${i}`, 2, 0.3 + i * 0.1))
+  show('.tk-end', 2, 0.72, { y: 2 })
+  return tl
 })

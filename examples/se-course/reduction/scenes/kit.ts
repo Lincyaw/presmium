@@ -7,3 +7,10 @@ export const rect = (x: number, y: number, w: number, h: number, fill = ROLE.sur
 export const arrow = (x1: number, y1: number, x2: number, y2: number, fill = ROLE.muted, extra = '') => `<g ${extra}><path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${fill}" stroke-width="0.45"/><path d="M-2 -1.2L0 0L-2 1.2" fill="none" stroke="${fill}" stroke-width="0.45" transform="translate(${x2} ${y2}) rotate(${Math.atan2(y2-y1,x2-x1)*180/Math.PI})"/></g>`
 export const frame = (body: string) => `<svg class="rd" viewBox="0 0 160 76" role="img" style="display:block;width:100%;height:100%;font-family:var(--pm-font-sans);font-variant-numeric:tabular-nums">${body}</svg>`
 export const cellX = (i: number, count = 8) => 8 + i * (120 / count)
+export const MONO = 'font-family="var(--pm-font-mono)" xml:space="preserve"'
+/** One character per <text>, 0.61 em apart (a fallback mono font is slightly wider than 0.6 em). Kept characters (class `<cls>-k`) are accent, removed ones (`<cls>-r`) muted. */
+export const charRow = (cls: string, x: number, y: number, s: string, size: number, kept: (i: number) => boolean = () => true, only?: 'k' | 'r') =>
+  [...s].map((ch, i) => only && (only === 'k') !== kept(i) ? '' : `<text class="${cls} ${cls}-${kept(i) ? 'k' : 'r'}" x="${(x + i * size * 0.61).toFixed(2)}" y="${y}" font-size="${size}" fill="${kept(i) ? ROLE.accent : ROLE.muted}" ${kept(i) ? 'font-weight="600"' : 'opacity="0.6"'} ${MONO}>${esc(ch)}</text>`).join('')
+/** A block that is kept (solid accent) or removed (sunk). */
+export const block = (x: number, y: number, w: number, h: number, label: string, kept: boolean, size = TYPE.small) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${kept ? ROLE.accent : ROLE.sunk}" stroke="${kept ? ROLE.accent : ROLE.line}" stroke-width="0.3"/>${label ? `<text x="${x + w / 2}" y="${y + h / 2 + size * 0.36}" font-size="${size}" fill="${kept ? ROLE.surface : ROLE.muted}" text-anchor="middle">${esc(label)}</text>` : ''}`

@@ -253,7 +253,7 @@
     },
     "local-branches": {
       "id": "local-branches",
-      "title": "Statement order determines each block’s gen set",
+      "title": "Statement order decides each gen set",
       "level": 1,
       "children": [
         "local-branches-scene",
@@ -498,7 +498,7 @@
           "children": [
             {
               "type": "text",
-              "text": "An expression x op y is available at p if every entry-to-p path evaluates it and neither x nor y is redefined after the last evaluation on that path. A bypass violates the evaluation condition. A later assignment to an operand violates preservation. The definition requires both conditions for every incoming path."
+              "text": "An expression x op y is available at p if every entry-to-p path evaluates it and neither x nor y is redefined after the last evaluation on that path. A bypass violates the evaluation condition. A later assignment to an operand violates preservation. When both conditions hold, x op y at p can be replaced by the result of its last evaluation, which is how global common subexpressions are detected."
             }
           ]
         }
@@ -606,7 +606,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. When x=3 is assigned again to an x that is already 3, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. Its proven facts support a conservative subset of safe optimizations."
+              "text": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. When x=3 is assigned again to an x that is already 3, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. The analysis may report an expression as unavailable even if it is truly available: a must analysis under-approximates for safety."
             }
           ]
         }
@@ -2284,7 +2284,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Combine the two requirements. Every path evaluates the expression, and neither operand changes after that path’s last evaluation. This is the definition of an available expression."
+          "text": "Combine the two requirements. Every path evaluates the expression, and neither operand changes after that path’s last evaluation. Then at p, x op y can be replaced by the result of its last evaluation; this is how global common subexpressions are detected."
         }
       ]
     },
@@ -2410,7 +2410,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A fact is guaranteed at the join only if it belongs to every predecessor’s OUT set. Intersect the empty left set with the right singleton. The result is empty. This combination is the meet operation for this analysis."
+          "text": "IN of B is the intersection of OUT over all predecessors of B. A fact is guaranteed at the join only if it belongs to every predecessor’s OUT set. Intersect the empty left set with the right singleton. The result is empty, so c cannot reuse the earlier result."
         }
       ]
     },
@@ -2428,7 +2428,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Available expressions analysis is a must analysis: its reported facts hold on every incoming path. Its conservative guarantees establish a subset of semantically safe reuse opportunities. An omitted guarantee loses an optimization; an unjustified guarantee could permit an invalid reuse."
+          "text": "For safety, the analysis may report an expression as unavailable even if it is truly available. Available expressions is a must analysis, so it under-approximates. A missed guarantee loses an optimization; an unjustified guarantee could permit an invalid reuse."
         }
       ]
     },
@@ -2527,7 +2527,7 @@
       "content": [
         {
           "type": "text",
-          "text": "B2 first assigns k from z divided by five, then assigns p from e to the power seven times x. The first assignment changes none of the tracked operands; assigning p invalidates p minus one."
+          "text": "Now B2. Its first statement assigns k from z divided by five. It generates z divided by five, and since no tracked expression uses k, it kills nothing."
         }
       ]
     },
@@ -2536,7 +2536,7 @@
       "content": [
         {
           "type": "text",
-          "text": "At the end of B2, z divided by five and e to the power seven times x have been generated. Its gen vector is zero one zero one zero and its kill vector is one zero zero zero zero."
+          "text": "Its second statement assigns p from e to the power seven times x. Assigning p kills p minus one, and the evaluation generates e to the power seven times x. B2 has gen zero one zero one zero and kill one zero zero zero zero."
         }
       ]
     },
@@ -2923,7 +2923,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "An expression x op y is available at p if every entry-to-p path evaluates it and neither x nor y is redefined after the last evaluation on that path. A bypass violates the evaluation condition. A later assignment to an operand violates preservation. The definition requires both conditions for every incoming path."
+                  "value": "An expression x op y is available at p if every entry-to-p path evaluates it and neither x nor y is redefined after the last evaluation on that path. A bypass violates the evaluation condition. A later assignment to an operand violates preservation. When both conditions hold, x op y at p can be replaced by the result of its last evaluation, which is how global common subexpressions are detected."
                 }
               ]
             }
@@ -3127,7 +3127,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. When x=3 is assigned again to an x that is already 3, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. Its proven facts support a conservative subset of safe optimizations."
+                  "value": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. When x=3 is assigned again to an x that is already 3, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. The analysis may report an expression as unavailable even if it is truly available: a must analysis under-approximates for safety."
                 }
               ]
             }

@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { ROLE, TYPE, arrow, frame, rect, text } from './kit.ts'
 import { BASELINE, INSERTION, INSERT_AT } from './data.ts'
 
-const WORDS = { before: 'r1', after: 'δ′(r1)', gap: 'Position 10', first: 'δ₁: insert M at 10', second: 'δ₂: insert E at 11', all: 'δ₁, δ₂, …, δ₁₀', composed: '10 changes → δ′', pending: 'To insert' }
+const WORDS = { before: 'r1', after: 'δ′(r1)', gap: 'Position 10', first: 'δ₁ = insert M at position 10', second: 'δ₂ = insert E at position 11', all: 'δ′ = δ₁ ∘ δ₂ ∘ … ∘ δ₁₀', composed: '(δᵢ ∘ δⱼ)(r) = δⱼ(δᵢ(r))', pending: 'To insert' }
 const DX = 2.04, LEFT = 7
 const trayX = (index: number) => 16 + index * 12
 const mono = 'font-family="var(--pm-font-mono)" xml:space="preserve"'
@@ -15,9 +15,9 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     ${base}
     <g class="el-gap"><path d="M${LEFT + INSERT_AT * DX - 0.8} 17V33" stroke="${ROLE.accent}" stroke-width="0.55"/>${text(LEFT + INSERT_AT * DX, 15, WORDS.gap, TYPE.small, ROLE.accent)}</g>
     <g class="el-pending">${text(7, 46, WORDS.pending, TYPE.small, ROLE.muted)}</g>${chars}
-    <g class="el-step1">${text(98, 18, WORDS.first, TYPE.body, ROLE.accent)}</g>
-    <g class="el-step2">${text(98, 18, WORDS.second, TYPE.body, ROLE.accent)}</g>
-    <g class="el-composed">${text(80, 46, WORDS.all, TYPE.lead, ROLE.accent, 'text-anchor="middle"')}${text(80, 59, WORDS.composed, TYPE.body, ROLE.ink, 'text-anchor="middle"')}</g>
+    <g class="el-step1">${text(7, 71, WORDS.first, TYPE.body, ROLE.accent)}</g>
+    <g class="el-step2">${text(84, 71, WORDS.second, TYPE.body, ROLE.accent)}</g>
+    <g class="el-composed">${text(80, 49, WORDS.all, TYPE.lead, ROLE.accent, 'text-anchor="middle" font-weight="600"')}${text(80, 58, WORDS.composed, TYPE.body, ROLE.muted, 'text-anchor="middle"')}</g>
   `)
   const q = (s: string) => root.querySelectorAll<SVGElement>(s)
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
@@ -35,11 +35,10 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   tl.to(q('.el-gap'), { opacity: 0, duration: D(1, 0.08) }, T(1, 0.04))
   tl.to(q('.el-step1'), { opacity: 1, duration: D(1, 0.1) }, T(1, 0.10))
   insert(0, 1, 0.33)
-  tl.to(q('.el-step1'), { opacity: 0, duration: D(2, 0.08) }, T(2, 0.03))
   tl.to(q('.el-step2'), { opacity: 1, duration: D(2, 0.1) }, T(2, 0.12))
   for (let i = INSERT_AT; i < BASELINE.length; i++) tl.to(q(`.el-base-${i}`), { x: DX * 2, duration: D(2, 0.2), ease: 'power2.inOut' }, T(2, 0.15))
   insert(1, 2, 0.35)
-  tl.to(q('.el-step2,.el-pending'), { opacity: 0, duration: D(3, 0.08) }, T(3, 0.03))
+  tl.to(q('.el-pending'), { opacity: 0, duration: D(3, 0.08) }, T(3, 0.03))
   for (let i = INSERT_AT; i < BASELINE.length; i++) tl.to(q(`.el-base-${i}`), { x: DX * 10, duration: D(3, 0.18), ease: 'power2.inOut' }, T(3, 0.10))
   // Compact the remaining glyphs below the code, then insert the row vertically.
   // Keeping the horizontal and vertical legs separate avoids crossing the suffix.

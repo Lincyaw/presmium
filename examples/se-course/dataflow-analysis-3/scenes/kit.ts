@@ -50,3 +50,13 @@ export const cfg = () => {
  arrow('M50 71V72',50,72,'g-edge g-exit')+text(50,75.5,'Exit','df-muted',TYPE.small,'middle')+
  Object.entries(POS).map(([id,[x,y,w,h]])=>group(`g-node g-${id}`,rect(x,y,w,h,`g-box g-box-${id}`)+code[id]!.map((s,i)=>text(x+3,y+4.7+i*4.7,s,'df-mono',TYPE.small)).join('')+text(x+w+1,y+4,id,'df-muted',TYPE.small))).join('')
 }
+// A card with its own fill and outline role; `dash` marks an empty slot still to be answered.
+export const card = (x: number, y: number, w: number, h: number, cls = '', stroke: string = ROLE.line, fill: string = ROLE.surface, dash = false) =>
+ `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.8" fill="${fill}" stroke="${stroke}" stroke-width="${dash ? .4 : .5}"${dash ? ' stroke-dasharray="1.2 1"' : ''}/>`
+export const SOFT = { accent: 'var(--pm-color-accent-soft)', concrete: 'var(--pm-color-category-1-soft)', abstract: 'var(--pm-color-category-2-soft)', danger: 'var(--pm-color-danger-soft)', ok: 'var(--pm-color-ok-soft)' }
+// A straight connector with its head, in any direction.
+export const line = (x1: number, y1: number, x2: number, y2: number, cls = '', role: string = ROLE.line, width = .5) => {
+ const a = Math.atan2(y2 - y1, x2 - x1), h = 1.6, s = .55
+ const p = (t: number) => `${(x2 - h * Math.cos(a + t)).toFixed(2)} ${(y2 - h * Math.sin(a + t)).toFixed(2)}`
+ return group(cls, `<path class="df-shaft" d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${role}" stroke-width="${width}"/><path class="df-head" d="M${p(s)}L${x2} ${y2}L${p(-s)}" fill="none" stroke="${role}" stroke-width="${width}"/>`)
+}

@@ -558,7 +558,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A live set can be stored as a bit vector, with a fixed position for every program variable. In the worked example, the order is x, y, z, p, q, m, k. The set containing p alone becomes 0001000. A one means that the variable belongs to the live set; a zero means that it does not. These bits encode set membership, rather than the numeric values stored in the variables."
+              "text": "A live set can be stored as a bit vector, with a fixed position for every program variable: with 100 variables V1 to V100 the vector has 100 bits, and bit i from the left represents Vi. In the worked example, the order is x, y, z, p, q, m, k. The set containing p alone becomes 0001000. A one means that the variable belongs to the live set; a zero means that it does not. These bits encode set membership, rather than the numeric values stored in the variables."
             }
           ]
         }
@@ -2335,7 +2335,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A register R holds v equal to three. A later statement may read v. Before reusing R, ask whether that later read can still need this particular value."
+          "text": "All registers are full and we need one. Register R holds v equal to three, and a later statement may read v. Before reusing R, ask whether that later read can still need this particular value."
         }
       ]
     },
@@ -2344,7 +2344,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The value reaches a future read without being overwritten. It must remain available. A value is live at a point if some path from that point uses it before redefinition."
+          "text": "Follow the value along the path from p. It reaches the read of v without being overwritten, so it must remain available: keep R. A value is live at a point if some path from that point uses it before redefinition."
         }
       ]
     },
@@ -2425,7 +2425,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Control can move forward from B to either successor. The information we compute moves backwards from future uses. This is a backward may analysis: it keeps every demand represented by the possible paths."
+          "text": "Control can move forward from B to either successor. The information we compute moves backwards from future uses. This is a backward may analysis: it keeps every demand represented by the possible paths. The open question is IN of B: should the value of v be kept just before B?"
         }
       ]
     },
@@ -2461,7 +2461,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Assume v is live after block B. We will ask whether the incoming value of v is needed before B. The examples on this page answer that question about v."
+          "text": "Assume v is live after block B. We will ask whether the incoming value of v is needed before B. Four candidate statements for B are numbered on the right; each answer is about v."
         }
       ]
     },
@@ -2515,7 +2515,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The first block assigns two before reading v. The read uses the newly assigned value. The incoming value is overwritten before any use, so it is dead."
+          "text": "Follow the demand upwards, last statement first. k equals v reads v, but the assignment v equals two above it supplies that value. The incoming value is overwritten before any use, so it is dead."
         }
       ]
     },
@@ -2524,7 +2524,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The second block reads v first and overwrites it afterwards. The read needs the incoming value, so that value is live at the block entry."
+          "text": "In the second block, v equals two stops the demand coming from after the block. Above it, k equals v reads v first, which starts a new demand for the incoming value. That value is live at the block entry."
         }
       ]
     },

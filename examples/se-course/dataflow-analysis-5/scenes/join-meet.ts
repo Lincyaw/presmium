@@ -1,31 +1,35 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { arrow, frame, group, ROLE, text, tools, TYPE } from './kit.ts'
-import { lattice, ring } from './lattice.ts'
+import { card, frame, group, ROLE, text, tools, TYPE } from './kit.ts'
+import { lattice, mark, pos, trace } from './lattice.ts'
 
-const WORD = { selected:'Selected elements', pair:'S = {{a}, {b}}', candidates:'Upper bounds', upper:'{a,b}   {a,b,c}', join:'Least upper bound', joined:'⊔S = {a,b}', meet:'Greatest lower bound', met:'⊓S = ∅', joinEquation:'{a} ⊔ {b} = {a,b}', meetEquation:'{a} ⊓ {b} = ∅' }
+// Page `join-meet`: of the bounds of S = {{a},{b},{a,b}}, the least upper bound and the greatest lower bound.
+const A = pos(1), B = pos(2), AB = pos(4)
+const REGION = `M${AB.x - 14} ${AB.y - 6.5}H${AB.x + 14}V${A.y - 7}H${B.x + 14}V${B.y + 6.5}H${A.x - 14}Z`
 
 export default gsapScene(ctx => {
-  frame(ctx.root, lattice('jm') + ring(1,'jm-a',ROLE.first) + ring(2,'jm-b',ROLE.second) +
-    ring(4,'jm-upper-low') + ring(7,'jm-upper-high') + ring(0,'jm-lower',ROLE.ok) +
-    text(5,9,WORD.selected,'df5-muted',TYPE.small) + text(5,18,WORD.pair,'',TYPE.lead) +
-    group('jm-candidates',text(5,31,WORD.candidates,'df5-accent')+text(5,39,WORD.upper)) +
-    group('jm-join',text(5,31,WORD.join,'df5-accent')+text(5,40,WORD.joined,'df5-heavy',TYPE.lead)) +
-    group('jm-meet',text(5,52,WORD.meet,'df5-ok')+text(5,61,WORD.met,'df5-heavy',TYPE.lead)) +
-    group('jm-equations',text(5,35,WORD.joinEquation,'df5-accent')+text(5,52,WORD.meetEquation,'df5-ok')) +
-    arrow('M94 25L108 15',108,15,'jm-compare',ROLE.accent,'up') +
-    `<circle class="jm-focus" cx="88" cy="28" r="2" fill="${ROLE.accent}"/>`)
-  const {tl,q,T,D,hideAtStart,show,hide,move,draw}=tools(ctx)
-  hideAtStart('.jm-upper-low,.jm-upper-high,.jm-lower,.jm-join,.jm-meet,.jm-equations,.jm-focus')
-  show('.jm-upper-low',0,.16);show('.jm-upper-high',0,.45)
-  draw('.jm-compare',1,.08)
-  hide('.jm-candidates',1,.05)
-  tl.to(q('.jm-upper-high'),{opacity:.16,duration:D(1,.17)},T(1,.40))
-  show('.jm-join',1,.60)
-  show('.jm-focus',2,.06)
-  move('.jm-focus',28,38,2,.24)
-  hide('.jm-focus',2,.53)
-  show('.jm-lower',2,.55);show('.jm-meet',2,.70)
-  hide('.jm-join,.jm-meet',3,.04)
-  show('.jm-equations',3,.35)
+  frame(ctx.root,
+    card(3, 3, 71, 70) +
+    text(7, 12, 'S = {{a}, {b}, {a,b}}', 'df5-first df5-heavy', TYPE.body) +
+    group('jm-cands', text(7, 19.5, 'upper bounds: {a,b}, {a,b,c}', 'df5-accent', TYPE.body) + text(7, 26.5, 'lower bounds: ∅', 'df5-compare', TYPE.body)) +
+    group('jm-join', text(7, 38, '⊔S = {a,b}', 'df5-accent df5-heavy', TYPE.lead) + text(7, 44.5, 'least upper bound (lub, join)', 'df5-muted', TYPE.body)) +
+    group('jm-meet', text(7, 54, '⊓S = ∅', 'df5-compare df5-heavy', TYPE.lead) + text(7, 60.5, 'greatest lower bound (glb, meet)', 'df5-muted', TYPE.body)) +
+    group('jm-ops', text(7, 69.5, '{a} ⊔ {b} = {a,b},  {a} ⊓ {b} = ∅', 'df5-heavy', TYPE.body)) +
+    group('jm-region', `<path d="${REGION}" fill="${ROLE.firstSoft}" stroke="${ROLE.first}" stroke-width=".5" stroke-linejoin="round" stroke-dasharray="1.2 .8"/>`) +
+    lattice('jm', { under: mark(4, 'jm-u-ab', ROLE.accent) + mark(7, 'jm-u-abc', ROLE.accent) + mark(0, 'jm-l', ROLE.compare) + mark(1, 'jm-pa', ROLE.first) + mark(2, 'jm-pb', ROLE.first) }) +
+    trace(4, 7, 'jm-t', ROLE.accent) +
+    group('jm-greatest', text(pos(0).x + 13, pos(0).y + 1.2, 'greatest', 'df5-compare df5-heavy', TYPE.body)),
+  )
+  const { tl, q, T, D, hideAtStart, show, hide, draw } = tools(ctx)
+  hideAtStart('.jm-join,.jm-meet,.jm-ops,.jm-pa,.jm-pb,.jm-greatest')
+  // candidates: the bounds found on the previous page
+  show('.jm-u-ab', 0, .1); show('.jm-u-abc', 0, .25); show('.jm-l', 0, .4)
+  // join: {a,b} ⊑ {a,b,c}, so {a,b} is the least of the upper bounds
+  draw('.jm-t', 1, .08)
+  tl.to(q('.jm-u-abc'), { opacity: .25, duration: D(1, .15) }, T(1, .36))
+  show('.jm-join', 1, .6)
+  // meet: ∅ is the only lower bound, so it is the greatest one
+  show('.jm-greatest', 2, .2); show('.jm-meet', 2, .5)
+  // operators: for two elements, a ⊔ b and a ⊓ b
+  hide('.jm-region', 3, 0); show('.jm-pa,.jm-pb', 3, .18); show('.jm-ops', 3, .5)
   return tl
 })

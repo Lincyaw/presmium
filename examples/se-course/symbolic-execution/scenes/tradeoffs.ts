@@ -1,30 +1,32 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { box, edge, frame, text, TYPE } from './kit.ts'
+import { ROLE, TYPE, frame, text } from './kit.ts'
 
-const ROWS = [
-  { name: ['Symbolic', 'execution'], source: 'Symbolic inputs', output: 'Feasible path', risk: ['Path', 'growth'] },
-  { name: ['Concolic', 'testing'], source: 'Concrete run', output: 'New branch', risk: ['Concrete', 'replacements'] },
-  { name: ['Hybrid', 'testing'], source: 'Saved state', output: 'Local search', risk: ['Search', 'budget'] },
+// The three methods side by side: how each searches the execution tree, which tools implement it, and what limits
+// it. One row per step; the limit column comes last, for all rows at once.
+const COLS = [{ x: 3, w: 34, head: 'method' }, { x: 39, w: 40, head: 'search' }, { x: 81, w: 36, head: 'tools' }, { x: 119, w: 38, head: 'limit' }]
+const ROWS: [string, string][][] = [
+  [['Symbolic', 'execution'], ['whole tree', 'symbolic inputs'], ['KLEE, Cloud9', 'JPF, Pex'], ['path explosion', 'solver limits']],
+  [['Concolic', 'testing'], ['broad, shallow', 'concrete + symbolic'], ['SAGE (Microsoft)', 'CREST'], ['false negatives', 'from concretization']],
+  [['Hybrid', 'concolic testing'], ['deep + broad', 'random + concolic'], ['—', ''], ['—', '']],
 ]
-export default gsapScene(({ root, gsap, at, durations, color }) => {
-  root.innerHTML = frame(`
-    ${text(43, 5, 'Start with', 'se-muted', TYPE.small)}${text(104, 5, 'Next test', 'se-muted', TYPE.small)}
-    ${ROWS.map((r, i) => { const y = 16 + i * 22; return `<g class="tr-row tr-row-${i}">${text(2, y, r.name[0], 'se-bold')}${text(2, y + 5, r.name[1], 'se-bold')}${box(40, y - 7, 43, 16)}${text(61.5, y + 2, r.source, 'se-mid', TYPE.small)}${edge(`M84 ${y + 1}H99`, `tr-arrow tr-arrow-${i}`)}<path class="tr-head tr-head-${i}" d="M100 ${y + 1}l-2-1.3v2.6z" fill="var(--pm-color-accent)"/><g class="tr-output tr-output-${i}">${box(102, y - 7, 36, 16)}${text(120, y + 2, r.output, 'se-mid se-accent', TYPE.small)}</g><circle class="tr-token tr-token-${i}" cx="61.5" cy="${y + 1}" r="1.7" fill="var(--pm-color-accent)"/></g><g class="tr-risk tr-risk-${i}">${text(141, y, r.risk[0], 'se-warn', TYPE.small)}${text(141, y + 5, r.risk[1], 'se-warn', TYPE.small)}</g>` }).join('')}
-  `, 'tradeoffs')
+const rowY = (i: number) => 12 + i * 19
+export default gsapScene(({ root, gsap, at, durations }) => {
+  const cell = (r: number, c: number) => {
+    const { x, w } = COLS[c]!, y = rowY(r), [a, b] = ROWS[r]![c]!
+    const cls = c === 0 ? 'se-bold' : c === 3 ? 'se-danger' : c === 1 ? 'se-accent' : ''
+    return `<g class="tr-cell tr-c-${r}-${c} tr-col-${c}"><rect class="tr-bg" x="${x}" y="${y}" width="${w}" height="16" rx="1.2"/>${text(x + 2.5, y + 7, a, cls, TYPE.body)}${b ? text(x + 2.5, y + 12.4, b, c === 0 ? 'se-bold' : 'se-muted', c === 0 ? TYPE.body : TYPE.small) : ''}</g>`
+  }
+  root.innerHTML = frame(`<style>.se-tradeoffs .tr-bg{fill:${ROLE.sunk}}</style>
+    ${COLS.map((c, i) => `<g class="tr-head tr-head-${i}">${text(c.x + 2.5, 8.5, c.head, 'se-muted', TYPE.small)}</g>`).join('')}
+    ${ROWS.map((_, r) => COLS.map((__, c) => cell(r, c)).join('')).join('')}`, 'tradeoffs')
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
   const tl = gsap.timeline()
-  gsap.set(q('.tr-row,.tr-output,.tr-head,.tr-token,.tr-risk'), { opacity: 0 })
-  gsap.set(q('.tr-arrow'), { drawSVG: '0%' })
-  for (let k = 0; k < 3; k++) {
-    tl.to(q(`.tr-row-${k}`), { opacity: 1, duration: .35 }, T(k, .06))
-    tl.to(q(`.tr-token-${k}`), { opacity: 1, duration: .1 }, T(k, .18))
-    tl.to(q(`.tr-arrow-${k}`), { drawSVG: '100%', stroke: color('accent'), duration: .5 }, T(k, .21))
-    tl.to(q(`.tr-head-${k}`), { opacity: 1, duration: .1 }, T(k, .36))
-    tl.to(q(`.tr-token-${k}`), { attr: { cx: 120 }, duration: .7, ease: 'power2.inOut' }, T(k, .28))
-    tl.to(q(`.tr-token-${k}`), { opacity: 0, duration: .1 }, T(k, .49))
-    tl.to(q(`.tr-output-${k}`), { opacity: 1, duration: .3 }, T(k, .52))
-  }
-  tl.to(q('.tr-risk'), { opacity: 1, duration: .4, stagger: .12 }, T(3, .20))
+  gsap.set(q('.tr-cell,.tr-head-3'), { opacity: 0 })
+  // se, concolic, hybrid: one row each, read from left to right.
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) tl.fromTo(q(`.tr-c-${r}-${c}`), { opacity: 0, x: -2 }, { opacity: 1, x: 0, duration: .4, immediateRender: false }, T(r, .06 + c * .16))
+  // limits: what each method pays.
+  tl.to(q('.tr-head-3'), { opacity: 1, duration: .3 }, T(3, .06))
+  for (let r = 0; r < 3; r++) tl.fromTo(q(`.tr-c-${r}-3`), { opacity: 0, x: -2 }, { opacity: 1, x: 0, duration: .4, immediateRender: false }, T(3, .14 + r * .16))
   return tl
 })

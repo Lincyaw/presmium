@@ -1,8 +1,39 @@
-import {gsapScene} from '@lincyaw/addon-motion/scene'
-import {frame,text,rect,arrow,group,tools,TYPE,ROLE} from './kit.ts'
-export default gsapScene(ctx=>{
- frame(ctx.root,`${group('out',`${rect(3,13,44,21,'',ROLE.ok)}${text(25,22,'Stable OUT sets','rd-ok',TYPE.lead,'middle')}${text(25,29,'Every predecessor','',TYPE.small,'middle')}`)}${arrow('M47 24H58',58,24,'union-edge','right')}${group('in',`${rect(58,13,44,21)}${text(80,22,'Same IN sets','',TYPE.lead,'middle')}${text(80,29,'Union of predecessors','',TYPE.small,'middle')}`)}${arrow('M102 24H113',113,24,'transfer-edge','right')}${group('again',`${rect(113,13,44,21,'',ROLE.ok)}${text(135,22,'Same OUT sets','rd-ok',TYPE.lead,'middle')}${text(135,29,'Fixed transfer functions','',TYPE.small,'middle')}`)}${group('conclusion',`${arrow('M135 35V48H25V35',25,35,'closed-loop','up',ROLE.ok)}${text(80,59,'Fixed point','rd-ok rd-heavy',TYPE.big,'middle')}`)}`)
- const {tl,hideAtStart,show,draw}=tools(ctx)
- hideAtStart('.in,.again,.conclusion');draw('.union-edge',1,.05);show('.in',1,.22);draw('.transfer-edge',2,.03);show('.again',2,.20);show('.conclusion',2,.40)
- return tl
+import { gsapScene } from '@lincyaw/addon-motion/scene'
+import { frame, text, card, arrow, group, tools, TYPE, ROLE } from './kit.ts'
+
+// The loop of the algorithm, with the two reasons it can stop written beside
+// the two lines they explain.
+const LINES = [
+  ['OUT[entry] = ∅', 0],
+  ['for B ≠ entry: OUT[B] = ∅', 0],
+  ['while (changes to any OUT occur)', 0],
+  ['for B ≠ entry {', 1],
+  ['IN[B] = ⋃ OUT[P]', 2],
+  ['OUT[B] = genB ∪ (IN[B] − killB)', 2],
+  ['}', 1],
+] as const
+const Y = (i: number) => 9 + i * 9.2
+export default gsapScene(ctx => {
+  const { color } = ctx
+  frame(ctx.root,
+    card(2, 2, 82, 66) +
+    LINES.map(([s, indent], i) => text(5 + indent * 4, Y(i) + 1.2, s, `sp-line sp-line-${i} rd-mono`, TYPE.body)).join('') +
+    group('sp-out', `${card(92, Y(2) - 5.5, 66, 9, '', ROLE.ok)}${text(125, Y(2) + .6, 'no OUT changed', 'rd-ok rd-heavy', TYPE.lead, 'middle')}`) +
+    group('sp-in', `${arrow(`M90 ${Y(4)}H72`, 72, Y(4), '', 'left')}${text(92, Y(4) - 1, 'IN’s will not change', 'rd-ok', TYPE.body)}${text(92, Y(4) + 4.2, 'if OUT’s do not change', 'rd-muted', TYPE.small)}`) +
+    group('sp-again', `${text(92, Y(5) + 4, 'OUT’s will not change', 'rd-ok', TYPE.body)}${text(92, Y(5) + 9.2, 'if IN’s do not change', 'rd-muted', TYPE.small)}`) +
+    group('sp-fixed', `${card(30, 68.5, 100, 7.5, '', ROLE.ok)}${text(80, 74, 'Reach a fixed point', 'rd-ok rd-heavy', TYPE.lead, 'middle')}`)
+  )
+  const { tl, q, T, hideAtStart, show } = tools(ctx)
+  hideAtStart('.sp-out,.sp-in,.sp-again,.sp-fixed')
+  // out: the loop condition is the claim under test.
+  tl.to(q('.sp-line-2'), { fill: color('accent'), duration: .3 }, T(0, .08))
+  show('.sp-out', 0, .30)
+  // in: the union line depends only on predecessor OUTs.
+  tl.to(q('.sp-line-4'), { fill: color('accent'), duration: .3 }, T(1, .08))
+  show('.sp-in', 1, .24)
+  // fixed: the transfer line depends only on IN and fixed gen/kill.
+  tl.to(q('.sp-line-5'), { fill: color('accent'), duration: .3 }, T(2, .08))
+  show('.sp-again', 2, .24)
+  show('.sp-fixed', 2, .56)
+  return tl
 })

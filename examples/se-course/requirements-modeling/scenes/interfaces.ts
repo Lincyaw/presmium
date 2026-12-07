@@ -1,25 +1,52 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { frame, text, lines, box, arrow, timing, ROLE, TYPE } from './kit.ts'
+import { frame, text, card, tile, verbs, ROLE, TYPE } from './kit.ts'
 
-const WORDS={source:'Source',software:['Software','system'],destination:'Destination',input:'Input',output:'Output',purpose:'Purpose',units:'Units of measure',formats:['Data / command','formats'],screen:['Screen / window','formats'],range:'Valid range',accuracy:'Accuracy / tolerance',relationships:'Relationships to other I/O'}
-export default gsapScene(({root,gsap,at,durations})=>{
-  root.innerHTML=frame('rm-interfaces',`
-    ${box(3,24,31,17,WORDS.source,'ri-source')}
-    <g class="ri-system"><rect x="63" y="20" width="34" height="25" rx="2" class="rm-panel"/>${lines(80,30,WORDS.software,'bold',TYPE.body,5,'middle')}</g>
-    ${box(126,24,31,17,WORDS.destination,'ri-destination')}
-    <g class="ri-input">${arrow(35,32.5,62,32.5)}${text(48.5,27,WORDS.input,'',TYPE.body,'middle')}</g>
-    <g class="ri-output">${arrow(98,32.5,125,32.5)}${text(111.5,27,WORDS.output,'',TYPE.body,'middle')}</g>
-    <g class="ri-format"><path d="M48 24V15H13M112 24V15H147" class="rm-edge"/>${text(13,10,WORDS.purpose,'',TYPE.body)}${text(99,10,WORDS.units,'',TYPE.body)}${lines(21,53,WORDS.formats,'',TYPE.body,5,'middle')}${lines(139,53,WORDS.screen,'',TYPE.body,5,'middle')}<path d="M21 42V47M139 42V47" class="rm-edge"/></g>
-    <g class="ri-range"><path d="M43 44H117" class="ri-scale"/>${[43,54,65,76,87,98,109,117].map(x=>`<path d="M${x} 42V46" class="rm-edge"/>`).join('')}${text(80,52,WORDS.range,'accent',TYPE.body,'middle')}${text(80,59,WORDS.accuracy,'',TYPE.body,'middle')}${text(80,67,WORDS.relationships,'',TYPE.body,'middle')}</g>
-  `,`.rm-interfaces .ri-scale{fill:none;stroke:${ROLE.accent};stroke-width:1.2}`)
-  const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
-  gsap.set(q('.ri-source,.ri-system,.ri-destination,.ri-input,.ri-output,.ri-format,.ri-range'),{opacity:0})
-  gsap.set(q('.ri-input .rm-edge,.ri-output .rm-edge,.ri-format .rm-edge,.ri-scale'),{drawSVG:'0%'})
-  gsap.set(q('.ri-input .rm-head,.ri-output .rm-head'),{opacity:0})
-  const show=(s:string,k:number,f:number)=>tl.to(q(s),{opacity:1,duration:D(k,.09)},T(k,f))
-  const draw=(s:string,k:number,f:number)=>{show(s,k,f);tl.to(q(`${s} .rm-edge`),{drawSVG:'100%',duration:D(k,.12)},T(k,f));show(`${s} .rm-head`,k,f+.12)}
-  show('.ri-source',0,.03);draw('.ri-input',0,.17);show('.ri-system',0,.34);draw('.ri-output',0,.5);show('.ri-destination',0,.66)
-  show('.ri-format',1,.07);tl.to(q('.ri-format .rm-edge'),{drawSVG:'100%',duration:D(1,.14)},T(1,.29))
-  show('.ri-range',2,.06);tl.to(q('.ri-scale'),{drawSVG:'100%',duration:D(2,.15)},T(2,.25))
+// Page 5: the software system and the four kinds of party it exchanges data with. One exchange (with users) is
+// picked; its specification fills up in three groups: ends and purpose, formats and units, range and relationships.
+const PARTIES = ['Users', 'Hardware', 'Networks', 'Other software']
+const PY = (i: number) => 5 + i * 17
+const SYS = { x: 42, y: 28, w: 22, h: 20 }
+const GROUPS = [
+  { name: 'ends', rows: ['purpose', 'source of input', 'destination of output'] },
+  { name: 'format', rows: ['units of measure', 'screen and window formats', 'data and command formats'] },
+  { name: 'range', rows: ['valid range · accuracy · tolerance', 'relationships to other inputs / outputs'] },
+]
+const SPEC = { x: 74, w: 84 }
+const GY = [12, 36, 60]
+
+export default gsapScene(({ root, gsap, at, durations, color }) => {
+  const spoke = (i: number) => {
+    const y = PY(i) + 5, sy = SYS.y + 4 + i * 4
+    return `<path class="rm-edge ri-spoke ri-spoke-${i}" d="M30 ${y}C36 ${y} 36 ${sy} ${SYS.x} ${sy}"/>`
+  }
+  const group = (g: typeof GROUPS[number], k: number) => `<g class="ri-group ri-group-${k}">
+    ${text(SPEC.x + 2, GY[k]! + 3.8, g.name, 'accent bold', TYPE.small)}
+    ${g.rows.map((r, i) => `<g class="ri-row ri-row-${k}-${i}">${card(SPEC.x + 16, GY[k]! + i * 7.4, SPEC.w - 16, 6.4)}${text(SPEC.x + 19, GY[k]! + i * 7.4 + 4.4, r, '', TYPE.small)}</g>`).join('')}</g>`
+  root.innerHTML = frame('rm-interfaces', `
+    ${[0, 1, 2, 3].map(spoke).join('')}
+    ${PARTIES.map((p, i) => tile(2, PY(i), 28, 10, p, [], `ri-party ri-party-${i}`, i === 0 ? 'user' : '')).join('')}
+    <g class="ri-system">${card(SYS.x, SYS.y, SYS.w, SYS.h, '', 'system')}${text(SYS.x + SYS.w / 2, SYS.y + 9, 'Software', 'bold', TYPE.body, 'middle')}${text(SYS.x + SYS.w / 2, SYS.y + 13.6, 'system', 'bold', TYPE.body, 'middle')}</g>
+    <g class="ri-pick"><path class="ri-callout" d="M${SYS.x + SYS.w} ${SYS.y + 4}C68 ${SYS.y + 4} 68 6 ${SPEC.x} 6"/>${text(SPEC.x + 2, 6.8, 'Interface: Users ↔ Software system', 'bold', TYPE.body)}</g>
+    ${GROUPS.map(group).join('')}
+  `, `
+    .rm-interfaces .ri-callout{fill:none;stroke:${ROLE.accent};stroke-width:.4;stroke-dasharray:1.2 .9}
+  `)
+  const { q, tl, T, show, draw, to, hidden } = verbs(root, gsap, at, durations)
+  hidden('.ri-party,.ri-system,.ri-spoke,.ri-pick,.ri-group,.ri-row')
+  gsap.set(q('.ri-spoke,.ri-callout'), { drawSVG: '0%' })
+  // 0 ends: the system, its four kinds of party; the exchange with users is picked; its ends and purpose are written.
+  show('.ri-system', 0, 0.02)
+  q('.ri-party').forEach((_, i) => { show(`.ri-party-${i}`, 0, 0.1 + i * 0.05, { x: -2 }); draw(`.ri-spoke-${i}`, 0, 0.12 + i * 0.05, 0.08) })
+  to('.ri-spoke-0', 0, 0.42, { stroke: color('accent'), strokeWidth: 0.8 }, 0.06)
+  tl.set(q('.ri-pick'), { opacity: 1 }, T(0, 0.5))
+  tl.fromTo(q('.ri-callout'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.5, immediateRender: false }, T(0, 0.5))
+  tl.fromTo(q('.ri-pick text'), { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, T(0, 0.58))
+  GROUPS.forEach((g, k) => {
+    // Each state adds one group of the specification, row by row.
+    const f = k === 0 ? 0.66 : 0.06
+    tl.set(q(`.ri-group-${k}`), { opacity: 1 }, T(k, f))
+    show(`.ri-group-${k} > text`, k, f)
+    g.rows.forEach((_, i) => show(`.ri-row-${k}-${i}`, k, f + 0.08 + i * (k === 0 ? 0.06 : 0.12), { x: 3 }))
+  })
   return tl
 })

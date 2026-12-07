@@ -9,10 +9,10 @@ export default gsapScene(ctx=>{
     EXPRESSIONS.map((e,i)=>group(`bv-label-${i}`,text(X[i],25,e,'df-mono',TYPE.lead,'middle'))).join('')+
     group('bv-slots',X.map((x,i)=>rect(x-10,33,20,15)+text(x,30,`E${i+1}`,'df-muted',TYPE.small,'middle')).join(''))+
     X.map((x,i)=>group(`bv-bit-${i}`,text(x,44,'01010'[i],'df-mono',TYPE.big,'middle'))).join('')+
-    group('bv-map',text(80,57,'1 = included     0 = absent','df-muted',TYPE.body,'middle'))+
+    group('bv-map',text(152,7,'bit i ↔ Ei · 1 = included · 0 = absent','df-muted',TYPE.body,'end'))+
     group('bv-selected',`<rect x="40" y="33" width="20" height="15" rx="2" fill="none" stroke="${ROLE.ok}" stroke-width=".8"/><rect x="100" y="33" width="20" height="15" rx="2" fill="none" stroke="${ROLE.ok}" stroke-width=".8"/>`)+
-    group('bv-guides',arrow('M50 49V61H67',67,61,'',ROLE.ok,'right')+arrow('M110 49V61H94',94,61,'',ROLE.ok,'right'))+
-    group('bv-result',text(80,72,'{ z/5, e⁷*x }','df-mono df-ok',TYPE.lead,'middle')))
+    group('bv-guides',arrow('M50 49V69H58',58,69,'',ROLE.ok,'right')+`<g><path class="df-shaft" d="M110 49V69H102" fill="none" stroke="${ROLE.ok}" stroke-width=".5"/><path class="df-head" d="M104 67.7L102 69L104 70.3" fill="none" stroke="${ROLE.ok}" stroke-width=".5"/></g>`)+
+    group('bv-result',text(80,70.6,'{ z/5, e⁷*x }','df-mono df-ok',TYPE.lead,'middle')))
   const {tl,q,T,D,hideAtStart,show,move,draw}=tools(ctx)
   hideAtStart('.bv-slots,[class^="bv-bit-"],.bv-map,.bv-selected,.bv-guides,.bv-result')
   X.forEach((_,i)=>move(`.bv-label-${i}`,0,-9,1,.04+i*.025))

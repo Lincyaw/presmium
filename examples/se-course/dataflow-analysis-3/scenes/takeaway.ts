@@ -1,28 +1,47 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { BLOCKS, ROUNDS, setLabel } from './data.ts'
-import { frame, text, rect, group, chip, arrow, TYPE, ROLE, tools } from './kit.ts'
+import { card, chip, frame, group, line, ROLE, SOFT, text, tools, TYPE } from './kit.ts'
 
-const b4=BLOCKS.find(b=>b.id==='B4')!,final=ROUNDS[2]!
-const WORDS={block:'B4',code:b4.code,ask:'At IN[B4], which old value is live?',x:'old x',y:'old y',xAnswer:'x: overwritten',yAnswer:'y: read',input:`IN[B4] ${setLabel(final.input.B4!)}`,rules:['Successor union','Remove def','Add use','Repeat until stable'],oldX:'x',oldY:'y'}
-export default gsapScene(ctx=>{
- frame(ctx.root,text(80,7,WORDS.ask,'df-heavy',TYPE.lead,'middle')+
- rect(61,19,38,23,'')+text(64,25,WORDS.block,'df-muted',TYPE.small)+WORDS.code.map((s,i)=>text(66,32+i*6,s,'df-mono',TYPE.lead)).join('')+
- chip(20,22,WORDS.oldX,'tk-x',ROLE.concrete,10)+text(18,41,WORDS.x,'df-muted',TYPE.small)+
- chip(127,22,WORDS.oldY,'tk-y',ROLE.concrete,10)+text(125,41,WORDS.y,'df-muted',TYPE.small)+
- arrow('M32 26H59',59,26,'tk-x-path',ROLE.line,'right')+group('tk-y-path', `<path d="M126 35H101M103 33.7L101 35L103 36.3" fill="none" stroke="${ROLE.line}" stroke-width=".5"/>`)+
- group('tk-answer',text(18,52,WORDS.xAnswer,'df-danger',TYPE.body)+text(108,52,WORDS.yAnswer,'df-accent',TYPE.body)+text(80,66,WORDS.input,'df-accent df-heavy',TYPE.lead,'middle'))+
- group('tk-rules',WORDS.rules.map((s,i)=>group(`tk-rule-${i}`,rect(4+i*39,19,35,15,'')+text(21.5+i*39,28,s,'df-heavy',TYPE.small,'middle'))).join('')+
- [0,1,2].map(i=>arrow(`M${39+i*39} 26.5H${43+i*39}`,43+i*39,26.5,`tk-rule-edge-${i}`,ROLE.accent,'right')).join('')))
- const clock=tools(ctx),{q,tl,T}=clock
- ctx.gsap.set(q('.tk-answer,.tk-rules'),{opacity:0})
- tl.to(q('.tk-x'),{x:25,y:0,duration:.6,ease:'power2.inOut'},T(1,.08))
- tl.to(q('.tk-x'),{opacity:.15,duration:.3},T(1,.31))
- tl.to(q('.tk-y'),{x:-26,y:9,duration:.6,ease:'power2.inOut'},T(1,.37))
- tl.to(q('.tk-answer'),{opacity:1,duration:.4},T(1,.65))
- // Carry the answered block into the final rule sequence by clearing the question first.
- tl.to(q('.df-frame > text,.df-frame > rect,.tk-x,.tk-y,.tk-x-path,.tk-y-path,.tk-answer'),{opacity:0,duration:.24},T(2,.02))
- tl.to(q('.tk-rules'),{opacity:1,duration:.3},T(2,.18))
- ctx.gsap.set(q('.tk-rule-edge-0,.tk-rule-edge-1,.tk-rule-edge-2'),{opacity:0})
- for(let i=0;i<3;i++)tl.to(q(`.tk-rule-edge-${i}`),{opacity:1,duration:.3},T(2,.35+i*.15))
- return tl
+// B4 once more: the incoming x and y each travel down their own lane to the first statement that touches them.
+// The answer stays on screen while the rules line up below it.
+const b4 = BLOCKS.find(b => b.id === 'B4')!, final = ROUNDS[2]!
+const WORDS = {
+  ask: 'At IN[B4], which old value is live?', block: 'B4', x: 'x', y: 'y',
+  xAnswer: 'old x: dead', yAnswer: 'old y: live', input: `IN[B4] = ${setLabel(final.input.B4!)}`,
+  rules: [['OUT[B] =', '∪ IN[S]'], ['− def_B'], ['+ use_B'], ['repeat until', 'no IN changes'], ['dead value', '→ reuse register']],
+}
+const LINE_Y = [27, 37.5], LANE = { x: 92, y: 102 }
+export default gsapScene(ctx => {
+  frame(ctx.root,
+    text(80, 6, WORDS.ask, 'df-heavy', TYPE.lead, 'middle') +
+    card(44, 18, 68, 25) + text(44, 15.5, WORDS.block, 'df-muted', TYPE.small) +
+    group('tk-hit-x', card(46, LINE_Y[0]! - 5.2, 64, 7.6, '', ROLE.danger, SOFT.danger)) +
+    group('tk-hit-y', card(46, LINE_Y[1]! - 5.2, 64, 7.6, '', ROLE.accent, SOFT.accent)) +
+    b4.code.map((s, i) => text(50, LINE_Y[i]!, s, 'df-mono', TYPE.lead)).join('') +
+    `<path d="M${LANE.x} 19V${LINE_Y[0]! - 4}M${LANE.y} 19V${LINE_Y[1]! - 4}" fill="none" stroke="${ROLE.line}" stroke-width=".35" stroke-dasharray="1 1"/>` +
+    chip(LANE.x - 4, 8.5, WORDS.x, 'tk-x', ROLE.concrete, 8).replace('<g ', '<g data-behind ') +
+    chip(LANE.y - 4, 8.5, WORDS.y, 'tk-y', ROLE.concrete, 8).replace('<g ', '<g data-behind ') +
+    group('tk-x-answer', text(118, LINE_Y[0]! + .5, WORDS.xAnswer, 'df-danger df-heavy', TYPE.body)) +
+    group('tk-y-answer', text(118, LINE_Y[1]! + .5, WORDS.yAnswer, 'df-accent df-heavy', TYPE.body)) +
+    group('tk-in', text(78, 50, WORDS.input, 'df-mono df-accent df-heavy', TYPE.body, 'middle')) +
+    WORDS.rules.map((r, i) => group(`tk-rule tk-rule-${i}`, card(6 + i * 30.5, 56, 26, 16, '', i === 4 ? ROLE.accent : ROLE.line, i === 4 ? SOFT.accent : ROLE.surface) +
+      r.map((s, j) => text(19 + i * 30.5, (r.length === 1 ? 65.4 : 62.8) + j * 5, s, i < 3 ? 'df-mono' : '', TYPE.small, 'middle')).join(''))).join('') +
+    [0, 1, 2, 3].map(i => line(32.2 + i * 30.5, 64, 36.3 + i * 30.5, 64, `tk-rule-edge tk-rule-edge-${i}`, ROLE.accent)).join(''))
+  const { tl, q, T, D, hideAtStart, show } = tools(ctx)
+  hideAtStart('.tk-hit-x,.tk-hit-y,.tk-x-answer,.tk-y-answer,.tk-in,.tk-rule,.tk-rule-edge')
+  // answer: x first (stops at its definition), then y (reaches its read).
+  tl.to(q('.tk-x'), { y: LINE_Y[0]! - 1.3 - 13, duration: D(1, .18), ease: 'power2.inOut' }, T(1, .06))
+  show('.tk-hit-x', 1, .24)
+  tl.to(q('.tk-x rect'), { stroke: ctx.color('danger'), duration: D(1, .06) }, T(1, .26))
+  show('.tk-x-answer', 1, .3)
+  tl.to(q('.tk-y'), { y: LINE_Y[1]! - 1.3 - 13, duration: D(1, .2), ease: 'power2.inOut' }, T(1, .38))
+  show('.tk-hit-y', 1, .58)
+  show('.tk-y-answer', 1, .62)
+  show('.tk-in', 1, .76)
+  // rules: one card after another, ending with the register reuse they serve.
+  for (let i = 0; i < 5; i++) {
+    show(`.tk-rule-${i}`, 2, .06 + i * .13, { y: 2 })
+    if (i) show(`.tk-rule-edge-${i - 1}`, 2, .02 + i * .13)
+  }
+  return tl
 })
