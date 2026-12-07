@@ -1,5 +1,14 @@
 # @lincyaw/server
 
+## 1.0.0-rc.164
+
+### Patch Changes
+
+- Updated dependencies [b0500a4]
+  - @lincyaw/kernel@1.0.0-rc.164
+  - @lincyaw/compiler@1.0.0-rc.164
+  - @lincyaw/mcp@1.0.0-rc.164
+
 ## 1.0.0-rc.163
 
 ### Patch Changes

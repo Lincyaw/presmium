@@ -1,5 +1,13 @@
 # @lincyaw/skills
 
+## 1.0.0-rc.164
+
+### Patch Changes
+
+- b0500a4: Documents can name a cover image (`metadata.cover`, an image asset) that site homepages show on their cards. Site homepages are redesigned: picture cards for showcases, a numbered syllabus for courses, quieter cards that list only what tells documents apart, and search and tag filters only for longer lists.
+- Updated dependencies [b0500a4]
+  - @lincyaw/kernel@1.0.0-rc.164
+
 ## 1.0.0-rc.163
 
 ### Patch Changes
