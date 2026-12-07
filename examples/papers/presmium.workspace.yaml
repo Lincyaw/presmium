@@ -5,7 +5,7 @@ site:
   lang: zh-CN
   theme: showcase
   params:
-    accent: teal
+    accent: violet
     typography: sans
     contentWidth: wide
     logo: ./site/assets/logo.svg

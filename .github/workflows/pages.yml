@@ -29,17 +29,29 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - id: pages
         uses: actions/configure-pages@v5
-      - name: Set the sites' base paths
+      - name: Set the sites' base paths and lead the embedded sites back home
         env:
           BASE: ${{ steps.pages.outputs.base_path }}/
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}/
         run: |
           node --input-type=module -e "
             import { readFileSync, writeFileSync } from 'node:fs'
+            // The papers and the course are examples published under the gallery: their headers lead back to it.
+            // Written without the scheme, the links neither take the embedded site's base nor open in a new tab.
+            const homeUrl = process.env.PAGES_URL.replace(/^https?:/, '')
+            const home = { 'zh-CN': ['Presmium', '示例'], en: ['Presmium', 'Examples'] }
             for (const [directory, suffix] of [['gallery', ''], ['papers', 'papers/'], ['se-course', 'se-course/']]) {
               const path = 'examples/' + directory + '/presmium.workspace.yaml'
               const text = readFileSync(path, 'utf8')
               if (!/^site:$/m.test(text)) throw new Error('missing site configuration: ' + path)
-              writeFileSync(path, text.replace(/^site:$/m, 'site:\n  base: ' + JSON.stringify(process.env.BASE + suffix)))
+              let lines = 'site:\n  base: ' + JSON.stringify(process.env.BASE + suffix)
+              if (suffix) {
+                if (/^  nav:$/m.test(text)) throw new Error('an embedded site keeps its own navigation: ' + path)
+                const [name, examples] = home[/^  lang: en$/m.test(text) ? 'en' : 'zh-CN']
+                const link = (text, url, icon) => '\n    - text: ' + JSON.stringify(text) + '\n      link: ' + JSON.stringify(url) + (icon ? '\n      icon: presmium' : '')
+                lines += '\n  nav:' + link(name, homeUrl, true) + link(examples, homeUrl + '#/examples') + link('GitHub', 'https://github.com/Lincyaw/presmium')
+              }
+              writeFileSync(path, text.replace(/^site:$/m, lines))
             }
           "
       - run: pnpm demo:check
