@@ -7,8 +7,8 @@ const first=ROUNDS[0]!,second=TRACE[7]!,b4=BLOCKS.find(b=>b.id==='B4')!
 const WORDS={
  source:'Successor demand',b2:`IN[B2] ${setLabel(first.input.B2!)}`,b5:`IN[B5] ${setLabel(first.input.B5!)}`,
  union:'OUT[B4] = successor union',oldOut:`OUT[B4] ${setLabel(first.output.B4!)}`,oldIn:`IN[B4] ${setLabel(first.input.B4!)}`,
- before:'End of sweep 1',follow:'Follow k backwards.',newOut:`OUT[B4] ${setLabel(second.output.B4!)}`,def:`def_B4 ${setLabel(b4.def)}`,
- operation:'Remove x; add local y.',newIn:`IN[B4] ${setLabel(second.input.B4!)}`,new:'k is newly live.',k:'k',x:'x',y:'y'
+ before:'End of sweep 1',follow:'Follow k',newOut:`OUT[B4] ${setLabel(second.output.B4!)}`,def:`def_B4 ${setLabel(b4.def)}`,
+ operation:'− x, + y',newIn:`IN[B4] ${setLabel(second.input.B4!)}`,new:'k newly live',k:'k',x:'x',y:'y'
 }
 export default gsapScene(ctx=>{
  frame(ctx.root,cfg()+focusMarkup()+

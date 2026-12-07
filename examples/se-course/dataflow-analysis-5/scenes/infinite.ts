@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORD={integers:'ℤ with ≤',pair:'Pair: {1,3}',minimum:'min = 1',maximum:'max = 3',positive:'All positive integers',candidate:'Proposed upper bound: u',larger:'u + 1 > u',fails:'u fails to bound the subset',conclusion:'No least upper bound in ℤ',outside:'+∞ is not an integer'}
+const WORD={integers:'ℤ with ≤',pair:'Pair: {1,3}',minimum:'min = 1',maximum:'max = 3',positive:'All positive integers',candidate:'Upper bound? u',larger:'u + 1 > u',fails:'Not an upper bound',conclusion:'No least upper bound in ℤ',outside:'+∞ ∉ ℤ'}
 
 export default gsapScene(ctx=>{
   frame(ctx.root,text(5,8,WORD.integers,'df5-muted',TYPE.small)+

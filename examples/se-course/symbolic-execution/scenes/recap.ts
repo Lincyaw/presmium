@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { box, edge, frame, text, TYPE } from './kit.ts'
 
-const WORDS = { observe: 'Run + record', change: 'Change a branch', solve: 'Solve', initial: 'C₁ ∧ … ∧ Cₙ', next: 'C₁ ∧ … ∧ ¬Cₙ', input: 'Next input', prefix: 'Preserved prefix', random: 'Random exploration', repeat: 'Run the generated input' }
+const WORDS = { observe: 'Run + record', change: 'Change a branch', solve: 'Solve', initial: 'C₁ ∧ … ∧ Cₙ', next: 'C₁ ∧ … ∧ ¬Cₙ', input: 'Next input', prefix: 'Preserved prefix', random: 'Random exploration', repeat: 'Rerun' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`
     <g class="rc-observe">${box(2, 6, 43, 15)}${text(23.5, 15.5, WORDS.observe, 'se-mid se-bold')}</g>

@@ -15,8 +15,8 @@ export default gsapScene(ctx=>{
     group('mu-subset',`<ellipse cx="74" cy="35" rx="60" ry="27" fill="${ROLE.sunk}" stroke="${ROLE.line}" stroke-width=".5"/>`+
       text(74,19,'Safe reuse opportunities','',TYPE.body,'middle')+
       `<ellipse cx="73" cy="42" rx="39" ry="14" fill="${ROLE.surface}" stroke="${ROLE.ok}" stroke-width=".8"/>`+
-      text(73,40,'Proved available','df-ok',TYPE.body,'middle')+text(73,48,'Guaranteed facts','',TYPE.small,'middle')+
-      text(80,74,'Must analysis: safe under-approximation','df-accent',TYPE.lead,'middle')))
+      text(73,43.5,'Proved available','df-ok',TYPE.body,'middle')+
+      text(80,74,'Under-approximation','df-accent',TYPE.lead,'middle')))
   const {tl,q,T,D,hideAtStart,show,hide,move}=tools(ctx)
   hideAtStart('.mu-intersection,.mu-result,.mu-no,.mu-same-top,.mu-same-left,.mu-same-note,.mu-subset')
   move('.mu-left-empty',22,-5,1,.05);move('.mu-right-fact',-20,4,1,.31)

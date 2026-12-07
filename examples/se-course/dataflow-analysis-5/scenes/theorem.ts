@@ -4,7 +4,7 @@ import { arrow, frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 const WORDS = {
   finite: 'Finite complete lattice L', monotone: 'Monotone f : L → L', bottom: 'Start at ⊥', least: 'Least fixed point ℓ',
   top: 'Start at ⊤', greatest: 'Greatest fixed point u', lower: 'f(ℓ) = ℓ', upper: 'f(u) = u',
-  comparison: 'ℓ ⊑ x ⊑ u', every: 'for every fixed point x', order: 'Order chains',
+  comparison: 'ℓ ⊑ x ⊑ u', every: 'any fixed point x', order: 'Order chains',
 }
 const token = (cls: string, x: number, y: number, s: string, role: string) => group(cls,
   `<circle cx="${x}" cy="${y}" r="5" fill="${ROLE.surface}" stroke="${role}" stroke-width=".7"/>` + text(x, y + 1.5, s, '', TYPE.body, 'middle'))

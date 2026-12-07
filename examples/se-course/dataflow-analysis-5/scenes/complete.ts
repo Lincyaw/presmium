@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 import { lattice, ring } from './lattice.ts'
 
-const WORD={pair:'Every pair',subset:'Every subset',selection:'S = {{a}, {b}, {c}}',join:'⊔S = {a,b,c}',top:'Top: ⊤ = {a,b,c}',bottom:'Bottom: ⊥ = ∅',finite:'Every finite lattice',complete:'is complete',all:'All subsets, including ∅'}
+const WORD={pair:'Every pair',subset:'Every subset',selection:'S = {{a}, {b}, {c}}',join:'⊔S = {a,b,c}',top:'Top: ⊤ = {a,b,c}',bottom:'Bottom: ⊥ = ∅',finite:'Finite lattice',complete:'⇒ complete',all:'All subsets, including ∅'}
 
 export default gsapScene(ctx=>{
   frame(ctx.root,lattice('cl')+ring(1,'cl-a',ROLE.first)+ring(2,'cl-b',ROLE.second)+ring(3,'cl-c',ROLE.compare)+

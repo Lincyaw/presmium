@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { HTML } from './data.ts'
 import { arrow, frame, rect, ROLE, text, TYPE } from './kit.ts'
 
-const WORDS = { date: 'July 1999', bugs: 'open Mozilla bugs', call: 'Mozilla BugAThon', cut: 'Simplify bug reports', lines: 'lines', tests: '57 tests', crash: 'Segfault', source: 'Source: Reduction.pdf, pp. 4–6, 17–18' }
+const WORDS = { date: 'July 1999', bugs: 'open Mozilla bugs', call: 'Mozilla BugAThon', cut: 'Simplify bug reports', lines: 'lines', tests: '57 tests', crash: 'Segfault' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`
     <g class="rz-report">${text(8, 11, WORDS.date, TYPE.lead, ROLE.muted)}${text(8, 37, '370+', 20, ROLE.accent)}${text(9, 47, WORDS.bugs, TYPE.lead)}${text(91, 30, WORDS.call, TYPE.lead)}${text(91, 40, WORDS.cut, TYPE.body, ROLE.muted)}</g>
@@ -16,8 +16,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
       <g class="rz-count-big">${text(8, 65, '896', TYPE.big, ROLE.accent)}${text(26, 65, WORDS.lines, TYPE.body, ROLE.muted)}</g>
       <g class="rz-count-small">${text(8, 65, '1', TYPE.big, ROLE.accent)}${text(15, 65, 'line', TYPE.body, ROLE.muted)}${text(48, 65, WORDS.tests, TYPE.lead)}</g>
     </g>
-    <g class="rz-code">${text(8, 24, HTML, TYPE.lead, ROLE.accent, 'font-family="var(--pm-font-mono)"')}${text(8, 49, '1 line', TYPE.big, ROLE.accent)}${text(70, 49, 'Same printing crash', TYPE.lead, ROLE.failure)}</g>
-    <g class="rz-source">${text(8, 74, WORDS.source, TYPE.small, ROLE.muted)}</g>`)
+    <g class="rz-code">${text(8, 24, HTML, TYPE.lead, ROLE.accent, 'font-family="var(--pm-font-mono)"')}${text(8, 49, '1 line', TYPE.big, ROLE.accent)}${text(70, 49, 'Same printing crash', TYPE.lead, ROLE.failure)}</g>`)
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, f: number) => (at(k) + durations[k]! * f) / 1000
   const tl = gsap.timeline()

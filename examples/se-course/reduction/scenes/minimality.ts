@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { ROLE, TYPE, arrow, frame, rect, text } from './kit.ts'
 
-const WORDS = { source: 'Reduction.pdf · pp.36–37 · illustrative oracle', oracle: 'F iff {a,b} ⊆ c or {c,d,e} ⊆ c', global: 'Goal: smallest failing subset', neighbors: 'Remove one change, then test', local: '1-minimal: every one-deletion test ≠ F', comparison: 'Smaller failing subset exists', three: '3 changes', two: '2 changes', globalMin: 'Global minimum', oneMin: '1-minimal' }
+const WORDS = { oracle: 'F iff {a,b} ⊆ c or {c,d,e} ⊆ c', global: 'Goal: smallest failing subset', neighbors: 'Remove one, test', local: '1-minimal', comparison: 'Smaller failing subset', three: '3 changes', two: '2 changes', globalMin: 'Global minimum', oneMin: '1-minimal' }
 const names = ['a', 'b', 'c', 'd', 'e']
 const X = [16, 41, 66, 91, 116]
 const cell = (name: string, x: number, y: number, cls = '', fill = ROLE.soft) => `<g class="${cls}">${rect(x, y, 17, 12, fill, ROLE.accent)}${text(x + 8.5, y + 8, name, TYPE.lead, ROLE.accent, 'text-anchor="middle"')}</g>`
@@ -15,7 +15,6 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <g class="mn-local">${text(80, 18, WORDS.local, TYPE.body, ROLE.ink, 'text-anchor="middle"')}</g>
     <g class="mn-compare">${text(80, 18, WORDS.comparison, TYPE.body, ROLE.ink, 'text-anchor="middle"')}${cell('a', 22, 49)}${cell('b', 44, 49)}${text(73, 57, 'F', TYPE.lead, ROLE.failure)}${text(43, 66, WORDS.two, TYPE.body, ROLE.ink, 'text-anchor="middle"')}${text(111, 66, WORDS.three, TYPE.body, ROLE.ink, 'text-anchor="middle"')}</g>
     <g class="mn-smaller-note">${text(43, 43, WORDS.globalMin, TYPE.small, ROLE.accent, 'text-anchor="middle"')}${text(111, 43, WORDS.oneMin, TYPE.small, ROLE.accent, 'text-anchor="middle"')}</g>
-    ${text(7, 74, WORDS.source, TYPE.small, ROLE.muted)}
   `)
   const q = (s: string) => root.querySelectorAll<SVGElement>(s)
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000

@@ -5,8 +5,8 @@ import { BLOCKS, setLabel } from './data.ts'
 const B2 = BLOCKS.find(b => b.id === 'B2')!
 const B3 = BLOCKS.find(b => b.id === 'B3')!
 const WORDS = {
- block: B2.id, code: B2.code, use: 'use_B', def: 'def_B', read: 'Read before a definition', assigned: 'Assigned in this block',
- empty: '∅', first: 'Read k; define m', second: 'm is already defined', done: `use_B = ${setLabel(B2.use)}`, defs: `def_B = ${setLabel(B2.def)}`,
+ block: B2.id, code: B2.code, use: 'use_B', def: 'def_B', read: 'Read first', assigned: 'Assigned',
+ empty: '∅', first: 'Read k; define m', second: 'm already defined', done: `use_B = ${setLabel(B2.use)}`, defs: `def_B = ${setLabel(B2.def)}`,
  compare: `${B3.id}: ${B3.code[0]}`, both: `use = ${setLabel(B3.use)}    def = ${setLabel(B3.def)}`,
 }
 export default gsapScene(ctx => {

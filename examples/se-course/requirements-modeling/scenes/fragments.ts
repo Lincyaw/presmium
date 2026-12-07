@@ -18,7 +18,7 @@ export default gsapScene(({root,gsap,at,durations,color})=>{
       <path class="fg-separator" d="M2 52H157"/>
       <g class="fg-card">${text(17,40,WORDS.card,'',TYPE.small)}${arrow(16,48,54,48)}${text(18,45,WORDS.details,'',TYPE.small)}${arrow(56,48,104,48)}${text(66,45,WORDS.pay,'',TYPE.small)}</g>
       <g class="fg-transfer">${text(17,56,WORDS.transfer,'',TYPE.small)}${arrow(54,61,16,61)}${text(59,61,WORDS.info,'',TYPE.small)}${arrow(16,66,144,66)}${text(71,65,WORDS.wire,'',TYPE.small)}</g>
-    </g>`, 'pp.49–51',`
+    </g>`,`
       .rm-fragments .fg-life{fill:none;stroke:${ROLE.line};stroke-width:.25;stroke-dasharray:1 1}
       .rm-fragments .fg-bound{fill:none;stroke:${ROLE.line};stroke-width:.4}
       .rm-fragments .fg-separator{stroke:${ROLE.line};stroke-width:.3;stroke-dasharray:1 1}

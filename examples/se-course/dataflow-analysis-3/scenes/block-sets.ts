@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { cfg, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 import { BLOCKS, setLabel } from './data.ts'
 
-const WORDS={head:'Block-local facts',block:'B',use:'use_B',def:'def_B',read:'Read before definition',b2:'m is defined before its read',b3:'x is read, then defined',rows:BLOCKS.map(b=>({id:b.id,use:setLabel(b.use),def:setLabel(b.def)}))}
+const WORDS={head:'Block-local facts',block:'B',use:'use_B',def:'def_B',read:'Read before definition',b2:'m: def → read',b3:'x: read → def',rows:BLOCKS.map(b=>({id:b.id,use:setLabel(b.use),def:setLabel(b.def)}))}
 export default gsapScene(ctx=>{
  const {root,gsap,color}=ctx
  const xs={b:101,use:115,def:139}

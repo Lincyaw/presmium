@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
 // Source pp.34–38. Fixed operation slots; operand tokens enter them before the answer appears.
-const WORDS = { statement: 'a = x + y', transfer: 'Transfer function', inputs: 'Abstract inputs', result: 'Result', same: '− + − = −', zero: '0 + 0 = 0', examples: 'Illustrative sums', mixed: 'Possible results' }
+const WORDS = { statement: 'a = x + y', transfer: 'Transfer function', inputs: 'Abstract inputs', result: 'Result', same: '− + − = −', zero: '0 + 0 = 0', mixed: 'Possible results' }
 export default gsapScene(ctx => {
   const { root, gsap } = ctx
   frame(root,
@@ -14,8 +14,7 @@ export default gsapScene(ctx => {
     group('add-result', text(138, 37.2, '+', 'df-heavy', TYPE.lead, 'middle')) +
     group('add-same', text(10, 57, WORDS.same, 'df-mono', TYPE.lead) + text(10, 66, 'Known signs', 'df-muted', TYPE.small)) +
     group('add-zero', text(73, 57, WORDS.zero, 'df-mono', TYPE.lead) + text(73, 66, 'Exact abstract result', 'df-muted', TYPE.small)) +
-    group('add-examples', text(7, 52, WORDS.examples, 'df-muted', TYPE.small) +
-      text(7, 60, '10 + (−1) = 9', 'df-mono', TYPE.small) + text(7, 67, '1 + (−1) = 0', 'df-mono', TYPE.small) + text(7, 74, '1 + (−10) = −9', 'df-mono', TYPE.small)) +
+    group('add-examples', text(7, 60, '10 + (−1) = 9', 'df-mono', TYPE.small) + text(7, 67, '1 + (−1) = 0', 'df-mono', TYPE.small) + text(7, 74, '1 + (−10) = −9', 'df-mono', TYPE.small)) +
     group('add-possibilities', chip(55, 58, '+', 'add-possible-plus') + chip(77, 58, '0', 'add-possible-zero') + chip(99, 58, '−', 'add-possible-minus')) +
     group('add-unknown', chip(133, 58, '⊤', '', ROLE.abstract) + text(139, 74, 'unknown', 'df-muted', TYPE.small, 'middle')))
   const { tl, q, T, D, hideAtStart, show, hide, draw } = tools(ctx)

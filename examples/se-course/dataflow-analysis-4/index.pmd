@@ -24,6 +24,7 @@
     }
   },
   "sectionOrder": [
+    "cover",
     "reuse",
     "conditions",
     "bit-vectors",
@@ -252,7 +253,7 @@
     },
     "local-branches": {
       "id": "local-branches",
-      "title": "Source order determines each block’s gen set",
+      "title": "Statement order determines each block’s gen set",
       "level": 1,
       "children": [
         "local-branches-scene",
@@ -432,6 +433,20 @@
           }
         }
       }
+    },
+    "cover": {
+      "id": "cover",
+      "title": "Dataflow Analysis 4: Available Expressions",
+      "level": 1,
+      "children": [
+        "cover-sub"
+      ],
+      "stepOrder": [
+        "cover-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
     }
   },
   "blocks": {
@@ -456,17 +471,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Available expressions analysis supports reuse of a previously computed expression. The source diamond evaluates e¹⁶*x at the top. Its left path assigns x and then evaluates the expression again; its right path preserves the top evaluation. Both routes provide a valid result at the join. Introducing t at the evaluations lets the final assignment use c=t."
-            }
-          ]
-        },
-        {
-          "id": "reuse-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 3–4, 10–16. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+              "text": "Available expressions analysis supports reuse of a previously computed expression. The diamond evaluates e¹⁶*x at the top. Its left path assigns x and then evaluates the expression again; its right path preserves the top evaluation. Both routes provide a valid result at the join. Introducing t at the evaluations lets the final assignment use c=t."
             }
           ]
         }
@@ -496,16 +501,6 @@
               "text": "An expression x op y is available at p if every entry-to-p path evaluates it and neither x nor y is redefined after the last evaluation on that path. A bypass violates the evaluation condition. A later assignment to an operand violates preservation. The definition requires both conditions for every incoming path."
             }
           ]
-        },
-        {
-          "id": "conditions-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 3–4. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -533,16 +528,6 @@
               "text": "The worked example orders its expression universe as p−1, z/5, 2*y, e⁷*x and y+3. A five-bit vector encodes membership in this order. Thus 01010 denotes {z/5,e⁷*x}, 00000 denotes the empty set, and 11111 denotes U. These vectors represent sets of expressions, not variable values."
             }
           ]
-        },
-        {
-          "id": "bit-vectors-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 5, 28. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -567,17 +552,7 @@
           "children": [
             {
               "type": "text",
-              "text": "For a=x op y in the source example, assigning a kills the incoming expression a+b, while evaluating x op y generates that expression. The block equation is OUT[B]=gen_B∪(IN[B]−kill_B). The gen set contains evaluations still valid at the end of the block; source order therefore matters when a block contains several statements."
-            }
-          ]
-        },
-        {
-          "id": "transfer-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 6–9. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+              "text": "For a=x op y, assigning a kills the incoming expression a+b, while evaluating x op y generates that expression. The block equation is OUT[B]=gen_B∪(IN[B]−kill_B). The gen set contains evaluations still valid at the end of the block; statement order therefore matters when a block contains several statements."
             }
           ]
         }
@@ -604,17 +579,7 @@
           "children": [
             {
               "type": "text",
-              "text": "In the source diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The expression is available at the join because both predecessor sets contain it. The source transformation writes the appropriate result to t on both routes and replaces the final evaluation by c=t."
-            }
-          ]
-        },
-        {
-          "id": "paths-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 10–18. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+              "text": "In the diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The expression is available at the join because both predecessor sets contain it. The transformation writes the appropriate result to t on both routes and replaces the final evaluation by c=t."
             }
           ]
         }
@@ -641,17 +606,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. In the source’s repeated x=3 example, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. Its proven facts support a conservative subset of safe optimizations."
-            }
-          ]
-        },
-        {
-          "id": "must-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 17–23. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+              "text": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. When x=3 is assigned again to an x that is already 3, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. Its proven facts support a conservative subset of safe optimizations."
             }
           ]
         }
@@ -681,16 +636,6 @@
               "text": "The algorithm sets OUT[entry]=∅ and initializes each other OUT[B] to U. Each sweep computes IN[B] by intersecting predecessor OUT sets and then applies OUT[B]=gen_B∪(IN[B]−kill_B). It repeats until an entire sweep changes no OUT set. Initial universal sets are provisional candidates, not final claims about availability."
             }
           ]
-        },
-        {
-          "id": "initialize-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 24–27. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -715,17 +660,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source graph is Entry→B1→B2, then B3 on the right or B4 on the left, followed by B5 and Exit. B4 also returns to B2. The source sweep order is B1, B2, B3, B4, B5. Every edge carries a set in the shared expression order p−1, z/5, 2*y, e⁷*x, y+3."
-            }
-          ]
-        },
-        {
-          "id": "cfg-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 28. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+              "text": "The graph is Entry→B1→B2, then B3 on the right or B4 on the left, followed by B5 and Exit. B4 also returns to B2. The sweep order is B1, B2, B3, B4, B5. Every edge carries a set in the shared expression order p−1, z/5, 2*y, e⁷*x, y+3."
             }
           ]
         }
@@ -755,16 +690,6 @@
               "text": "B1 has gen=10000 and kill=00101: y=p−1 generates p−1 and assigning y invalidates 2*y and y+3. B2 has gen=01010 and kill=10000: k=z/5 and p=e⁷*x generate the second and fourth expressions, while assigning p invalidates p−1. These local sets depend on the code, not on the current iteration."
             }
           ]
-        },
-        {
-          "id": "local-early-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 28–35. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -790,16 +715,6 @@
             {
               "type": "text",
               "text": "B3 has gen=00001 and kill=01000. B4 executes x=2*y before q=e⁷*x. The first statement kills an incoming e⁷*x fact and generates 2*y; the second regenerates e⁷*x. Consequently B4 has gen=00110 and kill=00010. The block transfer removes killed incoming facts and then includes end-of-block generated facts."
-            }
-          ]
-        },
-        {
-          "id": "local-branches-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 36–39. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -829,16 +744,6 @@
               "text": "B5 executes m=e⁷*x and y=z/5. Its gen set is 01010 and its kill set is 00101. With IN[B5]=00010, the incoming e⁷*x survives, and z/5 is generated. Therefore OUT[B5]=01010. The assignment to y invalidates expressions using y; z/5 depends on z and remains available."
             }
           ]
-        },
-        {
-          "id": "local-exit-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 40–44. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -864,16 +769,6 @@
             {
               "type": "text",
               "text": "The first sweep processes B1 before B2. B1 changes OUT from 11111 to 10000. B2’s predecessors currently supply 10000 from B1 and initialized 11111 from B4, so IN[B2]=10000. Its transfer kills p−1 and generates z/5 and e⁷*x, producing OUT[B2]=01010."
-            }
-          ]
-        },
-        {
-          "id": "sweep-start-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 28–35. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -903,16 +798,6 @@
               "text": "B3 and B4 both have IN=01010 during the first sweep. B3 kills z/5 and generates y+3, producing 00011. B4 generates 2*y and regenerates e⁷*x while retaining z/5, producing 01110. The join must combine these different sets according to must-analysis semantics."
             }
           ]
-        },
-        {
-          "id": "sweep-branches-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 36–39. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -938,16 +823,6 @@
             {
               "type": "text",
               "text": "At B5, 00011∩01110=00010. Only e⁷*x occurs on both paths. B5’s transfer gives 01010. The first sweep finishes with OUT values B1=10000, B2=01010, B3=00011, B4=01110 and B5=01010. Since values changed, the algorithm performs another sweep."
-            }
-          ]
-        },
-        {
-          "id": "sweep-join-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 40–46. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -977,16 +852,6 @@
               "text": "The second sweep uses B4’s computed OUT=01110. At B2, 10000∩01110=00000, so its IN changes from the first sweep. Its OUT remains 01010 because B2 generates those expressions. B1, B3, B4 and B5 also retain their OUT values. A complete sweep with no OUT changes establishes the fixed point."
             }
           ]
-        },
-        {
-          "id": "fixed-point-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 47–65. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1011,17 +876,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source comparison separates the domain, direction and may/must meaning. Reaching definitions uses sets of definitions, forward propagation and union. Live variables uses sets of variables, backward propagation and union. Available expressions uses sets of expressions, forward propagation and intersection. Possible facts and guaranteed facts require different meet operators."
-            }
-          ]
-        },
-        {
-          "id": "comparison-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 66–73. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+              "text": "The comparison separates the domain, direction and may/must meaning. Reaching definitions uses sets of definitions, forward propagation and union. Live variables uses sets of variables, backward propagation and union. Available expressions uses sets of expressions, forward propagation and intersection. Possible facts and guaranteed facts require different meet operators."
             }
           ]
         }
@@ -1051,14 +906,20 @@
               "text": "The three analyses share the gen∪(input−kill) transfer structure. The two forward analyses set OUT[entry]=∅; live variables sets IN[exit]=∅. Reaching definitions initializes other OUT sets to ∅, live variables initializes other IN sets to ∅, and available expressions initializes other OUT sets to U. These choices follow the analysis meaning. For available expressions, the resulting guarantee supports expression reuse on every incoming path."
             }
           ]
-        },
+        }
+      ]
+    },
+    "cover-sub": {
+      "id": "cover-sub",
+      "type": "text",
+      "content": [
         {
-          "id": "summary-reading-source",
+          "id": "cover-sub-p",
           "type": "paragraph",
           "children": [
             {
               "type": "text",
-              "text": "Source: DataflowAnalysis4.pdf, pp. 70–75, 3–4. Pinjia He, CUHK Shenzhen; analysis material credited to Yue Li, Nanjing University."
+              "text": "Has this expression already been computed on every path?"
             }
           ]
         }
@@ -2338,6 +2199,20 @@
       "narrationIds": [
         "summary-reuse-n"
       ]
+    },
+    "cover-step": {
+      "id": "cover-step",
+      "sectionId": "cover",
+      "title": "cover",
+      "visuals": [
+        {
+          "blockId": "cover-sub",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cover-n"
+      ]
     }
   },
   "narrations": {
@@ -2373,7 +2248,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source introduces a temporary t to hold the relevant evaluation on each path. After the paths meet, c can use t. The analysis supplies the guarantee needed for this common subexpression elimination."
+          "text": "Introduce a temporary t to hold the relevant evaluation on each path. After the paths meet, c can use t. The analysis supplies the guarantee needed for this common subexpression elimination."
         }
       ]
     },
@@ -2445,7 +2320,7 @@
       "content": [
         {
           "type": "text",
-          "text": "IN of a block is the available-expression set before it runs; OUT is the set after it. In the source example, a plus b is available before a equals x op y."
+          "text": "IN of a block is the available-expression set before it runs; OUT is the set after it. Here, a plus b is available before a equals x op y."
         }
       ]
     },
@@ -2481,7 +2356,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Return to the source diamond. The top evaluation makes e to the power sixteen times x available on both outgoing paths. Keep track of this same expression as the paths diverge."
+          "text": "Return to the diamond. The top evaluation makes e to the power sixteen times x available on both outgoing paths. Keep track of this same expression as the paths diverge."
         }
       ]
     },
@@ -2517,7 +2392,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Store the appropriate evaluation in t on each path, as in the source transformation. At the join, c=t reuses the result selected by the path that actually executes."
+          "text": "Store the appropriate evaluation in t on each path. At the join, c=t reuses the result selected by the path that actually executes."
         }
       ]
     },
@@ -2526,7 +2401,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Remove the left-path recomputation, as in the next source example. After x changes, the left route supplies no available-expression fact. The right route still supplies one."
+          "text": "Now remove the left-path recomputation. After x changes, the left route supplies no available-expression fact. The right route still supplies one."
         }
       ]
     },
@@ -2544,7 +2419,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source then considers x already equal to three and a left-path assignment of three to x. The expression’s numerical result is preserved. However, the reassignment violates this analysis’s no-redefinition condition, so the expression fact is removed and that reuse opportunity is missed."
+          "text": "Now consider x already equal to three and a left-path assignment of three to x. The expression’s numerical result is preserved. However, the reassignment violates this analysis’s no-redefinition condition, so the expression fact is removed and that reuse opportunity is missed."
         }
       ]
     },
@@ -2778,7 +2653,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Process B3 first, as in the source. Assigning z removes z divided by five, and evaluating y plus three generates the fifth expression. OUT of B3 becomes zero zero zero one one."
+          "text": "Process B3 first. Assigning z removes z divided by five, and evaluating y plus three generates the fifth expression. OUT of B3 becomes zero zero zero one one."
         }
       ]
     },
@@ -2913,7 +2788,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Boundary conditions describe program entry or exit. Reaching definitions and available expressions use empty OUT at entry. Live variables uses empty IN at exit in the source’s intraprocedural examples."
+          "text": "Boundary conditions describe program entry or exit. Reaching definitions and available expressions use empty OUT at entry. Live variables uses empty IN at exit for intraprocedural analysis."
         }
       ]
     },
@@ -2941,6 +2816,15 @@
         {
           "type": "text",
           "text": "Return to the original reuse question. Every incoming path has evaluated the expression and preserved its operands after its last evaluation, so the final assignment can use t. Forward gen and kill, intersection and iteration establish that guarantee. The next lecture develops a common theoretical framework."
+        }
+      ]
+    },
+    "cover-n": {
+      "id": "cover-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dataflow Analysis 4: Available Expressions. The question for today: has this expression already been computed on every path?"
         }
       ]
     }
@@ -2988,7 +2872,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Available expressions analysis supports reuse of a previously computed expression. The source diamond evaluates e¹⁶*x at the top. Its left path assigns x and then evaluates the expression again; its right path preserves the top evaluation. Both routes provide a valid result at the join. Introducing t at the evaluations lets the final assignment use c=t."
+                  "value": "Available expressions analysis supports reuse of a previously computed expression. The diamond evaluates e¹⁶*x at the top. Its left path assigns x and then evaluates the expression again; its right path preserves the top evaluation. Both routes provide a valid result at the join. Introducing t at the evaluations lets the final assignment use c=t."
                 }
               ]
             }
@@ -3137,7 +3021,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "For a=x op y in the source example, assigning a kills the incoming expression a+b, while evaluating x op y generates that expression. The block equation is OUT[B]=gen_B∪(IN[B]−kill_B). The gen set contains evaluations still valid at the end of the block; source order therefore matters when a block contains several statements."
+                  "value": "For a=x op y, assigning a kills the incoming expression a+b, while evaluating x op y generates that expression. The block equation is OUT[B]=gen_B∪(IN[B]−kill_B). The gen set contains evaluations still valid at the end of the block; statement order therefore matters when a block contains several statements."
                 }
               ]
             }
@@ -3192,7 +3076,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "In the source diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The expression is available at the join because both predecessor sets contain it. The source transformation writes the appropriate result to t on both routes and replaces the final evaluation by c=t."
+                  "value": "In the diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The expression is available at the join because both predecessor sets contain it. The transformation writes the appropriate result to t on both routes and replaces the final evaluation by c=t."
                 }
               ]
             }
@@ -3243,7 +3127,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. In the source’s repeated x=3 example, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. Its proven facts support a conservative subset of safe optimizations."
+                  "value": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. When x=3 is assigned again to an x that is already 3, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. Its proven facts support a conservative subset of safe optimizations."
                 }
               ]
             }
@@ -3345,7 +3229,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The source graph is Entry→B1→B2, then B3 on the right or B4 on the left, followed by B5 and Exit. B4 also returns to B2. The source sweep order is B1, B2, B3, B4, B5. Every edge carries a set in the shared expression order p−1, z/5, 2*y, e⁷*x, y+3."
+                  "value": "The graph is Entry→B1→B2, then B3 on the right or B4 on the left, followed by B5 and Exit. B4 also returns to B2. The sweep order is B1, B2, B3, B4, B5. Every edge carries a set in the shared expression order p−1, z/5, 2*y, e⁷*x, y+3."
                 }
               ]
             }
@@ -3749,7 +3633,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The source comparison separates the domain, direction and may/must meaning. Reaching definitions uses sets of definitions, forward propagation and union. Live variables uses sets of variables, backward propagation and union. Available expressions uses sets of expressions, forward propagation and intersection. Possible facts and guaranteed facts require different meet operators."
+                  "value": "The comparison separates the domain, direction and may/must meaning. Reaching definitions uses sets of definitions, forward propagation and union. Live variables uses sets of variables, backward propagation and union. Available expressions uses sets of expressions, forward propagation and intersection. Possible facts and guaranteed facts require different meet operators."
                 }
               ]
             }

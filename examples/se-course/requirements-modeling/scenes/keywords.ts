@@ -18,7 +18,7 @@ export default gsapScene(({root,gsap,at,durations,color})=>{
     <circle class="kw-state" cx="103" cy="64" r="4"/>${text(103,65.2,'qj','',TYPE.small,'middle')}
     ${arrow(108,64,132,64)}${text(120,61,WORDS.i,'',TYPE.small,'middle')}${text(120,69,WORDS.o,'accent',TYPE.small,'middle')}
     <circle class="kw-state" cx="137" cy="64" r="4"/>${text(137,65.2,'qk','',TYPE.small,'middle')}
-  </g>`, 'pp.60–61',`
+  </g>`,`
    .rm-keywords .kw-state{fill:${ROLE.surface};stroke:${ROLE.line};stroke-width:.4}
    .rm-keywords .kw-n5 > .kw-state:nth-of-type(2){fill:none}
    .rm-keywords .kw-token{fill:none;stroke:${ROLE.accent};stroke-width:.65}

@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, text, rect, arrow, ROLE, TYPE } from './kit.ts'
 import { CELLS } from './data.ts'
-const WORDS = { example: 'Illustrative input: failure requires b and g', removed: 'Removed for this test', half: 'Both halves pass', refine: 'Refine the partition', reject: 'Remove {a, b}: P', complement: 'Remove {c, d}: F', retain: 'Keep {a, b, e, f, g, h}', source: 'Reduction · pp. 39–41' }
+const WORDS = { example: 'F iff b, g ∈ c', removed: 'Removed', half: 'Both halves pass', refine: 'Refine', reject: 'Remove {a, b}: P', complement: 'Remove {c, d}: F', retain: 'Keep {a, b, e, f, g, h}' }
 const X = (i: number) => 6 + i * 14
 export default gsapScene(({ root, gsap, at, durations }) => {
   root.innerHTML = frame(`${text(5, 7, WORDS.example, TYPE.small, ROLE.muted)}
@@ -12,8 +12,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <g class="dm-p">${text(143.5, 36, 'P', TYPE.lead, ROLE.pass, 'text-anchor="middle"')}</g><g class="dm-fail">${text(143.5, 36, 'F', TYPE.lead, ROLE.failure, 'text-anchor="middle"')}</g>
     ${text(6, 57, WORDS.removed, TYPE.small, ROLE.muted)}
     ${[2, 4, 3].map(n => `<g class="dm-n${n}">${text(132, 16, `n = ${n}`, TYPE.body, ROLE.accent)}</g>`).join('')}
-    ${['half', 'refine', 'reject', 'complement', 'retain'].map(s => `<g class="dm-note dm-note-${s}">${text(6, 68, WORDS[s as keyof typeof WORDS], TYPE.body, s === 'reject' ? ROLE.pass : ROLE.ink)}</g>`).join('')}
-    ${text(6, 75, WORDS.source, TYPE.small, ROLE.muted)}`)
+    ${['half', 'refine', 'reject', 'complement', 'retain'].map(s => `<g class="dm-note dm-note-${s}">${text(6, 68, WORDS[s as keyof typeof WORDS], TYPE.body, s === 'reject' ? ROLE.pass : ROLE.ink)}</g>`).join('')}`)
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
   const tl = gsap.timeline()

@@ -18,7 +18,7 @@ export default gsapScene(({root,gsap,at,durations,color})=>{
       <circle class="st-alarm-token st-token" cx="35" cy="23" r="10"/>
     </g>
     <g class="st-formal">${text(5,54,WORDS.states,'',TYPE.body)}${text(5,61,WORDS.inputs,'',TYPE.body)}
-      ${text(91,54,WORDS.delta,'bold',TYPE.lead)}${text(91,62,WORDS.partial,'muted',TYPE.small)}</g>`, 'pp.55–56,58',`
+      ${text(91,54,WORDS.delta,'bold',TYPE.lead)}${text(91,62,WORDS.partial,'muted',TYPE.small)}</g>`,`
       .rm-states .st-state{fill:${ROLE.surface};stroke:${ROLE.line};stroke-width:.5}
       .rm-states .st-token{fill:none;stroke:${ROLE.accent};stroke-width:.65}
   `)

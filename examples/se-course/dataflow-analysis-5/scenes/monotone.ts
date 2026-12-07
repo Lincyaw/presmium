@@ -2,14 +2,14 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
 const WORDS = {
-  example: 'Mathematical example', rule: 'g(S) = S ∪ {c}', x: 'x', y: 'y', a: '{a}', ab: '{a,b}',
+  rule: 'g(S) = S ∪ {c}', x: 'x', y: 'y', a: '{a}', ab: '{a,b}',
   ac: '{a,c}', abc: '{a,b,c}', inputOrder: 'x ⊆ y', outputOrder: 'g(x) ⊆ g(y)',
   definition: 'x ⊑ y  ⇒  g(x) ⊑ g(y)', label: 'Order preserved',
 }
 
 export default gsapScene(ctx => {
   frame(ctx.root,
-    text(80, 6, WORDS.example, 'df5-muted', TYPE.small, 'middle') + text(80, 15, WORDS.rule, 'df5-heavy', TYPE.lead, 'middle') +
+    text(80, 15, WORDS.rule, 'df5-heavy', TYPE.lead, 'middle') +
     rect(66, 22, 28, 35, '', ROLE.sunk) +
     text(5, 35, WORDS.x, 'df5-first', TYPE.body) + text(5, 53, WORDS.y, 'df5-second', TYPE.body) +
     group('mo-input-order', text(28, 66, WORDS.inputOrder, 'df5-heavy', TYPE.lead, 'middle')) +

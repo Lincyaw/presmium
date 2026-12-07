@@ -20,7 +20,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     <rect class="sq-activation sq-customer" x="20.5" y="22" width="3" height="41"/>
     <rect class="sq-activation sq-librarian" x="74.5" y="22" width="3" height="41"/>
     <rect class="sq-activation sq-catalogue" x="128.5" y="43" width="3" height="10"/>
-    ${first}${self}${later}<g class="sq-clock">${arrow(156,15,156,66)}${text(153,12,WORDS.time,'muted',TYPE.small,'end')}</g>`, 'pp.45–46,52', `
+    ${first}${self}${later}<g class="sq-clock">${arrow(156,15,156,66)}${text(153,12,WORDS.time,'muted',TYPE.small,'end')}</g>`, `
     .rm-sequence .sq-life{fill:none;stroke:${ROLE.line};stroke-width:.3;stroke-dasharray:1 1}
     .rm-sequence .sq-activation{fill:${ROLE.accentSoft};stroke:${ROLE.accent};stroke-width:.35}
   `)

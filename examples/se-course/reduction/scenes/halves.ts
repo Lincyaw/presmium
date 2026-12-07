@@ -2,12 +2,12 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { HTML } from './data.ts'
 import { arrow, frame, rect, ROLE, text, TYPE } from './kit.ts'
 
-const WORDS = { whole: 'Whole input', first: 'First half', second: 'Second half', question: 'Predict each test result', interaction: 'Failure spans the two halves', source: 'Reduction.pdf, pp. 19–20' }
+const WORDS = { whole: 'Whole input', first: 'First half', second: 'Second half', question: 'Predict: F or P?', interaction: 'F needs both halves' }
 export default gsapScene(({ root, gsap, at, durations }) => {
   root.innerHTML = frame(`
     ${text(6, 7, WORDS.whole, TYPE.body)}
     <g class="rh-whole-outline">${rect(4, 12, 112, 13, ROLE.soft, ROLE.accent)}</g>
-    <g class="rh-full-summary">${text(60, 21, 'Two halves together', TYPE.body, ROLE.accent, 'text-anchor="middle"')}</g>
+    <g class="rh-full-summary">${text(60, 21, 'Both halves', TYPE.body, ROLE.accent, 'text-anchor="middle"')}</g>
     <g class="rh-halves"><path d="M4 12v13M116 12v13" fill="none" stroke="${ROLE.line}" stroke-width="0.3"/>${rect(4, 32, 64, 12, ROLE.surface, ROLE.accent)}${rect(4, 50, 64, 12, ROLE.surface, ROLE.accent)}<g class="rh-half-labels">${text(77, 40, WORDS.first, TYPE.body)}${text(77, 58, WORDS.second, TYPE.body)}</g></g>
     <g class="rh-code">${[...HTML].map((s, i) => `<g class="rh-char rh-char-${i}">${text(7 + i * 2.55, 21, s === ' ' ? '\u00a0' : s, TYPE.lead, ROLE.accent, 'font-family="var(--pm-font-mono)" xml:space="preserve"')}</g>`).join('')}</g>
     <g class="rh-whole-f">${text(133, 22, 'F', TYPE.big, ROLE.failure)}${text(128, 30, 'same failure', TYPE.small, ROLE.failure)}</g>

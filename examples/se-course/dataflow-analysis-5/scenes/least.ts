@@ -3,8 +3,7 @@ import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 
 const WORDS = {
   other: 'Arbitrary fixed point', fixed: 'x = f(x)', bottom: '⊥', first: 'f(⊥)', iterate: 'fⁱ(⊥)', limit: 'ℓ',
-  base: '⊥ ⊑ x', induct: 'fⁱ(⊥) ⊑ x', step: 'fⁱ⁺¹(⊥) ⊑ f(x) = x', conclusion: 'ℓ ⊑ x', least: 'ℓ is the least fixed point',
-  invariant: 'Every iterate stays below x',
+  base: '⊥ ⊑ x', induct: 'fⁱ(⊥) ⊑ x', step: 'fⁱ⁺¹(⊥) ⊑ f(x) = x', conclusion: 'ℓ ⊑ x', least: 'Least fixed point',
 }
 
 export default gsapScene(ctx => {
@@ -17,14 +16,13 @@ export default gsapScene(ctx => {
     group('le-base', text(66, 40, WORDS.base, '', TYPE.lead)) +
     group('le-induction', text(66, 40, WORDS.induct, '', TYPE.lead) + text(66, 51, WORDS.step, 'df5-accent', TYPE.body)) +
     group('le-limit', text(66, 40, WORDS.conclusion, 'df5-heavy', TYPE.big) + text(46, 35.5, WORDS.limit, 'df5-accent', TYPE.body)) +
-    group('le-invariant', text(80, 65, WORDS.invariant, 'df5-muted', TYPE.small, 'middle')) +
     group('le-least', text(80, 74, WORDS.least, 'df5-ok', TYPE.lead, 'middle')))
   const { tl, hideAtStart, show, hide, move } = tools(ctx)
-  hideAtStart('.le-ladder,.le-current,.le-base,.le-induction,.le-limit,.le-invariant,.le-least')
+  hideAtStart('.le-ladder,.le-current,.le-base,.le-induction,.le-limit,.le-least')
   show('.le-ladder,.le-current', 1, .06); show('.le-base', 1, .38)
   hide('.le-base', 2, .01)
   move('.le-current', 0, -15, 2, .15)
-  show('.le-induction,.le-invariant', 2, .46)
+  show('.le-induction', 2, .46)
   // The comparator's x=f(x) never moves; only the current iterate advances.
   hide('.le-induction', 3, .01)
   move('.le-current', 0, -30, 3, .22)

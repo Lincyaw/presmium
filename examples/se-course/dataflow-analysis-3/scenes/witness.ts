@@ -2,9 +2,9 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
 const WORDS = {
-  point: 'Point p', use: '… = v', value: 'v = 3', newValue: 'v = 2', read: 'Use before redefinition',
+  point: 'Point p', use: '… = v', value: 'v = 3', newValue: 'v = 2', read: 'Use first',
   overwrite: 'Redefinition before use', live: 'Old value live', dead: 'Old value dead',
-  path: 'One possible path', replace: 'New value reaches the use',
+  path: 'One possible path', replace: 'New value used',
 }
 export default gsapScene(ctx => {
   const path = (y: number, prefix: string, operation = '') =>

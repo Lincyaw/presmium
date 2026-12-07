@@ -1,12 +1,11 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, frame, rect, ROLE, text, TYPE } from './kit.ts'
 
-const WORDS = { candidate: 'Candidate', retained: 'Retained parts', discarded: 'Discarded', oracle: 'Illustrative single-trigger input', failure: 'F · same failure', pass: 'P · passes', final: 'Part 6 remains' }
+const WORDS = { retained: 'Retained parts', discarded: 'Discarded', failure: 'F · same failure', pass: 'P · passes', final: 'Part 6 remains' }
 const X = (i: number) => 6 + i * 6.7
 const W = 5.8
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`
-    ${text(6, 8, WORDS.oracle, TYPE.small, ROLE.muted)}
     <g class="rb-label">${text(6, 19, WORDS.retained, TYPE.body)}</g>
     ${Array.from({ length: 16 }, (_, i) => `<g class="rb-cell rb-cell-${i}">${rect(X(i), 25, W, 10, ROLE.soft, ROLE.accent)}${text(X(i) + W / 2, 31.5, `${i + 1}`, TYPE.small, ROLE.ink, 'text-anchor="middle"')}</g>`).join('')}
     <rect class="rb-selection" x="4.5" y="23.5" width="109.3" height="13" rx="1.7" fill="none" stroke="${ROLE.accent}" stroke-width="0.65"/>

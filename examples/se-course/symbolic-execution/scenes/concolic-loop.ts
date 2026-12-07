@@ -4,7 +4,7 @@ import { box, edge, frame, text, TYPE } from './kit.ts'
 const WORDS = { concrete: 'Concrete execution', symbolic: 'Symbolic execution', prefix: 'Keep prefix', flip: 'Negate last conjunct', solver: 'SMT solver', seed: 'Seed input', next: 'Next input' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`
-    ${box(4, 23, 40, 20)}${text(24, 31, WORDS.concrete, 'se-mid se-concrete', TYPE.body)}${text(24, 38, 'Specific input values', 'se-mid se-muted', TYPE.small)}
+    ${box(4, 23, 40, 20)}${text(24, 34, WORDS.concrete, 'se-mid se-concrete', TYPE.body)}
     <g class="cl-notebook">${box(60, 23, 48, 20)}${text(84, 31, WORDS.symbolic, 'se-mid se-symbolic')}${text(84, 38, 'PC = A ∧ B ∧ C', 'cl-pc se-mid se-code')}</g>
     <g class="cl-solver">${box(121, 23, 35, 20)}${text(138.5, 34, WORDS.solver, 'se-mid')}</g>
     ${edge('M44 33H60', 'cl-collect')}${edge('M108 33H121', 'cl-query')}${edge('M138 44V67H1V10.5H6', 'cl-return')}

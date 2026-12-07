@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { codePanel, frame, text, TYPE } from './kit.ts'
 
 const CODE = ['int foo(int v) {', '  return secure_hash(v);', '}', 'void test_me(int x, int y) {', '  if (x != y)', '    if (foo(x) == foo(y))', '      ERROR;', '}']
-const WORDS = { input: 'Observed input', query: 'Query to enter ERROR', replace: 'Concretization', unsat: 'UNSAT', missed: 'False-negative risk', observed: 'Observed hash values differ' }
+const WORDS = { input: 'Observed input', query: 'ERROR query', replace: 'Concretization', unsat: 'UNSAT', missed: 'False-negative risk', observed: 'Observed hash values differ' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`${codePanel(CODE, 2, 6, 64)}
     <path class="me-marker" d="M2.6 37.6l2-1.2v2.4z" fill="var(--pm-color-accent)"/>

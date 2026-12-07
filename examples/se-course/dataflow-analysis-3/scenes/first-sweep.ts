@@ -3,7 +3,7 @@ import { TRACE, ROUNDS, BLOCKS } from './data.ts'
 import { cfg, frame, text, group, TYPE, tools } from './kit.ts'
 import { EMPTY, factTable, animateTable, initTable, focusMarkup, focusBlock, transferMarkup, runTransfer, packet, travelDemand, panelLine } from './iteration-view.ts'
 
-const WORDS = {init:['Sweep 1','All IN sets start empty.'], changed:['All five IN sets changed.','Repeat the sweep.'],packets:{B5:'p',B3:'p',B4:'p',B2:'y',B1:'k'}}
+const WORDS = {init:['Sweep 1','IN = ∅'], changed:['5 IN sets changed'],packets:{B5:'p',B3:'p',B4:'p',B2:'y',B1:'k'}}
 export default gsapScene(ctx=>{
  const {root,gsap}=ctx,snapshots=[EMPTY,...TRACE.slice(0,5),ROUNDS[0]!]
  frame(root,cfg()+focusMarkup()+factTable(snapshots,'fs')+

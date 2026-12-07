@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { TYPE, frame, text, edge } from './kit.ts'
 
-const WORDS = { labels: ['Arithmetic + arrays + functions', 'Substitute c = b + 2', 'Simplify arithmetic', 'Read the value just written', 'No satisfying assignment'], index: ['c−2', 'b+2−2', 'b'], rhs: ['c−b+1', 'b+2−b+1', '3'] }
+const WORDS = { labels: ['Arithmetic + arrays + functions', 'Substitute c = b + 2', 'Simplify arithmetic', 'Read after write'], index: ['c−2', 'b+2−2', 'b'], rhs: ['c−b+1', 'b+2−b+1', '3'] }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   const index = WORDS.index.map((s, i) => text(61, 37, s, `sm-index-${i} se-code se-symbolic`, TYPE.body)).join('')
   const rhs = WORDS.rhs.map((s, i) => text(112, 37, s, `sm-rhs-${i} se-code se-symbolic`, TYPE.body)).join('')
@@ -31,6 +31,6 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
   tl.to(q('.sm-label-3,.sm-array'), { opacity: 0, duration: .25 }, T(4, .04))
   tl.to(q('.sm-prefix,.sm-middle,.sm-index-2,.sm-rhs-2,.sm-suffix'), { opacity: 0, duration: .25 }, T(4, .15))
   tl.fromTo(q('.sm-reduced'), { y: 4 }, { opacity: 1, y: 0, duration: .6, immediateRender: false }, T(4, .26))
-  tl.to(q('.sm-unsat,.sm-label-4'), { opacity: 1, duration: .4 }, T(4, .55))
+  tl.to(q('.sm-unsat'), { opacity: 1, duration: .4 }, T(4, .55))
   return tl
 })

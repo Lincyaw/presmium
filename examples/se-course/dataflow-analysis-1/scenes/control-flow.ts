@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { BRANCH, code, cfg } from './data.ts'
 import { arrow, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORDS = { code: 'Source program', nodes: 'Nodes: statements or blocks', edges: 'Edges: possible control transfers' }
+const WORDS = { code: 'Program', nodes: 'Nodes: statements or blocks', edges: 'Edges: possible control transfers' }
 export default gsapScene(ctx => {
   frame(ctx.root,
     text(7,5,WORDS.code,'df-muted',TYPE.small)+code(BRANCH,7,17,7,'cf-code')+

@@ -49,18 +49,16 @@ export default function ReductionLab({ phase: given = 'predict' }: { phase?: str
     </div>}
     <div className="rd-lab-stage">
       <svg className="rd-lab-svg" viewBox="0 0 160 76" role="img" aria-label={`Candidate ${trial.kept.join(', ') || 'empty'}, test result ${result}`}>
-        <Text x={6} y={7} size={TYPE.small} color={ROLE.muted}>Illustrative failure oracle</Text>
-        <Text x={6} y={16} size={TYPE.body}>{phase === 'predict' ? 'Choose changes to remove, then test' : phase === 'reduce' ? 'Try deleting b or g' : 'Verify the one-deletion neighborhood'}</Text>
+        <Text x={6} y={16} size={TYPE.body}>{phase === 'predict' ? 'Remove, then test' : phase === 'reduce' ? 'Delete b or g' : 'One-deletion check'}</Text>
         <Text x={6} y={38} size={TYPE.small} color={ROLE.muted}>Current candidate</Text>
         <Text x={6} y={47} size={TYPE.lead}>{`{ ${trial.kept.join(', ') || '∅'} }`}</Text>
         <Text x={143} y={39} size={TYPE.small} anchor="middle">test(c)</Text>
         <Text x={143} y={50} size={TYPE.big} color={color} anchor="middle">{result}</Text>
         {phase === 'verify' && <>
-          <Text x={6} y={58} size={TYPE.small} color={ROLE.pass}>{'Reference {b, g}: remove either → P'}</Text>
-          <Text x={6} y={66} size={TYPE.small} color={ROLE.accent}>F iff both b and g are retained</Text>
+          <Text x={6} y={58} size={TYPE.small} color={ROLE.pass}>{'{b} → P · {g} → P'}</Text>
+          <Text x={6} y={66} size={TYPE.small} color={ROLE.accent}>{'F iff b, g ∈ c'}</Text>
         </>}
         {phase !== 'verify' && trial.history.map((h, i) => <Text key={i} x={6} y={55 + i * 6} size={TYPE.small} color={h.result === 'F' ? ROLE.failure : ROLE.pass}>{`{${h.kept.join(', ') || '∅'}} → ${h.result}`}</Text>)}
-        <Text x={6} y={75} size={TYPE.small} color={ROLE.muted}>Select a retained change to remove it; select it again to restore it</Text>
       </svg>
       {CELLS.map((c, i) => <div key={c} className="rd-lab-cell" style={{ left: `${(6 + i * 14) / 160 * 100}%` } as CSSProperties}>
         <PmButton variant={trial.kept.includes(c) ? 'primary' : 'ghost'} density="touch" aria-pressed={trial.kept.includes(c)} aria-label={`${trial.kept.includes(c) ? 'Remove' : 'Restore'} ${c}`} onMouseDown={mouse} onClick={() => toggle(c)}>{c}</PmButton>

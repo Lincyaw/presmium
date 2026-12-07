@@ -3,14 +3,14 @@ import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 import { lattice, ring } from './lattice.ts'
 
 const WORDS = {
-  example: 'Mathematical example', rule: 'g(S) = S ∪ {c}', question: 'Start at ∅. Where do we stop?',
+  rule: 'g(S) = S ∪ {c}', question: 'Start: ∅ → ?',
   first: 'g(∅) = {c}', stable: 'g({c}) = {c}', least: 'Least: {c}', greatest: 'Greatest: {a,b,c}',
   top: 'g({a,b,c}) = {a,b,c}',
 }
 
 export default gsapScene(ctx => {
   frame(ctx.root,
-    lattice('pr-ps') + text(6, 8, WORDS.example, 'df5-muted', TYPE.small) + text(6, 19, WORDS.rule, 'df5-heavy', TYPE.lead) +
+    lattice('pr-ps') + text(6, 19, WORDS.rule, 'df5-heavy', TYPE.lead) +
     group('pr-question', text(6, 34, WORDS.question, '', TYPE.small)) +
     group('pr-first', text(6, 35, WORDS.first, 'df5-accent', TYPE.lead)) +
     group('pr-stable', text(6, 46, WORDS.stable, 'df5-ok', TYPE.lead)) +

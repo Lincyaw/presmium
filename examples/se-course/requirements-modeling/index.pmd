@@ -21,6 +21,7 @@
     }
   },
   "sectionOrder": [
+    "cover",
     "question",
     "requirement",
     "dimensions",
@@ -613,6 +614,20 @@
           }
         }
       }
+    },
+    "cover": {
+      "id": "cover",
+      "title": "Requirements & Modeling",
+      "level": 1,
+      "children": [
+        "cover-sub"
+      ],
+      "stepOrder": [
+        "cover-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
     }
   },
   "blocks": {
@@ -641,16 +656,6 @@
             {
               "type": "text",
               "text": "This lecture follows that progression: acceptance conditions, complementary system models, and finite state machines that can check an input token. The library example connects a global use case to an ordered collaboration between objects."
-            }
-          ]
-        },
-        {
-          "id": "question-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.1–4,32,52."
             }
           ]
         }
@@ -688,7 +693,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The original presentation motivates this work with historical figures: an estimated annual US software-bug cost of $59.5 billion (about 0.6% of GDP), 84% unsuccessful projects, and an average unsuccessful project reported as 222% longer, 189% over budget and delivering 61% of specified features. No year is supplied; these are figures quoted by the original presentation."
+              "text": "Historical figures motivate this work: an estimated annual US software-bug cost of $59.5 billion (about 0.6% of GDP), 84% unsuccessful projects, and an average unsuccessful project reported as 222% longer, 189% over budget and delivering 61% of specified features."
             }
           ]
         },
@@ -698,17 +703,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Its yellow-project failure profile ranks lack of user input, incomplete requirements, changing requirements, lack of executive support and technology incompetence. Its red-project profile ranks incomplete requirements, lack of user involvement, lack of resources, unrealistic expectations and lack of executive support. The slide focuses on the shared need to understand the user."
-            }
-          ]
-        },
-        {
-          "id": "requirement-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.5–8."
+              "text": "Its yellow-project failure profile ranks lack of user input, incomplete requirements, changing requirements, lack of executive support and technology incompetence. Its red-project profile ranks incomplete requirements, lack of user involvement, lack of resources, unrealistic expectations and lack of executive support. Both profiles share the need to understand the user."
             }
           ]
         }
@@ -746,17 +741,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Design constraints impose standards, operating environments or other conditions. The original presentation groups these into standard compliance, implementation requirements, operations requirements and legal requirements. Tool and language choices can constrain development; the presentation encourages developers to discuss whether clients need to impose them."
-            }
-          ]
-        },
-        {
-          "id": "dimensions-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.9,13."
+              "text": "Design constraints impose standards, operating environments or other conditions. These include standard compliance, implementation requirements, operations requirements and legal requirements. Tool and language choices can constrain development; developers should discuss whether clients need to impose them."
             }
           ]
         }
@@ -797,16 +782,6 @@
               "text": "The diagram is a schematic contract, with deliberately unnamed inputs and outputs. Its purpose is to expose the decisions a functional requirement must state."
             }
           ]
-        },
-        {
-          "id": "contract-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.10."
-            }
-          ]
         }
       ]
     },
@@ -845,16 +820,6 @@
               "text": "The diagram separates the endpoints from the representation of the exchanged information. Both are part of the interface contract."
             }
           ]
-        },
-        {
-          "id": "interfaces-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.11."
-            }
-          ]
         }
       ]
     },
@@ -890,17 +855,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The original example requires 95% of transactions to be processed in less than one second. The diagram represents that percentage with 20 equal marks, 19 before the one-second threshold. These marks visualize the requirement rather than report a measured workload. “Less than” uses a strict threshold."
-            }
-          ]
-        },
-        {
-          "id": "performance-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.12."
+              "text": "The example requires 95% of transactions to be processed in less than one second. The diagram represents that percentage with 20 equal marks, 19 before the one-second threshold. These marks visualize the requirement rather than report a measured workload. “Less than” uses a strict threshold."
             }
           ]
         }
@@ -939,16 +894,6 @@
             {
               "type": "text",
               "text": "Prototypes study feasibility and give clients an impression of the future system, especially its user interface. A prototype can be thrown away after learning from it, or evolve into the system."
-            }
-          ]
-        },
-        {
-          "id": "validation-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.14."
             }
           ]
         }
@@ -996,17 +941,7 @@
           "children": [
             {
               "type": "text",
-              "text": "If a map permits null values, a missing key must be distinguished according to the chosen contract: a null result, an exception, an additional result or an iterator are alternatives listed in the original. If null values are forbidden, passing null also needs a specified response. These are design alternatives rather than an exhaustive reference for language APIs."
-            }
-          ]
-        },
-        {
-          "id": "design-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.15–19."
+              "text": "If a map permits null values, a missing key must be distinguished according to the chosen contract: a null result, an exception, an additional result or an iterator are alternatives. If null values are forbidden, passing null also needs a specified response. These are design alternatives rather than an exhaustive reference for language APIs."
             }
           ]
         }
@@ -1054,17 +989,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Other lifecycle models listed in the source are iterative, spiral, big bang and agile. The ordering of activities is one part of a lifecycle model; feedback and repetition also matter."
-            }
-          ]
-        },
-        {
-          "id": "lifecycle-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.4,21,23."
+              "text": "Other lifecycle models are iterative, spiral, big bang and agile. The ordering of activities is one part of a lifecycle model; feedback and repetition also matter."
             }
           ]
         }
@@ -1092,7 +1017,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source divides development cost among requirements/design, implementation and testing. The command-and-control row is 46/20/34 percent; spaceborne systems 34/20/46; operating systems 33/17/50; scientific systems 44/26/30; business systems 44/28/28."
+              "text": "Development cost divides among requirements/design, implementation and testing. The command-and-control row is 46/20/34 percent; spaceborne systems 34/20/46; operating systems 33/17/50; scientific systems 44/26/30; business systems 44/28/28."
             }
           ]
         },
@@ -1102,17 +1027,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Each row sums to 100 and uses the same scale. The separate 40/20/40 line is the source’s overview, not an average calculated from those rows. The comparison shows why a single allocation does not describe every system type."
-            }
-          ]
-        },
-        {
-          "id": "costs-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.22."
+              "text": "Each row sums to 100 and uses the same scale. The separate 40/20/40 line is an overview, not an average calculated from those rows. The comparison shows why a single allocation does not describe every system type."
             }
           ]
         }
@@ -1150,7 +1065,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source uses a map as an example. Its image is reused here; the lesson concerns purposeful simplification rather than a new geographic model."
+              "text": "A map serves as the example; the lesson concerns purposeful simplification rather than a new geographic model."
             }
           ]
         },
@@ -1161,16 +1076,6 @@
             {
               "type": "text",
               "text": "A specification is a precise statement of requirements a system must satisfy. Requirement specifications connect end users and developers; design specifications connect system architects and implementers; module specifications connect module users and module developers."
-            }
-          ]
-        },
-        {
-          "id": "abstraction-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.26–28."
             }
           ]
         }
@@ -1208,17 +1113,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Static or structural views describe the organization of a system. Dynamic or behavioral views describe how it runs. This lecture develops use-case diagrams, class diagrams and sequence diagrams, then finite state machines for event-driven control. The source also points to further UML diagrams."
-            }
-          ]
-        },
-        {
-          "id": "views-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.25,29–31,45,53–55."
+              "text": "Static or structural views describe the organization of a system. Dynamic or behavioral views describe how it runs. This lecture develops use-case diagrams, class diagrams and sequence diagrams, then finite state machines for event-driven control. UML has further diagram types."
             }
           ]
         }
@@ -1256,17 +1151,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The original library example connects Customer to borrow book and return book. Librarian connects to library update. The diagram identifies functions and participants before describing their internal implementation."
-            }
-          ]
-        },
-        {
-          "id": "usecase-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, p.32."
+              "text": "The library example connects Customer to borrow book and return book. Librarian connects to library update. The diagram identifies functions and participants before describing their internal implementation."
             }
           ]
         }
@@ -1305,16 +1190,6 @@
             {
               "type": "text",
               "text": "TariffSchedule has zone2price: Table, getZones(): Enumeration and getPrice(z: Zone): Price. The separate RandomClass example shows visibility: + name is public, - password is private and # price is protected. Less detailed class views, including the name alone, are valid."
-            }
-          ]
-        },
-        {
-          "id": "class-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.33–36."
             }
           ]
         }
@@ -1362,17 +1237,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Navigability indicates which side knows about the other. The source shows Person knowing Company, Company knowing Person, and both knowing each other. Keep multiplicity and direction as separate properties."
-            }
-          ]
-        },
-        {
-          "id": "associations-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.37–39."
+              "text": "Navigability indicates which side knows about the other. The three cases are Person knowing Company, Company knowing Person, and both knowing each other. Keep multiplicity and direction as separate properties."
             }
           ]
         }
@@ -1413,16 +1278,6 @@
               "text": "Generalization represents a kind-of relationship and is implemented by inheritance. Rectangle specializes Polygon; the hollow triangle points to the superclass Polygon. Inheritance shares attributes and operations and removes redundancy in the model."
             }
           ]
-        },
-        {
-          "id": "relations-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.40–42."
-            }
-          ]
         }
       ]
     },
@@ -1448,7 +1303,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The University–Student–Program class view leaves the choice of data structure unspecified. One source implementation stores Set<Student> students at University and Program major at Student. Another stores Map<Student, Program> enrollment at University. Both represent the relationships in the same class view."
+              "text": "The University–Student–Program class view leaves the choice of data structure unspecified. One implementation stores Set<Student> students at University and Program major at Student. Another stores Map<Student, Program> enrollment at University. Both represent the relationships in the same class view."
             }
           ]
         },
@@ -1459,16 +1314,6 @@
             {
               "type": "text",
               "text": "A class diagram represents structure. To explain dynamic behavior, choose a view that shows collaboration over time. The next page returns to the library example and orders its messages."
-            }
-          ]
-        },
-        {
-          "id": "boundaries-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.43–45."
             }
           ]
         }
@@ -1506,17 +1351,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source’s library sequence has five messages: Customer sends member card + book request to Librarian; Librarian checks membership with a self-call labelled membership OK; Librarian sends book request to Catalogue; Catalogue returns book available; Librarian returns book borrowed to Customer."
-            }
-          ]
-        },
-        {
-          "id": "sequence-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.45–46,52."
+              "text": "The library sequence has five messages: Customer sends member card + book request to Librarian; Librarian checks membership with a self-call labelled membership OK; Librarian sends book request to Catalogue; Catalogue returns book available; Librarian returns book borrowed to Customer."
             }
           ]
         }
@@ -1557,16 +1392,6 @@
               "text": "An object can be created during a collaboration: the creation message points to its header at that time. A destruction mark ends the lifeline. In a garbage-collected environment, this can denote the end of the object’s useful life rather than a particular memory reclamation event."
             }
           ]
-        },
-        {
-          "id": "activations-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.47–48."
-            }
-          ]
         }
       ]
     },
@@ -1602,17 +1427,7 @@
           "children": [
             {
               "type": "text",
-              "text": "An alt fragment describes alternative scenarios, with only one option executed. The source purchase example contrasts payment by card with information for a wire transfer, and uses a gift-wrapping option. Guards make the conditions visible alongside the message paths."
-            }
-          ]
-        },
-        {
-          "id": "fragments-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.49–51."
+              "text": "An alt fragment describes alternative scenarios, with only one option executed. The purchase example contrasts payment by card with information for a wire transfer, and uses a gift-wrapping option. Guards make the conditions visible alongside the message paths."
             }
           ]
         }
@@ -1653,16 +1468,6 @@
               "text": "The alarm example moves from On to Off for a high-pressure or high-temperature alarm, and returns to On on Restart. Formally, Q is the finite state set, I the input set and δ: Q × I → Q the transition function. The function may be partial: some state/input combinations have no defined transition."
             }
           ]
-        },
-        {
-          "id": "states-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.55–56,58."
-            }
-          ]
         }
       ]
     },
@@ -1688,7 +1493,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A state transition matrix records the same transition relation as a graph. In the original diagram, rows are source states and columns are destination states; the entry contains the event label. A dash denotes no transition."
+              "text": "A state transition matrix records the same transition relation as a graph. In the matrix, rows are source states and columns are destination states; the entry contains the event label. A dash denotes no transition."
             }
           ]
         },
@@ -1699,16 +1504,6 @@
             {
               "type": "text",
               "text": "The five transitions are q0 —a→ q1, q1 —a→ q2, q1 —b→ q3, q2 —b→ q3 and q3 —c→ q0. Reading a cell and reading its matching directed edge must produce the same source, input and destination."
-            }
-          ]
-        },
-        {
-          "id": "matrix-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.57–59."
             }
           ]
         }
@@ -1746,7 +1541,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The original recognizer accepts the two tokens begin and end, without spaces or extra letters. It has one branch for b,e,g,i,n and one for e,n,d, both ending at qf. Other letters have no accepting path."
+              "text": "The recognizer accepts the two tokens begin and end, without spaces or extra letters. It has one branch for b,e,g,i,n and one for e,n,d, both ending at qf. Other letters have no accepting path."
             }
           ]
         },
@@ -1757,16 +1552,6 @@
             {
               "type": "text",
               "text": "An FSM can also produce output signals. The output extension uses a finite output set O and a transition function δ: Q × I → Q × O. This is a separate extension of the transition notation."
-            }
-          ]
-        },
-        {
-          "id": "keywords-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.60–61."
             }
           ]
         }
@@ -1794,7 +1579,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source asks for identifiers that start with a letter, may contain letters, digits and underscores, and cannot end with an underscore. Here letter means A–Z or a–z, and digit means 0–9, as in the source legend."
+              "text": "The task asks for identifiers that start with a letter, may contain letters, digits and underscores, and cannot end with an underscore. Here letter means A–Z or a–z, and digit means 0–9."
             }
           ]
         },
@@ -1814,17 +1599,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The seven original examples are available in the selector. answer_ok, L1 and input5case are accepted; 2time, a*b, answer_ and _ab are rejected. Step consumes one character, Run consumes the rest and Reset returns to q0. The teacher and projection share the selected token and cursor. The empty token and a token ending in q2 are rejected when complete."
-            }
-          ]
-        },
-        {
-          "id": "identifiers-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.62–63."
+              "text": "The seven examples are available in the selector. answer_ok, L1 and input5case are accepted; 2time, a*b, answer_ and _ab are rejected. Step consumes one character, Run consumes the rest and Reset returns to q0. The teacher and projection share the selected token and cursor. The empty token and a token ending in q2 are rejected when complete."
             }
           ]
         }
@@ -1865,16 +1640,6 @@
               "text": "FSMs are simple and widely used in compilers, programming languages and AI. Their finite memory limits computational power; state counts may grow rapidly; and their synchronous model is unsuitable for some concurrent or asynchronous components. Choose a model that makes the behavior being specified precise enough to check."
             }
           ]
-        },
-        {
-          "id": "takeaway-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Pinjia He, CUHK Shenzhen, Requirements & Modeling, pp.7–14,26,32,45,55,64."
-            }
-          ]
         }
       ]
     },
@@ -1894,11 +1659,21 @@
         "web",
         "notebook"
       ],
-      "alt": "Original tree-swing cartoon comparing different interpretations of one requirement.",
-      "caption": [
+      "alt": "Tree-swing cartoon comparing different interpretations of one requirement."
+    },
+    "cover-sub": {
+      "id": "cover-sub",
+      "type": "text",
+      "content": [
         {
-          "type": "text",
-          "text": "Source: original course, p.3; image reproduced from the supplied slide."
+          "id": "cover-sub-p",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "What must the system do, and how do we model it?"
+            }
+          ]
         }
       ]
     }
@@ -3639,6 +3414,20 @@
       "narrationIds": [
         "takeaway-limits-n"
       ]
+    },
+    "cover-step": {
+      "id": "cover-step",
+      "sectionId": "cover",
+      "title": "cover",
+      "visuals": [
+        {
+          "blockId": "cover-sub",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cover-n"
+      ]
     }
   },
   "narrations": {
@@ -3935,7 +3724,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source also lists iterative, spiral, big bang and agile models. A development process includes both activities and their organization."
+          "text": "Other models are iterative, spiral, big bang and agile. A development process includes both activities and their organization."
         }
       ]
     },
@@ -3944,7 +3733,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source gives a forty, twenty, forty overview for requirements and design, implementation, and testing."
+          "text": "An overview gives forty, twenty, forty for requirements and design, implementation, and testing."
         }
       ]
     },
@@ -3953,7 +3742,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Now compare the five system types on the same hundred-percent scale. Each row uses the original source values."
+          "text": "Now compare the five system types on the same hundred-percent scale."
         }
       ]
     },
@@ -4160,7 +3949,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source shows two implementations: a set of students with each student’s program, or an enrollment map from students to programs. The class view leaves that choice open."
+          "text": "There are two implementations: a set of students with each student’s program, or an enrollment map from students to programs. The class view leaves that choice open."
         }
       ]
     },
@@ -4187,7 +3976,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The librarian performs the membership check. The source draws this as a self-call on the librarian’s own lifeline."
+          "text": "The librarian performs the membership check. The diagram draws this as a self-call on the librarian’s own lifeline."
         }
       ]
     },
@@ -4313,7 +4102,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Begin with the original four-state graph. Each arrow names the input that causes a transition."
+          "text": "Begin with the four-state graph. Each arrow names the input that causes a transition."
         }
       ]
     },
@@ -4421,7 +4210,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose an original example and consume its characters. Compare an undefined transition with a complete token ending in a nonfinal state."
+          "text": "Choose an example and consume its characters. Compare an undefined transition with a complete token ending in a nonfinal state."
         }
       ]
     },
@@ -4451,6 +4240,15 @@
           "text": "Choose with the model’s limits in mind. An FSM has finite memory, and the number of states can grow rapidly."
         }
       ]
+    },
+    "cover-n": {
+      "id": "cover-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Requirements & Modeling. The question for today: what must the system do, and how do we model it?"
+        }
+      ]
     }
   },
   "assets": {
@@ -4459,7 +4257,7 @@
       "kind": "image",
       "location": "images/requirements-swing.jpeg",
       "mediaType": "image/jpeg",
-      "title": "Requirements communication cartoon from original course p.3"
+      "title": "Requirements communication cartoon"
     }
   },
   "definitions": {

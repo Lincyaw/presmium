@@ -13,7 +13,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
   })).join('')
   root.innerHTML = frame(`${nodes}
     <g class="ob-loop">${edge('M37 6C49 1 52 14 42 15', 'ob-loop-edge')}<path d="M42 15l2.5-2.3.6 3.2z" fill="var(--pm-color-accent)"/>${text(73, 13, WORDS.loop, 'se-bold', TYPE.lead)}${text(73, 20, 'Unbounded execution tree', 'se-muted')}</g>
-    <g class="ob-growth">${text(73, 31, WORDS.growth, 'se-warn se-bold', TYPE.lead)}${text(73, 38, 'A branch creates more paths', 'se-muted')}</g>
+    <g class="ob-growth">${text(73, 31, WORDS.growth, 'se-warn se-bold', TYPE.lead)}</g>
     <g class="ob-models">${box(73, 45, 38, 16)}${text(77, 51, WORDS.heap)}${text(77, 57, 'Pointers / cells', 'se-muted', TYPE.small)}${box(115, 45, 42, 16)}${text(119, 51, 'Environment')}${text(119, 57, 'Libraries / files', 'se-muted', TYPE.small)}</g>
     <g class="ob-limit">${edge('M5 58H65', 'ob-limit-line')}${text(5, 66, WORDS.depth, 'se-warn')}${text(73, 70, WORDS.solver, 'se-warn')}</g>`, 'obstacles')
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]

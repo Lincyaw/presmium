@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { ROLE, TYPE, arrow, frame, rect, text } from './kit.ts'
 import { BASELINE, INSERTION, INSERT_AT } from './data.ts'
 
-const WORDS = { source: 'Reduction.pdf · pp.32–33', before: 'r1', after: 'δ′(r1)', gap: 'Position 10', first: 'δ₁: insert M at 10', second: 'δ₂: insert E at 11', all: 'δ₁, δ₂, …, δ₁₀', composed: '10 elementary changes → one edit δ′', pending: 'Characters to insert' }
+const WORDS = { before: 'r1', after: 'δ′(r1)', gap: 'Position 10', first: 'δ₁: insert M at 10', second: 'δ₂: insert E at 11', all: 'δ₁, δ₂, …, δ₁₀', composed: '10 changes → δ′', pending: 'To insert' }
 const DX = 2.04, LEFT = 7
 const trayX = (index: number) => 16 + index * 12
 const mono = 'font-family="var(--pm-font-mono)" xml:space="preserve"'
@@ -18,7 +18,6 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <g class="el-step1">${text(98, 18, WORDS.first, TYPE.body, ROLE.accent)}</g>
     <g class="el-step2">${text(98, 18, WORDS.second, TYPE.body, ROLE.accent)}</g>
     <g class="el-composed">${text(80, 46, WORDS.all, TYPE.lead, ROLE.accent, 'text-anchor="middle"')}${text(80, 59, WORDS.composed, TYPE.body, ROLE.ink, 'text-anchor="middle"')}</g>
-    ${text(7, 74, WORDS.source, TYPE.small, ROLE.muted)}
   `)
   const q = (s: string) => root.querySelectorAll<SVGElement>(s)
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000

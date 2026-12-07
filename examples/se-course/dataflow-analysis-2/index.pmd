@@ -21,6 +21,7 @@
     }
   },
   "sectionOrder": [
+    "cover",
     "question",
     "points",
     "values",
@@ -496,6 +497,20 @@
           }
         }
       }
+    },
+    "cover": {
+      "id": "cover",
+      "title": "Dataflow Analysis 2: Reaching Definitions",
+      "level": 1,
+      "children": [
+        "cover-sub"
+      ],
+      "stepOrder": [
+        "cover-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
     }
   },
   "blocks": {
@@ -521,16 +536,6 @@
             {
               "type": "text",
               "text": "An assignment defines a variable. A definition reaches a later point when at least one path connects them without another assignment to the same variable. Reaching definitions records the assignments that may still supply the variable at that point."
-            }
-          ]
-        },
-        {
-          "id": "question-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 25–27, 45. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -560,16 +565,6 @@
               "text": "Each statement transforms an input state into an output state. IN[s] belongs to the program point immediately before s; OUT[s] belongs to the point immediately after s. Adjacent statements share a boundary. At a control-flow join, an analysis combines the incoming contributions with its chosen meet operator."
             }
           ]
-        },
-        {
-          "id": "points-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 7–10. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -595,16 +590,6 @@
             {
               "type": "text",
               "text": "A data-flow value abstracts the concrete states possible at a program point. The set of possible abstract values is the analysis domain. In sign analysis the values describe signs instead of exact integers. Data-flow analysis solves constraints imposed both by statement semantics and by control flow. In the trace, — marks y before its assignment and ⊥ records that no sign value has been established yet; ⊤ denotes an unknown sign."
-            }
-          ]
-        },
-        {
-          "id": "values-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 11–15. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -634,16 +619,6 @@
               "text": "A forward analysis computes OUT[s] from IN[s] with a transfer function. A backward analysis computes IN[s] from OUT[s]. These are directions of information propagation. Reaching definitions is a forward analysis because assignments supply facts to later program points."
             }
           ]
-        },
-        {
-          "id": "directions-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 16–17, 36. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -669,16 +644,6 @@
             {
               "type": "text",
               "text": "Inside a basic block, the output of one statement is the input of the next. The block input is the input of its first statement and its output is the output of its last statement. Its transfer function is the composition of statement transfers. Forward block inputs combine outputs from predecessor blocks."
-            }
-          ]
-        },
-        {
-          "id": "blocks-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 18–22. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -708,16 +673,6 @@
               "text": "A definition d of variable v reaches q if there exists a path from d to q on which v is never redefined. A redefinition kills the earlier definition on that path. Reaching definitions can detect possible use before definition by introducing dummy definitions at entry and checking whether they reach a use. This lecture analyzes one procedure and assumes variables have no aliases."
             }
           ]
-        },
-        {
-          "id": "reaching-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 24–28. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -743,16 +698,6 @@
             {
               "type": "text",
               "text": "The facts are program definitions, each identified by its assignment site. For the running example there are eight definitions, D1 through D8. A bit vector records membership, with D1 at the left. The set containing D1, D3 and D4 is 10110000. Union corresponds to bitwise OR."
-            }
-          ]
-        },
-        {
-          "id": "bits-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 29–30, 45, 57. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -782,16 +727,6 @@
               "text": "For a block B, gen[B] contains definitions generated by the block that survive to its end. kill[B] contains other definitions overwritten by the block. Reaching definitions uses OUT[B] = gen[B] ∪ (IN[B] − kill[B]). In B3, D7 defines x and kills D1 and D5; unrelated definitions survive."
             }
           ]
-        },
-        {
-          "id": "transfer-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 31–35, 59. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -817,16 +752,6 @@
             {
               "type": "text",
               "text": "The forward input of a block is the union of its predecessor outputs. At B5, B4 contributes D3, D4, D5 and D6; B3 also contributes D7. Their union is D3, D4, D5, D6 and D7, encoded as 00111110. Definitions from different paths need not occur together in one execution."
-            }
-          ]
-        },
-        {
-          "id": "union-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 36–38, 63–64, 102. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -856,16 +781,6 @@
               "text": "The gen and kill sets are fixed summaries of the blocks. B1 generates D1,D2 and kills D4,D5,D7. B2 generates D3,D4 and kills D2. B3 generates D7 and kills D1,D5. B4 generates D5,D6 and kills D1,D7,D8. B5 generates D8 and kills D6."
             }
           ]
-        },
-        {
-          "id": "genkill-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 32–34, 45. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -893,16 +808,6 @@
               "text": "The iterative algorithm fixes OUT[Entry] to the empty set and initializes every other OUT set to empty. It visits each basic block, unions predecessor outputs to compute IN, then applies gen/kill to compute OUT. A full sweep is repeated while any OUT changes. The entry boundary is fixed rather than recomputed as an ordinary block."
             }
           ]
-        },
-        {
-          "id": "algorithm-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 39–44. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -927,17 +832,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The running example has five blocks and eight definitions. B2 branches to B3 on the right and B4 on the left. B4 can return to B2 or proceed to B5; B3 proceeds to B5. The source visits blocks in the order B1, B2, B3, B4, B5. All output sets start empty."
-            }
-          ]
-        },
-        {
-          "id": "cfg-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 45–49. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+              "text": "The running example has five blocks and eight definitions. B2 branches to B3 on the right and B4 on the left. B4 can return to B2 or proceed to B5; B3 proceeds to B5. The analysis visits blocks in the order B1, B2, B3, B4, B5. All output sets start empty."
             }
           ]
         }
@@ -967,16 +862,6 @@
               "text": "The first sweep produces OUT[B1]=11000000, OUT[B2]=10110000, OUT[B3]=00110010, OUT[B4]=00111100 and OUT[B5]=00111011. B2 has not yet seen the new output of B4 because it was visited earlier. At B5, union the branch outputs before applying the z assignment."
             }
           ]
-        },
-        {
-          "id": "first-pass-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 51–70. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1002,16 +887,6 @@
             {
               "type": "text",
               "text": "On the second sweep, B2 sees both OUT[B1]=11000000 and OUT[B4]=00111100. Their union is IN[B2]=11111100. Removing D2 and generating D3,D4 gives OUT[B2]=10111100. The additional D5 and D6 facts originate from the loop body."
-            }
-          ]
-        },
-        {
-          "id": "loop-return-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 71–77. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -1041,16 +916,6 @@
               "text": "The second sweep changes only B2 and B3. B2 gains D5,D6, and B3 gains D6 while its x assignment removes D1,D5. B4 and B5 retain their previous outputs. Thus the full outgoing snapshot is 11000000, 10111100, 00110110, 00111100 and 00111011 in block order."
             }
           ]
-        },
-        {
-          "id": "second-pass-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 78–88. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1078,16 +943,6 @@
               "text": "A third full sweep recomputes all blocks and changes no OUT set. IN[B2] remains 11111100 and OUT[B2] remains 10111100. The stable results satisfy the control-flow and transfer constraints. They represent possible reaching definitions at program points, rather than the state of one execution."
             }
           ]
-        },
-        {
-          "id": "fixed-point-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 89–109. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1111,16 +966,6 @@
             {
               "type": "text",
               "text": "The solver uses the same CFG, summaries and sweep order as the worked example. Next block recomputes one block; Next pass completes the current sweep. Reset restores the starting snapshot for the selected presentation step. In the reading version the solver starts empty. It stops after the third sweep confirms stability."
-            }
-          ]
-        },
-        {
-          "id": "lab-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 39, 45–107. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -1150,16 +995,6 @@
               "text": "For reaching definitions, each block has fixed gen and kill sets. As the incoming set grows, a new fact is either killed or passes through to the output. Starting from empty sets, output sets never shrink across iterations. Because the program contains finitely many definitions and blocks, only finitely many memberships can be added before stabilization."
             }
           ]
-        },
-        {
-          "id": "growth-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 110–118. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1185,16 +1020,6 @@
             {
               "type": "text",
               "text": "The stopping condition compares every OUT set over a complete sweep. If predecessor outputs are stable, their unions give stable inputs. Fixed transfer functions then reproduce stable outputs. This is the fixed point of the analysis; it says nothing about whether the analyzed program terminates."
-            }
-          ]
-        },
-        {
-          "id": "stopping-read-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 119–122. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -1224,14 +1049,20 @@
               "text": "Reaching definitions asks which assignments may still supply a variable at a program point. A surviving path is enough. Union combines predecessor possibilities, gen/kill accounts for assignments, and iteration propagates loop effects to a fixed point. In the running example, the x definitions D1 and D5 reach IN[B2]; D7 follows the right branch directly to B5."
             }
           ]
-        },
+        }
+      ]
+    },
+    "cover-sub": {
+      "id": "cover-sub",
+      "type": "text",
+      "content": [
         {
-          "id": "summary-read-source",
+          "id": "cover-sub-p",
           "type": "paragraph",
           "children": [
             {
               "type": "text",
-              "text": "Source: DataflowAnalysis2.pdf, pp. 25–28, 36–39, 107, 122. Pinjia He, CUHK Shenzhen; material credited to Yue Li, Nanjing University."
+              "text": "Which assignment can reach this point?"
             }
           ]
         }
@@ -2650,6 +2481,20 @@
       "narrationIds": [
         "summary-solution-n"
       ]
+    },
+    "cover-step": {
+      "id": "cover-step",
+      "sectionId": "cover",
+      "title": "cover",
+      "visuals": [
+        {
+          "blockId": "cover-sub",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cover-n"
+      ]
     }
   },
   "narrations": {
@@ -2856,7 +2701,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Number the eight assignments in the source example D one through D eight. They are distinct program definitions, even when they assign to the same variable. We record assignment sites rather than their concrete runtime values."
+          "text": "Number the eight assignments in the example D one through D eight. They are distinct program definitions, even when they assign to the same variable. We record assignment sites rather than their concrete runtime values."
         }
       ]
     },
@@ -2973,7 +2818,7 @@
       "content": [
         {
           "type": "text",
-          "text": "On the right, B three generates D seven and kills D one and D five. On the left, B four generates D five and D six, killing the other x and z definitions. Keep the branch positions as in the source graph."
+          "text": "On the right, B three generates D seven and kills D one and D five. On the left, B four generates D five and D six, killing the other x and z definitions. Keep the branch positions as in the graph."
         }
       ]
     },
@@ -3027,7 +2872,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here is the source program as a control-flow graph. Read D one and D two in B one, D three and D four in B two, D five and D six on the left, D seven on the right, and D eight after the merge."
+          "text": "Here is the program as a control-flow graph. Read D one and D two in B one, D three and D four in B two, D five and D six on the left, D seven on the right, and D eight after the merge."
         }
       ]
     },
@@ -3234,7 +3079,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source's termination argument starts with a fixed transfer function. For each block, gen and kill do not change during iteration. We are changing the incoming approximation, not the program or its block summary."
+          "text": "The termination argument starts with a fixed transfer function. For each block, gen and kill do not change during iteration. We are changing the incoming approximation, not the program or its block summary."
         }
       ]
     },
@@ -3316,6 +3161,15 @@
         {
           "type": "text",
           "text": "Repeat those operations until a full sweep changes no output. That is reaching definitions for this procedure without aliases: a finite analysis that follows assignments through branches and loops to stable sets."
+        }
+      ]
+    },
+    "cover-n": {
+      "id": "cover-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dataflow Analysis 2: Reaching Definitions. The question for today: which assignment can reach this point?"
         }
       ]
     }
@@ -3909,7 +3763,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The running example has five blocks and eight definitions. B2 branches to B3 on the right and B4 on the left. B4 can return to B2 or proceed to B5; B3 proceeds to B5. The source visits blocks in the order B1, B2, B3, B4, B5. All output sets start empty."
+                  "value": "The running example has five blocks and eight definitions. B2 branches to B3 on the right and B4 on the left. B4 can return to B2 or proceed to B5; B3 proceeds to B5. The analysis visits blocks in the order B1, B2, B3, B4, B5. All output sets start empty."
                 }
               ]
             }

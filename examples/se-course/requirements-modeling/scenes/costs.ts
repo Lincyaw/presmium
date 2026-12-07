@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, text, timing, TYPE } from './kit.ts'
 import { COSTS } from './data.ts'
 
-const COPY={phases:['Requirements / design','Implementation','Testing'],overview:'Overview in source',axis:'Phase costs (%)',overviewValues:[40,20,40],percent:'100%'}
+const COPY={phases:['Requirements / design','Implementation','Testing'],overview:'Overview',axis:'Phase costs (%)',overviewValues:[40,20,40],percent:'100%'}
 const BAR={x:52,w:106,h:7}
 
 export default gsapScene(({root,gsap,at,durations,color})=>{
@@ -16,7 +16,7 @@ export default gsapScene(({root,gsap,at,durations,color})=>{
   root.innerHTML=frame('rmc',`
     ${COPY.phases.map((s,i)=>`<g class="rmc-legend"><rect class="rmc-phase-${i}" x="${2+i*54}" y="2" width="3" height="3"/>${text(7+i*54,5,s,'',TYPE.small)}</g>`).join('')}
     <g class="rmc-overview">${text(80,22,COPY.overview,'muted',TYPE.body,'middle')}${bar(COPY.overviewValues,30,'overview',9,142,16)}</g>
-    <g class="rmc-rows">${COSTS.map((row,i)=>`<g class="rmc-row rmc-row-${i}">${text(1,22+i*9,row.name,'',TYPE.small)}${bar(row.values,17+i*9,String(i))}</g>`).join('')}${text(52,68,COPY.axis,'muted',TYPE.small)}${text(158,68,COPY.percent,'muted',TYPE.small,'end')}</g>`,'p.22',`
+    <g class="rmc-rows">${COSTS.map((row,i)=>`<g class="rmc-row rmc-row-${i}">${text(1,22+i*9,row.name,'',TYPE.small)}${bar(row.values,17+i*9,String(i))}</g>`).join('')}${text(52,68,COPY.axis,'muted',TYPE.small)}${text(158,68,COPY.percent,'muted',TYPE.small,'end')}</g>`,`
       .rmc .rmc-phase-0{fill:var(--pm-color-category-1-soft);stroke:var(--pm-color-category-1);stroke-width:.3}
       .rmc .rmc-phase-1{fill:var(--pm-color-category-2-soft);stroke:var(--pm-color-category-2);stroke-width:.3}
       .rmc .rmc-phase-2{fill:var(--pm-color-category-3-soft);stroke:var(--pm-color-category-3);stroke-width:.3}

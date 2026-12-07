@@ -14,7 +14,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
     ${arrow(98,32,111,32,'rv-to-prototype')}
     <g class="rv-feasibility">${text(80,61,WORDS.feasibility,'accent',TYPE.body,'middle')}${text(80,68,WORDS.testing,'',TYPE.body,'middle')}</g>
     <g class="rv-choices"><path d="M134.5 48V61H118M134.5 61H153" class="rm-edge"/>${text(116,67,WORDS.throwaway,'',TYPE.small,'middle')}${text(148,67,WORDS.evolutionary,'',TYPE.small,'middle')}</g>
-  `,'p.14',`.rm-validation .rv-person{fill:none;stroke:${ROLE.user};stroke-width:.7;stroke-linecap:round}.rm-validation .rv-dev{stroke:${ROLE.system}}.rm-validation .rv-tick{fill:none;stroke:${ROLE.pass};stroke-width:1;stroke-linecap:round;stroke-linejoin:round}.rm-validation .rv-field{fill:${ROLE.accentSoft};stroke:${ROLE.accent};stroke-width:.3}`)
+  `,`.rm-validation .rv-person{fill:none;stroke:${ROLE.user};stroke-width:.7;stroke-linecap:round}.rm-validation .rv-dev{stroke:${ROLE.system}}.rm-validation .rv-tick{fill:none;stroke:${ROLE.pass};stroke-width:1;stroke-linecap:round;stroke-linejoin:round}.rm-validation .rv-field{fill:${ROLE.accentSoft};stroke:${ROLE.accent};stroke-width:.3}`)
   const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
   gsap.set(q('.rv-document,.rv-clients,.rv-developers,.rv-review,.rv-review-label,.rv-check,.rv-prototype,.rv-to-prototype,.rv-feasibility,.rv-choices'),{opacity:0})
   gsap.set(q('.rv-review .rm-edge,.rv-to-prototype .rm-edge,.rv-tick,.rv-choices .rm-edge'),{drawSVG:'0%'})

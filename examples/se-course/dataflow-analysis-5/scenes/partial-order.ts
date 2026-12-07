@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORDS={reflexivity:'Reflexivity',antisymmetry:'Antisymmetry',transitivity:'Transitivity',self:'x ⊑ x',twoWay:'x ⊑ y ∧ y ⊑ x',equal:'x = y',links:'x ⊑ y ∧ y ⊑ z',shortcut:'x ⊑ z',poset:'Poset (P, ⊑)',rule:'A set P with a partial order'}
+const WORDS={reflexivity:'Reflexivity',antisymmetry:'Antisymmetry',transitivity:'Transitivity',self:'x ⊑ x',twoWay:'x ⊑ y ∧ y ⊑ x',equal:'x = y',links:'x ⊑ y ∧ y ⊑ z',shortcut:'x ⊑ z',poset:'Poset (P, ⊑)'}
 
 export default gsapScene(ctx=>{
   const panel=(x:number,title:string)=>rect(x,6,48,52)+text(x+24,14,title,'df5-heavy',TYPE.body,'middle')
@@ -15,7 +15,7 @@ export default gsapScene(ctx=>{
     arrow('M120 29H127',127,29,'po-xy',ROLE.line,'right')+arrow('M136 29H143',143,29,'po-yz',ROLE.line,'right')+
     arrow('M116 23V20H148V23',148,23,'po-shortcut',ROLE.accent,'down')+
     group('po-derived',text(132,54,WORDS.shortcut,'df5-ok',TYPE.body,'middle'))+
-    group('po-name',text(80,67,WORDS.poset,'df5-heavy',TYPE.lead,'middle')+text(80,74,WORDS.rule,'df5-muted',TYPE.small,'middle')))
+    group('po-name',text(80,67,WORDS.poset,'df5-heavy',TYPE.lead,'middle')))
   const{tl,hideAtStart,show,draw,move}=tools(ctx)
   hideAtStart('.po-reflexive,.po-antisymmetric,.po-transitive,.po-equal,.po-derived,.po-name')
   show('.po-reflexive',0,.02);draw('.po-self',0,.25)

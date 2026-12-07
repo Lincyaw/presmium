@@ -5,7 +5,7 @@ import { arrow, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 const X=[20,50,80,110,140]
 export default gsapScene(ctx=>{
   frame(ctx.root,
-    text(8,7,'U: expressions in the program','df-muted',TYPE.body)+
+    text(8,7,'U: all expressions','df-muted',TYPE.body)+
     EXPRESSIONS.map((e,i)=>group(`bv-label-${i}`,text(X[i],25,e,'df-mono',TYPE.lead,'middle'))).join('')+
     group('bv-slots',X.map((x,i)=>rect(x-10,33,20,15)+text(x,30,`E${i+1}`,'df-muted',TYPE.small,'middle')).join(''))+
     X.map((x,i)=>group(`bv-bit-${i}`,text(x,44,'01010'[i],'df-mono',TYPE.big,'middle'))).join('')+

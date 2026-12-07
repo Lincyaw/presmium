@@ -18,10 +18,9 @@ export default gsapScene(ctx => {
     group('lx-kills',text(53,63,'kill','df-muted',TYPE.small)+kills+
       text(5,63,`kill ${KILL.B5}`,'df-mono df-danger',TYPE.body))+
     group('lx-out',arrow('M64 43V44H145V43',145,43,'lx-out-arrow',ROLE.accent)+
-      text(105,52,`OUT  ${OUT.B5}`,'df-mono df-accent',TYPE.lead,'middle'))+
-    group('lx-final',text(5,74,'Preserve e⁷*x; evaluate z/5','df-accent',TYPE.body)))
+      text(105,52,`OUT  ${OUT.B5}`,'df-mono df-accent',TYPE.lead,'middle')))
   const {tl,q,T,D,hideAtStart,show,hide,move,draw}=tools(ctx)
-  hideAtStart('.lx-evaluate,.lx-gen-1,.lx-gen-3,.lx-kills,.lx-out,.lx-final')
+  hideAtStart('.lx-evaluate,.lx-gen-1,.lx-gen-3,.lx-kills,.lx-out')
   show('.lx-evaluate',1,.02)
   // The existing expression is evaluated again, then the second statement adds z/5.
   show('.lx-gen-3',1,.09,{x:-59,y:-12})
@@ -33,6 +32,5 @@ export default gsapScene(ctx => {
   tl.to(q('.lx-kill-2,.lx-kill-4'),{opacity:.5,duration:D(2,.12)},T(2,.51))
   show('.lx-out',2,.55);draw('.lx-out-arrow',2,.55)
   hide('.lx-input',2,.5)
-  show('.lx-final',2,.78)
   return tl
 })

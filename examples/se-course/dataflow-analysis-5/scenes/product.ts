@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORD={tuple:'Two coordinates from P({a,b,c})',first:'Coordinate 1',second:'Coordinate 2',order:'Order: compare every coordinate',incomparable:'These two tuples are incomparable',join:'Join: combine matching coordinates',meet:'Meet: combine matching coordinates',joinResult:'({a,b}, {c})',meetResult:'(∅, ∅)',complete:'Complete factors → complete product'}
+const WORD={tuple:'P({a,b,c}) × P({a,b,c})',first:'Coordinate 1',second:'Coordinate 2',order:'Order: per coordinate',incomparable:'Incomparable',join:'Join: per coordinate',meet:'Meet: per coordinate',joinResult:'({a,b}, {c})',meetResult:'(∅, ∅)',complete:'Complete factors → complete product'}
 const cell=(x:number,y:number,s:string,cls:string,role:string)=>group(cls,`<rect x="${x-18}" y="${y-5}" width="36" height="10" rx="2" fill="${ROLE.surface}" stroke="${role}" stroke-width=".5"/>`+text(x,y+1.3,s,'',TYPE.lead,'middle'))
 
 export default gsapScene(ctx=>{

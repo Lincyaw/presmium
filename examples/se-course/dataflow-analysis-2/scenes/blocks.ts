@@ -10,7 +10,7 @@ export default gsapScene(ctx=>{
     ${group('bl-token',`<circle cx="40" cy="17" r="1.6" fill="${ROLE.fact}"/>`)}
     ${group('bl-ends',`${text(78,19,'IN[B] = IN[s1]','rd-mono',TYPE.body)}${text(78,70,'OUT[B] = OUT[sn]','rd-mono',TYPE.body)}`)}
     ${group('bl-compose',`${text(78,33,'Transfer function','rd-heavy',TYPE.body)}${text(78,43,'fB = fn ∘ … ∘ f1','rd-mono',TYPE.body)}${text(78,53,'OUT[B] = fB(IN[B])','rd-mono',TYPE.body)}`)}
-    ${group('bl-merge',`${text(5,8,'Predecessors merge before B','rd-heavy',TYPE.lead)}${rect(22,14,35,10)}${text(39.5,21,'OUT[P1]','rd-mono',TYPE.body,'middle')}${rect(96,14,35,10)}${text(113.5,21,'OUT[P2]','rd-mono',TYPE.body,'middle')}${arrow('M40 24L78 42',78,42,'bl-p1')}${arrow('M114 24L78 42',78,42,'bl-p2')}${rect(55,42,46,13)}${text(78,51,'IN[B]','rd-mono',TYPE.lead,'middle')}${text(78,70,'Combine predecessor outputs','rd-muted',TYPE.body,'middle')}`)}
+    ${group('bl-merge',`${text(5,8,'Merge at B','rd-heavy',TYPE.lead)}${rect(22,14,35,10)}${text(39.5,21,'OUT[P1]','rd-mono',TYPE.body,'middle')}${rect(96,14,35,10)}${text(113.5,21,'OUT[P2]','rd-mono',TYPE.body,'middle')}${arrow('M40 24L78 42',78,42,'bl-p1')}${arrow('M114 24L78 42',78,42,'bl-p2')}${rect(55,42,46,13)}${text(78,51,'IN[B]','rd-mono',TYPE.lead,'middle')}`)}
     ${chip(34,28,'a','bl-left',ROLE.fact,10)}${chip(108,28,'b','bl-right',ROLE.fact,10)}`)
   const {tl,q,T,D,hideAtStart,show,move}=tools(ctx)
   hideAtStart('.bl-boundary,.bl-ends,.bl-compose,.bl-merge,.bl-left,.bl-right')

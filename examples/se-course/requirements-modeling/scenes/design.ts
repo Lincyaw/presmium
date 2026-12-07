@@ -10,7 +10,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
     <g class="rg-detail">${text(80,9,WORDS.detail,'bold',TYPE.lead,'middle')}${WORDS.details.map((s,i)=>`<path d="M53 34H71V${26+i*13}H79" class="rm-edge"/>${box(80,19+i*13,69,12,s)}`).join('')}</g>
     <g class="rg-map">${text(22,10,WORDS.map,'bold',TYPE.lead)}${box(10,25,38,16,WORDS.get)}${arrow(49,33,68,33)}${text(80,36,WORDS.null,'rg-null accent bold',TYPE.big,'middle')}<g class="rg-questions">${lines(101,28,WORDS.questions,'',TYPE.body,11)}</g>${lines(10,58,WORDS.other,'muted',TYPE.body,6)}</g>
     <g class="rg-choices">${text(80,10,WORDS.missing,'',TYPE.body,'middle')}${WORDS.choices.map((s,i)=>`${arrow(87,34,110,15+i*12,`rg-choice-arrow rg-choice-arrow-${i}`)}${text(114,16.3+i*12,s,'',TYPE.body)}`).join('')}${lines(80,60,WORDS.noNull,'',TYPE.body,6,'middle')}</g>
-  `,'pp.15–19',`.rm-design .rg-component .rm-panel{fill:${ROLE.accentSoft};stroke:${ROLE.accent}}`)
+  `,`.rm-design .rg-component .rm-panel{fill:${ROLE.accentSoft};stroke:${ROLE.accent}}`)
   const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
   gsap.set(q('.rg-system,.rg-architecture,.rg-component,.rg-connector,.rg-detail,.rg-map,.rg-choices'),{opacity:0})
   gsap.set(q('.rg-connector .rm-edge,.rg-detail .rm-edge,.rg-map .rm-edge,.rg-choice-arrow .rm-edge'),{drawSVG:'0%'})

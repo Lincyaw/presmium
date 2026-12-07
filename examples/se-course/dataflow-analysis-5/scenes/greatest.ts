@@ -4,7 +4,7 @@ import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 const WORDS = {
   other: 'Arbitrary fixed point', fixed: 'x = f(x)', top: '⊤', first: 'f(⊤)', iterate: 'fⁱ(⊤)', limit: 'u',
   start: 'x ⊑ ⊤', chain: 'f(⊤) ⊑ ⊤', descending: 'Descending iterates', bound: 'x = fⁱ(x) ⊑ fⁱ(⊤)',
-  conclusion: 'x ⊑ u', greatest: 'u is the greatest fixed point', finite: 'Finite L: the chain stabilizes',
+  conclusion: 'x ⊑ u', greatest: 'Greatest fixed point',
 }
 
 export default gsapScene(ctx => {
@@ -18,7 +18,7 @@ export default gsapScene(ctx => {
     group('gr-descend', text(66, 17, WORDS.chain, 'df5-accent', TYPE.lead) + text(66, 27, WORDS.descending, 'df5-muted', TYPE.small)) +
     group('gr-bound', text(66, 38, WORDS.bound, 'df5-compare', TYPE.body)) +
     group('gr-end', text(66, 17, WORDS.conclusion, 'df5-heavy', TYPE.big) + text(47, 43.5, WORDS.limit, 'df5-accent', TYPE.body) +
-      text(66, 29, WORDS.greatest, 'df5-ok', TYPE.body) + text(66, 41, WORDS.finite, 'df5-muted', TYPE.small)))
+      text(66, 29, WORDS.greatest, 'df5-ok', TYPE.body)))
   const { tl, hideAtStart, show, hide, move } = tools(ctx)
   hideAtStart('.gr-descend,.gr-bound,.gr-end')
   hide('.gr-start', 1, .01); move('.gr-current', 0, 15, 1, .17); show('.gr-descend', 1, .48)

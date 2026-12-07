@@ -7,8 +7,8 @@ export default gsapScene(ctx => {
   frame(ctx.root,cfg()+text(94,6,'Pass 3','rd-accent rd-heavy',TYPE.lead)+outTable(PASSES[2]!.outgoing,'fx-table',94,25)+
     `<rect class="fx-focus" x="${p.x-1}" y="${p.y-1}" width="${p.w+2}" height="${p.h+2}" rx="2" fill="none" stroke="${ROLE.accent}" stroke-width=".8"/>`+
     ORDER.map((block,i)=>group(`fx-same fx-same-${block}`,text(147,25+i*8,'same','rd-ok',TYPE.small))).join('')+
-    group('fx-start',text(94,71,'Start from completed pass 2','rd-muted',TYPE.small))+
-    group('fx-in',text(94,67,`IN[B2] ${bits(stable.incoming.B2)}`,'rd-mono rd-accent',TYPE.body)+text(94,74,'Its OUT is unchanged too','rd-muted',TYPE.small))+
+    group('fx-start',text(94,71,'After pass 2','rd-muted',TYPE.small))+
+    group('fx-in',text(94,67,`IN[B2] ${bits(stable.incoming.B2)}`,'rd-mono rd-accent',TYPE.body)+text(94,74,'OUT[B2]: same','rd-muted',TYPE.small))+
     group('fx-stable',text(94,71,'0 changed OUT sets','rd-ok rd-heavy',TYPE.lead)))
   const {tl,q,T,D,hideAtStart,show,hide}=tools(ctx)
   hideAtStart('.fx-focus, .fx-same, .fx-in, .fx-stable')

@@ -1,10 +1,9 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORDS={illustration:'Illustrative facts',left:'Path 1',right:'Path 2',may:'MAY: some path',must:'MUST: every path',over:'safe over-approximation',under:'safe under-approximation'}
+const WORDS={left:'Path 1',right:'Path 2',may:'MAY: some path',must:'MUST: every path',over:'safe over-approximation',under:'safe under-approximation'}
 export default gsapScene(ctx=>{
- frame(ctx.root,text(7,6,WORDS.illustration,'df-muted',TYPE.small)+
-  text(25,16,WORDS.left,'',TYPE.body,'middle')+text(135,16,WORDS.right,'',TYPE.body,'middle')+
+ frame(ctx.root,text(25,16,WORDS.left,'',TYPE.body,'middle')+text(135,16,WORDS.right,'',TYPE.body,'middle')+
   rect(5,20,40,24)+rect(115,20,40,24)+
   group('mm-output',rect(46,51,68,17))+
   chip(10,27,'A','mm-a1',ROLE.abstract,12)+chip(28,27,'B','mm-b',ROLE.concrete,12)+

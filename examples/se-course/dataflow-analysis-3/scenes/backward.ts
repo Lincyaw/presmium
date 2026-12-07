@@ -5,7 +5,7 @@ const WORDS = {
   block: 'B', left: 'S₁: … = v', right: 'S₂: …', input: 'IN[B]', output: 'OUT[B]',
   cfg: 'Control-flow graph (CFG)', before: 'Live before B', after: 'Live after B',
   leftIn: 'IN[S₁] = {v}', rightIn: 'IN[S₂] = ∅', v: 'v', unknown: '?', out: 'OUT[B] = {v}',
-  may: 'One successor is enough', forward: 'Control flows forward', reverse: 'Demand flows backwards',
+  may: 'Any successor', forward: 'Control: forward', reverse: 'Demand: backward',
 }
 export default gsapScene(ctx => {
   frame(ctx.root,

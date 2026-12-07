@@ -11,7 +11,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
     <g class="ri-output">${arrow(98,32.5,125,32.5)}${text(111.5,27,WORDS.output,'',TYPE.body,'middle')}</g>
     <g class="ri-format"><path d="M48 24V15H13M112 24V15H147" class="rm-edge"/>${text(13,10,WORDS.purpose,'',TYPE.body)}${text(99,10,WORDS.units,'',TYPE.body)}${lines(21,53,WORDS.formats,'',TYPE.body,5,'middle')}${lines(139,53,WORDS.screen,'',TYPE.body,5,'middle')}<path d="M21 42V47M139 42V47" class="rm-edge"/></g>
     <g class="ri-range"><path d="M43 44H117" class="ri-scale"/>${[43,54,65,76,87,98,109,117].map(x=>`<path d="M${x} 42V46" class="rm-edge"/>`).join('')}${text(80,52,WORDS.range,'accent',TYPE.body,'middle')}${text(80,59,WORDS.accuracy,'',TYPE.body,'middle')}${text(80,67,WORDS.relationships,'',TYPE.body,'middle')}</g>
-  `,'p.11',`.rm-interfaces .ri-scale{fill:none;stroke:${ROLE.accent};stroke-width:1.2}`)
+  `,`.rm-interfaces .ri-scale{fill:none;stroke:${ROLE.accent};stroke-width:1.2}`)
   const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
   gsap.set(q('.ri-source,.ri-system,.ri-destination,.ri-input,.ri-output,.ri-format,.ri-range'),{opacity:0})
   gsap.set(q('.ri-input .rm-edge,.ri-output .rm-edge,.ri-format .rm-edge,.ri-scale'),{drawSVG:'0%'})

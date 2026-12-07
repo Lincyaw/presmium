@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { TYPE, frame, text, box, edge } from './kit.ts'
 
-const WORDS = { division: 'y = x / z', zero: 'z = 0', nonzero: 'z ≠ 0', query: 'PC ∧ z = 0', result: 'Divide-by-zero input', others: 'Other checkers: overflow · underflow' }
+const WORDS = { division: 'y = x / z', zero: 'z = 0', nonzero: 'z ≠ 0', query: 'PC ∧ z = 0', result: 'Divide-by-zero input', others: 'Overflow · underflow' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`${box(50, 3, 60, 13)}${text(80, 12, WORDS.division, 'se-mid se-code', TYPE.big)}
     <g class="bc-fork">${edge('M80 17L36 32', 'bc-zero-edge')}${edge('M80 17L125 32', 'bc-nonzero-edge')}${text(34, 40, WORDS.zero, 'se-mid se-code se-danger', TYPE.lead)}${text(126, 40, WORDS.nonzero, 'se-mid se-code se-ok', TYPE.lead)}</g>

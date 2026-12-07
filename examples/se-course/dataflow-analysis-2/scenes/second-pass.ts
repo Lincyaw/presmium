@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { after, bits, PASSES, type Block } from './data.ts'
 import { cfg, frame, group, outTable, POS, ROLE, text, tools, TYPE } from './kit.ts'
 
-const VISITS=[{block:'B2',n:7,note:'B2 adds D5 and D6',path:[[5,56],[1,56],[1,36],[26,36]]},{block:'B3',n:8,note:'B3 adds D6',path:[[51,43],[64,50]]},{block:'B4',n:9,note:'B4 is unchanged',path:[[36,43],[22,50]]},{block:'B5',n:10,note:'B5 is unchanged',path:[[64,62],[51,67]]}] as const
+const VISITS=[{block:'B2',n:7,note:'B2: + D5, D6',path:[[5,56],[1,56],[1,36],[26,36]]},{block:'B3',n:8,note:'B3: + D6',path:[[51,43],[64,50]]},{block:'B4',n:9,note:'B4: same',path:[[36,43],[22,50]]},{block:'B5',n:10,note:'B5: same',path:[[64,62],[51,67]]}] as const
 export default gsapScene(ctx => {
   const p=POS.B2
   frame(ctx.root,cfg()+text(94,6,'Pass 2','rd-accent rd-heavy',TYPE.lead)+outTable(PASSES[1]!.outgoing,'sp-table',94,25)+

@@ -21,6 +21,7 @@
     }
   },
   "sectionOrder": [
+    "cover",
     "old-value",
     "witness",
     "backward",
@@ -434,6 +435,20 @@
           }
         }
       }
+    },
+    "cover": {
+      "id": "cover",
+      "title": "Dataflow Analysis 3: Live Variables",
+      "level": 1,
+      "children": [
+        "cover-sub"
+      ],
+      "stepOrder": [
+        "cover-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
     }
   },
   "blocks": {
@@ -460,16 +475,6 @@
             {
               "type": "text",
               "text": "A register holding the current value of v can be reused when that value will never be read again. Live variables analysis identifies values that may still be needed. A future read matters only if the current value can reach it before v is redefined. This lecture follows a value into a future read, derives the equations that propagate this demand backwards, and applies them to a control-flow graph with a loop."
-            }
-          ]
-        },
-        {
-          "id": "old-value-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 3–7. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
             }
           ]
         }
@@ -500,16 +505,6 @@
               "text": "The definition of liveness concerns the current value at a program point. A variable is live there when some path reaches a read before any redefinition. When no such path exists, its current value is dead. A read after an assignment can use the new value while leaving the previous value dead. Distinguishing those two values is essential for deciding whether a register can be reused."
             }
           ]
-        },
-        {
-          "id": "witness-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 3–7. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -536,16 +531,6 @@
             {
               "type": "text",
               "text": "A control-flow graph, or CFG, connects basic blocks by possible control transfers. IN[B] is the set of variables live immediately before B; OUT[B] is the set live immediately after it. Demand in a successor can make a value live at the end of B. Taking the union of successor IN sets preserves a demand arising on any successor path. Liveness is therefore a backward may analysis."
-            }
-          ]
-        },
-        {
-          "id": "backward-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 9–15. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
             }
           ]
         }
@@ -576,16 +561,6 @@
               "text": "A live set can be stored as a bit vector, with a fixed position for every program variable. In the worked example, the order is x, y, z, p, q, m, k. The set containing p alone becomes 0001000. A one means that the variable belongs to the live set; a zero means that it does not. These bits encode set membership, rather than the numeric values stored in the variables."
             }
           ]
-        },
-        {
-          "id": "bits-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 8,34. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -612,16 +587,6 @@
             {
               "type": "text",
               "text": "Consider only whether the current value of v is live, with v already demanded after the block. An unrelated assignment preserves that demand. Reading v inside the block requires its old value. Assigning a constant to v removes demand for its incoming value. An assignment such as v = v − 1 reads the old value before producing a replacement, so v remains live at entry. Other variables used by these statements contribute their own facts to a complete live set."
-            }
-          ]
-        },
-        {
-          "id": "block-effects-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 16–23. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
             }
           ]
         }
@@ -652,16 +617,6 @@
               "text": "The order of a read and an assignment determines which value must be kept. In v = 2; k = v, the read consumes the newly assigned value, so the incoming value of v is dead. In k = v; v = 2, the first statement reads the incoming value, so it is live. The block summary must consequently distinguish reads before a definition from reads after one."
             }
           ]
-        },
-        {
-          "id": "order-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 24–28. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -688,16 +643,6 @@
             {
               "type": "text",
               "text": "For each block B, use_B contains variables read before any definition of the same variable within B. def_B contains variables assigned by B. In B2, m = k adds k to use and m to def; y = m − 1 adds y to def, while its read of m uses the value already defined in the block. Therefore use_B2 = {k} and def_B2 = {m,y}. In B3, x = x − 3 puts x in both sets."
-            }
-          ]
-        },
-        {
-          "id": "local-facts-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 24–34. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
             }
           ]
         }
@@ -728,16 +673,6 @@
               "text": "The block transfer equation is IN[B] = use_B ∪ (OUT[B] − def_B). Subtracting def removes demands that a new assignment can satisfy. Adding use restores every incoming value required by a local read before definition. The separate control-flow equation is OUT[B] = union of IN[S] over successors S of B. Together, these equations connect future demands to the values required at each block entry."
             }
           ]
-        },
-        {
-          "id": "transfer-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 12,28. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -766,16 +701,6 @@
               "text": "The analysis initializes IN[exit] and all block IN sets to the empty set. A sweep visits every block, computes OUT from its successors, and applies the transfer equation to obtain IN. Sweeps continue while any IN set changes. A loop can carry demand back to a block processed earlier in the sweep, so a complete unchanged sweep is required before stopping."
             }
           ]
-        },
-        {
-          "id": "algorithm-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 29–33. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -801,17 +726,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source example has five blocks. B1 flows to B2, which branches to B4 or B3. Both paths can reach B5, while B4 can also return to B2. The analysis processes B5, B3, B4, B2 and B1 in each sweep. The exit contributes an empty live set. The edge from B4 back to B2 lets a demand discovered at B2 affect B4 on a later sweep."
-            }
-          ]
-        },
-        {
-          "id": "source-cfg-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 34–35. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+              "text": "The example has five blocks. B1 flows to B2, which branches to B4 or B3. Both paths can reach B5, while B4 can also return to B2. The analysis processes B5, B3, B4, B2 and B1 in each sweep. The exit contributes an empty live set. The edge from B4 back to B2 lets a demand discovered at B2 affect B4 on a later sweep."
             }
           ]
         }
@@ -842,16 +757,6 @@
               "text": "The local summaries are: B1 uses p, q, z and defines x, y; B2 uses k and defines m, y; B3 uses and defines x; B4 uses y and defines x, q; B5 uses p and defines z. In B2, the read of m follows its local definition. In B3, the read of x precedes its assignment. These summaries remain constant while IN and OUT change across sweeps."
             }
           ]
-        },
-        {
-          "id": "block-sets-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 34. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -878,16 +783,6 @@
             {
               "type": "text",
               "text": "With all IN sets initially empty, B5 introduces p. B3 propagates p and adds x. B4 initially sees an empty IN[B2] and the newly computed IN[B5] = {p}, so it obtains IN[B4] = {y,p}. B2 combines the two branches and obtains {x,p,k}; B1 then obtains {z,p,q,k}. Every block IN has changed, so the algorithm must continue. Bit positions remain x,y,z,p,q,m,k."
-            }
-          ]
-        },
-        {
-          "id": "first-sweep-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 35–53. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
             }
           ]
         }
@@ -918,16 +813,6 @@
               "text": "After the first sweep, IN[B2] contains x, p, k while IN[B5] contains p. B4 has both as successors. Their union changes OUT[B4] from {p} to {x,p,k}. B4 defines x and q and reads y, so its next IN becomes {y,p,k}. The newly live k is required by m = k in B2 on the loop path."
             }
           ]
-        },
-        {
-          "id": "loop-demand-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 54–62. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -954,16 +839,6 @@
             {
               "type": "text",
               "text": "The second sweep leaves B5 and B3 unchanged. B4 gains k in its IN set because IN[B2] now contributes the loop demand. This new membership also enters OUT[B2], but IN[B2] already contained k through its local use. B1 is unchanged. Thus only IN[B4] changes in this sweep, and another sweep is required."
-            }
-          ]
-        },
-        {
-          "id": "second-sweep-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 54–71. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
             }
           ]
         }
@@ -994,16 +869,6 @@
               "text": "The third sweep recomputes B5, B3, B4, B2 and B1 using the current successor facts. Every IN set remains equal to its value after the second sweep. This is a fixed point: reapplying the analysis equations leaves the solution unchanged. The stopping condition concerns the analysis sets, rather than whether an execution of the program terminates."
             }
           ]
-        },
-        {
-          "id": "convergence-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 72–89. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1030,16 +895,6 @@
             {
               "type": "text",
               "text": "The final IN sets in block order B1 to B5 are {z,p,q,k}, {x,p,k}, {x,p}, {y,p,k}, and {p}. The corresponding OUT sets are {x,p,k}, {x,y,p,k}, {p}, {x,p,k}, and the empty set. For example, m is absent from all block-entry live sets. B2 does read m internally, after assigning m = k, so that read requires the new local value rather than the incoming m."
-            }
-          ]
-        },
-        {
-          "id": "result-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 90. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
             }
           ]
         }
@@ -1070,14 +925,20 @@
               "text": "At IN[B4], the old x is dead because x = 4 overwrites it before any use, whereas y is live because q = y reads it. The analysis derives such decisions by taking the union of successor demands, removing definitions, adding local reads before definition, and repeating until no IN changes. A register holding a dead value can be favored for reuse when register space is needed."
             }
           ]
-        },
+        }
+      ]
+    },
+    "cover-sub": {
+      "id": "cover-sub",
+      "type": "text",
+      "content": [
         {
-          "id": "takeaway-reading-source",
+          "id": "cover-sub-p",
           "type": "paragraph",
           "children": [
             {
               "type": "text",
-              "text": "Source: Dataflow Analysis, PDF pp. 3–7,28–33,90. Pinjia He, CUHK Shenzhen; static analysis slides by Yue Li, Nanjing University."
+              "text": "Will this value ever be read again?"
             }
           ]
         }
@@ -2452,6 +2313,20 @@
       "narrationIds": [
         "convergence-b1-n"
       ]
+    },
+    "cover-step": {
+      "id": "cover-step",
+      "sectionId": "cover",
+      "title": "cover",
+      "visuals": [
+        {
+          "blockId": "cover-sub",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cover-n"
+      ]
     }
   },
   "narrations": {
@@ -2775,7 +2650,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here is the five-block graph from the source lecture. Keep the code and block identities fixed as we compute live sets around them."
+          "text": "Here is the five-block example graph. Keep the code and block identities fixed as we compute live sets around them."
         }
       ]
     },
@@ -2793,7 +2668,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Process the blocks in the source order B5, B3, B4, B2, B1. The exit boundary is empty. We will repeatedly move information backwards while the control-flow graph stays in place."
+          "text": "Process the blocks in the order B5, B3, B4, B2, B1. The exit boundary is empty. We will repeatedly move information backwards while the control-flow graph stays in place."
         }
       ]
     },
@@ -3100,6 +2975,15 @@
         {
           "type": "text",
           "text": "B1 receives x, p and k. Remove x and y and add p, q and z. IN remains z, p, q and k. We have now recomputed every block in the third sweep."
+        }
+      ]
+    },
+    "cover-n": {
+      "id": "cover-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dataflow Analysis 3: Live Variables. The question for today: will this value ever be read again?"
         }
       ]
     }
@@ -3599,7 +3483,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The source example has five blocks. B1 flows to B2, which branches to B4 or B3. Both paths can reach B5, while B4 can also return to B2. The analysis processes B5, B3, B4, B2 and B1 in each sweep. The exit contributes an empty live set. The edge from B4 back to B2 lets a demand discovered at B2 affect B4 on a later sweep."
+                  "value": "The example has five blocks. B1 flows to B2, which branches to B4 or B3. Both paths can reach B5, while B4 can also return to B2. The analysis processes B5, B3, B4, B2 and B1 in each sweep. The exit contributes an empty live set. The edge from B4 back to B2 lets a demand discovered at B2 affect B4 on a later sweep."
                 }
               ]
             }

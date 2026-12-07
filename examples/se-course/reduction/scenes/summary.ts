@@ -1,6 +1,6 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame,text,rect,arrow,ROLE,TYPE } from './kit.ts'
-const WORDS={candidate:'Candidate',test:'Same failure?',keep:'Keep smaller input',refine:'Refine partition',minimal:'Stop: 1-minimal',tools:'Domain-aware reduction',source:'Reduction · pp. 43–44'}
+const WORDS={candidate:'Candidate',test:'Same failure?',keep:'Keep smaller input',refine:'Refine partition',minimal:'Stop: 1-minimal',tools:'Domain-aware reduction'}
 export default gsapScene(({root,gsap,at,durations})=>{
   root.innerHTML=frame(`${rect(7,12,38,17,ROLE.soft,ROLE.accent)}${text(26,22,WORDS.candidate,TYPE.body,ROLE.ink,'text-anchor="middle"')}
     ${arrow(46,20.5,66,20.5)}${rect(69,12,38,17)}${text(88,22,WORDS.test,TYPE.body,ROLE.ink,'text-anchor="middle"')}
@@ -9,8 +9,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
     <g class="sm-refine">${text(7,48,'No F',TYPE.small,ROLE.muted)}${text(7,56,WORDS.refine,TYPE.body)}${arrow(44,54,65,54)}</g>
     <g class="sm-chip">${rect(11,35,8,6,ROLE.soft,ROLE.accent)}</g>
     <g class="sm-minimal">${text(69,65,WORDS.minimal,TYPE.lead,ROLE.accent)}</g>
-    <g class="sm-tools">${text(7,60,WORDS.tools,TYPE.body)}${text(7,68,'HDD · C-Reduce · Perses · SMT / SQL',TYPE.small,ROLE.muted)}</g>
-    ${text(7,75,WORDS.source,TYPE.small,ROLE.muted)}`)
+    <g class="sm-tools">${text(7,60,WORDS.tools,TYPE.body)}${text(7,68,'HDD · C-Reduce · Perses · SMT / SQL',TYPE.small,ROLE.muted)}</g>`)
   const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)]
   const T=(k:number,f:number)=>(at(k)+f*durations[k]!)/1000
   const tl=gsap.timeline()

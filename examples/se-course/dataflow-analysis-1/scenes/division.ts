@@ -6,7 +6,6 @@ const WORDS = { numerator: 'Numerator', denominator: 'Denominator', result: 'Res
 export default gsapScene(ctx => {
   const { root, gsap } = ctx
   frame(root,
-    text(8, 7, 'Idealized arithmetic', 'df-muted', TYPE.small) +
     text(51, 15, WORDS.numerator, 'df-muted', TYPE.small, 'middle') + text(86, 15, WORDS.denominator, 'df-muted', TYPE.small, 'middle') + text(138, 15, WORDS.result, 'df-muted', TYPE.small, 'middle') +
     rect(44, 26, 14, 13) + rect(79, 26, 14, 13) + text(68, 35, '/', '', TYPE.big, 'middle') + rect(131, 26, 14, 13) +
     arrow('M100 32.5H125', 125, 32.5, 'div-evaluate', ROLE.accent, 'right') +

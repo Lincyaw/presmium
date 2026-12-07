@@ -21,6 +21,7 @@
     }
   },
   "sectionOrder": [
+    "cover",
     "before-running",
     "testing-analysis",
     "rice",
@@ -425,6 +426,20 @@
           }
         }
       }
+    },
+    "cover": {
+      "id": "cover",
+      "title": "Dataflow Analysis 1",
+      "level": 1,
+      "children": [
+        "cover-sub"
+      ],
+      "stepOrder": [
+        "cover-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
     }
   },
   "blocks": {
@@ -450,16 +465,6 @@
             {
               "type": "text",
               "text": "Static analysis reasons about a program before execution. This lecture uses sign analysis to connect useful error reports with abstraction, transfer functions and control-flow handling."
-            }
-          ]
-        },
-        {
-          "id": "before-running-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 3, 5, 29, 55. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -489,16 +494,6 @@
               "text": "Testing obtains evidence by executing a program. Analysis reasons logically about its behavior. Both may be manual or automated: manual testing and automated testing are empirical; inspection and program analysis are analytical."
             }
           ]
-        },
-        {
-          "id": "testing-analysis-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 3–4. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -523,17 +518,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Rice’s theorem rules out a general decider for any non-trivial semantic property of a program’s computed behavior in a Turing-complete setting. A non-trivial property holds for some programs and fails for others. The source uses r.e. to mean Turing-machine recognizable. This limits a universal exact decision procedure; useful approximations remain possible."
-            }
-          ]
-        },
-        {
-          "id": "rice-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 6–12, 16. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "Rice’s theorem rules out a general decider for any non-trivial semantic property of a program’s computed behavior in a Turing-complete setting. A non-trivial property holds for some programs and fails for others. Here, r.e. means Turing-machine recognizable. This limits a universal exact decision procedure; useful approximations remain possible."
             }
           ]
         }
@@ -560,17 +545,7 @@
           "children": [
             {
               "type": "text",
-              "text": "In the source’s behavior-set picture, soundness means that the estimate includes all actual behaviors. Extra reported possibilities are false positives. An estimate contained in truth omits no impossible behaviors, but may miss actual ones, producing false negatives. The source favors sound estimates of possible behaviors that trade precision for useful results."
-            }
-          ]
-        },
-        {
-          "id": "behavior-sets-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 13–19. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "In the behavior-set picture, soundness means that the estimate includes all actual behaviors. Extra reported possibilities are false positives. An estimate contained in truth omits no impossible behaviors, but may miss actual ones, producing false negatives. The usual choice is sound estimates of possible behaviors that trade precision for useful results."
             }
           ]
         }
@@ -597,17 +572,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source’s field example has B and C extending A. Alternative assignments can put a B or a C into a.fld before a later cast to B. An analysis that ignores the C possibility may wrongly call the cast safe. A sound analysis keeps both possibilities and rejects a universal safety claim."
-            }
-          ]
-        },
-        {
-          "id": "safe-cast-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 20–23. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "In the field example, B and C extend A. Alternative assignments can put a B or a C into a.fld before a later cast to B. An analysis that ignores the C possibility may wrongly call the cast safe. A sound analysis keeps both possibilities and rejects a universal safety claim."
             }
           ]
         }
@@ -634,17 +599,7 @@
           "children": [
             {
               "type": "text",
-              "text": "For the source branch, a path-sensitive result records input=true implies x=1 and input=false implies x=0. A merged result retains x∈{0,1}, losing the relation to input. Both cover the possible values; preserving the path relation requires more analysis effort."
-            }
-          ]
-        },
-        {
-          "id": "precision-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 24–28. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "For this branch, a path-sensitive result records input=true implies x=1 and input=false implies x=0. A merged result retains x∈{0,1}, losing the relation to input. Both cover the possible values; preserving the path relation requires more analysis effort."
             }
           ]
         }
@@ -671,17 +626,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Abstraction represents concrete values using selected properties. The concrete domain here is integers; the abstract domain uses +, −, 0, ⊤ and ⊥. In this source, ⊤ means an unknown sign and ⊥ marks an undefined result such as division by zero."
-            }
-          ]
-        },
-        {
-          "id": "abstraction-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 29–33. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "Abstraction represents concrete values using selected properties. The concrete domain here is integers; the abstract domain uses +, −, 0, ⊤ and ⊥. Here, ⊤ means an unknown sign and ⊥ marks an undefined result such as division by zero."
             }
           ]
         }
@@ -708,17 +653,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A transfer function evaluates a statement using abstract values. Same-sign addition preserves a known sign; adding opposite signs may produce positive, negative or zero, so this domain returns ⊤. Arithmetic follows the source’s idealized sign model. Its division rules do not model truncation or overflow in machine arithmetic."
-            }
-          ]
-        },
-        {
-          "id": "addition-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 34–38. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "A transfer function evaluates a statement using abstract values. Same-sign addition preserves a known sign; adding opposite signs may produce positive, negative or zero, so this domain returns ⊤. Arithmetic follows an idealized sign model. Its division rules do not model truncation or overflow in machine arithmetic."
             }
           ]
         }
@@ -745,17 +680,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source sign model gives +/+→+, −/−→+, +/−→− and 0/−→0. A zero denominator produces ⊥, including when the numerator is unknown. The denominator check is essential for reporting division by zero."
-            }
-          ]
-        },
-        {
-          "id": "division-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 35–39. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "The sign model gives +/+→+, −/−→+, +/−→− and 0/−→0. A zero denominator produces ⊥, including when the numerator is unknown. The denominator check is essential for reporting division by zero."
             }
           ]
         }
@@ -782,17 +707,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator and is undefined. The later array expressions are independent source-level checks; the lecture does not infer array element signs or runtime continuation after an exception."
-            }
-          ]
-        },
-        {
-          "id": "worked-signs-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 40–46. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "The program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator and is undefined. The later array expressions are independent source-level checks; the lecture does not infer array element signs or runtime continuation after an exception."
             }
           ]
         }
@@ -822,16 +737,6 @@
               "text": "The sign example exposes a zero denominator at a/b and a negative index at arr[y]. It may also report a negative index at arr[a], because a is abstractly unknown. Concrete arithmetic gives a=10+(−1)=9, so this third negative-index warning is a false positive. Array lengths and other bounds are unspecified."
             }
           ]
-        },
-        {
-          "id": "warnings-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 47–50. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -856,17 +761,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A control-flow graph, or CFG, represents statements or basic blocks as nodes and possible control transfers as edges. The source branch sets x=1, then assigns y=10 or y=−1, then computes z=x+y. The two incoming paths converge before the final computation."
-            }
-          ]
-        },
-        {
-          "id": "control-flow-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 51. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "A control-flow graph, or CFG, represents statements or basic blocks as nodes and possible control transfers as edges. The program sets x=1, then assigns y=10 or y=−1, then computes z=x+y. The two incoming paths converge before the final computation."
             }
           ]
         }
@@ -893,17 +788,7 @@
           "children": [
             {
               "type": "text",
-              "text": "At the source branch, the incoming signs for y are positive and negative. Merging retains both possibilities, represented by ⊤ in the single-sign domain. The subsequent computation with x=+ produces z=⊤. Flow merging avoids retaining every path separately but loses precision."
-            }
-          ]
-        },
-        {
-          "id": "merge-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 52–54. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "At this branch, the incoming signs for y are positive and negative. Merging retains both possibilities, represented by ⊤ in the single-sign domain. The subsequent computation with x=+ produces z=⊤. Flow merging avoids retaining every path separately but loses precision."
             }
           ]
         }
@@ -933,16 +818,6 @@
               "text": "Dataflow analysis propagates application-specific abstract information through a CFG. Abstraction chooses the information; transfer functions update it at statements; control-flow handling propagates and combines it along edges and at merges. The sign example instantiates each of these choices."
             }
           ]
-        },
-        {
-          "id": "anatomy-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 55–61, 64–68. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -968,16 +843,6 @@
             {
               "type": "text",
               "text": "A may analysis reports facts that may hold and safely over-approximates possible facts. A must analysis reports guaranteed facts and safely under-approximates those guaranteed facts. The small fact-set diagram is illustrative. These approximation directions depend on the question; they are not interchangeable claims about covering all program behaviors."
-            }
-          ]
-        },
-        {
-          "id": "may-must-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 62–63. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -1007,16 +872,6 @@
               "text": "Designing a dataflow analysis requires an abstraction for its data, transfer functions for statements, and control-flow handling for propagation and merges. Different applications make different choices. The sign analysis uses five abstract symbols and merges differing known signs into unknown."
             }
           ]
-        },
-        {
-          "id": "design-analysis-reading-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 64–70. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1044,14 +899,20 @@
               "text": "Static analysis can report useful errors before execution by abstracting values and applying safe propagation rules. In the sign example, transfer functions operate at statements and merges combine control-flow possibilities. Soundness, precision and analysis speed guide the choices."
             }
           ]
-        },
+        }
+      ]
+    },
+    "cover-sub": {
+      "id": "cover-sub",
+      "type": "text",
+      "content": [
         {
-          "id": "summary-reading-source",
+          "id": "cover-sub-p",
           "type": "paragraph",
           "children": [
             {
               "type": "text",
-              "text": "Source: DataflowAnalysis1.pdf, pp. 27–29, 63, 69–70. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "What can we know about a program before running it?"
             }
           ]
         }
@@ -2255,6 +2116,20 @@
       "narrationIds": [
         "summary-conclude-n"
       ]
+    },
+    "cover-step": {
+      "id": "cover-step",
+      "sectionId": "cover",
+      "title": "cover",
+      "visuals": [
+        {
+          "blockId": "cover-sub",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cover-n"
+      ]
     }
   },
   "narrations": {
@@ -2317,7 +2192,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Imagine an analyzer that always gives an exact yes-or-no answer to a behavior question for every program. This is the perfect static-analysis goal in the source."
+          "text": "Imagine an analyzer that always gives an exact yes-or-no answer to a behavior question for every program. This is the perfect static-analysis goal."
         }
       ]
     },
@@ -2362,7 +2237,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The smaller estimate contains only actual behaviors, the source’s completeness picture. Its missing true behaviors are false negatives, so it fails to cover all possible behaviors."
+          "text": "The smaller estimate contains only actual behaviors, the completeness picture. Its missing true behaviors are false negatives, so it fails to cover all possible behaviors."
         }
       ]
     },
@@ -2371,7 +2246,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source usually preserves soundness and accepts false positives. Covering all possibilities matters when the result will justify a program transformation or a verification claim."
+          "text": "Analyses usually preserve soundness and accept false positives. Covering all possibilities matters when the result will justify a program transformation or a verification claim."
         }
       ]
     },
@@ -2389,7 +2264,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Another possible assignment puts a C object into the same field. Both assignments feed the later cast; they are alternative possibilities in the source picture."
+          "text": "Another possible assignment puts a C object into the same field. Both assignments feed the later cast; they are alternative possibilities in the picture."
         }
       ]
     },
@@ -2470,7 +2345,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Dividing by zero has an undefined result in this example. The source writes that result as bottom, ⊥. Bottom and unknown have different meanings."
+          "text": "Dividing by zero has an undefined result in this example. That result is written as bottom, ⊥. Bottom and unknown have different meanings."
         }
       ]
     },
@@ -2497,7 +2372,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Positive plus positive yields positive. Negative plus negative yields negative. These are rules of the source’s idealized sign arithmetic, which sets aside machine truncation and overflow."
+          "text": "Positive plus positive yields positive. Negative plus negative yields negative. These are rules of an idealized sign arithmetic, which sets aside machine truncation and overflow."
         }
       ]
     },
@@ -2533,7 +2408,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In the source model, positive divided by positive is positive, negative divided by negative is positive, and positive divided by negative is negative."
+          "text": "In this model, positive divided by positive is positive, negative divided by negative is positive, and positive divided by negative is negative."
         }
       ]
     },
@@ -2596,7 +2471,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source also checks array indices independently: y is negative, while a has unknown sign. These index properties will produce different kinds of warning."
+          "text": "Array indices are also checked independently: y is negative, while a has unknown sign. These index properties will produce different kinds of warning."
         }
       ]
     },
@@ -2605,7 +2480,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source flags three places: division by b, indexing by y, and indexing by a. Which warnings follow from concrete values, and which might be false positives?"
+          "text": "Three places are flagged: division by b, indexing by y, and indexing by a. Which warnings follow from concrete values, and which might be false positives?"
         }
       ]
     },
@@ -2824,6 +2699,15 @@
           "text": "Dataflow analysis combines abstraction with safe approximation. It can expose errors before execution while trading precision against analysis effort. That is the answer to our opening question."
         }
       ]
+    },
+    "cover-n": {
+      "id": "cover-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dataflow Analysis 1. The question for today: what can we know about a program before running it?"
+        }
+      ]
     }
   },
   "assets": {},
@@ -3011,7 +2895,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "In the source’s behavior-set picture, soundness means that the estimate includes all actual behaviors. Extra reported possibilities are false positives. An estimate contained in truth omits no impossible behaviors, but may miss actual ones, producing false negatives. The source favors sound may analyses that trade precision for useful results."
+                  "value": "In the behavior-set picture, soundness means that the estimate includes all actual behaviors. Extra reported possibilities are false positives. An estimate contained in truth omits no impossible behaviors, but may miss actual ones, producing false negatives. The usual choice is sound may analyses that trade precision for useful results."
                 }
               ]
             }
@@ -3062,7 +2946,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The source’s field example has B and C extending A. Alternative assignments can put a B or a C into a.fld before a later cast to B. An analysis that ignores the C possibility may wrongly call the cast safe. A sound analysis keeps both possibilities and rejects a universal safety claim."
+                  "value": "In the field example, B and C extend A. Alternative assignments can put a B or a C into a.fld before a later cast to B. An analysis that ignores the C possibility may wrongly call the cast safe. A sound analysis keeps both possibilities and rejects a universal safety claim."
                 }
               ]
             }
@@ -3109,7 +2993,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "For the source branch, a path-sensitive result records input=true implies x=1 and input=false implies x=0. A merged result retains x∈{0,1}, losing the relation to input. Both cover the possible values; preserving the path relation requires more analysis effort."
+                  "value": "For this branch, a path-sensitive result records input=true implies x=1 and input=false implies x=0. A merged result retains x∈{0,1}, losing the relation to input. Both cover the possible values; preserving the path relation requires more analysis effort."
                 }
               ]
             }
@@ -3164,7 +3048,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Abstraction represents concrete values using selected properties. The concrete domain here is integers; the abstract domain uses +, −, 0, ⊤ and ⊥. In this source, ⊤ means an unknown sign and ⊥ marks an undefined result such as division by zero."
+                  "value": "Abstraction represents concrete values using selected properties. The concrete domain here is integers; the abstract domain uses +, −, 0, ⊤ and ⊥. Here, ⊤ means an unknown sign and ⊥ marks an undefined result such as division by zero."
                 }
               ]
             }
@@ -3215,7 +3099,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A transfer function evaluates a statement using abstract values. Same-sign addition preserves a known sign; adding opposite signs may produce positive, negative or zero, so this domain returns ⊤. Arithmetic follows the source’s idealized sign model. Its division rules do not model truncation or overflow in machine arithmetic."
+                  "value": "A transfer function evaluates a statement using abstract values. Same-sign addition preserves a known sign; adding opposite signs may produce positive, negative or zero, so this domain returns ⊤. Arithmetic follows an idealized sign model. Its division rules do not model truncation or overflow in machine arithmetic."
                 }
               ]
             }
@@ -3266,7 +3150,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The source sign model gives +/+→+, −/−→+, +/−→− and 0/−→0. A zero denominator produces ⊥, including when the numerator is unknown. The denominator check is essential for reporting division by zero."
+                  "value": "The sign model gives +/+→+, −/−→+, +/−→− and 0/−→0. A zero denominator produces ⊥, including when the numerator is unknown. The denominator check is essential for reporting division by zero."
                 }
               ]
             }
@@ -3321,7 +3205,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The source program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator and is undefined. The later array expressions are independent source-level checks; the lecture does not infer array element signs or runtime continuation after an exception."
+                  "value": "The program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator and is undefined. The later array expressions are independent source-level checks; the lecture does not infer array element signs or runtime continuation after an exception."
                 }
               ]
             }
@@ -3419,7 +3303,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A control-flow graph, or CFG, represents statements or basic blocks as nodes and possible control transfers as edges. The source branch sets x=1, then assigns y=10 or y=−1, then computes z=x+y. The two incoming paths converge before the final computation."
+                  "value": "A control-flow graph, or CFG, represents statements or basic blocks as nodes and possible control transfers as edges. The program sets x=1, then assigns y=10 or y=−1, then computes z=x+y. The two incoming paths converge before the final computation."
                 }
               ]
             }
@@ -3470,7 +3354,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "At the source branch, the incoming signs for y are positive and negative. Merging retains both possibilities, represented by ⊤ in the single-sign domain. The subsequent computation with x=+ produces z=⊤. Flow merging avoids retaining every path separately but loses precision."
+                  "value": "At this branch, the incoming signs for y are positive and negative. Merging retains both possibilities, represented by ⊤ in the single-sign domain. The subsequent computation with x=+ produces z=⊤. Flow merging avoids retaining every path separately but loses precision."
                 }
               ]
             }

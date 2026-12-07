@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { box, edge, frame, text, TYPE } from './kit.ts'
 
-const WORDS = { random: 'Random testing', checkpoint: 'Checkpoint', concolic: 'Concolic testing', restore: 'Restore', repeat: 'Stop when target coverage is reached', space: 'Program paths' }
+const WORDS = { random: 'Random testing', checkpoint: 'Checkpoint', concolic: 'Concolic testing', restore: 'Restore', repeat: 'Until target coverage', space: 'Program paths' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   const stops = [WORDS.random, WORDS.checkpoint, WORDS.concolic, WORDS.restore]
   root.innerHTML = frame(`

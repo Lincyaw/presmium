@@ -3,9 +3,9 @@ import { ROLE, TYPE, arrow, frame, rect, text } from './kit.ts'
 import { BASELINE, HTML, MINIMIZED } from './data.ts'
 
 const WORDS = {
-  source: 'Reduction.pdf · pp.23–27', input: 'Original failing input', candidate: 'Candidate', test: 'test',
-  halves: 'Two halves: neither preserves the failure', quarters: 'Four partitions: try a smaller deletion',
-  middle: 'Delete positions 10…19', done: 'Continue testing →', discarded: 'Removed characters',
+  input: 'Failing input', candidate: 'Candidate', test: 'test',
+  halves: 'Both halves: P', quarters: 'n = 4',
+  middle: 'Delete positions 10…19', done: 'Continue →', discarded: 'Removed',
 }
 const X = 7, DX = 2.04
 const mono = 'font-family="var(--pm-font-mono)" xml:space="preserve"'
@@ -29,7 +29,6 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <g class="ht-note-middle">${text(7, 43, WORDS.middle, TYPE.body)}${text(7, 64, WORDS.discarded, TYPE.small, ROLE.muted)}</g>
     <g class="ht-middle-f">${text(150, 31, 'F', TYPE.lead, ROLE.failure, 'text-anchor="middle"')}</g>
     <g class="ht-final">${text(7, 49, WORDS.done, TYPE.body, ROLE.muted)}${text(66, 51, MINIMIZED, TYPE.big, ROLE.accent, mono)}${text(127, 51, 'F', TYPE.lead, ROLE.failure)}</g>
-    ${text(7, 74, WORDS.source, TYPE.small, ROLE.muted)}
   `)
   const q = (s: string) => root.querySelectorAll<SVGElement>(s)
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
@@ -61,7 +60,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   for (let i = 10; i < 20; i++) tl.to(q(`.ht-char-${i}`), { y: 23, opacity: 0.65, duration: D(3, 0.23), ease: 'power2.inOut' }, T(3, 0.18))
   for (let i = 20; i < 40; i++) tl.to(q(`.ht-char-${i}`), { x: -10 * DX, duration: D(3, 0.18), ease: 'power2.inOut' }, T(3, 0.35))
   tl.to(q('.ht-middle-f'), { opacity: 1, duration: D(3, 0.1) }, T(3, 0.59))
-  // Final result is a sourced later result, not an untested one-step deletion claim.
+  // The final result comes from later reductions, not from one untested deletion.
   tl.to(q('.ht-work,.ht-test,.ht-middle-f,.ht-note-middle'), { opacity: 0, duration: D(4, 0.12) }, T(4, 0.08))
   tl.to(q('.ht-final'), { opacity: 1, duration: D(4, 0.2) }, T(4, 0.31))
   return tl

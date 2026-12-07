@@ -12,7 +12,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
     ${COPY.parts.map((s,i)=>`<g class="rmcl-part rmcl-part-${i}"><path class="rmcl-pointer" d="M101 ${[12,29,51][i]}H107"/>${text(110,[13.5,30.5,52.5][i]!,s,'muted',TYPE.small)}</g>`).join('')}
     <g class="rmcl-visibility"><rect class="rm-panel" x="106" y="7" width="52" height="57" rx="1"/>${text(132,15,COPY.random,'bold',TYPE.body,'middle')}<path class="rm-edge" d="M106 20H158"/>
       ${COPY.visibility.map((p,i)=>`${text(110,30+i*12,p[0]!,'',TYPE.small)}${text(154,35+i*12,p[1]!,'muted',TYPE.small,'end')}`).join('')}
-    </g><g class="rmcl-minimal">${text(80,61,COPY.minimal,'accent bold',TYPE.lead,'middle')}</g>`,'pp.33–36',`
+    </g><g class="rmcl-minimal">${text(80,61,COPY.minimal,'accent bold',TYPE.lead,'middle')}</g>`,`
       .rmcl .rmcl-frame{stroke:${ROLE.user}}
       .rmcl .rmcl-pointer{fill:none;stroke:${ROLE.line};stroke-width:.4}
     `)

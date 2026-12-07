@@ -1,4 +1,4 @@
-// Exact strings transcribed from Reduction.pdf pp18,31,33. No real browser failure is executed here.
+// Exact strings of the SELECT example. No real browser failure is executed here.
 export const HTML = '<SELECT NAME="priority" MULTIPLE SIZE=7>'
 export const BASELINE = '<SELECT NAty" MULTIPLE SIZE=7>'
 export const INSERTION = 'ME="priori'

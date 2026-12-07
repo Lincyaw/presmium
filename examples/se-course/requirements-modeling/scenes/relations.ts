@@ -6,7 +6,7 @@ const COPY={composition:'Composition',aggregation:'Aggregation',generalization:'
 export default gsapScene(({root,gsap,at,durations})=>{
   const part=(y:number,key:string,filled:boolean)=>`<g class="rmr-${key}">${text(5,y,COPY[key as 'composition'|'aggregation'],'bold',TYPE.body)}${box(5,y+5,29,12,COPY.whole)}${box(61,y+5,29,12,COPY.part)}<path class="rmr-line" d="M41 ${y+11}H61"/><path class="rmr-diamond ${filled?'rmr-filled':''}" d="M34 ${y+11}l3.5 -2.3 3.5 2.3 -3.5 2.3Z"/>${text(5,y+24,filled?COPY.exclusive:COPY.independent,'muted',TYPE.body)}</g>`
   root.innerHTML=frame('rmr',`${part(7,'composition',true)}${part(40,'aggregation',false)}
-    <g class="rmr-inheritance">${text(130,7,COPY.generalization,'bold',TYPE.body,'middle')}${box(106,12,48,14,COPY.polygon)}${box(106,49,48,14,COPY.rectangle)}<path class="rmr-line" d="M130 49V30"/><path class="rmr-triangle" d="M130 26l-3 4h6Z"/>${text(136,40,COPY.kind,'muted',TYPE.body)}</g>`,'pp.40–42',`
+    <g class="rmr-inheritance">${text(130,7,COPY.generalization,'bold',TYPE.body,'middle')}${box(106,12,48,14,COPY.polygon)}${box(106,49,48,14,COPY.rectangle)}<path class="rmr-line" d="M130 49V30"/><path class="rmr-triangle" d="M130 26l-3 4h6Z"/>${text(136,40,COPY.kind,'muted',TYPE.body)}</g>`,`
       .rmr .rmr-line{fill:none;stroke:${ROLE.line};stroke-width:.5}
       .rmr .rmr-diamond,.rmr .rmr-triangle{fill:${ROLE.surface};stroke:${ROLE.ink};stroke-width:.5;stroke-linejoin:round}
       .rmr .rmr-filled{fill:${ROLE.ink}}

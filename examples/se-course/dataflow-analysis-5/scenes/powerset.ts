@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 import { lattice, POS, ring, SETS } from './lattice.ts'
 
-const WORDS={base:'Base set {a,b,c}',all:'Every subset',power:'P({a,b,c})',order:'Subset order ⊆',example:'{a} ⊆ {a,b}',full:'{a,b} ⊆ {a,b,c}',incomparable:'{a} and {b}',neither:'Neither contains the other'}
+const WORDS={base:'Base set {a,b,c}',all:'Every subset',power:'P({a,b,c})',order:'Subset order ⊆',example:'{a} ⊆ {a,b}',full:'{a,b} ⊆ {a,b,c}',incomparable:'{a} and {b}',neither:'Incomparable'}
 
 export default gsapScene(ctx=>{
   const token=(cls:string,index:number)=>{const p=POS[index]!;return `<circle class="${cls}" cx="${p.x}" cy="${p.y}" r="1.1" fill="${ROLE.accent}"/>`}

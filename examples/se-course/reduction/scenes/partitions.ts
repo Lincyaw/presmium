@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, frame, rect, ROLE, text, TYPE } from './kit.ts'
 
-const WORDS = { candidate: 'Current input', subsets: 'Subset Δᵢ', complement: 'Complement ∇ᵢ', refine: 'Neither gives F: refine', retained: 'retained', removed: 'excluded', source: 'Reduction.pdf, pp. 21–22' }
+const WORDS = { candidate: 'Current input', subsets: 'Subset Δᵢ', complement: 'Complement ∇ᵢ', refine: 'No F: refine', retained: 'retained', removed: 'excluded' }
 const X = (i: number) => 8 + i * 12
 const token = (i: number, y: number, cls: string, filled = true) => `<g class="${cls}">${rect(X(i), y, 10, 8, filled ? ROLE.soft : ROLE.surface, filled ? ROLE.accent : ROLE.line)}${text(X(i) + 5, y + 5.7, `${i + 1}`, TYPE.small, filled ? ROLE.ink : ROLE.muted, 'text-anchor="middle"')}</g>`
 export default gsapScene(({ root, gsap, at, durations, color }) => {

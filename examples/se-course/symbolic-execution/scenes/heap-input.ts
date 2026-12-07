@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { box, codePanel, edge, frame, text, TYPE } from './kit.ts'
 
 const CODE = ['int foo(int v){return 2*v+1;}', 'int test_me(int x, cell *p) {', '  if (x > 0)', '    if (p != NULL)', '      if (foo(x) == p->data)', '        if (p->next == p)', '          ERROR;', '  return 0;', '}']
-const WORDS = { heap: 'Concrete heap', data: 'data', next: 'next', pc: 'Path constraint', solver: 'Solve for a new heap' }
+const WORDS = { heap: 'Concrete heap', data: 'data', next: 'next', pc: 'Path constraint', solver: 'New heap' }
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML = frame(`${codePanel(CODE, 2, 5, 64)}
     <path class="hi-marker" d="M2.6 23.8l2-1.2v2.4z" fill="var(--pm-color-accent)"/>

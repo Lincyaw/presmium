@@ -15,7 +15,7 @@ export default gsapScene(({root,gsap,at,durations,color})=>{
     </g>
     <g class="rp-threshold"><path d="M82.5 22V58" class="rp-limit"/>${text(81,25,WORDS.condition,'accent',TYPE.body,'end')}</g>
     <g class="rp-result">${text(45,47,WORDS.result,'pass bold',TYPE.lead,'middle')}${text(121,47,WORDS.remaining,'',TYPE.body,'middle')}</g>
-  `,'p.12',`.rm-performance .rp-bar{fill:${ROLE.system}}.rm-performance .rp-dot{fill:${ROLE.surface};stroke:${ROLE.line};stroke-width:.45}.rm-performance .rp-limit{fill:none;stroke:${ROLE.accent};stroke-width:.6;stroke-dasharray:1.4 1}`)
+  `,`.rm-performance .rp-bar{fill:${ROLE.system}}.rm-performance .rp-dot{fill:${ROLE.surface};stroke:${ROLE.line};stroke-width:.45}.rm-performance .rp-limit{fill:none;stroke:${ROLE.accent};stroke-width:.6;stroke-dasharray:1.4 1}`)
   const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
   gsap.set(q('.rp-static,.rp-capacity,.rp-dynamic,.rp-dot,.rp-threshold,.rp-result'),{opacity:0})
   const show=(s:string,k:number,f:number)=>tl.to(q(s),{opacity:1,duration:D(k,.08)},T(k,f))

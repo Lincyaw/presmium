@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORDS={integers:'Integers with ≤',chain:'1 ≤ 2 ≤ 3',self:'1 ≤ 1',valid:'Partial order',strict:'Does < work?',test:'1 < 1 ?',failure:'Reflexivity fails',substring:'Substring relation',words:['in','sin','singing'],incomparable:'Incomparable',left:'pin',right:'sin',reason:'Neither word contains the other'}
+const WORDS={integers:'Integers with ≤',chain:'1 ≤ 2 ≤ 3',self:'1 ≤ 1',valid:'Partial order',strict:'Does < work?',test:'1 < 1 ?',failure:'Reflexivity fails',substring:'Substring relation',words:['in','sin','singing'],incomparable:'Incomparable',left:'pin',right:'sin'}
 
 export default gsapScene(ctx=>{
   frame(ctx.root,
@@ -11,7 +11,7 @@ export default gsapScene(ctx=>{
     group('oe-substring',text(7,65,WORDS.substring,'df5-heavy',TYPE.body)+chip(7,16,WORDS.words[0]!,'oe-in',ROLE.first,18)+chip(52,16,WORDS.words[1]!,'oe-sin',ROLE.second,24)+chip(102,16,WORDS.words[2]!,'oe-singing',ROLE.compare,49)+text(8,46,'in ⊑ sin ⊑ singing','df5-mono',TYPE.lead))+
     arrow('M28 20.5H50',50,20.5,'oe-sub-a',ROLE.accent,'right')+arrow('M78 20.5H100',100,20.5,'oe-sub-b',ROLE.accent,'right')+
     group('oe-underlines',`<path d="M59 25H70M116 25H127" fill="none" stroke="${ROLE.first}" stroke-width=".8"/>`)+
-    group('oe-incomparable',text(80,10,WORDS.incomparable,'df5-heavy',TYPE.body,'middle')+chip(27,18,WORDS.left,'',ROLE.first,32)+chip(101,18,WORDS.right,'',ROLE.second,32)+text(80,27,'?','df5-warn',TYPE.lead,'middle')+text(80,48,WORDS.reason,'df5-muted',TYPE.body,'middle')))
+    group('oe-incomparable',text(80,10,WORDS.incomparable,'df5-heavy',TYPE.body,'middle')+chip(27,18,WORDS.left,'',ROLE.first,32)+chip(101,18,WORDS.right,'',ROLE.second,32)+text(80,27,'?','df5-warn',TYPE.lead,'middle')))
   const{tl,hideAtStart,show,hide,draw}=tools(ctx)
   hideAtStart('.oe-integers,.oe-strict,.oe-failure,.oe-substring,.oe-underlines,.oe-incomparable')
   show('.oe-integers',0,.06)

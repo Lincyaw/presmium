@@ -15,7 +15,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     ${text(75, 60, 'x₀ ≤ y₀ + 10', 'cr-pc-second se-code', TYPE.lead)}
     <g class="cr-solve">${text(5, 74, WORDS.solver, 'se-muted', TYPE.small)}${edge('M29 62V70H112', 'cr-return')}<path class="cr-arrow" d="M112 70l-2.5-1.3v2.6z" fill="var(--pm-color-accent)"/></g>
     <g class="cr-test">${box(115, 65, 42, 9)}${text(136, 71, '(2, 1)', 'cr-assignment se-mid se-concrete')}</g>
-    <g class="cr-error">${text(49, 70, 'ERROR', 'se-danger se-bold', TYPE.lead)}${text(75, 70, 'Both branches taken', 'se-danger')}</g>
+    <g class="cr-error">${text(49, 70, 'ERROR', 'se-danger se-bold', TYPE.lead)}</g>
     `, 'concolic-runs')
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, f: number) => (at(k) + durations[k]! * f) / 1000

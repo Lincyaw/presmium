@@ -6,12 +6,11 @@ import type { IdentifierState } from '../scenes/data.ts'
 import { TYPE, ROLE } from '../scenes/kit.ts'
 
 const WORDS = {
-  rules:['Start with a letter','Then: letters, digits, or _','The last character cannot be _'],
-  ask:'Which states must the recognizer remember?',start:'initial',final:'final',tail:'trailing _',
+  rules:['First: letter','Then: letter / digit / _','Last: not _'],
+  start:'initial',final:'final',tail:'trailing _',
   letter:'letter',letterDigit:'letter / digit',underscore:'_',input:'Input',step:'Step',run:'Run',reset:'Reset',
-  examples:'Original examples',ready:'Ready: read the first character',accepted:'Accepted',invalid:'Rejected: undefined transition',
-  nonfinal:'Rejected: input ends in a non-final state',progress:'Read',state:'state',statesNote:'q1 is the only final state',
-  source:'Source: Pinjia He · Requirements & Modeling · pp.62–63',
+  examples:'Examples',ready:'Ready',accepted:'Accepted',invalid:'Rejected: no transition',
+  nonfinal:'Rejected: non-final state',progress:'Read',state:'state',statesNote:'Final: q1',
 }
 const PHASES=['rules','states','accept','reject','explore'] as const
 type Phase=typeof PHASES[number]
@@ -57,7 +56,6 @@ export default function IdentifierMachine({phase:given}:{phase?:string}){
   <svg className="rm-id__svg" viewBox="0 0 160 76" role="img" aria-label={`${demo}. ${status}`}>
    {phase==='rules'?<g>
     {WORDS.rules.map((rule,i)=><g key={rule}><circle cx={7} cy={14+i*12} r={3.5} fill={ROLE.accentSoft} stroke={ROLE.accent} strokeWidth={.35}/><Text x={7} y={15.2+i*12} anchor="middle">{i+1}</Text><Text x={16} y={15.2+i*12} size={TYPE.lead}>{rule}</Text></g>)}
-    <Text x={80} y={58} size={TYPE.lead} anchor="middle" fill={ROLE.accent}>{WORDS.ask}</Text>
    </g>:null}
    {showGraph?<g>
     {showInput?<g><Text x={2} y={6} size={TYPE.small} fill={ROLE.muted}>{WORDS.input}</Text>
@@ -84,7 +82,6 @@ export default function IdentifierMachine({phase:given}:{phase?:string}){
     <Text x={80} y={58} anchor="middle" size={TYPE.body} fill={showInput&&done?color:ROLE.muted} bold={done}>{status}</Text>
     {current==='reject'&&char?<Text x={80} y={63} anchor="middle" size={TYPE.small} fill={ROLE.fail}>{`${previous} + ${char} → no transition`}</Text>:null}
    </g>:null}
-   <Text x={1} y={74.5} size={TYPE.small} fill={ROLE.muted}>{WORDS.source}</Text>
   </svg>
   </div>
   {controls}

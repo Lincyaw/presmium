@@ -21,7 +21,7 @@ export default gsapScene(ctx => {
     group('wn-negative', text(128, 40, 'Negative', 'df-danger df-heavy', TYPE.small) + text(128, 46, 'index', 'df-danger df-heavy', TYPE.small)) +
     group('wn-compute', text(89, 55, '10 + (−1)', 'df-mono df-muted', TYPE.small)) +
     group('wn-false-positive', text(128, 60, 'False', 'df-warn df-heavy', TYPE.small) + text(128, 66, 'positive', 'df-warn df-heavy', TYPE.small)) +
-    group('wn-answer', text(7, 74, 'Two genuine issues · one false positive', 'df-muted', TYPE.small)))
+    group('wn-answer', text(7, 74, '2 genuine · 1 false positive', 'df-muted', TYPE.small)))
   const { tl, q, T, D, hideAtStart, show, hide, draw } = tools(ctx)
   hideAtStart('.wn-concrete-0, .wn-concrete-1, .wn-concrete-2, .wn-division, .wn-negative, .wn-compute, .wn-false-positive, .wn-answer')
   for (let i = 0; i < 3; i++) {

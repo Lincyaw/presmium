@@ -13,8 +13,8 @@ export default gsapScene(ctx=>{
     group('co-assign',rect(87,30,29,14)+text(101.5,39,'x = …','df-mono df-danger',TYPE.body,'middle'))+
     token('co-first')+token('co-killed')+token('co-final')+
     group('co-one',text(8,11,'Evaluated before p','df-ok',TYPE.lead))+
-    group('co-all',text(8,11,'A bypass breaks availability','df-accent',TYPE.lead))+
-    group('co-change',text(8,11,'Redefinition kills availability','df-accent',TYPE.lead))+
+    group('co-all',text(8,11,'Bypass','df-accent',TYPE.lead))+
+    group('co-change',text(8,11,'Redefinition','df-accent',TYPE.lead))+
     group('co-proof',text(8,11,'Every path + unchanged operands','df-ok',TYPE.lead))+
     group('co-yes',text(127,18,'Available','df-ok',TYPE.body))+
     group('co-no',text(120,18,'Unavailable','df-danger',TYPE.body))+

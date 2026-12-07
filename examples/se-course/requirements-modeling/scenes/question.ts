@@ -11,7 +11,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
     <g class="rq-gap">${text(118.5,43,'?','accent bold',TYPE.big,'middle')}${text(118.5,62,WORDS.gap,'',TYPE.body,'middle')}</g>
     ${WORDS.route.map((s,i)=>box(30+i*43,51,39,14,s,`rq-stop rq-stop-${i}`)).join('')}
     ${arrow(69,58,73,58,'rq-route rq-route-0')}${arrow(112,58,116,58,'rq-route rq-route-1')}
-  `,'pp.1–4,32,52',`.rm-question .rq-person{fill:none;stroke:${ROLE.user};stroke-width:.8;stroke-linecap:round}.rm-question .rq-book{fill:${ROLE.accentSoft};stroke:${ROLE.accent};stroke-width:.5}`)
+  `,`.rm-question .rq-person{fill:none;stroke:${ROLE.user};stroke-width:.8;stroke-linecap:round}.rm-question .rq-book{fill:${ROLE.accentSoft};stroke:${ROLE.accent};stroke-width:.5}`)
   const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
   gsap.set(q('.rq-customer,.rq-request,.rq-system,.rq-gap,.rq-send,.rq-stop,.rq-route'),{opacity:0})
   gsap.set(q('.rq-request'),{x:43,y:29})

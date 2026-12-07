@@ -3,7 +3,7 @@ import { ROUNDS, TRACE, BLOCKS } from './data.ts'
 import { cfg, frame, text, group, TYPE, tools } from './kit.ts'
 import { factTable, initTable, focusMarkup, focusBlock, panelLine, transferMarkup, runTransfer, packet, travelDemand } from './iteration-view.ts'
 
-const WORDS={comparison:'Sweep 2 = sweep 3',fixed:['Fixed point','No IN set changes.'],eq:'=',packets:{B5:'p',B3:'p',B4:'k',B2:'y',B1:'k'}}
+const WORDS={comparison:'Sweep 2 = sweep 3',fixed:['Fixed point'],eq:'=',packets:{B5:'p',B3:'p',B4:'k',B2:'y',B1:'k'}}
 export default gsapScene(ctx=>{
  const sweep=TRACE.slice(10,15),snapshots=[...sweep,ROUNDS[2]!,ROUNDS[2]!]
  frame(ctx.root,cfg()+focusMarkup()+factTable(snapshots,'cv')+

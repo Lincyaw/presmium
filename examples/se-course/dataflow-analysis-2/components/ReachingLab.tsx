@@ -28,8 +28,7 @@ export default function ReachingLab({phase='predict'}:{phase?:Phase}){
    <text x="88" y="28" fontSize={TYPE.body}>gen = {setLabel(GEN[block])}</text>
    <text x="88" y="36" fontSize={TYPE.body} className="rd-lab__kill">kill = {setLabel(KILL[block])}</text>
    <text x="88" y="46" fontSize={TYPE.small}>OUT = gen ∪ (IN − kill)</text>
-   <text x="88" y="56" fontSize={TYPE.small}>{state.done?'All five OUT sets are stable.':'Predict OUT, then run the block.'}</text>
-   <text x="3" y="65" fontSize={TYPE.small} className="rd-lab__muted">D1 → D8, left to right</text>
+   <text x="3" y="65" fontSize={TYPE.small} className="rd-lab__muted">D1 → D8</text>
   </svg>
   {reading&&<div className="rd-lab__reading-table"><p>Completed passes: {state.pass}. {state.done?'Fixed point.':`Next block: ${block}.`}</p><table><thead><tr><th>Block</th><th>IN</th><th>OUT</th></tr></thead><tbody>{ORDER.map(b=><tr key={b}><th>{b}</th><td>{bits(state.incoming[b])}</td><td>{bits(state.outgoing[b])}</td></tr>)}</tbody></table><p>gen[{block}] = {setLabel(GEN[block])}; kill[{block}] = {setLabel(KILL[block])}.</p></div>}
   <div className="rd-lab__controls pm-ui" onMouseDown={e=>e.preventDefault()}>

@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
 const WORDS = {
- out: 'OUT[B]', before: 'IN[B]', def: 'def_B = {v}', fullDef: 'def_B = {k, v}', use: 'use_B = {v}', remove: 'Remove definitions', add: 'Add earlier reads',
+ out: 'OUT[B]', before: 'IN[B]', def: 'def_B = {v}', fullDef: 'def_B = {k, v}', use: 'use_B = {v}', remove: 'Remove definitions', add: 'Add reads',
  single: 'v = 2', read: 'k = v', empty: '∅', subtraction: 'OUT[B] − def_B', union: 'use_B ∪ (OUT[B] − def_B)',
  equation: 'IN[B] = use_B ∪ (OUT[B] − def_B)', successors: 'OUT[B] = ∪ IN[S]   (successors S)',
 }

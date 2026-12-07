@@ -24,6 +24,7 @@
     }
   },
   "sectionOrder": [
+    "cover",
     "iteration",
     "tuple",
     "fixed-point",
@@ -602,6 +603,20 @@
           }
         }
       }
+    },
+    "cover": {
+      "id": "cover",
+      "title": "Dataflow Analysis 5",
+      "level": 1,
+      "children": [
+        "cover-sub"
+      ],
+      "stepOrder": [
+        "cover-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
     }
   },
   "blocks": {
@@ -627,16 +642,6 @@
             {
               "type": "text",
               "text": "An iterative may/forward analysis repeatedly merges predecessor outputs and applies each block’s transfer function. The stopping test is that every OUT value remains unchanged. This lecture asks why that test is eventually reached and how the resulting solution is ordered relative to other solutions."
-            }
-          ]
-        },
-        {
-          "id": "iteration-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 3–4,20–24. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -666,16 +671,6 @@
               "text": "For a CFG with k nodes and an analysis value domain V, the tuple X=(OUT[n₁],…,OUT[nₖ]) belongs to Vᵏ. One whole iteration maps such a tuple to another tuple through transfer functions and control-flow handling. Write this whole-iteration map as F:Vᵏ→Vᵏ."
             }
           ]
-        },
-        {
-          "id": "tuple-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 5–8. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -701,16 +696,6 @@
             {
               "type": "text",
               "text": "Let X₀ be the initial analysis tuple and Xᵢ₊₁=F(Xᵢ). A tuple X is a fixed point when F(X)=X. Equality of two consecutive whole-analysis tuples is exactly the stopping condition expressed in terms of F."
-            }
-          ]
-        },
-        {
-          "id": "fixed-point-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 9–19. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -740,16 +725,6 @@
               "text": "Termination, the existence and multiplicity of fixed points, and the order of the computed solution are distinct questions. Partial orders, lattices and monotonicity provide the mathematical language for answering them under explicit assumptions."
             }
           ]
-        },
-        {
-          "id": "questions-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 20–24. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -775,16 +750,6 @@
             {
               "type": "text",
               "text": "A partial order ⊑ on a set P is reflexive, antisymmetric and transitive. Reflexivity gives x⊑x. Antisymmetry gives x=y whenever x⊑y and y⊑x. Transitivity gives x⊑z whenever x⊑y and y⊑z. The pair (P,⊑) is a partially ordered set, or poset."
-            }
-          ]
-        },
-        {
-          "id": "partial-order-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 25–28. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -814,16 +779,6 @@
               "text": "Integers ordered by ≤ form a poset, whereas strict < fails reflexivity. On the displayed finite word set, the substring relation is a partial order: in is a substring of sin, and sin is a substring of singing. Some pairs, such as pin and sin, are incomparable."
             }
           ]
-        },
-        {
-          "id": "order-examples-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 29–46. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -849,16 +804,6 @@
             {
               "type": "text",
               "text": "The powerset of {a,b,c} consists of its eight subsets. Under ⊆, it forms a poset. Each upward cover edge in the diagram adds one element; paths express transitive inclusion. The singletons {a} and {b} are incomparable. This same diagram will be used to explain bounds, merges and iteration."
-            }
-          ]
-        },
-        {
-          "id": "powerset-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 47–53. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -888,16 +833,6 @@
               "text": "For a subset S of a poset P, an upper bound u∈P satisfies x⊑u for every x∈S. A lower bound l∈P satisfies l⊑x for every x∈S. For the selected pair {{a},{b}} in the powerset domain, {a,b} and {a,b,c} are upper bounds, and ∅ is a lower bound."
             }
           ]
-        },
-        {
-          "id": "bounds-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 54–59. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -925,16 +860,6 @@
               "text": "The join ⊔S is an upper bound below every other upper bound of S. The meet ⊓S is a lower bound above every other lower bound of S. For two elements write x⊔y and x⊓y. Under subset order, {a}⊔{b}={a,b} and {a}⊓{b}=∅."
             }
           ]
-        },
-        {
-          "id": "join-meet-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 60–67. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -959,17 +884,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Consider the source subposet containing only {a}, {c}, {a,c} and {a,b,c}, ordered by inclusion. The pair {a},{c} has no lower bound inside this poset. When a greatest lower bound does exist it is unique: if g₁ and g₂ are both greatest lower bounds of the same subset, each lies below the other, and antisymmetry gives g₁=g₂. The dual argument applies to joins."
-            }
-          ]
-        },
-        {
-          "id": "missing-bound-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 68–77. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "Consider the subposet containing only {a}, {c}, {a,c} and {a,b,c}, ordered by inclusion. The pair {a},{c} has no lower bound inside this poset. When a greatest lower bound does exist it is unique: if g₁ and g₂ are both greatest lower bounds of the same subset, each lies below the other, and antisymmetry gives g₁=g₂. The dual argument applies to joins."
             }
           ]
         }
@@ -999,16 +914,6 @@
               "text": "A lattice is a poset in which every pair has a join and a meet. Integers under ≤ have maximum as join and minimum as meet. The displayed finite substring poset fails the lattice condition because pin and sin have no common upper element there. The powerset under ⊆ is a lattice with union and intersection."
             }
           ]
-        },
-        {
-          "id": "lattice-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 78–85. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1034,16 +939,6 @@
             {
               "type": "text",
               "text": "A join semilattice is a poset in which every pair has a join. A meet semilattice is a poset in which every pair has a meet. A lattice satisfies both guarantees. These definitions require the named operation without excluding existence of the other."
-            }
-          ]
-        },
-        {
-          "id": "semilattice-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 86. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -1073,16 +968,6 @@
               "text": "A complete lattice supplies a join and a meet for every subset, including the empty subset. It has a greatest element ⊤=⊔P and a least element ⊥=⊓P. In the powerset lattice these are {a,b,c} and ∅. The empty selection has join ⊥ and meet ⊤. Every finite lattice is complete."
             }
           ]
-        },
-        {
-          "id": "complete-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 87–95. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1110,16 +995,6 @@
               "text": "In ℤ under ≤, every pair has minimum and maximum, but the subset of all positive integers has no upper bound in ℤ: for any proposed integer u, a larger positive integer exists. Thus it has no join in ℤ. The symbol +∞ does not supply an integer element. This lattice is not complete."
             }
           ]
-        },
-        {
-          "id": "infinite-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 89–90. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1144,17 +1019,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A product lattice has tuples as elements. Tuple order and the join and meet operations are defined coordinate by coordinate using the corresponding factor lattices. A finite product of complete lattices is complete. For illustration, join of ({a},∅) and ({b},{c}) is ({a,b},{c}); their meet is (∅,∅)."
-            }
-          ]
-        },
-        {
-          "id": "product-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 96–101. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "A product lattice has tuples as elements. Tuple order and the join and meet operations are defined coordinate by coordinate using the corresponding factor lattices. A finite product of complete lattices is complete. For example, the join of ({a},∅) and ({b},{c}) is ({a,b},{c}); their meet is (∅,∅)."
             }
           ]
         }
@@ -1184,16 +1049,6 @@
               "text": "A dataflow framework consists of a direction D, a lattice L supplying analysis values and a meet or join operation, and a family 𝓕 of transfer functions from the value domain to itself. The whole-iteration map F is built by applying the framework’s operations to the complete tuple of node values."
             }
           ]
-        },
-        {
-          "id": "framework-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 102–104. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1218,17 +1073,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The source CFG has predecessors s1 and s3 feeding s2. Their outputs {a} and {b} join by union into IN[s2]={a,b}. The source then shows the local transfer f₂ producing OUT[s2]={a,b,c}. Its statement body is unspecified; the figure presents the supplied input/output pair."
-            }
-          ]
-        },
-        {
-          "id": "merge-transfer-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 105–110. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "The CFG has predecessors s1 and s3 feeding s2. Their outputs {a} and {b} join by union into IN[s2]={a,b}. The local transfer f₂ then produces OUT[s2]={a,b,c}. Its statement body is unspecified; the figure presents the supplied input/output pair."
             }
           ]
         }
@@ -1255,17 +1100,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A function g:L→L is monotone when x⊑y implies g(x)⊑g(y). As a mathematical illustration on the powerset lattice, use g(S)=S∪{c}: {a}⊆{a,b} maps to {a,c}⊆{a,b,c}. The definition compares two ordered inputs and their images."
-            }
-          ]
-        },
-        {
-          "id": "monotone-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 111–116. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "A function g:L→L is monotone when x⊑y implies g(x)⊑g(y). On the powerset lattice, take g(S)=S∪{c}: {a}⊆{a,b} maps to {a,c}⊆{a,b,c}. The definition compares two ordered inputs and their images."
             }
           ]
         }
@@ -1295,16 +1130,6 @@
               "text": "For a monotone self-map f on a finite complete lattice, iterating from ⊥ reaches its least fixed point, and iterating from ⊤ reaches its greatest fixed point. These extrema are taken in the declared lattice order. The least and greatest fixed points may differ."
             }
           ]
-        },
-        {
-          "id": "theorem-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 117–121,134. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1330,16 +1155,6 @@
             {
               "type": "text",
               "text": "Bottom satisfies ⊥⊑f(⊥). Monotonicity repeatedly lifts this comparison, producing ⊥⊑f(⊥)⊑f²(⊥)⊑…. Because the lattice is finite, this ascending sequence eventually has equal consecutive elements. If X=fᵏ(⊥)=fᵏ⁺¹(⊥), then f(X)=X."
-            }
-          ]
-        },
-        {
-          "id": "existence-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 122–125. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
             }
           ]
         }
@@ -1369,16 +1184,6 @@
               "text": "Let x be any fixed point. Bottom lies below x. If fⁱ(⊥)⊑x, monotonicity and f(x)=x give fⁱ⁺¹(⊥)⊑x. By induction every iterate lies below x, including the stabilized value. Since x was arbitrary, that value is the least fixed point."
             }
           ]
-        },
-        {
-          "id": "least-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 126–133. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1406,16 +1211,6 @@
               "text": "From top, f(⊤)⊑⊤ and monotonicity yields a descending chain. Finiteness forces stabilization. Any fixed point x lies below top, and applying monotonicity inductively keeps x below every iterate. The stabilized value is therefore the greatest fixed point."
             }
           ]
-        },
-        {
-          "id": "greatest-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 120,133–134. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
-            }
-          ]
         }
       ]
     },
@@ -1440,17 +1235,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Use the illustrative monotone map g(S)=S∪{c} on the complete powerset lattice. From ∅ the sequence is ∅, {c}, {c}, so the least fixed point is {c}. From {a,b,c}, the first update returns {a,b,c}, so that is the greatest fixed point. All sets containing c are fixed points of this map."
-            }
-          ]
-        },
-        {
-          "id": "prediction-source",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 116–120. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "Use the monotone map g(S)=S∪{c} on the complete powerset lattice. From ∅ the sequence is ∅, {c}, {c}, so the least fixed point is {c}. From {a,b,c}, the first update returns {a,b,c}, so that is the greatest fixed point. All sets containing c are fixed points of this map."
             }
           ]
         }
@@ -1477,17 +1262,23 @@
           "children": [
             {
               "type": "text",
-              "text": "To apply the theorem to a specific dataflow algorithm, identify the product lattice of whole-analysis states, the complete iteration map F, the initialization and the relevant finiteness and monotonicity properties. Under those assumptions, bottom iteration reaches the least fixed point and top iteration reaches the greatest. Relating the algorithm to these assumptions is the next step in the source course."
+              "text": "To apply the theorem to a specific dataflow algorithm, identify the product lattice of whole-analysis states, the complete iteration map F, the initialization and the relevant finiteness and monotonicity properties. Under those assumptions, bottom iteration reaches the least fixed point and top iteration reaches the greatest. Relating the algorithm to these assumptions is the next step."
             }
           ]
-        },
+        }
+      ]
+    },
+    "cover-sub": {
+      "id": "cover-sub",
+      "type": "text",
+      "content": [
         {
-          "id": "bridge-source",
+          "id": "cover-sub-p",
           "type": "paragraph",
           "children": [
             {
               "type": "text",
-              "text": "Source: DataflowAnalysis5.pdf, pp. 135–137. Pinjia He, CUHK Shenzhen; static-analysis material credited to Yue Li, Nanjing University."
+              "text": "Why does dataflow iteration stop?"
             }
           ]
         }
@@ -3337,6 +3128,20 @@
       "narrationIds": [
         "bridge-answer-n"
       ]
+    },
+    "cover-step": {
+      "id": "cover-step",
+      "sectionId": "cover",
+      "title": "cover",
+      "visuals": [
+        {
+          "blockId": "cover-sub",
+          "visible": true
+        }
+      ],
+      "narrationIds": [
+        "cover-n"
+      ]
     }
   },
   "narrations": {
@@ -3408,7 +3213,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Start with the initial tuple X zero. In the source algorithm every non-entry OUT value starts empty. The mathematical view records this initialization as a single starting state."
+          "text": "Start with the initial tuple X zero. In the algorithm every non-entry OUT value starts empty. The mathematical view records this initialization as a single starting state."
         }
       ]
     },
@@ -3660,7 +3465,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Keep only the four source elements: the singletons a and c, their pair, and the full set. The ambient poset now contains these four elements; the empty set is absent."
+          "text": "Keep only four elements: the singletons a and c, their pair, and the full set. The ambient poset now contains these four elements; the empty set is absent."
         }
       ]
     },
@@ -3786,7 +3591,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Every finite lattice is complete. The empty selection has bottom as its join and top as its meet. Finite lattices will give us the setting in which the source proves termination of monotone iteration."
+          "text": "Every finite lattice is complete. The empty selection has bottom as its join and top as its meet. Finite lattices give the setting in which monotone iteration provably terminates."
         }
       ]
     },
@@ -3858,7 +3663,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Compute the meet in the same way, using a meet in each coordinate. For these illustrative tuples, the corresponding intersections are both empty."
+          "text": "Compute the meet in the same way, using a meet in each coordinate. For these tuples, the corresponding intersections are both empty."
         }
       ]
     },
@@ -3912,7 +3717,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In the source example, s one contributes the singleton a and s three contributes the singleton b to s two. Keep both predecessor outputs visible as we compute the incoming information."
+          "text": "Here, s one contributes the singleton a and s three contributes the singleton b to s two. Keep both predecessor outputs visible as we compute the incoming information."
         }
       ]
     },
@@ -3930,7 +3735,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The local transfer function f two acts on that merged input. The source gives the input and output values, while leaving the statement body unspecified."
+          "text": "The local transfer function f two acts on that merged input. Only the input and output values are given; the statement body is unspecified."
         }
       ]
     },
@@ -3939,7 +3744,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source output is the full set a b c. This example exhibits the two operations in sequence: combine incoming lattice values, then apply the node’s transfer function."
+          "text": "The output is the full set a b c. This example exhibits the two operations in sequence: combine incoming lattice values, then apply the node’s transfer function."
         }
       ]
     },
@@ -3957,7 +3762,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For this mathematical illustration, choose g of S equal to S union singleton c. Apply the same rule to both inputs, keeping the identity of each input as it moves through the function."
+          "text": "Take g of S equal to S union singleton c. Apply the same rule to both inputs, keeping the identity of each input as it moves through the function."
         }
       ]
     },
@@ -3984,7 +3789,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The source fixed-point theorem assumes a finite complete lattice and a monotone function from that lattice into itself. These conditions are the basis for the following two conclusions."
+          "text": "The fixed-point theorem assumes a finite complete lattice and a monotone function from that lattice into itself. These conditions are the basis for the following two conclusions."
         }
       ]
     },
@@ -4146,7 +3951,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Use the mathematical example g of S equals S union singleton c. Starting at the empty set, predict the next value and the eventual fixed point before advancing."
+          "text": "Use g of S equals S union singleton c. Starting at the empty set, predict the next value and the eventual fixed point before advancing."
         }
       ]
     },
@@ -4200,7 +4005,7 @@
       "content": [
         {
           "type": "text",
-          "text": "To use the theorem, establish the required finite lattice and monotone self-map, together with the appropriate initialization. The source ends by requiring this connection between the algorithm and the theorem."
+          "text": "To use the theorem, establish the required finite lattice and monotone self-map, together with the appropriate initialization. Each analysis must establish this connection between the algorithm and the theorem."
         }
       ]
     },
@@ -4210,6 +4015,15 @@
         {
           "type": "text",
           "text": "Under those conditions, iteration from bottom reaches the least fixed point, and iteration from top reaches the greatest. Finiteness forces stabilization; monotonicity preserves the comparisons that make the reached solution extremal."
+        }
+      ]
+    },
+    "cover-n": {
+      "id": "cover-n",
+      "content": [
+        {
+          "type": "text",
+          "text": "Dataflow Analysis 5. The question for today: why does dataflow iteration stop?"
         }
       ]
     }
@@ -4713,7 +4527,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Consider the source subposet containing only {a}, {c}, {a,c} and {a,b,c}, ordered by inclusion. The pair {a},{c} has no lower bound inside this poset. When a greatest lower bound does exist it is unique: if g₁ and g₂ are both greatest lower bounds of the same subset, each lies below the other, and antisymmetry gives g₁=g₂. The dual argument applies to joins."
+                  "value": "Consider the subposet containing only {a}, {c}, {a,c} and {a,b,c}, ordered by inclusion. The pair {a},{c} has no lower bound inside this poset. When a greatest lower bound does exist it is unique: if g₁ and g₂ are both greatest lower bounds of the same subset, each lies below the other, and antisymmetry gives g₁=g₂. The dual argument applies to joins."
                 }
               ]
             }
@@ -4968,7 +4782,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A product lattice has tuples as elements. Tuple order and the join and meet operations are defined coordinate by coordinate using the corresponding factor lattices. A finite product of complete lattices is complete. For illustration, join of ({a},∅) and ({b},{c}) is ({a,b},{c}); their meet is (∅,∅)."
+                  "value": "A product lattice has tuples as elements. Tuple order and the join and meet operations are defined coordinate by coordinate using the corresponding factor lattices. A finite product of complete lattices is complete. For example, the join of ({a},∅) and ({b},{c}) is ({a,b},{c}); their meet is (∅,∅)."
                 }
               ]
             }
@@ -5070,7 +4884,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The source CFG has predecessors s1 and s3 feeding s2. Their outputs {a} and {b} join by union into IN[s2]={a,b}. The source then shows the local transfer f₂ producing OUT[s2]={a,b,c}. Its statement body is unspecified; the figure presents the supplied input/output pair."
+                  "value": "The CFG has predecessors s1 and s3 feeding s2. Their outputs {a} and {b} join by union into IN[s2]={a,b}. The local transfer f₂ then produces OUT[s2]={a,b,c}. Its statement body is unspecified; the figure presents the supplied input/output pair."
                 }
               ]
             }
@@ -5121,7 +4935,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A function g:L→L is monotone when x⊑y implies g(x)⊑g(y). As a mathematical illustration on the powerset lattice, use g(S)=S∪{c}: {a}⊆{a,b} maps to {a,c}⊆{a,b,c}. The definition compares two ordered inputs and their images."
+                  "value": "A function g:L→L is monotone when x⊑y implies g(x)⊑g(y). On the powerset lattice, take g(S)=S∪{c}: {a}⊆{a,b} maps to {a,c}⊆{a,b,c}. The definition compares two ordered inputs and their images."
                 }
               ]
             }
@@ -5384,7 +5198,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Use the illustrative monotone map g(S)=S∪{c} on the complete powerset lattice. From ∅ the sequence is ∅, {c}, {c}, so the least fixed point is {c}. From {a,b,c}, the first update returns {a,b,c}, so that is the greatest fixed point. All sets containing c are fixed points of this map."
+                  "value": "Use the monotone map g(S)=S∪{c} on the complete powerset lattice. From ∅ the sequence is ∅, {c}, {c}, so the least fixed point is {c}. From {a,b,c}, the first update returns {a,b,c}, so that is the greatest fixed point. All sets containing c are fixed points of this map."
                 }
               ]
             }
@@ -5435,7 +5249,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "To apply the theorem to a specific dataflow algorithm, identify the product lattice of whole-analysis states, the complete iteration map F, the initialization and the relevant finiteness and monotonicity properties. Under those assumptions, bottom iteration reaches the least fixed point and top iteration reaches the greatest. Relating the algorithm to these assumptions is the next step in the source course."
+                  "value": "To apply the theorem to a specific dataflow algorithm, identify the product lattice of whole-analysis states, the complete iteration map F, the initialization and the relevant finiteness and monotonicity properties. Under those assumptions, bottom iteration reaches the least fixed point and top iteration reaches the greatest. Relating the algorithm to these assumptions is the next step."
                 }
               ]
             }

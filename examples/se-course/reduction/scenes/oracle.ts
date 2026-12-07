@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { ROLE, TYPE, arrow, frame, rect, text } from './kit.ts'
 
-const WORDS = { source: 'Reduction.pdf · p.35', baseline: 'rP', changes: 'c ⊆ cF', apply: 'apply c', candidate: 'candidate input', test: 'test(c)', pass: 'P · passes', fail: 'F · same failure', unresolved: '? · unresolved', target: 'Preserve the target failure' }
+const WORDS = { baseline: 'rP', changes: 'c ⊆ cF', apply: 'apply c', candidate: 'candidate input', test: 'test(c)', pass: 'P · passes', fail: 'F · same failure', unresolved: '? · unresolved', target: 'Target failure' }
 export default gsapScene(({ root, gsap, at, durations }) => {
   root.innerHTML = frame(`
     ${text(7, 8, WORDS.changes, TYPE.small, ROLE.muted)}
@@ -20,7 +20,6 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <g class="or-token">${rect(73, 32, 14, 13, ROLE.soft, ROLE.accent)}${text(80, 40.5, 'c', TYPE.lead, ROLE.accent, 'text-anchor="middle"')}</g>
     <g class="or-verdict">${rect(123, 31, 30, 15, ROLE.surface, ROLE.failure)}${text(138, 41, 'F', TYPE.big, ROLE.failure, 'text-anchor="middle"')}</g>
     <g class="or-target">${text(80, 64, WORDS.target, TYPE.lead, ROLE.failure, 'text-anchor="middle"')}</g>
-    ${text(7, 74, WORDS.source, TYPE.small, ROLE.muted)}
   `)
   const q = (s: string) => root.querySelectorAll<SVGElement>(s)
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000

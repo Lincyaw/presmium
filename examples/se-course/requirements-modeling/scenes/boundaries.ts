@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, text, lines, box, arrow, timing, TYPE, ROLE } from './kit.ts'
 
-const COPY={classes:['University','Student','Program'],choices:[['Set of students','students: Set<Student>'],['Student → program map','enrollment: Map<Student, Program>']],question:'How do the objects collaborate?',label:'Structure',choice:'Data structure',next:'Behavior'}
+const COPY={classes:['University','Student','Program'],choices:[['Set of students','students: Set<Student>'],['Student → program map','enrollment: Map<Student, Program>']],label:'Structure',choice:'Data structure',next:'Behavior'}
 
 export default gsapScene(({root,gsap,at,durations})=>{
   root.innerHTML=frame('rmb',`
@@ -11,7 +11,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
       <g class="rmb-choice rmb-choice-1">${box(78,40,79,25,'')}${text(82,47,COPY.choices[1]![0]!,'bold',TYPE.body)}${lines(82,55,['enrollment:', 'Map<Student, Program>'],'',TYPE.small,6)}</g>
       <path class="rmb-possibility" d="M64 38H71V21H77M71 38V52H77"/>
     </g>
-    <g class="rmb-behavior">${arrow(68,37,85,37,'rmb-question-arrow')}${text(119,24,COPY.next,'accent bold',TYPE.lead,'middle')}${box(91,30,57,21,'','rmb-question')}${text(119.5,44,'?','accent bold',TYPE.big,'middle')}${lines(119,60,['How do the objects','collaborate?'],'',TYPE.body,6,'middle')}</g>`,'pp.43–44',`
+    <g class="rmb-behavior">${arrow(68,37,85,37,'rmb-question-arrow')}${text(119,24,COPY.next,'accent bold',TYPE.lead,'middle')}${box(91,30,57,21,'','rmb-question')}${text(119.5,44,'?','accent bold',TYPE.big,'middle')}</g>`,`
       .rmb .rmb-link,.rmb .rmb-possibility{fill:none;stroke:${ROLE.line};stroke-width:.45}
       .rmb .rmb-class .rm-panel{stroke:${ROLE.user}}
       .rmb .rmb-question .rm-panel{fill:${ROLE.accentSoft};stroke:${ROLE.accent}}

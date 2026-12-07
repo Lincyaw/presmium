@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORD={join:'Join semilattice',meet:'Meet semilattice',every:'Every pair has',joinOp:'a join',meetOp:'a meet',lattice:'Both guarantees: a lattice'}
+const WORD={join:'Join semilattice',meet:'Meet semilattice',every:'Every pair has',joinOp:'a join',meetOp:'a meet',lattice:'Both → lattice'}
 const dot=(x:number,y:number,cls:string,role:string)=>`<circle class="${cls}" cx="${x}" cy="${y}" r="1.7" fill="${role}"/>`
 const n=(x:number,y:number,s:string)=>rect(x-10,y-4,20,8)+text(x,y+1.2,s,'',TYPE.body,'middle')
 

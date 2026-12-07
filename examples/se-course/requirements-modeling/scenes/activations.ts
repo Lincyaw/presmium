@@ -28,7 +28,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
       <g class="ac-session"><path class="ac-life" d="M115 27V61"/><rect class="ac-bar" x="113.5" y="38" width="3" height="7"/>
        ${arrow(42.5,38,113.5,38)}${text(60,35,WORDS.log,'',TYPE.small)}</g>
       <g class="ac-close">${arrow(42.5,54,113.5,54)}${text(60,51,WORDS.close,'',TYPE.small)}<path class="ac-cross" d="M111 59l8 8m0-8l-8 8"/>${text(115,70,WORDS.destruction,'muted',TYPE.small,'middle')}</g>
-    </g>`, 'pp.47–48',`
+    </g>`,`
     .rm-activations .ac-life{fill:none;stroke:${ROLE.line};stroke-width:.3;stroke-dasharray:1 1}
     .rm-activations .ac-bar{fill:${ROLE.accentSoft};stroke:${ROLE.accent};stroke-width:.35}
     .rm-activations .ac-cross{fill:none;stroke:${ROLE.ink};stroke-width:.7}

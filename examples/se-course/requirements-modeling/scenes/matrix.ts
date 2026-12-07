@@ -22,7 +22,7 @@ export default gsapScene(({root,gsap,at,durations,color})=>{
  }).join('')
  root.innerHTML=frame('rm-matrix',`${edges}${P.map((p,i)=>`<circle class="mx-node" cx="${p.x}" cy="${p.y}" r="6"/>${text(p.x,p.y+1.3,WORDS.states[i]!,'',TYPE.body,'middle')}`).join('')}
   <g class="mx-table">${heads}${cells}${text(83,16,WORDS.title,'bold',TYPE.lead)}</g>
-  <g class="mx-axes">${text(95,6,WORDS.destination,'muted',TYPE.small)}${text(96,66,WORDS.source,'muted',TYPE.small)}${text(1,67,WORDS.none,'muted',TYPE.small)}</g>`, 'pp.57–59',`
+  <g class="mx-axes">${text(95,6,WORDS.destination,'muted',TYPE.small)}${text(96,66,WORDS.source,'muted',TYPE.small)}${text(1,67,WORDS.none,'muted',TYPE.small)}</g>`,`
    .rm-matrix .mx-node{fill:${ROLE.surface};stroke:${ROLE.line};stroke-width:.45}
    .rm-matrix .mx-cell-box{fill:${ROLE.surface};stroke:${ROLE.line};stroke-width:.25}
   `)

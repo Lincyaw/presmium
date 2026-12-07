@@ -9,7 +9,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
     <g class="rmu-boundary"><rect class="rm-panel" x="45" y="3" width="70" height="65" rx="1.5"/>${text(80,11,COPY.system,'bold',TYPE.lead,'middle')}</g>
     ${person(18,24,'customer',COPY.customer)}${person(142,37,'librarian',COPY.librarian)}
     <path class="rmu-link rmu-borrow-link" d="M22 29L58 25"/><path class="rmu-link rmu-return-link" d="M22 29L58 43"/><path class="rmu-link rmu-update-link" d="M138 42L102 59"/>
-    ${[25,43,59].map((y,i)=>`<g class="rmu-case rmu-case-${i}"><ellipse class="rmu-ellipse" cx="80" cy="${y}" rx="22" ry="6.5"/>${text(80,y+1.3,COPY.cases[i]!,'',TYPE.body,'middle')}</g>`).join('')}`,'p.32',`
+    ${[25,43,59].map((y,i)=>`<g class="rmu-case rmu-case-${i}"><ellipse class="rmu-ellipse" cx="80" cy="${y}" rx="22" ry="6.5"/>${text(80,y+1.3,COPY.cases[i]!,'',TYPE.body,'middle')}</g>`).join('')}`,`
       .rmu .rmu-person{fill:none;stroke:${ROLE.user};stroke-width:.55;stroke-linejoin:round;stroke-linecap:round}
       .rmu .rmu-librarian .rmu-person{stroke:${ROLE.system}}
       .rmu .rmu-link{fill:none;stroke:${ROLE.line};stroke-width:.4}

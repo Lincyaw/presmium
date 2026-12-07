@@ -14,7 +14,7 @@ export default gsapScene(ctx=>{
     ${group('reach-cross',edge('M114 46L123 54M123 46L114 54','',ROLE.danger))}
     ${group('reach-answer',`${text(6,72,'At least one clear path','rd-ok',TYPE.body)}`)}`
   frame(root,`${group('reach-main',path)}
-    ${group('reach-undefined',`${text(5,8,'Possible use before definition','rd-heavy',TYPE.lead)}${text(5,16,'Separate boundary condition · illustrative','rd-muted',TYPE.small)}
+    ${group('reach-undefined',`${text(5,8,'Possible use before definition','rd-heavy',TYPE.lead)}
     ${rect(7,25,50,13,'',ROLE.warn)}${text(32,33,'Entry: undefined(v)','rd-mono',TYPE.small,'middle')}${arrow('M57 31H86',86,31,'reach-u-route','right')}${rect(86,25,65,13)}${text(118.5,33,'use(v)','rd-mono',TYPE.lead,'middle')}
     ${group('reach-u-token',`<circle cx="57" cy="31" r="1.6" fill="${ROLE.warn}"/>`)}
     ${group('reach-warning',`${text(89,62,'May be undefined','rd-warn',TYPE.lead)}${text(7,74,'Scope: one procedure · no aliases','rd-muted',TYPE.small)}`)}`)}`)

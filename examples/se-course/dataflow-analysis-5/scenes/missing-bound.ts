@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const WORD={P:'P = {{a}, {c}, {a,c}, {a,b,c}}',question:'A common lower bound?',none:'No common lower bound in P',assume:'Assume two greatest lower bounds',same:'of the same subset',one:'g₁ ⊑ g₂',two:'g₂ ⊑ g₁',antisymmetry:'Antisymmetry',equal:'g₁ = g₂',unique:'The greatest lower bound is unique'}
+const WORD={P:'P = {{a}, {c}, {a,c}, {a,b,c}}',question:'A common lower bound?',none:'No common lower bound in P',assume:'Two greatest lower bounds',one:'g₁ ⊑ g₂',two:'g₂ ⊑ g₁',antisymmetry:'Antisymmetry',equal:'g₁ = g₂',unique:'The greatest lower bound is unique'}
 const node=(x:number,y:number,s:string,cls:string)=>group(cls,rect(x-15,y-5,30,10)+text(x,y+1.3,s,'',TYPE.body,'middle'))
 
 export default gsapScene(ctx=>{
@@ -13,7 +13,7 @@ export default gsapScene(ctx=>{
     group('mb-question',text(5,23,WORD.question,'',TYPE.lead))+
     `<path class="mb-search" d="M92 62V70M143 62V70" stroke="${ROLE.warn}" stroke-width=".7" fill="none"/>`+
     group('mb-none',text(5,35,'No common lower bound','df5-warn',TYPE.body)+text(5,43,'in P','df5-warn',TYPE.body))+
-    group('mb-proof',text(5,17,WORD.assume,'',TYPE.small)+text(5,24,WORD.same,'df5-muted',TYPE.small))+
+    group('mb-proof',text(5,17,WORD.assume,'',TYPE.small))+
     group('mb-one',text(8,40,WORD.one,'df5-first',TYPE.lead))+
     group('mb-two',text(43,40,WORD.two,'df5-second',TYPE.lead))+
     group('mb-equal',text(25,54,WORD.equal,'df5-heavy',TYPE.big,'middle'))+

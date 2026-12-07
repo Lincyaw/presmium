@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { ROLE, TYPE, arrow, frame, rect, text } from './kit.ts'
 import { BASELINE, HTML, INSERTION, INSERT_AT } from './data.ts'
 
-const WORDS = { source: 'Reduction.pdf · pp.28,30–31,34', space: 'R: possible inputs', pass: 'rP · passes', fail: 'rF · same failure', change: 'δ: R → R', example: 'Concrete edit δ′ · source example r1', insertion: 'insert 10 characters at position 10', set: 'cF = {δ₁, δ₂, …, δₙ}' }
+const WORDS = { space: 'R: possible inputs', pass: 'rP · passes', fail: 'rF · same failure', change: 'δ: R → R', example: 'δ′ on r1', insertion: 'insert 10 chars at 10', set: 'cF = {δ₁, δ₂, …, δₙ}' }
 const mono = 'font-family="var(--pm-font-mono)" xml:space="preserve"'
 const DX = 2.04, LEFT = 7
 export default gsapScene(({ root, gsap, at, durations }) => {
@@ -18,7 +18,6 @@ export default gsapScene(({ root, gsap, at, durations }) => {
       <g class="cg-instruction">${text(7, 55, WORDS.insertion, TYPE.small, ROLE.muted)}</g>
     </g>
     <g class="cg-set">${text(80, 40, WORDS.set, TYPE.lead, ROLE.accent, 'text-anchor="middle"')}${arrow(80, 43, 80, 53, ROLE.accent)}${text(80, 62, 'apply cF to rP → rF', TYPE.lead, ROLE.ink, 'text-anchor="middle"')}</g>
-    ${text(7, 74, WORDS.source, TYPE.small, ROLE.muted)}
   `)
   const q = (s: string) => root.querySelectorAll<SVGElement>(s)
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000

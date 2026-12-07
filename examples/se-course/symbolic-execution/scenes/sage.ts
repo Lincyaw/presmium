@@ -1,7 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { box, edge, frame, text, TYPE } from './kit.ts'
 
-const WORDS = { file: 'Input file', binary: 'Instrumented binary', trace: 'Execution trace', pc: 'Path constraints', next: 'Generated file', crash: 'Media parser crash', source: 'Historical course example · PDF 75–76' }
+const WORDS = { file: 'Input file', binary: 'Instrumented binary', trace: 'Execution trace', pc: 'Path constraints', next: 'Generated file', crash: 'Media parser crash' }
 
 export default gsapScene(({ root, gsap, at, durations, color }) => {
   const bytes = Array.from({ length: 6 }, (_, i) => `<rect class="sg-byte sg-byte-${i}" x="${9 + i % 3 * 8}" y="${23 + Math.floor(i / 3) * 9}" width="6" height="6" rx=".8" fill="var(--pm-color-category-1-soft)" stroke="var(--pm-color-category-1)" stroke-width=".3"/>`).join('')
@@ -15,7 +15,6 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     <g class="sg-next">${box(114, 54, 36, 12)}${text(132, 61.8, WORDS.next, 'se-mid se-concrete', TYPE.small)}</g>
     <g class="sg-crash">${box(53, 19, 51, 22)}${text(78.5, 28, 'Media parser', 'se-mid se-bold')}${text(78.5, 35, 'crash', 'se-mid se-danger se-bold', TYPE.lead)}</g>
     <circle class="sg-token" cx="22" cy="30" r="1.8" fill="var(--pm-color-accent)"/>
-    ${text(80, 73, WORDS.source, 'se-mid se-muted', TYPE.small)}
   `, 'sage')
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000

@@ -2,8 +2,8 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, frame, group, ROLE, text, tools, TYPE } from './kit.ts'
 
 const WORDS = {
-  base: '⊥ ⊑ f(⊥)', why: '⊥ is least', lift: 'f(⊥) ⊑ f²(⊥)', monotone: 'Apply monotonicity',
-  chain: '⊥ ⊑ f(⊥) ⊑ f²(⊥) ⊑ ⋯', finite: 'Finite L: adjacent iterates become equal',
+  base: '⊥ ⊑ f(⊥)', why: '⊥ is least', lift: 'f(⊥) ⊑ f²(⊥)', monotone: 'Monotonicity',
+  chain: '⊥ ⊑ f(⊥) ⊑ f²(⊥) ⊑ ⋯', finite: 'Finite L',
   equality: 'fᵏ(⊥) = fᵏ⁺¹(⊥)', fixed: 'X = f(X)', x0: 'X₀', x1: 'X₁', x2: 'X₂', xk: 'Xₖ',
 }
 

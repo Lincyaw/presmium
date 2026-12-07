@@ -3,8 +3,8 @@ import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.
 
 const WORDS = {
   register: 'Register R', current: 'Current value', value: 'v = 3', later: 'Future use', use: '… = v',
-  question: 'Can R be reused now?', keep: 'Keep the current value', read: 'Find a future use',
-  backward: 'Propagate demand backwards', reuse: 'Choose a dead value to replace',
+  question: 'Can R be reused now?', keep: 'Keep', read: 'Future use',
+  backward: 'Backward', reuse: 'Reuse if dead',
 }
 export default gsapScene(ctx => {
   frame(ctx.root,

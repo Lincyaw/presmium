@@ -1,16 +1,15 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, text, rect, arrow, ROLE, TYPE } from './kit.ts'
 
-const WORDS = { illustrative: 'Illustrative input: failure requires b and d', current: 'Current candidate', discarded: 'Removed', test: 'test(c)', keep: 'F → keep the deletion', restore: 'P → restore b', minimal: '1-minimal', source: 'Reduction · pp. 37–38' }
+const WORDS = { oracle: 'F iff b, d ∈ c', current: 'Current candidate', discarded: 'Removed', test: 'test(c)', keep: 'F → keep deletion', restore: 'P → restore b', minimal: '1-minimal' }
 const X = (i: number) => 10 + i * 20
 export default gsapScene(({ root, gsap, at, durations }) => {
-  root.innerHTML = frame(`${text(5, 7, WORDS.illustrative, TYPE.small, ROLE.muted)}${text(10, 17, WORDS.current, TYPE.small)}<g class="nv-removed-label">${text(10, 50, WORDS.discarded, TYPE.small, ROLE.muted)}</g>
+  root.innerHTML = frame(`${text(5, 7, WORDS.oracle, TYPE.small, ROLE.muted)}${text(10, 17, WORDS.current, TYPE.small)}<g class="nv-removed-label">${text(10, 50, WORDS.discarded, TYPE.small, ROLE.muted)}</g>
     ${['a', 'b', 'c', 'd', 'e'].map((s, i) => `<g class="nv-cell nv-${s}">${rect(X(i), 23, 15, 13, ROLE.soft, ROLE.accent)}${text(X(i) + 7.5, 31.5, s, TYPE.lead, ROLE.ink, 'text-anchor="middle"')}</g>`).join('')}
     ${arrow(110, 29, 124, 29)}${rect(127, 20, 28, 19)}${text(141, 27, WORDS.test, TYPE.body, ROLE.ink, 'text-anchor="middle"')}
     ${['full', 'a', 'b', 'trim', 'end'].map(s => `<g class="nv-verdict nv-${s}-verdict">${text(141, 35, s === 'b' ? 'P' : 'F', TYPE.lead, s === 'b' ? ROLE.pass : ROLE.failure, 'text-anchor="middle"')}</g>`).join('')}
     <g class="nv-keep">${text(111, 51, WORDS.keep, TYPE.small, ROLE.failure)}</g><g class="nv-restore">${text(111, 51, WORDS.restore, TYPE.small, ROLE.pass)}</g>
-    <g class="nv-final">${text(111, 49, WORDS.minimal, TYPE.lead, ROLE.accent)}${text(111, 58, '{d} → P', TYPE.body, ROLE.pass)}${text(111, 65, '{b} → P', TYPE.body, ROLE.pass)}</g>
-    ${text(5, 74, WORDS.source, TYPE.small, ROLE.muted)}`)
+    <g class="nv-final">${text(111, 49, WORDS.minimal, TYPE.lead, ROLE.accent)}${text(111, 58, '{d} → P', TYPE.body, ROLE.pass)}${text(111, 65, '{b} → P', TYPE.body, ROLE.pass)}</g>`)
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
   const tl = gsap.timeline()

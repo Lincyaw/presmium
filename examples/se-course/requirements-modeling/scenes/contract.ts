@@ -13,7 +13,7 @@ export default gsapScene(({root,gsap,at,durations})=>{
     <g class="rc-output"><circle cx="143" cy="36" r="6" class="rc-result"/>${text(143,25,WORDS.output,'bold',TYPE.lead,'middle')}</g>
     <g class="rc-relation"><path d="M15 12H143" class="rm-edge"/>${text(79,8,WORDS.normal,'accent',TYPE.body,'middle')}</g>
     <g class="rc-abnormal"><path d="M40 48V59H85" class="rm-edge rc-branch"/><path d="M85 59l-2 -1v2Z" class="rm-head rc-branch-head"/>${lines(47,50,WORDS.abnormal,'',TYPE.small,5)}${box(88,52,54,14,WORDS.response)}</g>
-  `,'p.10',`.rm-contract .rc-token{fill:${ROLE.user}}.rm-contract .rc-operation{fill:${ROLE.surface};stroke:${ROLE.accent};stroke-width:.4}.rm-contract .rc-result{fill:${ROLE.accentSoft};stroke:${ROLE.accent};stroke-width:.5}`)
+  `,`.rm-contract .rc-token{fill:${ROLE.user}}.rm-contract .rc-operation{fill:${ROLE.surface};stroke:${ROLE.accent};stroke-width:.4}.rm-contract .rc-result{fill:${ROLE.accentSoft};stroke:${ROLE.accent};stroke-width:.5}`)
   const q=(s:string)=>[...root.querySelectorAll<SVGElement>(s)],{T,D}=timing(at,durations),tl=gsap.timeline()
   gsap.set(q('.rc-input,.rc-gate,.rc-to-gate,.rc-process,.rc-to-process,.rc-output,.rc-to-output,.rc-relation,.rc-abnormal'),{opacity:0})
   gsap.set(q('.rm-edge'),{drawSVG:'0%'})

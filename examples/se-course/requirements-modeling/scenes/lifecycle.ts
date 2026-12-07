@@ -23,7 +23,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
   root.innerHTML=frame('rml',`${initial}${forward}${feedback}${stages}
     <g class="rml-delivery">${box(127,53,31,13,'')}${text(142.5,58.5,COPY.delivery[0]!,'',TYPE.small,'middle')}${text(142.5,63,COPY.delivery[1]!,'',TYPE.small,'middle')}</g>
     <g class="rml-verify-label">${text(83,9,COPY.verify,'accent bold',TYPE.lead)}<path class="rml-loop" d="M78 6a4 4 0 1 0 0 5"/><path class="rml-tip" d="M79 10l-2.4 -.6 1.3 2.1Z"/></g>
-    ${COPY.models.map((s,i)=>`<g class="rml-model rml-model-${i}">${text(99+(i%2)*31,7+Math.floor(i/2)*9,s,'bold',TYPE.body)}</g>`).join('')}`,'pp.4,21,23',`
+    ${COPY.models.map((s,i)=>`<g class="rml-model rml-model-${i}">${text(99+(i%2)*31,7+Math.floor(i/2)*9,s,'bold',TYPE.body)}</g>`).join('')}`,`
     .rml .rml-stage .rm-panel{fill:${ROLE.surface};stroke:${ROLE.system}}
     .rml .rml-feedback .rm-edge,.rml .rml-loop{fill:none;stroke:${ROLE.accent};stroke-width:.45}
     .rml .rml-feedback .rm-head,.rml .rml-tip{fill:${ROLE.accent}}

@@ -3,9 +3,9 @@ import { arrow, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.
 
 const WORDS = {
   input: 'IN[B]', output: 'OUT[B]', member: '{v}', question: '?', block: 'B: ?', v: 'v',
-  scope: 'Track the current value of v', unchanged: 'k = n', read: 'k = v', redefine: 'v = 2', self: 'v = v − 1',
-  preserve: 'Preserve future demand', local: 'Read the current value', kill: 'Overwrite the current value', readFirst: 'Read before redefining',
-  live: 'v ∈ IN[B]', dead: 'v ∉ IN[B]', empty: '∅', demand: 'Future demand for v',
+  unchanged: 'k = n', read: 'k = v', redefine: 'v = 2', self: 'v = v − 1',
+  preserve: 'Pass through', local: 'Read', kill: 'Overwrite', readFirst: 'Read first',
+  live: 'v ∈ IN[B]', dead: 'v ∉ IN[B]', empty: '∅', demand: 'Demand',
 }
 export default gsapScene(ctx => {
   const cases = [
@@ -15,7 +15,7 @@ export default gsapScene(ctx => {
     {key:'self', code:WORDS.self, reason:WORDS.readFirst, live:true},
   ]
   frame(ctx.root,
-    text(8, 8, WORDS.scope, 'df-muted', TYPE.small) + text(22, 19, WORDS.input, 'df-muted', TYPE.small, 'middle') +
+    text(22, 19, WORDS.input, 'df-muted', TYPE.small, 'middle') +
     text(138, 19, WORDS.output, 'df-muted', TYPE.small, 'middle') +
     rect(7, 23, 30, 18) + rect(62, 23, 38, 18) + rect(123, 23, 30, 18) +
     arrow('M40 32H58',58,32,'',ROLE.line,'right') + arrow('M104 32H119',119,32,'',ROLE.line,'right') +

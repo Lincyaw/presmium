@@ -23,7 +23,7 @@ export function arrow(x1: number, y1: number, x2: number, y2: number, cls = '') 
   const a=Math.atan2(y2-y1,x2-x1)*180/Math.PI
   return `<g class="${cls}"><path class="rm-edge" d="M${x1} ${y1}L${x2} ${y2}"/><path class="rm-head" d="M0 0l-2.1 -1.1v2.2Z" transform="translate(${x2} ${y2}) rotate(${a})"/></g>`
 }
-export function frame(prefix: string, content: string, pages: string, css = '') {
+export function frame(prefix: string, content: string, css = '') {
   return `<style>
   .${prefix}{display:block;width:100%;height:100%;max-width:none;font-family:var(--pm-font-sans);text-rendering:geometricPrecision}
   .${prefix} text{fill:${ROLE.ink}} .${prefix} .muted{fill:${ROLE.muted}}
@@ -33,7 +33,7 @@ export function frame(prefix: string, content: string, pages: string, css = '') 
   .${prefix} .rm-head{fill:${ROLE.line}}
   .${prefix} .soft{fill:${ROLE.accentSoft};stroke:${ROLE.accent}}
   .${prefix} .bold{font-weight:600}
-  ${css}</style><svg class="${prefix}" viewBox="0 0 160 76" role="img">${content}${text(1,74.5,`Source: Pinjia He · Requirements & Modeling · ${pages}`,'muted',TYPE.small)}</svg>`
+  ${css}</style><svg class="${prefix}" viewBox="0 0 160 76" role="img">${content}</svg>`
 }
 export function timing(at: (k: number) => number, durations: readonly number[]) {
   return { T:(k:number,f=0)=> (at(k)+durations[k]!*f)/1000,
