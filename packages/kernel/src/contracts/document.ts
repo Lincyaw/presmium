@@ -24,6 +24,8 @@ export interface DocumentMetadata {
   lang?: string
   description?: string
   tags?: string[]
+  /** An image asset (`assets`) that stands for the document where it is listed, such as a site's document cards. */
+  cover?: AssetId
   plugins?: string[]
   presmium?: Record<string, JsonObject>
   renderers?: Record<string, JsonObject>

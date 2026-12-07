@@ -33,7 +33,7 @@ IRDocument ──► web · slides（同一查看器）· notebook · lecture �
 
 ### 2.1 顶层结构
 
-`PresmiumDocument` 有 `schemaVersion`（当前为 2，`DOCUMENT_SCHEMA_VERSION`）、`id`、`placement`、`metadata`、`sectionOrder`，实体映射 `sections`、`blocks`、`steps`、`narrations`、`assets`、`definitions`，讲授编排 `production` 与可选的批注 `comments`。`metadata` 保存标题、可选的 `lang`、插件、插件与渲染端配置、`execute`、检查配置与译文登记；运营者设置与凭据不在其中。
+`PresmiumDocument` 有 `schemaVersion`（当前为 2，`DOCUMENT_SCHEMA_VERSION`）、`id`、`placement`、`metadata`、`sectionOrder`，实体映射 `sections`、`blocks`、`steps`、`narrations`、`assets`、`definitions`，讲授编排 `production` 与可选的批注 `comments`。`metadata` 保存标题、可选的 `lang`、可选的封面 `cover`（本文稿一个 `image` 资源的 ID，网站的文稿卡片显示它；编译时换成该资源的位置，不是图片资源时报告 `presmium.cover` 警告并忽略）、插件、插件与渲染端配置、`execute`、检查配置与译文登记；运营者设置与凭据不在其中。
 
 ### 2.1.1 文稿树
 

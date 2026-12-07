@@ -15,6 +15,7 @@
       "Score Centering",
       "训练与推理不一致"
     ],
+    "cover": "asset-cover",
     "plugins": [
       "@lincyaw/addon-motion",
       "@lincyaw/addon-lecture",
@@ -2782,7 +2783,14 @@
       ]
     }
   },
-  "assets": {},
+  "assets": {
+    "asset-cover": {
+      "id": "asset-cover",
+      "kind": "image",
+      "location": "cover.png",
+      "title": "封面"
+    }
+  },
   "definitions": {
     "opening--definition": {
       "id": "opening--definition",

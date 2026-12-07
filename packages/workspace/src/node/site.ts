@@ -35,7 +35,7 @@ export async function siteTranslations(compilation: Compilation): Promise<{ tran
 }
 
 export function siteDocument(document: DocumentSummary & { parentDir?: string }, doc?: IRDocument, translations?: SiteDocument['translations'], compilation?: Compilation): SiteDocument {
-  return { dir: document.dir, title: document.title, ...document.parentDir !== undefined ? { parent: document.parentDir } : {}, description: document.description, ...document.lang ? { lang: document.lang } : {}, ...document.tags ? { tags: document.tags } : {}, ...document.slides ? { slides: true } : {}, ...doc ? { doc } : {}, ...translations?.length ? { translations } : {}, ...compilation ? { nodeVitePlugins: nodeVitePlugins(compilation) } : {} }
+  return { dir: document.dir, title: document.title, ...document.parentDir !== undefined ? { parent: document.parentDir } : {}, description: document.description, ...document.cover ? { cover: document.cover } : {}, ...document.lang ? { lang: document.lang } : {}, ...document.tags ? { tags: document.tags } : {}, ...document.slides ? { slides: true } : {}, ...doc ? { doc } : {}, ...translations?.length ? { translations } : {}, ...compilation ? { nodeVitePlugins: nodeVitePlugins(compilation) } : {} }
 }
 
 export function refreshDocumentVitePlugins(site: SiteSpec, dir: string, compilation: Compilation): void {

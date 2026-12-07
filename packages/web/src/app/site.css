@@ -1046,14 +1046,13 @@ html.pm-presenting {
 /* Finding a document among many: the search and the tags, centred under the heading. */
 .pm-site-home__filters {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: var(--pm-space-3);
 }
 
 .pm-site-home__search-box {
-  flex: 1 1 15rem;
+  width: 100%;
   max-width: 24rem;
 }
 
@@ -1068,7 +1067,7 @@ html.pm-presenting {
 }
 
 .pm-site-home__tags {
-  flex: 1 1 100%;
+  max-width: 100%;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -1082,8 +1081,7 @@ html.pm-presenting {
 
 /* Cards: equal widths, as many to a row as fit, the rows centred. */
 .pm-site-home__documents,
-.pm-site-landing__features,
-.pm-site-landing__documents {
+.pm-site-landing__features {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(var(--pm-site-card-min-width), 100%), var(--pm-site-card-max-width)));
   justify-content: center;
@@ -1094,18 +1092,24 @@ html.pm-presenting {
 }
 
 .pm-site-home__document,
-.pm-site-landing__feature,
-.pm-site-landing__document {
+.pm-site-landing__feature {
   position: relative;
   min-width: 0;
   gap: var(--pm-space-3);
   margin: 0;
 }
 
+/* A card's words: the title, two or three lines of description, then what tells it apart, at the card's foot. */
 .pm-site-home__card-content {
-  display: grid;
-  gap: var(--pm-space-3);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pm-space-2);
   min-width: 0;
+}
+
+.pm-site-home__card-title {
+  margin: 0;
 }
 
 .pm-site-home__link {
@@ -1140,9 +1144,57 @@ html.pm-presenting {
 }
 
 .pm-site-home__description {
+  display: -webkit-box;
   margin: 0;
+  overflow: hidden;
   color: var(--pm-color-muted);
+  line-height: var(--pm-leading-reading);
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.pm-site-home__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pm-space-2);
+  margin-top: auto;
+  padding-top: var(--pm-space-2);
+  color: var(--pm-color-muted);
+  font-size: var(--pm-text-sm);
+}
+
+/* A tag or a fact about the document: quiet text in a soft pill, never a control. */
+.pm-site-home__label {
+  padding: 0 var(--pm-space-2);
+  border-radius: var(--pm-radius-pill);
+  background: var(--pm-color-sunk);
+  line-height: var(--pm-leading-ui);
+  white-space: nowrap;
+}
+
+/* Its presentation: above the card's own link, at the end of the line. */
+.pm-site-home__slides {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pm-space-1);
+  margin-left: auto;
+  color: var(--pm-color-accent);
+  font-weight: var(--pm-weight-medium);
+  text-decoration: none;
+}
+
+.pm-site-home__slides:hover {
+  text-decoration: underline;
+}
+
+.pm-site-home__slides:focus-visible {
+  border-radius: var(--pm-radius-small);
+  outline: var(--pm-size-stroke) solid var(--pm-color-accent);
+  outline-offset: var(--pm-space-px);
 }
 
 /* The documents under a card's document in the tree: lines in the card, each level indented, above the card's own link. */
@@ -1195,36 +1247,69 @@ html.pm-presenting {
   font-size: var(--pm-text-sm);
 }
 
-/* A course is read in order: its documents are one numbered column, the measure of a page. */
-.pm-site[data-pm-site-theme='course'] :is(.pm-site-home__documents, .pm-site-landing__documents) {
+/* A course is a syllabus read in order: one numbered row a lecture, divided by hairlines, the measure of a page. A
+   lecture with a cover shows it small at the row's end. */
+.pm-site[data-pm-site-theme='course'] .pm-site-home__documents {
   grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   width: 100%;
   max-width: var(--pm-site-reading-width);
   margin-inline: auto;
+  border-top: var(--pm-size-hairline) solid var(--pm-color-line);
 }
 
 .pm-site[data-pm-site-theme='course'] .pm-site-home__document {
   display: grid;
   grid-template-columns: var(--pm-size-row) minmax(0, 1fr);
   align-items: start;
+  gap: var(--pm-space-5);
+  padding: var(--pm-space-5) var(--pm-space-3);
+  border-bottom: var(--pm-size-hairline) solid var(--pm-color-line);
+  border-radius: var(--pm-radius-card);
+  transition: background-color var(--pm-duration) var(--pm-ease);
+}
+
+.pm-site[data-pm-site-theme='course'] .pm-site-home__document:hover {
+  background: var(--pm-color-hover);
+}
+
+.pm-site[data-pm-site-theme='course'] .pm-site-home__document[data-cover] {
+  grid-template-columns: var(--pm-size-row) minmax(0, 1fr) var(--pm-site-course-cover-width);
+}
+
+.pm-site[data-pm-site-theme='course'] .pm-site-home__cover {
+  order: 3;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: var(--pm-size-hairline) solid var(--pm-color-line);
+  border-radius: var(--pm-radius-control);
+  background: var(--pm-color-sunk);
 }
 
 .pm-site-home__order {
-  display: flex;
-  justify-content: center;
+  color: var(--pm-color-accent);
+  font-family: var(--pm-font-mono);
+  font-size: var(--pm-text-title);
+  font-weight: var(--pm-weight-medium);
+  line-height: var(--pm-leading-tight);
 }
 
-/* A showcase shows its documents large: two to a row, the first across both. */
+/* A showcase shows its documents large: two to a row, the first across both. Pictured cards keep equal sizes. */
 .pm-site[data-pm-site-theme='showcase'] .pm-site-home__documents {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.pm-site[data-pm-site-theme='showcase'] .pm-site-home__document {
+.pm-site[data-pm-site-theme='showcase'] .pm-site-home__documents[data-covers] {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--pm-site-card-min-width), 100%), 1fr));
+}
+
+.pm-site[data-pm-site-theme='showcase'] .pm-site-home__documents:not([data-covers]) .pm-site-home__document {
   min-height: var(--pm-site-showcase-card-height);
   justify-content: center;
 }
 
-.pm-site[data-pm-site-theme='showcase'] .pm-site-home__document:first-child {
+.pm-site[data-pm-site-theme='showcase'] .pm-site-home__documents:not([data-covers]) .pm-site-home__document:first-child {
   grid-column: 1 / -1;
 }
 
@@ -1601,9 +1686,18 @@ html.pm-in-workbench .pm-slides-page .pm-slide-fit__canvas {
 
   .pm-site-home__documents,
   .pm-site-landing__features,
-  .pm-site-landing__documents,
-  .pm-site[data-pm-site-theme='showcase'] .pm-site-home__documents {
+  .pm-site[data-pm-site-theme='showcase'] .pm-site-home__documents,
+  .pm-site[data-pm-site-theme='showcase'] .pm-site-home__documents[data-covers] {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On a narrow screen a lecture's cover leaves the row; its number and words keep it. */
+  .pm-site[data-pm-site-theme='course'] .pm-site-home__document[data-cover] {
+    grid-template-columns: var(--pm-size-row) minmax(0, 1fr);
+  }
+
+  .pm-site[data-pm-site-theme='course'] .pm-site-home__cover {
+    display: none;
   }
 
   .pm-site-home,

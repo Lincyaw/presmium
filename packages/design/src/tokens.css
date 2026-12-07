@@ -133,6 +133,7 @@
   --pm-space-8: 2rem;
   --pm-space-10: 2.5rem;
   --pm-space-12: 3rem;
+  --pm-space-card: 1.125rem; /* a card's padding */
 
   --pm-radius-control: 8px;
   --pm-radius-small: 6px;
@@ -285,6 +286,7 @@
   --pm-site-card-min-width: 18rem;
   --pm-site-card-max-width: 20.5rem;
   --pm-site-showcase-card-height: 14rem;
+  --pm-site-course-cover-width: 10rem;
   /* Product websites: editorial hero and ambient motion from the reference landing. */
   --pm-color-product-bg: #f7f8fa;
   --pm-color-product-accent: #6543a2;

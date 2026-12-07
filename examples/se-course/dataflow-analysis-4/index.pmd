@@ -10,7 +10,6 @@
     "lang": "en",
     "description": "Available expressions, intersection and a complete fixed-point computation explained with reusable expression facts.",
     "tags": [
-      "Software Engineering",
       "Dataflow Analysis"
     ],
     "plugins": [

@@ -112,7 +112,13 @@ function effectiveMetadata(config: WorkspaceConfig, entry: string, parsed: unkno
 
 /** What a summary needs of a document file (not its pages or blocks), kept until the file changes. */
 const heads = new Map<string, { mtimeMs: number, size: number, value: unknown }>()
-const headOf = (parsed: unknown) => isRecord(parsed) ? { id: parsed.id, schemaVersion: parsed.schemaVersion, placement: parsed.placement, metadata: parsed.metadata, production: parsed.production } : parsed
+const headOf = (parsed: unknown) => isRecord(parsed) ? { id: parsed.id, schemaVersion: parsed.schemaVersion, placement: parsed.placement, metadata: parsed.metadata, production: parsed.production, cover: coverLocation(parsed) } : parsed
+/** The location of the image asset the document's metadata names as its cover. */
+function coverLocation(parsed: Record<string, unknown>): string | undefined {
+  const id = isRecord(parsed.metadata) ? parsed.metadata.cover : undefined
+  const asset = typeof id === 'string' && isRecord(parsed.assets) ? parsed.assets[id] : undefined
+  return isRecord(asset) && asset.kind === 'image' && typeof asset.location === 'string' ? asset.location : undefined
+}
 function documentHead(file: string): unknown {
   const stat = statSync(file)
   const known = heads.get(file)
@@ -130,8 +136,11 @@ export function primeDocumentHead(file: string, mtimeMs: number, size: number, p
 /** `scanned`: the workspace scan the caller already has (listing every document must not scan once per document). */
 export function readDocumentSummary(config: WorkspaceConfig, { dir, entry }: DocumentEntry, scanned?: WorkspaceDocuments): FoundDocument {
   let headmatter: Record<string, unknown> = {}
+  let cover: unknown
   try {
-    headmatter = effectiveMetadata(config, entry, documentHead(join(config.root, entry)), scanned)
+    const head = documentHead(join(config.root, entry))
+    cover = isRecord(head) ? head.cover : undefined
+    headmatter = effectiveMetadata(config, entry, head, scanned)
   } catch {
   }
   const tags = strings(headmatter.tags)
@@ -140,6 +149,7 @@ export function readDocumentSummary(config: WorkspaceConfig, { dir, entry }: Doc
     entry,
     title: typeof headmatter.title === 'string' && headmatter.title.trim() ? headmatter.title.trim() : dir || config.title,
     ...typeof headmatter.description === 'string' && headmatter.description.trim() ? { description: headmatter.description.trim() } : {},
+    ...typeof cover === 'string' ? { cover } : {},
     ...typeof headmatter.lang === 'string' && headmatter.lang.trim() ? { lang: headmatter.lang.trim() } : {},
     ...tags.length > 0 ? { tags } : {},
     ...isRecord(headmatter.renderers) && headmatter.renderers.slides !== undefined ? { slides: true } : {},

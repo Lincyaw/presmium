@@ -96,6 +96,8 @@ export interface DocumentSummary {
   depth?: number
   title: string
   description?: string
+  /** Its cover image's location relative to its entry file (`metadata.cover`, an image asset). */
+  cover?: string
   lang?: string
   tags?: string[]
   /** Whether its metadata asks for a presentation (`renderers.slides`), which a site serves below its pages. */

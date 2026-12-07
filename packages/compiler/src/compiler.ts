@@ -236,6 +236,16 @@ export class Compiler {
       productionAssets: Object.fromEntries(productionAssetIds(run.document.production, run.document.sectionOrder.map(id => ({ id, stepIds: run.document.sections[id]!.stepOrder }))).map(id => [id, structuredClone(run.document.assets[id]!)])),
     }
     applyTranslations(doc, translationFields(headmatter), report)
+    // The cover names an image asset; its pages and its site's cards show the asset's file.
+    if (doc.meta.cover !== undefined) {
+      const asset = typeof doc.meta.cover === 'string' ? run.document.assets[doc.meta.cover] : undefined
+      if (asset?.kind === 'image') doc.meta.cover = asset.location
+      else {
+        delete doc.meta.cover
+        const english = run.lang.startsWith('en')
+        report({ checkId: 'presmium.cover', severity: 'warning', message: english ? 'metadata.cover names no image asset of this document, so it has no cover' : 'metadata.cover 不是本文稿的图片资源，文稿没有封面', source: { file: this.entry, line: 1 } })
+      }
+    }
     let audience: AudienceCompilation | undefined
     if (this.options.audience) {
       const name = this.options.audience

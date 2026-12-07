@@ -8,6 +8,8 @@ export interface HomeDocument {
   /** Its presentation, below its pages, when it asks for one (`renderers.slides`). */
   slides?: string
   description?: string
+  /** Its cover image's URL. */
+  cover?: string
   pages?: number
   problems?: { errors: number, warnings: number }
   sections?: { id: string, title: string, href: string }[]

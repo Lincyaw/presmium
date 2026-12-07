@@ -840,11 +840,38 @@
   flex-direction: column;
   gap: var(--pm-space-3);
   min-width: 0;
-  padding: 1.125rem;
+  padding: var(--pm-space-card);
   border: var(--pm-size-hairline) solid var(--pm-color-line);
   border-radius: var(--pm-radius-card);
   background: var(--pm-color-surface);
   color: var(--pm-color-ink);
+}
+
+/* A card that opens with a picture: the picture across its top, flush with its edges, its content padded below. */
+.pm-ui-card--media {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.pm-ui-card__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  /* A picture of another shape keeps its top, where a cover or a page puts its title. */
+  object-position: top;
+  border-bottom: var(--pm-size-hairline) solid var(--pm-color-line);
+  background: var(--pm-color-sunk);
+}
+
+.pm-ui-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pm-space-3);
+  min-width: 0;
+  padding: var(--pm-space-card);
 }
 
 .pm-ui-card--dashed {

@@ -11,7 +11,7 @@ import type { AppConfig, SiteConfig, SiteShell, WebPage } from '../domain/index.
 import { BUNDLE_ENTRY, buildDocumentBundle, codeFindings, documentBundleCache, documentComponents, picturePreloads } from './document-bundle.ts'
 import type { DocumentBundle } from './document-bundle.ts'
 import { writeServiceWorker } from './offline.ts'
-import { publishedDocument, publishedFile } from './publish.ts'
+import { publishedCover, publishedDocument, publishedFile } from './publish.ts'
 import { APP_DIR, CODE_DIR, contentKey, copyApp, copyPublic, copyRuntimeAssets, runtimeAssets, searchIndex } from './site-files.ts'
 import { documentBase, documentPage, documentSiteConfig, homeDocument, homeDocuments, isSingle, landingConfig, landingDocument, languageLabel, LIST_PAGE, siteLanguage, siteLanguages, siteNeighbours, siteShellBelow, siteTitle, sitemapPages, translationOf } from './site-model.ts'
 import { imageCache, ImageEncoder } from './images.ts'
@@ -206,7 +206,7 @@ function pageConfig(kind: 'home' | 'missing', base: string, lang: string, site: 
   return { kind, document: '', base, lang, site, origins: [], rendered: true, ...extra }
 }
 
-async function buildHome(site: SiteSpec, ctx: RenderContext, built: Built, docs: ReadonlyMap<string, IRDocument>): Promise<void> {
+async function buildHome(site: SiteSpec, ctx: RenderContext, built: Built, docs: ReadonlyMap<string, IRDocument>, cover: (dir: string, location: string) => string | undefined): Promise<void> {
   const lang = siteLanguage(site, ctx.lang)
   const shell = siteShellBelow(site, ctx.base)
   const others = siteLanguages(site, lang)
@@ -218,7 +218,7 @@ async function buildHome(site: SiteSpec, ctx: RenderContext, built: Built, docs:
   const image = headImage(shell, url => publishedFile(ctx, ctx.outDir, ctx.base, { file: join(ctx.workspaceRoot, 'presmium.workspace.yaml'), line: 1 }, url))
   for (const locale of [{ lang, title: site.title, prefix: '' }, ...others.map(other => ({ ...other, prefix: `${other.lang}/` }))]) {
     const config = pageConfig('home', ctx.base, locale.lang, { title: locale.title, brandTitle: locale.title, root: `${ctx.base}${locale.prefix}`, shell, locales, links: {} }, {
-      documents: homeDocuments(site, ctx.base, docs, locale.prefix ? locale.lang : undefined),
+      documents: homeDocuments(site, ctx.base, docs, locale.prefix ? locale.lang : undefined, cover),
       plugins: ctx.plugins,
     })
     const list = join(ctx.outDir, locale.prefix, target || site.config.landing !== undefined ? `${LIST_PAGE}.html` : 'index.html')
@@ -265,7 +265,10 @@ export async function buildSite(site: SiteSpec, ctx: RenderContext, documents: r
   // Also allow publishing from a branch without Jekyll filtering the viewer's _app and _code directories.
   writeFileSync(join(ctx.outDir, '.nojekyll'), '')
   const docs = new Map(documents.map(entry => [entry.dir, entry.doc] as const))
-  if (workspace && ctx.config.home !== false) await buildHome(site, ctx, built, docs)
+  // The home page's cards show each document's cover, published with the document's files.
+  const owners = new Map(documents.map(entry => [entry.dir, entry] as const))
+  const cover = (dir: string, location: string) => { const owner = owners.get(dir); return owner && publishedCover(owner.ctx, resolve(owner.ctx.deckDir, owner.doc.meta.entry), location, owner.ctx.outDir, documentBase(ctx.base, dir), images) }
+  if (workspace && ctx.config.home !== false) await buildHome(site, ctx, built, docs, cover)
   for (const entry of documents) {
     try {
       await buildDocumentPages(site, ctx, built, entry, docs, workspace, images)

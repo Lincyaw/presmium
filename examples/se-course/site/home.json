@@ -2,11 +2,22 @@
   "schemaVersion": 1,
   "title": "Software Engineering",
   "description": "A Software Engineering course converted from PDF slides into lectures presented in the browser, with animations and on-stage interaction.",
+  "hero": {
+    "eyebrow": "Presmium example · Course",
+    "title": "Software Engineering",
+    "description": "Lectures converted from PDF slides into talks presented in the browser, with animation and on-stage interaction. Read each one as a web page, or present it as slides.",
+    "actions": [
+      {
+        "text": "Start with lecture 1",
+        "link": "/testing-basics/"
+      }
+    ]
+  },
   "sections": [
     {
       "type": "documents",
       "id": "lectures",
-      "title": "Lectures"
+      "title": "Syllabus"
     }
   ]
 }

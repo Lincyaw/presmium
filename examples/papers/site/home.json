@@ -2,11 +2,16 @@
   "schemaVersion": 1,
   "title": "三分钟读完一篇论文",
   "description": "每篇论文一段三分钟的配音动画，先讲它要解决的问题和为什么重要，再讲方法与证据。画面里的数字由论文公开的数据重新计算。",
+  "hero": {
+    "eyebrow": "Presmium 示例 · 论文速读",
+    "title": "三分钟读完一篇论文",
+    "description": "每篇论文一段三分钟的配音动画：先讲它要解决的问题和为什么重要，再讲方法与证据。画面里的数字由论文公开的数据重新计算。"
+  },
   "sections": [
     {
       "type": "documents",
       "id": "papers",
-      "title": "论文"
+      "title": "全部论文"
     }
   ]
 }

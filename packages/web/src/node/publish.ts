@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { irBlocks, mapHtmlUrls, NON_FILE_URL, publishedUrl, withPublishedAssets } from '@lincyaw/kernel'
 import type { DocumentLink, IRBlock, IRDocument, IRSection, LocalAsset, MdastNode, RenderContext, SourcePos } from '@lincyaw/kernel'
 import { copyPublished, fileVersion } from '@lincyaw/kernel/node'
@@ -147,6 +147,9 @@ export function publishedDocument(doc: IRDocument, ctx: RenderContext, publicDir
       node.props = withPublishedAssets(node, url => publish(url, source)).props
     }
   }
+  const cover = typeof doc.meta.cover === 'string' ? publishedCover(ctx, resolve(deckDir, doc.meta.entry), doc.meta.cover, publicDir, base, images) : undefined
+  if (cover) copy.meta.cover = cover
+  else delete copy.meta.cover
   copy.meta.entry = ctx.portable(copy.meta.entry, deckDir) as string
   copy.config.presmium = ctx.portable(copy.config.presmium, deckDir) as IRDocument['config']['presmium']
   for (const original of cache ? doc.sections : copy.sections) {
@@ -170,6 +173,19 @@ export function publishedDocument(doc: IRDocument, ctx: RenderContext, publicDir
     if (finding.source) relative(finding.source)
   }
   return copy
+}
+
+/**
+ * A document's cover, at `location` relative to its `entry` file, published with its files: its URL, or none when the
+ * file cannot be read.
+ */
+export function publishedCover(ctx: RenderContext, entry: string, location: string, publicDir: string, base: string, images?: ImageEncoder): string | undefined {
+  const asset = localAsset(ctx, { file: entry, line: 1 }, location)
+  if (!asset || asset.directory) return undefined
+  const media = join(publicDir, MEDIA)
+  const published = images ? images.publish(asset, media) : asset
+  if (!images) copyPublished(asset, media)
+  return publishedUrl(published, location, { prefix: `${base}${MEDIA}/` })
 }
 
 export function publishedFile(ctx: RenderContext, publicDir: string, base: string, source: SourcePos, url: string): string | undefined {

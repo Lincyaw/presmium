@@ -8,7 +8,7 @@ import type { Duplex } from 'node:stream'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { stripVTControlCharacters } from 'node:util'
-import { errorMessage, irBlocks, isRecord, localRequestRefusal, siteFrameAncestors, PreviewPreparing, safeDecodeURIComponent, SLIDES_DIR, viewFor } from '@lincyaw/kernel'
+import { DOCUMENT_ENTRY, errorMessage, irBlocks, isRecord, localRequestRefusal, siteFrameAncestors, PreviewPreparing, safeDecodeURIComponent, SLIDES_DIR, viewFor } from '@lincyaw/kernel'
 import type { Finding, IRDocument, NodeVitePlugin, RenderContext, RuntimeAssets, SiteSpec } from '@lincyaw/kernel'
 import { isInside, spawnInteractiveNode } from '@lincyaw/kernel/node'
 import { diffDocuments } from '@lincyaw/viewer/domain'
@@ -18,7 +18,7 @@ import { chapterRedirects, searchDocuments, sitePageLayout, translationPages, UP
 import type { AppConfig, DevUpdateEvent, WebPage } from '../domain/index.ts'
 import { BUNDLE_ENTRY, codeFindings, documentBundleCache, documentComponents, findDocumentBundle } from './document-bundle.ts'
 import type { DocumentBundle, DocumentBundleInput } from './document-bundle.ts'
-import { irRevisionOfJson, PublicationCache, publishedDocument } from './publish.ts'
+import { irRevisionOfJson, PublicationCache, publishedCover, publishedDocument } from './publish.ts'
 import { findRuntimeAsset, REVISION_HEADER, runtimeAssets, searchIndex } from './site-files.ts'
 import { documentBase, documentPage, documentSiteConfig, homeDocument, homeDocuments, isSingle, landingConfig, landingDocument, languageLabel, LIST_PAGE, siteLanguage, siteLanguages, siteNeighbours, siteShellBelow } from './site-model.ts'
 import { publishedSite } from './site-assets.ts'
@@ -434,6 +434,8 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     return view
   }
   const docs = () => new Map([...latest].map(([dir, doc]) => [dir, viewOf(doc, 'web')] as const))
+  /** A document's cover for the home page's cards, published where its pages' files are. */
+  const coverOf = (dir: string, location: string) => publishedCover(ctx, join(ctx.workspaceRoot, dir, DOCUMENT_ENTRY), location, join(options.workDir, 'media', segment(dir)), documentBase(base, dir))
 
   /** The document's IR in a form and language as its pages read it: published, its files below its site path. */
   const published = (dir: string, doc: IRDocument, lang = '', form: Form = 'web', unfiltered = false): Published => {
@@ -503,7 +505,7 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
       let pending = templateBuilds.get(key)
       if (!pending) {
         pending = (async () => {
-          const output = await buildLandingTemplate(landing.file, join(options.workDir, 'landing', lang ?? own), base, siteContent(site, base, lang ?? own, homeDocuments(site, base, docs(), lang)), ctx.workspaceRoot)
+          const output = await buildLandingTemplate(landing.file, join(options.workDir, 'landing', lang ?? own), base, siteContent(site, base, lang ?? own, homeDocuments(site, base, docs(), lang, coverOf)), ctx.workspaceRoot)
           const published = join(options.workDir, 'landing', 'published')
           writeLandingTemplate(output, published)
           templateOutputs.add(published)
@@ -527,7 +529,7 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
       base,
       lang: lang ?? own,
       site: { title, brandTitle: title, root: `${base}${lang ? `${lang}/` : ''}`, shell: siteShellBelow(site, base), locales, links: {} },
-      ...kind === 'home' ? { documents: homeDocuments(site, base, docs(), lang) } : {},
+      ...kind === 'home' ? { documents: homeDocuments(site, base, docs(), lang, coverOf) } : {},
       ...landing?.kind === 'page' ? { landingPage: publishLanding(landing, site, ctx, join(options.workDir, 'site-assets'), `${base}${PREFIX}site-assets/`, docs()) } : {},
       plugins: ctx.plugins,
       origins: ctx.preview?.origins ?? [],

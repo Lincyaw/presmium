@@ -105,21 +105,30 @@ function cardOf(doc: IRDocument | undefined, root: string, pages = doc && webPag
   return { ...description ? { description } : {}, pages: pages.length, problems: { errors: count('error'), warnings: count('warning') }, sections }
 }
 
+/** A document's cover: the compiled document's, or before it is compiled the one its metadata names. */
+function coverOf(entry: SiteDocument, doc: IRDocument | undefined, cover?: (dir: string, location: string) => string | undefined): string | undefined {
+  const location = doc ? doc.meta.cover : entry.cover
+  return typeof location === 'string' && cover ? cover(entry.dir, location) : undefined
+}
+
 /** The home page's cards, in the site's language or in `lang` (a translation's, where a document has one). */
-export function homeDocuments(site: SiteSpec, base: string, compiled: ReadonlyMap<string, IRDocument> = new Map(), lang?: string): HomeDocument[] {
+/** `cover` publishes a document's cover, at a location relative to its entry file, and gives its URL. */
+export function homeDocuments(site: SiteSpec, base: string, compiled: ReadonlyMap<string, IRDocument> = new Map(), lang?: string, cover?: (dir: string, location: string) => string | undefined): HomeDocument[] {
   const ordered = sidebarSettings(site.config.sidebar).by === 'directories' ? [...site.documents.filter(entry => entry.dir === ''), ...sidebarDocuments(site)] : site.documents
   return ordered.map((entry) => {
     const translated = lang ? translationOf(entry, lang) : undefined
     if (translated) {
       const root = `${documentBase(base, entry.dir)}${lang}/`
-      return { dir: entry.dir, title: translated.doc.meta.title, lang, ...entry.tags?.length ? { tags: entry.tags } : {}, href: root, ...cardOf(translated.doc, root, translated.pages), ...entry.parent !== undefined ? { parent: entry.parent } : {} }
+      const image = coverOf(entry, compiled.get(entry.dir) ?? entry.doc, cover)
+      return { dir: entry.dir, title: translated.doc.meta.title, lang, ...entry.tags?.length ? { tags: entry.tags } : {}, href: root, ...cardOf(translated.doc, root, translated.pages), ...image ? { cover: image } : {}, ...entry.parent !== undefined ? { parent: entry.parent } : {} }
     }
     const { dir, title, description, lang: own, tags, doc } = entry
     const snapshot = compiled.get(dir) ?? doc
     const root = documentBase(base, dir)
     const card = snapshot ? cardOf(snapshot, root) : description?.trim() ? { description: description.trim() } : {}
+    const image = coverOf(entry, snapshot, cover)
     const slides = (snapshot ? snapshot.config.renderers.slides !== undefined : entry.slides) ? { slides: `${root}${SLIDES_DIR}/` } : {}
-    return { dir, title, ...own ? { lang: own } : {}, ...tags?.length ? { tags } : {}, href: root, ...slides, ...card, ...entry.parent !== undefined ? { parent: entry.parent } : {} }
+    return { dir, title, ...own ? { lang: own } : {}, ...tags?.length ? { tags } : {}, href: root, ...slides, ...card, ...image ? { cover: image } : {}, ...entry.parent !== undefined ? { parent: entry.parent } : {} }
   })
 }
 

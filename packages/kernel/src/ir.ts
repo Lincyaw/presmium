@@ -46,6 +46,8 @@ export interface IRDocument {
     entry: string
     lang?: string
     translationOf?: { entry: string, digest: string }
+    /** The cover image's location, relative to `entry` (published: its URL). */
+    cover?: string
     [key: string]: unknown
   }
   config: {
@@ -284,6 +286,8 @@ export interface SiteDocument {
   /** The folder of the document it is under in the workspace's document tree; absent at the top level. */
   parent?: string
   description?: string
+  /** Its cover image's location relative to its entry file, before its IR is compiled. */
+  cover?: string
   lang?: string
   tags?: string[]
   /** Whether it has a presentation, before its IR is compiled (`DocumentSummary.slides`). */

@@ -16,6 +16,7 @@
       "轨迹优化",
       "DPO"
     ],
+    "cover": "asset-cover",
     "plugins": [
       "@lincyaw/addon-motion",
       "@lincyaw/addon-lecture",
@@ -862,7 +863,14 @@
       ]
     }
   },
-  "assets": {},
+  "assets": {
+    "asset-cover": {
+      "id": "asset-cover",
+      "kind": "image",
+      "location": "cover.png",
+      "title": "封面"
+    }
+  },
   "definitions": {
     "opening--definition": {
       "id": "opening--definition",

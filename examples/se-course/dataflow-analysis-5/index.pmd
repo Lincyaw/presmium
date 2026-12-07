@@ -10,7 +10,6 @@
     "lang": "en",
     "description": "Why dataflow iteration converges: partial orders, lattices, monotonicity and proofs of least and greatest fixed points.",
     "tags": [
-      "Software Engineering",
       "Static analysis"
     ],
     "plugins": [

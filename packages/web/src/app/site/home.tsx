@@ -39,17 +39,63 @@ function ChildDocuments({ nodes, title }: { nodes: DirectoryNode<HomeDocument>[]
   </li>)}</ul>
 }
 
-function LandingDocument({ node }: { node: DirectoryNode<HomeDocument> }) {
-  const t = useMessages(WEB_MESSAGES), document = node.doc!
-  return <li className="pm-site-landing__document pm-ui-card pm-ui-card--interactive" data-document={document.dir}>
-    <h3 className="pm-ui-card__title"><a className="pm-site-home__link" href={document.href} lang={document.lang}>{document.title}</a></h3>
-    {document.description && <p className="pm-site-home__description">{document.description}</p>}
-    <div className="pm-ui-badges">{document.pages ? <PmBadge>{t.pages(document.pages)}</PmBadge> : null}{document.lang && <PmBadge>{document.lang}</PmBadge>}{document.tags?.map(tag => <PmBadge key={tag}>{tag}</PmBadge>)}</div>
-    <ChildDocuments nodes={node.children} title={document.title} />
-  </li>
+/**
+ * The site's documents as its theme lists them: a course's numbered rows, the cards of a showcase or of docs, each with
+ * its cover. A document names only what tells it from the others: a tag every document carries, the site's own language
+ * and a single page are left out. Many documents get a search and their tags as filters.
+ */
+function DocumentCollection({ config, documents }: { config: AppConfig, documents: HomeDocument[] }) {
+  const t = useMessages(WEB_MESSAGES)
+  const [query, setQuery] = useState('')
+  const [tag, setTag] = useState<string>()
+  const input = useRef<HTMLInputElement>(null)
+  const theme = config.site.shell.theme?.id ?? 'docs', course = theme === 'course'
+  const shared = new Set((documents[0]?.tags ?? []).filter(name => documents.length > 1 && documents.every(doc => doc.tags?.includes(name))))
+  // A filter is a tag that gathers documents: carried by two or more, not by all.
+  const tags = [...new Set(documents.flatMap(doc => doc.tags ?? []))].filter(name => !shared.has(name) && documents.filter(doc => doc.tags?.includes(name)).length > 1).sort()
+  const filters = documents.length > FILTERED_FROM
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const shown = documents.filter(doc => (!tag || doc.tags?.includes(tag)) && words.every(word => `${doc.title} ${doc.dir} ${doc.description ?? ''} ${(doc.tags ?? []).join(' ')}`.toLowerCase().includes(word)))
+  // A course numbers the documents at the top of the tree; those under them are listed in their cards.
+  const order = new Map(documentTreeNodes(documents).map((node, index) => [node.dir, index + 1]))
+  useEffect(() => {
+    if (!filters) return
+    const key = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && input.current) { event.preventDefault(); input.current.focus() } }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [filters])
+  const List = course ? 'ol' : 'ul'
+  const card = ({ doc: found, children }: DirectoryNode<HomeDocument>) => {
+    const doc = found!
+    const labels = [...(doc.tags ?? []).filter(name => !shared.has(name)), ...doc.pages && doc.pages > 1 ? [t.pages(doc.pages)] : [], ...doc.lang && doc.lang !== config.lang ? [doc.lang] : []]
+    const checks = theme === 'docs' && doc.problems
+    const card = !course, media = card && doc.cover !== undefined
+    return <li key={doc.dir} className={`pm-site-home__document${card ? ' pm-ui-card pm-ui-card--interactive' : ''}${media ? ' pm-ui-card--media' : ''}`} data-document={doc.dir} data-cover={doc.cover ? '' : undefined}>
+      {course && <span className="pm-site-home__order" aria-hidden="true">{order.has(doc.dir) ? String(order.get(doc.dir)).padStart(2, '0') : ''}</span>}
+      {doc.cover && <img className={`pm-site-home__cover${media ? ' pm-ui-card__media' : ''}`} src={doc.cover} alt="" loading="lazy" />}
+      <div className={`pm-site-home__card-content${media ? ' pm-ui-card__body' : ''}`}>
+        <h3 className="pm-site-home__card-title"><a className="pm-site-home__link" href={doc.href} lang={doc.lang}>{doc.title}</a></h3>
+        {doc.description && <p className="pm-site-home__description">{doc.description}</p>}
+        {(labels.length > 0 || theme === 'docs' || doc.slides) && <div className="pm-site-home__meta">
+          {theme === 'docs' && <PmBadge className="pm-site-home__dir">{doc.dir}/</PmBadge>}
+          {checks && <PmBadge tone={checks.errors ? 'danger' : checks.warnings ? 'warn' : 'ok'}>{checks.errors ? t.errors(checks.errors) : checks.warnings ? t.warnings(checks.warnings) : t.checked}</PmBadge>}
+          {labels.map(label => <span key={label} className="pm-site-home__label">{label}</span>)}
+          {doc.slides && <a className="pm-site-home__slides" href={doc.slides}><PmIcon name="slides" />{t.slides}</a>}
+        </div>}
+        <ChildDocuments nodes={children} title={doc.title} />
+      </div>
+    </li>
+  }
+  return <>
+    {filters && <div className="pm-site-home__filters"><label className="pm-ui-search pm-site-home__search-box"><PmIcon name="search" /><input ref={input} className="pm-site-home__search" type="search" value={query} placeholder={t.searchDocuments} aria-label={t.searchDocuments} onChange={event => setQuery(event.target.value)} /><kbd className="pm-ui-kbd">{t.searchShortcut}</kbd></label>{tags.length > 0 && <div className="pm-site-home__tags pm-ui-segmented" role="group" aria-label={t.tags}><button type="button" className="pm-site-home__tag pm-ui-segmented__option" aria-pressed={tag === undefined} onClick={() => setTag(undefined)}>{t.allTags}</button>{tags.map(name => <button key={name} type="button" className="pm-site-home__tag pm-ui-segmented__option" aria-pressed={tag === name} onClick={() => setTag(tag === name ? undefined : name)}>{name}</button>)}</div>}</div>}
+    {shown.length ? <List className="pm-site-home__documents" data-covers={shown.some(doc => doc.cover) ? '' : undefined}>{documentTreeNodes(shown).map(card)}</List> : <PmEmpty icon="document">{t.noDocuments}</PmEmpty>}
+  </>
 }
 
-function LandingSection({ section, documents }: { section: SiteLandingSection, documents: HomeDocument[] }) {
+/** Up to this many documents, a course's lectures among them, are listed without a search. */
+const FILTERED_FROM = 12
+
+function LandingSection({ config, section, documents }: { config: AppConfig, section: SiteLandingSection, documents: HomeDocument[] }) {
   const t = useMessages(WEB_MESSAGES), titleId = useId()
   const title = section.title ?? (section.type === 'documents' ? t.documentsHeading : undefined)
   let content: ReactNode
@@ -61,7 +107,7 @@ function LandingSection({ section, documents }: { section: SiteLandingSection, d
     </li>)}</ul>; break
     case 'documents': {
       const shown = documents.filter(document => (!section.directories?.length || section.directories.includes(document.dir)) && (!section.tags?.length || section.tags.some(tag => document.tags?.includes(tag))))
-      content = shown.length ? <ul className="pm-site-landing__documents">{documentTreeNodes(shown).map(node => <LandingDocument key={node.dir} node={node} />)}</ul> : <PmEmpty icon="document">{t.noDocuments}</PmEmpty>
+      content = <DocumentCollection config={config} documents={shown} />
       break
     }
     case 'media': content = <figure className="pm-site-landing__media">{section.kind === 'image'
@@ -92,7 +138,7 @@ export function IndependentLanding({ config, page }: { config: AppConfig, page: 
         </div>
         {hero.image && <figure className="pm-site-landing__hero-visual"><img src={hero.image} alt={hero.imageAlt ?? ''} /></figure>}
       </header> : <h1 className="pm-ui-sr-only">{page.title}</h1>}
-      {page.sections.map(section => <LandingSection key={section.id} section={section} documents={config.documents ?? []} />)}
+      {page.sections.map(section => <LandingSection key={section.id} config={config} section={section} documents={config.documents ?? []} />)}
       <SiteFooter config={config} />
     </main>
   </div>
@@ -100,26 +146,8 @@ export function IndependentLanding({ config, page }: { config: AppConfig, page: 
 
 function AutomaticWorkspaceHome({ config }: { config: AppConfig }) {
   const t = useMessages(WEB_MESSAGES)
-  const [query, setQuery] = useState('')
-  const [tag, setTag] = useState<string>()
-  const input = useRef<HTMLInputElement>(null)
   const documents = config.documents ?? []
-  // A course numbers the documents at the top of the tree; those under them are listed in their cards.
-  const documentOrder = new Map(documentTreeNodes(documents).map((node, index) => [node.dir, index + 1]))
   const theme = config.site.shell.theme?.id ?? 'docs', course = theme === 'course', showcase = theme === 'showcase'
-  const DocumentList = course ? 'ol' : 'ul'
-  const tags = [...new Set(documents.flatMap(doc => doc.tags ?? []))].sort()
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const shown = documents.filter(doc => (!tag || doc.tags?.includes(tag)) && words.every(word => `${doc.title} ${doc.dir} ${doc.description ?? ''} ${(doc.tags ?? []).join(' ')}`.toLowerCase().includes(word)))
-  useEffect(() => { const key = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && input.current) { event.preventDefault(); input.current.focus() } }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key) }, [])
-  const card = ({ doc: found, children }: DirectoryNode<HomeDocument>) => { const doc = found!; return <li key={doc.dir} className="pm-site-home__document pm-ui-card pm-ui-card--interactive" data-document={doc.dir}>
-    {course && <div className="pm-site-home__order" aria-hidden="true">{documentOrder.has(doc.dir) && <PmBadge tone="accent" pill>{String(documentOrder.get(doc.dir)).padStart(2, '0')}</PmBadge>}</div>}
-    <div className="pm-site-home__card-content"><h3 className="pm-ui-card__title"><a className="pm-site-home__link" href={doc.href} lang={doc.lang}>{doc.title}</a></h3>
-      {doc.description && <p className="pm-site-home__description">{doc.description}</p>}
-      <div className="pm-ui-badges">{theme === 'docs' && <PmBadge className="pm-site-home__dir">{doc.dir}/</PmBadge>}{doc.pages ? <PmBadge>{t.pages(doc.pages)}</PmBadge> : null}{doc.lang && <PmBadge>{doc.lang}</PmBadge>}{doc.tags?.map(name => <PmBadge key={name} className="pm-site-home__badge">{name}</PmBadge>)}{theme === 'docs' && doc.problems && <PmBadge tone={doc.problems.errors ? 'danger' : doc.problems.warnings ? 'warn' : 'ok'}>{doc.problems.errors ? t.errors(doc.problems.errors) : doc.problems.warnings ? t.warnings(doc.problems.warnings) : t.checked}</PmBadge>}</div>
-      <ChildDocuments nodes={children} title={doc.title} />
-    </div>
-  </li> }
   return <div className="pm-site pm-site--home" {...siteThemeAttributes(config)}><a className="pm-site__skip" href="#pm-site-main">{t.skipToContent}</a><HomeHeader config={config} /><main id="pm-site-main" className="pm-site-home pm-ui" data-shape="pill" tabIndex={-1}>
     <header className="pm-site-home__hero">
       {theme !== 'docs' && <p className="pm-site-eyebrow">{t.documentCount(documents.length)}</p>}
@@ -127,7 +155,7 @@ function AutomaticWorkspaceHome({ config }: { config: AppConfig }) {
       {config.site.shell.head?.description && <p className="pm-site-home__intro">{config.site.shell.head.description}</p>}
       {(course && documents[0] || showcase) && <div className="pm-site-home__actions">{course && documents[0] && <a className="pm-ui-button pm-ui-button--primary" href={documents[0].href}><span className="pm-ui-button__content">{t.startReading}<PmIcon name="chevron-right" /></span></a>}{showcase && <a className="pm-ui-button pm-ui-button--primary" href="#pm-site-home-documents"><span className="pm-ui-button__content">{t.browseDocuments}<PmIcon name="chevron-down" /></span></a>}</div>}
     </header>
-    <section className="pm-site-home__section" aria-labelledby="pm-site-home-documents"><header className="pm-site-home__section-heading"><h2 id="pm-site-home-documents" className="pm-site-home__section-title">{course ? t.courseContents : t.documentsHeading}</h2></header>{documents.length > 1 && <div className="pm-site-home__filters"><label className="pm-ui-search pm-site-home__search-box"><PmIcon name="search" /><input ref={input} className="pm-site-home__search" type="search" value={query} placeholder={t.searchDocuments} aria-label={t.searchDocuments} onChange={event => setQuery(event.target.value)} /><kbd className="pm-ui-kbd">{t.searchShortcut}</kbd></label>{tags.length > 0 && <div className="pm-site-home__tags pm-ui-segmented" role="group" aria-label={t.tags}><button type="button" className="pm-site-home__tag pm-ui-segmented__option" aria-pressed={tag === undefined} onClick={() => setTag(undefined)}>{t.allTags}</button>{tags.map(name => <button key={name} type="button" className="pm-site-home__tag pm-ui-segmented__option" aria-pressed={tag === name} onClick={() => setTag(tag === name ? undefined : name)}>{name}</button>)}</div>}</div>}{shown.length ? <DocumentList className="pm-site-home__documents">{documentTreeNodes(shown).map(card)}</DocumentList> : <PmEmpty icon="document">{t.noDocuments}</PmEmpty>}</section>
+    <section className="pm-site-home__section" aria-labelledby="pm-site-home-documents"><header className="pm-site-home__section-heading"><h2 id="pm-site-home-documents" className="pm-site-home__section-title">{course ? t.courseContents : t.documentsHeading}</h2></header><DocumentCollection config={config} documents={documents} /></section>
     <SiteFooter config={config} />
   </main></div>
 }
