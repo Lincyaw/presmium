@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
 import { ANCHOR_LOCK_PATH, AnchorLock, DEFAULT_LANG, IR_VERSION, PROCESS_SANDBOX, createAnchorResolverRegistry, docBlocks, environmentExecutor, errorMessage, failedRun, fnv1a64, isRecord, productionAssetIds, validateDocument } from '@lincyaw/kernel'
 import { operatorSpeechSecrets, productionAssetFile } from '@lincyaw/kernel/node'
-import type { AnchorResolverRegistry, CanonicalSource, CodeNode, EnvironmentContext, EnvironmentProvider, EnvironmentSpec, ExecuteConfig, Executor, Finding, IRDocument, IRPass, IRSection, NodeServiceContext, PassContext, RunContext, RunRequest, RunResult, ServiceToken, SourceCapabilities, SourceReader, PresmiumDocument } from '@lincyaw/kernel'
+import type { AnchorResolverRegistry, CanonicalSource, CodeNode, EnvironmentContext, EnvironmentProvider, EnvironmentSpec, ExecuteConfig, Executor, Finding, IRDocument, IRPass, IRSection, NodeServiceContext, PassContext, RunContext, RunRequest, RunResult, ServiceToken, SourceCapabilities, SourceReader, PresmiumDocument, DocumentId } from '@lincyaw/kernel'
 import { audienceDocument, emptyReferences, filterForAudience, scanOutputs, withheld } from './audience.ts'
 import type { AudienceMark, Withheld } from './audience.ts'
 import { runAllChecks } from './compilation-actions.ts'
@@ -74,7 +74,8 @@ export interface Compilation {
   /** Fingerprints of exact authoring text, including BOM. Keys are absolute source paths. */
   sourceFingerprints?: Record<string, string>
   /** The other files the compilation read, and the files it read at a git ref. */
-  inputs: { files: string[], gitReads: GitRead[] }
+  /** `documents`: the IDs references and synced blocks named that no workspace document has yet. */
+  inputs: { files: string[], gitReads: GitRead[], documents: DocumentId[] }
   runStats: RunStats
   deckDir: string
   entry: string
@@ -470,7 +471,7 @@ export class Compiler {
       options: this.options,
       sourceFiles: results.sourceFiles,
       sourceFingerprints: results.sourceFingerprints,
-      inputs: { files: inputs.files, gitReads: inputs.gitReads },
+      inputs: { files: inputs.files, gitReads: inputs.gitReads, documents: [...run.links.missing] },
       runStats: passes.runStats,
       deckDir: this.deckDir,
       entry: this.entry,

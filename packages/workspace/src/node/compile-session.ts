@@ -48,6 +48,18 @@ export class CompileSession {
     return this.#latest
   }
 
+  /**
+   * The workspace's documents changed (one appeared, left or moved to or from the trash): compiles again when the
+   * latest compilation named a document no workspace document had, as a reference target or a synced block's source.
+   * A file watch cannot see those, since the document's file was not known.
+   */
+  documentsChanged(): void {
+    if (this.#closed || !this.#latest?.inputs.documents.length) return
+    this.#version++
+    this.#controller?.abort()
+    if (!this.#compiling) this.#schedule()
+  }
+
   onCompile(listener: (compilation: Compilation, changed: string[]) => void | Promise<void>): () => void {
     this.#listeners.add(listener)
     return () => this.#listeners.delete(listener)

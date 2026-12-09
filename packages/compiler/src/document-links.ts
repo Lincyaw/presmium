@@ -19,6 +19,8 @@ export interface LinkedDocument {
 /** Finds the workspace's documents by ID, for references and synced blocks. */
 export interface DocumentLinks {
   resolve(id: DocumentId): LinkedDocument | undefined
+  /** The IDs asked for that no document of the workspace (or its trash) has: the compile depends on them appearing. */
+  readonly missing: ReadonlySet<DocumentId>
 }
 
 interface Parsed { mtimeMs: number, size: number, document: PresmiumDocument | undefined }
@@ -42,7 +44,9 @@ function read(file: string): PresmiumDocument | undefined {
 export function workspaceLinks(root: string): DocumentLinks {
   let scanned: ReturnType<typeof workspaceDocuments> | undefined
   const found = new Map<DocumentId, LinkedDocument | undefined>()
+  const missing = new Set<DocumentId>()
   return {
+    missing,
     resolve(id) {
       if (found.has(id)) return found.get(id)
       const node = (scanned ??= workspaceDocuments(root)).tree.byId.get(id)
@@ -51,6 +55,7 @@ export function workspaceLinks(root: string): DocumentLinks {
       const document = entry && read(entry)
       const linked = entry && document && document.id === id ? { entry, deckDir: dirname(entry), document: effectiveDocumentIn(root, entry, document, scanned), trashed: !node } : undefined
       found.set(id, linked)
+      if (!linked) missing.add(id)
       return linked
     },
   }

@@ -257,6 +257,7 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
     compileSessions.set(dir, session)
     return session
   }
+  documentIndex.subscribe(() => { for (const session of compileSessions.values()) session.documentsChanged() })
 
   const compilerOptions = (): CompilerOptions => ({
     workspaceRoot: root,

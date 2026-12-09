@@ -46,7 +46,8 @@ export function compilerMcpHost(entry: string, allow: readonly ApprovalKind[], i
       const known = new Set(inputs)
       const stable = files.length === known.size && files.every(file => known.has(file)) && await stamps(inputs) === before
       inputs = files
-      latest = stable ? { compilation, files, stamp } : undefined
+      // A compilation that names a document the workspace lacks cannot tell from its files when that document appears.
+      latest = stable && !compilation.inputs.documents.length ? { compilation, files, stamp } : undefined
       return compilation
     })
     queue = next.then(() => undefined, () => undefined)
