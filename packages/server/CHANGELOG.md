@@ -1,5 +1,14 @@
 # @lincyaw/server
 
+## 1.0.0-rc.165
+
+### Patch Changes
+
+- Updated dependencies [da80f77]
+  - @lincyaw/compiler@1.0.0-rc.165
+  - @lincyaw/mcp@1.0.0-rc.165
+  - @lincyaw/kernel@1.0.0-rc.165
+
 ## 1.0.0-rc.164
 
 ### Patch Changes
