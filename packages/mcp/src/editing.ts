@@ -165,12 +165,12 @@ export const EDITING_TOOLS: ToolSpec[] = [
       const opened = await open(call), section = call.args.section
       const sectionId = typeof section === 'number' ? opened.current.content.sectionOrder[section - 1] : String(section)
       if (!sectionId || !opened.current.content.sections[sectionId]) throw Object.assign(new Error('no-such-section'), { status: 404 })
-      return edit(call, opened, [{ type: 'updateSection', sectionId, title: String(call.args.title) }], sectionId)
+      return edit(call, opened, [{ type: 'setTitle', target: { kind: 'page', id: sectionId }, title: String(call.args.title) }], sectionId)
     },
   },
   {
     name: 'edit_document', kind: 'operate', structured: true,
-    description: 'Applies up to 32 canonical content operations in one call: text, page titles/layout, steps, narration, timing, blocks and assets. The operation schema is the same as DocumentChange. The workspace reads the current source, preflights and saves through the shared authoring transaction/history, and returns saved-source verification plus reported editor/preview synchronization. No separate capability, plan, apply or readback calls are needed. Pass source from a prior read to reject stale intent; an interleaving save always returns409 without retrying. No file changes, full-document replacement, compilation or paid service. After a lost response inspect current content before repeating a write.',
+    description: 'Applies up to 32 operations to one document in order, in a single transaction. Use setTitle for a document, page or step title. Combine it with text, layout, step, narration, timing, block or asset edits. The operation schema is the same as DocumentChange. The workspace reads the current source, preflights and saves through the shared authoring transaction/history, and returns saved-source verification plus reported editor/preview synchronization. No separate capability, plan, apply or readback calls are needed. Pass source from a prior read to reject stale intent; an interleaving save always returns409 without retrying. No file changes, full-document replacement, compilation or paid service. After a lost response inspect current content before repeating a write.',
     inputSchema: { type: 'object', additionalProperties: false, properties: { ...common, operations: { type: 'array', minItems: 1, maxItems: 32, items: { $ref: '#/$defs/DocumentOperation' } } }, required: ['operations'], $defs },
     run: async call => edit(call, await open(call), call.args.operations as DocumentEditOperation[]),
   },

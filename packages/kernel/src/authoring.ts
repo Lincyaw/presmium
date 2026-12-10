@@ -25,6 +25,10 @@ export const DOCUMENT_CHANGE_JSON_SCHEMA: Schema = {
       operation('moveBlock', { blockId: id, sectionId: id, parentId: id, index }, ['blockId', 'sectionId', 'index']),
       operation('deleteBlock', { blockId: id }),
       operation('updateText', { blockId: id, content: { type: 'array', items: ref('RichTextNode') } }),
+      operation('setTitle', {
+        target: { oneOf: [object({ kind: { const: 'document' } }), object({ kind: { const: 'page' }, id }), object({ kind: { const: 'step' }, id })] },
+        title: DOCUMENT_PAGE_DUPLICATION_SCHEMA.properties.title,
+      }),
       operation('updateSection', { sectionId: id, title: { type: 'string' }, layout: ref('Layout') }, ['sectionId']),
       operation('setStepState', { stepId: id, visuals: { type: 'array', items: ref('Visual') }, inherits: id }, ['stepId', 'visuals']),
       operation('setNarration', { narration: ref('Narration'), stepId: id, index }, ['narration']),

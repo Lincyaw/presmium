@@ -109,6 +109,16 @@ export function applyDocumentOperations(source: PresmiumDocument, operations: re
         value.content = structuredClone(operation.content)
         break
       }
+      case 'setTitle': {
+        const target = operation.target
+        switch (target.kind) {
+          case 'document': document.metadata.title = operation.title; break
+          case 'page': section(target.id).title = operation.title; break
+          case 'step': step(target.id).title = operation.title; break
+          default: throw new Error('document-operation-unsupported')
+        }
+        break
+      }
       case 'updateSection': {
         const value = section(operation.sectionId)
         if (operation.title !== undefined) value.title = operation.title

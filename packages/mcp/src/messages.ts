@@ -36,7 +36,7 @@ export interface McpMessages {
   tool(name: string): string
   change: {
     at(page: number, title: string, what: string): string
-    what: Record<'text' | 'image' | 'code' | 'component' | 'container' | 'insert' | 'move' | 'delete' | 'update' | 'section' | 'step' | 'script' | 'timing' | 'asset', string>
+    what: Record<'text' | 'image' | 'code' | 'component' | 'container' | 'insert' | 'move' | 'delete' | 'update' | 'section' | 'step' | 'script' | 'timing' | 'asset' | 'documentTitle' | 'pageTitle' | 'stepTitle', string>
     document: string
     files(count: number): string
     more(count: number): string
@@ -86,7 +86,7 @@ export const MCP_MESSAGES: Record<Locale, McpMessages> = {
     tool: name => `使用工具“${name}”`,
     change: {
       at: (page, title, what) => `第 ${page} 页${title ? `“${title}”` : ''}：${what}`,
-      what: { text: '插入文字', image: '插入图片', code: '插入代码', component: '插入组件', container: '插入分栏或标签页', insert: '插入内容块', move: '移动内容块', delete: '删除内容块', update: '修改文字', section: '修改页面标题或版式', step: '修改步骤的显示', script: '修改讲稿', timing: '修改时间', asset: '替换素材' },
+      what: { text: '插入文字', image: '插入图片', code: '插入代码', component: '插入组件', container: '插入分栏或标签页', insert: '插入内容块', move: '移动内容块', delete: '删除内容块', update: '修改文字', section: '修改页面标题或版式', step: '修改步骤的显示', script: '修改讲稿', timing: '修改时间', asset: '替换素材', documentTitle: '修改文稿标题', pageTitle: '修改页面标题', stepTitle: '修改步骤标题' },
       document: '整份文稿将被替换',
       files: count => `修改 ${count} 个代码或素材文件`,
       more: count => `另有 ${count} 项修改`,
@@ -132,7 +132,7 @@ export const MCP_MESSAGES: Record<Locale, McpMessages> = {
     tool: name => `Use Tool “${name}”`,
     change: {
       at: (page, title, what) => `Page ${page}${title ? ` “${title}”` : ''}: ${what}`,
-      what: { text: 'insert text', image: 'insert a picture', code: 'insert code', component: 'insert a component', container: 'insert columns or tabs', insert: 'insert a block', move: 'move a block', delete: 'delete a block', update: 'change text', section: 'change the page title or layout', step: 'change what a step shows', script: 'change the script', timing: 'change the timing', asset: 'replace an asset' },
+      what: { text: 'insert text', image: 'insert a picture', code: 'insert code', component: 'insert a component', container: 'insert columns or tabs', insert: 'insert a block', move: 'move a block', delete: 'delete a block', update: 'change text', section: 'change the page title or layout', step: 'change what a step shows', script: 'change the script', timing: 'change the timing', asset: 'replace an asset', documentTitle: 'change the document title', pageTitle: 'change the page title', stepTitle: 'change the step title' },
       document: 'The whole document is replaced',
       files: count => `Change ${count} ${count === 1 ? 'code or asset file' : 'code or asset files'}`,
       more: count => `and ${count} more ${count === 1 ? 'change' : 'changes'}`,
@@ -587,7 +587,11 @@ export function documentChangeSummary(t: McpMessages, change: DocumentChange, co
   if (change.replacement) parts.push(t.change.document)
   const byPage = new Map<string | undefined, string[]>()
   for (const op of change.operations ?? []) {
-    const [section, what] = op.type === 'insertBlock' ? [op.sectionId, t.change.what[op.block.type in t.change.what ? op.block.type as 'text' : 'insert']]
+    const titleTarget = op.type === 'setTitle' ? op.target : undefined
+    const [section, what] = titleTarget?.kind === 'document' ? [undefined, t.change.what.documentTitle]
+      : titleTarget?.kind === 'page' ? [titleTarget.id, t.change.what.pageTitle]
+      : titleTarget?.kind === 'step' ? [stepPage(titleTarget.id), t.change.what.stepTitle]
+      : op.type === 'insertBlock' ? [op.sectionId, t.change.what[op.block.type in t.change.what ? op.block.type as 'text' : 'insert']]
       : op.type === 'moveBlock' ? [op.sectionId, t.change.what.move]
         : op.type === 'deleteBlock' ? [pageOf.get(op.blockId), t.change.what.delete]
           : op.type === 'updateText' ? [pageOf.get(op.blockId), t.change.what.update]

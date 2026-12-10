@@ -296,6 +296,7 @@ export type DocumentEditOperation =
   | { type: 'moveBlock', blockId: BlockId, sectionId: SectionId, parentId?: BlockId, index: number }
   | { type: 'deleteBlock', blockId: BlockId }
   | { type: 'updateText', blockId: BlockId, content: RichTextNode[] }
+  | { type: 'setTitle', target: { kind: 'document' } | { kind: 'page', id: SectionId } | { kind: 'step', id: StepId }, title: string }
   | { type: 'updateSection', sectionId: SectionId, title?: string, layout?: Layout }
   | { type: 'setStepState', stepId: StepId, visuals: VisualState[], inherits?: StepId }
   | { type: 'setNarration', narration: Narration, stepId?: StepId, index?: number }

@@ -37,6 +37,7 @@ presmium mcp tools --json                              # complete live tool defi
 presmium mcp call list_documents
 presmium mcp call operations '{"query":"project"}'
 presmium mcp call read_operation '{"operation":"get_project_capabilities"}'
+presmium mcp call edit_document '{"operations":[{"type":"setTitle","target":{"kind":"document"},"title":"Optics"},{"type":"setTitle","target":{"kind":"page","id":"intro"},"title":"Light"}]}'
 presmium mcp call rename_page '{"section":1,"title":"New title"}'
 presmium mcp call capture_slides '{"document":"intro","section":"p-problem"}' --out shots
 ```

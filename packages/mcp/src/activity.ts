@@ -9,10 +9,11 @@ export function activityTargets(args: Record<string, unknown>, document?: Presmi
   const targets: AgentActivityTarget[] = []
   for (const value of values) {
     if (!isRecord(value)) continue
-    const page = value.sectionId ?? value.section
+    const titled = value.type === 'setTitle' && isRecord(value.target) ? value.target : undefined
+    const page = titled?.kind === 'page' ? titled.id : value.sectionId ?? value.section
     const section = typeof page === 'number' ? document?.sectionOrder[page - 1]
       : typeof page === 'string' && document && !document.sections[page] && /^\d+$/.test(page) ? document.sectionOrder[Number(page) - 1] : id(page)
-    const step = id(value.stepId) ?? (typeof value.step === 'number' && section ? document?.sections[section]?.stepOrder[value.step] : undefined)
+    const step = id(titled?.kind === 'step' ? titled.id : value.stepId) ?? (typeof value.step === 'number' && section ? document?.sections[section]?.stepOrder[value.step] : undefined)
     const target = { section: section ?? (step ? document?.steps[step]?.sectionId : undefined), block: id(value.blockId ?? value.block), step }
     if (Object.values(target).some(Boolean) && !targets.some(other => JSON.stringify(other) === JSON.stringify(target))) targets.push(target)
     if (targets.length >= 16) break

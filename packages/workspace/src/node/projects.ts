@@ -97,7 +97,7 @@ export function createProjectAuthoring(options: { config: WorkspaceConfig, opera
         if (!operation.title) throw new RequestError(400, 'project-title-required')
         const admission = (async () => {
           const before = await documentEditor!.read(operation.dir, caller.member), source = sourceOf(before)
-          const change: DocumentChange = { id: 'project-title:' + randomUUID(), baseDocumentVersion: source.version, replacement: { ...before.content, metadata: { ...before.content.metadata, title: operation.title } } }
+          const change: DocumentChange = { id: 'project-title:' + randomUUID(), baseDocumentVersion: source.version, operations: [{ type: 'setTitle', target: { kind: 'document' }, title: operation.title }] }
           const canonical = await documentEditor!.plan(operation.dir, change, caller.member)
           authorize(caller, operation)
           const draft = { id: request.id, planId: randomUUID(), operation, observation: { configuration: projectConfiguration(config) }, source, documentId: source.documentId, expiresAt: canonical.expiresAt, impact: { added: [operation.dir], removed: [], files: 1, bytes: Buffer.byteLength(JSON.stringify(before.content)), referenceDocuments: [] as string[], referencePolicy: 'preserve-or-refuse' as const } }
