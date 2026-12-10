@@ -1,5 +1,16 @@
 # @lincyaw/cli
 
+## 1.0.0-rc.167
+
+### Patch Changes
+
+- Updated dependencies [e729fd5]
+  - @lincyaw/kernel@1.0.0-rc.167
+  - @lincyaw/skills@1.0.0-rc.167
+  - @lincyaw/server@1.0.0-rc.167
+  - @lincyaw/workspace@1.0.0-rc.167
+  - @lincyaw/compiler@1.0.0-rc.167
+
 ## 1.0.0-rc.166
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.166
+
+### Patch Changes
+
+- e729fd5: Replace the public MCP tool catalog with find, read, edit and run. Use returned object references across calls, discover actions per object and read build jobs by reference. Update Studio, CLI and plugin discovery to the same breaking contract.
+- Updated dependencies [e729fd5]
+  - @lincyaw/mcp@1.0.0-rc.167
+  - @lincyaw/kernel@1.0.0-rc.167
+  - @lincyaw/skills@1.0.0-rc.167
+  - @lincyaw/cli@1.0.0-rc.167
+
 ## 0.2.0-rc.165
 
 ### Patch Changes

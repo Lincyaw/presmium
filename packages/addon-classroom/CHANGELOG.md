@@ -1,5 +1,9 @@
 # @lincyaw/addon-classroom
 
+## 1.0.0-rc.167
+
+No changes in this release.
+
 ## 1.0.0-rc.166
 
 No changes in this release.

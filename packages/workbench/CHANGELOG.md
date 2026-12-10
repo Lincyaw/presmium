@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.169
+
+### Patch Changes
+
+- Updated dependencies [e729fd5]
+  - @lincyaw/kernel@1.0.0-rc.167
+  - @lincyaw/design@1.0.0-rc.167
+
 ## 0.2.0-rc.168
 
 ### Patch Changes
