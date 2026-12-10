@@ -1,5 +1,14 @@
 # @lincyaw/skills
 
+## 1.0.0-rc.166
+
+### Patch Changes
+
+- f6a3a04: Motion scenes take their playback pace from the document: `metadata.presmium["presmium.motion"].stateDuration` (`"1s"`, `800`), inherited down the document tree, plays every state into that length while the timeline keeps the definition's `data.durations`, so no beat is cut. `presmium check` warns about a value that is not a positive duration.
+- 97df936: Edit document, page and step titles with the same setTitle operation. Combine title and content changes in a single version-checked save through edit_document.
+- Updated dependencies [97df936]
+  - @lincyaw/kernel@1.0.0-rc.166
+
 ## 1.0.0-rc.165
 
 ### Patch Changes

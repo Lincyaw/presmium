@@ -1,5 +1,11 @@
 # @lincyaw/kernel
 
+## 1.0.0-rc.166
+
+### Patch Changes
+
+- 97df936: Edit document, page and step titles with the same setTitle operation. Combine title and content changes in a single version-checked save through edit_document.
+
 ## 1.0.0-rc.165
 
 No changes in this release.

@@ -1,5 +1,11 @@
 # @lincyaw/addon-motion
 
+## 1.0.0-rc.166
+
+### Patch Changes
+
+- f6a3a04: Motion scenes take their playback pace from the document: `metadata.presmium["presmium.motion"].stateDuration` (`"1s"`, `800`), inherited down the document tree, plays every state into that length while the timeline keeps the definition's `data.durations`, so no beat is cut. `presmium check` warns about a value that is not a positive duration.
+
 ## 1.0.0-rc.165
 
 No changes in this release.

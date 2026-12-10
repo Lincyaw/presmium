@@ -1,5 +1,17 @@
 # @lincyaw/language-server
 
+## 1.0.0-rc.166
+
+### Patch Changes
+
+- Updated dependencies [97df936]
+  - @lincyaw/kernel@1.0.0-rc.166
+  - @lincyaw/cli@1.0.0-rc.166
+  - @lincyaw/compiler@1.0.0-rc.166
+  - @lincyaw/host@1.0.0-rc.166
+  - @lincyaw/viewer@1.0.0-rc.166
+  - @lincyaw/web@1.0.0-rc.166
+
 ## 1.0.0-rc.165
 
 ### Patch Changes
