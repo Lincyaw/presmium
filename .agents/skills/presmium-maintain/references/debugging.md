@@ -85,6 +85,7 @@ Rules for judging:
   bundle metadata. A newer launcher must hand over an older host before reuse. Verify an existing stdio client survives
   the switch, an active execution finishes, asynchronous plugin cleanup releases the lease before replacement, and no
   business request is replayed. Unversioned legacy hosts use authenticated graceful process shutdown.
+- For freezes during external agent edits, start a separate MCP client before opening the document and keep editing through startup. Compare direct file writes with MCP edits, sample the browser main thread, and verify target decorations appear and clear while the editor continues to respond.
 - After an upgrade, verify on the author's actual workspace copy (old `@lincyaw/slidev-addon-*` imports map
   to `@lincyaw/addon-*`). Never delete their copy, rewrite their sources or externalize modules to pass.
 

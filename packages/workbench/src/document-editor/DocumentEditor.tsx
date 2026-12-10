@@ -110,14 +110,15 @@ export function DocumentEditor(props: DocumentEditorProps) {
   active.current = projection
   current.current = props
   useEffect(() => {
-    const root = editor.current?.prosemirrorView.dom
-    if (!root || !props.agentActivities?.length) return
-    let unmark = () => {}
-    const paint = () => { unmark(); unmark = markAgentTargets(root, active.current, current.current.document, current.current.agentActivities ?? []) }
+    const view = editor.current?.prosemirrorView
+    if (!view) return
+    const activities = props.agentActivities ?? []
+    const paint = () => markAgentTargets(view, projection, current.current.document, activities)
     paint()
+    if (!activities.length) return
     const observer = new MutationObserver(paint)
-    observer.observe(root, { childList: true, subtree: true })
-    return () => { observer.disconnect(); unmark() }
+    observer.observe(view.dom, { childList: true, subtree: true })
+    return () => observer.disconnect()
   }, [props.agentActivities, projection, props.version])
   const cancelFocus = () => { if (focusFrame.current !== undefined) cancelAnimationFrame(focusFrame.current); focusFrame.current = undefined }
   const reportPosition = () => {
