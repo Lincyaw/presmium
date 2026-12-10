@@ -12,6 +12,7 @@ import {
   useStep,
   useStepScope,
   useStepTime,
+  useSectionConfig,
   useStaticRender,
   useStore,
   useViewRole,
@@ -22,8 +23,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { SceneProps } from '../../components/PmScene.tsx'
 import {
+  MOTION_ID,
   MOTION_MESSAGES,
   pacedTimelinePosition,
+  stateDuration,
   stepStarts,
   voicedDurations,
 } from '../domain/index.ts'
@@ -75,15 +78,19 @@ export default function SceneView(props: SceneProps) {
   const hostStep = useStep()
   const cursor = useCursor()
   const expanded = scope.localPreview === true || !Number.isFinite(hostStep)
-  // While a narrated lecture plays the slide, a state lasts until the voice of the first step that shows it ends, so
-  // that beats placed as fractions of a state follow the voice; elsewhere the scene keeps its authored durations.
+  // How long each state plays. The document's motion settings may give one length for every state (`stateDuration`,
+  // inherited down the document tree like any plugin setting); while a narrated lecture plays the slide, a state lasts
+  // until the voice of the first step that shows it ends, so that beats placed as fractions of a state follow the voice.
+  // Otherwise the scene keeps its authored durations.
+  const configured = stateDuration(useSectionConfig(MOTION_ID))
+  const paced = typeof configured === 'number' && !expanded ? authored.map(() => configured) : authored
   const stepLength = useDrivenStepLength()
   const playbackDurations = stepLength && !expanded
-    ? voicedDurations(authored, (k) => {
+    ? voicedDurations(paced, (k) => {
         const step = scope.step(k)
         return step < 0 ? undefined : stepLength(cursor.slide, step)
       })
-    : authored
+    : paced
   // Build on at least the authored state budget, then map each driven state independently to playback time.
   // Short voice clips speed up existing fixed-length tweens without cutting their end or shifting later states.
   const durations = authored.map((duration, k) => Math.max(duration, playbackDurations[k]!))

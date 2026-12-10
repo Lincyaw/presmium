@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { deckLocale, docBlocks } from '@lincyaw/kernel'
 import type { PresmiumNodePlugin } from '@lincyaw/kernel'
-import { MOTION_ID, MOTION_MESSAGES, SCENES_DIR } from '../domain/index.ts'
+import { MOTION_ID, MOTION_MESSAGES, SCENES_DIR, STATE_DURATION, stateDuration } from '../domain/index.ts'
 import { deckScenes, sceneName, SCENES_MODULE, scenesModule, SYNCED_SCENES, syncedSceneName } from './scenes.ts'
 
 const { version } = createRequire(import.meta.url)('../../package.json') as { version: string }
@@ -35,6 +35,9 @@ const plugin: PresmiumNodePlugin = {
         else node.props.scene = scene
         if (other !== undefined) synced[other] = node.definition.file
       }
+      const settings = doc.config.presmium[MOTION_ID]
+      if (stateDuration(typeof settings === 'object' && settings !== null ? settings as Record<string, unknown> : undefined) === null)
+        ctx.report({ checkId: MOTION_ID, severity: 'warning', message: text.stateDuration(JSON.stringify((settings as Record<string, unknown>)[STATE_DURATION])) })
       if (Object.keys(synced).length) {
         const own = doc.config.presmium[MOTION_ID]
         doc.config.presmium[MOTION_ID] = { ...(typeof own === 'object' && own !== null ? own : {}), [SYNCED_SCENES]: synced }

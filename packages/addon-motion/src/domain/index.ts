@@ -45,5 +45,25 @@ export function voicedDurations(durations: readonly number[], voiced: (state: nu
   })
 }
 
+/** The setting, in the plugin's settings (`metadata.presmium["presmium.motion"]`), that paces every scene of a document. */
+export const STATE_DURATION = 'stateDuration'
+
+/**
+ * How long each state of a scene plays when no narrated voice paces it, from the plugin's settings: a number of
+ * milliseconds, or a duration such as `"1s"` or `"800ms"`. The settings follow the document tree like any plugin's
+ * (workspace `defaults:`, then the parent documents, the document and the page), so one value paces a whole deck or a
+ * whole workspace. `undefined` when it is not set; `null` when it is set to something that is not a duration.
+ */
+export function stateDuration(settings: Readonly<Record<string, unknown>> | undefined): number | null | undefined {
+  const value = settings?.[STATE_DURATION]
+  if (value === undefined) return undefined
+  if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : null
+  if (typeof value !== 'string') return null
+  const match = /^(\d+(?:\.\d+)?)\s*(ms|s)?$/.exec(value.trim())
+  if (!match) return null
+  const ms = match[2] === 'ms' ? Number(match[1]) : Number(match[1]) * 1000
+  return ms > 0 ? Math.round(ms) : null
+}
+
 export { MOTION_MESSAGES } from './messages.ts'
 export type { MotionMessages } from './messages.ts'

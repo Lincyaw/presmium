@@ -104,6 +104,8 @@ IRDocument ──► web · slides（同一查看器）· notebook · lecture �
 
 `Definition` 记录 `kind`、`schemaVersion`、实现引用（`file`、`module`、`plugin`）、参数 Schema、公开状态 `states` 与插件数据 `data`。实例只存自己的参数；改定义影响全部引用。命名状态按声明顺序派生局部步号，`legacyIndex` 只在迁移时显式保留原数字索引。组件升级移除状态或改变参数契约时产生绑定诊断。文件实现的运行节点保留 `definition.kind`，由插件编译步骤转换对应的定义种类；动画场景的路径、组件选择与步骤参数由动画插件处理。
 
+动画场景定义的 `data.durations` 是每个状态在时间线上的长度，场景按它编排动作。播放时每个状态占多长由动画插件的设置 `metadata.presmium["presmium.motion"].stateDuration` 决定（毫秒数，或 `"1s"`、`"800ms"` 这样的时长）：时间线仍按 `data.durations` 构建，播放时把每个状态按比例压进或放进这个长度，因此任何动作都不会被截断，场景代码也不需要改。它和其他插件设置一样沿 2.1.2 节的链继承（工作区 `defaults:`、上级文稿、文稿，再到页面的 `config`），一个值可以统一一整份文稿或整个工作区的动画节奏。讲授中有配音的步骤仍由配音长度决定（第 6 节）；阅读页的连续预览与 Studio 的本地预览按 `data.durations` 播放。值不是正的时长时，`presmium check` 报告警告，场景按 `data.durations` 播放。
+
 ### 2.11 讲授编排
 
 `Production` 是作者时序的唯一来源：

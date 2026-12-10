@@ -11,6 +11,7 @@ export interface MotionMessages {
   scrub: string
   defaultExport: string
   scenePath: string
+  stateDuration(value: string): string
 }
 
 export const MOTION_MESSAGES: Record<Locale, MotionMessages> = {
@@ -25,6 +26,7 @@ export const MOTION_MESSAGES: Record<Locale, MotionMessages> = {
     scrub: '动画进度',
     defaultExport: '动画场景文件必须提供默认导出。',
     scenePath: '动画场景必须使用 scenes/ 下支持的文件格式。',
+    stateDuration: value => `动画的 stateDuration 必须是正的毫秒数或时长（如 “1s”、“800ms”），现在是 ${value}；已按场景自己的时长播放。`,
   },
   en: {
     steps: 'Animation steps',
@@ -37,5 +39,6 @@ export const MOTION_MESSAGES: Record<Locale, MotionMessages> = {
     scrub: 'Animation progress',
     defaultExport: 'Motion scene files require their default export.',
     scenePath: 'A motion scene must use a supported file below scenes/.',
+    stateDuration: value => `The animation stateDuration must be a positive number of milliseconds or a duration such as “1s” or “800ms”, not ${value}; scenes play at their own durations.`,
   },
 }
