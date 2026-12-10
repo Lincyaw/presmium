@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.168
+
+### Patch Changes
+
+- 7e2b295: 修复外部 AI 助手连续编辑文稿时，工作台因反复重绘目标高亮而卡死的问题。
+- @lincyaw/cli@1.0.0-rc.169
+  - @lincyaw/kernel@1.0.0-rc.169
+  - @lincyaw/mcp@1.0.0-rc.169
+  - @lincyaw/skills@1.0.0-rc.169
+
 ## 0.2.0-rc.167
 
 ### Patch Changes
