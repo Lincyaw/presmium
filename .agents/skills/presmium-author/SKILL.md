@@ -50,10 +50,10 @@ Connect with `presmium mcp <absolute-workspace-or-document-path>`. The native cl
 1. Use `find({})` to list documents. Use `read({})` for the active editor page and step. With several documents, take the directory from the document ref.
 2. Find pages with `find({ref:{type:"page"},query:"Light"})`. Use the returned ref for `read({ref})` or `edit({ref,action:"title",input:{title:"Optics"}})`. Keeping the returned source pins the edit to what you read.
 3. For several related changes use **edit document/change** with `input.operations`. For a reviewed operation, preview it and apply its returned plan after reviewing the affected content. After a conflict or lost response, read the saved state before another edit.
-4. For outputs use **run build/start** with `input.to`, then pass a returned job ref to `read` for progress. Use **run capture/slides** for visual inspection.
+4. For outputs use **run build/start** with `input.to`, then pass a returned job ref to `read` for progress. To screenshot the first slide at step 0, call `run({ref:{type:"capture"},action:"slides",input:{section:"1",steps:[0]}})`. Use `reading` for a reading page or `overview` for a contact sheet.
 5. Discover other objects with `find({describe:true,query:"voice"})`. Add `ref:{type}` to see its actions, and `verb` and `action` to inspect inputs. Each action enforces its own approval. Generated audio and its adoption are separate steps.
 
-Scripts use the same JSON, for example `presmium mcp call find '{"ref":{"type":"page"}}'`. Use `--out <dir>` on a capture to save its images.
+Scripts use the same JSON. See the [screenshot commands](references/assistance.md#screenshots) to save PNGs from a running workspace.
 
 Paths in `edit document/preview.change.fileChanges`, source tools and workspace media imports are relative to the workspace root, including the document directory: with `document: "papers/re-search"`, a scene file change uses `papers/re-search/scenes/story.ts` and an image import uses `papers/re-search/figures/result.png`. Files must remain within the selected document's scope; stage external cache figures there or use a ready upload. A definition's implementation path inside `index.pmd` remains document-relative (`scenes/story.ts`).
 

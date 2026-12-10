@@ -39,7 +39,7 @@ syntax or Markdown fallback.
 
 Skills live in `.agents/skills`; `.claude/skills` links to it and `AGENTS.md` to `CLAUDE.md`. The author,
 animate, figure, develop and paper-to-Xiaohongshu workflow skills are packed into `@lincyaw/skills`, registered by Studio and exposed by
-MCP (`list_skills`, `read_skill`, `presmium://skills`); `presmium skills install <dir>` installs missing
+MCP (`find({ref:{type:"skill"}})`, then `read({ref})`, or `presmium://skills`); `presmium skills install <dir>` installs missing
 ones. New projects get those listed in `packages/create-presmium/src/templates.ts`. Shipped skills are
 self-contained (no `docs/`, `packages/`, `scripts/` or `e2e/` references); `presmium-maintain` is not
 shipped. Update skills in the same change as the commands they describe. `scripts/check-skills.mjs` checks

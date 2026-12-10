@@ -279,9 +279,9 @@ source. Authoring-window errors go to `diagnostics/authoring` without waiting fo
 - A new warning appears, clears on recovery and stays within its document.
 - The workbench shows a plain message with raw text under "Details". "Let AI fix it" and comments go to the
   current session through `packages/dsh/src/client/agent-requests.ts` and keep the input draft.
-- Agent tools differ: `get_diagnostics` (reported snapshot), `check_document` (explicit compile and checks),
-  `get_outputs` (build results), `get_runtime` (what browsers reported through the host `STATUS` service);
-  in dsh they are prefixed `presmium__`. No browser feedback does not mean success.
+- Use **read diagnostics/get** for the reported snapshot, **run diagnostics/check** to compile and check,
+  **read presentation/outputs** for compiled outputs and **read window/runtime** for browser reports from
+  the host `STATUS` service. In DSH the tool names are `presmium__read` and `presmium__run`.
 
 ## What dsh tells the agent
 
