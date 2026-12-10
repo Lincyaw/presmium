@@ -1,5 +1,12 @@
 # @lincyaw/skills
 
+## 1.0.0-rc.168
+
+### Patch Changes
+
+- e76a2cb: Show how to capture slides, reading pages and overview sheets with MCP or the CLI. Update plugin, voiceover and history examples for the object-based tools.
+- @lincyaw/kernel@1.0.0-rc.168
+
 ## 1.0.0-rc.167
 
 ### Patch Changes

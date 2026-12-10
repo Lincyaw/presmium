@@ -1,5 +1,9 @@
 # @lincyaw/addon-exec-wasi
 
+## 1.0.0-rc.168
+
+No changes in this release.
+
 ## 1.0.0-rc.167
 
 No changes in this release.

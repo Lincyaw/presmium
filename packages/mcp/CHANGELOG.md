@@ -1,5 +1,14 @@
 # @lincyaw/mcp
 
+## 1.0.0-rc.168
+
+### Patch Changes
+
+- Updated dependencies [e76a2cb]
+  - @lincyaw/skills@1.0.0-rc.168
+  - @lincyaw/compiler@1.0.0-rc.168
+  - @lincyaw/kernel@1.0.0-rc.168
+
 ## 1.0.0-rc.167
 
 ### Patch Changes
