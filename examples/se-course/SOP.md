@@ -99,7 +99,7 @@ storyboard 写到 agent 不需要猜的程度，以下内容缺一不可：
 2. `node tools/check-slides.mjs` 检查五种屏幕尺寸，要求零错误、零警告。
 3. `node tools/check-slides.mjs --sizes 1280x720 --interact` 逐个点击控件再查一遍。
 4. `node tools/check-transitions.mjs` 逐次翻页、逐帧检查，要求零错误。再用 `node tools/film.mjs` 拍每一步的真实播放，一行一步，逐张看先后顺序和闪烁。
-5. 用 `capture_overview` 截全部步骤，交给通读者。通读者只看画面和讲稿，报告按严重程度排序。
+5. 用 `run capture/overview` 截全部步骤，交给通读者。通读者只看画面和讲稿，报告按严重程度排序。
 6. 按 3.9 处理通读意见，然后重跑 1 到 4。
 
 ### 3.9 处理通读意见
@@ -208,8 +208,8 @@ storyboard 写到 agent 不需要猜的程度，以下内容缺一不可：
 
 | 会骗人的检查 | 事实 |
 |---|---|
-| `check_document` 零发现 | 不看页面代码，也不看画面 |
-| `capture_slides` 带 `at` | 组件只返回静帧 |
+| `run diagnostics/check` 零发现 | 不看页面代码，也不看画面 |
+| `run capture/slides` 带 `at` | 组件只返回静帧 |
 | 静帧一致 | 看不到动画中的闪烁和错位 |
 | `data-position` 有值 | 不说明画面正确 |
 | 没有失败过的检查 | 不说明问题，先用坏页面让它失败一次 |

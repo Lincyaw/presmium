@@ -131,7 +131,7 @@ export const EDITING_TOOLS: ToolSpec[] = [
         return [text]
       })
       if (context.section.title.length > 160 || (context.step.title?.length ?? 0) > 160 || (focus?.quote ?? focus?.excerpt ?? '').length > 500) truncated = true
-      return { document: opened.document, page: context.page, pageId: context.section.id, title: context.section.title.slice(0, 160), step: context.stepIndex, stepId: context.step.id,
+      return { document: opened.document, source: opened.source, page: context.page, pageId: context.section.id, title: context.section.title.slice(0, 160), step: context.stepIndex, stepId: context.step.id,
         ...context.editor ? { editor: context.editor } : {},
         blocks: context.step.visuals.slice(0, 12).map(visual => ({ id: visual.blockId, type: opened.current.content.blocks[visual.blockId]?.type })), narrationIds,
         ...context.step.title ? { stepTitle: context.step.title.slice(0, 160) } : {}, narration,
@@ -160,10 +160,10 @@ export const EDITING_TOOLS: ToolSpec[] = [
   {
     name: 'rename_page', kind: 'operate', structured: true,
     description: 'Rename one page by its 1-based number or stable ID and new title. The host validates and saves once, returning a short receipt. Optional source pins an earlier read; details:true exposes diagnostics. After a lost reply, read current state before retrying.',
-    inputSchema: { type: 'object', additionalProperties: false, properties: { ...common, section, title: fields.title }, required: ['section', 'title'] },
+    inputSchema: { type: 'object', additionalProperties: false, properties: { ...common, section, title: fields.title }, required: ['title'] },
     run: async call => {
       const opened = await open(call), section = call.args.section
-      const sectionId = typeof section === 'number' ? opened.current.content.sectionOrder[section - 1] : String(section)
+      const sectionId = section === undefined ? (await target(call, opened, true)).section.id : typeof section === 'number' ? opened.current.content.sectionOrder[section - 1] : String(section)
       if (!sectionId || !opened.current.content.sections[sectionId]) throw Object.assign(new Error('no-such-section'), { status: 404 })
       return edit(call, opened, [{ type: 'setTitle', target: { kind: 'page', id: sectionId }, title: String(call.args.title) }], sectionId)
     },

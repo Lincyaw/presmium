@@ -218,7 +218,7 @@ TODO：\`scenes/data/derive.py\` 算出的每个数字与论文值的对照；�
 - 节拍用 \`clock\` 的 \`T(k, f)\`：讲授时每个状态的时长就是这一步配音的长度，节拍跟着句子走。
 - 不用 SVG 的 \`id\` 和 \`url(#…)\`；颜色变化不补间 \`var()\` 或 \`color-mix()\`。
 - 只有协调者改 \`index.pmd\`、\`kit/\`、数据模块；每个 agent 只改分给自己的场景文件，保存前确认能编译。
-- 看结果用 \`pnpm exec presmium mcp call capture_slides '{"document":"${slug}","section":"p-<页>"}' --out <目录>\`，\`capture_overview\` 一次看全部页面。
+- 看结果用 \`pnpm exec presmium mcp call run '{"ref":{"type":"capture"},"action":"slides","input":{"document":"${slug}","section":"p-<页>"}}' --out <目录>\`，\`run capture/overview\` 一次看全部页面。
 
 ## J. 评审记录
 

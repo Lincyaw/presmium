@@ -2,7 +2,7 @@ import { realpathSync } from 'node:fs'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { relative, resolve, sep } from 'node:path'
 import { isInside } from '@lincyaw/kernel/node'
-import { connectPresmiumMcp } from '@lincyaw/mcp/client'
+import { connectPresmiumMcp, INVENTORY_URI } from '@lincyaw/mcp/client'
 import { errorMessage, isRecord } from '@lincyaw/kernel'
 import type { DiagnosticSnapshot, DocumentSummary } from '@lincyaw/kernel'
 import type { ListedTool, PresmiumMcpClient, PreparedMcpCall } from '@lincyaw/mcp/client'
@@ -82,7 +82,9 @@ export class BindingTools {
     while (this.#dirty && !this.#closed) {
       this.#dirty = false
       try {
-        const tools = await this.#client.tools()
+        const inventory = await this.#client.read(INVENTORY_URI)
+        if (!Array.isArray(inventory) || !inventory.every(tool => isRecord(tool) && typeof tool.name === 'string' && isRecord(tool.inputSchema))) throw new Error('invalid-host-operations')
+        const tools = inventory as ListedTool[]
         if (this.#closed || this.#dirty) continue
         this.error = undefined
         const signature = JSON.stringify(tools)

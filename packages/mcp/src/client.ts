@@ -2,12 +2,13 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import type { CallToolResult } from '@modelcontextprotocol/client'
 import { CallToolResultSchema } from '@modelcontextprotocol/core'
 import { DOCUMENT_AUDIO_MAX_BYTES, DOCUMENT_IMAGE_MAX_BYTES, MEDIA_UPLOAD_PATH, APPROVAL_KINDS, deckLocale, errorMessage, isRecord } from '@lincyaw/kernel'
-import type { ApprovalKind, MediaUpload, MediaUploadKind } from '@lincyaw/kernel'
+import type { AgentTool, ApprovalKind, MediaUpload, MediaUploadKind } from '@lincyaw/kernel'
 import { MCP_MESSAGES } from './messages.ts'
 import { TOOL_APPROVAL_META, TOOL_KIND_META, TOOL_UNOBSERVED_META, TOOL_WORKSPACE_META } from './tool-meta.ts'
 import { CLONE_PREPARATION_METHOD } from './clone-protocol.ts'
 
 export interface ListedTool {
+  object?: AgentTool['object']
   name: string
   description: string
   inputSchema: Record<string, unknown>
@@ -190,15 +191,8 @@ export async function connectPresmiumMcp(url: string, token: string, name = 'pre
     },
     async uploadMedia(document, kind, file, signal) {
       if (closed) throw new Error('media-upload-unavailable')
-      let named = false, cursor: string | undefined
-      do {
-        const page = await client.listTools(cursor ? { cursor } : undefined)
-        named = page.tools.some(tool => tool.name === 'prepare_media_upload')
-        if (named || page.tools.some(tool => tool.name === 'read_operation')) break
-        cursor = page.nextCursor
-      } while (cursor)
       const request = async (args: Record<string, unknown>): Promise<MediaUpload> => {
-        const response = await client.callTool({ name: named ? 'prepare_media_upload' : 'read_operation', arguments: named ? { document, ...args } : { operation: 'prepare_media_upload', arguments: { document, ...args } } }, { signal, timeout: CALL_TIMEOUT_MS })
+        const response = await client.callTool({ name: 'run', arguments: { ref: { type: 'upload', document }, action: 'prepare', input: args } }, { signal, timeout: CALL_TIMEOUT_MS })
         const value = response.structuredContent ?? JSON.parse(response.content.filter(part => part.type === 'text').map(part => part.text).join('\n'))
         if (response.isError) throw new Error(isRecord(value) && isRecord(value.error) && typeof value.error.code === 'string' ? value.error.code : 'media-upload-unavailable')
         if (!isRecord(value) || typeof value.upload !== 'string' || typeof value.url !== 'string' || value.kind !== kind) throw new Error('media-upload-unavailable')
@@ -291,7 +285,7 @@ export function describeOperation(tool: string, args: Record<string, unknown>, l
   }
 }
 
-export { compactToolCatalog, queryToolCatalog, resolveCatalogCall } from './tool-catalog.ts'
+export { objectTools, describeObjects, resolveCatalogCall, operationCall, validateArguments, INVENTORY_URI } from './tool-catalog.ts'
 export type { CatalogCall } from './tool-catalog.ts'
 
 export { isOrdinaryMediaCall, prepareMediaArguments, mediaResult } from './media-input.ts'

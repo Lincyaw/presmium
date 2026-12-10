@@ -1,66 +1,203 @@
+import { AUTHORING_WINDOW_ACTIONS, DOCUMENT_PAGE_DUPLICATION_SCHEMA, DOCUMENT_PART_QUERY_SCHEMA, isRecord } from '@lincyaw/kernel'
 import { fromJsonSchema } from '@modelcontextprotocol/server'
 import type { JsonSchemaType } from '@modelcontextprotocol/server'
 import type { ListedTool } from './client.ts'
-import { compactSchema, schemaArguments, schemaInputChoices, selectSchemaVariant } from './schemas.ts'
+import { collections, objectRoutes } from './object-routes.ts'
+import type { Route, Verb } from './object-routes.ts'
+import { compactSchema, schemaArguments, selectSchemaVariant } from './schemas.ts'
 
-const COMMON = new Set(['get_context', 'rename_page', 'edit_narration', 'list_documents'])
-const KINDS = ['read', 'operate', 'spend', 'write', 'agent'] as const
-const dispatcher = (kind: ListedTool['kind']) => kind === 'operate' ? 'edit_operation' : `${kind}_operation`
-/** Discovery and dispatchers are registered only on the compact endpoint. */
-export const isCatalogTool = (name: string): boolean => name === 'operations' || KINDS.some(kind => dispatcher(kind) === name)
+type Args = Record<string, unknown>
 const failure = (message: string, status = 400) => Object.assign(new Error(message), { status })
-const QUERY_SCHEMA = { type: 'object', additionalProperties: false, properties: {
-  name: { type: 'string' }, query: { type: 'string' }, variant: { type: 'string', minLength: 1, maxLength: 200 }, schema: { type: 'boolean' }, offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 20 },
+const string = { type: 'string', minLength: 1, maxLength: 200 }
+const reference = { type: 'object', required: ['type'], additionalProperties: false, properties: {
+  type: string, document: { type: 'string', maxLength: 200 }, id: { oneOf: [{ type: 'string', minLength: 1, maxLength: 2048 }, { type: 'integer' }] },
+  scope: { const: 'workspace' }, revision: string, source: { type: 'object' }, plan: { type: 'object' }, request: { type: 'object' },
 } }
-const CALL_SCHEMA = { type: 'object', additionalProperties: false, properties: {
-  operation: { type: 'string', minLength: 1 }, arguments: { type: 'object', additionalProperties: true },
-}, required: ['operation'] }
+const input = { type: 'object', description: 'Fields for this action. Use find with describe:true to inspect them.' }
+const properties = { ref: reference, action: string, input }
+const schema = (fields: Args) => ({ type: 'object', additionalProperties: false, properties: fields })
+const descriptions: Record<Verb, string> = {
+  find: 'Find documents by default, or list objects of ref.type. Use query to search documents. describe:true lists object types or the actions on one type; add verb and action for its input. Reuse returned refs.',
+  read: 'Read one object by ref. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. Discover supported views with find.',
+  edit: 'Save a change to ref. Example: {ref:{type:"page",id:1},action:"title",input:{title:"Introduction"}}. Batch content edits with document/change. Use the source in returned refs to pin intent.',
+  run: 'Start work or control a session. For example use ref.type build with action start. Read the returned job ref for progress; pass the same ref with action cancel to request cancellation. Each action enforces its own approval.',
+}
+const verbs: Verb[] = ['find', 'read', 'edit', 'run']
+const schemas = { find: schema({ ...properties, query: string, describe: { type: 'boolean' }, verb: { enum: verbs }, variant: string, schema: { type: 'boolean' } }),
+  read: schema(properties), edit: schema(properties), run: schema(properties) }
+export const INVENTORY_URI = 'presmium://host/operations'
 
-/** One catalog definition for MCP and trusted Harness hosts; the complete inventory stays host-side. */
-export function compactToolCatalog(tools: readonly ListedTool[]): ListedTool[] {
-  return [{ name: 'operations', kind: 'read', description: 'Find operations by query, or inspect one by name. Generated summaries list variants; select variant for only that action’s arguments. Use schema:true for its full definition.', inputSchema: QUERY_SCHEMA },
-    ...KINDS.filter(kind => tools.some(tool => tool.kind === kind)).map(kind => ({ name: dispatcher(kind), kind,
-      description: `Run a discovered ${kind} operation. Its schema, permissions and approvals apply.`, inputSchema: CALL_SCHEMA })),
-    ...tools.filter(tool => COMMON.has(tool.name))]
+export function objectTools(tools: readonly ListedTool[]): ListedTool[] {
+  const routes = objectRoutes(tools)
+  return verbs.filter(verb => verb === 'find' || routes.some(route => route.verb === verb)).map(verb => ({
+    name: verb, description: descriptions[verb], inputSchema: schemas[verb], kind: verb === 'read' || verb === 'find' ? 'read' : 'operate',
+  }))
+}
+export async function validateArguments(schema: Args, args: unknown): Promise<Args> {
+  const result = await fromJsonSchema<Args>(compactSchema(schema) as JsonSchemaType)['~standard'].validate(args)
+  if (result.issues) throw Object.assign(failure('operation-arguments-invalid'), { detail: { issues: result.issues.slice(0, 3).map(issue => issue.message.slice(0, 200)) } })
+  return result.value
+}
+function bind(route: Route, ref: Args, input: Args): Args {
+  const args = { ...input }
+  if (route.operation === 'build' && args.wait === undefined) args.wait = false
+  const set = (field: string, value: unknown) => {
+    if (Object.hasOwn(args, field)) throw failure('object-reference-conflict')
+    args[field] = value
+  }
+  if ((ref.plan || ref.request) && (ref.id !== undefined || ref.source || ref.revision || ref.plan && ref.request)) throw failure('object-reference-conflict')
+  if (ref.scope !== undefined) {
+    if (route.type !== 'window') throw failure('object-reference-conflict')
+    if (route.operation === 'get_authoring_clients') set('scope', ref.scope)
+    else if (route.operation !== 'editor_action' || !isRecord(args.action) || !(AUTHORING_WINDOW_ACTIONS as readonly unknown[]).includes(args.action.type)) throw failure('object-action-unavailable', 404)
+  }
+  if (ref.document !== undefined) set('document', ref.document)
+  if (ref.plan !== undefined) {
+    const allowed = route.operation === 'apply_transcription_adoption' ? ['planId','source','candidate','draftRevision']
+      : route.operation === 'apply_project_change' ? ['planId','digest'] : route.operation === 'apply_document_change' ? ['planId'] : ['planId','digest','source']
+    if (!isRecord(ref.plan) || Object.keys(ref.plan).some(key => !allowed.includes(key))) throw failure('object-reference-conflict')
+    if (!['apply_page_change','apply_page_duplication','apply_authoring_action','apply_project_change','apply_transcription_adoption','apply_document_change'].includes(route.operation)) throw failure('object-reference-conflict')
+    const confirmation = args.confirmDeletion
+    if (confirmation !== undefined) delete args.confirmDeletion
+    const plan = { ...ref.plan, ...confirmation !== undefined ? { confirmDeletion: confirmation } : {} }
+    if (route.operation === 'apply_project_change' || route.operation === 'apply_document_change') {
+      for (const [key, value] of Object.entries(plan)) set(key, value)
+    } else set('request', plan)
+  }
+  if (ref.request !== undefined) {
+    if (route.type !== 'windowRequest' || !isRecord(ref.request) || Object.keys(ref.request).some(key => !['document','handle','clientId','epoch','requestId','scope'].includes(key))) throw failure('object-reference-conflict')
+    for (const [key, value] of Object.entries(ref.request)) set(key, value)
+  }
+  if (route.operation === 'plan_transcription_adoption' && ref.id !== undefined) {
+    if (!isRecord(args.draft) || args.draft.candidate !== undefined || !ref.revision || ref.source !== undefined) throw failure('object-reference-conflict')
+    return { ...args, draft: { ...args.draft, candidate: { id: ref.id, revision: ref.revision } } }
+  }
+  if (ref.source !== undefined) {
+    if (['plan_page_change','plan_page_duplication'].includes(route.operation)) {
+      if (!isRecord(args.request) || args.request.source !== undefined) throw failure('object-reference-conflict')
+      args.request = { ...args.request, source: ref.source }
+    } else set('source', ref.source)
+  }
+  if (ref.id !== undefined && route.operation === 'plan_page_duplication') {
+    if (!isRecord(args.request) || args.request.sectionId !== undefined) throw failure('object-reference-conflict')
+    return { ...args, request: { ...args.request, sectionId: ref.id } }
+  }
+  if (ref.id !== undefined && route.operation === 'plan_page_change') {
+    if (!isRecord(args.request) || !isRecord(args.request.action) || args.request.action.sectionId !== undefined || args.request.action.type === 'create') throw failure('object-reference-conflict')
+    return { ...args, request: { ...args.request, action: { ...args.request.action, sectionId: ref.id } } }
+  }
+  if (ref.revision !== undefined) set(route.type === 'file' ? 'version' : 'revision', ref.revision)
+  const collection = Object.hasOwn(collections, route.type) && collections[route.type]
+  if (route.action === 'title' && route.operation === 'edit_document') {
+    if (typeof args.title !== 'string' || route.type === 'step' && typeof ref.id !== 'string' || route.type === 'document' && ref.id !== undefined) throw failure('object-title-target-invalid')
+    const { title, ...rest } = args
+    if (Object.hasOwn(rest, 'operations')) throw failure('object-reference-conflict')
+    return { ...rest, operations: [{ type: 'setTitle', target: { kind: route.type, ...ref.id !== undefined ? { id: ref.id } : {} }, title }] }
+  }
+  if (collection && route.operation === 'get_document_outline') set('collection', collection)
+  if (collection && route.operation === 'read_document_part') {
+    if (typeof ref.id !== 'string') throw failure('object-id-required')
+    const { path, ...rest } = args
+    if (Object.hasOwn(rest, 'target')) throw failure('object-reference-conflict')
+    return { ...rest, target: { collection, id: ref.id, ...path !== undefined ? { path } : {} } }
+  }
+  if (ref.id !== undefined) {
+    if (!route.identity) throw failure('object-id-unexpected')
+    set(route.identity, route.identity === 'query' ? { id: ref.id } : ref.id)
+  }
+  return args
 }
 
-async function validate(schema: Record<string, unknown>, args: unknown): Promise<Record<string, unknown>> {
-  const parsed = await fromJsonSchema<Record<string, unknown>>(compactSchema(schema) as JsonSchemaType)['~standard'].validate(args)
-  if (parsed.issues) throw Object.assign(failure('operation-arguments-invalid'), { detail: { issues: parsed.issues.slice(0, 3).map(issue => issue.message.slice(0, 160)) } })
-  return parsed.value
+function defaultAction(verb: Verb, ref: Args, query: unknown): string {
+  switch (verb) {
+    case 'find': return query ? 'search' : 'list'
+    case 'edit': return 'change'
+    case 'run': return 'start'
+    case 'read':
+      if (ref.id !== undefined && ref.type === 'tree') return 'preview'
+      if (ref.id !== undefined && ref.type === 'presentation') return 'page'
+      return 'get'
+  }
 }
 
-export interface CatalogCall { tool: ListedTool, arguments: Record<string, unknown>, discovery?: true }
-/** Resolve before policy and again before dispatch. Arguments are never rewritten on the Harness execution. */
+export interface CatalogCall { tool: ListedTool, arguments: Args, discovery?: true }
 export async function resolveCatalogCall(tools: readonly ListedTool[], name: string, args: unknown): Promise<CatalogCall> {
-  if (name === 'operations') {
-    const tool = compactToolCatalog(tools)[0]!
-    return { tool, arguments: await validate(QUERY_SCHEMA, args ?? {}), discovery: true }
+  if (!verbs.includes(name as Verb)) throw failure('operation-unavailable', 404)
+  const verb = name as Verb
+  const wrapper = await validateArguments(schemas[verb], args ?? {})
+  if (verb === 'find' && wrapper.describe === true) {
+    return { tool: objectTools(tools)[0]!, arguments: wrapper, discovery: true }
   }
-  const kind = KINDS.find(kind => dispatcher(kind) === name)
-  let target = name, input = args ?? {}
-  if (kind) {
-    const wrapper = await validate(CALL_SCHEMA, input)
-    target = String(wrapper.operation); input = wrapper.arguments ?? {}
-  }
-  const tool = tools.find(tool => tool.name === target && (!kind || tool.kind === kind))
-  if (!tool) throw failure('operation-unavailable', 404)
-  return { tool, arguments: await validate(tool.inputSchema, input) }
+  if (wrapper.verb || wrapper.variant || wrapper.schema) throw failure('object-description-required')
+  const current = verb === 'read' && tools.some(tool => tool.name === 'get_context')
+  const ref = isRecord(wrapper.ref) ? wrapper.ref : { type: current ? 'current' : verb === 'read' ? 'presentation' : 'document' }
+  const action = wrapper.action ?? defaultAction(verb, ref, wrapper.query)
+  const matches = objectRoutes(tools).filter(item => item.type === ref.type && item.verb === verb && item.action === action)
+  const route = matches[0]
+  if (matches.length !== 1 || !route) throw failure('object-action-unavailable', 404)
+  const tool = tools.find(tool => tool.name === route.operation)!
+  const input = isRecord(wrapper.input) ? wrapper.input : {}
+  if (wrapper.query !== undefined && 'query' in input) throw failure('object-reference-conflict')
+  const native = bind(route, ref, { ...input, ...wrapper.query !== undefined ? { query: wrapper.query } : {} })
+  return { tool, arguments: await validateArguments(tool.inputSchema, native) }
 }
 
-export function queryToolCatalog(tools: readonly ListedTool[], args: Record<string, unknown>): Record<string, unknown> {
-  const description = (tool: ListedTool) => tool.description.slice(0, 180)
-  if (typeof args.name === 'string') {
-    const tool = tools.find(tool => tool.name === args.name)
-    if (!tool) throw failure('operation-unavailable', 404)
-    const schema = typeof args.variant === 'string' ? selectSchemaVariant(tool.inputSchema, args.variant) : compactSchema(tool.inputSchema)
-    const inputChoices = schemaInputChoices(schema)
-    return { name: tool.name, kind: tool.kind, description: description(tool), ...args.schema ? { inputSchema: schema } : { arguments: schemaArguments(schema), ...inputChoices ? { inputChoices } : {} } }
+/** Translate a trusted host call to its public object address. The server still resolves and validates it. */
+export function operationCall(tool: ListedTool, args: Args): { name: string, args: Args } {
+  const route = objectRoutes([tool]).find(item => item.operation === tool.name)!
+  return { name: route.verb, args: { ref: { type: route.type }, action: route.action, input: args } }
+}
+
+/** Remove fields supplied by a ref, including fields in individual union branches. */
+function withoutFields(schema: Args, names: string[]): Args {
+  if (!names.length) return schema
+  const fields = isRecord(schema.properties) ? Object.fromEntries(Object.entries(schema.properties).filter(([key]) => !names.includes(key))) : undefined
+  return { ...schema, ...fields ? { properties: fields } : {},
+    ...Array.isArray(schema.required) ? { required: schema.required.filter(key => !names.includes(String(key))) } : {},
+    ...Array.isArray(schema.oneOf) ? { oneOf: schema.oneOf.map(branch => isRecord(branch) ? withoutFields(branch, names) : branch) } : {} }
+}
+
+export function describeObjects(tools: readonly ListedTool[], args: Args): Args {
+  const ref = isRecord(args.ref) ? args.ref : undefined
+  const routes = objectRoutes(tools)
+  const query = String(args.query ?? '').toLowerCase()
+  const matching = routes.filter(route => [route.type, route.action].some(name => name.toLowerCase().includes(query)) && (!args.verb || route.verb === args.verb))
+  if (!ref) return { types: [...new Set(matching.map(route => route.type))].sort(), next: 'Pass ref:{type} and describe:true for its supported actions.' }
+  const matches = matching.filter(route => route.type === ref.type && (!args.action || route.action === args.action))
+  if (!matches.length) throw failure('object-action-unavailable', 404)
+  if (matches.length !== 1 || !args.action) return { ref, actions: matches.map(({ verb, action }) => ({ verb, action })) }
+  const route = matches[0]!, tool = tools.find(item => item.name === route.operation)!
+  let fields = compactSchema(tool.inputSchema)
+  if (args.variant) fields = selectSchemaVariant(fields, String(args.variant))
+  const native = isRecord(fields.properties) ? fields.properties : {}
+  if (route.action === 'title' && route.operation === 'edit_document') fields = { ...schema({ title: DOCUMENT_PAGE_DUPLICATION_SCHEMA.properties.title, source: native.source, requestId: native.requestId, details: native.details }), required: ['title'] }
+  else if (ref.plan) fields = route.type === 'document' ? { ...fields, properties: { change: native.change }, required: ['change'] }
+    : schema(['page','authoring','project'].includes(route.type) ? { confirmDeletion: { const: true } } : {})
+  else if (ref.request && route.type === 'windowRequest') fields = schema({})
+  else if (route.operation === 'read_document_part' && route.type !== 'document') {
+    fields = schema({ path: DOCUMENT_PART_QUERY_SCHEMA.properties.target.oneOf[0].properties.path, offset: native.offset, source: native.source })
+  } else if (['plan_page_change', 'plan_page_duplication'].includes(route.operation) && isRecord(native.request)) {
+    const bound = ref.source ? ['source'] : []
+    if (ref.id !== undefined && route.operation === 'plan_page_duplication') bound.push('sectionId')
+    let request = withoutFields(native.request, bound)
+    if (ref.id !== undefined && isRecord(request.properties) && isRecord(request.properties.action)) {
+      request = { ...request, properties: { ...request.properties, action: withoutFields(request.properties.action, ['sectionId']) } }
+    }
+    fields = { ...fields, properties: { ...native, request } }
+  } else if (route.operation === 'plan_transcription_adoption' && ref.id !== undefined && isRecord(native.draft)) {
+    fields = { ...fields, properties: { ...native, draft: withoutFields(native.draft, ['candidate']) } }
   }
-  if (args.schema || args.variant !== undefined) throw failure('operation-name-required')
-  const query = String(args.query ?? '').toLowerCase(), offset = Number(args.offset ?? 0), limit = Number(args.limit ?? 10)
-  const found = tools.filter(tool => `${tool.name} ${tool.description}`.toLowerCase().includes(query))
-    .sort((a, b) => Number(COMMON.has(b.name)) - Number(COMMON.has(a.name)))
-  return { operations: found.slice(offset, offset + limit).map(tool => ({ name: tool.name, kind: tool.kind, description: description(tool) })),
-    ...offset + limit < found.length ? { next: offset + limit } : {} }
+  const bound: string[] = []
+  if (ref.document !== undefined) bound.push('document')
+  if (ref.source !== undefined) bound.push('source')
+  if (ref.revision !== undefined) bound.push(route.type === 'file' ? 'version' : 'revision')
+  if (ref.id !== undefined && route.identity) bound.push(route.identity)
+  if (route.type !== 'document' && route.operation === 'get_document_outline') bound.push('collection')
+  fields = withoutFields(fields, bound)
+  const needsId = route.type !== 'document' && route.operation === 'read_document_part' || route.type === 'step' && route.action === 'title'
+  const summary = schemaArguments(fields)
+  const full = args.schema || !Object.keys(summary).length && Array.isArray(fields.oneOf)
+  return { ref, verb: route.verb, action: route.action, permission: tool.kind,
+    ...needsId ? { requiredRef: ['id'] } : {}, ...full ? { inputSchema: fields } : { input: summary } }
+
 }

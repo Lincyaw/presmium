@@ -110,7 +110,7 @@ ABT：缩放定律用小模型预测大模型的准确率，而且开发者真�
 - 不用 SVG 的 `id` 和 `url(#…)`（同一页面上多个场景会互相冲突），箭头画成路径。
 - 颜色变化不能补间 `var()` 或 `color-mix()`：用 `isDark`、`color()` 取实际颜色或预先算好 `rgb()`。
 - 只有协调者改 `index.pmd`、`kit/`、`hsl.ts` 和 `data/`；每个 agent 只改分给自己的场景文件。保存前确认它能编译（`pnpm exec presmium check papers/hinted-scaling-laws --json`，忽略“没有配音”那一条），一个编译不过的场景会让整份文稿的预览失败。
-- 看结果用 `pnpm exec presmium mcp call capture_slides '{"document":"papers/hinted-scaling-laws","section":"p-<页>"}' --out <目录>`；亮色与暗色都要看（暗色加 `"appearance":"dark"`，其余参数见 `pnpm exec presmium mcp tools`）。
+- 看结果用 `pnpm exec presmium mcp call run '{"ref":{"type":"capture"},"action":"slides","input":{"document":"papers/hinted-scaling-laws","section":"p-<页>"}}' --out <目录>`；亮色与暗色都要看（暗色加 `"appearance":"dark"`，其余参数见 `pnpm exec presmium mcp tools`）。
 
 ## J. 评审记录
 

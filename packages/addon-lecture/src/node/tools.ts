@@ -54,6 +54,7 @@ function planView(plan: LecturePlan, section?: string) {
 
 export const lecturePreview: AgentTool = {
   name: 'lecture_preview',
+  object: { type: 'lecture', action: 'preview' },
   description: 'The lecture plan of the deck: per section and step, the canonical index.pmd narration the synthesized lecture says and the {cue} marks in it with the operation each makes; the voice; and problems (unknown cues, missing blocks). Reads only; nothing is synthesized.',
   input: { type: 'object', properties: { section: { type: 'string', description: 'Only this section id' } } },
   kind: 'read',
@@ -106,6 +107,7 @@ export const lectureSynthesize: AgentTool = {
 
 export const trackTranscribe: AgentTool = {
   name: 'track_transcribe',
+  object: { type: 'lecture', action: 'transcribe' },
   description: 'Transcribes a recorded lecture (lectures/<track>/): its audio goes to the speech engine\'s provider, which costs money; the transcript becomes the lecture\'s utterances, and the actions taken while a sentence was said are bound to its words. Writes lectures/<track>/track.json.',
   input: { type: 'object', properties: { track: { type: 'string', description: 'The lecture id (a directory of lectures/)' } }, required: ['track'] },
   kind: 'spend',
@@ -128,6 +130,7 @@ const TRACK_INPUT = { track: { type: 'string', description: 'The lecture id (a d
 
 export const trackNarration: AgentTool = {
   name: 'track_narration',
+  object: { type: 'lecture', action: 'narration' },
   description: 'A recorded lecture\'s transcript as narration, to write it back into the deck: per section and step, the sentences said there joined (draft), with a {cue …}`…` role before the word each action of the lecture (spotlight, pointer, next step, run …) was bound to; and where that step\'s narration is in the source (narration: file and lines of its paragraphs; for a step without narration, the on-screen block it follows: after). Reads only.',
   input: { type: 'object', properties: { ...TRACK_INPUT, section: { type: 'string', description: 'Only this section id' } }, required: ['track'] },
   kind: 'read',
@@ -155,6 +158,7 @@ export const trackNarration: AgentTool = {
 
 export const trackTranslations: AgentTool = {
   name: 'track_translations',
+  object: { type: 'lecture', action: 'translations' },
   description: 'The sentences (utterances) of a recorded lecture to translate: each with its id, text and source, the digest of the text that its translation records; with the translation into lang it has, if any, and whether that is stale. Write a translation into the utterance\'s line of lectures/<track>/track.json as "translations": { "<lang>": { "text": "…", "source": "<source>" } }. Reads only.',
   input: { type: 'object', properties: { ...TRACK_INPUT, lang: { type: 'string', description: 'The language to translate into (BCP 47), e.g. en' } }, required: ['track', 'lang'] },
   kind: 'read',

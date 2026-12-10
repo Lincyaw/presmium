@@ -1,5 +1,5 @@
 import { errorMessage, isRecord } from '@lincyaw/kernel'
-import { compactToolCatalog, isOrdinaryMediaCall, mediaResult, prepareMediaArguments, queryToolCatalog, resolveCatalogCall } from '@lincyaw/mcp/client'
+import { objectTools, isOrdinaryMediaCall, mediaResult, prepareMediaArguments, operationCall, validateArguments, describeObjects, resolveCatalogCall } from '@lincyaw/mcp/client'
 import type { CalledImage, CatalogCall, ListedTool } from '@lincyaw/mcp/client'
 import type { DshAgent, DshAttachments, DshContentBlock, DshContext, DshImageMediaType, DshLlm, DshToolDefinition, DshToolExecution } from './dsh-types.ts'
 import type { DocumentBinding, PreparedBindingCall } from './bindings.ts'
@@ -9,16 +9,7 @@ export const name = 'presmium-tools'
 export const inject = ['presmium', 'tools', 'deltabox']
 
 export const PREFIX = 'presmium__'
-export const CANDIDATE_TOOLS = new Set([
-  'get_authoring_capabilities', 'get_document', 'get_document_outline', 'read_document_part',
-  'plan_document_change', 'apply_document_change', 'plan_page_change', 'apply_page_change',
-  'plan_page_duplication', 'apply_page_duplication', 'plan_authoring_action', 'apply_authoring_action', 'read_authoring_action_impact',
-  'check_document', 'get_section', 'get_step', 'list_sections', 'deck_info', 'list_documents',
-  'run_code', 'capture_slides', 'capture_reading', 'capture_overview',
-])
-
-/** New tools carry their routing with their schema; the names retain compatibility with older servers. */
-export const isCandidateTool = (tool: ListedTool): boolean => tool.workspace ? tool.workspace === 'candidate' : CANDIDATE_TOOLS.has(tool.name)
+export const isCandidateTool = (tool: ListedTool): boolean => tool.workspace === 'candidate'
 
 export async function resolvePresmiumCall(binding: DocumentBinding | undefined, exec: Pick<DshToolExecution, 'name' | 'arguments'>) {
   if (!binding || !exec.name.startsWith(PREFIX)) throw new Error('operation-unavailable')
@@ -49,16 +40,19 @@ export async function preparePresmiumCall(binding: DocumentBinding, exec: DshToo
   }
   const args = await prepareMediaArguments(target.tool.name, target.arguments, async (name, args) => {
     exec.signal.throwIfAborted()
-    const result = await client.call(name, args, exec.signal)
+    const operation = binding.tools.find(tool => tool.name === name)
+    if (!operation) throw new Error('operation-unavailable')
+    const call = operationCall(operation, args)
+    const result = await client.call(call.name, call.args, exec.signal)
     exec.signal.throwIfAborted()
     if (result.isError) throw new Error(result.text)
     return result.structured ?? JSON.parse(result.text)
   })
   // Validate the fixed native request using the same definition; never rewrite logged arguments.
-  const prepared = await resolveCatalogCall(binding.tools, target.tool.name, args)
+  const prepared = await validateArguments(target.tool.inputSchema, args)
   exec.signal.throwIfAborted()
   if (preparedCalls.size >= 64) throw new Error('operation-preparation-busy')
-  preparedCalls.set(exec.token, { signature, arguments: prepared.arguments })
+  preparedCalls.set(exec.token, { signature, arguments: prepared })
 }
 
 const IMAGE_TYPES = new Set<string>(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
@@ -98,7 +92,7 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
       const binding = ctx.presmium.bindings.bindingOf(agent)
       if (!binding) throw new Error('operation-binding-changed')
       const target = await resolvePresmiumCall(binding, { name: PREFIX + tool.name, arguments: args })
-      if (target.discovery) return JSON.stringify(queryToolCatalog(binding.registeredTools ?? binding.tools, target.arguments))
+      if (target.discovery) return JSON.stringify(describeObjects(binding.registeredTools ?? binding.tools, target.arguments))
       const ordinaryMedia = isOrdinaryMediaCall(target.tool.name, target.arguments)
       const needsPreparation = ordinaryMedia || target.tool.name === 'clone_voice'
       let argumentsToSend = target.arguments
@@ -114,7 +108,8 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
         argumentsToSend = fixed.arguments
       }
       let result
-      try { result = target.tool.name === 'clone_voice' ? await fixed!.native!.call(exec.signal) : await (isCandidateTool(target.tool) ? binding.client : binding.authorClient).call(target.tool.name, argumentsToSend, exec.signal) }
+      const call = operationCall(target.tool, argumentsToSend)
+      try { result = target.tool.name === 'clone_voice' ? await fixed!.native!.call(exec.signal) : await (isCandidateTool(target.tool) ? binding.client : binding.authorClient).call(call.name, call.args, exec.signal) }
       finally { await fixed?.native?.close() }
       if (result.isError) throw new Error(result.text)
       if (ordinaryMedia) return JSON.stringify(mediaResult(target.tool.name, result.structured ?? JSON.parse(result.text), target.arguments))
@@ -147,7 +142,7 @@ export function apply(ctx: DshContext): void {
     const previous = registered.get(agent)
     if (previous && previous.binding === binding && previous.tools === binding?.tools) return
     previous?.stop?.()
-    const catalog = binding ? compactToolCatalog(binding.tools) : []
+    const catalog = binding ? objectTools(binding.tools) : []
     // DSH admits registration identities before pre-step. Renew the candidate and its
     // trusted metadata without replacing those identities while a step is preparing.
     // A changed public schema waits for idle; old metadata refuses changed operations.

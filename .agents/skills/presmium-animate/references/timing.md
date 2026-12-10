@@ -50,4 +50,4 @@ that state:
 3. **Do not shorten `data.durations` to speed a deck up.** That cuts tweens whose lengths are seconds; change
    `stateDuration` instead.
 
-Then look at the pages: `capture_slides` every step of every page. The last step must be the finished picture.
+Then look at the pages: `run capture/slides` every step of every page. The last step must be the finished picture.

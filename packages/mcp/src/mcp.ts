@@ -8,10 +8,10 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { AUTHORING_CLIENT_MAX_CLIENTS, deckLocale, docBlocks, errorMessage, hasRole, isPresentingRole, isRecord, stepKeys, stepTrail, trailStep } from '@lincyaw/kernel'
 import type { AgentTool, ApprovalKind, ApprovalRequest, ApprovalScope, CodeNode, CompileJob, DocumentSummary, Finding, IRDocument, Member } from '@lincyaw/kernel'
 import { codeRef, deckInfo, diagnosticsOf, findBlock, findSection, locate, outputsOf, relativeToDeck, runInfo, search, sectionDetail, sectionSummary, stepDetail } from './deck.ts'
-import type { McpCaller, McpHost, McpProcess } from './host.ts'
+import type { McpCaller, McpHost } from './host.ts'
 import { MCP_ERROR_TEXT, MCP_MESSAGES } from './messages.ts'
 import type { McpMessages } from './messages.ts'
-import { TOOL_APPROVAL_META, TOOL_KIND_META, TOOL_UNOBSERVED_META, TOOL_WORKSPACE_META } from './tool-meta.ts'
+import { TOOL_APPROVAL_META, TOOL_KIND_META, TOOL_UNOBSERVED_META } from './tool-meta.ts'
 import { AUTHORING_TOOLS } from './authoring.ts'
 import { EDITING_TOOLS } from './editing.ts'
 import { AUTHORING_ACTION_TOOLS } from './authoring-actions.ts'
@@ -29,10 +29,11 @@ import { WORKSPACE_REVIEW_TOOLS } from './workspace-review.ts'
 import { SOURCE_TOOLS } from './workspace-source.ts'
 import { WORKSPACE_CHANGES_TOOLS } from './workspace-changes.ts'
 import { DIAGNOSTIC_TOOLS, diagnosticSnapshot } from './diagnostics.ts'
-import { registerSkillResources, SKILL_INSTRUCTIONS, SKILL_TOOLS } from './skills.ts'
+import { registerSkillResources, SKILL_TOOLS } from './skills.ts'
 import { CAPTURE_TOOLS, ToolContent } from './capture.ts'
 import { compactSchema } from './schemas.ts'
-import { compactToolCatalog, queryToolCatalog, resolveCatalogCall } from './tool-catalog.ts'
+import { objectTools, describeObjects, INVENTORY_URI, resolveCatalogCall } from './tool-catalog.ts'
+import { objectResult } from './object-results.ts'
 import type { ListedTool } from './client.ts'
 import { activityNeedsDocument, activityOperation, activityTargets } from './activity.ts'
 
@@ -164,20 +165,20 @@ const TOOLS: ToolSpec[] = [
   ...TRANSCRIPTION_TOOLS,
   ...CAPTURE_TOOLS,
   {
-    name: 'list_documents',
+    name: 'list_documents', workspace: 'candidate',
     description: 'The documents (decks) this host serves: directory, title, language, tags.',
     kind: 'read',
     run: async ({ host }) => ({ documents: (await host.documents()).map(d => ({ document: d.dir, title: d.title, ...d.lang ? { lang: d.lang } : {}, ...d.tags?.length ? { tags: d.tags } : {} })) }),
   },
   {
-    name: 'deck_info',
+    name: 'deck_info', workspace: 'candidate',
     description: 'A deck at a glance: title, language, entry file, numbers of sections and steps, plugins, renderers, counts of diagnostics.',
     properties: { ...DOCUMENT },
     kind: 'read',
     run: async call => deckInfo((await call.compiled()).doc, await call.document()),
   },
   {
-    name: 'list_sections',
+    name: 'list_sections', workspace: 'candidate',
     description: 'The sections in order: id, number, title, heading depth, number of steps and the source position.',
     properties: { ...DOCUMENT },
     kind: 'read',
@@ -187,7 +188,7 @@ const TOOLS: ToolSpec[] = [
     },
   },
   {
-    name: 'get_section',
+    name: 'get_section', workspace: 'candidate',
     description: 'A section: its narration by step, and every block on screen with its text, code, code reference, renderer limits (only) and source position.',
     properties: { ...DOCUMENT, ...SECTION },
     required: ['section'],
@@ -198,7 +199,7 @@ const TOOLS: ToolSpec[] = [
     },
   },
   {
-    name: 'get_step',
+    name: 'get_step', workspace: 'candidate',
     description: 'One step of a section: what is on screen at that step (with highlighted lines and code versions) and the narration that belongs to it.',
     properties: { ...DOCUMENT, ...SECTION, ...STEP },
     required: ['section'],
@@ -298,7 +299,7 @@ const TOOLS: ToolSpec[] = [
     },
   },
   {
-    name: 'run_code',
+    name: 'run_code', workspace: 'candidate',
     description: 'Runs one code block now with the host\'s executors (recordings are neither read nor written), once a person allows it; returns its output.',
     properties: { ...DOCUMENT, ...SECTION, ...BLOCK },
     required: ['section', 'block'],
@@ -321,7 +322,7 @@ const TOOLS: ToolSpec[] = [
       ...DOCUMENT,
       to: { type: 'array', items: { type: 'string' }, description: 'What to make, e.g. ["slides", "pdf"]; default: the deck\'s renderers.' },
       source: { type: 'object', properties: { version: { type: 'string', minLength: 1, maxLength: 128 }, fingerprint: { type: 'string', minLength: 1, maxLength: 128 } }, required: ['version', 'fingerprint'], additionalProperties: false, description: 'Optional expected saved source; omitted means the current saved version.' },
-      wait: { type: 'boolean', description: 'Wait for the jobs to end (default true).' },
+      wait: { type: 'boolean', description: 'Wait for the jobs to end (default false).' },
     },
     kind: 'operate',
     run: async (call) => {
@@ -341,7 +342,7 @@ const TOOLS: ToolSpec[] = [
         const expected = source as { version: string, fingerprint: string }
         const finish = async (started: CompileJob[], reused?: true) => {
           const ended = call.args.wait === false ? started : await Promise.all(started.map(job => jobs.wait(job.id)))
-          return { jobs: ended.map(job => jobSummary(job, 0, !call.caller.confirmed && call.caller.toolset !== 'all')), ...reused ? { reused } : {} }
+          return { jobs: ended.map(job => jobSummary(job, 0, !call.caller.confirmed)), ...reused ? { reused } : {} }
         }
         if (!call.caller.confirmed) {
           // Checks every target before the author is asked; jobs that already exist for this exact source are returned, not asked for again.
@@ -384,7 +385,7 @@ const TOOLS: ToolSpec[] = [
       return {
         targets,
         ...targetFailure ? { targetFailure } : {},
-        jobs: jobs.list(document).slice(0, RECENT_JOBS).map(job => jobSummary(job, LOG_TAIL, !call.caller.confirmed && call.caller.toolset !== 'all')),
+        jobs: jobs.list(document).slice(0, RECENT_JOBS).map(job => jobSummary(job, LOG_TAIL, !call.caller.confirmed)),
       }
     },
   },
@@ -400,7 +401,7 @@ const TOOLS: ToolSpec[] = [
       const own = () => jobs.list(document).find(job => job.id === id)
       const before = own()
       if (!before) throw Object.assign(new Error('job-not-found'), { status: 404 })
-      if (before.state !== 'queued' && before.state !== 'running') return { cancellation: 'already-finished', job: jobSummary(before, LOG_TAIL, !call.caller.confirmed && call.caller.toolset !== 'all') }
+      if (before.state !== 'queued' && before.state !== 'running') return { cancellation: 'already-finished', job: jobSummary(before, LOG_TAIL, !call.caller.confirmed) }
       const lang = (await call.host.documents()).find(info => info.dir === document)?.lang ?? ''
       await call.approve('operate', m => m.cancelBuild(m.renderers([before.target])), { lang })
       const current = own()
@@ -408,7 +409,7 @@ const TOOLS: ToolSpec[] = [
       const active = current.state === 'queued' || current.state === 'running'
       const job = active ? jobs.cancel(current.id) : current
       if (!job || job.document !== document) throw Object.assign(new Error('job-not-found'), { status: 404 })
-      return { cancellation: active ? job.state === 'cancelled' ? 'cancelled' : 'requested' : 'already-finished', job: jobSummary(job, LOG_TAIL, !call.caller.confirmed && call.caller.toolset !== 'all') }
+      return { cancellation: active ? job.state === 'cancelled' ? 'cancelled' : 'requested' : 'already-finished', job: jobSummary(job, LOG_TAIL, !call.caller.confirmed) }
     },
   },
   {
@@ -545,7 +546,7 @@ async function toolResult(run: () => Promise<unknown>, structured = false, lang?
 }
 
 function schemaOf(properties: Record<string, unknown> = {}, required: string[] = []): Record<string, unknown> {
-  return { type: 'object', properties, ...required.length ? { required } : {} }
+  return { type: 'object', properties, additionalProperties: false, ...required.length ? { required } : {} }
 }
 
 function pluginSchema(tool: AgentTool): Record<string, unknown> {
@@ -576,69 +577,7 @@ async function offer(host: McpHost, caller: McpCaller): Promise<Offered> {
   return { builtIn, plugins, documents }
 }
 
-function recompiles(process: McpProcess | undefined): string {
-  switch (process?.command) {
-    case 'dev': return 'presmium dev compiles the deck again on save.'
-    case 'serve': return 'presmium serve compiles a document again when its files change.'
-    case 'presmium-mcp': return 'presmium-mcp compiles the deck again at the next call once its files changed.'
-    default: return 'The host compiles the deck again when its files change.'
-  }
-}
-
-/** The order of work, with the tools this host offers: what a model new to Presmium reads first. */
-function workflow(host: McpHost, offered: ReadonlySet<string>): string {
-  const has = (name: string) => offered.has(name)
-  const steps = [
-    'For an explicit simple edit, use its tool directly; do not rediscover skills or capabilities on every call. For composition, layout, animation or plugin work, read the matching bundled skill once and reuse it while its version is current.',
-    `Find the target: list_documents, list_sections${host.focus ? '; get_focus says what the author selected or points at in Presmium Studio ("this page", "this paragraph")' : ''}.`,
-    host.authoring
-      ? 'For an explicit title change, call rename_page with the page number or stable ID and title. For content changes, read only the needed values with get_document_outline/read_document_part, then call edit_document with canonical operations. Tool input schemas are authoritative; a separate capability request is unnecessary for an advertised simple edit.'
-      : host.process?.command === 'dev'
-        ? 'This is the preview-only presmium dev host; it offers neither document editing nor captures. For authoring, configure native stdio with presmium mcp <absolute-workspace-or-document-path>. The default command prepares or reuses the workspace service before initialization.'
-        : host.process?.command === 'presmium-mcp'
-          ? 'This is explicit --compiler-only mode, which offers standalone document compilation without workspace authoring or captures. For authoring, remove --compiler-only from the configured stdio command and launch presmium mcp <absolute-workspace-or-document-path>; it prepares or reuses the workspace service before initialization.'
-          : 'This host does not offer workspace authoring or captures. Use the main presmium mcp <absolute-workspace-or-document-path> stdio command for those capabilities; it prepares or reuses the workspace service before initialization.',
-    ...host.authoring ? [`rename_page and edit_document perform source read, preflight, save and saved-source verification in one call. Their editor feedback describes reported synchronization, separately from preview preparation. Optional source protects intent based on a prior read; a 409 requires a fresh read and an explicit new decision, never an automatic retry. Plan/apply tools remain for inspecting complex changes and confirmed page deletion.${has('undo_document_change') ? ' undo_document_change takes a change back.' : ''}`] : [],
-    'For a simple edit, use the save receipt and editor feedback; do not run a whole-document check or capture by default. Run check_document/get_diagnostics for code or structural changes, reported failures, or when requested.',
-    ...has('capture_slides') ? ['For layout or animation work, capture_slides returns the changed page as presented, at rest by default. Use at for animation moments, measure for element boxes, arrive:backward for reverse steps, capture_reading for reading layout, and capture_overview for a deck review. Capture only what the task needs. A saved-source or editor synchronization receipt is not visual verification.'] : [],
-    ...has('start_voiceover') ? ['Voiceover costs money and time: read get_voiceover_status, tell the author the engine, voice and number of sentences, and call start_voiceover only after they agree. build exports the forms.'] : has('build') ? ['build exports the forms.'] : [],
-  ]
-  return `How to work, in this order:\n${steps.map((step, i) => `${i + 1}. ${step}`).join('\n')}`
-}
-
-function instructions(host: McpHost, caller: McpCaller, tools: { name: string, kind: 'read' | ApprovalKind }[], title?: string): string {
-  if (!caller.confirmed && caller.toolset !== 'all') return [
-    `Presmium${title ? `: ${title}` : ''}. The default catalog contains common editing tools and permission-scoped operation dispatchers.`,
-    'Use get_context for the current editor page/step and narration. An explicit title or exact narration edit needs only its editing tool. Read only the content the task needs.',
-    'Use operations to discover another action; argument summaries and requested schemas come directly from its registered definition. Call the matching read/edit/spend/write/agent dispatcher. Advanced plans and runtime reads remain available this way.',
-    'The server handles versions, planning, validation, saving and saved-source verification. Ordinary edits return a short result. Request details only for diagnosis. Do not repeat a write after losing its response; read current state first. A conflict requires a fresh decision.',
-    'Owner credentials authorize ordinary document edits. Execution, paid operations, credentials, file writes and browser control retain their policies. A saved source, an editor report and a prepared preview are distinct observations.',
-    'Read the matching skill for writing, layout, animation or plugin development. Simple wording changes need no skill discovery, full-document checks or captures. Voice generation is an explicit paid action.',
-  ].join('\n')
-  const pages = Boolean(host.positions)
-  const reads = tools.filter(tool => tool.kind === 'read').map(tool => tool.name)
-  const operations = tools.filter(tool => tool.kind !== 'read').map(tool => tool.name)
-  return [
-    `Presmium: ${title ? `the lecture deck "${title}"` : 'lecture decks'} as tools.`,
-    workflow(host, new Set(tools.map(tool => tool.name))),
-    SKILL_INSTRUCTIONS,
-    `Read tools: ${reads.join(', ')}.`,
-    `The same data is offered as resources: presmium://documents, presmium://deck, presmium://sections, presmium://sections/{section}, presmium://sections/{section}/steps/{step}, presmium://sections/{section}/outputs, presmium://diagnostics (the current diagnostic snapshot; reading it does not run checks), presmium://ir (the compiled deck)${pages ? ', presmium://position (subscribe to it to hear when the presentation moves)' : ''}, presmium://focus (what the author points at in the workbench; subscribe to it to hear of a new one)${host.classroomStatus ? ', presmium://classroom' : ''}. With several documents, add ?document=<dir> to a deck's resource (presmium://sections?document=<dir>). Subscribe to presmium://diagnostics?document=<dir> to hear when that document's current problems change; get_diagnostics reads bounded, version-bound snapshot fragments without running checks; check_document explicitly runs compilation and plugin checks. An empty snapshot is not browser or current-source verification.`,
-    'Sections are named by id (list_sections); steps count from 0. Source paths in diagnostic snapshots are relative to the workspace root; other document paths are relative to the deck directory.',
-    !canOperate(caller)
-      ? 'This token reads only.'
-      : operations.length === 0
-        ? (pages ? 'No operation is offered here.' : 'No operation is offered: presmium-mcp offers the kinds of operation its --allow names.')
-        : caller.authoringConfirmed
-          ? `Operate tools: ${operations.join(', ')}. The owner's credential already authorizes canonical document editing. Other operations, including code execution and paid generation, keep their confirmation policy.`
-          : caller.confirmed
-          ? `Operate tools: ${operations.join(', ')}. Your host confirms each by Presmium's approval policy before it calls it.`
-          : pages
-            ? `Operate tools: ${operations.join(', ')}. Each may first wait for a person to allow it (in the page), and fails when refused.`
-            : `Operate tools: ${operations.join(', ')}, allowed as presmium-mcp --allow says.`,
-    `${host.authoring ? 'Read canonical content with get_document_outline/read_document_part when the edit needs context. Keep source on continuation reads; large values are JSON-text fragments to concatenate before parsing. get_section/get_step are derived runtime data. Prefer rename_page for a title and edit_document for canonical content operations; both perform preflight, save and source readback internally and return reported editor synchronization. The optional source rejects stale intent; writes never automatically retry a conflict. Advanced workflows retain plan_document_change/apply_document_change, page plan/apply and duplication tools. Comments, voice inheritance and component parameter changes use plan_authoring_action/apply_authoring_action; inspect complete inherited component impact through read_authoring_action_impact. Independent implementation copies remain unavailable. Page/comment deletion retains its explicit confirmation requirements. Recording adoption and generation remain separate services. Saved source, reported editor synchronization and prepared preview are distinct evidence.' : 'This host has no canonical authoring service; get_authoring_capabilities reports the limitation.'} ${recompiles(host.process)} With several documents, name one with \`document\` (list_documents).`,
-  ].join('\n')
-}
+const GUIDE = 'Use find, read, edit and run. find({}) lists documents; find({describe:true}) lists available object types. Pass ref:{type} and describe:true to see actions. Add verb, action and schema:true for their input. Copy refs from results. read({}) reads the active editor. edit({ref:{type:"page",id:1},action:"title",input:{title:"Introduction"}}) saves a title. For production work, run returns results or job refs. Read a job ref for progress. Paid generation and adoption are separate actions. After a conflict or unknown write outcome, inspect current state before another change.'
 
 const RESOURCE = { mimeType: 'application/json' }
 
@@ -683,7 +622,7 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
 
   const server = new McpServer({ name: 'presmium', version: MCP_VERSION }, {
     capabilities: { resources: { subscribe: true } },
-    instructions: instructions(host, caller, [...builtIn, ...plugins], documents.length === 1 ? documents[0]!.title : undefined),
+    instructions: GUIDE,
   })
   registerSkillResources(server)
 
@@ -692,7 +631,7 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
   const execute = async (tool: ToolSpec | AgentTool, args: Args, signal: AbortSignal, shown = true): Promise<CallToolResult> => {
     const activity = shown ? host.agentActivity : undefined
     const spec = builtIn.find(known => known === tool)
-    const contextual = ['get_context', 'edit_narration', 'editor_action'].includes(tool.name)
+    const contextual = ['get_context', 'edit_narration', 'rename_page', 'editor_action'].includes(tool.name)
     const own = call(args, signal, spec ? directAuthoring(spec, args) : false, contextual)
     const lang = spec && SKILL_TOOLS.includes(spec) ? undefined : async () => { const dir = await own.document(); return (await host.documents()).find(doc => doc.dir === dir)?.lang }
     return toolResult(() => operation(async () => {
@@ -702,24 +641,30 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
       try {
         const result = await (spec ? spec.run(own) : pluginTool(own, tool as AgentTool))
         finish?.(signal.aborted ? 'cancelled' : 'done')
-        return result
+        if (!spec || result instanceof ToolContent) return result
+        const dir = typeof args.document === 'string' ? args.document : caller.document ?? (documents.length === 1 ? documents[0]!.dir : undefined)
+        return objectResult(tool.name, args, result, isRecord(result) && typeof result.document === 'string' ? result.document : dir, documents)
       } catch (error) { finish?.(signal.aborted ? 'cancelled' : 'failed'); throw error }
     }), spec?.structured ?? false, lang, spec ? undefined : (tool as AgentTool).errors)
   }
   const toolSchema = (tool: ToolSpec | AgentTool) => compactSchema(builtIn.includes(tool as ToolSpec)
     ? (tool as ToolSpec).inputSchema ?? schemaOf((tool as ToolSpec).properties, (tool as ToolSpec).required) : pluginSchema(tool as AgentTool))
   const all = [...builtIn, ...plugins]
-  const full = caller.confirmed === true || caller.toolset === 'all'
-  const catalog: ListedTool[] = all.map(tool => ({ name: tool.name, description: tool.description, kind: tool.kind, inputSchema: toolSchema(tool) }))
-  const compact = compactToolCatalog(catalog), common = new Set(compact.map(tool => tool.name))
-  if (!full) for (const tool of compact.filter(tool => !catalog.includes(tool))) {
+  const catalog: ListedTool[] = all.map(tool => {
+    const own = builtIn.find(spec => spec === tool)
+    const permission = meta(tool.kind, own && directAuthoring(own))
+    return { name: tool.name, description: tool.description, kind: tool.kind, inputSchema: toolSchema(tool),
+      ...!own && 'object' in tool && tool.object ? { object: tool.object } : {},
+      approval: permission[TOOL_APPROVAL_META] === 'allow' ? 'allow' : permission[TOOL_APPROVAL_META] === 'ask' ? 'ask' : undefined, workspace: own ? workspaceOf(own) : undefined }
+  })
+  for (const tool of objectTools(catalog)) {
     server.registerTool(tool.name, {
       description: tool.description, inputSchema: fromJsonSchema<Args>(tool.inputSchema as JsonSchemaType),
       annotations: { readOnlyHint: tool.kind === 'read' }, _meta: meta(tool.kind),
     }, async (args, context) => {
       try {
         const target = await resolveCatalogCall(catalog, tool.name, args)
-        if (target.discovery) return toolResult(async () => queryToolCatalog(catalog, target.arguments), true)
+        if (target.discovery) return toolResult(async () => describeObjects(catalog, target.arguments), true)
         return execute(all.find(tool => tool.name === target.tool.name)!, target.arguments, context.mcpReq.signal, observed(context.mcpReq))
       } catch (error) { return toolResult(async () => { throw error }, true) }
     })
@@ -769,25 +714,6 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
       async () => { const document = await own.document(); return (await host.documents()).find(doc => doc.dir === document)?.lang })
   })
 
-  for (const tool of builtIn) {
-    if (!full && !common.has(tool.name)) continue
-    server.registerTool(tool.name, {
-      description: tool.description,
-      inputSchema: fromJsonSchema<Args>(compactSchema(tool.inputSchema ?? schemaOf(tool.properties, tool.required)) as JsonSchemaType),
-      annotations: { readOnlyHint: tool.kind === 'read' },
-      _meta: { ...meta(tool.kind, directAuthoring(tool)), ...workspaceOf(tool) ? { [TOOL_WORKSPACE_META]: workspaceOf(tool) } : {} },
-    }, (args, ctx) => execute(tool, args, ctx.mcpReq.signal, observed(ctx.mcpReq)))
-  }
-  for (const tool of plugins) {
-    if (!full) continue
-    server.registerTool(tool.name, {
-      description: tool.description,
-      inputSchema: fromJsonSchema<Args>(compactSchema(pluginSchema(tool)) as JsonSchemaType),
-      annotations: { readOnlyHint: tool.kind === 'read' },
-      _meta: meta(tool.kind),
-    }, (args, ctx) => execute(tool, args, ctx.mcpReq.signal, observed(ctx.mcpReq)))
-  }
-
   type Read = (call: Call) => Promise<unknown>
   const contents = (url: URL, data: unknown) => ({ contents: [{ uri: url.href, mimeType: 'application/json', text: toText(data) }] })
   const template = (name: string, uri: string, read: Read) => {
@@ -798,6 +724,7 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
     if (ofDocument) template(`${name}-of-document`, uri, read)
   }
   const read = (name: string): Read => c => TOOLS.find(tool => tool.name === name)!.run(c)
+  if (caller.confirmed) resource('host-operations', INVENTORY_URI, async () => catalog, false)
   resource('documents', 'presmium://documents', read('list_documents'), false)
   resource('deck', 'presmium://deck', read('deck_info'))
   resource('sections', 'presmium://sections', read('list_sections'))
@@ -892,13 +819,13 @@ export function createPresmiumMcp(host: McpHost): PresmiumMcp {
   const handlers = new Map<string | undefined, Map<boolean, ReturnType<typeof createMcpHandler>>>()
   const everyHandler = () => [...handlers.values()].flatMap(group => [...group.values()])
   let closed = false
-  const handlerOf = (document: string | undefined, full: boolean) => {
+  const handlerOf = (document: string | undefined, confirmed: boolean) => {
     let group = handlers.get(document)
     if (!group) { group = new Map(); handlers.set(document, group) }
-    let handler = group.get(full)
+    let handler = group.get(confirmed)
     if (!handler) {
       handler = createMcpHandler(({ authInfo }) => createMcpServer(host, callerOf(authInfo)))
-      group.set(full, handler)
+      group.set(confirmed, handler)
     }
     return handler
   }
@@ -927,9 +854,8 @@ export function createPresmiumMcp(host: McpHost): PresmiumMcp {
   ]
   return {
     fetch: (request, caller) => {
-      const full = caller.confirmed === true || new URL(request.url).searchParams.get('tools') === 'all' || caller.toolset === 'all'
-      const own = { ...caller, endpoint: caller.endpoint ?? request.url, toolset: full ? 'all' : 'compact' } satisfies McpCaller
-      return handlerOf(caller.document, full).fetch(request, { authInfo: { token: '', clientId: caller.member.id, scopes: [caller.mode], extra: { caller: own } } })
+      const own = { ...caller, endpoint: caller.endpoint ?? request.url }
+      return handlerOf(caller.document, caller.confirmed === true).fetch(request, { authInfo: { token: '', clientId: caller.member.id, scopes: [caller.mode], extra: { caller: own } } })
     },
     async close() {
       closed = true

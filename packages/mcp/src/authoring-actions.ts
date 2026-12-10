@@ -20,7 +20,7 @@ async function bounded(call: Call, work: () => Promise<unknown>) {
     return value
   } catch (error) {
     const failure = error as { detail?: unknown }
-    if (failure.detail && JSON.stringify(failure.detail).length > 2048) failure.detail = { truncated: true, next: 'Read complete canonical entities with read_document_part, then explicitly retry from the current source.' }
+    if (failure.detail && JSON.stringify(failure.detail).length > 2048) failure.detail = { truncated: true, next: 'Read complete canonical entities with read and their object references, then explicitly retry from the current source.' }
     throw error
   }
 }

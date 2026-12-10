@@ -43,7 +43,7 @@ persistent log path (default `~/.local/state/presmium/studio/presmium-studio-<ha
 ## Collect evidence with `pnpm debug:studio`
 
 1. Read the service log. Through an agent connected to the workspace, read
-   `presmium://diagnostics?document=<document directory>` and call `get_runtime` and `get_outputs`
+   `presmium://diagnostics?document=<document directory>` and call `read` on `window/runtime` and `presentation/outputs`
    (`presmium__` prefix in dsh). No window feedback means no browser was observed, not that the page is
    healthy.
 2. Reproduce in an isolated copy: `pnpm debug:studio [<workspace>] --document <document directory>`

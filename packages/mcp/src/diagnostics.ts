@@ -93,7 +93,7 @@ export const DIAGNOSTIC_TOOLS: ToolSpec[] = [
     run: read,
   },
   {
-    name: 'check_document', kind: 'read', structured: true,
+    name: 'check_document', workspace: 'candidate', kind: 'read', structured: true,
     description: 'Explicitly runs document compilation and plugin checks. Returns bounded counts and the actual diagnostic snapshot version/digest; read full observations with get_diagnostics. It does not synthesize speech, export, play or prove a browser rendered the current source. Checks can execute project plugin code and may take time; do not use this tool merely to read current problems. Current-source verification is not established by these counts.',
     inputSchema: { type: 'object', additionalProperties: false, properties: { document: { type: 'string', maxLength: 200 } } },
     run: check,

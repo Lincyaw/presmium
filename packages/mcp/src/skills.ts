@@ -46,7 +46,6 @@ function skillFile(args: Record<string, unknown>) {
   }))
 }
 
-export const SKILL_INSTRUCTIONS = 'For composition, layout, animation, presentation design or plugin work, use list_skills and read the matching SKILL.md with read_skill, then only the referenced files the task needs. Reuse a skill already read at its current version; an explicit simple edit such as renaming a page needs no skill-discovery calls. Follow nextOffset to finish a file and compare its version/hash across fragments; restart a read if they change. These bundled instructions are also resources at presmium://skills and presmium://skills/{name}/{+path}; file resources return the same bounded JSON text fragments and accept ?offset=<n>&limit=<n>. They are available without a document. Connecting does not install skills or load their full text into a prompt.'
 
 export const SKILL_TOOLS: ToolSpec[] = [
   {

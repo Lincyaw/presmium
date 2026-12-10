@@ -70,6 +70,8 @@ export interface AgentTool {
   description: string
   input: Record<string, unknown>
   kind: AgentToolKind
+  /** Public MCP address under plugin:<type>. The action retains this tool's native permission checks. */
+  object?: { type: string, action: string, identity?: string }
   run(input: Record<string, unknown>, ctx: AgentToolContext): Promise<unknown>
   /** Text for the codes `run` throws as error messages, in the document's language; other messages pass on as they are. */
   errors?: Record<Locale, Record<string, string>>

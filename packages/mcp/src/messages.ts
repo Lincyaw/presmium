@@ -169,7 +169,7 @@ export interface McpCliMessages {
 export const MCP_CLI_MESSAGES: Record<Locale, McpCliMessages> = {
   'zh-CN': {
     usage: `用法：presmium mcp [<目录>] [--allow <种类>] [--compiler-only]
-      presmium mcp tools [<工具>] [--json] [--all] [--schema]
+      presmium mcp tools [<工具>] [--json] [--schema]
       presmium mcp call <工具> [<JSON 参数>] [--out <目录>]
 
 经标准输入输出向 Claude Code、Codex 等 AI 工具提供 MCP 服务（<目录> 是工作区的根目录、
@@ -180,10 +180,9 @@ export const MCP_CLI_MESSAGES: Record<Locale, McpCliMessages> = {
 
 已连接原生 MCP 的 AI 直接使用工具。tools 与 call 供没有 MCP 客户端的脚本与流水线使用，连接
 当前目录正在运行的 Presmium 服务，与 AI 经 presmium mcp
-得到的相同：tools 默认列出常用工具，--all 列出完整目录；tools <工具> 返回自动生成的参数摘要，
+得到的相同：tools 列出此连接可用的 find、read、edit、run；tools <工具> 返回自动生成的参数摘要，
 --schema 返回完整参数格式，--json 输出 JSON。定义均直接来自服务端；call 调用一个工具，参数是一个 JSON 对象
-（默认为 {}），结果以 JSON 写到标准输出。工具返回的图片（capture_slides、capture_reading、
-capture_overview）用 --out 保存为 PNG 文件，路径写到标准错误。读取以外的操作与 AI 的请求一样，
+（默认为 {}），结果以 JSON 写到标准输出。工具返回的图片用 --out 保存为 PNG 文件，路径写到标准错误。读取以外的操作与 AI 的请求一样，
 由服务端按访问权限决定是否确认；本地作者的访问令牌已经允许文稿编辑。工具失败时退出码为 1，用法错误
 或服务不可达时为 2。
 
@@ -191,7 +190,6 @@ capture_overview）用 --out 保存为 PNG 文件，路径写到标准错误。�
   --compiler-only  独立编译一份文稿，不提供工作区作者动作或截帧
   --out <目录>    call：把工具返回的图片保存到这个目录
   --json          tools：以 JSON 输出工具与参数摘要
-  --all           tools：列出完整工具目录
   --schema        tools：输出完整参数格式
   -h, --help      显示本说明`,
     unexpectedArgument: argument => `多余的参数“${argument}”。presmium mcp 只接受一个目录。`,
@@ -201,7 +199,7 @@ capture_overview）用 --out 保存为 PNG 文件，路径写到标准错误。�
     unreachable: '无法确认此请求的执行结果。请检查状态或历史后再决定是否重试；连接会自动发现重新启动的服务。',
     invalidRequest: '请求引用重复，请等待前一个请求结束。',
     missingTool: '缺少工具名。请在 presmium mcp call 之后给出工具名；presmium mcp tools 列出全部工具。',
-    unexpectedToolArgument: argument => `多余的参数“${argument}”。presmium mcp call 接受工具名与一个 JSON 对象，presmium mcp tools 接受一个工具名与 --json、--all、--schema。`,
+    unexpectedToolArgument: argument => `多余的参数“${argument}”。presmium mcp call 接受工具名与一个 JSON 对象，presmium mcp tools 接受一个工具名与 --json、--schema。`,
     unknownTool: tool => `当前服务没有工具“${tool}”。用 presmium mcp tools 查看可用工具。`,
     badToolArguments: value => `参数“${value}”不是 JSON 对象。请把参数写成一个 JSON 对象，用单引号括起。`,
     noService: '无法使用工具：当前目录（或它所在的工作区）没有正在运行的 Presmium Studio 或 presmium serve。请先启动其中一个，然后重试。',
@@ -213,7 +211,7 @@ capture_overview）用 --out 保存为 PNG 文件，路径写到标准错误。�
   },
   'en': {
     usage: `Usage: presmium mcp [directory] [--allow <kinds>] [--compiler-only]
-       presmium mcp tools [tool] [--json] [--all] [--schema]
+       presmium mcp tools [tool] [--json] [--schema]
        presmium mcp call <tool> [<JSON arguments>] [--out <dir>]
 
 Serves MCP on stdio for AI tools such as Claude Code and Codex (the directory is a workspace root,
@@ -225,12 +223,10 @@ source-file writes and browser control retain approval; open Studio when a windo
 --compiler-only explicitly compiles one document without starting or reusing a workspace service.
 
 An AI client with native MCP uses those tools directly. tools and call are for scripts and pipelines
-without an MCP client, using the service running for the current directory. tools lists the common
-tools; --all lists the complete catalog. tools <tool> returns
+without an MCP client, using the service running for the current directory. tools lists the available find, read, edit and run tools. tools <tool> returns
 automatically generated argument summaries; --schema returns complete input schemas, and --json
 outputs JSON. Definitions come directly from the server. call calls one tool with a JSON object of arguments (default: {}) and writes its result
-as JSON to standard output. The pictures a tool returns (capture_slides, capture_reading,
-capture_overview) are saved as PNG files with --out, and their paths written to standard error.
+as JSON to standard output. The pictures a tool returns are saved as PNG files with --out, and their paths written to standard error.
 The server decides confirmation from access rights; the local author's access token already authorizes
 document editing. The exit code is 1 when the tool fails, and 2 on a
 usage error or when the service can’t be reached.
@@ -240,7 +236,6 @@ usage error or when the service can’t be reached.
   --compiler-only  compile one document without workspace authoring or captures
   --out <dir>      call: save the pictures the tool returns in this directory
   --json          tools: output tool and argument summaries as JSON
-  --all           tools: list the complete tool catalog
   --schema        tools: output complete input schemas
   -h, --help       show this help`,
     unexpectedArgument: argument => `Unexpected argument “${argument}”. presmium mcp takes one directory.`,
@@ -250,7 +245,7 @@ usage error or when the service can’t be reached.
     unreachable: 'The request outcome is unknown. Check status or history before deciding to retry; this connection automatically discovers a restarted service.',
     invalidRequest: 'This request reference is already in use. Wait for the earlier request to finish.',
     missingTool: 'No tool given. Name the tool after presmium mcp call; presmium mcp tools lists them all.',
-    unexpectedToolArgument: argument => `Unexpected argument “${argument}”. presmium mcp call takes a tool name and one JSON object; presmium mcp tools takes one tool name and --json, --all, --schema.`,
+    unexpectedToolArgument: argument => `Unexpected argument “${argument}”. presmium mcp call takes a tool name and one JSON object; presmium mcp tools takes one tool name and --json, --schema.`,
     unknownTool: tool => `This service has no tool named “${tool}”. Use presmium mcp tools to list available tools.`,
     badToolArguments: value => `The arguments “${value}” are not a JSON object. Write them as one JSON object, in single quotes.`,
     noService: 'Couldn’t use the tools: no Presmium Studio or presmium serve is running for this directory (or its workspace). Start one, then retry.',
@@ -277,6 +272,12 @@ const kind = (detail: Detail) => typeof detail.kind === 'string' ? detail.kind :
 export const MCP_ERROR_TEXT: Record<Locale, Record<string, (detail: Detail) => string>> = {
   'zh-CN': {
     'operation-unavailable': () => '当前连接没有这项操作。请搜索可用操作。',
+    'object-action-unavailable': () => '当前连接没有这个对象动作。请按对象查看可用动作。',
+    'object-reference-conflict': () => '对象引用与输入有冲突。请复制结果返回的引用，并省略已经包含的字段。',
+    'object-title-target-invalid': () => '请提供标题。修改步骤标题还需要步骤标识。',
+    'object-id-required': () => '请使用带有标识的对象引用。',
+    'object-id-unexpected': () => '这项动作不接受对象标识。请查看它的参数。',
+    'object-description-required': () => '查看动作参数时请启用说明。',
     'operation-arguments-invalid': () => '操作参数不符合要求，请查看参数说明后重新决定。',
     'operation-variant-unavailable': () => '这项操作没有所选动作。请查看参数摘要中的可选动作。',
     'operation-variant-ambiguous': () => '所选动作匹配多个参数。请读取完整参数格式。',
@@ -424,6 +425,12 @@ export const MCP_ERROR_TEXT: Record<Locale, Record<string, (detail: Detail) => s
   },
   'en': {
     'operation-unavailable': () => 'This connection does not offer that operation. Read the available operations.',
+    'object-action-unavailable': () => 'This object action is unavailable. Use find with describe:true for the available actions.',
+    'object-reference-conflict': () => 'The reference conflicts with the input. Copy the returned ref and omit fields it already supplies.',
+    'object-title-target-invalid': () => 'Supply the title and, for a step, its reference.',
+    'object-id-required': () => 'Use a reference that identifies one object.',
+    'object-id-unexpected': () => 'This action applies to the collection. Inspect its arguments with find.',
+    'object-description-required': () => 'Use describe:true to inspect an action.',
     'operation-arguments-invalid': () => 'The operation arguments are invalid. Check its argument summary before deciding again.',
     'operation-variant-unavailable': () => 'That operation has no matching variant. Read its argument summary for available variants.',
     'operation-variant-ambiguous': () => 'That variant matches several parameters. Read the complete input schema.',

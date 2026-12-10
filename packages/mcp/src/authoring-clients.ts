@@ -76,11 +76,11 @@ export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
       return editorResult(result, { document, ...reference })
     }) },
   { name: 'get_authoring_clients', kind: 'read', structured: true, inputSchema: { ...readSchema(AUTHORING_CLIENT_QUERY_SCHEMA), properties: { ...readSchema(AUTHORING_CLIENT_QUERY_SCHEMA).properties, details: { type: 'boolean' } } },
-    description: 'Reads bounded last reported Studio clients. Default document scope returns clientId, view/mode, position, editing flags, actions and pending request references. scope:workspace lists root windows, including home, for an unbound external owner; returns clientId, connected, location, actions, observedAt and pending handle. details:true includes transport metadata; full compatibility and trusted document queries keep their original reports. No editor text, drafts or credentials; offline reports are observations, never current capability. Use nextAfter for additional clients. No clients means unavailable. No compilation, open-document or UI mode change. Request<=4096 JSON chars; result<=7168 pretty UTF16 chars.',
+    description: 'Reads bounded last reported Studio clients. Default document scope returns clientId, view/mode, position, editing flags, actions and pending request references. scope:workspace lists root windows, including home, for an unbound external owner; returns clientId, connected, location, actions, observedAt and pending handle. details:true includes transport metadata; trusted document queries include transport metadata. No editor text, drafts or credentials; offline reports are observations, never current capability. Use nextAfter for additional clients. No clients means unavailable. No compilation, open-document or UI mode change. Request<=4096 JSON chars; result<=7168 pretty UTF16 chars.',
     run: call => bounded(call, async () => {
       if (call.args.scope !== 'workspace') {
         const document = await call.document(), report = await service(call).list(document, query(call), call.caller.member)
-        if (call.args.details || call.caller.confirmed || call.caller.toolset === 'all') return report
+        if (call.args.details || call.caller.confirmed) return report
         return { ...report, clients: report.clients.map(client => ({ clientId: client.clientId, connected: client.connected,
           view: client.snapshot.view, ...client.snapshot.mode ? { mode: client.snapshot.mode } : {},
           ...client.snapshot.position ? { position: client.snapshot.position } : {},
@@ -110,7 +110,7 @@ export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
       if (isWindowQuery(call)) return windowResult(await windowService(call).get(windowQuery(call), call.caller.member))
       const document = await call.document(), reference = query(call) as { clientId: string, epoch: string, requestId: string }
       const result = await service(call).get(document, reference, call.caller.member)
-      return call.args.details || call.caller.confirmed || call.caller.toolset === 'all' ? result : editorResult(result, { document, ...reference })
+      return call.args.details || call.caller.confirmed ? result : editorResult(result, { document, ...reference })
     }) },
 ]
 

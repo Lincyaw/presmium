@@ -61,7 +61,7 @@ async function pageCall(call: Call, work: () => Promise<unknown>) {
     if (JSON.stringify({ message: failure.message, detail: failure.detail }, null, 2).length <= 4096) throw error
     throw Object.assign(new Error((failure.message ?? 'page-change-failed').slice(0, 120)), { status: failure.status ?? 500, detail: {
       truncated: true, issueCount: failure.detail?.issueCount ?? (Array.isArray(failure.detail?.issues) ? failure.detail.issues.length : undefined), referenceCount: failure.detail?.referenceCount,
-      next: 'Inspect the canonical entities using source-bound read_document_part. Resolve the reported error and explicitly preflight again; no operation was automatically repeated.',
+      next: 'Inspect the canonical entities using read with the returned object reference. Resolve the reported error and explicitly preflight again; no operation was automatically repeated.',
     } })
   }
 }
@@ -85,6 +85,26 @@ export const AUTHORING_TOOLS: ToolSpec[] = [
     run: async call => service(call).read(await call.document(), call.caller.member),
   },
   {
+    name: 'find_pages', kind: 'read', structured: true,
+    description: 'Find saved pages whose titles contain the query, in document order.',
+    inputSchema: { type: 'object', required: ['query'], additionalProperties: false, properties: {
+      document: documentProperty, query: { type: 'string', minLength: 1, maxLength: 200 },
+      source: DOCUMENT_OUTLINE_QUERY_SCHEMA.properties.source, offset: DOCUMENT_OUTLINE_QUERY_SCHEMA.properties.offset,
+    } },
+    run: async call => {
+      const saved = await service(call).read(await call.document(), call.caller.member)
+      const source = { documentId: saved.content.id, version: saved.version, fingerprint: saved.fingerprint }
+      const expected = call.args.source as typeof source | undefined
+      if (expected ? expected.documentId !== source.documentId || expected.version !== source.version || expected.fingerprint !== source.fingerprint : call.args.offset) throw Object.assign(new Error('document-version-changed'), { status: 409 })
+      const query = String(call.args.query).toLowerCase()
+      const ids = saved.content.sectionOrder.filter(id => saved.content.sections[id]!.title.toLowerCase().includes(query))
+      const offset = Number(call.args.offset ?? 0)
+      const entries = ids.slice(offset, offset + 10).map(id => ({ id, title: saved.content.sections[id]!.title.slice(0, 160) }))
+      const next = offset + entries.length
+      return { source, collection: 'sections', entries, total: ids.length, ...next < ids.length ? { nextOffset: next } : {} }
+    },
+  },
+  {
     name: 'get_document_outline', kind: 'read', structured: true,
     description: 'Compact canonical authoring discovery, independent of compilation. Defaults to pages in sectionOrder; other collections include unused entities. Titles are explicitly marked previews, never complete content when shortened. Each pretty-JSON reply is at most 7168 UTF-16 characters. Retain the returned source; offset > 0 requires it and any source change refuses the page. Use read_document_part for complete fields/entities; get_section/get_step are derived runtime data.',
     inputSchema: { ...DOCUMENT_OUTLINE_QUERY_SCHEMA, properties: { ...DOCUMENT_OUTLINE_QUERY_SCHEMA.properties, document: { ...documentProperty, maxLength: 200 } } },
@@ -92,9 +112,16 @@ export const AUTHORING_TOOLS: ToolSpec[] = [
   },
   {
     name: 'read_document_part', kind: 'read', structured: true,
-    description: 'Reads an exact selected value of saved canonical authoring content, with required source on every request. Select a stable entity collection/id or a root field, then optional own JSON fields or canonical array indices. Unknown entities/fields return 404; no filesystem paths or prototype traversal. Small values use encoding:value. Large values use json-text-fragment: concatenate decoded text in offset order, then JSON.parse once; valueDigest is fnv1a64 of JSON.stringify(selected value). UTF-16 nextOffset never splits a valid surrogate pair; mid-pair offsets are rejected. Every reply is at most 7168 pretty-JSON UTF-16 characters. Source changes, including invalid JSON, return 409; no server snapshot ledger. Partial content is not a whole-document replacement.',
-    inputSchema: { ...DOCUMENT_PART_QUERY_SCHEMA, properties: { ...DOCUMENT_PART_QUERY_SCHEMA.properties, document: { ...documentProperty, maxLength: 200 } } },
-    run: async call => service(call).readPart(await call.document(), readQuery(call) as unknown as DocumentPartQuery, call.caller.member),
+    description: 'Reads an exact selected value of saved canonical authoring content, with a source pin on all continuation requests. Select a stable entity collection/id or a root field, then optional own JSON fields or canonical array indices. Unknown entities/fields return 404; no filesystem paths or prototype traversal. Small values use encoding:value. Large values use json-text-fragment: concatenate decoded text in offset order, then JSON.parse once; valueDigest is fnv1a64 of JSON.stringify(selected value). UTF-16 nextOffset never splits a valid surrogate pair; mid-pair offsets are rejected. Every reply is at most 7168 pretty-JSON UTF-16 characters. Source changes, including invalid JSON, return 409; no server snapshot ledger. Partial content is not a whole-document replacement.',
+    inputSchema: { ...DOCUMENT_PART_QUERY_SCHEMA, required: ['target'], properties: { ...DOCUMENT_PART_QUERY_SCHEMA.properties, document: { ...documentProperty, maxLength: 200 } } },
+    run: async call => {
+      const query = readQuery(call), document = await call.document(), own = service(call)
+      if (!query.source && !query.offset) {
+        const saved = await own.read(document, call.caller.member)
+        query.source = { documentId: saved.content.id, version: saved.version, fingerprint: saved.fingerprint }
+      }
+      return own.readPart(document, query as unknown as DocumentPartQuery, call.caller.member)
+    },
   },
   {
     name: 'plan_document_change', kind: 'read', structured: true,

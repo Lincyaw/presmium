@@ -17,8 +17,8 @@ codex mcp add presmium -- presmium mcp /absolute/path/to/workspace
 
 | Mode | Tools |
 | --- | --- |
-| Default `presmium mcp` | Authoring, history, projects, transcription, voiceover, audio and images, captures, builds and browser-client actions. Availability still follows the workspace configuration, credentials, approvals and connected windows. Use `list_documents` and name `document` when the workspace serves several documents. |
-| `presmium mcp --compiler-only <document>` | Standalone document compilation: reading, diagnostics and skills, with `run_code` and `build` when their kinds are explicitly allowed. No workspace authoring or captures; does not start or reuse a workspace service. |
+| Default `presmium mcp` | Authoring, history, projects, transcription, voiceover, audio and images, captures, builds and browser-client actions. Availability still follows the workspace configuration, credentials, approvals and connected windows. Use `find({})` and set `ref.document` when the workspace serves several documents. |
+| `presmium mcp --compiler-only <document>` | Standalone document compilation: reading, diagnostics and skills, with `run code/execute` and `build` when their kinds are explicitly allowed. No workspace authoring or captures; does not start or reuse a workspace service. |
 
 Multiple stdio clients share one workspace service. A client that reuses Studio or another service leaves it running when the client closes. A client that starts the service closes it and releases its workspace lease on exit; surviving stdio clients can acquire a replacement for subsequent requests. A Studio opened later with default local listener settings borrows that service, and closing Studio leaves it running. The originating stdio session remains the owner: keep it open while using that Studio. Closing the owner terminates the borrowed service and ends Studio; Studio does not migrate to a replacement host. To use explicit Studio `--host`, `--preview-port` or `--preview-url` settings, stop the existing service and start Studio with those settings first. A service started by an older Presmium version may require stopping it before the current Studio can attach.
 
@@ -26,54 +26,29 @@ Service discovery follows process identity even when the address and token stay 
 
 The servers also serve MCP at `/mcp` over Streamable HTTP, with `Authorization: Bearer <token>`. When Studio starts its own workspace service, it defaults to port 4321 and preserves its access token for the same launch directory across restarts and upgrades. A Studio borrowing a service uses that service's address and token. Read the file printed at startup; a service-state JSON file holds the credential in its `token` field. `presmium dev` and `presmium serve` also print their address and token-file path. The standalone `presmium-mcp` executable can relay to an existing workspace service; automatic service startup is supplied by the main `presmium mcp` command. Use `--compiler-only` explicitly for standalone compilation.
 
-### From the command line
+## Find, read, edit and run
 
-Use the connected native MCP tools when an AI client already exposes them. Scripts and pipelines without an MCP client can call the running service from its workspace directory:
+From a workspace with a running service, use the same four tools as a connected agent.
+
+| Tool | Typical call |
+| --- | --- |
+| `find` | List documents with `{}`, search with `query`, or list objects such as pages with `ref.type`. |
+| `read` | Read a returned `ref`. An empty call reads the active editor context in Studio. |
+| `edit` | Change the referenced object. Pages, steps and documents share the `title` action. Use `document/change` to save several content edits together. |
+| `run` | Start work, capture a view or control a session. A workspace build returns a job reference for reading progress or requesting cancellation. |
 
 ```sh
-presmium mcp tools                                     # name, kind (read, operate, spend, write, agent) and summary of each tool
-presmium mcp tools rename_page                         # live definition and input schema, directly from tools/list
-presmium mcp tools --json                              # complete live tool definitions
-presmium mcp call list_documents
-presmium mcp call operations '{"query":"project"}'
-presmium mcp call read_operation '{"operation":"get_project_capabilities"}'
-presmium mcp call edit_document '{"operations":[{"type":"setTitle","target":{"kind":"document"},"title":"Optics"},{"type":"setTitle","target":{"kind":"page","id":"intro"},"title":"Light"}]}'
-presmium mcp call rename_page '{"section":1,"title":"New title"}'
-presmium mcp call capture_slides '{"document":"intro","section":"p-problem"}' --out shots
+presmium mcp tools
+presmium mcp call find
+presmium mcp call find '{"ref":{"type":"page"},"query":"Light"}'
+presmium mcp call edit '{"ref":{"type":"page","id":1},"action":"title","input":{"title":"Light"}}'
+presmium mcp call run '{"ref":{"type":"capture"},"action":"slides","input":{"section":"intro"}}' --out shots
+presmium mcp call run '{"ref":{"type":"build"},"input":{"to":["web"]}}'
 ```
 
-`call` takes the tool's arguments as one JSON object (default `{}`) and writes the result to stdout as JSON: the structured content, else the result's text. Pictures the tool returns (`capture_slides`, `capture_reading`, `capture_overview`) are saved with `--out <dir>` as `<tool>-00.png`, `<tool>-01.png`, …; their paths, and every other message, go to stderr, so stdout pipes to `jq`. The local owner's access token authorizes ordinary canonical editing without another Studio prompt; full replacement and file writes through the generic interface, execution, paid generation and browser control keep their own confirmation policies. Other issued tokens keep their existing policy. It exits 0 on success, 1 when the tool reports an error (its result is still written), and 2 on a usage error, an unknown tool, or when no service runs for the directory.
+Copy a page's complete `ref` from a search result into `read` or `edit` to keep the document, stable ID and saved source together. A stale source produces a conflict. For results with `nextOffset`, repeat the query with that offset and the returned source, snapshot or file version as specified by the action. A build with multiple targets returns one ref per job.
 
-`rename_page` handles an explicit title change in one call. `edit_document` handles canonical content operations through the same read, preflight and save transaction internally. Both return saved-source verification and reported editor synchronization separately from preview preparation; they do not automatically compile or generate voiceover. Pass optional source when intent depends on an earlier read. A conflict requires a fresh decision, and a lost response requires checking current state before repeating a write. Plan/apply tools remain for advanced impact review. Simple edits use their receipt; compilation and capture follow the task scope. Plugin tools appear once their compilation is ready; follow tool-list change notifications.
-
-The CLI accepts both compact discovery/dispatch tools and original operation names, selecting the matching endpoint automatically. Named schema queries work for both (`presmium mcp tools operations --schema`); `tools --all` lists the original operations.
-
-## Tools
-
-| Group | Main tools |
-| --- | --- |
-| Skills | `list_skills`, `read_skill` |
-| Reading | `list_documents`, `deck_info`, `list_sections`, `get_section`, `get_step`, `search`, `get_code_ref`, `get_outputs`, `locate_source` |
-| Diagnostics | `get_diagnostics` (reads the snapshot), `check_document` (runs compilation and plugin checks) |
-| Runtime and focus | `get_runtime`, `get_focus`, `get_position`, `navigate` |
-| Run and build | `run_code`, `build`, `get_builds`, `cancel_build` |
-| Pictures | `capture_slides`: a page's steps as the presentation shows them (rest frames, `at` moments into the animation, or reached going `backward`), as PNG images, with the boxes of the elements a CSS selector `measure`s; `capture_reading`: a page of the reading version at a window `width`; `capture_overview`: every page at once, as sheets of thumbnails and a directory of frames in reading order |
-
-Capture results include `capture` with the browser's document `source`, loaded `codeBundle` when available, and a `manifestFile` pointing to `capture.json` beside this request's files. Use `retain: true` to keep review evidence in the service cache beyond its recent-capture cleanup; this does not archive it into the project. Review only the listed files from the same source and code bundle. Timed captures use `direct` with `at`; `backward` checks arrival at rest in a separate call without `at`. Combining them fails with two suggested calls rather than silently ignoring the moments.
-| Classroom | `get_classroom`, `classroom_start`, `classroom_end` |
-| Canonical reading | `get_authoring_capabilities`, `get_document_outline`, `read_document_part`, `get_document` (full document, may exceed a tool-result budget) |
-| Document changes | `edit_document`, `plan_document_change`, `apply_document_change` |
-| Pages | `rename_page`, `plan_page_change`, `apply_page_change`, `plan_page_duplication`, `apply_page_duplication` |
-| Comments, voice settings, component parameters, caption timing | `plan_authoring_action`, `apply_authoring_action`, `read_authoring_action_impact` |
-| History | `get_document_history`, `read_history_file` |
-| Projects | `get_project_capabilities`, `plan_project_change`, `apply_project_change` |
-| Transcription | `get_transcription_capabilities`, `start_transcription`, `get_transcriptions`, `get_transcription`, `get_transcription_result`, `cancel_transcription`, `plan_transcription_adoption`, `apply_transcription_adoption` |
-| Voice and voiceover | `get_voice_authoring_capabilities`, `get_voice_catalog`, `get_voiceover_status`, `start_voiceover`, `get_voiceover_job`, `get_voiceover_jobs`, `cancel_voiceover`, `quote_voice_preview`, `preview_voice` |
-| Audio and clips | `get_audio_authoring_capabilities`, `inspect_workspace_audio`, `import_workspace_audio`, `inspect_document_audio`, `adopt_recording`, `read_production_plan`, `validate_media_clip_change`, `change_media_clip` |
-| Images | `get_image_authoring_capabilities`, `inspect_workspace_image`, `import_workspace_image` |
-| Browser clients | `get_authoring_clients`, `request_authoring_client`, `get_authoring_client_request` |
-
-`get_section` and `get_step` read derived runtime data. To edit, read canonical content with `get_document_outline` and `read_document_part`, then plan and apply. Every change follows the same pattern: a `plan_*` call returns a bounded plan with source, plan id and digest; the matching `apply_*` call commits exactly that plan through the same service the Web editor uses, and reports the saved result. A saved result does not prove compilation or playback. Deletions also need `confirmDeletion: true`. A source change between plan and apply returns 409; plan again instead of retrying with a new id.
+Use `find({"describe":true,"query":"voice"})` to discover related types. With a type, discovery lists its actions. For example, `find({"describe":true,"ref":{"type":"page"},"verb":"edit","action":"title"})` shows its input fields. Add `schema:true` for JSON Schema or `variant` for one branch of a discriminated input. The catalog reflects the host and credential. Plugins can declare an object type and action under `plugin:<type>`; other plugin actions are discoverable on `plugin`.
 
 ## Resources
 
@@ -96,14 +71,14 @@ With several documents, add `?document=<dir>`, for example `presmium://sections?
 
 ## Approval
 
-Each tool has a kind: `read`, or one of the approval kinds `operate`, `spend`, `write` and `agent`. Read tools run without asking. The local owner's credential authorizes ordinary canonical document editing; execution, paid generation, source-file writes and browser control retain their own confirmation policies. Other issued tokens retain their policy and document binding. An operation that needs approval waits in an open Presmium window or uses the client's host confirmation under Presmium's policy. A refusal returns 403 `operation-not-allowed`; do not repeat the refused request. With no approval window, it returns 403 `approval-unavailable`. Open Studio or explicitly configure the applicable kind in the workspace's `approvals`. `presmium mcp --allow <kinds>` configures only a service this process starts; it never changes an existing service's policy. Automatic startup does not grant paid generation or source-file writes. In `--compiler-only` mode, `--allow` determines the execution kinds offered and allowed by that compiler host.
+Each action has a permission kind: `read`, or one of the approval kinds `operate`, `spend`, `write` and `agent`. Read actions run without asking. The local owner's credential authorizes ordinary canonical document editing; execution, paid generation, source-file writes and browser control retain their own confirmation policies. Other issued tokens retain their policy and document binding. An operation that needs approval waits in an open Presmium window or uses the client's host confirmation under Presmium's policy. A refusal returns 403 `operation-not-allowed`; do not repeat the refused request. With no approval window, it returns 403 `approval-unavailable`. Open Studio or explicitly configure the applicable kind in the workspace's `approvals`. `presmium mcp --allow <kinds>` configures only a service this process starts; it never changes an existing service's policy. Automatic startup does not grant paid generation or source-file writes. In `--compiler-only` mode, `--allow` determines the execution kinds offered and allowed by that compiler host.
 
 ## Not supported
 
 - Compiler-only stdio has no workspace services (authoring, history, projects, transcription, voiceover, audio).
 - Retry receipts and plans are kept per process only.
 - Configurations that require agent review reject canonical apply.
-- Large generic `plan_document_change` and `apply_document_change` inputs are not bounded; their results leave the document out (read it with `read_document_part`).
+- Large generic `edit document/preview` and `edit document/apply` inputs are not bounded; their results leave the document out (read it with `read document/field`).
 
 ## Documentation
 

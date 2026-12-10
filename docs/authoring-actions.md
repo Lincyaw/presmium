@@ -30,7 +30,7 @@ workspace 为每项能力创建一个实例，HTTP 与 MCP 共用实例与回执
 | `OperatorSpeechSettings`（kernel 的 `node/operator-speech.ts`） | `speech-settings` | `speech-settings.ts` |
 | `createAuthoringClients`（`authoring-clients.ts`） | 共享 WebSocket 的 `authoring-client` 通道 | `authoring-clients.ts` |
 | `OutputJobs`（`jobs.ts`） | `jobs*` | `mcp.ts` 的 `build/get_builds/cancel_build` |
-| `createDocumentCapture`（`capture.ts`） | 无 | `capture.ts` 的 `capture_slides` |
+| `createDocumentCapture`（`capture.ts`） | 无 | `capture.ts` 的 `run capture/slides` |
 
 契约在 `packages/kernel/src/contracts/` 的同名文件，工具表在 `packages/mcp/src/mcp.ts`，每个工具的 `kind` 为 `read`、`operate`、`spend`、`write` 或 `agent`。Web 经 `packages/workbench/src/workspace-client.ts` 调用同一组路由。
 
@@ -38,15 +38,13 @@ Web 与服务端共用的纯规则在 `packages/kernel/src/document-*.ts`（页�
 
 ## 3. 能力与版本
 
-工具是否可用以 MCP 的工具表为准；已列出的简单编辑工具可直接调用。需要了解高级动作限制时，`get_authoring_capabilities` 与各服务的 `get_*_capabilities` 报告能否预检与提交、预算、`idempotency` 与 `review`，不编译文稿。状态区分 available、unavailable 与 unknown；`verification: configuration-only` 只看了配置，不证明鉴权或合成可用。能力响应不含凭据。工具的参数来自同一份 `inputSchema`，没有单独维护的参数清单。精简连接的 `get_authoring_clients` 默认返回选窗、位置、编辑状态、可用动作与待处理请求；`details: true` 或完整兼容目录才包含源版本、epoch 与连接修订等完整文稿客户端报告。精简连接中，`editor_action` 立即完成与后续 `get_authoring_client_request` 查询使用同一种简短回执；查询时加 `details: true` 才返回完整传输回执，完整兼容目录保留原回执。外部 MCP 默认只列出当前上下文、页标题、讲稿编辑、文稿目录、操作查询及按权限种类分开的调用入口。`operations` 按关键字分页查找动作，同一搜索结果优先列出常驻快捷工具，指定 `name` 时返回自动生成的参数摘要，`schema: true` 才返回完整 Schema。`read_operation`、`edit_operation`、`spend_operation`、`write_operation` 与 `agent_operation` 只调用同种权限的已授权动作，保留目标 Schema 校验、确认策略与错误和图片结果；没有相应动作的入口不提供。Schema 只携带实际引用到的定义。
+MCP 公开四个工具。本文用 `edit page/title` 表示调用 `edit`，参数为 `{"ref":{"type":"page","id":1},"action":"title","input":{"title":"引言"}}`。对文稿、页面、步骤改标题都用同一个动作。用 `edit document/change` 的 `input.operations` 在一次事务里组合多项修改。
 
-一个工具含多种动作时，参数摘要从原 Schema 生成 `variants`，包括判别字段和可选值。`operations` 同时指定 `name` 与 `variant`，只读取所选动作的参数，例如 `{name: "editor_action", variant: "body-drafts.read"}`；加 `schema: true` 读取该动作的完整约束。嵌套对象参数沿原路径保留，公共字段与必填约束不删除。未知或不能唯一定位的动作拒绝筛选；使用分支位置、锚点或独立资源引用的 Schema 也拒绝筛选，仍可省略 `variant` 读取原完整定义。筛选仅用于发现参数，执行始终校验工具的原完整 Schema，不改变可调用动作、权限或确认策略。 对由 `required/not` 表达的简单互斥输入方式，摘要自动返回 `inputChoices`，列出每组 required 与 forbidden；它不代替完整 Schema。
+`find({})` 列文稿，`find({ref:{type:"page"},query:"引言"})` 按标题找页。把结果中的整个 `ref` 交给 `read` 或 `edit` 即可沿用对象与源版本。`read({})` 读取编辑器当前位置。`run build/start` 对每个构建目标返回作业引用，用同一引用读取进度或请求取消。
 
-新增功能优先扩展既有语义动作与共享服务，不为同一保存结果增加平行入口。简单编辑与高级预检/应用共用事务；只在调用方需要先审阅固定影响时使用后者。默认保留少量高频快捷动作，其余按需发现。未提交文件、候选审阅与已提交历史分别处理工作文件、待接受的助手结果与版本撤销，不能互相代替。
+`find({describe:true,query:"voice"})` 搜索当前连接可用的对象类型。指定 `ref.type` 可查动作，再指定 `verb` 和 `action` 可查参数；`schema:true` 返回完整格式，`variant` 选择联合类型中的分支。权限、确认、候选工作区与审阅均由实际动作决定。原生 stdio 的启动与共享规则见 [Studio 第 9 节](studio.md#9-mcp-与-dsh-的工具一致)。
 
-`presmium mcp <工作区或文稿的绝对路径>` 的原生 stdio 连接使用精简目录，首次初始化等待工作区宿主就绪；启动、共享与关闭规则见 [Studio 第 9 节](studio.md#9-mcp-与-dsh-的工具一致)。自动启动不批准收费、源文件写入或浏览器控制，`--allow` 只配置本次启动的服务，已有宿主保留其策略。后续服务重启由同一连接发现并通知目录变化；业务请求绑定发送时的服务，不自动重放，未知结果先查状态或历史。传输层只重建只读订阅。已连接原生 MCP 的 agent 直接调用工具；CLI `presmium mcp tools <工具>`、`mcp call` 供没有 MCP 客户端的脚本与流水线使用。前者返回参数摘要，`--schema` 返回完整格式，`tools --all` 列出完整目录，`--json` 输出 JSON；后者也支持原命名工具调用。需要原命名工具的 SDK 可显式连接 `/mcp?tools=all`。可信 dsh 宿主保留完整元数据，但给模型同一精简目录；解析真实目标及其原始 Schema 后，按 `presmium/workspace` 路由作者与候选工作区，并按目标的权限与审批元数据执行确认和审阅钩子。目标定义或绑定变化时拒绝旧调用，下一步请求前或空闲后重装模型目录。两种目录共享调用方权限，查询参数不会提升授权。
-
-`editor_action` 封装已接入的浏览器动作：只有一个已连接客户端时省略 `clientId`，服务端提供 source、连接版本与播放绑定，并短暂等待真实应答。多客户端要求明确选择；丢失应答不会自动重发。回执为 pending 时带请求引用（窗口请求只有 `handle`），使用 `get_authoring_client_request` 查询，不把请求已接收当作执行完成。草稿的确切引用与恢复前提仍由调用方明确选择。 请求执行期间不再报告其他可执行动作；`cancel_authoring_client_request` 只取消同一调用方的确切请求，等待浏览器应答或超时，不宣称已保存的事务回滚。
+`run window/control` 封装已接入的浏览器动作：只有一个已连接客户端时省略 `clientId`，服务端提供 source、连接版本与播放绑定，并短暂等待真实应答。多客户端要求明确选择；丢失应答不会自动重发。回执为 pending 时带请求引用（窗口请求只有 `handle`），使用 `read windowRequest/get` 查询，不把请求已接收当作执行完成。草稿的确切引用与恢复前提仍由调用方明确选择。 请求执行期间不再报告其他可执行动作；`run windowRequest/cancel` 只取消同一调用方的确切请求，等待浏览器应答或超时，不宣称已保存的事务回滚。
 
 | 标识 | 来源 | 用途 |
 | --- | --- | --- |
@@ -57,16 +55,16 @@ Web 与服务端共用的纯规则在 `packages/kernel/src/document-*.ts`（页�
 
 作者流程使用 `CanonicalSource { documentId, version, fingerprint }`；构建使用由它生成的 `JobSource { version, fingerprint }`。`schemaVersion` 与 `apiVersion` 不是源版本。
 
-CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目录入口和原始动作名，自动选择对应目录；默认列出的 `operations` 与各权限分派入口可直接调用，`tools --all` 仍列出原始动作。
+命令行使用同样的调用格式，例如 `presmium mcp call find '{"ref":{"type":"page"}}'`。
 
 ## 4. 读取与预算
 
 语音服务的运营者配置由 `get_speech_settings/change_speech_settings` 读取与修改，只向未绑定文稿的工作区所有者提供。Web 路由、MCP 与服务的密钥读取共用一个 `OperatorSpeechSettings` 实例。修改参数由 `SPEECH_SETTINGS_CHANGE_SCHEMA` 定义；HTTP 保留显式 revision，MCP 省略 revision 时在服务端读取，提交仍核对同一版本。修改属于 `write`、作用域为 workspace，保留写入确认；普通文稿编辑授权不会允许它。凭据只写不读，返回的 configured 为 configuration-only，不证明鉴权或合成可用。
 
-- `list_skills` 默认只返回技能摘要与入口；指定 `name` 可筛选一个技能，`details: true` 才展开完整文件列表与版本。技能正文与引用文件仍经 `read_skill` 分片读取。
-- `get_document_outline` 按集合（默认 `sections`，另有 `blocks/steps/narrations/assets/definitions/comments`）列出稳定 ID、类型与计数。
-- `read_document_part({ source, target, offset? })` 读一个实体或根字段，`path` 逐层选字段或数组索引，不是文件路径。
-- 全量 `get_document` 留给 SDK，可能超出 agent 预算。`get_section/get_step/deck_info` 读运行快照，不是可编辑内容。
+- `find skill/list` 默认只返回技能摘要与入口；指定 `name` 可筛选一个技能，`details: true` 才展开完整文件列表与版本。技能正文与引用文件仍经 `read skill/get` 分片读取。
+- `read document/get` 按集合（默认 `sections`，另有 `blocks/steps/narrations/assets/definitions/comments`）列出稳定 ID、类型与计数。
+- `read document/field({ source, target, offset? })` 读一个实体或根字段，`path` 逐层选字段或数组索引，不是文件路径。
+- 全量 `read document/full` 留给 SDK，可能超出 agent 预算。`get_section/get_step/deck_info` 读运行快照，不是可编辑内容。
 
 分片协议在读取、诊断、历史文件与客户端草稿中相同：
 
@@ -79,11 +77,11 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 ### 当前文件与修复
 
-`list_files` 复用文件编辑器的目录范围，默认每页最多 20 项，可按文稿或文件名片段筛选。文稿绑定（包括空目录绑定）不会转换成工作区首页；访问范围沿用 `SourceEditor` 的原策略。原目录扫描超过 2000 项时明确返回 `truncated`，不伪装成完整列表。继续读取时固定 snapshot，文件名或目录范围变化即拒绝旧分页。
+`find file/list` 复用文件编辑器的目录范围，默认每页最多 20 项，可按文稿或文件名片段筛选。文稿绑定（包括空目录绑定）不会转换成工作区首页；访问范围沿用 `SourceEditor` 的原策略。原目录扫描超过 2000 项时明确返回 `truncated`，不伪装成完整列表。继续读取时固定 snapshot，文件名或目录范围变化即拒绝旧分页。
 
-`read_source` 读取当前 UTF-8 文本，包括无效 `index.pmd`。按 UTF-16 偏移分片，继续页固定版本，不编译；拼接完整文本后再解析。文件上限为编辑器的 2 MiB；打开文件时拒绝符号链接、非普通文件、超限和读取期间的变化。MCP 响应最多 7168 字符，冲突只返回短版本信息，不回传完整冲突文件；校验问题同样限量。
+`read file/get` 读取当前 UTF-8 文本，包括无效 `index.pmd`。按 UTF-16 偏移分片，继续页固定版本，不编译；拼接完整文本后再解析。文件上限为编辑器的 2 MiB；打开文件时拒绝符号链接、非普通文件、超限和读取期间的变化。MCP 响应最多 7168 字符，冲突只返回短版本信息，不回传完整冲突文件；校验问题同样限量。
 
-`edit_source` 接受完整 content，或唯一匹配的 find/replace；`create: true` 排他地创建普通文本文件。也可用 `edits` 批量修改最多 16 个文件，全部在同一文稿内，或全部属于工作区所有者的根目录文件。服务端固定原版本、预检、请求 `write/workspace` 确认，再经原事务提交与读回；普通调用不需要模型传版本，显式 version 可固定此前读取的意图。
+`edit file/change` 接受完整 content，或唯一匹配的 find/replace；`create: true` 排他地创建普通文本文件。也可用 `edits` 批量修改最多 16 个文件，全部在同一文稿内，或全部属于工作区所有者的根目录文件。服务端固定原版本、预检、请求 `write/workspace` 确认，再经原事务提交与读回；普通调用不需要模型传版本，显式 version 可固定此前读取的意图。
 
 文件写入只向外部、未绑定文稿的所有者开放，要求审阅时拒绝 agent 原文写入。有效文稿使用文稿动作；修复入口只允许已有、已登记的无效 canonical entry，不能用它新建文稿，能解析旧 ID 时保留 ID。取得锁和 Git 队列后，事务基于最终 preimage 再检查访问范围、归属、修复条件和取消；根目录创建、写入与回滚使用相同 outside 模式，不混入文稿文件。批次任一失败回滚全部文件。
 
@@ -91,9 +89,9 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 ## 5. 文稿修改
 
-同一文稿内，`edit_document.operations` 中的 `setTitle` 修改目标对象的标题。文稿本身用 `{"kind":"document"}`，页面和步骤用 `{"kind":"page","id":"…"}` 和 `{"kind":"step","id":"…"}`，其中 ID 来自已保存文稿。外层 `document` 选定文稿，`source` 可固定读取时的版本。一个批次可同时修改多个标题，也可组合标题与内容修改；任一目标缺失时整批失败。按页码调用 `rename_page` 时，宿主在同一读取版本上将页码解析为页面 ID，再执行 `setTitle`。
+同一文稿内，`edit document/change.operations` 中的 `setTitle` 修改目标对象的标题。文稿本身用 `{"kind":"document"}`，页面和步骤用 `{"kind":"page","id":"…"}` 和 `{"kind":"step","id":"…"}`，其中 ID 来自已保存文稿。外层 `document` 选定文稿，`source` 可固定读取时的版本。一个批次可同时修改多个标题，也可组合标题与内容修改；任一目标缺失时整批失败。按页码调用 `edit page/title` 时，宿主在同一读取版本上将页码解析为页面 ID，再执行 `setTitle`。
 
-普通编辑通过一次 MCP 调用完成。`get_context` 返回当前编辑器页、步骤、标题、讲稿与实际报告的选中文字；讲稿文本与稳定 `narrationIds` 逐项对齐，最多返回 12 块、合计 2000 个 UTF-16 字符，超限标明 `truncated`，其余经文稿分片读取。读取保存内容，不读取未提交草稿。多文稿时从当前成员的已连接编辑器定位，多个文稿或不同位置不能确定时要求明确目标。`edit_narration` 默认使用当前页与步骤：`find/replace` 按唯一原文替换或删除一句，保留读音和 cue；`remove` 按稳定讲稿 ID 或从 1 开始的块序号删除整块，支持重复文字、纯读音和纯 cue 块。两种输入方式互斥；先读取时优先使用 ID。目标缺失、原文重复、编辑器尚未保存或版本已过期时拒绝修改。`rename_page` 接收页码（从 1 开始）或稳定 ID 与标题；`edit_document` 接收最多 32 个标准内容操作。适配器在服务端串联现有 `read/plan/checkApply/apply`，沿用 CAS、验证、锁、修改历史与保存后读取，不持有第二套事务或计划表。请求最多 32768 个 JSON 字符；标准操作的参数格式直接复用内核 `DocumentChange` 的定义。可选 `source` 将意图绑定到先前读取的版本；省略时以本次调用读取的版本为基础，期间发生并发写入仍返回 409，不自动重试。请求回执丢失时先读取当前状态，不盲目重新写入。
+普通编辑通过一次 MCP 调用完成。`read current/get` 返回当前编辑器页、步骤、标题、讲稿与实际报告的选中文字；讲稿文本与稳定 `narrationIds` 逐项对齐，最多返回 12 块、合计 2000 个 UTF-16 字符，超限标明 `truncated`，其余经文稿分片读取。读取保存内容，不读取未提交草稿。多文稿时从当前成员的已连接编辑器定位，多个文稿或不同位置不能确定时要求明确目标。`edit current/narration` 默认使用当前页与步骤：`find/replace` 按唯一原文替换或删除一句，保留读音和 cue；`remove` 按稳定讲稿 ID 或从 1 开始的块序号删除整块，支持重复文字、纯读音和纯 cue 块。两种输入方式互斥；先读取时优先使用 ID。目标缺失、原文重复、编辑器尚未保存或版本已过期时拒绝修改。`edit page/title` 接收页码（从 1 开始）或稳定 ID 与标题；`edit document/change` 接收最多 32 个标准内容操作。适配器在服务端串联现有 `read/plan/checkApply/apply`，沿用 CAS、验证、锁、修改历史与保存后读取，不持有第二套事务或计划表。请求最多 32768 个 JSON 字符；标准操作的参数格式直接复用内核 `DocumentChange` 的定义。可选 `source` 将意图绑定到先前读取的版本；省略时以本次调用读取的版本为基础，期间发生并发写入仍返回 409，不自动重试。请求回执丢失时先读取当前状态，不盲目重新写入。
 
 普通回执只给出 `saved`、`changed`、实际修改值和编辑器状态；`details: true` 才给出保存版本、修改摘要、修改历史 ID 与校验详情。编辑器反馈最多等待 750 毫秒，使用 `AuthoringClients` 的真实报告，分别列出保存版本是否已被编辑器采用、预览是否准备为同一版本。`current/pending/unavailable` 描述编辑器报告，不代表视觉检查；反馈失败也保留成功的保存状态。普通编辑按回执报告结果，不默认编译整份文稿、截图或生成配音。
 
@@ -103,14 +101,14 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 | 计划族 | 预检 → 提交 | 范围 |
 | --- | --- | --- |
-| 通用修改 | `plan_document_change` → `apply_document_change` | `DocumentChange`：`DOCUMENT_OPERATION_TYPES` 中的标准操作、整份 replacement、同文稿文本 `fileChanges` |
-| 页面 | `plan_page_change` → `apply_page_change` | `create`、`rename`、`move`、`delete` |
-| 页面复制 | `plan_page_duplication` → `apply_page_duplication` | 复制一页 |
-| 语义动作 | `plan_authoring_action` → `apply_authoring_action` | `DOCUMENT_AUTHORING_ACTION_TYPES`：`comment.*` 七种、`voice.set`、`component.*` 四种、`caption.timing.set/reset`、`caption.scale.set` |
-| 项目 | `plan_project_change` → `apply_project_change` | 新建、复制、目录改名、删除、标题 retitle |
-| 转写采用 | `plan_transcription_adoption` → `apply_transcription_adoption` | 第 8.3 节 |
+| 通用修改 | `edit document/preview` → `edit document/apply` | `DocumentChange`：`DOCUMENT_OPERATION_TYPES` 中的标准操作、整份 replacement、同文稿文本 `fileChanges` |
+| 页面 | `edit page/preview` → `edit page/apply` | `create`、`rename`、`move`、`delete` |
+| 页面复制 | `edit page/previewCopy` → `edit page/copy` | 复制一页 |
+| 语义动作 | `edit authoring/preview` → `edit authoring/apply` | `DOCUMENT_AUTHORING_ACTION_TYPES`：`comment.*` 七种、`voice.set`、`component.*` 四种、`caption.timing.set/reset`、`caption.scale.set` |
+| 项目 | `edit project/preview` → `edit project/apply` | 新建、复制、目录改名、删除、标题 retitle |
+| 转写采用 | `edit transcript/preview` → `edit transcript/adopt` | 第 8.3 节 |
 
-普通批注、音色、字幕与组件动作另有一步调用入口，名称由动作类型中的点与连字符换成下划线生成，例如 `comment_create`、`voice_set`、`caption_scale_set`。参数从同一个规范动作 Schema 投影，服务端内部读取版本并预检、提交；批注纯文本参数为 `text`，富文本沿用高级语义动作接口。删除另需 `confirm: true`。默认只返回动作结果，`details: true` 返回完整回执；响应丢失后读取当前内容，不盲目重发。
+普通批注、音色、字幕与组件动作另有一步调用入口，名称由动作类型中的点与连字符换成下划线生成，例如 `edit thread/create`、`edit production/voice`、`edit captions/resize`。参数从同一个规范动作 Schema 投影，服务端内部读取版本并预检、提交；批注纯文本参数为 `text`，富文本沿用高级语义动作接口。删除另需 `confirm: true`。默认只返回动作结果，`details: true` 返回完整回执；响应丢失后读取当前内容，不盲目重发。
 
 类型清单在 `packages/kernel/src/contracts/authoring.ts` 与 `authoring-actions.ts`。计划按族隔离，一个族的候选不能交给另一个族的 apply。预检只做 Schema 校验、纯领域变换、元数据与精确缓存查询，不执行工程代码、转写或合成；需要实际运行才知道的结果标为未知。影响列出增删改的实体、共享定义与讲稿的使用者、失锚批注与失效的配音、字幕和计划。
 
@@ -118,9 +116,9 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 - **删除**：页面与批注删除的 apply 另需 `confirmDeletion: true`。保留讲稿中的 cue 指向被删内容时返回 `page-referenced`。删页清除独占的块、步骤、讲稿与片段，保留共享讲稿、素材、定义与批注线程；最后一页留一个空步骤。
 - **批注**：内容是 `RichTextNode[]`，不暴露 BlockNote JSON。锚点是文本范围（`from`/`to` 两个 `{ blockId, offset }`，按 UTF-16 计），或位置 `{ blockId, stepId }`（块在该步的呈现；省略 `stepId` 表示整块）。位置的步骤必须属于块所在的 section；步骤失效时锚点降为块级，块失效时线程保留内容并报告 `anchorDetached`。非法返回 422。owner 可管理他人批注，editor 只改自己的。
 - **讲稿结构**：`removeNarration` 只移除指定步骤对讲稿块的引用；`setStepNarrations` 接收该步骤完整、有序的已有讲稿 ID 列表，未列出的引用会移除。新增块可在同一批次中先 `setNarration`，再设置列表。两者复用 Web 的 `replaceStepNarrations`，保留其他步骤仍使用的讲稿与覆盖，清理无人引用的讲稿、覆盖和 cue 时间。空列表表示该步没有讲稿。
-- **音色**：`voice.set` 的 scope 为 document、page、step 或 steps，source 为 TTS、none 或 null（移除该槽位）。默认保留下层覆盖，`replaceOverrides` 明确替换。录音来源只经 `adopt_recording` 设置。
-- **组件参数**：`changes` 对路径 `set` 或 `remove`，只允许 Schema 声明的可编辑字段，未修改的字段保留。步骤参数是顶层浅覆盖，改子字段会物化整个顶层值，后继继承影响由 `read_authoring_action_impact` 分页读取。`component.definition.use` 只选择已有 Definition。
-- **字幕时间**：`caption.timing.set` 需要当前 IR 与确认时长，以 `read_production_plan` 的 `ProductionStep.captionTiming` 为基准提交步内起止时间，只改字幕映射。`reset` 不需编译。
+- **音色**：`voice.set` 的 scope 为 document、page、step 或 steps，source 为 TTS、none 或 null（移除该槽位）。默认保留下层覆盖，`replaceOverrides` 明确替换。录音来源只经 `edit audio/adopt` 设置。
+- **组件参数**：`changes` 对路径 `set` 或 `remove`，只允许 Schema 声明的可编辑字段，未修改的字段保留。步骤参数是顶层浅覆盖，改子字段会物化整个顶层值，后继继承影响由 `read authoring/impact` 分页读取。`component.definition.use` 只选择已有 Definition。
+- **字幕时间**：`caption.timing.set` 需要当前 IR 与确认时长，以 `read production/get` 的 `ProductionStep.captionTiming` 为基准提交步内起止时间，只改字幕映射。`reset` 不需编译。
 - **字幕显示**：规范内容动作 `setTiming` 可将 `captionVisible` 设于文稿、页或步，默认显示，窄范围覆盖宽范围。保存不生成配音；讲稿、音频和字幕映射保留，实际播放、导出与无时码幻灯片按同一设置显示。
 - **项目**：目录动作绑定 HEAD、目录树与已识别的跨文稿引用，在 `DocumentOperations` 事务内提交；会断开已识别引用的删除被拒绝。opaque 参数与场景源码按原字节保留。retitle 委托 `DocumentEditor`，无 Git 时可用。文稿绑定令牌只能 retitle 自己。
 
@@ -144,11 +142,11 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 **音频导入**
 
-- Web 用 multipart `POST document/audio`。MCP 普通调用为 `import_workspace_audio({path})`，服务端在确认前读取当前 source、检查文件并固定 SHA-256 与字节数；原生事务在提交时重读核对，不需要模型先读取 source 或转交检查结果。`path` 限当前文稿范围内的普通文件，拒绝绝对路径、URL 与符号链接。
+- Web 用 multipart `POST document/audio`。MCP 普通调用为 `edit audio/import({path})`，服务端在确认前读取当前 source、检查文件并固定 SHA-256 与字节数；原生事务在提交时重读核对，不需要模型先读取 source 或转交检查结果。`path` 限当前文稿范围内的普通文件，拒绝绝对路径、URL 与符号链接。
 - 媒体按真实字节识别，不信文件名与 MIME：Ogg、WAV、MP3、M4A、音频 WebM，单音轨，不超过 16 MiB 与十分钟。服务分配 Asset ID 与路径 `assets/audio/<id>.<格式>`，上传名只作 `Asset.title`。
-- 导入不创建片段、不识别、不选音色。`inspect_document_audio` 读已保存资产，包括未被引用的；运行快照的 `productionAssets` 只含被引用的。
+- 导入不创建片段、不识别、不选音色。`read audio/get` 读已保存资产，包括未被引用的；运行快照的 `productionAssets` 只含被引用的。
 
-**图片导入**：普通调用为 `import_workspace_image({path})`，固定源与检查字节的规则同音频，只登记资产；放入正文另用 `insertBlock`。
+**图片导入**：普通调用为 `edit image/import({path})`，固定源与检查字节的规则同音频，只登记资产；放入正文另用 `insertBlock`。
 
 普通导入与采用的字段从内核原请求 Schema 派生。`source` 可显式固定此前读取的版本，`requestId` 可标识这次意图；省略时只在本次调用内部生成。默认仅返回 saved、素材或步骤 ID 和时长或尺寸；`details: true` 返回原生核验详情。高级 `request` 仍接受原完整结构，保留 source、id、file/hash 等约束及原回执；不能与普通业务字段混传。高级 inspect → import 流程继续可用。
 
@@ -158,7 +156,7 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 **客户端本地文件**
 
-`prepare_media_upload({kind})` 建立临时上传引用，返回选文件的网址；同一操作用 `{upload}` 查询状态。作者打开网址选择文件，上传自动开始；SDK 可调用 `PresmiumMcpClient.uploadMedia(document, kind, File, signal?)` 直接传输。文件字节通过独立 HTTP 通道传输，不放进工具参数或结果。状态成为 ready 后，调用原 `import_workspace_image({upload})` 或 `import_workspace_audio({upload})`，与 `path` 二选一；inspect 和高级 request 的 file 同样支持 upload，原生服务固定实际文件名、SHA-256 与字节数。导入仍经原权限、审批、CAS 与一次历史提交；上传本身不登记素材、不修改文稿、不编译。
+`run upload/prepare({kind})` 建立临时上传引用，返回选文件的网址；同一操作用 `{upload}` 查询状态。作者打开网址选择文件，上传自动开始；SDK 可调用 `PresmiumMcpClient.uploadMedia(document, kind, File, signal?)` 直接传输。文件字节通过独立 HTTP 通道传输，不放进工具参数或结果。状态成为 ready 后，调用原 `edit image/import({upload})` 或 `edit audio/import({upload})`，与 `path` 二选一；inspect 和高级 request 的 file 同样支持 upload，原生服务固定实际文件名、SHA-256 与字节数。导入仍经原权限、审批、CAS 与一次历史提交；上传本身不登记素材、不修改文稿、不编译。
 
 上传引用绑定成员、文稿目录、文稿 UUID 与类型，有效十分钟，服务关闭或重启即失效。最多 64 个引用；已保存与正在传输的缓冲区合计最多 64 MiB，单图片 8 MiB、单音频 16 MiB。临时网址只授权一次字节写入，不授权读取内容或导入；写完后不能覆盖，失效与取消释放缓冲。原引用在有效期内可重复用于原生检查和幂等回执，不把丢失应答变成重新上传的要求。
 
@@ -166,16 +164,16 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 **片段**
 
-- `read_production_plan` 只读已有快照，没有时返回 `production-document-unavailable`，需先显式读 `presmium://ir?document=…`。
-- `validate_media_clip_change` 预检，`change_media_clip` 提交。添加或修改需当前完整 `ProductionBinding`；移除只需 source，坏计划下也能清理。
+- `read production/get` 只读已有快照，没有时返回 `production-document-unavailable`，需先显式读 `presmium://ir?document=…`。
+- `edit clip/preview` 预检，`edit clip/change` 提交。添加或修改需当前完整 `ProductionBinding`；移除只需 source，坏计划下也能清理。
 - 所选步骤必须 `timing=confirmed`。入点非负，出点不超过真实时长，偏移加区间不超过该步；越界整体拒绝，不静默裁切或改 hold 与 cue。
 - 移除片段保留原文件。保存成功不代表新计划就绪。
 
-**原音作为本步配音**：普通调用为 `adopt_recording({stepId, assetId})`，服务端在确认前固定 source 并读取真实资产的 SHA-256。原生入口复查步骤与字节，只把该步 `voiceSource` 改为 recording，不启动 ASR、TTS 或播放。
+**原音作为本步配音**：普通调用为 `edit audio/adopt({stepId, assetId})`，服务端在确认前固定 source 并读取真实资产的 SHA-256。原生入口复查步骤与字节，只把该步 `voiceSource` 改为 recording，不启动 ASR、TTS 或播放。
 
 - 不设 `sourceRange` 时完整播放一次，设置时只写本步覆盖。字幕取当前讲稿文字，`alignment=none`，不移用 ASR 词时码。
 
-`production_enable` 复用文稿语义动作，补齐讲授和语音插件及讲授渲染端配置，重复调用不改变文稿。
+`edit production/enable` 复用文稿语义动作，补齐讲授和语音插件及讲授渲染端配置，重复调用不改变文稿。
 
 ## 8. 录音与转写
 
@@ -196,9 +194,9 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 ### 8.2 候选与任务
 
 - `TranscriptionRevision` 固定 source、音频 ID 与 SHA、实际引擎、毫秒 `segments` 与 `timing: 'words' | 'segments' | 'none'`。只有校验过的 words 才算 `words`。转写整份资产。
-- 工具：`start_transcription`（spend）、`get_transcriptions`、`get_transcription`、`get_transcription_result`、`cancel_transcription`（operate）。
-- `get_transcriptions` 从原任务拥有者读取实时摘要页，默认 8 项、最多 20 项，完整响应不超过 7168 个缩进 JSON 字符。摘要保留任务 ID、意图、单调序号、状态、进度、当前/过期状态、创建时间与结果引用；`get_transcription` 读取完整原生任务。过长错误只给预览并标为 `detailsTruncated`。任务先按原创建顺序、问题再按 ID 排列；继续时把 `nextCursor` 作为 `cursor`，不用 source、verification 或快照参数。游标定位原条目的稳定 ID；新任务出现在重新读取的第一页，已删除的游标返回 409，不自动从头续读。每页反映读取时的状态，计数属于这次原生列表，原生容量不足仍带 `truncated`。Web 使用原拥有者的完整列表，坏记录作为问题保留，观察不会编译、调用 ASR 或修改文稿。
-- `get_transcription_result` 沿用必需的候选 ID 与 revision，服务逐次核验原结果。小结果保留原对象；超过 2048 个序列化字符时，按 `nextOffset` 返回 `json-text-fragment`，每片最多 2048 个解码后 UTF-16 字符、完整响应最多 7168 个缩进 JSON 字符。可选 `path` 沿自身字段与规范数组索引选择文本、段落或元数据；选中的小值返回 `encoding: value`。续读保持同一 ID、revision 和 path，先拼接 text 再解析，不需要额外源版本或验证 token。偏移不拆有效代理对；候选被改动时拒绝混读，文稿正文独立变化不使该不可变结果失效。
+- 工具：`run transcription/start`（spend）、`find transcription/list`、`read transcription/get`、`read transcript/get`、`run transcription/cancel`（operate）。
+- `find transcription/list` 从原任务拥有者读取实时摘要页，默认 8 项、最多 20 项，完整响应不超过 7168 个缩进 JSON 字符。摘要保留任务 ID、意图、单调序号、状态、进度、当前/过期状态、创建时间与结果引用；`read transcription/get` 读取完整原生任务。过长错误只给预览并标为 `detailsTruncated`。任务先按原创建顺序、问题再按 ID 排列；继续时把 `nextCursor` 作为 `cursor`，不用 source、verification 或快照参数。游标定位原条目的稳定 ID；新任务出现在重新读取的第一页，已删除的游标返回 409，不自动从头续读。每页反映读取时的状态，计数属于这次原生列表，原生容量不足仍带 `truncated`。Web 使用原拥有者的完整列表，坏记录作为问题保留，观察不会编译、调用 ASR 或修改文稿。
+- `read transcript/get` 沿用必需的候选 ID 与 revision，服务逐次核验原结果。小结果保留原对象；超过 2048 个序列化字符时，按 `nextOffset` 返回 `json-text-fragment`，每片最多 2048 个解码后 UTF-16 字符、完整响应最多 7168 个缩进 JSON 字符。可选 `path` 沿自身字段与规范数组索引选择文本、段落或元数据；选中的小值返回 `encoding: value`。续读保持同一 ID、revision 和 path，先拼接 text 再解析，不需要额外源版本或验证 token。偏移不拆有效代理对；候选被改动时拒绝混读，文稿正文独立变化不使该不可变结果失效。
 - 语音服务经 `Compiler.nodeServices()` 按目标文稿装配，不运行 IR pass 或场景。
 - 每文稿同时一个 ASR 任务。同 intent 同输入返回同一任务。重启时进行中的付费请求不自动重试，标为 `transcription-interrupted`。
 - 转写期间正文可编辑；完成时源已变仍保存带原 source 的候选，标为需重新检查。取消尽力中止，提供方可能已计费；取消后晚到的结果不采用。
@@ -215,29 +213,29 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 ### 8.4 麦克风录制
 
-`editor_action` 的 `view.set` 使用原生入口切换文档、阅读、放映与视频制作；`native-history.undo/redo` 使用当前编辑器的撤销栈，保存历史仍使用文稿历史动作。`recording.start/stop/cancel/discard/save/listen/pause` 复用当前录音候选和试听实例，开始时显示原音频卡。状态由客户端读取返回，不传音频字节。取消重录保留原候选，丢弃需明确确认，保存只创建资产。设备许可等待可取消，迟到的许可释放设备。要求审阅的工作区不接受经浏览器执行的原生撤销、重做或录音保存；调用方不能用浏览器通道绕过文稿事务的审阅限制。
+`run window/control` 的 `view.set` 使用原生入口切换文档、阅读、放映与视频制作；`native-history.undo/redo` 使用当前编辑器的撤销栈，保存历史仍使用文稿历史动作。`recording.start/stop/cancel/discard/save/listen/pause` 复用当前录音候选和试听实例，开始时显示原音频卡。状态由客户端读取返回，不传音频字节。取消重录保留原候选，丢弃需明确确认，保存只创建资产。设备许可等待可取消，迟到的许可释放设备。要求审阅的工作区不接受经浏览器执行的原生撤销、重做或录音保存；调用方不能用浏览器通道绕过文稿事务的审阅限制。
 
 - 入口在 Video 的"原音频"卡，使用公开 `getUserMedia` 与 `MediaRecorder`；先取得设备许可再显示录制中。Doc 不提供录音控件。
 - 停止后形成内存 File，走 `document/audio` 的同一事务与限额。保存、采用、转写分开；重录不覆盖已保存资产。未上传的录音只在内存，不承诺崩溃恢复。
 
 ## 9. 音色与配音
 
-- `get_voice_authoring_capabilities` 与 `get_voice_catalog` 不等待编译。`status=configured` 只表示引擎声明可合成；目录区分 available、unsupported 与 unknown。音色目录与文稿正文无关：不指定来源的读取跟随文稿的最新版本，读取期间的保存（例如刚选的音色）只让它重读，不返回冲突；指定 `source` 的读取在版本变化时仍返回 409 `document-version-changed`。Studio 中显示与提供音色的地方共用一份按文稿、引擎、语言与语音服务缓存的目录（`packages/workbench/src/voice-catalog.ts`），失败的读取不缓存。
+- `read voiceover/capabilities` 与 `find voice/list` 不等待编译。`status=configured` 只表示引擎声明可合成；目录区分 available、unsupported 与 unknown。音色目录与文稿正文无关：不指定来源的读取跟随文稿的最新版本，读取期间的保存（例如刚选的音色）只让它重读，不返回冲突；指定 `source` 的读取在版本变化时仍返回 409 `document-version-changed`。Studio 中显示与提供音色的地方共用一份按文稿、引擎、语言与语音服务缓存的目录（`packages/workbench/src/voice-catalog.ts`），失败的读取不缓存。
 - 每文稿一个配音 owner；`VOICEOVER_EXECUTION` 是实际实现，`VOICEOVER` 只是安装标记。
 - 视频制作的播放按钮复用此 owner 按当前缺失单元开始任务；生成中可以暂停取消，已完成缓存保留。该播放意图绑定源码、工程修订和明确导航版本，不由被动任务观察触发；agent 的生成仍经 `spend`。
 
 | 工具 | kind | 作用 |
 | --- | --- | --- |
-| `get_voiceover_status` | read | 自动准备当前文稿的 IR，再读声音目标、缓存状态与 StepId；不合成 |
-| `get_voiceover_jobs`、`get_voiceover_job` | read | 近期任务，带 source、revision、sequence 与当前性 |
-| `start_voiceover` | spend | `{ intent, source, revision, scope }`；只生成精确缓存缺失的单元 |
-| `cancel_voiceover` | operate | cancelling 保持到实际停止；已完成的缓存保留 |
-| `quote_voice_preview` | read | 实际文字、提供方与缓存状态；quote 两分钟有效 |
-| `preview_voice` | spend | 返回 `presmium://voice-preview/{id}?document=…` 音频资源 |
+| `run voiceover/prepare` | read | 自动准备当前文稿的 IR，再读声音目标、缓存状态与 StepId；不合成 |
+| `find voiceover/list`、`read voiceover/get` | read | 近期任务，带 source、revision、sequence 与当前性 |
+| `run voiceover/start` | spend | `{ intent, source, revision, scope }`；只生成精确缓存缺失的单元 |
+| `run voiceover/cancel` | operate | cancelling 保持到实际停止；已完成的缓存保留 |
+| `read voice/quote` | read | 实际文字、提供方与缓存状态；quote 两分钟有效 |
+| `run voice/preview` | spend | 返回 `presmium://voice-preview/{id}?document=…` 音频资源 |
 
 - 工作区在读取配音状态、准备试听及预检或开始生成时，自动准备所选来源的编译结果；已有结果属于旧来源时重新编译。无需先打开预览或读取 IR 资源。编译期间来源变化返回冲突，旧 revision 与范围继续被拒绝，不自动重试生成。能力与音色目录仍只装配 Node 服务，不运行场景；任务查询与取消不触发编译。
-- MCP 的 `get_voiceover_status` 按步骤、未绑定页面与任务摘要续读，默认八条、最多二十条，完整 JSON 响应最多 7168 个 UTF-16 字符。将 `nextCursor` 作为下一次的 `cursor` 即可；宿主在续读位置内绑定文稿来源与 IR 版本，变化时拒绝续读。任务摘要保留原 ID、状态与进度，多个步骤的范围只返回数量，长错误仅返回预览，完整任务由 `get_voiceover_job` 读取。网页沿用原生完整状态。
-- `get_voice_catalog` 与 `get_voiceover_jobs` 使用相同的八条默认值、二十条上限与 7168 字符预算。目录续读绑定文稿来源、引擎与语言，近期任务按原任务身份续读；移除的续读条目返回冲突。目录保留可用性及服务端／内置来源。生成、轮询与取消的普通回执不回显多步骤目标数组，只给数量，并明确标记摘要；完整任务字段用 `get_voiceover_job` 的 `path` 选择，`path: []` 选择整条观察。小值直接返回，大值按最多 2048 个解码字符的 JSON 文本片段续读，完整状态值仍受 7168 字符限制。`nextCursor` 自带字段、偏移与所选值校验，模型只需保留原任务查询并传回游标；所选值变化时拒绝拼接，未选择的进度变化不影响固定范围的续读。没有新的快照账本。
+- MCP 的 `run voiceover/prepare` 按步骤、未绑定页面与任务摘要续读，默认八条、最多二十条，完整 JSON 响应最多 7168 个 UTF-16 字符。将 `nextCursor` 作为下一次的 `cursor` 即可；宿主在续读位置内绑定文稿来源与 IR 版本，变化时拒绝续读。任务摘要保留原 ID、状态与进度，多个步骤的范围只返回数量，长错误仅返回预览，完整任务由 `read voiceover/get` 读取。网页沿用原生完整状态。
+- `find voice/list` 与 `find voiceover/list` 使用相同的八条默认值、二十条上限与 7168 字符预算。目录续读绑定文稿来源、引擎与语言，近期任务按原任务身份续读；移除的续读条目返回冲突。目录保留可用性及服务端／内置来源。生成、轮询与取消的普通回执不回显多步骤目标数组，只给数量，并明确标记摘要；完整任务字段用 `read voiceover/get` 的 `path` 选择，`path: []` 选择整条观察。小值直接返回，大值按最多 2048 个解码字符的 JSON 文本片段续读，完整状态值仍受 7168 字符限制。`nextCursor` 自带字段、偏移与所选值校验，模型只需保留原任务查询并传回游标；所选值变化时拒绝拼接，未选择的进度变化不影响固定范围的续读。没有新的快照账本。
 - 任务查询与取消不编译，坏 JSON 下也可用；任务不转到新源继续，状态在当前进程内。生成试听不代表客户端已播放。
 - ASR 词时属于原录音，永远不作为新 TTS 的字幕时间。新 TTS 有真实 words 时按 display 与 spoken 映射字幕，否则只显示分段或标明的比例估时。可能调用 ASR 的对齐只在明确的生成或对齐意图内发生。
 - 产物只在 source、revision、planId 与缓存键全部匹配时进入当前计划，旧 TTS 不与新字幕混播。
@@ -252,7 +250,7 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 ### 音色训练
 
-`clone_voice` 复用语音服务的训练与同意记录，只向文稿所有者执行。`sample` 与 `consent.statement` 各接受文稿范围内的工作区相对音频路径，或 `{upload}` 临时音频引用，每份最多 10 MiB。客户端用第 7 节的同一上传入口传递样本与口头同意，训练输入不登记资产、不提交文稿；服务端固定原字节后才请求付费确认，执行前再次核对文稿来源。外部 MCP 与 Studio 助手均在各自审批之前准备输入。Studio 通过宿主专用 RPC 复用同一原生准备数据，将引用留在宿主闭包中，不向模型增加参数或工具。准备数据绑定调用成员、文稿与原始参数，最多保留 90 秒和四份，只执行一次；审批拒绝、取消、完成或绑定关闭时释放。清理请求最多等待两秒，断线后的数据仍按原期限过期；旧服务不支持此协议时拒绝操作，不退回普通训练调用。`get_voice_clone_status` 读取同一引擎与音色的状态；没有可用引擎时能力报告不可用。丢失训练应答时查询状态，不自动重新训练。
+`run voice/clone` 复用语音服务的训练与同意记录，只向文稿所有者执行。`sample` 与 `consent.statement` 各接受文稿范围内的工作区相对音频路径，或 `{upload}` 临时音频引用，每份最多 10 MiB。客户端用第 7 节的同一上传入口传递样本与口头同意，训练输入不登记资产、不提交文稿；服务端固定原字节后才请求付费确认，执行前再次核对文稿来源。外部 MCP 与 Studio 助手均在各自审批之前准备输入。Studio 通过宿主专用 RPC 复用同一原生准备数据，将引用留在宿主闭包中，不向模型增加参数或工具。准备数据绑定调用成员、文稿与原始参数，最多保留 90 秒和四份，只执行一次；审批拒绝、取消、完成或绑定关闭时释放。清理请求最多等待两秒，断线后的数据仍按原期限过期；旧服务不支持此协议时拒绝操作，不退回普通训练调用。`read voice/cloneStatus` 读取同一引擎与音色的状态；没有可用引擎时能力报告不可用。丢失训练应答时查询状态，不自动重新训练。
 
 ## 10. 任务反馈
 
@@ -262,7 +260,7 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 - 断开连接不取消任务。丢失应答时先按 intent 查询，已接纳就跟踪，未接纳才重发同一意图。按 intent 的取消可早于接纳。
 - 取消已结束或已在取消中的任务直接返回当前状态，不请求批准。
 - `build` 省略 source 时在服务端读取当前保存版本；显式 source 绑定先前读取。每个目标先经 `OutputJobs.check` 接纳，提交时仍核对同一 source 与输入；未知目标返回 422 `job-target-unknown`；同 source 与输入已有作业时返回 `reused: true`。
-- 外部精简目录的 `build/get_builds` 默认只返回作业状态、进度与产物入口；`get_builds` 指定 `jobId` 才展开源绑定、文件详情与日志。完整兼容目录和 dsh 保持完整作业回执。
+- 外部精简目录的 `build/get_builds` 默认只返回作业状态、进度与产物入口；`find build/list` 指定 `jobId` 才展开源绑定、文件详情与日志。完整兼容目录和 dsh 保持完整作业回执。
 - 指定不支持或未配置的引擎返回不可重试的 422；503 只表示语音服务未解析或没有可用引擎。
 
 ## 11. 作者客户端
@@ -271,11 +269,11 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 | 工具 | kind | 作用 |
 | --- | --- | --- |
-| `get_authoring_clients` | read | 默认读取文稿客户端；`scope: workspace` 读取窗口的位置与可用动作，不含未提交内容 |
-| `editor_action` | operate | 业务动作；连接与源校验由服务端提供 |
-| `cancel_authoring_client_request` | operate | 取消同一调用方确切的待执行请求，等待真实应答 |
-| `request_authoring_client` | operate | 指定 clientId、epoch、connectionId、客户端 revision、source、requestId 与动作 |
-| `get_authoring_client_request` | read | sent、executing、done、refused、failed、expired，及浏览器观察与 `current` |
+| `find window/list` | read | 默认读取文稿客户端；`scope: workspace` 读取窗口的位置与可用动作，不含未提交内容 |
+| `run window/control` | operate | 业务动作；连接与源校验由服务端提供 |
+| `run windowRequest/cancel` | operate | 取消同一调用方确切的待执行请求，等待真实应答 |
+| `run window/request` | operate | 指定 clientId、epoch、connectionId、客户端 revision、source、requestId 与动作 |
+| `read windowRequest/get` | read | sent、executing、done、refused、failed、expired，及浏览器观察与 `current` |
 
 动作清单是 `AUTHORING_CLIENT_ACTIONS`（`kernel/src/contracts/authoring-clients.ts`）：`state.read`、`source.flush`、`preview.prepare`、`playback.pause/play/seek/rate`、`position.step`，`view.set`、`native-history.undo/redo`、`recording.start/stop/cancel/discard/save/listen/pause`，以及 `body-drafts.*`、`comment-drafts.*` 与 `component-drafts.*` 的 inspect、read、restore、discard；正文另有 `body-drafts.retry`，制作表单使用 `production-drafts.inspect/read/discard`。
 
@@ -299,11 +297,11 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 ### 窗口与文稿导航
 
-窗口动作复用 `editor_action`：`window.read` 等待窗口现场应答，`document.open` 接受 `action.document`，`document.close` 返回首页。顶层 `document` 不用于这些动作；根文稿目录是空字符串，与首页不同。只有未绑定文稿、未预先确认的工作区所有者连接可调用，文稿内助手不能离开自身文稿。多个在线窗口必须明确传入 `clientId`。
+窗口动作复用 `run window/control`：`window.read` 等待窗口现场应答，`document.open` 接受 `action.document`，`document.close` 返回首页。顶层 `document` 不用于这些动作；根文稿目录是空字符串，与首页不同。只有未绑定文稿、未预先确认的工作区所有者连接可调用，文稿内助手不能离开自身文稿。多个在线窗口必须明确传入 `clientId`。
 
 `AuthoringWindows` 与 `AuthoringClients` 的生命周期不同：窗口从首页到文稿切换一直在线，文稿租约在离开时退休。两者复用同一认证 WebSocket，窗口通道不带 CanonicalSource、不放宽原文稿 ACK。服务端在批准前固定目标文稿 UUID，提交、执行授权和完成应答时复查；同一路径换成另一份文稿会拒绝。浏览器完成原生打开并确认文稿身份后才返回 opened。
 
-`get_authoring_clients({scope: "workspace"})` 返回被动的最后报告：`clientId`、`connected`、`location`、`actions`、`observedAt` 与待执行请求的 `pending.handle`；`details: true` 才展开 epoch、connectionId 与 snapshot revision。被动观察与 `window.read` 的现场应答不相互替代。pending 回执只有 `{handle}`，直接交给既有查询或取消工具；它只能解析同一成员的已有回执，不授权重发。未知句柄拒绝，不唯一区分的句柄要求完整引用；完整的 scope/clientId/epoch/requestId 仍可用于调试，不能与 handle 混传。
+`find window/list({scope: "workspace"})` 返回被动的最后报告：`clientId`、`connected`、`location`、`actions`、`observedAt` 与待执行请求的 `pending.handle`；`details: true` 才展开 epoch、connectionId 与 snapshot revision。被动观察与 `window.read` 的现场应答不相互替代。pending 回执只有 `{handle}`，直接交给既有查询或取消工具；它只能解析同一成员的已有回执，不授权重发。未知句柄拒绝，不唯一区分的句柄要求完整引用；完整的 scope/clientId/epoch/requestId 仍可用于调试，不能与 handle 混传。
 
 导航暂停播放并停止试听，调用工作台原生打开或关闭入口，不隐式保存、丢弃、恢复或编译。正文的原生文稿 actor 与后台保存继续归原文稿所有；录音范围输入由原 `DocumentProduction` 按文稿身份保留，切换后仍可继续 Apply。组词、未完成表单、待提交录音、素材写入与进行中的录音范围保存阻止导航。新的输入、人工导航、取消和断线中止待执行导航；已由作者切换到的新视图不会被旧请求覆盖。取消未完成的目标载入返回首页，已提交事务不回滚。
 
@@ -313,9 +311,9 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 工作区审阅由同一个 `AgentSessionReviews` 管理，`get_review/change_review` 是它的有界 MCP 入口。工具目录与执行入口都要求未绑定文稿、未预先确认的工作区所有者凭据；文稿内助手不获得这些工具。修改请求走 `write/workspace` 确认。
 
-- `get_review` 默认只返回审阅身份、运行状态、文件数、步骤数和 snapshot；没有审阅时为 `review: null`。`part: files/steps` 分页读取元数据，`part: diff` 指定确切文件和可选检查点，按 UTF-16 偏移分片并携带完整 diff 的 SHA-256。后续页须固定 snapshot。二进制或过大的 diff 明确报告不可用，不当作空差异。
+- `read review/get` 默认只返回审阅身份、运行状态、文件数、步骤数和 snapshot；没有审阅时为 `review: null`。`part: files/steps` 分页读取元数据，`part: diff` 指定确切文件和可选检查点，按 UTF-16 偏移分片并携带完整 diff 的 SHA-256。后续页须固定 snapshot。二进制或过大的 diff 明确报告不可用，不当作空差异。
 - 默认读取在 Git owner 层不生成文本 diff；详细读取只生成所选文件的 diff，不注册 watcher、不改变自动超时。请求最多 8192 字符，响应最多 7168 字符。
-- `change_review` 接受、拒绝所选文件或整份候选、恢复检查点。拒绝和恢复需 `confirm: true`。普通调用的 snapshot 由服务端读取；可显式固定此前读取的 snapshot。运行中、候选树或审阅身份变化、未知文件与检查点都拒绝，不自动换成新的材料继续。
+- `edit review/change` 接受、拒绝所选文件或整份候选、恢复检查点。拒绝和恢复需 `confirm: true`。普通调用的 snapshot 由服务端读取；可显式固定此前读取的 snapshot。运行中、候选树或审阅身份变化、未知文件与检查点都拒绝，不自动换成新的材料继续。
 - 接受固定原 Git 树的字节，等待编辑器 flush、工作区根锁与 Git 队列后重新核对候选，再经原文件 CAS 与提交事务发布。最终写入不重新读取候选文件，二进制、链接与可执行模式都由同一 Git 树绑定。回执只返回真实 outcome、提交 ID 和处理或剩余文件数；丢失应答后先读取审阅与历史，不自动重复接受或丢弃。
 
 **未提交修改**（`kernel/src/contracts/workspace-changes.ts`）
@@ -329,10 +327,10 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 **历史**（`kernel/src/contracts/document-history.ts`）
 
 - 每次保存（作者动作、Studio 中的保存、AI 的修改与撤消）记录为独立本地历史库中的一个版本，不修改项目 Git 的分支、HEAD 或索引，带 `Presmium-Origin` 等尾注与 `Co-authored-by`。本机服务的作者（`LOCAL_AUTHOR`）以首次建立历史时仓库配置的 `user.name` 与 `user.email` 为作者，git 没有配置时为 `local author <local@presmium.invalid>`；多人服务中的成员以自己的名字与邮箱为作者。提交者是 git 配置的身份，没有时为 `Presmium <presmium@presmium.invalid>`。
-- 工作区服务按规范化工作区路径，在 `$XDG_STATE_HOME/presmium/history/<SHA-256>` 建立独立的 Git 历史库（未配置时为 `~/.local/state/presmium/history/`）。首次使用导入已有项目的可达 HEAD 历史，并以磁盘上的真实文件建立基准；空目录也可直接创建第一份文稿，不会自动创建项目 `.git`。保存、撤消、恢复和历史读取使用此库；“更改”面板与 `change_workspace_changes` 仍操作项目自己的 Git，只有明确提交版本才推进项目分支。工作区移动到新路径时会建立另一份本地历史，原库保留。工作区中的嵌套 git 仓库（含 `.git` 的子目录，包括还没有提交的）不进入本地历史、审阅树与 AI 候选目录：git 不能加入没有提交的仓库，有提交的也只能记成对它的引用；每个这样的目录在服务中第一次遇到时记一条日志。服务的 git 命令由一个随服务启动的小进程（`packages/workspace/src/node/git-runner.mjs`）启动：从大进程启动子进程每次会占住事件循环数毫秒到数十毫秒；这个进程不可用时，命令在服务中启动，每轮事件循环至多一个。服务启动时删除之前被中途结束的服务留在本地历史库中的 `index.lock`（服务持有工作区租约，没有其他服务在用这个库），并记一条日志。工作区根目录下留有 DeltaBox 的状态目录 `.deltabox/`、`.deltabox-lite-state/`（AI 会话的 DeltaBox 状态应在候选目录中）时，服务启动不删除它们（可能仍有会话在用），而把它们写进项目 git 的本地 `info/exclude`（不是作者提交的文件），并记一条日志；新工作区的 `.gitignore` 模板也忽略这两个目录。保存中较重的检查（文稿校验）各占一轮事件循环，最近校验过的文稿文本不再重复校验。服务中没有人等待的失败记一条日志，不结束服务；失去工作区租约而停止时也记一条日志。
-- `get_document_history` 每页最多 20 条原修改，`undone` 与 `revertTarget` 由完整历史链派生。`historyBinding` 含已保存原文的 version、fingerprint 与本地历史 HEAD `snapshot`。读取期间原文或 HEAD 变化（保存、文稿树中的重命名、AI 的修改）返回 409 `history-snapshot-changed`；Studio 读取第一页时稍等后重读，几次之后仍在变化才说明，不把这种并发显示给作者。
-- `read_history_file` 读可达提交中的文本文件，默认 `index.pmd`；不恢复当前文稿。
-- `undo_document_change`、`redo_document_change`、`revert_document_change` 传 `{ id, source, snapshot, expect }`，expect 是读取得到的完整提交 ID。执行时复核原文、HEAD 与目标，产生新的 revert 提交；不 checkout、不 reset、不 discard。
+- 工作区服务按规范化工作区路径，在 `$XDG_STATE_HOME/presmium/history/<SHA-256>` 建立独立的 Git 历史库（未配置时为 `~/.local/state/presmium/history/`）。首次使用导入已有项目的可达 HEAD 历史，并以磁盘上的真实文件建立基准；空目录也可直接创建第一份文稿，不会自动创建项目 `.git`。保存、撤消、恢复和历史读取使用此库；“更改”面板与 `edit changes/change` 仍操作项目自己的 Git，只有明确提交版本才推进项目分支。工作区移动到新路径时会建立另一份本地历史，原库保留。工作区中的嵌套 git 仓库（含 `.git` 的子目录，包括还没有提交的）不进入本地历史、审阅树与 AI 候选目录：git 不能加入没有提交的仓库，有提交的也只能记成对它的引用；每个这样的目录在服务中第一次遇到时记一条日志。服务的 git 命令由一个随服务启动的小进程（`packages/workspace/src/node/git-runner.mjs`）启动：从大进程启动子进程每次会占住事件循环数毫秒到数十毫秒；这个进程不可用时，命令在服务中启动，每轮事件循环至多一个。服务启动时删除之前被中途结束的服务留在本地历史库中的 `index.lock`（服务持有工作区租约，没有其他服务在用这个库），并记一条日志。工作区根目录下留有 DeltaBox 的状态目录 `.deltabox/`、`.deltabox-lite-state/`（AI 会话的 DeltaBox 状态应在候选目录中）时，服务启动不删除它们（可能仍有会话在用），而把它们写进项目 git 的本地 `info/exclude`（不是作者提交的文件），并记一条日志；新工作区的 `.gitignore` 模板也忽略这两个目录。保存中较重的检查（文稿校验）各占一轮事件循环，最近校验过的文稿文本不再重复校验。服务中没有人等待的失败记一条日志，不结束服务；失去工作区租约而停止时也记一条日志。
+- `find history/list` 每页最多 20 条原修改，`undone` 与 `revertTarget` 由完整历史链派生。`historyBinding` 含已保存原文的 version、fingerprint 与本地历史 HEAD `snapshot`。读取期间原文或 HEAD 变化（保存、文稿树中的重命名、AI 的修改）返回 409 `history-snapshot-changed`；Studio 读取第一页时稍等后重读，几次之后仍在变化才说明，不把这种并发显示给作者。
+- `read history/file` 读可达提交中的文本文件，默认 `index.pmd`；不恢复当前文稿。
+- `edit history/undo`、`edit history/redo`、`edit history/revert` 传 `{ id, source, snapshot, expect }`，expect 是读取得到的完整提交 ID。执行时复核原文、HEAD 与目标，产生新的 revert 提交；不 checkout、不 reset、不 discard。
 - 越界提交、目标文件有未记录到本地历史的改动、首个基线都拒绝；本地历史不可用时 `available: false`。浏览器原生 Undo 不归这些工具管。
 
 **审阅权限**：required review 下，文稿内 agent 不能自行接受或丢弃候选修改；外部未绑定的所有者经上述审阅入口处理。直接 agent 来源的写入返回 409 `authoring-review-required`。
@@ -347,10 +345,10 @@ CLI 的 `mcp call` 与按名称查询 `mcp tools <工具>` 同时接受精简目
 
 **诊断**（`packages/mcp/src/diagnostics.ts`）
 
-- `get_diagnostics` 读工作台正在用的 `DiagnosticSnapshot`，不编译、不检查，标 `verification: 'unobserved'`。
-- `check_document` 显式编译并运行插件、发布与渲染端的检查（含文稿代码能否打包），返回计数与快照版本，标 `currentSource: 'unverified'` 与 `browser: 'unobserved'`。
+- `read diagnostics/get` 读工作台正在用的 `DiagnosticSnapshot`，不编译、不检查，标 `verification: 'unobserved'`。
+- `run diagnostics/check` 显式编译并运行插件、发布与渲染端的检查（含文稿代码能否打包），返回计数与快照版本，标 `currentSource: 'unverified'` 与 `browser: 'unobserved'`。
 - 每条诊断保留 origin、源位置与 revision；不同生产者不合并，空快照不证明源有效。作者窗口的异常与请求失败经 `POST diagnostics/authoring` 报告，不需先准备 IR。
-- `get_runtime` 是作者窗口最后的报告，不证明新源成功。
+- `read window/runtime` 是作者窗口最后的报告，不证明新源成功。
 
 **验证层次**：每层独立报告，低层成功不代表高层成功。
 
@@ -364,14 +362,14 @@ agent 的循环：探测能力 → 读源 → 预检 → 提交或开始任务 �
 
 **画面**（`packages/workspace/src/node/capture.ts`，契约 `packages/kernel/src/contracts/capture.ts`）
 
-- `capture_slides` 给出一页在放映中的画面：默认每一步的终态帧，`at` 给出进入一步之后若干毫秒的画面，一次最多 12 张（步骤数 × 时间点）；`arrive: 'backward'` 先显示后一步，再像讲者一样退回这一步（用页面自己的时钟），检查倒退的画面，页面因此重新加载时以 `capture-page-reloaded` 失败，最后一步之后没有步骤时照常显示并在 `problems` 中说明；`measure` 是 CSS 选择器，同时给出幻灯片中匹配元素的框（幻灯片像素），连同开头的文字与 `id`、`class`、`data-*` 属性；`appearance`、`scale`、`clip` 选择亮暗、倍率与区域；`captions: false` 不画放映的字幕层（放映页面的 `?captions=off`），每张画面的讲稿总以文本放在结果的 `narration` 中。结果是 PNG 图片与它们在服务状态目录中的文件（保留最近 20 次）。
-- `capture_overview` 一次拍下全部页面（默认每页最后一步，`steps: 'all'` 为每一步）：每张画面写入一个目录，文件名补零后按阅读顺序排序（`03-12-页面.png`：第 3 页、第 12 步，步骤从 0 数），目录中另有 `narration.md`（每张画面的讲稿，标题是文件名），并给出每张 20 个缩略图、标注“页 · 步 标题”的总览图，供冷读评审与前后对比。
-- `capture_reading` 给出阅读版（网页）的一页：按窗口宽度（默认 1280，手机 390）打开，整个 section 滚动一遍让组件加载，静止后截取，超过 8000 像素截断（`cut`）；`measure` 给出 section 中元素的框（CSS 像素）。
+- `run capture/slides` 给出一页在放映中的画面：默认每一步的终态帧，`at` 给出进入一步之后若干毫秒的画面，一次最多 12 张（步骤数 × 时间点）；`arrive: 'backward'` 先显示后一步，再像讲者一样退回这一步（用页面自己的时钟），检查倒退的画面，页面因此重新加载时以 `capture-page-reloaded` 失败，最后一步之后没有步骤时照常显示并在 `problems` 中说明；`measure` 是 CSS 选择器，同时给出幻灯片中匹配元素的框（幻灯片像素），连同开头的文字与 `id`、`class`、`data-*` 属性；`appearance`、`scale`、`clip` 选择亮暗、倍率与区域；`captions: false` 不画放映的字幕层（放映页面的 `?captions=off`），每张画面的讲稿总以文本放在结果的 `narration` 中。结果是 PNG 图片与它们在服务状态目录中的文件（保留最近 20 次）。
+- `run capture/overview` 一次拍下全部页面（默认每页最后一步，`steps: 'all'` 为每一步）：每张画面写入一个目录，文件名补零后按阅读顺序排序（`03-12-页面.png`：第 3 页、第 12 步，步骤从 0 数），目录中另有 `narration.md`（每张画面的讲稿，标题是文件名），并给出每张 20 个缩略图、标注“页 · 步 标题”的总览图，供冷读评审与前后对比。
+- `run capture/reading` 给出阅读版（网页）的一页：按窗口宽度（默认 1280，手机 390）打开，整个 section 滚动一遍让组件加载，静止后截取，超过 8000 像素截断（`cut`）；`measure` 给出 section 中元素的框（CSS 像素）。
 - 三个拍摄动作都返回 `capture` 证据身份：`id`、`createdAt`、`directory`、`manifestFile`、`retained`，以及浏览器报告时的 `source`（文稿来源）和 `codeBundle`（实际载入的文稿代码包）。同一文稿来源不代表同一场景代码；跨轮审阅同时核对两者。`capture.json` 清单与图片同目录，记录本轮参数、画面、问题，以及适用的讲稿与总览图，不写图片的 base64。缺少浏览器来源时保持未验证，不以服务端快照补写冒充。
 - `retain: true` 把这轮证据留在服务缓存的 `retained/`，不受最近 20 轮清理影响；默认仍为最近拍摄缓存。它不是项目归档或云端下载。评审直接引用本轮清单和文件，不把旧图复制到同一个临时目录。拍摄前后浏览器来源或代码包变化、浏览器来源与所选文稿不符时，以 `capture-source-changed` 失败，移除这次未完成的证据，重新拍摄。
-- `capture_slides` 的 `backward` 与 `at` 不能组合，冲突返回 `capture-arrive-moment-conflict` 和两次可直接调用的建议参数；用 direct 加 `at` 检查动画时刻，另用不带 `at` 的 backward 检查倒退终态，不静默忽略时间点。
+- `run capture/slides` 的 `backward` 与 `at` 不能组合，冲突返回 `capture-arrive-moment-conflict` 和两次可直接调用的建议参数；用 direct 加 `at` 检查动画时刻，另用不带 `at` 的 backward 检查倒退终态，不静默忽略时间点。
 - 工作区服务在无头 Chromium 中打开文稿的查看器页面（放映加 `form=slides`，都带 `capture`），窗口按幻灯片的尺寸调整，减弱动画。页面的 `presmiumCapture.show({ section, step, at })` 以独占的驱动推动步骤时钟（`StepClockDriver.exclusive`，讲授播放器等其它驱动等它结束），定位到这一步，等组件的代码加载完、幻灯片不再变化、时钟的工作完成后返回，因此同一步与时间的画面每次相同，与到达顺序无关。
-- 浏览器在第一次请求时启动，空闲两分钟后关闭；请求一次一个。文稿代码中打包失败的文件只影响载入它的部分：页面照常打开，那个组件或场景显示失败，每个出错的文件作为一条 `presmium.preview.code` 诊断记录（文件、行与原因，找不到的模块），准备预览时更新；有这个部分的页面 `capture_slides` 以 `capture-failed` 失败，原因是这个错误。整个代码都无法打包时预览失败，原因同样记录，`capture_slides` 以 `capture-preview-failed` 失败。
+- 浏览器在第一次请求时启动，空闲两分钟后关闭；请求一次一个。文稿代码中打包失败的文件只影响载入它的部分：页面照常打开，那个组件或场景显示失败，每个出错的文件作为一条 `presmium.preview.code` 诊断记录（文件、行与原因，找不到的模块），准备预览时更新；有这个部分的页面 `run capture/slides` 以 `capture-failed` 失败，原因是这个错误。整个代码都无法打包时预览失败，原因同样记录，`run capture/slides` 以 `capture-preview-failed` 失败。
 
 ### MCP 操作的实时反馈
 
@@ -389,7 +387,7 @@ agent 的循环：探测能力 → 读源 → 预检 → 提交或开始任务 �
 - 步骤的新建、重排与删除动作，共享讲稿的分离编辑，独立组件实现副本。
 - 任意 checkout；选中文件的提交与丢弃使用第 12 节的共享未提交修改入口。
 - 原音与新讲稿的自动词对齐、跨步连续分配原音、只转写所选区间。
-- 通用 `plan_document_change`、`apply_document_change` 的大文稿输入没有预算（它们的结果不带文稿，用 `read_document_part` 读取）；agent 优先用页面与语义动作。
+- 通用 `edit document/preview`、`edit document/apply` 的大文稿输入没有预算（它们的结果不带文稿，用 `read document/field` 读取）；agent 优先用页面与语义动作。
 
 ## 15. 文稿树、引用与同步块
 
@@ -401,11 +399,11 @@ agent 的循环：探测能力 → 读源 → 预检 → 提交或开始任务 �
 
 | HTTP 路由 | 回答 | MCP 工具 |
 | --- | --- | --- |
-| `GET tree` | `DocumentTree`（含回收站） | `get_tree` |
-| `POST tree/operation`（`TreeOperation`） | `TreeOperationResult` | `create_document`、`move_document`、`rename_document`、`duplicate_document`、`trash_document`、`restore_document`、`purge_document`、`convert_embed_to_copy` |
-| `GET document/links?id=` | `DocumentLinks` | `get_backlinks` |
-| `GET documents/search?q=&limit=` | `DocumentSearchHit[]`（默认 20，最多 100） | `search_documents` |
-| `GET document/preview?id=&section=&block=` | `DocumentPreview` | `get_document_preview` |
+| `GET tree` | `DocumentTree`（含回收站） | `read tree/get` |
+| `POST tree/operation`（`TreeOperation`） | `TreeOperationResult` | `edit tree/create`、`edit tree/move`、`edit tree/title`、`edit tree/copy`、`edit tree/trash`、`edit tree/restore`、`edit tree/purge`、`edit embed/detach` |
+| `GET document/links?id=` | `DocumentLinks` | `read tree/links` |
+| `GET documents/search?q=&limit=` | `DocumentSearchHit[]`（默认 20，最多 100） | `find document/search` |
+| `GET document/preview?id=&section=&block=` | `DocumentPreview` | `read tree/preview` |
 | `GET embed/source?document=&block=` | `EmbedSource` | 无 |
 | `POST embed/sources`（`{ document, blocks }`，1 至 20 个块 ID） | `EmbedSource[]`，按输入顺序，同一份源快照 | 无 |
 | `GET tree/attention` | `WorkspaceAttention`：目标（文稿、页面或内容块）已不存在或在回收站中的引用与同步块，各自的处数、所在文稿数与树序中的第一处 | 无 |
@@ -430,4 +428,4 @@ agent 的循环：探测能力 → 读源 → 预检 → 提交或开始任务 �
 
 错误码：`tree.not-found`（文稿、`after` 或同步块不存在）、`tree.cycle`、`tree.trash-not-found`、`tree.title-empty`、`tree.operation-invalid`、`tree.single-document`（单文稿工作区没有树操作）、`embed.missing`（转为副本时源已不在）。
 
-agent 用已有的文稿修改插入引用和同步块：引用是正文中的行内节点 `{ type: 'reference', target: { document, section?, block? }, label?, fallback }`（`updateText` 或整份替换），同步块是 `insertBlock` 插入的 `{ id, type: 'embed', source: { document, block } }`，再用 `setStepState` 让它在步骤中显示；目标 ID 用 `search_documents` 或 `get_tree` 查。被引用的标题变化后，工作区把引用处的 `fallback` 更新为当前标题（[IR](ir.md) 2.5 节）。
+agent 用已有的文稿修改插入引用和同步块：引用是正文中的行内节点 `{ type: 'reference', target: { document, section?, block? }, label?, fallback }`（`updateText` 或整份替换），同步块是 `insertBlock` 插入的 `{ id, type: 'embed', source: { document, block } }`，再用 `setStepState` 让它在步骤中显示；目标 ID 用 `find document/search` 或 `read tree/get` 查。被引用的标题变化后，工作区把引用处的 `fallback` 更新为当前标题（[IR](ir.md) 2.5 节）。
