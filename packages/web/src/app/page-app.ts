@@ -1,6 +1,6 @@
 import { createSharedStates, installHost, HostProvider, createStore, useStore, presmiumReport, presmiumService, setSiteBase } from '@lincyaw/host'
 import type { HostAdapter, SharedStates, Store } from '@lincyaw/host'
-import { deckLocale, irBlocks, PREVIEW_EVENTS_PARAM, PREVIEW_KEYS_PARAM, PREVIEW_PARAM, PREVIEW_PRESENTATION_PARAM, PREVIEW_SLIDE_FIT_PARAM, reportPreview } from '@lincyaw/kernel'
+import { deckLocale, irBlocks, isEmbedded, PREVIEW_EVENTS_PARAM, PREVIEW_KEYS_PARAM, PREVIEW_PARAM, PREVIEW_PRESENTATION_PARAM, PREVIEW_SLIDE_FIT_PARAM, reportPreview } from '@lincyaw/kernel'
 import type { IRDocument } from '@lincyaw/kernel'
 import { createViewer, ViewerProvider, BlockPreview, OverlayViewOutlet, PageViewOutlet, registerComponent, SlideFitProbe, SlidesPrint } from '@lincyaw/viewer'
 import type { Viewer } from '@lincyaw/viewer'
@@ -109,7 +109,9 @@ export function createPageApp(input: PageAppInput): PageApp {
   let current: Viewer | undefined
   const router = config.block ? undefined : createPageRouter(config, () => current?.doc.getSnapshot() ?? initial, !embedded)
   const slidesUrl = embedded || slides ? undefined : slidesBase(config)
-  const webUrl = embedded || !slides ? undefined : webBase(config)
+  // Slides another page embeds (`EMBED_PARAM`) do not lead out of their frame: the embedding page offers the web form.
+  // (A web page, rendered on the server, hides its links to the slides by its style instead.)
+  const webUrl = embedded || isEmbedded() || !slides ? undefined : webBase(config)
   const t = WEB_MESSAGES[deckLocale(config.lang)]
   const viewer = current = createViewer(initial, {
     renderer: 'web',

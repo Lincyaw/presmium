@@ -1745,3 +1745,31 @@ html.pm-in-workbench .pm-slides-page .pm-slide-fit__canvas {
     box-shadow: none;
   }
 }
+
+/* A document's page that another page embeds (`?presmium-embed`) shows only the document: the embedding page has the
+   site around it, so the header, the documents, the pager and the footer go, and the outline stays beside the page. */
+html[data-pm-embed] .pm-site {
+  --pm-site-header-height: 0rem;
+  --pm-site-frame-width: calc(var(--pm-site-measure) + var(--pm-site-outline-width) + 2 * var(--pm-space-8));
+  background: var(--pm-color-bg);
+}
+
+html[data-pm-embed] :is(.pm-site__skip, .pm-site-header, .pm-site-localnav, .pm-site__sidebar, .pm-site-pager, .pm-site-footer, .pm-open-slides) {
+  display: none;
+}
+
+html[data-pm-embed] .pm-site__body {
+  grid-template-columns: minmax(0, 1fr) var(--pm-site-outline-width);
+}
+
+@media (max-width: 1279px) {
+  html[data-pm-embed] .pm-site__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-pm-embed] .pm-site {
+    --pm-sticky-top: 0rem;
+  }
+}

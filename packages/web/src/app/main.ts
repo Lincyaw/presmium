@@ -1,6 +1,6 @@
 import { currentLocale, joinWindows, OPERATIONS, pluginsOf, presmiumService, registerPresmiumPlugin, startHost, createStore, observe, runtimeRevision } from '@lincyaw/host'
 import type { Store } from '@lincyaw/host'
-import { CAPTURE_PARAM, irBlocks, parentOrigins, PREVIEW_SLIDE_FIT_PARAM, previewAppearance, reportStaleModule, safeDecodeURIComponent } from '@lincyaw/kernel'
+import { CAPTURE_PARAM, irBlocks, isEmbedded, notifyEmbedder, onEmbedCommand, parentOrigins, PREVIEW_SLIDE_FIT_PARAM, previewAppearance, reportStaleModule, safeDecodeURIComponent } from '@lincyaw/kernel'
 import type { IRDocument } from '@lincyaw/kernel'
 import { findView, loadDocumentParts, slideCrowdingProblems, syncViewerWithOperations } from '@lincyaw/viewer'
 import type { LiveUpdate } from '@lincyaw/viewer/domain'
@@ -141,6 +141,8 @@ async function bootDocument(): Promise<void> {
   document.documentElement.classList.toggle('pm-block-document', config.block !== undefined)
   const dark = createStore(config.rendered ? false : isDark())
   observe(dark, on => document.documentElement.classList.toggle('dark', on))
+  const embed = !config.block && isEmbedded()
+  document.documentElement.toggleAttribute('data-pm-embed', embed)
   // A slides page asked to print its slides: an export.
   const print = config.form === 'slides' ? parsePrintQuery(location.search) : undefined
   const { app, viewer, router, shared, active } = createPageApp({ config, doc, components, embedded: preview?.embedded ?? false, ssr: config.rendered === true, dark, print })
@@ -180,6 +182,15 @@ async function bootDocument(): Promise<void> {
   if (fragment) requestAnimationFrame(() => fragment.scrollIntoView())
   dark.set(isDark())
   preview?.connect({ viewer: viewer!, dark, setActive: lifecycle.setActive })
+  // The page that embeds this one learns where the reader is, and moves the reader and sets the appearance.
+  if (embed) {
+    observe(viewer!.position, ({ section, step }) => notifyEmbedder({ section, step }), true)
+    if (config.form !== 'slides') notifyEmbedder({ drawn: true })
+    onEmbedCommand((command) => {
+      if (command.appearance) dark.set(command.appearance === 'dark')
+      if (command.go) viewer!.show({ section: command.go.section, step: command.go.step ?? 0 })
+    })
+  }
   if (!config.block) followAppearance(doc, dark, preview?.embedded ?? false)
   router?.listen()
 
