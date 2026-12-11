@@ -260,6 +260,8 @@
   --pm-site-glass-blur: 1.5rem;
   --pm-site-sidebar-width: 17rem;
   --pm-site-outline-width: 14rem;
+  /* An embedded page has no left column; its outline takes the room so its entries keep to one line. */
+  --pm-site-embed-outline-width: 20rem;
   --pm-site-reading-width: 48rem;
   /* The widest a page's figures beside their text spread, past the measure of its prose. */
   --pm-site-spread-width: 75rem;

@@ -1750,6 +1750,7 @@ html.pm-in-workbench .pm-slides-page .pm-slide-fit__canvas {
    site around it, so the header, the documents, the pager and the footer go, and the outline stays beside the page. */
 html[data-pm-embed] .pm-site {
   --pm-site-header-height: 0rem;
+  --pm-site-outline-width: var(--pm-site-embed-outline-width);
   --pm-site-frame-width: calc(var(--pm-site-measure) + var(--pm-site-outline-width) + 2 * var(--pm-space-8));
   background: var(--pm-color-bg);
 }
@@ -1760,6 +1761,17 @@ html[data-pm-embed] :is(.pm-site__skip, .pm-site-header, .pm-site-localnav, .pm-
 
 html[data-pm-embed] .pm-site__body {
   grid-template-columns: minmax(0, 1fr) var(--pm-site-outline-width);
+}
+
+/* The frame is a pane of the embedding page: it scrolls with the wheel and the outline, without a bar of its own. */
+html[data-pm-embed],
+html[data-pm-embed] .pm-site__aside {
+  scrollbar-width: none;
+}
+
+html[data-pm-embed]::-webkit-scrollbar,
+html[data-pm-embed] .pm-site__aside::-webkit-scrollbar {
+  display: none;
 }
 
 @media (max-width: 1279px) {
