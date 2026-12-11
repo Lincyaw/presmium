@@ -1389,12 +1389,25 @@ importers:
       '@lincyaw/web':
         specifier: workspace:*
         version: link:../web
+      '@lincyaw/workspace':
+        specifier: workspace:*
+        version: link:../workspace
       create-presmium:
         specifier: workspace:*
         version: link:../create-presmium
       jiti:
         specifier: ^2.7.0
         version: 2.7.0
+      send:
+        specifier: 1.2.1
+        version: 1.2.1(supports-color@9.4.0)
+      vite:
+        specifier: '>=7'
+        version: 8.3.4(@types/node@24.19.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)
+    devDependencies:
+      '@types/send':
+        specifier: ^1.2.1
+        version: 1.2.1
 
   packages/render-notebook:
     dependencies:

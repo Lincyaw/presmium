@@ -14,13 +14,17 @@ export interface WorkspaceBuild {
   findings: Finding[]
 }
 
-export async function buildWorkspace(root: string, options: { outDir?: string, bundled?: string } = {}): Promise<WorkspaceBuild> {
+/**
+ * Builds the workspace's website into `<outDir>/web/`. `base` is the URL path the site is served at; it takes the place of
+ * `site.base`, for a site that another site's build places under a path of its own.
+ */
+export async function buildWorkspace(root: string, options: { outDir?: string, bundled?: string, base?: string } = {}): Promise<WorkspaceBuild> {
   const config = readWorkspaceConfig(root)
   const found = listDocuments(config)
   const findings: Finding[] = []
   const documents: WorkspaceBuild['documents'] = []
   const site = siteSpec(config, [])
-  const base = siteBase(config.site.base)
+  const base = siteBase(options.base ?? config.site.base)
   const forms: { dir: string, compilation: Compilation, to: string[] }[] = []
   const compilations: Compilation[] = []
   for (const document of found) {

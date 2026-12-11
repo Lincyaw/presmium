@@ -28,7 +28,17 @@
     "presmium": "./bin/presmium.mjs"
   },
   "exports": {
-    "./site": "./src/site.ts",
+    "./site": {
+      "types": "./src/site.d.ts",
+      "default": "./src/site.ts"
+    },
+    "./vite": {
+      "types": "./src/vite.d.mts",
+      "default": "./src/vite.mjs"
+    },
+    "./vite-client": {
+      "types": "./src/vite-client.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -62,8 +72,21 @@
     "@lincyaw/addon-stage": "workspace:*",
     "@lincyaw/viewer": "workspace:*",
     "@lincyaw/web": "workspace:*",
+    "@lincyaw/workspace": "workspace:*",
     "create-presmium": "workspace:*",
-    "jiti": "^2.7.0"
+    "jiti": "^2.7.0",
+    "send": "1.2.1"
+  },
+  "peerDependencies": {
+    "vite": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/send": "^1.2.1"
   },
   "scripts": {
     "prepack": "node build/viewer.mjs"
