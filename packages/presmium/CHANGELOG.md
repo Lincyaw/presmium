@@ -1,5 +1,39 @@
 # @lincyaw/presmium
 
+## 1.0.0-rc.170
+
+### Patch Changes
+
+- 1174013: Another site can publish and show Presmium documents. `@lincyaw/presmium/vite` is a Vite plugin that builds a workspace into the site at `<base>presmium/` (one viewer app for all its documents), serves it while Vite serves the site and builds again when a source changes, and lists the documents in `virtual:presmium/documents` (types: `@lincyaw/presmium/vite-client`). `buildWorkspace` takes a `base` that replaces `site.base`. A document's page or slides opened with `?presmium-embed` in a frame show only the document, tell the embedding page where the reader is, and follow its `presmium:command` messages (go to a section and step, change the appearance); `@lincyaw/presmium/site` gives the embedding page `embedAddress`, `commandEmbedded` and `watchEmbedded`, and ships its own type declarations. An embedded page gives its outline the left column's room (`--pm-site-embed-outline-width`) and scrolls without a scrollbar of its own.
+- Updated dependencies [1174013]
+  - @lincyaw/kernel@1.0.0-rc.170
+  - @lincyaw/web@1.0.0-rc.170
+  - @lincyaw/workspace@1.0.0-rc.170
+  - @lincyaw/addon-assistant@1.0.0-rc.170
+  - @lincyaw/addon-classroom@1.0.0-rc.170
+  - @lincyaw/addon-code@1.0.0-rc.170
+  - @lincyaw/addon-content@1.0.0-rc.170
+  - @lincyaw/addon-exec@1.0.0-rc.170
+  - @lincyaw/addon-exec-jupyter@1.0.0-rc.170
+  - @lincyaw/addon-exec-local@1.0.0-rc.170
+  - @lincyaw/addon-exec-wasi@1.0.0-rc.170
+  - @lincyaw/addon-exec-webgpu@1.0.0-rc.170
+  - @lincyaw/addon-guide@1.0.0-rc.170
+  - @lincyaw/addon-lecture@1.0.0-rc.170
+  - @lincyaw/addon-motion@1.0.0-rc.170
+  - @lincyaw/addon-publish@1.0.0-rc.170
+  - @lincyaw/addon-session@1.0.0-rc.170
+  - @lincyaw/addon-speech@1.0.0-rc.170
+  - @lincyaw/addon-stage@1.0.0-rc.170
+  - @lincyaw/cli@1.0.0-rc.170
+  - create-presmium@1.0.0-rc.170
+  - @lincyaw/host@1.0.0-rc.170
+  - @lincyaw/mcp@1.0.0-rc.170
+  - @lincyaw/render-notebook@1.0.0-rc.170
+  - @lincyaw/render-slides@1.0.0-rc.170
+  - @lincyaw/studio@0.2.0-rc.169
+  - @lincyaw/viewer@1.0.0-rc.170
+
 ## 1.0.0-rc.169
 
 ### Patch Changes
