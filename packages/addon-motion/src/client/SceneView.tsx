@@ -388,7 +388,8 @@ export default function SceneView(props: SceneProps) {
       clock?.wait(work, cursor.slide)
     }
     rebuildNow.current = rebuild
-    preloadScenes()
+    // Each editor preview frame shows a single block; its scene is loaded by build().
+    if (!scope.localPreview) preloadScenes()
     rebuild()
     observer = new ResizeObserver(([entry]) => {
       const box = entry!.contentRect
@@ -412,7 +413,7 @@ export default function SceneView(props: SceneProps) {
       clearTimeout(resizeTimer)
       observer?.disconnect()
     }
-  }, [enabled, props.scene, JSON.stringify(durations), dark, clock])
+  }, [enabled, props.scene, JSON.stringify(durations), dark, clock, scope.localPreview])
   useEffect(() => {
     const read = builtFrom.current
     if (read && changed(read, sceneState, sceneParameters)) rebuildNow.current?.()

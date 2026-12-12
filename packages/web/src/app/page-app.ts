@@ -62,8 +62,16 @@ function hasSlides(doc: IRDocument): boolean {
 }
 // The presentation measures the slides it shows itself.
 const PRESENTING = new Set(['present', 'presenter'])
-/** The workbench's preview: the document as a page, and how crowded its slides are, measured in the background. */
-function PreviewSheet({ viewer }: { viewer: Viewer }) { const doc = useStore(viewer.doc); const view = useStore(viewer.view); return h('div', { className: 'pm-sheet-canvas' }, h('article', { className: 'pm-sheet' }, h(PageViewOutlet, { sections: doc.sections.map(section => section.id) })), h('div', { className: 'pm-document pm-overlay-views' }, h(OverlayViewOutlet), hasSlides(doc) && !PRESENTING.has(view) ? h(SlideFitProbe) : null)) }
+/** The workbench's reading preview and presentation share the viewer, with separate mounted content. */
+function PreviewSheet({ viewer, presentation }: { viewer: Viewer, presentation: boolean }) {
+  const doc = useStore(viewer.doc)
+  const view = useStore(viewer.view)
+  // A dedicated presentation starts before the navigation handshake selects its view.
+  const reading = !presentation && !PRESENTING.has(view)
+  return h('div', { className: 'pm-sheet-canvas' },
+    reading ? h('article', { className: 'pm-sheet' }, h(PageViewOutlet, { sections: doc.sections.map(section => section.id) })) : null,
+    h('div', { className: 'pm-document pm-overlay-views' }, h(OverlayViewOutlet), reading && hasSlides(doc) ? h(SlideFitProbe) : null))
+}
 
 /** A document with no slides is measured at once: nothing is crowded. */
 function Measured({ done }: { done: () => void }) { useEffect(() => done(), [done]); return null }
@@ -174,7 +182,7 @@ export function createPageApp(input: PageAppInput): PageApp {
     if (print) return h(SlidesPrint, { steps: print.steps, slides: print.slides })
     if (input.slideFit) return h('div', { className: 'pm-slides-page pm-document' }, hasSlides(doc) ? h(SlideFitProbe, { onMeasured: input.slideFit }) : h(Measured, { done: input.slideFit }))
     if (slides) return h('div', { className: 'pm-slides-page pm-document' }, h(OverlayViewOutlet))
-    return embedded ? h(PreviewSheet, { viewer }) : h(DocumentSite, { config, router: router! })
+    return embedded ? h(PreviewSheet, { viewer, presentation: presenting }) : h(DocumentSite, { config, router: router! })
   }
   const app = pageRoot(h(HostProvider, { adapter }, h(ViewerProvider, { viewer }, h(Content))), input.ssr)
   for (const [name, load] of Object.entries(input.components)) registerComponent(name, clientOnly(name, load))
