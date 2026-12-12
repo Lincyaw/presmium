@@ -5,6 +5,7 @@ import { SuggestionMenuController } from '@blocknote/react'
 import type { DefaultReactSuggestionItem, SuggestionMenuProps } from '@blocknote/react'
 import type { DocumentBlock, EmbedBlock, InlineNode, PresmiumDocument, ReferenceTarget, RichTextNode } from '@lincyaw/kernel'
 import type { DocumentSearchHit, EmbedSource } from '@lincyaw/kernel/contracts'
+import { hasRole } from '@lincyaw/kernel'
 import { PmButton, PmDialog, PmDocMention, PmDocPreviewCard, PmIcon, PmMentionPicker, PmNotice, PmSearchList, PmSkeleton, PmSyncedBlockFrame } from '../components.tsx'
 import type { DocPreview, MentionOption } from '../components.tsx'
 import { useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
@@ -14,6 +15,8 @@ import type { NativeDocumentEditor } from './schema.tsx'
 import { inlineSlashItem } from './authoring.tsx'
 import { DocumentBlockPreview } from './DocumentBlockPreview.tsx'
 import { hasBlockPreview } from './projection.ts'
+import { SyncedBlockEditor } from './SyncedBlockEditor.tsx'
+import { isAgentChanging } from '../workbench-state.ts'
 
 /** The text a synced block link is copied as; pasted into a document, it inserts the synced block. */
 const MENTION_DEBOUNCE = 100
@@ -143,10 +146,13 @@ export const SyncedBlock = memo(function SyncedBlock({ id, document, block }: { 
   const t = useTreeMessages()
   const workbench = useWorkbench()
   const ownId = useWorkbenchState(state => state.authoring?.content?.id)
-  const readOnly = useWorkbenchState(state => workbench.client.capabilities?.readOnly === true || state.mode !== 'editing')
+  const readOnly = useWorkbenchState(state => workbench.client.capabilities?.readOnly === true || state.mode !== 'editing'
+    || Boolean(state.authoring?.member && !hasRole(state.authoring.member, 'editor')) || isAgentChanging(state))
   const busy = useWorkbenchState(state => Boolean(state.isDocumentTreeBusy))
   const generation = useWorkbenchState(state => state.documentLinksGeneration)
   const [answer, setAnswer] = useState<EmbedSource | 'loading' | 'failed'>('loading')
+  const [editing, setEditing] = useState<string>()
+  const target = JSON.stringify([document, block])
   useEffect(() => {
     const read = workbench.tree.embedSource(source)
     if (!read) { setAnswer('failed'); return }
@@ -171,20 +177,21 @@ export const SyncedBlock = memo(function SyncedBlock({ id, document, block }: { 
     if (block?.type === 'component') return typeof block.parameters.title === 'string' ? block.parameters.title : ''
     return ''
   }, [ready, source.block])
-  const edit = () => void workbench.tree.openPlace({ document: source.document, block: source.block, ...sectionOfBlock(workbench, source) }, { focus: 'body' })
+  const openOriginal = () => void workbench.tree.openPlace({ document: source.document, block: source.block, ...sectionOfBlock(workbench, source) }, { focus: 'body' })
   const convert = async () => {
     if (!ownId) return
     await workbench.flushPendingEdits().catch(() => {})
     if (await workbench.tree.embedToCopy(ownId, id)) workbench.tree.toast(t.converted)
   }
   const actions = <>
-    {state !== 'missing' && <PmButton small variant="text" onClick={edit}>{t.editOriginal}</PmButton>}
-    {!readOnly && state !== 'missing' && workbench.client.operateTree && <PmButton small variant="text" disabled={busy} onClick={() => void convert()}>{t.convertToCopy}</PmButton>}
+    {!readOnly && state === 'default' && ready && editing !== target && <PmButton small variant="text" onClick={() => setEditing(target)}>{t.editSyncedBlock}</PmButton>}
+    {!readOnly && state !== 'missing' && editing !== target && workbench.client.operateTree && <PmButton small variant="text" disabled={busy} onClick={() => void convert()}>{t.convertToCopy}</PmButton>}
   </>
   return (
     <PmSyncedBlockFrame label={t.syncedLabel} state={state} stateLabel={state === 'missing' ? t.sourceMissing : t.sourceTrashed} actions={actions}
-      source={<><span>{t.syncedFrom}</span><button type="button" className="pm-ui-synced-block__link" onClick={edit}>{[documentTitle, blockLabel].filter(Boolean).join(' › ')}</button></>}>
-      {answer === 'loading' ? <PmSkeleton shape="list" label={t.syncedLoading} />
+      source={<><span>{t.syncedFrom}</span><button type="button" className="pm-ui-synced-block__link" onClick={openOriginal}>{[documentTitle, blockLabel].filter(Boolean).join(' › ')}</button></>}>
+      {editing === target ? <SyncedBlockEditor key={target} target={source} disabled={readOnly || state !== 'default'} onClose={() => setEditing(undefined)} />
+        : answer === 'loading' ? <PmSkeleton shape="list" label={t.syncedLoading} />
         : answer === 'failed' ? <p className="pmw-muted">{t.syncedFailed}</p>
           : missing ? <p className="pmw-muted">{t.sourceMissing}</p>
             : runtime ? <DocumentBlockPreview blockId={id} synced />

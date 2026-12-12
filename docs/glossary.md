@@ -50,7 +50,7 @@ zh-CN 以 Microsoft Office 的简体中文本地化为首选，没有对应时�
 | 回收站 | Trash | 移到回收站的文稿连同其子文稿保存在这里，可以“还原 / Restore”或“永久删除… / Delete Permanently…” | `废纸篓`、`Recycle Bin` |
 | 主页 | Home | 工作台中工作区的起始页：新建、需要处理与最近打开 | |
 | 目录 | Outline | 右栏中列出本文稿页面的标签页 | |
-| 同步块 | Synced Block | 显示另一份文稿中某个内容块当前内容的内容块，只在原处编辑 | `嵌入块`、`镜像块`、`Embed block` |
+| 同步块 | Synced Block | 显示另一份文稿中某个内容块的当前内容，编辑写回源文稿 | `嵌入块`、`镜像块`、`Embed block` |
 | 工作区 | Workspace | 存放若干文稿的文件夹，首页列出其中的文稿 | `项目目录`、`Project folder` |
 | 页面 | Page | 文稿中的一页（`Section`）；在幻灯片视图与放映中显示为一张幻灯片 | `章节页`、节（指页面时） |
 | 幻灯片 | Slide | 页面在幻灯片视图、放映与导出中的呈现；只在这些形态中使用 | `胶片`、`投影片` |
@@ -153,7 +153,7 @@ zh-CN 以 Microsoft Office 的简体中文本地化为首选，没有对应时�
 | 移到回收站 | Move to Trash | 把文稿连同其子文稿移到回收站，可撤消 | 删除（指移到回收站时） |
 | 移动到… | Move To… | 在文稿树中为文稿选新的上级 | |
 | 在右侧打开 | Open on the Side | 在右栏只读显示引用的目标文稿，不离开当前文稿；右栏的这一区域叫“右侧的文稿 / Document on the Side” | `侧边预览`、`Peek` |
-| 编辑原文 | Edit Original | 从同步块打开来源文稿并定位到来源内容块 | `跳转源` |
+| 编辑同步块 | Edit Synced Block | 在同步块中编辑，保存写回来源内容块 | `跳转源` |
 | 转为副本 | Convert to Copy | 把同步块换成来源内容的副本，此后各自编辑 | `解除同步`、`Unsync` |
 | 复制同步块链接 | Copy Synced Block Link | 复制可粘贴为同步块的链接 | |
 | 从来源材料写作 | Write from Source Material | 主页的开始卡片：新建文稿，保存作者选择的来源材料，交由 AI 写出文稿；不写“生成” | `从材料生成`、`Generate from material` |

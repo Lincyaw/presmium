@@ -1,4 +1,4 @@
-import { forwardRef, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, forwardRef, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ForwardRefExoticComponent, ReactNode, RefAttributes } from 'react'
 import { randomUUID } from '@lincyaw/kernel'
 import { TextSelection } from '@tiptap/pm/state'
@@ -77,6 +77,7 @@ export interface BlockNoteSurfaceProps {
   /** The language the document is written in (its `lang`), so the browser shapes its text and punctuation for it. */
   contentLang?: string
   readOnly?: boolean
+  richTextOnly?: boolean
   resolveAssetURL?(location: string): Promise<string>
   uploadImage?(file: File, signal: AbortSignal): Promise<string>
   nodeViews?: DocumentNodeViews
@@ -109,8 +110,9 @@ function DocumentAddCommentButton() {
 
 function EditorToolbar(props: FormattingToolbarProps) {
   const editor = useBlockNoteEditor(documentEditorSchema)
+  const comments = useContext(COMMENT_EDITOR_CONTEXT)
   const title = useEditorState({ editor, selector: ({ editor }) => editor.getSelection()?.blocks.some(block => block.type === 'presmiumPage') ?? false })
-  if (title) return <FormattingToolbar {...props}><DocumentAddCommentButton /></FormattingToolbar>
+  if (title) return <FormattingToolbar {...props}>{comments && <DocumentAddCommentButton />}</FormattingToolbar>
   return <FormattingToolbar {...props}>
     <BlockTypeSelect items={props.blockTypeSelectItems} />
     <BasicTextStyleButton basicTextStyle="bold" /><BasicTextStyleButton basicTextStyle="italic" />
@@ -118,7 +120,7 @@ function EditorToolbar(props: FormattingToolbarProps) {
     <TextAlignButton textAlignment="left" /><TextAlignButton textAlignment="center" /><TextAlignButton textAlignment="right" />
     <DocumentColorButton /><NestBlockButton /><UnnestBlockButton /><CreateLinkButton /><FormulaToolbarButton />
     <TableCellMergeButton />
-    <DocumentAddCommentButton />
+    {comments && <DocumentAddCommentButton />}
   </FormattingToolbar>
 }
 
@@ -153,6 +155,7 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
   const slashMenu = useMemo(() => documentSlashMenu(() => slashBlocksOnly.current), [])
   const links = useMemo<DocumentLinks>(() => ({ openSection: sectionId => current.current.onSectionLink?.(sectionId) ?? false }), [])
   const fileMessages = IMAGE_IMPORT_MESSAGES[props.locale]
+  const CommentProvider = props.comments ? NewCommentDraftProvider : Fragment
   const editor = useCreateBlockNote({ schema: documentEditorSchema, initialContent: props.initialContent,
     resolveFileUrl: location => current.current.resolveAssetURL?.(location) ?? Promise.resolve(location),
     uploadFile: props.uploadImage ? file => {
@@ -215,13 +218,24 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
         onSelectionChange={() => current.current.onSelection?.(documentSelection(editor))}>
         <ComponentsContext.Provider value={DOCUMENT_EDITOR_COMPONENTS}>
         <PlainContentComments editor={editor} />
-        <BlockNoteViewEditor><NewCommentDraftProvider>
-        <DocumentNewCommentController />{!props.commentsPortal && <DocumentFloatingThreadController />}{props.commentsPortal && <><RenderInPortalElement target={props.commentsPortal}><DocumentThreadsSidebar><DocumentNewCommentRecovery /></DocumentThreadsSidebar></RenderInPortalElement></>}
+        <BlockNoteViewEditor><CommentProvider>
+        {props.comments && <><DocumentNewCommentController />{!props.commentsPortal && <DocumentFloatingThreadController />}{props.commentsPortal && <RenderInPortalElement target={props.commentsPortal}><DocumentThreadsSidebar><DocumentNewCommentRecovery /></DocumentThreadsSidebar></RenderInPortalElement>}</>}
         <FormattingToolbarController formattingToolbar={EditorToolbar} />
         <LinkToolbarController linkToolbar={DocumentLinkToolbar} floatingUIOptions={linkToolbarOptions} />
-        <SideMenuController sideMenu={DocumentSideMenu} />
+        {!props.richTextOnly && <SideMenuController sideMenu={DocumentSideMenu} />}
         <TableHandlesController tableHandle={DocumentTableHandle} tableCellHandle={DocumentTableCellButton} />
-        <SuggestionMenuController triggerCharacter="/" suggestionMenuComponent={slashMenu} getItems={async query => { slashBlocksOnly.current = false; if (editor.getTextCursorPosition().block.type === 'presmiumPage') return []; const offered = slashItemsAt(editor, [...withGroupItems(withGroupItems(pickingImages(editor, getDefaultReactSlashMenuItems(editor)), formulaSlashItems(editor, props.locale, dictionary.slash_menu.table.group)), current.current.animationRequest?.available() ? [{
+        <SuggestionMenuController triggerCharacter="/" suggestionMenuComponent={slashMenu} getItems={async query => {
+          slashBlocksOnly.current = false
+          if (editor.getTextCursorPosition().block.type === 'presmiumPage') return []
+          const general = getDefaultReactSlashMenuItems(editor), menu = dictionary.slash_menu
+          const formulas = formulaSlashItems(editor, props.locale, menu.table.group)
+          if (current.current.richTextOnly) {
+            const textItems = [menu.paragraph, menu.heading, menu.numbered_list, menu.bullet_list, menu.check_list, menu.quote, menu.table, menu.code_block]
+            const offered = slashItemsAt(editor, withGroupItems(general.filter(item => textItems.some(entry => entry.title === item.title)), formulas), query)
+            slashBlocksOnly.current = offered.blocksOnly
+            return offered.items
+          }
+          const offered = slashItemsAt(editor, [...withGroupItems(withGroupItems(pickingImages(editor, general), formulas), current.current.animationRequest?.available() ? [{
           title: t.animateWithAI, subtext: t.animateWithAIHint, group: dictionary.slash_menu.image.group, icon: <PmIcon name="sparkle" />, aliases: slashAliases('animateWithAIAliases'),
           // The menu has already taken back the typed “/” and query; the AI is asked, the document stays as it was.
           onItemClick: () => current.current.animationRequest?.request(editor),
@@ -241,7 +255,7 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
         }], query); slashBlocksOnly.current = offered.blocksOnly; return offered.items }} />
         {props.nodeViews?.editorChildren?.(editor)}
         {props.children}
-        </NewCommentDraftProvider></BlockNoteViewEditor>
+        </CommentProvider></BlockNoteViewEditor>
         </ComponentsContext.Provider>
       </BlockNoteView>
       <div className="pm-document-editor__end" aria-hidden="true" data-editable={props.readOnly ? undefined : ''} onMouseDown={event => {
