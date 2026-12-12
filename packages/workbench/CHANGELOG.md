@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.176
+
+### Patch Changes
+
+- ea3985d: Edit shared text and component parameters directly in a synced block and save the change back to the original document.
+- @lincyaw/design@1.0.0-rc.174
+  - @lincyaw/kernel@1.0.0-rc.174
+
 ## 0.2.0-rc.175
 
 ### Patch Changes

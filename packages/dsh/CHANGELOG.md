@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.173
+
+### Patch Changes
+
+- ea3985d: Edit shared text and component parameters directly in a synced block and save the change back to the original document.
+- @lincyaw/cli@1.0.0-rc.174
+  - @lincyaw/kernel@1.0.0-rc.174
+  - @lincyaw/mcp@1.0.0-rc.174
+  - @lincyaw/skills@1.0.0-rc.174
+
 ## 0.2.0-rc.172
 
 ### Patch Changes

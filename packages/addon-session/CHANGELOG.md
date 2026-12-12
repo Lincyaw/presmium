@@ -1,5 +1,11 @@
 # @lincyaw/addon-session
 
+## 1.0.0-rc.174
+
+### Patch Changes
+
+- @lincyaw/classroom-server@1.0.0-rc.174
+
 ## 1.0.0-rc.173
 
 ### Patch Changes
