@@ -1,5 +1,11 @@
 # @lincyaw/design
 
+## 1.0.0-rc.173
+
+### Patch Changes
+
+- 0dd2550: Render synced animations and other components directly in the editor, using the original block’s assets and settings.
+
 ## 1.0.0-rc.172
 
 No changes in this release.

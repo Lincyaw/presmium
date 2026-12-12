@@ -1,5 +1,14 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.175
+
+### Patch Changes
+
+- 0dd2550: Render synced animations and other components directly in the editor, using the original block’s assets and settings.
+- Updated dependencies [0dd2550]
+  - @lincyaw/design@1.0.0-rc.173
+  - @lincyaw/kernel@1.0.0-rc.173
+
 ## 0.2.0-rc.174
 
 ### Patch Changes
