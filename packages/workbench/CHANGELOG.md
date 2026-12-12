@@ -1,5 +1,11 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.173
+
+### Patch Changes
+
+- 0cfdc4f: Open documents and comments that combine inline code with other text formatting, keeping all of the saved styles.
+
 ## 0.2.0-rc.172
 
 ### Patch Changes
