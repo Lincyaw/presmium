@@ -2735,6 +2735,11 @@
   visibility: visible;
 }
 
+@media (max-width: 768px) {
+  .pm-ui-synced-block__header { flex-wrap: wrap; }
+  .pm-ui-synced-block__actions { flex-basis: 100%; justify-content: flex-end; visibility: visible; }
+}
+
 .pm-ui-synced-block__body {
   box-sizing: border-box;
   min-height: var(--pm-synced-block-min-height);

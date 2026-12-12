@@ -12,6 +12,8 @@ import type { DocumentTreeMessages } from '../tree-messages.ts'
 import type { Workbench } from '../workbench.ts'
 import type { NativeDocumentEditor } from './schema.tsx'
 import { inlineSlashItem } from './authoring.tsx'
+import { DocumentBlockPreview } from './DocumentBlockPreview.tsx'
+import { hasBlockPreview } from './projection.ts'
 
 /** The text a synced block link is copied as; pasted into a document, it inserts the synced block. */
 const MENTION_DEBOUNCE = 100
@@ -154,6 +156,8 @@ export const SyncedBlock = memo(function SyncedBlock({ id, document, block }: { 
   }, [workbench, source.document, source.block, generation])
   const ready = typeof answer === 'object' ? answer : undefined
   const view = useMemo<ReadOnlyBlocks | undefined>(() => ready && { blocks: ready.blocks, asset: asset => ready.assets?.[asset], componentLabel: title => t.syncedComponent(title || ready.title) }, [ready, t])
+  // The compiled synced block keeps this ID and renders the source with its own assets and definitions.
+  const runtime = useMemo(() => ready?.blocks && Object.values(ready.blocks).some(block => block.type === 'embed' || hasBlockPreview(block, undefined)), [ready])
   const missing = Boolean(ready?.missing || ready && !ready.blocks?.[source.block])
   const state = missing ? 'missing' : ready?.trashed ? 'trashed' : 'default'
   const documentTitle = ready?.title ?? workbench.tree.title(source.document) ?? ''
@@ -183,7 +187,8 @@ export const SyncedBlock = memo(function SyncedBlock({ id, document, block }: { 
       {answer === 'loading' ? <PmSkeleton shape="list" label={t.syncedLoading} />
         : answer === 'failed' ? <p className="pmw-muted">{t.syncedFailed}</p>
           : missing ? <p className="pmw-muted">{t.sourceMissing}</p>
-            : <div className="pm-document-editor__synced-content">{view && <ReadOnlyBlock view={view} id={source.block} />}</div>}
+            : runtime ? <DocumentBlockPreview blockId={id} synced />
+              : <div className="pm-document-editor__synced-content">{view && <ReadOnlyBlock view={view} id={source.block} />}</div>}
     </PmSyncedBlockFrame>
   )
 })
