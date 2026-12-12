@@ -128,11 +128,17 @@ function clipboardStyle<Config extends StyleConfig>(spec: StyleSpec<Config>): St
   return { ...spec, implementation: { ...spec.implementation, mark: spec.implementation.mark.extend({ addPasteRules: () => [] }) } }
 }
 
+// The document format allows inline code to coexist with other text marks.
+const inlineCode: typeof defaultStyleSpecs.code = { ...defaultStyleSpecs.code, implementation: {
+  ...defaultStyleSpecs.code.implementation,
+  mark: defaultStyleSpecs.code.implementation.mark.extend({ excludes: 'code' }),
+} }
+
 // HTML already carries formatting; its literal text must not run through inline Markdown paste rules again.
 const clipboardStyles = {
   ...defaultStyleSpecs, ...documentColorStyles,
   bold: clipboardStyle(defaultStyleSpecs.bold), italic: clipboardStyle(defaultStyleSpecs.italic),
-  strike: clipboardStyle(defaultStyleSpecs.strike), code: clipboardStyle(defaultStyleSpecs.code),
+  strike: clipboardStyle(defaultStyleSpecs.strike), code: clipboardStyle(inlineCode),
 }
 
 /** An editing projection. The product document schema remains owned by the kernel. */
@@ -154,7 +160,7 @@ export const commentEditorSchema = BlockNoteSchema.create({
     checkListItem: defaultBlockSpecs.checkListItem, quote: defaultBlockSpecs.quote,
     codeBlock: defaultBlockSpecs.codeBlock, table, presmiumAtom: atom, presmiumMath: mathBlock,
   },
-  inlineContentSpecs: { ...defaultInlineContentSpecs, presmiumInline: inline, presmiumMathInline: mathInline }, styleSpecs: { ...defaultStyleSpecs, ...documentColorStyles },
+  inlineContentSpecs: { ...defaultInlineContentSpecs, presmiumInline: inline, presmiumMathInline: mathInline }, styleSpecs: { ...defaultStyleSpecs, ...documentColorStyles, code: inlineCode },
 })
 export type DocumentEditorBlock = Block<typeof documentEditorSchema.blockSchema, typeof documentEditorSchema.inlineContentSchema, typeof documentEditorSchema.styleSchema>
 export type DocumentEditorInput = PartialBlock<typeof documentEditorSchema.blockSchema, typeof documentEditorSchema.inlineContentSchema, typeof documentEditorSchema.styleSchema>
