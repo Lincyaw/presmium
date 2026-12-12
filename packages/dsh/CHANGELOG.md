@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.170
+
+### Patch Changes
+
+- 0cfdc4f: Open documents and comments that combine inline code with other text formatting, keeping all of the saved styles.
+- @lincyaw/cli@1.0.0-rc.171
+  - @lincyaw/kernel@1.0.0-rc.171
+  - @lincyaw/mcp@1.0.0-rc.171
+  - @lincyaw/skills@1.0.0-rc.171
+
 ## 0.2.0-rc.169
 
 ### Patch Changes

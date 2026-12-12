@@ -5,6 +5,8 @@
 ### Patch Changes
 
 - 0cfdc4f: Open documents and comments that combine inline code with other text formatting, keeping all of the saved styles.
+- @lincyaw/design@1.0.0-rc.171
+  - @lincyaw/kernel@1.0.0-rc.171
 
 ## 0.2.0-rc.172
 
