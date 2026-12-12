@@ -278,12 +278,13 @@ export function FormulaToolbarButton() {
 export interface DocumentLinks {
   /** Shows a page of this document; false when the anchor names none. */
   openSection?(sectionId: string): boolean
+  openRelative?(href: string): void
 }
 export const DOCUMENT_LINKS = createContext<DocumentLinks>({})
 
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
 
-/** In-document anchors navigate the workbench; absolute web links open in a new, unrelated tab. */
+/** Anchors and relative document links navigate the workbench; absolute web links open separately. */
 export function openDocumentLink(href: string, links: DocumentLinks): void {
   if (href.startsWith('#')) {
     let id = href.slice(1)
@@ -292,7 +293,7 @@ export function openDocumentLink(href: string, links: DocumentLinks): void {
     return
   }
   let url: URL
-  try { url = new URL(href) } catch { return }
+  try { url = new URL(href) } catch { links.openRelative?.(href); return }
   if (EXTERNAL_PROTOCOLS.has(url.protocol)) window.open(url.href, '_blank', 'noopener,noreferrer')
 }
 

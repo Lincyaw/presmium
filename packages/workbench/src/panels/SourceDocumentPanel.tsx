@@ -90,7 +90,13 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
     if (!navigation) return
     const request = JSON.stringify([source?.identity, navigation.request])
     if (consumedNavigation.current === request) return
-    const target = navigation.block ? container.current?.querySelector(`[data-block-preview="${CSS.escape(navigation.block)}"]`) : container.current?.querySelector(`[data-document-section="${CSS.escape(navigation.section)}"]`)
+    const heading = container.current?.querySelector(`[data-document-section="${CSS.escape(navigation.section)}"]`)
+    const block = navigation.block ? source?.content?.blocks[navigation.block] : undefined
+    const text = block?.type === 'text' ? block.content[0] : undefined
+    const nativeId = text?.type === 'list' ? text.children[0]?.id : text?.id ?? navigation.block
+    const preview = navigation.block && container.current?.querySelector(`[data-block-preview="${CSS.escape(navigation.block)}"]`)
+    const native = nativeId && container.current?.querySelector(`[data-id="${CSS.escape(nativeId)}"]`)
+    const target = preview || native || heading
     if (target) {
       consumedNavigation.current = request; target.scrollIntoView({ block: navigation.block ? 'center' : 'start' })
       if (navigation.block) target.querySelector<HTMLElement>('[data-component-properties]')?.focus({ preventScroll: true })
@@ -219,6 +225,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
           if (!workbench.getDocument(source.identity)?.sections[sectionId]) return false
           workbench.goToSection(sectionId); return true
         }}
+        onRelativeLink={href => void workbench.tree.openRelativeLink(source.directory, href)}
         resolveAssetURL={async location => {
           if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(location)) return location
           const asset = Object.values((workbench.getDocument(source.identity) ?? source.content)?.assets ?? {}).find(asset => asset.location === location)

@@ -68,6 +68,7 @@ export interface DocumentEditorProps {
   onReady?(editor: NativeDocumentEditor | undefined, commands?: DocumentEditorCommands): void
   onComposition?(composing: boolean): void
   onSectionLink?(sectionId: string): boolean
+  onRelativeLink?(href: string): void
   onError?(error: Error): void
   commentsPortal?: HTMLElement | null
   onCommentDraftRestore?(): void
@@ -181,6 +182,7 @@ export function DocumentEditor(props: DocumentEditorProps) {
       if (value && !value.prosemirrorView.isDestroyed && value.getBlock(pageId(sectionId))) value.setTextCursorPosition(pageId(sectionId), 'start')
       return true
     }}
+    onRelativeLink={props.onRelativeLink}
     onChange={emit} onReady={value => {
       if (projection !== active.current) return
       unsubscribe.current?.(); unsubscribe.current = undefined

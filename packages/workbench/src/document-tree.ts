@@ -1,4 +1,4 @@
-import { errorMessage } from '@lincyaw/kernel'
+import { DOCUMENT_ENTRY, NON_FILE_URL, documentBlockSection, errorMessage, safeDecodeURIComponent } from '@lincyaw/kernel'
 import type { ReferenceTarget } from '@lincyaw/kernel'
 import type { DocumentPreview, DocumentTree, EmbedSource, TreeOperation, TreeOperationResult } from '@lincyaw/kernel/contracts'
 import type { ToastMessage } from './knowledge-components.tsx'
@@ -109,6 +109,37 @@ export class DocumentTreeActions {
     await this.#open(dir, options.focus)
     if (place.section) this.#reveal(place.section, place.block)
     return true
+  }
+
+  /** Relative links are resolved from the linking document's folder, within the workspace tree. */
+  async openRelativeLink(directory: string, href: string): Promise<void> {
+    const path = safeDecodeURIComponent(href.split(/[?#]/, 1)[0]!)
+    if (!path || path.startsWith('/') || path.includes('\\') || NON_FILE_URL.test(path)) return
+    const segments = directory ? directory.split('/') : []
+    for (const part of path.split('/')) {
+      if (!part || part === '.') continue
+      if (part === '..') {
+        if (!segments.length) return
+        segments.pop()
+      } else segments.push(part)
+    }
+    const entry = segments.at(-1) === DOCUMENT_ENTRY
+    if (entry) segments.pop()
+    const target = segments.join('/'), id = this.idOf(target)
+    if (id === undefined) {
+      if (entry) this.toast(this.#t.openFailed, 'danger')
+      return
+    }
+    await this.openPlace({ document: id }, { focus: 'body' })
+    const hash = href.indexOf('#'), state = this.#store.state
+    const doc = state.document === target ? state.authoring?.content : undefined
+    if (hash === -1 || !doc || doc.id !== id) return
+    const fragment = safeDecodeURIComponent(href.slice(hash + 1))
+    if (Object.hasOwn(doc.sections, fragment)) this.#reveal(fragment)
+    else if (Object.hasOwn(doc.blocks, fragment)) {
+      const section = documentBlockSection(doc, fragment)
+      if (section) this.#reveal(section, fragment)
+    }
   }
 
   /** Shows the document of `place` read-only in the right pane, beside the open one, at its page or block. */

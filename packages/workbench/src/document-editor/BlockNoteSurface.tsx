@@ -93,6 +93,7 @@ export interface BlockNoteSurfaceProps {
   onComposition?(composing: boolean): void
   /** Shows a page of this document from an in-document link; false when none matches. */
   onSectionLink?(sectionId: string): boolean
+  onRelativeLink?(href: string): void
   /** The slash menu's request to the AI for an animation where it was opened: it inserts nothing itself. */
   animationRequest?: { available(): boolean, request(editor: NativeDocumentEditor): void }
   children?: ReactNode
@@ -153,7 +154,10 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
   const linkToolbarOptions = useMemo(linkToolbarFloating, [])
   const slashBlocksOnly = useRef(false)
   const slashMenu = useMemo(() => documentSlashMenu(() => slashBlocksOnly.current), [])
-  const links = useMemo<DocumentLinks>(() => ({ openSection: sectionId => current.current.onSectionLink?.(sectionId) ?? false }), [])
+  const links = useMemo<DocumentLinks>(() => ({
+    openSection: sectionId => current.current.onSectionLink?.(sectionId) ?? false,
+    openRelative: href => current.current.onRelativeLink?.(href),
+  }), [])
   const fileMessages = IMAGE_IMPORT_MESSAGES[props.locale]
   const CommentProvider = props.comments ? NewCommentDraftProvider : Fragment
   const editor = useCreateBlockNote({ schema: documentEditorSchema, initialContent: props.initialContent,
