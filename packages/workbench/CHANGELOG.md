@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.177
+
+### Patch Changes
+
+- cd400bb: Open links to other workspace documents when clicked in the editor, including relative links already saved in notes.
+- @lincyaw/design@1.0.0-rc.175
+  - @lincyaw/kernel@1.0.0-rc.175
+
 ## 0.2.0-rc.176
 
 ### Patch Changes

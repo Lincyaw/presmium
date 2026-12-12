@@ -1,5 +1,39 @@
 # @lincyaw/presmium
 
+## 1.0.0-rc.175
+
+### Patch Changes
+
+- cd400bb: Open links to other workspace documents when clicked in the editor, including relative links already saved in notes.
+- Updated dependencies [cd400bb]
+  - @lincyaw/studio@0.2.0-rc.174
+  - @lincyaw/addon-assistant@1.0.0-rc.175
+  - @lincyaw/addon-classroom@1.0.0-rc.175
+  - @lincyaw/addon-code@1.0.0-rc.175
+  - @lincyaw/addon-content@1.0.0-rc.175
+  - @lincyaw/addon-exec@1.0.0-rc.175
+  - @lincyaw/addon-exec-jupyter@1.0.0-rc.175
+  - @lincyaw/addon-exec-local@1.0.0-rc.175
+  - @lincyaw/addon-exec-wasi@1.0.0-rc.175
+  - @lincyaw/addon-exec-webgpu@1.0.0-rc.175
+  - @lincyaw/addon-guide@1.0.0-rc.175
+  - @lincyaw/addon-lecture@1.0.0-rc.175
+  - @lincyaw/addon-motion@1.0.0-rc.175
+  - @lincyaw/addon-publish@1.0.0-rc.175
+  - @lincyaw/addon-session@1.0.0-rc.175
+  - @lincyaw/addon-speech@1.0.0-rc.175
+  - @lincyaw/addon-stage@1.0.0-rc.175
+  - @lincyaw/cli@1.0.0-rc.175
+  - create-presmium@1.0.0-rc.175
+  - @lincyaw/host@1.0.0-rc.175
+  - @lincyaw/kernel@1.0.0-rc.175
+  - @lincyaw/mcp@1.0.0-rc.175
+  - @lincyaw/render-notebook@1.0.0-rc.175
+  - @lincyaw/render-slides@1.0.0-rc.175
+  - @lincyaw/viewer@1.0.0-rc.175
+  - @lincyaw/web@1.0.0-rc.175
+  - @lincyaw/workspace@1.0.0-rc.175
+
 ## 1.0.0-rc.174
 
 ### Patch Changes

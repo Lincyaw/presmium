@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.174
+
+### Patch Changes
+
+- cd400bb: Open links to other workspace documents when clicked in the editor, including relative links already saved in notes.
+- @lincyaw/cli@1.0.0-rc.175
+  - @lincyaw/kernel@1.0.0-rc.175
+  - @lincyaw/mcp@1.0.0-rc.175
+  - @lincyaw/skills@1.0.0-rc.175
+
 ## 0.2.0-rc.173
 
 ### Patch Changes

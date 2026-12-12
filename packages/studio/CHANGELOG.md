@@ -1,5 +1,14 @@
 # @lincyaw/studio
 
+## 0.2.0-rc.174
+
+### Patch Changes
+
+- cd400bb: Open links to other workspace documents when clicked in the editor, including relative links already saved in notes.
+- Updated dependencies [cd400bb]
+  - @lincyaw/dsh@0.2.0-rc.174
+  - @lincyaw/kernel@1.0.0-rc.175
+
 ## 0.2.0-rc.173
 
 ### Patch Changes
