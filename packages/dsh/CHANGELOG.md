@@ -1,5 +1,14 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.171
+
+### Patch Changes
+
+- @lincyaw/cli@1.0.0-rc.172
+  - @lincyaw/kernel@1.0.0-rc.172
+  - @lincyaw/mcp@1.0.0-rc.172
+  - @lincyaw/skills@1.0.0-rc.172
+
 ## 0.2.0-rc.170
 
 ### Patch Changes

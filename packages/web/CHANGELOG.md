@@ -1,5 +1,12 @@
 # @lincyaw/web
 
+## 1.0.0-rc.172
+
+### Patch Changes
+
+- c2baf14: Reduce workbench preview memory by mounting only the presentation surface during slides and loading only the requested scene in individual animation previews.
+- @lincyaw/design@1.0.0-rc.172
+
 ## 1.0.0-rc.171
 
 ### Patch Changes
