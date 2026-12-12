@@ -13,8 +13,7 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
-use tauri::webview::{DownloadEvent, NewWindowResponse};
-use tauri::webview::PageLoadEvent;
+use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Manager, RunEvent, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
@@ -25,6 +24,8 @@ const RECENT_LIMIT: usize = 12;
 #[derive(Default)]
 struct Desktop {
     running: Mutex<Option<studio::Running>>,
+    opening: tauri::async_runtime::Mutex<()>,
+    sign_in: Mutex<Option<(Url, Url)>>,
     /// Which start the running Studio came from, so an old one ending does not disturb a newer one.
     generation: AtomicU64,
     current: AtomicU64,
@@ -32,8 +33,6 @@ struct Desktop {
     launcher: Mutex<Option<Url>>,
     /// The last workspace is reopened once per run, when the launcher first loads.
     reopened: Mutex<bool>,
-    /// Studio's origin while its first page loads, for one same-site retry of the sign-in (see `create_window`).
-    signing_in: Mutex<Option<String>>,
 }
 
 #[derive(Serialize)]
@@ -87,11 +86,16 @@ fn main_window(app: &AppHandle) -> Option<WebviewWindow> {
 }
 
 fn navigate_studio(app: &AppHandle, workspace: &Path, url: Url) {
-    *app.state::<Desktop>().signing_in.lock().unwrap() = Some(url.origin().ascii_serialization());
     let name = workspace.file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_default();
     if let Some(window) = main_window(app) {
         let _ = window.set_title(&format!("{name} — {}", messages::current().title));
-        let _ = window.navigate(url);
+        // Commit a public document on Studio's origin before the launch link exchanges its Strict cookie.
+        let mut entry = url.clone();
+        entry.set_query(None);
+        entry.set_path("/favicon.svg");
+        let desktop = app.state::<Desktop>();
+        *desktop.sign_in.lock().unwrap() = Some((entry.clone(), url));
+        let _ = window.navigate(entry);
     }
 }
 
@@ -191,6 +195,8 @@ async fn choose_workspace(app: AppHandle) -> Option<String> {
 
 #[tauri::command]
 async fn open_workspace(app: AppHandle, path: String) -> Result<(), String> {
+    let desktop = app.state::<Desktop>();
+    let _opening = desktop.opening.lock().await;
     let workspace = PathBuf::from(&path);
     if let Some(url) = current_workspace(&app, &workspace) {
         if let Some(window) = main_window(&app) {
@@ -202,11 +208,17 @@ async fn open_workspace(app: AppHandle, path: String) -> Result<(), String> {
         return Ok(());
     }
     let runtime = runtime(&app).ok_or_else(|| studio::LaunchError::StartFailed.code().to_string())?;
+    let log = runtime.log.clone();
     let handle = app.clone();
     let started = tauri::async_runtime::spawn_blocking(move || {
         let desktop = handle.state::<Desktop>();
         prepare_examples(&handle, &runtime, &workspace)?;
-        if let Some(previous) = desktop.running.lock().unwrap().take() {
+        let previous = {
+            let mut active = desktop.running.lock().unwrap();
+            desktop.current.store(0, Ordering::SeqCst);
+            active.take()
+        };
+        if let Some(previous) = previous {
             previous.stop();
         }
         let generation = desktop.generation.fetch_add(1, Ordering::SeqCst) + 1;
@@ -223,10 +235,14 @@ async fn open_workspace(app: AppHandle, path: String) -> Result<(), String> {
         };
         studio::start(&runtime, &workspace, spawn, move || {
             let desktop = ended.state::<Desktop>();
-            if desktop.current.load(Ordering::SeqCst) != generation {
-                return;
-            }
-            if let Some(gone) = desktop.running.lock().unwrap().take() {
+            let gone = {
+                let mut active = desktop.running.lock().unwrap();
+                if desktop.current.load(Ordering::SeqCst) != generation {
+                    return;
+                }
+                active.take()
+            };
+            if let Some(gone) = gone {
                 gone.stop();
             }
             show_launcher(&ended, &[("error", "studio-ended")]);
@@ -237,12 +253,25 @@ async fn open_workspace(app: AppHandle, path: String) -> Result<(), String> {
     .map_err(|_| studio::LaunchError::StartFailed.code().to_string())?;
 
     let (generation, running) = started.map_err(|error| error.code().to_string())?;
-    let url = Url::parse(&running.url).map_err(|_| studio::LaunchError::StartFailed.code().to_string())?;
-    remember(&app, &running.workspace);
+    let url = match studio::local_launch_url(&running.url) {
+        Ok(url) => url,
+        Err(error) => {
+            let _ = tauri::async_runtime::spawn_blocking(move || running.stop()).await;
+            studio::log_session_error(&log, error);
+            return Err(studio::LaunchError::StartFailed.code().to_string());
+        }
+    };
     let workspace = running.workspace.clone();
-    let desktop = app.state::<Desktop>();
-    *desktop.running.lock().unwrap() = Some(running);
-    desktop.current.store(generation, Ordering::SeqCst);
+    {
+        let mut active = desktop.running.lock().unwrap();
+        if !running.is_alive() {
+            studio::log_session_error(&log, "Studio exited before the workbench opened");
+            return Err(studio::LaunchError::StartFailed.code().to_string());
+        }
+        desktop.current.store(generation, Ordering::SeqCst);
+        *active = Some(running);
+    }
+    remember(&app, &workspace);
     navigate_studio(&app, &workspace, url);
     Ok(())
 }
@@ -342,18 +371,18 @@ fn create_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
             }
             true
         })
-        // Studio signs the window in with a `SameSite=Strict` cookie that its launch address sets and redirects
-        // to. Coming from the launcher page (another site), that redirect may be sent without the cookie, and
-        // DeepSeek Harness answers with its plain-text sign-in error; loading again from Studio's own page sends it.
         .on_page_load(|window, payload| {
-            if payload.event() != PageLoadEvent::Finished {
-                return;
-            }
+            if payload.event() != PageLoadEvent::Finished { return; }
             let desktop = window.app_handle().state::<Desktop>();
-            let mut signing_in = desktop.signing_in.lock().unwrap();
-            if signing_in.as_deref() == Some(payload.url().origin().ascii_serialization().as_str()) {
-                *signing_in = None;
-                let _ = window.eval("if (document.contentType === 'text/plain') location.replace('/')");
+            let launch = {
+                let mut pending = desktop.sign_in.lock().unwrap();
+                if !pending.as_ref().is_some_and(|(entry, _)| entry == payload.url()) { return; }
+                pending.take()
+            };
+            if let Some((entry, url)) = launch {
+                let entry = serde_json::json!(entry.as_str());
+                let url = serde_json::json!(url.as_str());
+                let _ = window.eval(format!("if (location.href === {entry}) location.replace({url})"));
             }
         })
         .build()?;

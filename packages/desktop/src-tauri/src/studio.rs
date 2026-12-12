@@ -1,7 +1,7 @@
 //! One `presmium studio` per window: started with the bundled Node and the bundled runtime, read for the address it
 //! prints, stopped when the app quits or another workspace is opened.
 
-use std::fs::File;
+use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -9,6 +9,8 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
+
+use tauri::Url;
 
 /// Studio installs nothing on start, but a first start builds the workspace's previews.
 const START_TIMEOUT: Duration = Duration::from_secs(180);
@@ -47,6 +49,29 @@ pub struct Running {
     child: Arc<Mutex<Child>>,
     /// Set before an intended stop, so the watcher does not report it as a crash.
     stopping: Arc<Mutex<bool>>,
+}
+
+/// Accept only the local, tokenized root URL this app's Studio child prints.
+pub fn local_launch_url(address: &str) -> Result<Url, &'static str> {
+    let launch = Url::parse(address).map_err(|_| "Invalid Studio launch URL")?;
+    if launch.scheme() != "http"
+        || launch.host_str() != Some("127.0.0.1")
+        || launch.port().is_none()
+        || !launch.username().is_empty()
+        || launch.password().is_some()
+        || launch.path() != "/"
+        || launch.fragment().is_some()
+        || !launch.query_pairs().any(|(key, value)| key == "token" && !value.is_empty())
+    {
+        return Err("Expected a local Studio launch link");
+    }
+    Ok(launch)
+}
+
+pub fn log_session_error(log: &Path, error: &str) {
+    if let Ok(mut file) = OpenOptions::new().append(true).open(log) {
+        let _ = writeln!(file, "Could not open the local Studio session: {error}");
+    }
 }
 
 impl Running {
@@ -152,11 +177,12 @@ pub fn start(
         thread::spawn(move || {
             let mut address = Some(address);
             for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-                let _ = writeln!(log, "{line}");
                 if let Some(url) = line.strip_prefix("studio  ") {
                     if let Some(sender) = address.take() {
                         let _ = sender.send(url.trim().to_string());
                     }
+                } else {
+                    let _ = writeln!(log, "{line}");
                 }
             }
             // Studio closed its output: it has ended (or is about to). `stop` reaps it.
