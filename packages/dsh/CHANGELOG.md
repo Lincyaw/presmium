@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.176
+
+### Patch Changes
+
+- Updated dependencies [fed556c]
+  - @lincyaw/mcp@1.0.0-rc.177
+  - @lincyaw/cli@1.0.0-rc.177
+  - @lincyaw/kernel@1.0.0-rc.177
+  - @lincyaw/skills@1.0.0-rc.177
+
 ## 0.2.0-rc.175
 
 ### Patch Changes

@@ -1,5 +1,9 @@
 # @lincyaw/addon-speech
 
+## 1.0.0-rc.177
+
+No changes in this release.
+
 ## 1.0.0-rc.176
 
 No changes in this release.

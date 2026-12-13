@@ -1,5 +1,13 @@
 # @lincyaw/host
 
+## 1.0.0-rc.177
+
+### Patch Changes
+
+- Updated dependencies [fed556c]
+  - @lincyaw/design@1.0.0-rc.177
+  - @lincyaw/kernel@1.0.0-rc.177
+
 ## 1.0.0-rc.176
 
 ### Patch Changes
