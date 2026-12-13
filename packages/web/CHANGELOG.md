@@ -1,5 +1,12 @@
 # @lincyaw/web
 
+## 1.0.0-rc.176
+
+### Patch Changes
+
+- Updated dependencies [5035edf]
+  - @lincyaw/design@1.0.0-rc.176
+
 ## 1.0.0-rc.175
 
 ### Patch Changes

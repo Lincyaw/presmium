@@ -1,5 +1,14 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.178
+
+### Patch Changes
+
+- 5035edf: 工作台以紧凑的浮动输入栏显示 AI 对话、任务与历史，合并文稿工具栏，增加文稿收藏并优化主页、提示、窄屏布局和亮暗主题。
+- Updated dependencies [5035edf]
+  - @lincyaw/design@1.0.0-rc.176
+  - @lincyaw/kernel@1.0.0-rc.176
+
 ## 0.2.0-rc.177
 
 ### Patch Changes
