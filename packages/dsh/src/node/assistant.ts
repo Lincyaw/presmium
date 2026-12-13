@@ -274,7 +274,13 @@ export function apply(ctx: AssistantContext): void {
     if (event.type !== 'turn/end' || typeof event.data?.turn !== 'number') return
     const kind = event.data.reason?.kind
     const turn = event.data.turn as number
-    outcomes.set(session.id, { session: session.id, turn, ...kind === 'completed' ? { reply: replies.get(session.id) } : {}, outcome: kind === 'error' ? 'failed' : kind === 'completed' || kind === 'max-tokens' ? 'done' : 'cancelled' })
+    const code = event.data.reason?.error?.code
+    outcomes.set(session.id, {
+      session: session.id, turn,
+      ...kind === 'completed' ? { reply: replies.get(session.id) } : {},
+      ...kind === 'error' && (code === 'TRANSPORT' || code === 'TIMEOUT') ? { connectionFailed: true } : {},
+      outcome: kind === 'error' ? 'failed' : kind === 'completed' || kind === 'max-tokens' ? 'done' : 'cancelled',
+    })
     const others = store.failed.filter(record => record.session !== session.id)
     if (kind === 'error') {
       const cwd = session.header?.cwd ?? cwds.get(session.id)

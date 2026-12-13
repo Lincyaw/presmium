@@ -1,4 +1,4 @@
-import { PmBadge, PmButton, PmCard, PmInput, PmNotice, PmPanelHeader, WorkbenchProvider } from '@lincyaw/workbench'
+import { PmBadge, PmButton, PmCard, PmInput, PmIcon, PmIconButton, PmNotice, PmPanelHeader, WorkbenchProvider } from '@lincyaw/workbench'
 import type { Workbench } from '@lincyaw/workbench'
 import { useEffect, useRef, useState } from 'react'
 import { MODEL_SETTINGS } from './contract.ts'
@@ -31,6 +31,65 @@ type Outcome = { tone: 'ok' | 'danger', text: string }
 const EMPTY: Draft = { key: '', baseURL: '', model: '' }
 /** The shortest a test shows that it is running. */
 const TESTING_SHOWN_MS = 600
+
+/** Check the workspace default without changing the model of an existing conversation. */
+export function ModelConnection({ workbench, manage, close, full }: {
+  workbench: Workbench, manage(): void, close(): void, full(): void
+}) {
+  const t = useClientMessages(workbench), m = t.modelSetup
+  const [provider, setProvider] = useState<ModelProviderState>()
+  const [busy, setBusy] = useState(true)
+  const [result, setResult] = useState<Outcome>()
+  const request = useRef<AbortController>()
+  const run = async (check: boolean) => {
+    request.current?.abort()
+    const controller = request.current = new AbortController()
+    const { signal } = controller
+    setBusy(true)
+    setResult(undefined)
+    try {
+      const response = await fetch(path(MODEL_SETUP_PATHS.providers), { signal })
+      if (!response.ok) throw new Error()
+      const state: ModelSetupAnswer = await response.json()
+      if (signal.aborted) return
+      const active = state.providers.find(item => item.active)
+      setProvider(active)
+      if (!check || !active) return
+      const tested = await post<ModelTestAnswer>(MODEL_SETUP_PATHS.test, { id: active.id, model: active.model }, signal)
+      if (!signal.aborted) setResult('failure' in tested
+        ? { tone: 'danger', text: tested.failure === 'unreachable' ? t.connectionFailed : failureText(m, tested.failure, active.id) }
+        : { tone: 'ok', text: m.connected })
+    } catch {
+      if (!signal.aborted) setResult({ tone: 'danger', text: m.unavailable })
+    } finally {
+      if (!signal.aborted) setBusy(false)
+    }
+  }
+  useEffect(() => {
+    void run(false)
+    return () => request.current?.abort()
+  }, [])
+  return <section className="pm-ui-float pmw-dock__card" aria-label={t.modelConnection}>
+    <div className="pmw-dock__line">
+      <span className="pmw-dock__question">{t.modelConnection}</span>
+      <PmIconButton small icon="split" label={t.fullChat} onClick={full} />
+      <PmIconButton small icon="close" label={t.close} onClick={close} />
+    </div>
+    <div className="pmw-dock__line">
+      <PmIcon name={result ? result.tone === 'ok' ? 'check' : 'warning' : 'plug'} />
+      <span>{provider ? t.defaultModel + ' · ' + provider.model : busy ? m.loading : result ? m.unavailable : t.needsModelTitle}</span>
+      <PmButton small variant="text" onClick={manage}>{t.manageModels}</PmButton>
+    </div>
+    <div role="status" className={result?.tone === 'danger' ? 'pm-ui-field__error' : 'pm-ui-card__hint'}>
+      {provider && result?.text}
+    </div>
+    <div className="pmw-dock__line">
+      <span />
+      {(provider || result) && <PmButton small variant="ghost" loading={busy} onClick={() => void run(true)}>{provider ? m.test : m.retry}</PmButton>}
+      <PmButton small variant="primary" onClick={close}>{t.backToChat}</PmButton>
+    </div>
+  </section>
+}
 
 /**
  * Settings → Models in the author's terms: a short list of model services by their own names, each with where to get

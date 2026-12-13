@@ -17,7 +17,7 @@ import { RuntimeDiagnosticsNotice, WorkbenchRuntimeBoundary } from './runtime-di
 
 interface RootSlotProps {
   useStore: DshSelectorHook<LayoutState>
-  useSessions: DshSelectorHook<{ byId: Record<string, { id: string, title?: string, cwd?: string, retainedBy: { mainView?: number } }> }>
+  useSessions: DshSelectorHook<{ byId: Record<string, { id: string, title?: string, blank?: boolean, cwd?: string, retainedBy: { mainView?: number } }> }>
   usePanelInfo: DshSelectorHook<LayoutState['panelInfo']>
   actions: LayoutActions
   renderSlot(name: string, props?: Record<string, unknown>, options?: Record<string, unknown>): ReactNode
@@ -26,7 +26,7 @@ interface RootSlotProps {
 export interface RootLayoutOptions {
   workbench: Workbench
   assistant: import('./assistant-setup.tsx').AssistantSetup
-  latest: DshObservable<import('../model-providers.ts').TurnOutcome | null>
+  latest: DshObservable<import('./agent-turn.ts').DockTurn | null>
   services: DshObservable<DshClientContext | undefined>
   newChat(): Promise<void>
   openSettings(): void

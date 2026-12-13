@@ -114,6 +114,7 @@ export interface TurnOutcome {
   session: string
   turn: number
   reply?: string
+  connectionFailed?: boolean
   outcome: 'done' | 'failed' | 'cancelled'
 }
 

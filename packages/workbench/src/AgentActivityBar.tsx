@@ -9,7 +9,7 @@ import { AGENT_ACTIVITY_MESSAGES } from './agent-activity-messages.ts'
  * the turn says whether the AI is working: a running tool call names what it does, otherwise it is thinking; after the
  * turn, its outcome. Tool calls outside any turn (another agent's, over MCP) still show while they run.
  */
-export function AgentActivityBar() {
+export function AgentActivityBar({ compact = true }: { compact?: boolean } = {}) {
   const workbench = useWorkbench(), state = useWorkbenchState(value => value)
   const t = AGENT_ACTIVITY_MESSAGES[state.locale], turn = state.agentTurn
   const latest = latestAgentActivity(state.agentActivities), running = latest?.state === 'running' ? latest : undefined
@@ -30,7 +30,7 @@ export function AgentActivityBar() {
   const detail = `${label}${count > 1 ? ` · ${t.concurrent(count)}` : ''}${!state.agentFollowing ? ` · ${t.paused}` : ''}`
   const short = t.compact[shown.key]
   return <span className="pmw-agent-activity" data-agent-activity-controls="">
-    <PmTooltip label={detail}><span className="pmw-agent-activity__label"><PmAgentActivity compact state={shown.state} label={short} detail={detail} /></span></PmTooltip>
+    <PmTooltip label={detail}><span className="pmw-agent-activity__label"><PmAgentActivity compact={compact} state={shown.state} label={short} detail={detail} /></span></PmTooltip>
     <PmIconButton small icon={state.agentFollowing ? 'pause' : 'fit'} label={state.agentFollowing ? t.pauseLabel : t.followLabel}
       aria-pressed={Boolean(state.agentFollowing)} onClick={() => workbench.setAgentFollowing(!state.agentFollowing)} />
   </span>
@@ -41,9 +41,11 @@ const operationIcons = { read: 'document', edit: 'edit', navigate: 'search', pre
 /** Show observed operations only. A turn need not run any tools or follow a fixed sequence. */
 export function AgentProgress() {
   const activities = useWorkbenchState(state => state.agentActivities)
+  const document = useWorkbenchState(state => state.document)
   const locale = useWorkbenchState(state => state.locale)
   const t = AGENT_ACTIVITY_MESSAGES[locale]
-  const rows = [...activities ?? []].sort((a, b) => a.startedAt - b.startedAt).slice(-3)
+  const rows = (activities ?? []).filter(row => row.document === undefined || row.document === document)
+    .sort((a, b) => a.startedAt - b.startedAt).slice(-3)
   if (!rows.length) return null
   return <ol className="pm-ui-agent-steps">
     {rows.map(row => <li key={row.id} data-state={row.state} title={t[row.operation]}>
