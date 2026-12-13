@@ -1,5 +1,12 @@
 # @lincyaw/compiler
 
+## 1.0.0-rc.191
+
+### Patch Changes
+
+- Updated dependencies [ad54dd2]
+  - @lincyaw/kernel@1.0.0-rc.191
+
 ## 1.0.0-rc.190
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.190
+
+### Patch Changes
+
+- ad54dd2: Preview and split pages into a new document with checks for both documents. Show agents scoped actions, compact operation schemas, nearby documents and accessible skill references. Reject out-of-scope requests before prompting.
+- Updated dependencies [ad54dd2]
+  - @lincyaw/kernel@1.0.0-rc.191
+  - @lincyaw/mcp@1.0.0-rc.191
+  - @lincyaw/skills@1.0.0-rc.191
+  - @lincyaw/cli@1.0.0-rc.191
+  - @lincyaw/design@1.0.0-rc.191
+
 ## 0.2.0-rc.189
 
 ### Patch Changes
