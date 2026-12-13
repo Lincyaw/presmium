@@ -49,7 +49,7 @@ const NO_RESEND = new Set<FailureKind>(['tooLong'])
 // Relative to the page: Studio may be served below a path (`--public-url`).
 const FAILED = MODEL_SETUP_PATHS.failed.replace(/^\//, '')
 
-async function failedRequest(session?: string): Promise<FailedRequest | null> {
+export async function failedRequest(session?: string): Promise<FailedRequest | null> {
   const response = await fetch(session ? `${FAILED}?session=${encodeURIComponent(session)}` : FAILED)
   return response.ok ? await response.json() as FailedRequest | null : null
 }

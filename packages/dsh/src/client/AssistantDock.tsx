@@ -1,3 +1,4 @@
+import { failedRequest } from './assistant-setup.tsx'
 import { ModelConnection } from './model-setup.tsx'
 import { DraftSummary, MaterialAudience, scriptPage, useScriptCheck, useVisibleStage } from './WritingTask.tsx'
 import { ChatContext } from './ChatContext.tsx'
@@ -40,7 +41,8 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<'notSent' | 'timeZoneIssue' | 'stopFailed'>()
   const [draft, setDraft] = useState('')
-  const [question, setQuestion] = useState('')
+  const [sent, setSent] = useState<{ session: string, document: string | null, text: string, prompt: string, previous: ReturnType<typeof latest.getSnapshot> }>()
+  const restored = useRef<{ document: string | null, text: string, input: DshSessionInput }>()
   const [collapsed, setCollapsed] = useState(false)
   useEffect(() => {
     setError(undefined)
@@ -68,13 +70,14 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   const missing = readiness === 'missing'
   const sameDocument = !latestTurn || latestTurn.document === (documentKey ?? null)
   const outcome = sameDocument && latestTurn?.session === id ? latestTurn : undefined
+  const question = sent && sent.session === id && sent.document === (documentKey ?? null) ? sent.text : ''
   const hasMessages = session?.blank === false || !!session?.title || !!outcome || !!question
   const reply = outcome?.reply
 
   useEffect(() => {
     setError(undefined)
     rename(undefined)
-    setQuestion('')
+    setSent(undefined)
     setCollapsed(false)
     setConfirm(undefined)
     show(previous.current && (session?.title || session?.blank === false) ? 'full' : 'reply')
@@ -84,7 +87,11 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
     const editor = services.conversation.input.for(binding.ctx)
     if (input.current?.value && !editor.state.getSnapshot().draft && !previous.current) editor.setDraft(input.current.value)
     previous.current = id
-    const sync = () => setDraft(editor.state.getSnapshot().draft)
+    const sync = () => {
+      const text = editor.state.getSnapshot().draft
+      if (restored.current?.input === editor && restored.current.text !== text) restored.current = undefined
+      setDraft(text)
+    }
     sync()
     return editor.state.subscribe(sync)
   }, [id, services])
@@ -105,6 +112,28 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
     const binding = id && services?.sessions.binding(id)
     if (binding && services) services.conversation.input.for(binding.ctx).setDraft(text)
   }
+  // Restore only the compact composer's own failed turn. A later draft always belongs to the author.
+  useEffect(() => {
+    const saved = restored.current
+    if (saved && saved.document !== (documentKey ?? null)) {
+      restored.current = undefined
+      if (saved.input.state.getSnapshot().draft === saved.text) saved.input.setDraft('')
+    }
+    if (!id || !services || !sent || !question || !outcome?.connectionFailed || outcome === sent.previous) return
+    const binding = services.sessions.binding(id)
+    if (!binding) return
+    const editor = services.conversation.input.for(binding.ctx)
+    let active = true
+    void failedRequest(id).then(request => {
+      if (!active || request?.turn !== outcome.turn || request.text !== sent.prompt || latest.getSnapshot() !== outcome) return
+      const state = editor.state.getSnapshot()
+      if (state.draft || state.phase !== 'plain' || selectedDocument(workbench.state) !== sent.document) return
+      restored.current = { document: sent.document, input: editor, text: question }
+      editor.setDraft(question)
+    }).catch(() => { /* The retry control remains available when the failure record is unavailable. */ })
+    return () => { active = false }
+  }, [id, services, documentKey, sent, question, outcome, latest, workbench])
+  const kept = !!outcome?.connectionFailed && !!question && question === draft
   const select = (next: typeof view) => { actions.showDocumentTree(); show(next) }
   const saveTitle = async () => {
     const title = renaming?.trim()
@@ -170,7 +199,7 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
         }
       } catch (cause) { submission.abandon(); throw cause }
       if (current()) {
-        setQuestion(text)
+        setSent({ session: id, document, text, prompt, previous: latestTurn })
         if (services.conversation.input.for(binding.ctx).state.getSnapshot().draft.trim() === text) update('')
       }
     } catch {
@@ -249,15 +278,15 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
           {turn && turn !== 'idle' && (sameDocument || running) ? <AgentActivityBar compact={false} /> : <span>{t.noTasks}</span>}
         </> : failed || missing ? <>
           <PmIcon name="warning" />
-          <span>{missing ? t.needsModelTitle : error ? t[error] : outcome?.connectionFailed ? t.connectionFailed : t.turnFailedTitle}</span>
-          {!missing && retry && (narrow
+          <span>{missing ? t.needsModelTitle : error ? t[error] : kept ? t.connectionKept : outcome?.connectionFailed ? t.connectionFailed : t.turnFailedTitle}</span>
+          {!missing && !kept && retry && (narrow
             ? <PmIconButton small icon="refresh" label={t.retryTurn} loading={pending} onClick={() => void send(retry)} />
             : <PmButton small variant="text" loading={pending} onClick={() => void send(retry)}>{t.retryTurn}</PmButton>)}
           {(!error || missing) && (narrow
             ? <PmIconButton small icon="sliders" label={t.models} onClick={setup.openModels} />
             : <PmButton small variant="text" onClick={setup.openModels}>{t.models}</PmButton>)}
         </> : <span className="pmw-dock__question">{outcome?.outcome === 'cancelled' ? t.stopped : question || session?.title || t.viewReply}</span>}
-        <PmIconButton small icon="split" label={t.fullChat} onClick={() => select('full')} />
+        {!kept && <PmIconButton small icon="split" label={t.fullChat} onClick={() => select('full')} />}
         {(tasks || running || progress) && <PmIconButton small icon={collapsed ? 'plus' : 'minus'} label={collapsed ? t.expandProgress : t.collapseProgress} onClick={() => setCollapsed(value => !value)} />}
         <PmIconButton small icon="close" label={t.close} onClick={() => select('quiet')} />
       </div>
