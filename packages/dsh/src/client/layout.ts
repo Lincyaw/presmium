@@ -9,23 +9,19 @@ export const SIDE_COLLAPSE = 1024
 export const SIDE_DEFAULT = 264
 export const SIDE_MIN = 200
 export const SIDE_MAX = 420
-export const CONVERSATION_DEFAULT = 400
-export const CONVERSATION_MIN = 320
-export const CONVERSATION_MAX = 640
 /** The width of one resize handle between two columns: a hairline, with a wider area to grab. */
 export const HANDLE = 1
 
-/** A split view needs both panes and its divider; use one pane before constraints become impossible. */
-export const singlePaneWidth = () => Math.max(designLength('--pm-layout-narrow-width'), centreMinWidth() + CONVERSATION_MIN + HANDLE)
+export const singlePaneWidth = () => designLength('--pm-layout-narrow-width')
 
 export const clamp = (px: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(px)))
 
-/** The width left for the rightbar column: the viewport less the side panel, the conversation, the centre's minimum and `handles` resize handles. */
-export function rightbarRoom(viewport: number, side: number, conversation: number, handles: number): number {
-  return viewport - side - conversation - centreMinWidth() - handles * HANDLE
+/** Space for the right pane after reserving the sidebar, canvas and resize handles. */
+export function rightbarRoom(viewport: number, side: number, handles: number): number {
+  return viewport - side - centreMinWidth() - handles * HANDLE
 }
 
-/** What the side panel shows: the workspace's document tree, or the chat history (DeepSeek Harness's sessions). */
+/** History opens in the assistant while the workspace tree stays available. */
 export type Activity = 'documents' | 'sessions'
 /** What a narrow screen shows, one at a time. */
 export type NarrowPane = 'documents' | 'preview' | 'sessions' | 'conversation'
@@ -38,7 +34,6 @@ export interface LayoutState {
     /** On a screen narrower than SIDE_COLLAPSE the side panel opens over the centre. */
     isSideExpanded: boolean
     sideWidth: number
-    conversationWidth: number
     isConversationOpen: boolean
     rightbarWidth: number | null
     isRightbarOpen: boolean
@@ -49,24 +44,16 @@ export interface LayoutState {
   }
 }
 
-const openConversationWidth = (info: LayoutState['layoutInfo']) => (info.isConversationOpen ? info.conversationWidth : 0)
-
 function revealConversation(d: LayoutState): void {
   d.panelInfo.activePanelId = null
   d.layoutInfo.isConversationOpen = true
+  d.layoutInfo.activity = 'documents'
   d.layoutInfo.narrowPane = 'conversation'
-  if (d.layoutInfo.viewportWidth < SIDE_COLLAPSE) d.layoutInfo.isSideExpanded = false
 }
 
 function showHistory(d: LayoutState): void {
-  d.panelInfo.activePanelId = null
+  revealConversation(d)
   d.layoutInfo.activity = 'sessions'
-  d.layoutInfo.isSideOpen = true
-  d.layoutInfo.narrowPane = 'sessions'
-  if (d.layoutInfo.viewportWidth < SIDE_COLLAPSE) {
-    d.layoutInfo.isSideExpanded = d.layoutInfo.viewportWidth >= singlePaneWidth()
-    d.layoutInfo.isConversationOpen = false
-  } else d.layoutInfo.isConversationOpen = true
 }
 
 export function createLayoutStore() {
@@ -78,7 +65,6 @@ export function createLayoutStore() {
         isSideOpen: true,
         isSideExpanded: false,
         sideWidth: SIDE_DEFAULT,
-        conversationWidth: CONVERSATION_DEFAULT,
         isConversationOpen: false,
         rightbarWidth: null,
         isRightbarOpen: false,
@@ -98,7 +84,7 @@ export function createLayoutStore() {
       setViewportWidth: (d: LayoutState, width: number) => {
         if ((d.layoutInfo.viewportWidth < SIDE_COLLAPSE) !== (width < SIDE_COLLAPSE)) d.layoutInfo.isSideExpanded = false
         d.layoutInfo.viewportWidth = width
-        if (d.layoutInfo.hasRightbarTrack && rightbarRoom(width, d.layoutInfo.sideWidth, openConversationWidth(d.layoutInfo), 3) < RIGHTBAR_MIN) {
+        if (d.layoutInfo.hasRightbarTrack && rightbarRoom(width, d.layoutInfo.sideWidth, 2) < RIGHTBAR_MIN) {
           d.layoutInfo.isSideOpen = false
           d.layoutInfo.isSideExpanded = false
         }
@@ -113,39 +99,28 @@ export function createLayoutStore() {
       setSideWidth: (d: LayoutState, px: number) => {
         d.layoutInfo.sideWidth = clamp(px, SIDE_MIN, SIDE_MAX)
       },
-      setConversationWidth: (d: LayoutState, px: number) => {
-        d.layoutInfo.conversationWidth = clamp(px, CONVERSATION_MIN, Math.min(CONVERSATION_MAX, d.layoutInfo.viewportWidth * 0.5))
-      },
       setConversationOpen: (d: LayoutState, open: boolean) => {
         d.layoutInfo.isConversationOpen = open
+        if (!open && d.layoutInfo.narrowPane === 'conversation') d.layoutInfo.narrowPane = 'documents'
         if (open && d.layoutInfo.viewportWidth < SIDE_COLLAPSE) d.layoutInfo.isSideExpanded = false
-        // The conversation history belongs to the AI Assistant: hiding the assistant brings the document tree back.
+        // Closing the assistant also dismisses history.
         if (!open && d.layoutInfo.activity === 'sessions') d.layoutInfo.activity = 'documents'
       },
       revealConversation,
       showHistory,
       toggleConversations: (d: LayoutState) => {
-        const info = d.layoutInfo
-        if (info.viewportWidth < singlePaneWidth()) {
-          if (info.narrowPane === 'conversation') showHistory(d)
-          else revealConversation(d)
-        } else {
-          const historyShown = info.activity === 'sessions' && (info.viewportWidth < SIDE_COLLAPSE ? info.isSideExpanded : info.isSideOpen)
-          if (historyShown && info.viewportWidth < SIDE_COLLAPSE) revealConversation(d)
-          else if (historyShown && info.isConversationOpen) info.activity = 'documents'
-          else showHistory(d)
-        }
+        if (d.layoutInfo.activity === 'sessions') revealConversation(d)
+        else showHistory(d)
       },
       setRightbarWidth: (d: LayoutState, px: number) => {
         d.layoutInfo.rightbarWidth = clamp(px, RIGHTBAR_MIN, Math.max(RIGHTBAR_MIN, d.layoutInfo.viewportWidth * RIGHTBAR_MAX_RATIO))
       },
       openRightbar: (d: LayoutState, track: boolean, fullscreen: boolean) => {
         const info = d.layoutInfo
-        if (track && rightbarRoom(info.viewportWidth, info.sideWidth, openConversationWidth(info), 3) < RIGHTBAR_MIN) {
+        if (track && rightbarRoom(info.viewportWidth, info.sideWidth, 2) < RIGHTBAR_MIN) {
           info.isSideOpen = false
           info.isSideExpanded = false
         }
-        if (track && rightbarRoom(info.viewportWidth, 0, openConversationWidth(info), 2) < RIGHTBAR_MIN) info.isConversationOpen = false
         info.rightbarWidth ??= Math.max(RIGHTBAR_MIN, Math.round(info.viewportWidth * RIGHTBAR_DEFAULT_RATIO * 0.6))
         info.isRightbarOpen = true
         info.hasRightbarTrack = track
@@ -158,6 +133,7 @@ export function createLayoutStore() {
       },
       /** An activity of the activity bar: opens the side panel on it, or toggles it on a wide screen. */
       selectActivity: (d: LayoutState, activity: Activity) => {
+        if (activity === 'sessions') { showHistory(d); return }
         if (d.layoutInfo.activity === activity && d.layoutInfo.viewportWidth >= SIDE_COLLAPSE) d.layoutInfo.isSideOpen = !d.layoutInfo.isSideOpen
         else d.layoutInfo.isSideOpen = true
         d.layoutInfo.activity = activity
@@ -167,7 +143,7 @@ export function createLayoutStore() {
         }
         d.layoutInfo.narrowPane = activity
       },
-      /** Back from the chat history to the document tree, keeping the side panel open. */
+      /** Dismiss history without closing the assistant. */
       showDocumentTree: (d: LayoutState) => {
         d.layoutInfo.activity = 'documents'
         if (d.layoutInfo.narrowPane === 'sessions') d.layoutInfo.narrowPane = 'conversation'

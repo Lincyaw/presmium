@@ -1,17 +1,21 @@
 /* Only the authentication shell and layout. Controls and states come from @lincyaw/design. */
-.pm-auth { min-height: 100%; background: var(--pm-color-bg); }
-.pm-auth__body { min-height: 100dvh; margin: 0; }
+.pm-auth { min-height: 100%; background: var(--pm-color-chrome); }
+.pm-auth__body { display: grid; align-items: center; min-height: 100dvh; margin: 0; padding: var(--pm-space-4); box-sizing: border-box; }
 .pm-auth__shell {
   box-sizing: border-box;
   display: grid;
   gap: var(--pm-space-6);
-  width: min(100%, var(--pm-dialog-width));
+  width: min(100%, var(--pm-auth-width));
   margin-inline: auto;
-  padding: var(--pm-space-12) var(--pm-space-6);
+  padding: var(--pm-space-8);
+  border: var(--pm-size-hairline) solid var(--pm-color-line);
+  border-radius: var(--pm-radius-card);
+  background: var(--pm-color-surface);
+  box-shadow: var(--pm-shadow-float);
   overflow-wrap: anywhere;
 }
-.pm-auth__brand { text-align: center; }
-.pm-auth__brand-content { display: flex; align-items: center; justify-content: center; gap: var(--pm-space-3); }
+.pm-auth__brand { text-align: start; }
+.pm-auth__brand-content { display: flex; align-items: center; justify-content: flex-start; gap: var(--pm-space-3); }
 .pm-auth__header,
 .pm-auth__heading,
 .pm-auth__form,
@@ -31,8 +35,8 @@
 .pm-auth__locale-menu { display: none; }
 .pm-auth__input-wrapper { gap: var(--pm-space-1); }
 .pm-auth__input-wrapper > :is(input, select),
-#kc-form-login > .pm-ui-field > input,
-.pm-auth__submit { width: 100%; }
+#kc-form-login > .pm-ui-field > input { width: 100%; }
+.pm-auth__submit { justify-self: end; }
 .pm-auth__options,
 .pm-auth__settings,
 .pm-auth__actions,
@@ -44,7 +48,7 @@
   gap: var(--pm-space-2);
 }
 .pm-auth__options { justify-content: space-between; }
-.pm-auth__actions { min-width: 0; }
+.pm-auth__actions { min-width: 0; justify-content: flex-end; }
 .pm-auth__settings { align-items: start; }
 .pm-auth__settings > * { flex: 1; min-width: 0; }
 .pm-auth__info { margin-block-start: var(--pm-space-2); }

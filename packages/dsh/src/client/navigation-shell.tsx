@@ -3,7 +3,6 @@ import type { Workbench } from '@lincyaw/workbench'
 import type { ReactNode } from 'react'
 import { isBootEntryLoaded, UI_SIDEBAR } from './contract.ts'
 import type { LayoutActions, LayoutState } from './layout.ts'
-import { singlePaneWidth, SIDE_COLLAPSE } from './layout.ts'
 import { useClientMessages } from './messages.ts'
 
 interface SidebarProps {
@@ -26,10 +25,7 @@ export function registerNavigationShell(ctx: DshClientContext, workbench: Workbe
     const updatePanels = () => globalPanels.set(ctx.slots.entries('sidebar.panellist'))
     const offPanels = ctx.slots.subscribe('sidebar.panellist', updatePanels)
     ctx.slots.inject('sidebar.panellist', updatePanels)
-    const closeHistory = () => {
-      if (layout.getSnapshot().layoutInfo.viewportWidth < SIDE_COLLAPSE) actions.revealConversation()
-      else actions.showDocumentTree()
-    }
+    const closeHistory = () => actions.showDocumentTree()
     function Sidebar({ renderSlot }: SidebarProps) {
       const t = useClientMessages(workbench)
       return <section className="pmw-history" aria-label={t.conversationHistory}>
@@ -59,8 +55,8 @@ export function registerNavigationShell(ctx: DshClientContext, workbench: Workbe
         <PmIconButton icon="plus" label={t.newConversation} small onClick={() => void startSession()} />
         <PmIconButton icon="history" label={t.conversationHistory} small onClick={() => actions.showHistory()} />
         <PmIconButton icon="close" label={t.hideConversation} small onClick={() => {
-          if (layout.getSnapshot().layoutInfo.viewportWidth < singlePaneWidth()) actions.showNarrowPane(workbench.state.document === undefined ? 'documents' : 'preview')
-          else actions.setConversationOpen(false)
+          actions.setConversationOpen(false)
+          actions.showNarrowPane(workbench.state.document === undefined ? 'documents' : 'preview')
         }} />
       </div>
     }

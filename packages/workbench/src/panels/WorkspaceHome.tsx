@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { PmButton, PmCard, PmIcon, PmNotice } from '../components.tsx'
@@ -12,7 +13,7 @@ import { SearchDialog } from './WorkspaceSidebar.tsx'
  * The workspace's home when it has a document tree: start a document (blank or imported), what needs attention, and
  * the documents opened recently. The tree in the sidebar is the way to every other document.
  */
-export function WorkspaceHome({ actions }: { actions?: ReactNode }) {
+export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, actionHost?: HTMLElement | null }) {
   const t = useMessages()
   const tt = useTreeMessages()
   const workbench = useWorkbench()
@@ -48,31 +49,34 @@ export function WorkspaceHome({ actions }: { actions?: ReactNode }) {
     setUpgrading(true)
     try { workbench.tree.toast(tt.upgraded((await workbench.migrateWorkspace()).documents.length)) } catch { workbench.tree.toast(tt.operationFailed(tt.failureGeneric), 'danger') } finally { setUpgrading(false) }
   }
+  const commands = <>
+    {actions}
+    {canImport && <PmButton icon="upload" onClick={() => setImporting(true)}>{importMessages.title}</PmButton>}
+    {!readOnly && <PmButton variant="primary" icon="plus" loading={busy} onClick={create}>{tt.newDocument}</PmButton>}
+  </>
   return (
     <section className="pmw-home pmw-workspace-home" aria-labelledby="pmw-home-title">
       <header className="pmw-home__bar">
         <h1 id="pmw-home-title" className="pmw-home__title">{answer?.title ?? t.documents}</h1>
-        {actions}
-        {canImport && <PmButton icon="upload" onClick={() => setImporting(true)}>{importMessages.title}</PmButton>}
-        {!readOnly && <PmButton variant="primary" icon="plus" loading={busy} onClick={create}>{tt.newDocument}</PmButton>}
+        {actionHost ? createPortal(commands, actionHost) : commands}
       </header>
       <p className="pmw-muted pmw-workspace-home__meta">{tt.documentCount(count)}</p>
       {failure && <PmNotice tone="danger">{failure}</PmNotice>}
       {!readOnly && <ul className="pmw-workspace-home__start">
-        <li><PmCard variant="interactive">
+        <li><PmCard variant="interactive" className="pm-ui-card--action">
           <span className="pm-ui-card__icon"><PmIcon name="document" /></span>
           <button type="button" className="pm-ui-card__cover" disabled={busy} onClick={create}>{tt.blankDocument}</button>
           <p className="pm-ui-card__hint">{tt.blankDocumentHint}</p>
         </PmCard></li>
-        {canImport && <li><PmCard variant="interactive">
-          <span className="pm-ui-card__icon"><PmIcon name="upload" /></span>
-          <button type="button" className="pm-ui-card__cover" onClick={() => setImporting(true)}>{importMessages.title}</button>
-          <p className="pm-ui-card__hint">{tt.importHint}</p>
-        </PmCard></li>}
-        {canWrite && <li><PmCard variant="interactive">
+        {canWrite && <li><PmCard variant="interactive" className="pm-ui-card--action">
           <span className="pm-ui-card__icon"><PmIcon name="sparkle" /></span>
           <button type="button" className="pm-ui-card__cover" disabled={busy || writePending} aria-busy={writePending || undefined} onClick={() => needsModel ? workbench.openAgentSetup() : setWriting(true)}>{tt.fromMaterials}</button>
           <p className="pm-ui-card__hint">{needsModel ? tt.fromMaterialsNeedsModel : tt.fromMaterialsHint}</p>
+        </PmCard></li>}
+        {canImport && <li><PmCard variant="interactive" className="pm-ui-card--action">
+          <span className="pm-ui-card__icon"><PmIcon name="upload" /></span>
+          <button type="button" className="pm-ui-card__cover" onClick={() => setImporting(true)}>{importMessages.title}</button>
+          <p className="pm-ui-card__hint">{tt.importHint}</p>
         </PmCard></li>}
       </ul>}
       {(pending > 0 || issues.length > 0 || brokenReferences || brokenSynced) && <>

@@ -25,8 +25,8 @@
   flex-direction: column;
   gap: var(--pm-space-4);
   min-height: 100%;
-  padding: var(--pm-space-8) clamp(var(--pm-space-4), 5vw, var(--pm-space-10));
-  background: var(--pm-color-chrome);
+  padding: var(--pm-space-12) clamp(var(--pm-space-4), 5vw, var(--pm-space-10));
+  background: var(--pm-color-bg);
   overflow: auto;
 }
 
@@ -39,6 +39,9 @@
   margin-right: auto;
   margin-left: auto;
 }
+
+.pmw-workspace-home > * { max-width: var(--pm-home-width); }
+.pmw-workspace-home .pmw-home__title { font-size: var(--pm-text-page-title); }
 
 .pmw-home__bar {
   display: flex;
@@ -966,11 +969,13 @@
 .pmw-document__main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; isolation: isolate; }
 .pmw-document__source { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .pmw-document__source[hidden] { display: none; }
-.pmw-source-document { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: var(--pm-space-5); background: var(--pm-color-canvas); }
+.pmw-source-document { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: var(--pm-space-5); background: var(--pm-color-bg); }
+.pmw-source-document { scroll-padding-block-end: var(--pm-size-overlay-control); }
+.pmw-source-document__sheet { padding-block-end: var(--pm-size-overlay-control); }
 .pmw-source-document__notices { position: sticky; inset-block-start: 0; z-index: var(--pm-z-site-header); display: grid; gap: var(--pm-space-3); margin-block-end: var(--pm-space-3); }
 .pmw-source-document__diagnostics { margin-block-end: var(--pm-space-3); }
 /* Its end margin is the editor's own end area, which fills the rest of the sheet and takes the presses below the last block. */
-.pmw-source-document__sheet { display: flex; flex-direction: column; max-width: var(--pm-sheet-width); min-height: 100%; margin-inline: auto; padding-block-start: var(--pm-space-4); background: var(--pm-color-surface); box-shadow: var(--pm-shadow-page); }
+.pmw-source-document__sheet { display: flex; flex-direction: column; max-width: var(--pm-editor-width); min-height: 100%; margin-inline: auto; padding-block-start: var(--pm-space-4); background: var(--pm-color-surface); }
 /* Opening: the page's own margins, so that the placeholder lines sit where the text will. */
 .pmw-source-document__sheet--loading { box-sizing: border-box; padding: var(--pm-space-10) var(--pm-space-12); }
 .pmw-voice__filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pm-space-3); }

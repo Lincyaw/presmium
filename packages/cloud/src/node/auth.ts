@@ -236,7 +236,9 @@ export async function createAuthService(db: Database, config: AuthConfig): Promi
       app.get('/api/auth/account', async c => {
         await service.requireUser(c.req.raw)
         c.header('Cache-Control', 'no-store')
-        return c.redirect(new URL(`${issuer.pathname.replace(/\/$/, '')}/account/`, issuer.origin).href)
+        const account = new URL(`${issuer.pathname.replace(/\/$/, '')}/account/`, issuer.origin)
+        if (c.req.query('section') === 'security') account.hash = '/security/signingin'
+        return c.redirect(account.href)
       })
       app.get('/api/auth/session', async c => {
         c.header('Cache-Control', 'no-store')

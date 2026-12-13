@@ -30,3 +30,30 @@ html { background: var(--pm-color-bg); }
   .pmc-main { padding: var(--pm-space-5) var(--pm-space-4) var(--pm-space-6); }
   .pmc-welcome { margin-block: var(--pm-space-6); }
 }
+
+.pmc-account { display: grid; gap: var(--pm-space-3); overflow-wrap: anywhere; }
+.pmc-main:has(.pmc-console) { max-width: none; padding: 0; }
+.pmc-console {
+  display: grid;
+  grid-template-columns: var(--pm-site-sidebar-width) minmax(0, 1fr);
+  min-height: calc(100dvh - var(--pm-appbar-height));
+}
+.pmc-console__nav {
+  display: grid;
+  gap: var(--pm-space-1);
+  align-content: start;
+  padding: var(--pm-space-4) var(--pm-space-3);
+  background: var(--pm-color-chrome);
+  border-inline-end: var(--pm-size-hairline) solid var(--pm-color-line);
+}
+.pmc-console .pmc-content {
+  width: min(var(--pm-home-width), calc(100% - var(--pm-space-8)));
+  margin: var(--pm-space-12) auto;
+  align-content: start;
+}
+@media (max-width: 768px) {
+  .pmc-console { display: block; }
+  .pmc-console__nav { display: flex; flex-wrap: wrap; border-inline-end: none; }
+  .pmc-console__nav > * { flex: 1 1 auto; max-width: 100%; }
+  .pmc-console .pmc-content { margin-block: var(--pm-space-4); }
+}

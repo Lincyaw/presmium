@@ -113,6 +113,7 @@ macOS 桌面端将原生标题栏与全局应用栏合并为一行，隐藏重�
 | Popover | `PmPopover`（workbench、host） | 非模态浮层，共用 `pm-ui-popover` |
 | Menu | `PmMenu`（Radix Dropdown Menu） | 图标、危险项、禁用项、快捷键、分隔、勾选；workbench 的 `description` 与 `toolbarItem` |
 | Badge、Card | `PmBadge`（`tone`）、`PmCard`（`default`、`interactive`、`dashed`） | |
+| AI 输入栏 | `pm-ui-composer`、`pm-ui-context`、`pm-ui-float` | 输入栏在画布底部居中，短提示、进度和确认按内容收窄，与输入栏左边缘对齐。长回复在卡片内滚动。 |
 | 操作反馈 | `PmAgentActivity`、`data-pm-agent-target` | 真实操作状态、紧凑提示、目标装饰边框；动态效果遵守第 4.6 节，不承载写入或导航权限 |
 | Notice、Empty、Skeleton | `PmNotice`（workbench、host；`tone`：`neutral`、`accent`、`ok`、`warn`、`danger`；`action`）、`PmEmpty`、`PmSkeleton`（`document`、`list`、`preview`） | 见第 4.5 节 |
 | Range | `PmRange`（workbench，原生 range） | 拖动先本地预览，释放时提交一次；`Esc`、失焦丢弃手势；旁边读出数值时放在 `.pm-ui-range-row` 中（数值用 `<output>`，后面可以再跟按钮，放不下时换行），如字幕大小与音频片段的音量 |

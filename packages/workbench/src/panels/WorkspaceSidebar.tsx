@@ -50,7 +50,7 @@ function fromTree(tree: DocumentTree, issue: string): { roots: string[], nodes: 
  * The workspace's sidebar: its name, search (Ctrl+K), Home, Recent, the document tree with New Document, and the
  * trash. `onNavigate` closes a drawer that holds it.
  */
-export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose }: { onHome(): void, onNavigate?(): void, closeLabel?: string, onClose?(): void }) {
+export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, settings }: { settings?: { label: string, open(): void }, onHome(): void, onNavigate?(): void, closeLabel?: string, onClose?(): void }) {
   const t = useTreeMessages()
   const workbench = useWorkbench()
   const view = useDocumentTreeView()
@@ -65,6 +65,15 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose }: { 
   const [searching, setSearching] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
   const [moving, setMoving] = useState<string>()
+  const [favoritesOpen, setFavoritesOpen] = useState(false)
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const ids: unknown = JSON.parse(localStorage.getItem('presmium.favorite-documents') ?? '[]')
+      if (Array.isArray(ids)) return ids.filter(id => typeof id === 'string')
+    } catch { /* Storage is optional. */ }
+    return []
+  })
+  const starred = favorites.filter(id => Object.hasOwn(view.nodes, id))
   const [recentOpen, setRecentOpen] = useState(false)
   const editable = view.editable && !readOnly
   const labels = useMemo(() => ({ expand: t.expand, collapse: t.collapse, newChild: t.newChildIn, more: t.more, renameField: t.renameField, untitled: t.untitled }), [t])
@@ -82,6 +91,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose }: { 
 
   const openDocument = (id: string) => { void workbench.tree.openPlace({ document: id }); onNavigate?.() }
   const menu = (id: string): MenuItem[] => [
+    { id: 'favorite', label: favorites.includes(id) ? t.unfavorite : t.favorite, icon: 'favorite' },
     { id: 'side', label: t.openOnSide, icon: 'rail', disabled: open === undefined || selected === id },
     { id: 'rename', label: t.rename, icon: 'edit', disabled: busy, separator: true },
     { id: 'child', label: t.newChild, icon: 'document-add', disabled: busy },
@@ -90,7 +100,12 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose }: { 
     { id: 'trash', label: t.moveToTrash, icon: 'trash', danger: true, separator: true, disabled: busy },
   ]
   const onMenu = (id: string, action: string) => {
-    if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
+    if (action === 'favorite') {
+      const next = favorites.includes(id) ? favorites.filter(item => item !== id) : [id, ...favorites]
+      setFavorites(next)
+      try { localStorage.setItem('presmium.favorite-documents', JSON.stringify(next)) } catch { /* In-memory only. */ }
+    }
+    else if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
     else if (action === 'rename') workbench.tree.startRenaming(id)
     else if (action === 'child') void createChild(id)
     else if (action === 'duplicate') void workbench.tree.duplicate(id)
@@ -122,6 +137,15 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose }: { 
           <PmPopover open={recentOpen} label={t.recent} placement="below-start" onOpenChange={setRecentOpen}
             trigger={<button type="button" className="pm-ui-nav-item" aria-expanded={recentOpen}><PmIcon name="recent" />{t.recent}</button>}>
             <RecentList onOpen={id => { setRecentOpen(false); openDocument(id) }} />
+          </PmPopover>
+        </li>
+        <li>
+          <PmPopover open={favoritesOpen} label={t.favorites} placement="below-start" onOpenChange={setFavoritesOpen}
+            trigger={<button type="button" className="pm-ui-nav-item" aria-expanded={favoritesOpen}><PmIcon name="favorite" />{t.favorites}</button>}>
+            {starred.length ? <ul className="pmw-recent">{starred.map(id =>
+              <li key={id}><button type="button" className="pm-ui-nav-item" onClick={() => { setFavoritesOpen(false); openDocument(id) }}>
+                <PmIcon name="document" /><span>{view.nodes[id]!.title || t.untitled}</span>
+              </button></li>)}</ul> : <p className="pmw-muted pmw-recent__empty">{t.favoritesEmpty}</p>}
           </PmPopover>
         </li>
       </ul>
@@ -157,6 +181,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose }: { 
       {view.editable && <button type="button" className="pm-ui-nav-item pmw-sidebar__trash" onClick={() => setTrashOpen(true)}>
         <PmIcon name="trash" />{t.trash}{view.trash.length > 0 && <span className="pm-ui-nav-item__count">{view.trash.length}</span>}
       </button>}
+      {settings && <button type="button" className="pm-ui-nav-item" onClick={settings.open}><PmIcon name="sliders" />{settings.label}</button>}
       {searching && <SearchDialog onClose={() => setSearching(false)} onOpen={(id, section, block) => { setSearching(false); void workbench.tree.openPlace({ document: id, ...section ? { section } : {}, ...block ? { block } : {} }); onNavigate?.() }} />}
       {trashOpen && <TrashDialog entries={view.trash} onClose={() => setTrashOpen(false)} />}
       {moving && <MoveDialog id={moving} view={view} onClose={() => setMoving(undefined)} />}
@@ -252,7 +277,7 @@ function TrashDialog({ entries, onClose }: { entries: TrashEntry[], onClose(): v
             <PmButton small variant="text" disabled={busy || readOnly} onClick={() => setPurging(entry)}>{t.deletePermanently}</PmButton>
           </li>
         ))}</ul>}
-      {purging && <PmDialog open label={t.deletePermanentlyTitle} closeLabel={t.close} busy={busy} onClose={() => setPurging(undefined)}
+      {purging && <PmDialog open name="pm-ui-confirm" label={t.deletePermanentlyTitle} closeLabel={t.close} busy={busy} onClose={() => setPurging(undefined)}
         footer={<>
           <PmButton disabled={busy} onClick={() => setPurging(undefined)}>{t.cancel}</PmButton>
           <PmButton variant="danger" loading={busy} onClick={async () => { if (await workbench.tree.purge(purging.id)) setPurging(undefined) }}>{t.deleteAction}</PmButton>

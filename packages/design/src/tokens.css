@@ -178,6 +178,13 @@
   --pm-layout-roomy-width: 64rem;
   --pm-production-wide-width: 68.75rem;
   --pm-opacity-disabled: 0.55;
+  --pm-assistant-width: 42.5rem;
+  --pm-assistant-bottom: 1.625rem;
+  --pm-assistant-inset: 0.375rem;
+  --pm-assistant-height: 2.875rem;
+  --pm-home-width: 55rem;
+  --pm-auth-width: 28.5rem;
+  --pm-account-width: 35rem;
   --pm-dialog-width: 40rem;
   --pm-drawer-width: 25rem;
   --pm-popover-min-width: 18rem;
@@ -236,10 +243,11 @@
   --pm-statusbar-height: 1.75rem;
   --pm-pane-header-height: 2.25rem;
   --pm-navigation-width: 15rem;
-  --pm-aside-width: 20rem;
+  --pm-aside-width: 17.75rem;
   /* The right pane while it shows another document beside the open one (Open on the Side). */
   --pm-peek-width: 34rem;
   --pm-sheet-width: 52rem;
+  --pm-editor-width: 48.5rem;
   --pm-scene-max-width: 44rem;
   --pm-block-preview-height: 22.5rem;
   --pm-block-preview-min-height: 7.5rem;

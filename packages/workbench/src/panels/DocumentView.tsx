@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useContainerLayout } from '../container-layout.ts'
 import type { ReactNode, RefObject } from 'react'
@@ -38,7 +39,7 @@ const hasOpenLayer = () => document.querySelector('[role="dialog"], [role="alert
  * the page (or the slide) on its canvas, the comments or the history, and the status bar. `framed`: the layout around
  * it shows the document's title and the way back to the documents, so the command bar does not.
  */
-export function DocumentView({ active = true, framed = false, onBack, actions, historyRevisionAction }: { active?: boolean, framed?: boolean, onBack?(): void, actions?: ReactNode, historyRevisionAction?: HistoryRevisionAction }) {
+export function DocumentView({ reviewHost, onFocusMode, actionHost, active = true, framed = false, onBack, actions, historyRevisionAction }: { actionHost?: HTMLElement | null, reviewHost?: HTMLElement | null, onFocusMode?(focused: boolean): void, active?: boolean, framed?: boolean, onBack?(): void, actions?: ReactNode, historyRevisionAction?: HistoryRevisionAction }) {
   const workbench = useWorkbench()
   const [aside, setAside] = useState<DocumentAside | null>(null)
   const [workspace, setWorkspace] = useState<'document' | 'reading' | 'presentation' | 'production'>('document')
@@ -232,6 +233,18 @@ export function DocumentView({ active = true, framed = false, onBack, actions, h
     window.addEventListener('keydown', escape, true)
     return () => window.removeEventListener('keydown', escape, true)
   }, [active, presenting])
+  useEffect(() => {
+    onFocusMode?.(active && (producing || presenting))
+  }, [active, producing, presenting, onFocusMode])
+  const toolbar = <DocumentToolbar embedded={Boolean(actionHost)} narrow={narrow} presentButton={presentButton} framed={framed} onBack={onBack} actions={actions} aside={aside} navigation={navigation} changingView={changingView} onProduction={() => void openProduction()} onRead={() => void compilePresentation(() => {
+        workbench.setMode('viewing')
+        workbench.setWebView('scrolly')
+        setWorkspace('reading')
+      }, true)} onPresent={() => void compilePresentation(() => {
+        workbench.setMode('viewing')
+        workbench.setWebView('present')
+        setWorkspace('presentation')
+      })} onNavigation={() => setAside(current => isRail(current) ? null : 'outline')} onAside={next => setAside(current => (current === next ? null : next))} />
   return (
     <div ref={container.ref} className="pmw-document" data-roomy={roomy || undefined} data-narrow={narrow || undefined} data-workspace={producing ? 'production' : presenting ? 'presentation' : reading ? 'reading' : 'content'} data-presenting={presenting || undefined} data-aside={aside ?? undefined} data-navigation={navigation || undefined}>
       {reading && <PmToolbar variant="workspace" className="pmw-toolbar" label={t.commands}>
@@ -242,17 +255,9 @@ export function DocumentView({ active = true, framed = false, onBack, actions, h
         <PmToolbarButton asChild><PmIconButton small icon="slides" label={t.present} disabled={changingView} onClick={() => void compilePresentation(() => { workbench.setWebView('present'); setWorkspace('presentation') })} /></PmToolbarButton>
         {actions}
       </PmToolbar>}
-      {!producing && !presenting && !reading && <DocumentToolbar narrow={narrow} presentButton={presentButton} framed={framed} onBack={onBack} actions={actions} aside={aside} navigation={navigation} changingView={changingView} onProduction={() => void openProduction()} onRead={() => void compilePresentation(() => {
-        workbench.setMode('viewing')
-        workbench.setWebView('scrolly')
-        setWorkspace('reading')
-      }, true)} onPresent={() => void compilePresentation(() => {
-        workbench.setMode('viewing')
-        workbench.setWebView('present')
-        setWorkspace('presentation')
-      })} onNavigation={() => setAside(current => isRail(current) ? null : 'outline')} onAside={next => setAside(current => (current === next ? null : next))} />}
+      {!producing && !presenting && !reading && (actionHost ? createPortal(toolbar, actionHost) : toolbar)}
       {viewFailure && <PmNotice tone="danger">{viewFailure}</PmNotice>}
-      <DocumentNotices />
+      <DocumentNotices reviewHost={reviewHost} />
       <div className="pmw-document__body" role="region" aria-label={producing ? PRODUCTION_MESSAGES[workbench.getState().locale].title : presenting ? t.presentationPreview : reading ? t.readDocument : t.documentEditor}>
         <div className="pmw-document__main"><div className="pmw-document__source" hidden={presenting || producing || reading}><SourceDocumentPanel commentsPortal={commentsPortal} onCommentDraftRestore={() => setAside(current => current === 'comments' ? null : current)} onOpenComments={() => setAside('comments')} after={narrow ? <ReferencesSummary /> : undefined} /></div>{producing && <ProductionPanel actions={actions} active={active} closing={changingView} onClose={() => void exitPresent()} />}<PreviewPanel presentation={presenting} active={active && (presenting || reading)} onPresentationAction={action => { if (action === 'refresh') void compilePresentation(); else void exitPresent() }} /></div>
         {!presenting && !producing && !reading && aside && (
@@ -384,7 +389,7 @@ function StatusBar() {
   )
 }
 
-function DocumentToolbar({ narrow, presentButton, framed, onBack, actions, aside, navigation, changingView, onProduction, onRead, onPresent, onNavigation, onAside }: { narrow: boolean, presentButton: RefObject<HTMLButtonElement>, framed: boolean, onBack?(): void, actions?: ReactNode, aside: DocumentAside | null, navigation: boolean, changingView: boolean, onProduction(): void, onRead(): void, onPresent(): void, onNavigation(): void, onAside(aside: DocumentAside): void }) {
+function DocumentToolbar({ embedded, narrow, presentButton, framed, onBack, actions, aside, navigation, changingView, onProduction, onRead, onPresent, onNavigation, onAside }: { embedded: boolean, narrow: boolean, presentButton: RefObject<HTMLButtonElement>, framed: boolean, onBack?(): void, actions?: ReactNode, aside: DocumentAside | null, navigation: boolean, changingView: boolean, onProduction(): void, onRead(): void, onPresent(): void, onNavigation(): void, onAside(aside: DocumentAside): void }) {
   const t = useMessages()
   const tt = useTreeMessages()
   const workbench = useWorkbench()
@@ -402,43 +407,49 @@ function DocumentToolbar({ narrow, presentButton, framed, onBack, actions, aside
   const openComments = useWorkbenchState(state => Object.values(state.authoring?.content?.comments ?? {}).filter(comment => !comment.resolved && !comment.deletedAt).length)
   const hasStep = useWorkbenchState(state => !state.authoring?.loading && Boolean(state.authoring?.content?.sectionOrder.length))
   const capabilities = workbench.client.capabilities
-  const compactCommands = narrow && !framed
+  const compactCommands = embedded || (narrow && !framed)
   const undoDisabled = Boolean(capabilities?.readOnly || !editorHistory?.undo && (editorHistory?.field || !history?.undo && !dirty) || busy)
   const redoDisabled = Boolean(capabilities?.readOnly || !editorHistory?.redo && (editorHistory?.field || dirty || !history?.redo) || busy)
   const commentsLabel = openComments ? `${t.comments} (${openComments})` : t.comments
   const historyLabel = draftReadFailure ? `${t.versionHistory} · ${t.documentDraftUnreadable}` : draftCount ? t.historyWithDrafts(draftCount) : t.versionHistory
   return (
-    <PmToolbar variant="workspace" className={framed ? 'pmw-toolbar' : 'pmw-toolbar pmw-toolbar--document'} label={t.commands}>
+    <PmToolbar variant={embedded ? 'inline' : 'workspace'} className={framed ? 'pmw-toolbar' : 'pmw-toolbar pmw-toolbar--document'} label={t.commands}>
       {!framed && <div className="pmw-toolbar__document">
         <PmToolbarButton asChild><PmIconButton icon="arrow-left" label={t.back} small onClick={() => onBack ? onBack() : workbench.closeDocument()} /></PmToolbarButton>
         <h1 className="pmw-toolbar__title" title={title}>{title}</h1>
       </div>}
-      <PmToolbarButton asChild><PmIconButton small icon="rail" label={tt.rail} aria-pressed={navigation} onClick={onNavigation} /></PmToolbarButton>
+      {!embedded && <PmToolbarButton asChild><PmIconButton small icon="rail" label={tt.rail} aria-pressed={navigation} onClick={onNavigation} /></PmToolbarButton>}
       {!compactCommands && <>
         <PmToolbarButton asChild><PmIconButton small icon="undo" label={t.undo} shortcut={SHORTCUTS.undo} disabled={undoDisabled} onClick={() => void workbench.undo()} /></PmToolbarButton>
         <PmToolbarButton asChild><PmIconButton small icon="redo" label={t.redo} shortcut={SHORTCUTS.redo} disabled={redoDisabled} onClick={() => void workbench.redo()} /></PmToolbarButton>
       </>}
-      <SaveStatus />
+      {(!embedded || !narrow) && <SaveStatus />}
       <span className="pmw-spacer" />
-      <PmToolbarButton asChild><PmIconButton small icon="eye" label={t.readDocument} disabled={blocked || changingView} onClick={onRead} /></PmToolbarButton>
+      {!embedded && <PmToolbarButton asChild><PmIconButton small icon="eye" label={t.readDocument} disabled={blocked || changingView} onClick={onRead} /></PmToolbarButton>}
       <PmToolbarButton asChild><PmIconButton ref={presentButton} small icon="slides" label={t.present} hint={preparing || changingView ? t.presentationPreparing : timingDrafts ? t.timingDraftPending : blocked ? t.presentationPending : t.presentHint} loading={preparing || changingView} disabled={blocked || changingView} onClick={onPresent} /></PmToolbarButton>
       {!narrow && capabilities?.production !== false && <PmToolbarButton asChild><PmIconButton small icon="video" label={p.title} loading={changingView} disabled={busy || !hasStep} onClick={onProduction} /></PmToolbarButton>}
       <span className="pmw-toolbar__divider" aria-hidden="true" />
-      {!narrow && capabilities?.narration !== false && <PmToolbarButton asChild><PmIconButton small icon="captions" label={t.documentNarration} hint={t.documentNarrationHint} aria-pressed={aside === 'narration'} disabled={!hasStep} onClick={() => onAside('narration')} /></PmToolbarButton>}
-      {!compactCommands && <PmToolbarButton asChild><PmIconButton small icon="comment" label={commentsLabel} aria-pressed={aside === 'comments'} onClick={() => onAside('comments')} /></PmToolbarButton>}
-      {!narrow && <span className="pmw-toolbar__history"><PmToolbarButton asChild><PmIconButton small icon="versions" label={historyLabel} aria-pressed={aside === 'history'} onClick={() => onAside('history')} /></PmToolbarButton>{(draftCount > 0 || draftReadFailure) && <PmBadge tone={draftReadFailure ? 'warn' : 'neutral'}>{draftCount || <PmIcon name="warning" />}</PmBadge>}</span>}
-      {capabilities?.export !== false && <PmToolbarButton asChild><PmIconButton small icon="export" label={t.exportPane} aria-pressed={aside === 'export'} onClick={() => onAside('export')} /></PmToolbarButton>}
+      {!embedded && !narrow && capabilities?.narration !== false && <PmToolbarButton asChild><PmIconButton small icon="captions" label={t.documentNarration} hint={t.documentNarrationHint} aria-pressed={aside === 'narration'} disabled={!hasStep} onClick={() => onAside('narration')} /></PmToolbarButton>}
+      {!compactCommands || (embedded && !narrow) ? <PmToolbarButton asChild><PmIconButton small icon="comment" label={commentsLabel} aria-pressed={aside === 'comments'} onClick={() => onAside('comments')} /></PmToolbarButton> : null}
+      {!embedded && !narrow && <span className="pmw-toolbar__history"><PmToolbarButton asChild><PmIconButton small icon="versions" label={historyLabel} aria-pressed={aside === 'history'} onClick={() => onAside('history')} /></PmToolbarButton>{(draftCount > 0 || draftReadFailure) && <PmBadge tone={draftReadFailure ? 'warn' : 'neutral'}>{draftCount || <PmIcon name="warning" />}</PmBadge>}</span>}
+      {!embedded && capabilities?.export !== false && <PmToolbarButton asChild><PmIconButton small icon="export" label={t.exportPane} aria-pressed={aside === 'export'} onClick={() => onAside('export')} /></PmToolbarButton>}
       {actions}
-      {narrow && <PmMenu toolbarItem label={t.moreCommands} items={[
+      {embedded && !narrow && <PmToolbarButton asChild><PmIconButton small icon="rail" label={tt.rail} aria-pressed={navigation} onClick={onNavigation} /></PmToolbarButton>}
+      {(embedded || narrow) && <PmMenu icon={embedded ? 'steps' : 'more'} toolbarItem label={t.moreCommands} items={[
+        ...embedded ? [
+          { id: 'read', label: t.readDocument, icon: 'eye' as const, disabled: blocked || changingView },
+          ...narrow ? [{ id: 'rail', label: tt.rail, icon: 'rail' as const, checked: navigation }] : [],
+          ...capabilities?.export !== false ? [{ id: 'export', label: t.exportPane, icon: 'export' as const }] : [],
+        ] : [],
         ...compactCommands ? [
           { id: 'undo', label: t.undo, icon: 'undo' as const, shortcut: SHORTCUTS.undo, disabled: undoDisabled },
           { id: 'redo', label: t.redo, icon: 'redo' as const, shortcut: SHORTCUTS.redo, disabled: redoDisabled },
-          { id: 'comments', label: commentsLabel, icon: 'comment' as const, checked: aside === 'comments', separator: true },
+          ...narrow ? [{ id: 'comments', label: commentsLabel, icon: 'comment' as const, checked: aside === 'comments', separator: true }] : [],
         ] : [],
-        ...capabilities?.production !== false ? [{ id: 'production', label: p.title, icon: 'video' as const, disabled: busy || !hasStep || changingView }] : [],
+        ...narrow && capabilities?.production !== false ? [{ id: 'production', label: p.title, icon: 'video' as const, disabled: busy || !hasStep || changingView }] : [],
         ...capabilities?.narration !== false ? [{ id: 'narration', label: t.documentNarration, icon: 'captions' as const, disabled: !hasStep }] : [],
         { id: 'history', label: historyLabel, icon: 'versions' },
-      ]} onSelect={id => { if (id === 'undo') void workbench.undo(); else if (id === 'redo') void workbench.redo(); else if (id === 'production') onProduction(); else onAside(id as DocumentAside) }} />}
+      ]} onSelect={id => { if (id === 'read') onRead(); else if (id === 'rail') onNavigation(); else if (id === 'undo') void workbench.undo(); else if (id === 'redo') void workbench.redo(); else if (id === 'production') onProduction(); else onAside(id as DocumentAside) }} />}
     </PmToolbar>
   )
 }
@@ -466,7 +477,7 @@ function SaveStatus() {
 }
 
 /** What needs the author's attention: the AI's change, an edit to hand over, a failed save, content that did not display. */
-function DocumentNotices() {
+function DocumentNotices({ reviewHost }: { reviewHost?: HTMLElement | null }) {
   const t = useMessages()
   const workbench = useWorkbench()
   const review = useWorkbenchState(state => state.review)
@@ -476,16 +487,17 @@ function DocumentNotices() {
   const historyFailure = useWorkbenchState(state => state.historyFailure)
   const focusFailure = useWorkbenchState(state => state.focusFailure)
   const askFailure = useWorkbenchState(state => (state.pointer ? undefined : state.askFailure))
-  return (
-    <div className="pmw-notices">
-      {review && !review.running && review.changes.length > 0 && (
+  const pendingReview = review && !review.running && review.changes.length > 0 && (
         <PmNotice tone="accent" action={<>
           <PmButton small onClick={() => void workbench.rejectReview()}>{t.reject}</PmButton>
           <PmButton small variant="primary" onClick={() => void workbench.acceptReview()}>{t.accept}</PmButton>
         </>}>
           {t.agentWaiting(review.changes.length)}
         </PmNotice>
-      )}
+      )
+  return (
+    <div className="pmw-notices">
+      {pendingReview && (reviewHost ? createPortal(pendingReview, reviewHost) : pendingReview)}
       {save.kind === 'locked' && <PmNotice tone="warn">{t.saveLocked}</PmNotice>}
       {timingDrafts && <PmNotice tone="warn">{t.timingDraftPending}</PmNotice>}
       {save.kind === 'failed' && !sourceError && <PmNotice tone="danger">{t.saveFailed(failureReason(t, save.message))}</PmNotice>}

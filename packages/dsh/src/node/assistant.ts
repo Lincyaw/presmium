@@ -249,6 +249,8 @@ export function apply(ctx: AssistantContext): void {
   }
   const asked = new Map<string, string>()
   const cwds = new Map<string, string>()
+  // Only the final visible text goes to the compact view. Never include reasoning or tool data.
+  const replies = new Map<string, string>()
   const outcomes = new Map<string, TurnOutcome>()
 
   ctx.on('agent/created', ({ agent }: { agent: { session: { id: string, header?: { cwd?: string } } } }) => {
@@ -264,10 +266,15 @@ export function apply(ctx: AssistantContext): void {
       if (text) asked.set(session.id, text)
       return
     }
+    if (event.type === 'turn/start') replies.delete(session.id)
+    if (event.type === 'assistant/message') {
+      const parts = event.data?.message?.content as { type: string, text?: string }[] | undefined
+      if (Array.isArray(parts)) replies.set(session.id, parts.filter(part => part.type === 'text').map(part => part.text).join('\n').slice(0, 4000))
+    }
     if (event.type !== 'turn/end' || typeof event.data?.turn !== 'number') return
     const kind = event.data.reason?.kind
     const turn = event.data.turn as number
-    outcomes.set(session.id, { session: session.id, turn, outcome: kind === 'error' ? 'failed' : kind === 'completed' || kind === 'max-tokens' ? 'done' : 'cancelled' })
+    outcomes.set(session.id, { session: session.id, turn, ...kind === 'completed' ? { reply: replies.get(session.id) } : {}, outcome: kind === 'error' ? 'failed' : kind === 'completed' || kind === 'max-tokens' ? 'done' : 'cancelled' })
     const others = store.failed.filter(record => record.session !== session.id)
     if (kind === 'error') {
       const cwd = session.header?.cwd ?? cwds.get(session.id)
@@ -284,6 +291,7 @@ export function apply(ctx: AssistantContext): void {
   ctx.on('session/disposed', (session: { id: string }) => {
     asked.delete(session.id)
     cwds.delete(session.id)
+    replies.delete(session.id)
     outcomes.delete(session.id)
   })
 

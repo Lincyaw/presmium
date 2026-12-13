@@ -1,3 +1,4 @@
+import { createObservable } from './observable.ts'
 import type { Workbench } from '@lincyaw/workbench'
 import { mainViewAgentSession } from './document-context.ts'
 import { MODEL_SETUP_PATHS } from '../model-providers.ts'
@@ -12,7 +13,8 @@ const TURN = MODEL_SETUP_PATHS.turn.replace(/^\//, '')
  * Tells the workbench whether the chat on screen is working, from the host's running state of its session, and how
  * its turn ended once it stops. Nothing is shown before the first request.
  */
-export function registerAgentTurn(ctx: DshClientContext, workbench: Workbench): void {
+export function registerAgentTurn(ctx: DshClientContext, workbench: Workbench) {
+  const latest = createObservable<TurnOutcome | null>(null)
   ctx.inject(['sessions'], inner => inner.effect(() => {
     let session: string | undefined, running = false, clear: ReturnType<typeof setTimeout> | undefined, asked: AbortController | undefined
     const settle = (state: 'idle' | 'running' | 'done' | 'failed' | 'cancelled') => {
@@ -25,6 +27,7 @@ export function registerAgentTurn(ctx: DshClientContext, workbench: Workbench): 
       const now = Boolean(row?.running)
       if (row?.id !== session) {
         asked?.abort()
+        latest.set(null)
         session = row?.id
         running = now
         settle(now ? 'running' : 'idle')
@@ -33,12 +36,12 @@ export function registerAgentTurn(ctx: DshClientContext, workbench: Workbench): 
       if (now === running) return
       running = now
       asked?.abort()
-      if (now) { settle('running'); return }
+      if (now) { latest.set(null); settle('running'); return }
       const id = session!, controller = asked = new AbortController()
       void fetch(`${TURN}?session=${encodeURIComponent(id)}`, { signal: controller.signal })
         .then(response => response.ok ? response.json() as Promise<TurnOutcome | null> : null)
         .catch(() => null)
-        .then(outcome => { if (!controller.signal.aborted) settle(outcome?.outcome ?? 'done') })
+        .then(outcome => { if (!controller.signal.aborted) { latest.set(outcome); settle(outcome?.outcome ?? 'done') } })
     }
     update()
     const off = inner.sessions.list.subscribe(update)
@@ -48,4 +51,5 @@ export function registerAgentTurn(ctx: DshClientContext, workbench: Workbench): 
       workbench.setAgentTurn('idle')
     }
   }, 'presmium: whether the AI Assistant is working'))
+  return latest
 }

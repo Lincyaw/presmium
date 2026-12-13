@@ -14,10 +14,10 @@ type Editing =
   | { op: 'rename' | 'delete', doc: DocumentSummary }
 
 /** The documents of the workspace: open one, make a new one, rename, copy or delete one. */
-export function HomePanel({ actions }: { actions?: ReactNode } = {}) {
+export function HomePanel({ actions, actionHost }: { actions?: ReactNode, actionHost?: HTMLElement | null } = {}) {
   const workbench = useWorkbench()
   const tree = useWorkbenchState(state => state.documentTree)
-  return workbench.tree.available && tree ? <WorkspaceHome actions={actions} /> : <DocumentListHome actions={actions} />
+  return workbench.tree.available && tree ? <WorkspaceHome actions={actions} actionHost={actionHost} /> : <DocumentListHome actions={actions} />
 }
 
 /** A workspace without the tree routes (or before its tree is read): the flat list with its operations. */

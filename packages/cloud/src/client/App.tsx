@@ -28,6 +28,7 @@ function routeOf(): Route {
 export default function App() {
   const [locale, setLocale] = useState<Locale>(initialLocale)
   const [dark, setDark] = useState(() => readPreference('theme') === 'dark' || (readPreference('theme') === null && window.matchMedia('(prefers-color-scheme: dark)').matches))
+  const [account, setAccount] = useState<'account' | 'logout'>()
   const [route] = useState(routeOf)
   const session = useResource<SessionAnswer>('/api/me')
   const mutation = useMutation()
@@ -48,9 +49,29 @@ export default function App() {
       <PmToolbar label={t.interfaceControls} className="pm-ui-toolbar pmc-header-actions">
         <PmMenu icon="language" label={t.language} toolbarItem items={LANGUAGES.map(language => ({ id: language.id, label: language.label, checked: locale === language.id }))} onSelect={id => setLocale(id as Locale)} />
         <PmToolbarButton asChild><PmIconButton small icon={dark ? 'sun' : 'moon'} label={dark ? t.light : t.dark} onClick={() => setDark(value => !value)} /></PmToolbarButton>
-        {user && <PmMenu icon="account" label={t.account} description={user.name || user.email} toolbarItem items={[{ id: 'settings', label: t.settings, icon: 'share' }, { id: 'account', label: t.manageAccount, icon: 'account' }, { id: 'logout', label: t.logout, icon: 'logout', separator: true, disabled: mutation.pending }]} onSelect={id => { if (id === 'logout') logout(); else window.location.assign(id === 'settings' ? '/settings' : '/api/auth/account') }} />}
+        {user && <PmToolbarButton asChild><PmIconButton small icon="account" label={t.myAccount} onClick={() => setAccount('account')} /></PmToolbarButton>}
       </PmToolbar>
     </header>
+    {user && account && <PmDialog open label={account === 'logout' ? t.logoutConfirm : t.myAccount} closeLabel={t.close}
+      name={account === 'logout' ? 'pm-ui-confirm' : 'pm-ui-account'} busy={mutation.pending}
+      onClose={() => setAccount(undefined)}
+      footer={account === 'logout' ? <>
+        <PmButton onClick={() => setAccount('account')}>{t.cancel}</PmButton>
+        <PmButton variant="danger" loading={mutation.pending} onClick={logout}>{t.logout}</PmButton>
+      </> : <PmButton variant="danger" onClick={() => setAccount('logout')}>{t.logout}</PmButton>}>
+      {account === 'logout' ? <><span>{t.logoutHint}</span><ErrorNotice error={mutation.error} t={t} /></> : <div className="pmc-account">
+        <span>{[user.name, user.email].filter(Boolean).join(' · ')}</span>
+        {([
+          ['account', t.profile, t.profileHint, '/api/auth/account'],
+          ['check', t.security, t.securityHint, '/api/auth/account?section=security'],
+          ['document', t.settings, t.settingsHint, '/settings'],
+        ] as const).map(([icon, label, hint, href]) => <a key={href} className="pm-ui-account-row" href={href}>
+          <span className="pm-ui-card__icon"><PmIcon name={icon} /></span>
+          <span><strong>{label}</strong><span className="pm-ui-card__hint">{hint}</span></span>
+          <PmIcon name="chevron-right" />
+        </a>)}
+      </div>}
+    </PmDialog>}
     <main className="pmc-main">
       <ErrorNotice error={session.error || mutation.error} t={t} retry={session.error ? session.refresh : undefined} />
       {session.loading && !session.data && <PmSkeleton label={t.loading} />}
@@ -157,10 +178,15 @@ function Home({ t, locale, mcpUrl }: { t: Messages, locale: Locale, mcpUrl: stri
   const documents = useResource<{ documents: WorkspaceDocument[] | null }>(state === 'running' ? '/api/documents' : undefined)
   const shares = useResource<{ shares: Share[] }>('/api/shares', 5000)
   const mutation = useMutation()
+  const [section, setSection] = useState<'documents' | 'shares' | 'studio' | 'tokens'>('documents')
   const [sharing, setSharing] = useState<WorkspaceDocument>()
-  return <div className="pmc-content">
-    <header className="pm-ui-page-heading"><h1 className="pm-ui-page-heading__title">{t.settings}</h1><p className="pm-ui-page-heading__description">{t.settingsHint}</p></header>
-    <PmCard>
+  return <div className="pmc-console">
+    <nav className="pmc-console__nav" aria-label={t.settings}>
+      {([['documents', 'document', t.documents], ['shares', 'share', t.shares], ['tokens', 'plug', t.mcpTitle], ['studio', 'steps', t.studioTitle]] as const).map(([key, icon, label]) =>
+        <button type="button" key={key} className="pm-ui-nav-item" aria-current={section === key ? 'page' : undefined} onClick={() => setSection(key)}><PmIcon name={icon} />{label}</button>)}
+    </nav>
+    <div className="pmc-content">
+    {section === 'studio' && <PmCard>
       <SectionHeading title={t.studioTitle} description={t.studioHint}>{state && <Status status={state} t={t} />}</SectionHeading>
       <ResourceState resource={studio} t={t}>
         <div className="pmc-actions">
@@ -170,27 +196,28 @@ function Home({ t, locale, mcpUrl }: { t: Messages, locale: Locale, mcpUrl: stri
         <p className="pm-ui-section-card__description">{t.studioIdleHint}</p>
         <ErrorNotice error={mutation.error} t={t} />
       </ResourceState>
-    </PmCard>
+    </PmCard>}
 
-    <PmCard>
+    {section === 'documents' && <PmCard>
       <SectionHeading title={t.documents} description={t.documentsHint}>{state === 'running' && <PmIconButton icon="refresh" label={t.refresh} onClick={documents.refresh} />}</SectionHeading>
-      {state !== 'running' ? <PmEmpty icon="document">{t.documentsStopped}</PmEmpty> : <ResourceState resource={documents} t={t}>
+      {state !== 'running' ? <ResourceState resource={studio} t={t}><PmEmpty icon="document">{t.documentsStopped}</PmEmpty><PmButton onClick={() => setSection('studio')}>{t.studioTitle}</PmButton></ResourceState> : <ResourceState resource={documents} t={t}>
         {documents.data?.documents?.length === 0 ? <PmEmpty icon="document">{t.noDocuments}</PmEmpty> : <ul className="pm-ui-document-list">{(documents.data?.documents ?? []).map(document => <li className="pm-ui-document-list__row" data-depth={Math.min(document.depth, 8)} key={document.id || document.document}>
           <span className="pm-ui-document-list__icon"><PmIcon name="document" /></span>
           <a className="pm-ui-document-list__body" href={document.url} target="_blank" rel="noopener"><span className="pm-ui-document-list__title">{document.title}</span><span className="pm-ui-document-list__meta">{document.document}</span></a>
           <PmButton small icon="share" onClick={() => setSharing(document)}>{t.share}</PmButton>
         </li>)}</ul>}
       </ResourceState>}
-    </PmCard>
+    </PmCard>}
 
-    <PmCard>
+    {section === 'shares' && <PmCard>
       <SectionHeading title={t.shares} description={t.sharesHint} />
       <ResourceState resource={shares} t={t}>
         {shares.data?.shares.length === 0 ? <PmEmpty icon="share">{t.noShares}</PmEmpty> : <ul className="pmc-list">{(shares.data?.shares ?? []).map(share => <ShareRow key={share.id} share={share} t={t} locale={locale} onDeleted={shares.refresh} />)}</ul>}
       </ResourceState>
-    </PmCard>
+    </PmCard>}
 
-    <AccessTokens t={t} locale={locale} mcpUrl={mcpUrl} />
+    {section === 'tokens' && <AccessTokens t={t} locale={locale} mcpUrl={mcpUrl} />}
+    </div>
     {sharing && <ShareDialog document={sharing} t={t} onClose={() => setSharing(undefined)} onShared={shares.refresh} />}
   </div>
 }

@@ -300,19 +300,15 @@
 
 .pmw-workspace-home__start {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--pm-menu-min-width), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pm-menu-min-width)), 1fr));
   gap: var(--pm-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.pmw-workspace-home__start .pm-ui-card {
-  height: 100%;
-  gap: var(--pm-space-2);
-}
-
 .pmw-workspace-home__attention {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pm-menu-min-width)), 1fr));
   display: grid;
   gap: var(--pm-space-2);
 }

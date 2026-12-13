@@ -113,6 +113,7 @@ export interface FailedRequest {
 export interface TurnOutcome {
   session: string
   turn: number
+  reply?: string
   outcome: 'done' | 'failed' | 'cancelled'
 }
 

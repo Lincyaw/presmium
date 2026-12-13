@@ -1,3 +1,4 @@
+import { AssistantDock } from './AssistantDock.tsx'
 import { useStartupReady } from './startup.ts'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { AgentActivityBar, DocumentBreadcrumb, DocumentView, HomePanel, PmDialog, PmDrawer, PmIcon, PmIconButton, PmMenu, SHORTCUTS, SPEECH_SETTINGS_MESSAGES, useTreeMessages, useWorkbenchState, WorkbenchApprovals, WorkbenchProvider, WorkbenchToast, WorkspaceSidebar } from '@lincyaw/workbench'
@@ -8,7 +9,7 @@ import { openMcpSettings, openModelSettings, openSpeechSettings } from './settin
 import { Logo } from './brand.tsx'
 import { DesktopUpdate } from './DesktopUpdate.tsx'
 import { mainViewAgentSession } from './document-context.ts'
-import { centreMinWidth, clamp, CONVERSATION_MAX, CONVERSATION_MIN, singlePaneWidth, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, rightbarRoom, SIDE_COLLAPSE, SIDE_MAX, SIDE_MIN } from './layout.ts'
+import { centreMinWidth, clamp, singlePaneWidth, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, rightbarRoom, SIDE_COLLAPSE, SIDE_MAX, SIDE_MIN } from './layout.ts'
 import type { LayoutActions, LayoutState, NarrowPane } from './layout.ts'
 import { useClientMessages } from './messages.ts'
 import { isSamePath } from './paths.ts'
@@ -24,6 +25,10 @@ interface RootSlotProps {
 
 export interface RootLayoutOptions {
   workbench: Workbench
+  assistant: import('./assistant-setup.tsx').AssistantSetup
+  latest: DshObservable<import('../model-providers.ts').TurnOutcome | null>
+  services: DshObservable<DshClientContext | undefined>
+  newChat(): Promise<void>
   openSettings(): void
   /** Opens a DeepSeek Harness workspace in the main view, keeping the current layout. */
   openDshWorkspace(id: string): Promise<void>
@@ -51,13 +56,11 @@ function solveGeometry(info: LayoutState['layoutInfo']) {
   const narrow = viewport < singlePaneWidth()
   const collapsed = viewport < SIDE_COLLAPSE
   const side = narrow ? 0 : (collapsed ? info.isSideExpanded : info.isSideOpen) ? info.sideWidth : 0
-  const conversation = narrow || !info.isConversationOpen ? 0 : collapsed ? Math.min(info.conversationWidth, Math.max(300, Math.round(viewport * 0.4))) : info.conversationWidth
-  const room = rightbarRoom(viewport, side, conversation, 3)
-  const besideChat = room >= RIGHTBAR_MIN ? room : rightbarRoom(viewport, 0, conversation, 2)
-  const available = besideChat >= RIGHTBAR_MIN || info.isRightbarOpen ? besideChat : rightbarRoom(viewport, 0, 0, 2)
+  const room = rightbarRoom(viewport, side, 2)
+  const available = room >= RIGHTBAR_MIN ? room : rightbarRoom(viewport, 0, 1)
   const preference = info.rightbarWidth ?? Math.round(viewport * 0.3)
   const rightbar = narrow || available < RIGHTBAR_MIN ? 0 : Math.min(available, clamp(preference, RIGHTBAR_MIN, viewport * RIGHTBAR_MAX_RATIO))
-  return { viewport, narrow, collapsed, side, conversation, rightbar, track: info.hasRightbarTrack ? rightbar : 0 }
+  return { viewport, narrow, collapsed, side, rightbar, track: info.hasRightbarTrack ? rightbar : 0 }
 }
 
 /** Reports the frame's width to the layout store, at most once a frame. */
@@ -135,7 +138,7 @@ function useDocumentTitle(sessionTitle: string | undefined, documentTitle: strin
   }, [sessionTitle, documentTitle])
 }
 
-function RootLayout({ useStore, useSessions, usePanelInfo, actions, renderSlot, workbench, openSettings, openDshWorkspace, dshWorkspaces, globalPanels }: RootSlotProps & RootLayoutOptions) {
+function RootLayout({ latest, assistant, services, newChat, useStore, useSessions, usePanelInfo, actions, renderSlot, workbench, openSettings, openDshWorkspace, dshWorkspaces, globalPanels }: RootSlotProps & RootLayoutOptions) {
   const info = useStore(state => state.layoutInfo)
   const activePanel = usePanelInfo(panel => panel.activePanelId)
   const t = useClientMessages(workbench)
@@ -148,19 +151,18 @@ function RootLayout({ useStore, useSessions, usePanelInfo, actions, renderSlot, 
   const frame = useRef<HTMLDivElement>(null)
   const rightbarTrack = useRef<HTMLDivElement>(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [commandHost, setCommandHost] = useState<HTMLDivElement | null>(null)
+  const [focusMode, setFocusMode] = useState(false)
+  const [reviewHost, setReviewHost] = useState<HTMLDivElement | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const tt = useTreeMessages()
   const geometry = solveGeometry(info)
   const { narrow, collapsed } = geometry
-  const conversationPanel = usePanelRef()
   const sidePanelRef = usePanelRef()
-  useEffect(() => {
-    if (narrow || info.isConversationOpen) conversationPanel.current?.expand()
-    else conversationPanel.current?.collapse()
-  }, [narrow, info.isConversationOpen, conversationPanel])
-  const sideShown = !narrow && (collapsed ? info.isSideExpanded : info.isSideOpen)
+  const focused = focusMode && document_ !== undefined && activePanel === null
+  const sideShown = !focused && !narrow && (collapsed ? info.isSideExpanded : info.isSideOpen)
   useLayoutEffect(() => {
-    if (sideShown || (narrow && info.narrowPane === 'sessions')) sidePanelRef.current?.expand()
+    if (sideShown) sidePanelRef.current?.expand()
     else sidePanelRef.current?.collapse()
   }, [sideShown, narrow, info.narrowPane, sidePanelRef])
 
@@ -173,10 +175,10 @@ function RootLayout({ useStore, useSessions, usePanelInfo, actions, renderSlot, 
     // Once narrow, explicit navigation to history, chat or the document list remains the user's choice.
     const documentChanged = document_ !== opened.current.document
     const enteredNarrow = narrow && !opened.current.narrow
-    if (document_ !== undefined && narrow && (documentChanged || enteredNarrow)) actions.showNarrowPane('preview')
+    if (document_ !== undefined && narrow && (documentChanged || enteredNarrow) && !info.isConversationOpen) actions.showNarrowPane('preview')
     if (document_ === undefined && narrow && info.narrowPane === 'preview') actions.showNarrowPane('documents')
     opened.current = { document: document_, narrow }
-  }, [document_, narrow, actions, info.narrowPane])
+  }, [document_, narrow, actions, info.narrowPane, info.isConversationOpen])
 
   useOpenStartupWorkspace(workbench, dshWorkspaces, openDshWorkspace, session)
   useDocumentTitle(session?.title, documentTitle)
@@ -191,19 +193,20 @@ function RootLayout({ useStore, useSessions, usePanelInfo, actions, renderSlot, 
   const showHome = () => {
     actions.selectPanel(null)
     workbench.closeDocument()
-    if (narrow) actions.showNarrowPane('documents')
+    if (narrow) { actions.setConversationOpen(false); actions.showNarrowPane('documents') }
   }
   useEffect(() => { if (!narrow) setDrawerOpen(false) }, [narrow])
   useEffect(() => { void workbench.tree.load() }, [workbench])
 
-  const pane: NarrowPane = narrow ? info.narrowPane : 'documents'
-  const documentShown = panel === null && document_ !== undefined && (!narrow || pane === 'preview')
+  const pane: NarrowPane = narrow ? info.isConversationOpen ? 'conversation' : info.narrowPane : 'documents'
+  const documentShown = panel === null && document_ !== undefined && (!narrow || pane !== 'documents')
+  const dockVisible = panel === null && !focused && (narrow ? pane === 'conversation' : info.isConversationOpen)
   const centre = <>
     {panel !== null && <div className="pmw-frame__panel" data-pmw-slot={`main:${activePanel}`}>{panel}</div>}
     {retainedDocument.current && <div className="pmw-frame__document" hidden={!documentShown}>
-      <DocumentView active={documentShown} framed />
+      <DocumentView active={documentShown} onFocusMode={setFocusMode} reviewHost={documentShown && dockVisible ? reviewHost : null} actionHost={documentShown ? commandHost : null} framed />
     </div>}
-    {panel === null && (document_ === undefined || (narrow && pane === 'documents')) && <HomePanel />}
+    {panel === null && (document_ === undefined || (narrow && pane === 'documents')) && <HomePanel actionHost={narrow ? null : commandHost} />}
   </>
 
   return (
@@ -216,9 +219,8 @@ function RootLayout({ useStore, useSessions, usePanelInfo, actions, renderSlot, 
       data-rightbar-fullscreen={info.isRightbarFullscreen || undefined}
     >
       <a className="pmw-frame__skip" href="#pmw-centre">{t.skip}</a>
-      <AppBar workbench={workbench} info={info} actions={actions} activePanel={activePanel} globalPanels={globalPanels} pane={pane} narrow={narrow} openSettings={openSettings} openHelp={() => setHelpOpen(true)} openDrawer={() => setDrawerOpen(true)} />
       <PmDrawer open={narrow && drawerOpen} label={tt.tree} size="sidebar" onClose={() => setDrawerOpen(false)}>
-        <WorkspaceSidebar onHome={showHome} onNavigate={() => setDrawerOpen(false)} closeLabel={tt.closeSidebar} onClose={() => setDrawerOpen(false)} />
+        <WorkspaceSidebar onHome={showHome} settings={{ label: t.settings, open: () => { setDrawerOpen(false); openSettings() } }} onNavigate={() => setDrawerOpen(false)} closeLabel={tt.closeSidebar} onClose={() => setDrawerOpen(false)} />
       </PmDrawer>
       <WorkbenchToast />
 
@@ -228,22 +230,24 @@ function RootLayout({ useStore, useSessions, usePanelInfo, actions, renderSlot, 
         const width = info.viewportWidth
         if (layout.sessions !== undefined) actions.setSideWidth(layout.sessions * width / 100)
         if (layout.sessions === 0 && sideShown) actions.toggleSidebar()
-        if (layout.conversation !== undefined) {
-          actions.setConversationOpen(layout.conversation > 0)
-          if (layout.conversation > 0) actions.setConversationWidth(layout.conversation * width / 100)
-        }
         if (layout.rightbar !== undefined) actions.setRightbarWidth(layout.rightbar * width / 100)
       }}>
         {/* Collapsed, not hidden, on a wide screen: a hidden panel's box sits at the page's corner, and react-resizable-panels takes the gap from it to the centre (the activity bar) for a handle. */}
-        <Panel id="sessions" panelRef={sidePanelRef} groupResizeBehavior="preserve-pixel-size" collapsible collapsedSize={0} defaultSize={info.sideWidth} minSize={narrow ? 0 : SIDE_MIN} maxSize={SIDE_MAX} className="pmw-frame__side-panel" hidden={narrow && pane !== 'sessions'}>
-          <div className="pmw-frame__sidebar" data-pmw-slot="sidebar" data-activity={info.activity} data-shown={(narrow ? pane === 'sessions' : sideShown) || undefined}>
-            <div className="pmw-frame__history" hidden={!narrow && info.activity !== 'sessions'}>{sidebar}</div>
-            {!narrow && info.activity !== 'sessions' && <WorkspaceSidebar onHome={showHome} />}
+        <Panel id="sessions" panelRef={sidePanelRef} groupResizeBehavior="preserve-pixel-size" collapsible collapsedSize={0} defaultSize={info.sideWidth} minSize={narrow ? 0 : SIDE_MIN} maxSize={SIDE_MAX} className="pmw-frame__side-panel" hidden={narrow}>
+          <div className="pmw-frame__sidebar" data-pmw-slot="sidebar" data-activity="documents" data-shown={sideShown || undefined}>
+            {!narrow && <WorkspaceSidebar onHome={showHome} settings={{ label: t.settings, open: openSettings }} />}
           </div>
         </Panel>
         {sideShown && <Separator className="pmw-frame__handle" data-side="side" aria-label={t.resize} />}
-        <Panel id="centre" minSize={narrow ? 0 : centreMinWidth()} className="pmw-frame__centre-panel" hidden={narrow && (pane === 'sessions' || pane === 'conversation') && panel === null}>
-          <main id="pmw-centre" className="pmw-frame__centre" aria-label={documentTitle ?? t.centre}>{centre}</main>
+        <Panel id="centre" minSize={narrow ? 0 : centreMinWidth()} className="pmw-frame__centre-panel">
+          <div className="pmw-frame__column">
+            {!focused && <AppBar commandHost={setCommandHost} workbench={workbench} info={info} actions={actions} activePanel={activePanel} globalPanels={globalPanels} pane={pane} narrow={narrow} openSettings={openSettings} openHelp={() => setHelpOpen(true)} openDrawer={() => setDrawerOpen(true)} />}
+            <main id="pmw-centre" className="pmw-frame__centre" aria-label={documentTitle ?? t.centre}>{centre}
+              <AssistantDock latest={latest} workbench={workbench} setup={assistant} services={services} newChat={newChat}
+                session={session} title={documentTitle} actions={actions} sidebar={sidebar} conversation={conversation}
+                history={info.activity === 'sessions'} reviewHost={setReviewHost} visible={dockVisible} />
+            </main>
+          </div>
         </Panel>
         {!narrow && info.isRightbarOpen && !info.isRightbarFullscreen && geometry.track > 0 && (
           <>
@@ -251,14 +255,8 @@ function RootLayout({ useStore, useSessions, usePanelInfo, actions, renderSlot, 
             <Panel id="rightbar" groupResizeBehavior="preserve-pixel-size" defaultSize={geometry.track} minSize={RIGHTBAR_MIN} maxSize="70%"><div className="pmw-frame__rightbar-track" ref={rightbarTrack} /></Panel>
           </>
         )}
-        {!narrow && info.isConversationOpen && <Separator className="pmw-frame__handle" data-side="conversation" aria-label={t.resize} />}
-        <Panel id="conversation" panelRef={conversationPanel} groupResizeBehavior="preserve-pixel-size" collapsible collapsedSize={0} defaultSize={info.conversationWidth} minSize={narrow ? 0 : CONVERSATION_MIN} maxSize={narrow ? '100%' : CONVERSATION_MAX} hidden={narrow && pane !== 'conversation'}>
-          <aside className="pmw-frame__conversation" aria-label={t.conversation} data-pmw-slot="main:conversation" data-shown={narrow ? pane === 'conversation' || undefined : info.isConversationOpen || undefined} hidden={!narrow && !info.isConversationOpen}>
-            {conversation}
-          </aside>
-        </Panel>
       </Group>
-      <div className="pmw-frame__rightbar pmw-frame__rightbar-overlay" data-pmw-slot="rightbar" style={info.isRightbarFullscreen ? { right: 0, width: geometry.viewport } : rightbarBox ?? { right: geometry.conversation, width: geometry.track }}>{rightbar}</div>
+      <div className="pmw-frame__rightbar pmw-frame__rightbar-overlay" data-pmw-slot="rightbar" style={info.isRightbarFullscreen ? { right: 0, width: geometry.viewport } : rightbarBox ?? { right: 0, width: geometry.track }}>{rightbar}</div>
 
       <div className="pmw-frame__bottom" data-pmw-slot="shell.bottom">{bottom}</div>
       <div className="pmw-frame__overlay" data-pmw-slot="shell.overlay">{overlays}</div>
@@ -271,6 +269,7 @@ function RootLayout({ useStore, useSessions, usePanelInfo, actions, renderSlot, 
 }
 
 interface AppBarProps {
+  commandHost(node: HTMLDivElement | null): void
   workbench: Workbench
   info: LayoutState['layoutInfo']
   actions: LayoutActions
@@ -305,7 +304,7 @@ function cloudConsole(): string | undefined {
   }
 }
 
-function AppBar({ workbench, info, actions, activePanel, globalPanels, pane, narrow, openSettings, openHelp, openDrawer }: AppBarProps) {
+function AppBar({ commandHost, workbench, info, actions, activePanel, globalPanels, pane, narrow, openSettings, openHelp, openDrawer }: AppBarProps) {
   const tt = useTreeMessages()
   const t = useClientMessages(workbench)
   const locale = useWorkbenchState(state => state.locale)
@@ -318,53 +317,58 @@ function AppBar({ workbench, info, actions, activePanel, globalPanels, pane, nar
   const more = panels.map(({ options }) => ({ id: options.id!, label: typeof options.label === 'function' ? options.label() : options.label ?? options.id! }))
   const panelLabel = activePanel === null ? undefined : more.find(item => item.id === activePanel)?.label
   const atDocuments = activePanel === null && (narrow ? pane === 'documents' : document_ === undefined)
-  const atDocument = activePanel === null && document_ !== undefined && (!narrow || pane === 'preview')
+  const atDocument = activePanel === null && document_ !== undefined && (!narrow || pane !== 'documents')
 
   const showDocuments = () => {
     actions.selectPanel(null)
     workbench.closeDocument()
-    if (narrow) actions.showNarrowPane('documents')
+    if (narrow) { actions.setConversationOpen(false); actions.showNarrowPane('documents') }
   }
   const showDocument = () => {
     actions.selectPanel(null)
     if (narrow) actions.showNarrowPane('preview')
   }
   const toggleAssistant = () => {
-    if (narrow) actions.showNarrowPane(chatShown ? (document_ === undefined ? 'documents' : 'preview') : 'conversation')
-    else actions.setConversationOpen(!info.isConversationOpen)
+    if (!chatShown) actions.revealConversation()
+    else {
+      actions.setConversationOpen(false)
+      actions.showNarrowPane(document_ === undefined ? 'documents' : 'preview')
+    }
   }
 
   return (
     <nav className="pm-ui-appbar pmw-appbar" aria-label={t.activity} data-pm-window-drag>
       {narrow && <PmIconButton icon="menu" label={tt.openSidebar} onClick={openDrawer} />}
-      <span className="pmw-appbar__brand"><Logo /><span className="pmw-brand-name">{t.product}</span></span>
+      {!narrow && !info.isSideOpen && <span className="pmw-appbar__brand"><Logo /><span className="pmw-brand-name">{t.product}</span></span>}
       <ol className="pmw-appbar__places">
         <li>
           <button type="button" className="pmw-appbar__place" data-activity="documents" title={t.documents} aria-current={atDocuments ? 'page' : undefined} onClick={showDocuments}>
-            <PmIcon name="folder" /><span className="pmw-appbar__label">{t.documents}</span>
+            {document_ === undefined ? tt.home : <PmIcon name="home" />}
           </button>
         </li>
         {document_ !== undefined && <DocumentBreadcrumb compact={narrow} />}
         {document_ !== undefined && (
           <li>
             <button type="button" className="pmw-appbar__place pmw-appbar__title" data-activity="document" title={documentTitle ?? t.document} aria-current={atDocument ? 'page' : undefined} onClick={showDocument}>
-              <PmIcon name="document" /><span className="pmw-appbar__label">{documentTitle ?? t.document}</span>
+              <span className="pmw-appbar__current">{documentTitle ?? t.document}</span>
             </button>
           </li>
         )}
         {panelLabel && <li><span className="pmw-appbar__place" aria-current="page"><span className="pmw-appbar__label">{panelLabel}</span></span></li>}
       </ol>
       <span className="pmw-spacer" />
-      <AgentActivityBar />
+      <div ref={commandHost} className="pmw-appbar__actions" />
+      {!chatShown && <AgentActivityBar />}
       <DesktopUpdate />
       <span className="pmw-appbar__approvals" data-activity="approvals"><WorkbenchApprovals density={narrow ? 'touch' : 'compact'} /></span>
-      <button type="button" className="pmw-appbar__button pmw-appbar__assistant" data-activity="assistant" title={t.assistant} aria-pressed={chatShown} onClick={toggleAssistant}>
-        <PmIcon name="sparkle" /><span className="pmw-appbar__label">{t.assistant}</span>
+      <button type="button" className="pmw-appbar__button pmw-appbar__assistant" data-activity="assistant" title={t.assistant} aria-label={t.assistant} aria-pressed={chatShown} onClick={toggleAssistant}>
+        <PmIcon name="sparkle" />
         {working && <span className="pmw-appbar__busy" aria-hidden="true" />}
       </button>
       <span className="pmw-appbar__divider" aria-hidden="true" />
       <span className="pmw-appbar__more" data-activity="settings">
-        <PmMenu label={t.settings} icon="sliders" items={[{ id: 'presmium-settings', label: t.preferences }, { id: 'presmium-models', label: t.modelSetup.title }, { id: 'presmium-speech', label: SPEECH_SETTINGS_MESSAGES[locale].title }, ...consoleUrl ? [] : [{ id: 'presmium-mcp', label: t.mcp }], ...more, ...consoleUrl ? [{ id: 'presmium-cloud-console', label: t.cloudConsole, icon: 'external' as const, separator: true }] : []]} onSelect={id => {
+        <PmMenu label={t.settings} icon="more" items={[{ id: 'presmium-settings', label: t.preferences }, { id: 'presmium-models', label: t.modelSetup.title }, { id: 'presmium-speech', label: SPEECH_SETTINGS_MESSAGES[locale].title }, ...consoleUrl ? [] : [{ id: 'presmium-mcp', label: t.mcp }], ...more, { id: 'presmium-help', label: t.help, icon: 'help' }, ...consoleUrl ? [{ id: 'presmium-cloud-console', label: t.cloudConsole, icon: 'external' as const, separator: true }] : []]} onSelect={id => {
+          if (id === 'presmium-help') { openHelp(); return }
           if (id === 'presmium-settings') { openSettings(); return }
           if (id === 'presmium-cloud-console') { window.open(consoleUrl, '_blank', 'noopener'); return }
           const section = SETTINGS_SECTIONS[id]
@@ -373,7 +377,6 @@ function AppBar({ workbench, info, actions, activePanel, globalPanels, pane, nar
           if (narrow) actions.showNarrowPane('documents')
         }} />
       </span>
-      <button type="button" className="pmw-appbar__button" data-activity="help" aria-label={t.help} title={t.help} onClick={openHelp}><PmIcon name="help" /></button>
     </nav>
   )
 }

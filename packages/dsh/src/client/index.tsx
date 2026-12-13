@@ -52,7 +52,12 @@ export function apply(ctx: DshClientContext): void {
   ctx.effect(() => connectAuthoringClient(workbench), 'presmium: authoring client control')
   ctx.effect(() => connectAuthoringWindow(workbench), 'presmium: authoring window control')
   ctx.effect(() => connectAgentActivity(workbench), 'presmium: agent activity')
-  registerAgentTurn(ctx, workbench)
+  const dockServices = createObservable<DshClientContext | undefined>(undefined)
+  ctx.inject(['sessions', 'conversation', 'remote', 'remote.session', 'remote.workspace'], inner => inner.effect(() => {
+    dockServices.set(inner)
+    return () => dockServices.set(undefined)
+  }, 'presmium: compact conversation controls'))
+  const latest = registerAgentTurn(ctx, workbench)
   ctx.effect(() => runtimeDiagnostics(workbench).start(), 'presmium: runtime diagnostics')
   let showEditor = (layout: DshClientContext['layout']) => layout.selectPanel(FALLBACK_PANEL)
   registerSourceLinks(ctx, workbench, layout => showEditor(layout))
@@ -91,11 +96,12 @@ export function apply(ctx: DshClientContext): void {
       const handle = createLayoutStore()
       const instance = handle.create()
       const globalPanels = createObservable<readonly DshSlotEntry[]>([])
-      registerNavigationShell(ctx, workbench, instance, globalPanels, async () => {
+      const newChat = async () => {
         const { root } = await workbench.client.readWorkbenchInfo()
         const workspace = dshWorkspaces.getSnapshot().items.find(item => root && isSamePath(item.path, root))
         if (workspace) (await uiWorkspace).startSession(workspace.workspaceId)
-      })
+      }
+      registerNavigationShell(ctx, workbench, instance, globalPanels, newChat)
       const store = { ...handle, create: () => instance }
       const mainKeys = () => ctx.slots.entries('main').flatMap(entry => (entry.options.key === undefined ? [] : [entry.options.key]))
       const layout = new LayoutController(instance.actions, id => mainKeys().includes(id), {
@@ -111,6 +117,7 @@ export function apply(ctx: DshClientContext): void {
       }, store }, rootLayoutFor({
         workbench,
         openSettings,
+        newChat, services: dockServices, assistant, latest,
         openDshWorkspace: id => uiWorkspace.then(service => service.openWorkspace(id, () => layout.preserveNextConversation())),
         dshWorkspaces,
         globalPanels,
