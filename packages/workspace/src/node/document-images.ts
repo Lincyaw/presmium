@@ -6,6 +6,7 @@ import { imageSize } from 'image-size'
 import { ASSET_TITLE_MAX_LENGTH, DOCUMENT_IMAGE_MAX_BYTES, fnv1a64, hasRole, isRecord, jsonResponse } from '@lincyaw/kernel'
 import type { Asset, CanonicalSource, DocumentImageAuthoring, DocumentImageImport, DocumentImageImportAnswer, DocumentWorkspaceImageImport, Member, RequestContext, Route, PresmiumDocument, VerifiedDocumentImageImport } from '@lincyaw/kernel'
 import { productionAssetFile, validateDocumentWorkspaceImageImport, validateDocumentWorkspaceImageInspect } from '@lincyaw/kernel/node'
+import { inspectVideo } from './video-inspection.ts'
 import { readAuthoringDocument } from './document-editor.ts'
 import { catchRequestErrors, RequestError } from './errors.ts'
 import type { MediaUploadsOwner } from './media-uploads.ts'
@@ -31,7 +32,7 @@ function inspect(bytes: Uint8Array) {
   if (!format) throw new RequestError(422, 'document-image-format')
   const { width, height } = found
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0 || width > MAX_DIMENSION || height > MAX_DIMENSION || width * height > MAX_PIXELS) throw new RequestError(422, 'document-image-dimensions')
-  return { ...format, dimensions: { width, height } }
+  return { ...format, kind: 'image' as const, dimensions: { width, height } }
 }
 
 /** Original bytes and the canonical asset bank are committed or rolled back together. */
@@ -43,8 +44,8 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
     if (version !== undefined && current.source.version !== version || source && (current.content.id !== source.documentId || fnv1a64(current.source.content) !== source.fingerprint)) throw new RequestError(409, 'document-version-changed', { version: current.source.version })
     return current
   }
-  const matches = async (ctx: RequestContext, asset: Asset, bytes: Uint8Array, format: ImageFormat, signal: AbortSignal): Promise<boolean> => {
-    if (asset.kind !== 'image' || asset.mediaType !== undefined && asset.mediaType !== format.mediaType) return false
+  const matches = async (ctx: RequestContext, asset: Asset, bytes: Uint8Array, format: ImageFormat & { kind: 'image' | 'video' }, signal: AbortSignal): Promise<boolean> => {
+    if (asset.kind !== format.kind || asset.mediaType !== undefined && asset.mediaType !== format.mediaType) return false
     const file = productionAssetFile(join(root, ctx.document), asset.location)
     if (!file || ![`.${format.extension}`, ...(format.extension === 'jpg' ? ['.jpeg'] : [])].includes(extname(file).toLowerCase())) return false
     const path = relative(root, file).split('\\').join('/')
@@ -78,7 +79,7 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
     receipts.set(key, receipt)
     while (receipts.size > 64) receipts.delete(receipts.keys().next().value!)
   }
-  const history = (ctx: RequestContext, document: PresmiumDocument, signal: AbortSignal, origin: 'editor' | 'agent'): SourceTransactionHistory => ({
+  const history = (ctx: RequestContext, document: PresmiumDocument, signal: AbortSignal, origin: 'editor' | 'agent', kind: 'image' | 'video'): SourceTransactionHistory => ({
     run: work => {
       const guarded = () => { signal.throwIfAborted(); return work() }
       return revisions ? revisions.transaction(guarded) : guarded()
@@ -87,13 +88,15 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
       if (!revisions) return undefined
       const ignored = (await Promise.all(paths.map(async path => await revisions.ignores(path) ? path : undefined))).filter((path): path is string => Boolean(path))
       if (ignored.length) throw new RequestError(409, 'document-files-ignored', { ignored })
-      return revisions.commitWhileLocked({ paths, summary: editor.effective(ctx.document, document).metadata.lang.startsWith('en') ? 'Import image' : '导入图片', body: '', origin: { kind: origin, member: ctx.member } })
+      const english = editor.effective(ctx.document, document).metadata.lang.startsWith('en')
+      const summary = kind === 'video' ? english ? 'Import video' : '导入视频' : english ? 'Import image' : '导入图片'
+      return revisions.commitWhileLocked({ paths, summary, body: '', origin: { kind: origin, member: ctx.member } })
     },
   })
   const signatureOf = (change: DocumentImageImport, title: string, hash: string, origin: 'editor' | 'agent', source?: CanonicalSource, inputPath?: string | { upload: string }) => createHash('sha256').update(JSON.stringify([change.id, change.baseDocumentVersion, source?.documentId ?? null, source?.fingerprint ?? null, origin, inputPath ?? null, title, hash])).digest('hex')
   const keyOf = (ctx: RequestContext, change: DocumentImageImport) => JSON.stringify([ctx.document, ctx.member.id, change.id])
-  const apply = async (ctx: RequestContext, change: DocumentImageImport, title: string, bytes: Uint8Array, image: ReturnType<typeof inspect>, hash: string, signal: AbortSignal, origin: 'editor' | 'agent', source?: CanonicalSource, inputPath?: string | { upload: string }): Promise<DocumentImageImportAnswer> => {
-    const signature = signatureOf(change, title, hash, origin, source, inputPath), key = keyOf(ctx, change)
+  const apply = async (ctx: RequestContext, change: DocumentImageImport, title: string, bytes: Uint8Array, image: ReturnType<typeof inspect> | Awaited<ReturnType<typeof inspectVideo>>, hash: string, signal: AbortSignal, origin: 'editor' | 'agent', source?: CanonicalSource, inputPath?: string | { upload: string }): Promise<DocumentImageImportAnswer> => {
+    const signature = (image.kind === 'video' ? 'video:' : '') + signatureOf(change, title, hash, origin, source, inputPath), key = keyOf(ctx, change)
     const replay = async () => {
       const previous = receipts.get(key)
       if (!previous) return undefined
@@ -114,18 +117,18 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
     }
     const work = async (): Promise<DocumentImageImportAnswer> => {
       const current = opened(ctx, change.baseDocumentVersion, source)
-      const candidates = Object.values(current.content.assets).filter(asset => asset.kind === 'image' && (asset.fingerprint === undefined || asset.fingerprint === `sha256:${hash}`)).sort((a, b) => Number(b.fingerprint !== undefined) - Number(a.fingerprint !== undefined))
+      const candidates = Object.values(current.content.assets).filter(asset => asset.kind === image.kind && (asset.fingerprint === undefined || asset.fingerprint === `sha256:${hash}`)).sort((a, b) => Number(b.fingerprint !== undefined) - Number(a.fingerprint !== undefined))
       for (const asset of candidates) if (await matches(ctx, asset, bytes, image, signal)) {
         const fresh = opened(ctx, change.baseDocumentVersion, source)
         remember(key, { signature, assetId: asset.id, version: fresh.source.version })
         return answer(ctx, change, fresh, asset.id, image.dimensions)
       }
-      const assetId = `image_${randomUUID().replaceAll('-', '')}`, location = `assets/images/${assetId}.${image.extension}`, path = ctx.document ? `${ctx.document}/${location}` : location
+      const assetId = `${image.kind}_${randomUUID().replaceAll('-', '')}`, location = `assets/${image.kind}s/${assetId}.${image.extension}`, path = ctx.document ? `${ctx.document}/${location}` : location
       const candidate = structuredClone(current.content)
-      candidate.assets[assetId] = { id: assetId, kind: 'image', location, ...title ? { title } : {}, fingerprint: `sha256:${hash}`, mediaType: image.mediaType }
+      candidate.assets[assetId] = { id: assetId, kind: image.kind, location, ...title ? { title } : {}, fingerprint: `sha256:${hash}`, mediaType: image.mediaType }
       const content = `${JSON.stringify(candidate, null, 2)}\n`
       signal.throwIfAborted()
-      const saved = await editor.transactionWithBinary({ document: ctx.document, home: false }, { path: current.source.path, content, base: current.source.version }, { path, content: bytes }, ctx.member, history(ctx, candidate, signal, origin))
+      const saved = await editor.transactionWithBinary({ document: ctx.document, home: false }, { path: current.source.path, content, base: current.source.version }, { path, content: bytes }, ctx.member, history(ctx, candidate, signal, origin, image.kind))
       const version = saved.versions.find(file => file.path === current.source.path)!.version
       remember(key, { signature, assetId, version, files: saved.versions, ...saved.revision ? { commit: saved.revision } : {} })
       return { changeId: change.id, document: ctx.document, version, fingerprint: fnv1a64(content), content: candidate, issues: current.issues, files: saved.versions, assetId, dimensions: image.dimensions, ...saved.revision ? { commit: saved.revision } : {} }
@@ -231,8 +234,9 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
       })
     },
   }
-  const routes: Record<string, Route> = {
-    'document/image': { role: 'editor', maxBody: DOCUMENT_IMAGE_MAX_BYTES + (64 << 10), handle: (request, ctx) => catchRequestErrors(async () => {
+  const upload = (kind: 'image' | 'video'): Route => ({
+    role: 'editor', maxBody: DOCUMENT_IMAGE_MAX_BYTES + (64 << 10),
+    handle: (request, ctx) => catchRequestErrors(() => limited(async () => {
       if (request.method !== 'POST') throw new RequestError(405, 'POST')
       const form = await request.formData().catch(() => undefined)
       if (!form || [...form.keys()].some(key => key !== 'change' && key !== 'file') || form.getAll('change').length !== 1 || form.getAll('file').length !== 1) throw new RequestError(400, 'document-image-form-invalid')
@@ -242,10 +246,11 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
       try { change = JSON.parse(text) } catch { throw new RequestError(400, 'document-image-change-invalid') }
       if (!header(change)) throw new RequestError(400, 'document-image-change-invalid')
       if (!file.size || file.size > DOCUMENT_IMAGE_MAX_BYTES) throw new RequestError(413, 'document-image-size')
-      const bytes = new Uint8Array(await file.arrayBuffer()), image = inspect(bytes), hash = createHash('sha256').update(bytes).digest('hex')
+      const bytes = new Uint8Array(await file.arrayBuffer()), image = kind === 'video' ? await inspectVideo(bytes, MAX_DIMENSION, MAX_PIXELS) : inspect(bytes), hash = createHash('sha256').update(bytes).digest('hex')
       const title = [...(file.name.replaceAll('\\', '/').split('/').at(-1) ?? '').replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim()].slice(0, ASSET_TITLE_MAX_LENGTH).join('')
       return jsonResponse(await apply(ctx, change, title, bytes, image, hash, request.signal, 'editor'))
-    }) },
-  }
+    })),
+  })
+  const routes = { 'document/image': upload('image'), 'document/video': upload('video') }
   return { service, routes, busy: () => active > 0 || pending.size > 0 }
 }

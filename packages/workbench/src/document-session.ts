@@ -527,7 +527,7 @@ export class DocumentSession {
   }
 
   /** The file and its asset declaration share the actor's write boundary. */
-  async importImage(file: File, identity: string, signal?: AbortSignal): Promise<DocumentImageImportAnswer> {
+  async importImage(file: File, identity: string, signal?: AbortSignal, kind: 'image' | 'video' = 'image'): Promise<DocumentImageImportAnswer> {
     await this.flush(signal)
     const slot = this.#active === undefined ? undefined : this.#slots.get(this.#active)
     if (slot && this.#readOnly(slot)) throw new WorkspaceServerError(403, { error: 'permission-denied' })
@@ -542,8 +542,8 @@ export class DocumentSession {
     const owns = () => this.#slots.get(slot.state.directory) === slot && slot.read === read && slot.state.version === version
     slot.state = { ...slot.state, saving: true }; this.#emit(slot)
     const work = (async () => {
-      const answer = await this.#client.importDocumentImage(slot.state.directory, file, { id: request!.id, baseDocumentVersion: request!.version }, signal)
-      if (answer.changeId !== request!.id || answer.content.id !== before.id || answer.content.assets[answer.assetId]?.kind !== 'image') throw new Error('document-confirmation')
+      const answer = await this.#client.importDocumentImage(slot.state.directory, file, { id: request!.id, baseDocumentVersion: request!.version }, signal, kind)
+      if (answer.changeId !== request!.id || answer.content.id !== before.id || answer.content.assets[answer.assetId]?.kind !== kind) throw new Error('document-confirmation')
       if (!await this.#adoptImportedAssets(slot, before, input, answer, owns)) throw new Error('document-version-changed')
       return answer
     })()

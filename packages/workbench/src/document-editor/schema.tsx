@@ -44,7 +44,7 @@ const page = createBlockSpec({
 
 const atom = createReactBlockSpec({
   type: 'presmiumAtom',
-  propSchema: { entityId: { default: '' }, kind: { default: '' }, label: { default: '' } },
+  propSchema: { entityId: { default: '' }, kind: { default: '' }, label: { default: '' }, mediaAsset: { default: '' } },
   content: 'none',
 }, {
   render: ({ block }) => {

@@ -3,7 +3,8 @@ import type { MutableRefObject, ReactNode } from 'react'
 import { isTouchDevice } from '@blocknote/core'
 import { useVirtualKeyboard } from '@blocknote/react'
 import { hasRole } from '@lincyaw/kernel'
-import { PmButton, PmNotice, PmSkeleton } from '../components.tsx'
+import { AssetLibrary } from './AssetLibrary.tsx'
+import { PmButton, PmIcon, PmNotice, PmSkeleton } from '../components.tsx'
 import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { DocumentReference, insertSyncedBlock, parseSyncedLink, ReferenceEditorTools, referenceSlashItems, SyncedBlock } from '../document-editor/references.tsx'
 import { DocumentEditor } from '../document-editor/DocumentEditor.tsx'
@@ -46,6 +47,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
   const positionFailure = useWorkbenchState(state => state.documentPositionFailure)
   const locale = useWorkbenchState(state => state.locale), messages = DOCUMENT_EDITOR_MESSAGES[locale]
   const tt = useTreeMessages()
+  const [library, setLibrary] = useState<{ editor: NativeDocumentEditor, anchor: string }>()
   const targetPicker = useMemo<{ open?: (mode: 'reference' | 'synced') => void }>(() => ({}), [])
   const navigation = useWorkbenchState(state => state.documentNavigation)
   const readOnly = useWorkbenchState(state => state.mode !== 'editing' || workbench.client.capabilities?.readOnly === true || Boolean(state.authoring?.member && !hasRole(state.authoring.member, 'editor')) || Boolean(state.authoring?.loading) || isAgentChanging(state))
@@ -61,8 +63,12 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
       renderReference: (target, label, fallback, replace) => <DocumentReference replace={readOnly ? undefined : replace} document={target.document} section={target.section} block={target.block} label={label} fallback={fallback} />,
       renderEmbed: (id, embed, replace) => <SyncedBlock replace={readOnly ? undefined : replace} id={id} document={embed.document} block={embed.block} />,
       mathEditor: workbench.client.mathEditor,
+      slashItems: editor => readOnly ? [] : [
+        { title: t.assetLibrary, group: tt.documents, aliases: ['assets', 'media'], icon: <PmIcon name="folder" />,
+          onItemClick: () => setLibrary({ editor, anchor: editor.getTextCursorPosition().block.id }) },
+        ...referenceSlashItems(editor, tt, tt.documents, workbench, mode => targetPicker.open?.(mode)),
+      ],
       ...workbench.tree.available ? {
-        slashItems: editor => readOnly ? [] : referenceSlashItems(editor, tt, tt.documents, workbench, mode => targetPicker.open?.(mode)),
         editorChildren: editor => readOnly ? null : <ReferenceEditorTools editor={editor} picker={targetPicker} />,
         pasteText: (text, editor) => {
           const source = parseSyncedLink(text)
@@ -73,7 +79,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
         copySyncedLink: link => { void navigator.clipboard.writeText(link).then(() => workbench.tree.toast(tt.linkCopied), () => workbench.tree.toast(tt.copyFailed, 'danger')) },
       } : {},
     }
-  }, [source?.content, source?.inherited, locale, workbench, workbench.client.mathEditor, workbench.tree.available, readOnly, tt, targetPicker])
+  }, [source?.content, source?.inherited, locale, workbench, workbench.client.mathEditor, workbench.tree.available, readOnly, t, tt, targetPicker])
   const container = useRef<HTMLElement>(null)
   const viewportInitialization = useRef<(directory: string) => void>()
   const consumedNavigation = useRef<string>()
@@ -205,6 +211,8 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
   const error = source?.error === 'document-version-changed' || source?.error === 'document-identity-changed' ? messages.conflict
     : source?.error ? messages.saveFailure : undefined
   return <section ref={container} className="pmw-source-document" aria-label={t.documentEditor} aria-busy={source?.loading || undefined}>
+    {library && library.editor === bodyEditor.current && source?.identity && source.content && !readOnly &&
+      <AssetLibrary key={source.identity} identity={source.identity} directory={source.directory} content={source.content} {...library} onClose={() => setLibrary(undefined)} />}
     {source && !isTouchDevice() && (source.loading || source.content) && <DocumentViewportInitialization key={source.directory} directory={source.directory} enabled={source.loading && !source.content} handoff={viewportInitialization} />}
     {Boolean(positionFailure || source?.restored || error) && <div className="pmw-source-document__notices">
       {positionFailure && <PmNotice tone="warn">{t.documentPositionRemoved}</PmNotice>}

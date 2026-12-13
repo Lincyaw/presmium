@@ -203,6 +203,20 @@ function nativeChildren(native: readonly DocumentEditorBlock[], context: Documen
       if (!caption) delete product.caption
     } else if (block.type === 'presmiumEmbed') product = { ...original?.type === 'embed' ? structuredClone(original) : {}, id: block.id, type: 'embed', source: { document: block.props.document, block: block.props.block } }
     else if (block.type === 'codeBlock') product = { ...original?.type === 'code' ? structuredClone(original) : {}, id: block.id, type: 'code', language: block.props.language, value: nativePlain(block) }
+    else if (!original && block.type === 'presmiumAtom' && block.props.mediaAsset) {
+      const asset = next.assets[block.props.mediaAsset]
+      if (!asset || (asset.kind !== 'video' && asset.kind !== 'audio')) throw new Error('document-opaque-reference')
+      const plugins = next.metadata.plugins ?? context.plugins ?? []
+      if (!plugins.includes('@lincyaw/addon-content')) next.metadata.plugins = [...plugins, '@lincyaw/addon-content']
+      const definition = {
+        kind: 'component', schemaVersion: 1, implementation: { type: 'plugin' as const, plugin: 'presmium.content', name: 'PmMedia' },
+        parameterSchema: { type: 'object', properties: { kind: { type: 'string', readOnly: true }, src: { type: 'string', readOnly: true }, controls: { type: 'boolean' } } }, states: [],
+      }
+      const prior = Object.values(next.definitions).find(({ id: _, ...other }) => JSON.stringify(other) === JSON.stringify(definition))
+      const definitionId = prior?.id ?? newId()
+      next.definitions[definitionId] ??= { id: definitionId, ...definition }
+      product = { id: block.id, type: 'component', definitionId, parameters: { kind: asset.kind, src: asset.location, controls: true } }
+    }
     else {
       if (!original) throw new Error('document-opaque-reference')
       product = structuredClone(original)

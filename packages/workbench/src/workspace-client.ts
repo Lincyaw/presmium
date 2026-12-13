@@ -118,7 +118,7 @@ export interface WorkspaceClient {
   /** A same-origin display URL; the canonical asset location remains untouched. */
   documentAssetURL(document: string, assetId: string): string
   changeDocument(document: string, change: DocumentChange, signal?: AbortSignal): Promise<DocumentChangeAnswer>
-  importDocumentImage(document: string, file: File, change: DocumentImageImport, signal?: AbortSignal): Promise<DocumentImageImportAnswer>
+  importDocumentImage(document: string, file: File, change: DocumentImageImport, signal?: AbortSignal, kind?: 'image' | 'video'): Promise<DocumentImageImportAnswer>
   readDocumentAudio(document: string, assetId: string, baseDocumentVersion: string, signal?: AbortSignal): Promise<DocumentAudioInspectionAnswer>
   importDocumentAudio(document: string, file: File, change: DocumentAudioImport, signal?: AbortSignal): Promise<DocumentAudioImportAnswer>
   adoptRecording(document: string, request: DocumentRecordingAdoption, signal?: AbortSignal): Promise<VerifiedDocumentRecordingAdoption>
@@ -475,10 +475,10 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
     applyDocumentAction: (document, reference, signal) => post(url('document/action/apply', document), reference, signal),
     documentAssetURL: (document, asset) => url('document/asset', document, { asset }),
     changeDocument: (document, change, signal) => post(url('document/change', document), change, signal),
-    importDocumentImage: (document, file, change, signal) => {
+    importDocumentImage: (document, file, change, signal, kind) => {
       const body = new FormData()
       body.set('change', JSON.stringify(change)); body.set('file', file)
-      return call(url('document/image', document), { method: 'POST', body, signal })
+      return call(url(kind === 'video' ? 'document/video' : 'document/image', document), { method: 'POST', body, signal })
     },
     readDocumentAudio: (document, assetId, baseDocumentVersion, signal) => call(url('document/audio', document, { assetId, baseDocumentVersion }), { signal }),
     importDocumentAudio: (document, file, change, signal) => {

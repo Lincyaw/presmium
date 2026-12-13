@@ -127,7 +127,7 @@ packages/addon-<ctx>/
 | `only cli and workspace use the server` | 只有它们引用 `@lincyaw/server` |
 | `only server and dsh use mcp` | 只有它们引用 `@lincyaw/mcp` |
 | `plugins use contracts, not the hosts` | `addon-*` 不引用 `server`、`mcp`、`workspace`、`web` |
-| `protocol clients stay in their adapter` | `@modelcontextprotocol/*` 只在 `mcp`；`@jupyterlab/services`、`@xterm/*` 只在 `addon-exec-jupyter`；`mediabunny` 只在 `addon-lecture` 与 `addon-speech/src/node/engines/`；`msedge-tts` 只在 `addon-speech/src/node/engines/`；动画库只在 `addon-motion/src/client/`；`simple-git` 只在 `src/node/` |
+| `protocol clients stay in their adapter` | `@modelcontextprotocol/*` 只在 `mcp`；`@jupyterlab/services`、`@xterm/*` 只在 `addon-exec-jupyter`；`mediabunny` 只在 `addon-lecture`、`addon-speech/src/node/engines/` 与 `workspace/src/node/video-inspection.ts`；`msedge-tts` 只在 `addon-speech/src/node/engines/`；动画库只在 `addon-motion/src/client/`；`simple-git` 只在 `src/node/` |
 | `DeepSeek Harness only in dsh and studio` | `@deepseek-ai/*` 只在 `dsh`、`studio` 的源码与依赖中 |
 | `the workbench's panels know no host` | `workbench` 不引用 Vue、dsh、`@lincyaw/host` |
 | `the design system only uses framework-free icons` | `design` 只引用 `lucide` |

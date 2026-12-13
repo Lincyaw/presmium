@@ -1049,3 +1049,5 @@
   .pmw-review__demo li:nth-child(4) { animation-delay: calc(3 * var(--pm-duration-slow)); }
   @keyframes pm-review-step { from { opacity: 0; transform: translateX(calc(-1 * var(--pm-space-2))); } }
 }
+
+.pmw-asset-library { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pm-space-3); }
