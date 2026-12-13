@@ -1,5 +1,13 @@
 # @lincyaw/host
 
+## 1.0.0-rc.192
+
+### Patch Changes
+
+- Updated dependencies [d056fc5]
+  - @lincyaw/kernel@1.0.0-rc.192
+  - @lincyaw/design@1.0.0-rc.192
+
 ## 1.0.0-rc.191
 
 ### Patch Changes

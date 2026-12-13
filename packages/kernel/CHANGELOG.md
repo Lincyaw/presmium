@@ -1,5 +1,11 @@
 # @lincyaw/kernel
 
+## 1.0.0-rc.192
+
+### Patch Changes
+
+- d056fc5: 点击正文中指向图表节点的链接时，工作台自动滚动到图表并触发场景的节点高亮与说明。
+
 ## 1.0.0-rc.191
 
 ### Patch Changes

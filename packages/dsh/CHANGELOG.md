@@ -1,5 +1,17 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.191
+
+### Patch Changes
+
+- d056fc5: 点击正文中指向图表节点的链接时，工作台自动滚动到图表并触发场景的节点高亮与说明。
+- Updated dependencies [d056fc5]
+  - @lincyaw/kernel@1.0.0-rc.192
+  - @lincyaw/cli@1.0.0-rc.192
+  - @lincyaw/mcp@1.0.0-rc.192
+  - @lincyaw/skills@1.0.0-rc.192
+  - @lincyaw/design@1.0.0-rc.192
+
 ## 0.2.0-rc.190
 
 ### Patch Changes
