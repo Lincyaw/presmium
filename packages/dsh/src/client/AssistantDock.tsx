@@ -11,7 +11,7 @@ import type { RootLayoutOptions } from './RootLayout.tsx'
 import type { LayoutActions } from './layout.ts'
 
 type Props = Pick<RootLayoutOptions, 'workbench' | 'services' | 'latest' | 'newChat'> & {
-  session?: { id: string, title?: string, blank?: boolean }
+  session?: { id: string, title?: string, updatedAt?: number, blank?: boolean }
   setup: RootLayoutOptions['assistant']
   actions: LayoutActions
   title?: string
@@ -23,10 +23,19 @@ type Props = Pick<RootLayoutOptions, 'workbench' | 'services' | 'latest' | 'newC
   sidebar: ReactNode
 }
 
+function renamingTime(timestamp: number | undefined, locale: string) {
+  if (!timestamp) return
+  const date = new Date(timestamp)
+  if (!Number.isFinite(date.getTime())) return
+  const today = date.toDateString() === new Date().toDateString()
+  return { today, text: date.toLocaleString(locale, { ...(!today && { dateStyle: 'medium' }), timeStyle: 'short' }) }
+}
+
 /** The native views stay mounted for attachments, approvals, drafts and older turns. */
 export function AssistantDock({ reviewHost, workbench, services: source, session, latest, setup, actions, newChat, title, narrow, visible, history, conversation, sidebar }: Props) {
   const services = useSyncExternalStore(source.subscribe, source.getSnapshot)
   const t = useClientMessages(workbench)
+  const locale = useWorkbenchState(state => state.locale)
   const documentKey = useWorkbenchState(state => state.document)
   const turn = useWorkbenchState(state => state.agentTurn)
   const latestTurn = useSyncExternalStore(latest.subscribe, latest.getSnapshot)
@@ -34,6 +43,7 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   const [view, show] = useState<'reply' | 'tasks' | 'context' | 'model' | 'full' | 'quiet'>('reply')
   const reviewing = useWorkbenchState(state => !!state.review && !state.review.running && state.review.changes.length > 0)
   const [renaming, rename] = useState<string>()
+  const updated = renaming !== undefined && renamingTime(session?.updatedAt, locale)
   const [renameError, setRenameError] = useState(false)
   const [confirm, setConfirm] = useState<string>()
   const [archived, setArchived] = useState<string>()
@@ -245,22 +255,22 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
       onSubmit={event => { event.preventDefault(); void saveTitle() }}>
       <PmInput label={t.chatName} autoFocus value={renaming} disabled={pending} error={renameError ? t.renameFailed : undefined}
         onFocus={event => event.target.select()} onChange={event => { rename(event.target.value); setRenameError(false) }} />
+      {updated && <span className="pmw-dock__question">{t.chatUpdated(updated.text, updated.today)}</span>}
       <div className="pmw-dock__line">
-        <PmButton type="button" small variant="text" disabled={pending} onClick={() => { setArchiveError(false); setConfirm(id) }}>{t.archive}</PmButton>
+        <PmButton type="button" small variant="text" disabled={pending} onClick={() => { setArchiveError(false); setConfirm(id) }}>{t.archivePrompt}</PmButton>
         <span />
         <PmButton type="button" small disabled={pending} onClick={() => rename(undefined)}>{t.cancelChat}</PmButton>
         <PmButton type="submit" small variant="primary" disabled={!renaming.trim()} loading={pending}>{t.saveChat}</PmButton>
       </div>
     </form>}
-    {history && confirm && <section className="pm-ui-float pmw-dock__card" role="alertdialog" aria-label={t.archiveTitle}>
-      <strong>{t.archiveTitle}</strong>
-      {session?.title && <div className="pmw-dock__question">{session.title}</div>}
-      <div className="pmw-dock__answer">{t.archiveHint}</div>
+    {history && confirm && <section className="pm-ui-float pmw-dock__card pmw-dock__confirm" role="alertdialog" aria-labelledby="pmw-archive-title" aria-describedby="pmw-archive-description">
+      <strong id="pmw-archive-title" title={session?.title}>{t.archiveTitle(session?.title)}</strong>
+      <div id="pmw-archive-description">{t.archiveHint}</div>
       {archiveError && <span role="alert">{t.archiveFailed}</span>}
       <div className="pmw-dock__line">
         <span />
         <PmButton small autoFocus disabled={pending} onClick={() => setConfirm(undefined)}>{t.cancelChat}</PmButton>
-        <PmButton small variant="primary" loading={pending} onClick={() => void archive(confirm, false)}>{t.archive}</PmButton>
+        <PmButton small variant="primary" loading={pending} onClick={() => void archive(confirm, false)}>{t.archiveAction}</PmButton>
       </div>
     </section>}
     <div className="pm-ui-float pmw-dock__thread" data-pmw-slot="main:conversation" hidden={!full}>{conversation}</div>

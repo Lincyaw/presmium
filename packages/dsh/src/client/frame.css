@@ -546,6 +546,14 @@ html:not([data-pmw-coding-view]) [data-composer-dock] {
   padding: var(--pm-space-2) var(--pm-space-3);
   overflow-wrap: anywhere;
 }
+.pmw-dock__confirm {
+  display: grid;
+  gap: var(--pm-space-1);
+  max-width: min(100%, var(--pm-sidebar-drawer-width));
+  font-size: var(--pm-text-sm);
+  grid-template-columns: minmax(0, 1fr);
+}
+.pmw-dock__confirm > strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pmw-dock__line { display: flex; align-items: center; gap: var(--pm-space-1); }
 .pmw-dock__line > span { min-width: 0; margin-inline-end: auto; }
 .pmw-dock__question { color: var(--pm-color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
