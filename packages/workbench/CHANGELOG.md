@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.182
+
+### Patch Changes
+
+- 635e48c: Check the default model connection from the assistant bar. Keep replies with their document, show readable progress on small screens, and retry a stopped request without replacing a new draft. Distinguish submission errors from model connection failures.
+- @lincyaw/design@1.0.0-rc.180
+  - @lincyaw/kernel@1.0.0-rc.180
+
 ## 0.2.0-rc.181
 
 ### Patch Changes
