@@ -119,8 +119,11 @@ export class DocumentHistory {
         ? { documentId: doc.id, version: source.version, scripts: new Map(Object.keys(doc.steps).map(id => [id, stepScript(doc, id)])) }
         : undefined
     }
+    const writing = this.#store.state.materialWriting
+    const settledWriting = writing?.session && event.ended && this.#review?.session === writing.session
     this.#store.set({
       review: event.review,
+      ...settledWriting ? { materialWriting: event.ended?.outcome === 'accepted' ? { ...writing, stage: 'accepted' } : undefined } : {},
       ...event.ended ? { reviewComment: undefined } : {},
       ...event.review || event.ended ? { acceptedScriptBase: event.ended?.outcome === 'accepted' ? this.#scriptBase : undefined } : {},
     })

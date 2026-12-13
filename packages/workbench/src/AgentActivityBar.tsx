@@ -39,13 +39,20 @@ export function AgentActivityBar({ compact = true }: { compact?: boolean } = {})
 const operationIcons = { read: 'document', edit: 'edit', navigate: 'search', preview: 'eye', build: 'export', voice: 'audio', workspace: 'folder' } as const
 
 /** Show observed operations only. A turn need not run any tools or follow a fixed sequence. */
-export function AgentProgress() {
+export function AgentProgress({ plan }: { plan?: { labels: string[], stage: number } } = {}) {
   const activities = useWorkbenchState(state => state.agentActivities)
   const document = useWorkbenchState(state => state.document)
   const locale = useWorkbenchState(state => state.locale)
   const t = AGENT_ACTIVITY_MESSAGES[locale]
   const rows = (activities ?? []).filter(row => row.document === undefined || row.document === document)
     .sort((a, b) => a.startedAt - b.startedAt).slice(-3)
+  if (plan) return <ol className="pm-ui-agent-steps">
+    {plan.labels.map((label, index) => <li key={index} aria-current={index === plan.stage ? 'step' : undefined}
+      data-state={index < plan.stage ? 'done' : index === plan.stage ? 'running' : 'pending'}>
+      <span><PmIcon name={index < plan.stage ? 'check' : index === 0 ? 'document' : index === 1 ? 'search' : 'edit'} /></span>
+      {label}
+    </li>)}
+  </ol>
   if (!rows.length) return null
   return <ol className="pm-ui-agent-steps">
     {rows.map(row => <li key={row.id} data-state={row.state} title={t[row.operation]}>

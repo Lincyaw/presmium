@@ -62,7 +62,17 @@ export interface AgentAnswer {
  */
 export type AgentTurnState = 'idle' | 'running' | 'done' | 'failed' | 'cancelled'
 
+export interface MaterialWriting {
+  id: string
+  directory: string
+  stage: 'read' | 'organize' | 'write' | 'sent' | 'accepted'
+  version?: string
+  session?: string
+  audience?: string
+}
+
 export interface WorkbenchState {
+  materialWriting?: MaterialWriting
   agentActivities?: import('@lincyaw/kernel').AgentActivity[]
   /** Set by a host that runs the AI Assistant's turns; without it, the activity chip shows the tool calls alone. */
   agentTurn?: AgentTurnState

@@ -170,6 +170,13 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
   const rightbarBox = useRightbarBox(frame, rightbarTrack, [info.isRightbarOpen, info.hasRightbarTrack, info.isRightbarFullscreen, info.isConversationOpen, sideShown, narrow])
   useViewportWidth(frame, actions)
 
+  const materialId = useWorkbenchState(state => state.materialWriting?.id)
+  useEffect(() => {
+    if (!materialId) return
+    actions.selectPanel(null)
+    actions.showDocumentTree()
+    actions.setConversationOpen(true)
+  }, [materialId, actions])
   const opened = useRef({ document: document_, narrow })
   useEffect(() => {
     // Entering the single-pane layout keeps the document the author was viewing on desktop.

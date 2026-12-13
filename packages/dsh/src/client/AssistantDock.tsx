@@ -1,4 +1,5 @@
 import { ModelConnection } from './model-setup.tsx'
+import { DraftSummary, MaterialAudience, scriptPage, useScriptCheck, useVisibleStage } from './WritingTask.tsx'
 import { ChatContext } from './ChatContext.tsx'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
@@ -49,6 +50,20 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   const previous = useRef<string | undefined>(undefined)
   const id = session?.id
   const running = turn === 'running'
+  const script = useScriptCheck(workbench, id, documentKey)
+  const material = useWorkbenchState(state => state.materialWriting)
+  const writing = material && material.directory === documentKey && (!material.session || material.session === id) ? material : undefined
+  const ready = useWorkbenchState(state => writing?.stage === 'accepted' && state.authoring?.content?.id === writing.id &&
+    !state.authoring.dirty && state.authoring.version !== writing.version)
+  const preparing = !!writing && ['read', 'organize', 'write'].includes(writing.stage)
+  const materialBusy = preparing || (writing?.stage === 'sent' && running)
+  const checking = !!script.check && (running || pending)
+  const progress = materialBusy || checking
+  const stage = useVisibleStage(materialBusy ? writing?.id : checking ? script.check?.section : undefined,
+    materialBusy ? writing?.stage === 'read' ? 0 : writing?.stage === 'organize' ? 1 : 2 : script.check?.stage ?? 0)
+  useEffect(() => {
+    if (!pending && script.check && (turn === 'done' || turn === 'cancelled' || turn === 'failed')) script.reset()
+  }, [pending, turn, script.check])
   const full = view === 'full' && !history
   const missing = readiness === 'missing'
   const sameDocument = !latestTurn || latestTurn.document === (documentKey ?? null)
@@ -80,6 +95,10 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   useEffect(() => {
     if (visible && !history && !full && view !== 'context' && view !== 'model') input.current?.focus({ preventScroll: true })
   }, [visible, history, full, view])
+
+  useEffect(() => {
+    if (writing) { setCollapsed(false); show('reply') }
+  }, [writing?.id, ready])
 
   const update = (text: string) => {
     setDraft(text)
@@ -115,7 +134,7 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
     finally { setPending(false) }
   }
   const send = async (resend?: string) => {
-    if (pending) return
+    if (pending || (preparing && !running)) return
     const text = (resend ?? draft).trim()
     if (!running && missing) { setup.openModels(); return }
     if (!running && !text) return
@@ -133,12 +152,18 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
       const binding = services.sessions.binding(id)
       if (binding && services.conversation.input.for(binding.ctx).state.getSnapshot().phase !== 'plain') { select('full'); return }
       const document = selectedDocument(workbench.state)
+      script.reset()
+      if (writing) workbench.dismissMaterialWriting()
+      const page = scriptPage(workbench.state, text, t)
+      const prompt = page ? [text, await script.prepare(page)].join('\n') : text
+      if (!current() || document !== selectedDocument(workbench.state)) return
       if (!binding || !(await postDocumentContext(id, document)).ok) throw new Error()
       if (!current() || document !== selectedDocument(workbench.state) || binding !== services.sessions.binding(id)) return
-      const submission = binding.session.beginSubmission({ mode: 'queue', text, attachments: [] })
+      const submission = binding.session.beginSubmission({ mode: 'queue', text: prompt, attachments: [] })
       try {
-        const result = await binding.session.prompt([{ type: 'text', text }], 'queue', undefined, submission.requestId)
+        const result = await binding.session.prompt([{ type: 'text', text: prompt }], 'queue', undefined, submission.requestId)
         if (!result.ok) {
+          script.reset()
           submission.abandon()
           if (current()) setError(result.error.code === 'session/invalid-time-zone' ? 'timeZoneIssue' : 'notSent')
           return
@@ -148,7 +173,10 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
         setQuestion(text)
         if (services.conversation.input.for(binding.ctx).state.getSnapshot().draft.trim() === text) update('')
       }
-    } catch { if (current()) setError(running ? 'stopFailed' : 'notSent') }
+    } catch {
+      if (!running) script.reset()
+      if (current() && workbench.state.document === documentKey) setError(running ? 'stopFailed' : 'notSent')
+    }
     finally { setPending(false) }
   }
   const failed = (sameDocument && turn === 'failed') || (error && error !== 'stopFailed')
@@ -157,7 +185,9 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   const context = view === 'context'
   const tasks = view === 'tasks'
   const connecting = !id || !services
-  const card = tasks || (view === 'reply' && (connecting || running || failed || missing || outcome || (sameDocument && turn === 'cancelled')))
+  const supplement = writing && !writing.audience && writing.stage !== 'accepted' && !reviewing &&
+    (preparing || (!failed && turn !== 'cancelled' && !missing))
+  const card = tasks || (view === 'reply' && (ready || progress || supplement || connecting || running || failed || missing || outcome || (sameDocument && turn === 'cancelled')))
   return <aside className="pmw-dock" aria-label={t.conversation} hidden={!visible} onKeyDown={event => {
     if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
       event.stopPropagation()
@@ -213,7 +243,9 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
     }} />}
     {!history && card && (!reviewing || running || tasks || failed) && <section className="pm-ui-float pmw-dock__card" aria-live="polite">
       <div className="pmw-dock__line">
-        {connecting && !missing ? <span>{t.notReady}</span> : tasks || running ? <>
+        {ready && !tasks ? <span>{t.draftReview}</span> : progress && !tasks
+          ? <span>{(materialBusy ? t.materialProgress : t.scriptProgress)[stage]}</span>
+          : connecting && !missing ? <span>{t.notReady}</span> : tasks || running ? <>
           {turn && turn !== 'idle' && (sameDocument || running) ? <AgentActivityBar compact={false} /> : <span>{t.noTasks}</span>}
         </> : failed || missing ? <>
           <PmIcon name="warning" />
@@ -226,16 +258,30 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
             : <PmButton small variant="text" onClick={setup.openModels}>{t.models}</PmButton>)}
         </> : <span className="pmw-dock__question">{outcome?.outcome === 'cancelled' ? t.stopped : question || session?.title || t.viewReply}</span>}
         <PmIconButton small icon="split" label={t.fullChat} onClick={() => select('full')} />
-        {(tasks || running) && <PmIconButton small icon={collapsed ? 'plus' : 'minus'} label={collapsed ? t.expandProgress : t.collapseProgress} onClick={() => setCollapsed(value => !value)} />}
+        {(tasks || running || progress) && <PmIconButton small icon={collapsed ? 'plus' : 'minus'} label={collapsed ? t.expandProgress : t.collapseProgress} onClick={() => setCollapsed(value => !value)} />}
         <PmIconButton small icon="close" label={t.close} onClick={() => select('quiet')} />
       </div>
       {running && error === 'stopFailed' && <span role="alert">{t.stopFailed}</span>}
-      {(running || (tasks && sameDocument && turn && turn !== 'idle')) && !collapsed && <AgentProgress />}
-      {!tasks && !running && !failed && outcome?.outcome === 'cancelled' && question && <div className="pmw-dock__line">
+      {ready && !tasks ? <DraftSummary revise={() => {
+        workbench.dismissMaterialWriting()
+        select('quiet')
+        input.current?.focus()
+      }} open={() => {
+        const first = workbench.state.authoring?.content?.sectionOrder[0]
+        if (first) workbench.goToSection(first)
+        workbench.dismissMaterialWriting()
+        select('quiet')
+        actions.setConversationOpen(false)
+        actions.showNarrowPane('preview')
+      }} /> : progress && !tasks ? !collapsed && <AgentProgress plan={{
+        labels: materialBusy ? t.materialStages : narrow ? t.shortStages : t.scriptStages, stage,
+      }} /> : (running || (tasks && sameDocument && turn && turn !== 'idle')) && !collapsed && <AgentProgress />}
+      {!tasks && !ready && !progress && !running && !failed && outcome?.outcome === 'cancelled' && question && <div className="pmw-dock__line">
         <PmButton small icon="restore" variant="text" disabled={!!draft.trim()} onClick={() => update(question)}>{t.restoreQuestion}</PmButton>
         <PmButton small icon="refresh" loading={pending} onClick={() => void send(question)}>{t.retryTurn}</PmButton>
       </div>}
-      {!tasks && !running && !failed && !missing && reply && <div className="pmw-dock__answer">{reply}</div>}
+      {!tasks && !ready && !progress && !running && !failed && !missing && reply && <div className="pmw-dock__answer">{reply}</div>}
+      {supplement && !tasks && !collapsed && <MaterialAudience key={writing.id} task={writing} />}
     </section>}
     <div className="pmw-dock__review" hidden={history || full || model || context || tasks} ref={reviewHost} />
     <div className="pm-ui-composer" hidden={full}>
@@ -244,8 +290,8 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
         ? <button type="button" className="pm-ui-context" aria-label={t.expandProgress} onClick={() => { setCollapsed(false); select('reply') }}>
           <PmAgentActivity state="running" label={t.generating} />
         </button>
-        : title && <button type="button" className="pm-ui-context" title={t.attachContext} aria-label={t.attachContext + ' · ' + title} aria-expanded={context && !history} onClick={() => select(context ? 'reply' : 'context')}><PmIcon name="document" /><span>{title}</span></button>}
-      <textarea ref={input} rows={1} value={draft} readOnly={pending} aria-label={t.ask} placeholder={hasMessages ? t.followUp : t.ask}
+        : title && <button type="button" className="pm-ui-context" title={t.attachContext} aria-label={t.attachContext + ' · ' + title} aria-expanded={context && !history} onClick={() => select(context ? 'reply' : 'context')}><PmIcon name="document" /><span>{writing ? t.contextFiles : checking && narrow ? t.thisPage : title}</span></button>}
+      <textarea ref={input} rows={1} value={pending && script.check ? '' : draft} readOnly={pending} aria-label={t.ask} placeholder={progress ? t.processing : writing || hasMessages ? t.followUp : t.ask}
         onChange={event => update(event.target.value)} onKeyDown={event => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !running) { event.preventDefault(); void send() }
         }} />
@@ -254,7 +300,7 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
         <PmIconButton small icon="tasks" label={t.tasks} aria-pressed={tasks && !history} onClick={() => select(tasks ? 'reply' : 'tasks')} />
       </div>
       <PmIconButton small icon="navigation" label={t.conversationHistory} aria-pressed={history} onClick={() => { setArchiveError(false); actions.toggleConversations() }} />
-      <PmIconButton small className="pm-ui-icon-button--send" icon={running ? 'stop' : 'send'} label={running ? t.stop : t.send} loading={pending} disabled={!!confirm || renaming !== undefined || (connecting && !missing)}
+      <PmIconButton small className="pm-ui-icon-button--send" icon={running ? 'stop' : 'send'} label={running ? t.stop : t.send} loading={pending} disabled={(preparing && !running) || !!confirm || renaming !== undefined || (connecting && !missing)}
         onClick={() => { if (running || draft.trim() || missing) void send(); else input.current?.focus() }} />
     </div>
     {full && <PmButton small icon="merge-panels" onClick={() => select('reply')}>{t.conversation}</PmButton>}

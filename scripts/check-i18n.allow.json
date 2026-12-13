@@ -1,4 +1,11 @@
 [
+  {"file": "packages/dsh/src/client/messages.ts", "key": "CLIENT_MESSAGES.scriptProgress[0]", "rule": "正在读取", "reason": "描述核对流程中读取已保存讲稿的操作，界面加载完成后才开始。"},
+  {"file": "packages/dsh/src/client/messages.ts", "key": "CLIENT_MESSAGES.materialProgress[0]", "rule": "正在读取", "reason": "描述写作流程中读取已保存文件清单的操作，区别于界面加载。"},
+  {"file": "packages/dsh/src/client/messages.ts", "key": "CLIENT_MESSAGES.chooseDepth", "rule": "讲解", "reason": "讲解深度指面向读者的内容难度，与配音无关。"},
+  {"file": "packages/dsh/src/client/messages.ts", "key": "CLIENT_MESSAGES.audienceQuestion", "rule": "讲解", "reason": "询问读者经验以确定正文的讲解深度。"},
+  {"file": "packages/dsh/src/client/messages.ts", "key": "CLIENT_MESSAGES.audienceNote", "rule": "讲解", "reason": "作者给模型的指令指定正文的讲解深度，未请求配音。"},
+  {"file": "packages/dsh/src/client/messages.ts", "key": "CLIENT_MESSAGES.scriptStages[1]", "rule": "Title Case", "reason": "Sentence case for a read-only progress stage."},
+  {"file": "packages/dsh/src/client/messages.ts", "key": "CLIENT_MESSAGES.chooseDepth", "rule": "Title Case", "reason": "Sentence case for the prompt adjacent to the Add Details button."},
   {"file": "packages/dsh/src/client/messages.ts", "key": "CLIENT_MESSAGES.modelSetup.names.deepseek", "rule": "same text", "reason": "Brand name of the model service, written the same in both languages (glossary section 1)."},
   {"file": "packages/cli/src/messages.ts", "key": "CLI_MESSAGES.olderFormat", "rule": "JSON", "reason": "CLI error names the old file lecture.json that presmium migrate renames; the word is the file extension, not an author-facing format name."},
   {"file": "packages/cli/src/messages.ts", "key": "CLI_MESSAGES.migrateHelp", "rule": "JSON", "reason": "CLI help of presmium migrate must name the old file lecture.json that it renames; the word is the file extension, not an author-facing format name."},

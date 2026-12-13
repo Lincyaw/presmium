@@ -87,7 +87,7 @@ const DOCUMENT_RESET = {
   diagnostics: undefined, isDiagnosticsUnavailable: false, isRepairingDiagnostics: false, diagnosticsRepairFailure: undefined,
   pointer: undefined, save: { kind: 'idle' },
   focus: [], isFocusPending: false, focusFailure: undefined,
-  review: undefined, reviewComment: undefined, acceptedScriptBase: undefined, history: undefined, outside: undefined, historyFailure: undefined, isHistoryBusy: false, askFailure: undefined,
+  review: undefined, materialWriting: undefined, reviewComment: undefined, acceptedScriptBase: undefined, history: undefined, outside: undefined, historyFailure: undefined, isHistoryBusy: false, askFailure: undefined,
   jobs: undefined, jobsFailure: undefined, jobPreparing: undefined,
   voiceoverJobs: undefined, voiceoverJobsFailure: undefined, voiceoverCacheRefresh: undefined,
   documentPeek: undefined,
@@ -416,7 +416,9 @@ export class Workbench {
   setAgentTurn(turn: import('./workbench-state.ts').AgentTurnState): void {
     if (this.#state.agentTurn === turn) return
     const fresh = turn === 'running' && !this.#state.review
-    this.#set({ agentTurn: turn, ...fresh ? { acceptedScriptBase: undefined } : {},
+    const writing = this.#state.materialWriting
+    const interrupted = writing?.stage === 'sent' && (turn === 'cancelled' || turn === 'failed') && !this.#state.review
+    this.#set({ agentTurn: turn, ...interrupted ? { materialWriting: undefined } : {}, ...fresh ? { acceptedScriptBase: undefined } : {},
       ...fresh && !this.#state.isAsking ? { reviewComment: undefined } : {} })
   }
 
@@ -526,9 +528,44 @@ export class Workbench {
       throw error
     }
     this.#record('document.materials', { 'presmium.document': id, 'presmium.files': added.join('\n') })
-    await this.tree.openPlace({ document: id })
-    const asked = await this.askAgent(this.#messages.materialsRequest(added, note), [])
-    return { document: id, asked }
+    const opened = await this.tree.openPlace({ document: id })
+    const unsent = { document: id, asked: false }
+    if (!opened || this.#state.document !== dir) return unsent
+    // Opening the document unmounts the file picker. The document now owns preparation.
+    const active = () => this.#state.materialWriting?.id === id && this.#state.document === dir
+    this.#set({ materialWriting: { id, directory: dir, stage: 'read' } })
+    try {
+      const saved = await this.client.readDocumentMaterials?.(dir)
+      if (!active()) return unsent
+      if (saved && added.some(file => !saved.files.includes(file))) throw new Error('document-materials-missing')
+      this.#set({ materialWriting: { ...this.#state.materialWriting!, stage: 'organize' } })
+      const target = await this.client.readDocument(dir)
+      if (!active()) return unsent
+      if (target.content.id !== id) throw new Error('document-identity-changed')
+      const task = this.#state.materialWriting!
+      const request = this.#messages.materialsRequest(added, [note, task.audience].filter(Boolean).join('\n'))
+      this.#set({ materialWriting: { ...task, stage: 'write', version: target.version } })
+      const asked = await this.askAgent(request, [])
+      if (active() && this.#state.materialWriting?.stage === 'write') {
+        this.#set({ materialWriting: asked ? { ...this.#state.materialWriting, stage: 'sent' } : undefined })
+      }
+      return { document: id, asked }
+    } catch {
+      if (active()) this.dismissMaterialWriting()
+      return unsent
+    }
+  }
+
+  dismissMaterialWriting(): void { this.#set({ materialWriting: undefined }) }
+
+  async supplementMaterials(audience: string): Promise<boolean> {
+    const task = this.#state.materialWriting
+    if (!task || task.directory !== this.#state.document || task.stage === 'accepted' || task.stage === 'write' || task.audience) return false
+    if (task.stage === 'sent' && !await this.askAgent(audience, [])) return false
+    const current = this.#state.materialWriting
+    if (current?.id !== task.id) return false
+    this.#set({ materialWriting: { ...current, audience } })
+    return true
   }
 
   /** Upgrades the workspace's documents to the current format, then refreshes the document list. */
@@ -1366,7 +1403,13 @@ export class Workbench {
       text = compose(places)
       const answer = await asker({ text, focus })
       asked({ 'presmium.ask.text': text, 'presmium.outcome': 'sent', 'dsh.session.id': answer?.session, 'dsh.request.id': answer?.request })
-      if (this.#state.document === document) this.#set({ isAsking: false, pointer: undefined, reviewComment: comment && answer?.session ? { ...comment, session: answer.session } : undefined })
+      if (this.#state.document === document) {
+        const writing = this.#state.materialWriting
+        this.#set({ isAsking: false, pointer: undefined,
+          reviewComment: comment && answer?.session ? { ...comment, session: answer.session } : undefined,
+          ...writing?.stage === 'write' && answer?.session ? { materialWriting: { ...writing, session: answer.session } } : {},
+        })
+      }
       this.#broadcast({ type: 'highlight', target: null })
       return true
     } catch (error) {

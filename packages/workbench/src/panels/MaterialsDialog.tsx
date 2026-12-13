@@ -45,7 +45,7 @@ export function MaterialsDialog({ onClose }: { onClose(): void }) {
     try {
       const { asked } = await workbench.writeFromMaterials(files, note, pending.signal)
       onClose()
-      workbench.tree.toast(asked ? tt.materialsSent : tt.materialsNotSent)
+      if (!asked) workbench.tree.toast(tt.materialsNotSent)
     } catch (error) {
       if (pending.signal.aborted) return
       setFailure(error instanceof WorkspaceServerError && error.status === 413 ? tt.materialsLimit(DOCUMENT_MATERIALS_MAX_FILES, MEBIBYTES) : tt.materialsFailed)

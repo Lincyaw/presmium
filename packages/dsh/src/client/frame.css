@@ -563,3 +563,12 @@ html:not([data-pmw-coding-view]) [data-composer-dock] {
 .pmw-dock__context { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pm-space-2); }
 .pmw-dock__choices { display: flex; gap: var(--pm-space-1); flex-wrap: wrap; }
 .pmw-dock__context .pmw-dock__line { flex-wrap: wrap; }
+
+.pmw-dock__supplement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pm-space-2);
+  margin-block-start: var(--pm-space-2);
+  max-width: var(--pm-popover-max-width);
+  overflow-wrap: anywhere;
+}

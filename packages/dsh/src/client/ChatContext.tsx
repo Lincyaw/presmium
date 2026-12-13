@@ -91,6 +91,8 @@ export function ChatContext({ close, apply }: { close(): void, apply(value: stri
         <input type="file" hidden multiple ref={upload} onChange={event => { void addFiles(Array.from(event.target.files ?? [])); event.target.value = '' }} />
         <PmButton small variant="text" icon="upload" disabled={busy} onClick={() => upload.current?.click()}>{t.contextAdd}</PmButton>
       </>}
+      {group === 'contextPage' && content?.sections[page]?.stepOrder.some(id => content.steps[id]?.narrationIds.length) &&
+        <PmButton small variant="text" icon="search" onClick={() => apply([t.checkRequest, ...parts].join('\n'))}>{t.scriptCheck}</PmButton>}
       <span>{t.contextEdited} {parts.length}</span>
       <PmButton small onClick={close}>{t.cancelChat}</PmButton>
       <PmButton small variant="primary" disabled={busy || !parts.length} onClick={() => apply(parts.join('\n'))}>{t.contextApply}</PmButton>
