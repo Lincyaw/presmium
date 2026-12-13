@@ -1089,6 +1089,9 @@ importers:
       '@lincyaw/cli':
         specifier: workspace:*
         version: link:../cli
+      '@lincyaw/design':
+        specifier: workspace:*
+        version: link:../design
       '@lincyaw/kernel':
         specifier: workspace:*
         version: link:../kernel
@@ -1129,9 +1132,6 @@ importers:
       '@deepseek-ai/dsh-util-workspace-path':
         specifier: 0.2.3-alpha.2
         version: 0.2.3-alpha.2(@deepseek-ai/cordis@4.2.0-alpha.1)
-      '@lincyaw/design':
-        specifier: workspace:*
-        version: link:../design
       '@lincyaw/workbench':
         specifier: workspace:*
         version: link:../workbench

@@ -95,6 +95,7 @@
     "@deepseek-ai/dsh-fs-sandbox": "0.2.3-alpha.2",
     "@deepseek-ai/dsh-working-directory": "0.2.3-alpha.2",
     "@lincyaw/cli": "workspace:*",
+    "@lincyaw/design": "workspace:*",
     "@lincyaw/kernel": "workspace:*",
     "@lincyaw/mcp": "workspace:*",
     "@lincyaw/skills": "workspace:*",
@@ -113,7 +114,6 @@
   "devDependencies": {
     "@deepseek-ai/dsh": "0.2.3-alpha.2",
     "@deepseek-ai/dsh-util-workspace-path": "0.2.3-alpha.2",
-    "@lincyaw/design": "workspace:*",
     "@lincyaw/workbench": "workspace:*",
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
