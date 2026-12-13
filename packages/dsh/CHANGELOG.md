@@ -1,5 +1,16 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.186
+
+### Patch Changes
+
+- 2f7cdd0: 将启动页面使用的设计组件列为运行时依赖，修复独立安装或全局安装后 Studio 工作台无法加载的问题。
+- @lincyaw/cli@1.0.0-rc.187
+  - @lincyaw/design@1.0.0-rc.187
+  - @lincyaw/kernel@1.0.0-rc.187
+  - @lincyaw/mcp@1.0.0-rc.187
+  - @lincyaw/skills@1.0.0-rc.187
+
 ## 0.2.0-rc.185
 
 ### Patch Changes

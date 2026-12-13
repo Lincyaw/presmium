@@ -1,5 +1,11 @@
 # @lincyaw/classroom-server
 
+## 1.0.0-rc.187
+
+### Patch Changes
+
+- @lincyaw/kernel@1.0.0-rc.187
+
 ## 1.0.0-rc.186
 
 ### Patch Changes
