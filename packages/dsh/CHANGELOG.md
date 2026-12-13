@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.182
+
+### Patch Changes
+
+- f80c27d: Compare original and proposed passages in the assistant bar, inspect file diffs, and replay short number swaps described in a script. Rename the current chat from history and reopen background progress from the composer.
+- @lincyaw/cli@1.0.0-rc.183
+  - @lincyaw/kernel@1.0.0-rc.183
+  - @lincyaw/mcp@1.0.0-rc.183
+  - @lincyaw/skills@1.0.0-rc.183
+
 ## 0.2.0-rc.181
 
 ### Patch Changes
