@@ -1,5 +1,13 @@
 # @lincyaw/server
 
+## 1.0.0-rc.179
+
+### Patch Changes
+
+- @lincyaw/compiler@1.0.0-rc.179
+  - @lincyaw/kernel@1.0.0-rc.179
+  - @lincyaw/mcp@1.0.0-rc.179
+
 ## 1.0.0-rc.178
 
 ### Patch Changes

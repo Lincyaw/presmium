@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.178
+
+### Patch Changes
+
+- 68623a3: 窄屏上模型连接失败时，改用带操作名称的重发与设置图标，给提示文字留出空间。
+- @lincyaw/cli@1.0.0-rc.179
+  - @lincyaw/kernel@1.0.0-rc.179
+  - @lincyaw/mcp@1.0.0-rc.179
+  - @lincyaw/skills@1.0.0-rc.179
+
 ## 0.2.0-rc.177
 
 ### Patch Changes
