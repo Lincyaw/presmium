@@ -14,14 +14,20 @@ export function useDocumentLinks(): { links: Links, retry(): void } {
   const [links, setLinks] = useState<Links>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
-    if (!id) return
+    if (!id) { setLinks({ state: 'unavailable' }); return }
     if (!workbench.client.readDocumentLinks) { setLinks({ state: 'unavailable' }); return }
     const controller = new AbortController()
     setLinks(current => current.state === 'ready' && current.links.document === id ? current : { state: 'loading' })
-    workbench.client.readDocumentLinks(id, controller.signal).then(answer => setLinks({ state: 'ready', links: answer }), () => { if (!controller.signal.aborted) setLinks({ state: 'failed' }) })
+    const failed = () => { if (!controller.signal.aborted) setLinks({ state: 'failed' }) }
+    workbench.client.readDocumentLinks(id, controller.signal).then(answer => {
+      if (controller.signal.aborted) return
+      if (answer?.document !== id || !Array.isArray(answer.incoming) || !Array.isArray(answer.outgoing)) return failed()
+      setLinks({ state: 'ready', links: answer })
+    }, failed)
     return () => controller.abort()
   }, [workbench, id, version, tree, attempt])
-  return { links, retry: () => setAttempt(n => n + 1) }
+  const current: Links = links.state === 'ready' && links.links.document !== id ? { state: 'loading' } : links
+  return { links: current, retry: () => setAttempt(n => n + 1) }
 }
 
 /** The places one document cites this one, together, in the order the service gives them. */
@@ -108,6 +114,7 @@ export function ReferencesSummary() {
   const t = useTreeMessages()
   const read = useDocumentLinks()
   const links = read.links
+  if (links.state === 'failed') return <ReferencesView read={read} />
   if (links.state !== 'ready') return null
   return (
     <details className="pmw-references-summary">

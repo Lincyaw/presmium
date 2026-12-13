@@ -48,7 +48,7 @@ export class WorkspaceServerError extends Error {
 
 /** Only transport metadata is observed; request content, headers and query values remain private. */
 export interface WorkspaceRequestEvent {
-  /** A failed `fallback` attempt delegates final feedback to its individual reads. */
+  /** A failed `fallback` attempt delegates feedback to individual reads or the caller's retry UI. */
   kind: 'start' | 'failure' | 'recovery' | 'cancel' | 'fallback'
   requestId: number
   path: string
@@ -272,7 +272,12 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
   }
   const call = async <T>(address: string, init?: RequestInit, feedbackOwner?: WorkspaceRequestEvent['feedbackOwner'], failureMode?: 'fallback'): Promise<T> => {
     const response = await observedFetch(address, init, feedbackOwner, failureMode)
-    const data = await response.json().catch(() => ({})) as T & ErrorAnswer
+    // Cancellation can arrive after the headers, while the JSON body is still streaming.
+    const data = await response.json().catch(error => {
+      init?.signal?.throwIfAborted()
+      if (response.ok && response.status !== 204 && response.status !== 205) throw error
+      return {}
+    }) as T & ErrorAnswer
     if (!response.ok) {
       const error = new WorkspaceServerError(response.status, data)
       if (response.status >= 500 && !isRetryLater(response)) observedFailures.add(error)
@@ -453,7 +458,7 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
     migrateWorkspace: () => call(url('workspace/migrate'), { method: 'POST' }),
     readTree: signal => call(url('tree'), { signal }),
     operateTree: (operation, signal) => post(url('tree/operation'), operation, signal),
-    readDocumentLinks: (id, signal) => call(url('document/links', undefined, { id }), { signal }),
+    readDocumentLinks: (id, signal) => call(url('document/links', undefined, { id }), { signal }, undefined, 'fallback'),
     searchDocuments: (q, limit = 20, signal) => call(url('documents/search', undefined, { q, limit: String(limit) }), { signal }),
     readDocumentPreview: (target, signal) => call(url('document/preview', undefined, { id: target.document, ...target.section ? { section: target.section } : {}, ...target.block ? { block: target.block } : {} }), { signal }),
     readEmbedSource: (source, signal) => signal ? readEmbed(source.document, source.block, signal) : queuedEmbed(source.document, source.block),
