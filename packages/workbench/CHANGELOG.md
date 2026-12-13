@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.192
+
+### Patch Changes
+
+- 60e132b: 用相对工作区的路径标明目标文稿和来源材料，修复 AI 写作和手动附加材料时无法定位子目录文件的问题。
+- @lincyaw/design@1.0.0-rc.189
+  - @lincyaw/kernel@1.0.0-rc.189
+
 ## 0.2.0-rc.191
 
 ### Patch Changes

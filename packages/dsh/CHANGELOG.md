@@ -1,5 +1,16 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.188
+
+### Patch Changes
+
+- 60e132b: 用相对工作区的路径标明目标文稿和来源材料，修复 AI 写作和手动附加材料时无法定位子目录文件的问题。
+- @lincyaw/cli@1.0.0-rc.189
+  - @lincyaw/design@1.0.0-rc.189
+  - @lincyaw/kernel@1.0.0-rc.189
+  - @lincyaw/mcp@1.0.0-rc.189
+  - @lincyaw/skills@1.0.0-rc.189
+
 ## 0.2.0-rc.187
 
 ### Patch Changes
