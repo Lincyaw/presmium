@@ -273,13 +273,19 @@ export class TreeOperations {
       case 'duplicate': {
         const original = this.#live(operation.id)
         const english = (effectiveContent(this.#options.config, original.dir, this.#read(original.dir)).metadata.lang ?? '').startsWith('en')
-        const title = [...`${original.title}${english ? ' (copy)' : ' 副本'}`].slice(0, TITLE_MAX).join('')
+        if (operation.parent != null) this.#live(operation.parent)
+        const title = operation.title !== undefined ? this.#title(operation.title) : [...`${original.title}${english ? ' (copy)' : ' 副本'}`].slice(0, TITLE_MAX).join('')
         const dir = this.#freshDir(title)
         return this.#run('duplicate', [dir], member, origin, async (journal) => {
           const id = freshDocumentId(new Set(index.scan().documents.keys()))
           makeDocumentDir(this.#root, dir)
           await journal.created(dir)
           await this.#options.writer.copy(original.dir, dir, id, title)
+          if (operation.parent !== undefined && operation.parent !== original.placement.parent) {
+            const document = this.#read(dir)
+            document.placement = { parent: operation.parent, rank: this.#rankAfter(operation.parent, null) }
+            await this.#write(journal, dir, document)
+          }
           return { summary: `Duplicate document ${original.title}`, body: `Folder: ${dir}`, documents: [id], created: id }
         })
       }

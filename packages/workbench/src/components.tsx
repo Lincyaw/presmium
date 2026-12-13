@@ -86,6 +86,17 @@ export interface SearchListItem {
   icon?: IconName
   disabled?: boolean
 }
+/** One mutually exclusive choice with a short description and keyboard navigation. */
+export function PmOptionCards({ label, items, value, onChange, disabled }: { label: string, items: readonly SearchListItem[], value: string, onChange(value: string): void, disabled?: boolean }) {
+  return <RadioGroup.Root aria-label={label} className="pm-ui-option-cards" orientation="vertical" value={value} onValueChange={onChange} disabled={disabled}>
+    {items.map(item => <RadioGroup.Item key={item.value} value={item.value} disabled={disabled || item.disabled} className="pm-ui-account-row" data-current={value === item.value || undefined}>
+      {item.icon && <PmIcon name={item.icon} />}
+      <span>{item.label}{item.description && <span className="pm-ui-card__hint">{item.description}</span>}</span>
+      {value === item.value && <PmIcon name="check" />}
+    </RadioGroup.Item>)}
+  </RadioGroup.Root>
+}
+
 export interface SearchListProps {
   label: string
   searchLabel: string
@@ -322,7 +333,7 @@ const placementOf = (placement: PopoverPlacement) => ({ side: placement.startsWi
 export const PmDialogActionsContext = createContext<ReactNode>(undefined)
 const PmDialogLayerContext = createContext(false)
 
-export function PmDialog({ open, label, closeLabel, name, actions, description, footer, busy, onClose, onOpenAutoFocus, onCloseAutoFocus, children }: { open: boolean, label: string, closeLabel: string, name?: string, actions?: ReactNode, description?: string, footer?: ReactNode, busy?: boolean, onClose(): void, onOpenAutoFocus?(event: Event): void, onCloseAutoFocus?(event: Event): void, children?: ReactNode }) {
+export function PmDialog({ open, label, closeLabel, compact, name, actions, description, footer, busy, onClose, onOpenAutoFocus, onCloseAutoFocus, children }: { open: boolean, label: string, closeLabel: string, compact?: boolean, name?: string, actions?: ReactNode, description?: string, footer?: ReactNode, busy?: boolean, onClose(): void, onOpenAutoFocus?(event: Event): void, onCloseAutoFocus?(event: Event): void, children?: ReactNode }) {
   const id = useId()
   const hostActions = useContext(PmDialogActionsContext)
   // A descendant's React autoFocus runs before Radix's open-focus event.
@@ -340,7 +351,7 @@ export function PmDialog({ open, label, closeLabel, name, actions, description, 
     <Dialog.Root open={open} modal onOpenChange={next => { if (!next && !busy) onClose() }}>
       <Dialog.Portal>
         <Dialog.Overlay className="pm-ui-dialog-overlay" />
-        <Dialog.Content className={cls('pm-ui-dialog', 'pm-ui', !children && Boolean(footer) && 'pm-ui-confirm__panel', name && `${name}__panel`)} data-pm-dialog={id} data-density="regular" aria-modal="true" aria-busy={busy || undefined} {...description ? {} : { 'aria-describedby': undefined }} onInteractOutside={event => event.preventDefault()} onEscapeKeyDown={event => { event.stopPropagation(); if (busy) event.preventDefault() }} onOpenAutoFocus={event => {
+        <Dialog.Content className={cls('pm-ui-dialog', 'pm-ui', compact && 'pm-ui-dialog--compact', !children && Boolean(footer) && 'pm-ui-confirm__panel', name && `${name}__panel`)} data-pm-dialog={id} data-density="regular" aria-modal="true" aria-busy={busy || undefined} {...description ? {} : { 'aria-describedby': undefined }} onInteractOutside={event => event.preventDefault()} onEscapeKeyDown={event => { event.stopPropagation(); if (busy) event.preventDefault() }} onOpenAutoFocus={event => {
           onOpenAutoFocus?.(event)
           if (event.defaultPrevented || !(event.target instanceof HTMLElement)) return
           const panel = event.target

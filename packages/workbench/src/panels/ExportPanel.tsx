@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { CompileJob, OutputTarget } from '@lincyaw/kernel'
 import type { IconName } from '@lincyaw/design'
-import { PmBadge, PmButton, PmDialog, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPanelHeader } from '../components.tsx'
+import { PmBadge, PmButton, PmDialog, PmEmpty, PmIcon, PmOptionCards, PmNotice, PmSkeleton } from '../components.tsx'
 import { useMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { VoiceoverDialog } from './VoiceoverDialog.tsx'
 import { downloadUrl } from '../jobs.ts'
 import { failureReason, jobFailure, outputLabel, timeAgo } from '../messages.ts'
 
@@ -11,7 +12,7 @@ const SHOWN = new Set(['text/html', 'application/pdf'])
 const isVideo = (type: string | undefined) => type?.startsWith('video/') === true
 
 // What most authors export, in this order; every other form is under More Formats with a line on what it is.
-const PRIMARY = ['web', 'pdf', 'pptx', 'video']
+const PRIMARY = ['pdf', 'video', 'web', 'notebook', 'pptx']
 
 const TONES: Record<CompileJob['state'], 'neutral' | 'accent' | 'ok' | 'warn' | 'danger'> = { queued: 'neutral', running: 'accent', done: 'ok', failed: 'danger', cancelled: 'warn' }
 
@@ -23,11 +24,10 @@ function iconOf(target: string): IconName {
   return 'export'
 }
 
-/**
- * Making the document into files, as Word's Export: what it can be made into, each a button, and what was made, by the
- * author or the AI, newest first, with its progress, its log, and the file to open, play or download.
- */
-export function ExportPanel({ documentOnly = false, embedded = false, onClose }: { documentOnly?: boolean, embedded?: boolean, onClose(): void }) {
+/** The editor and the production workspace use the same export dialog and job history. */
+export function ExportPanel({ initial = 'pdf', onClose }: { initial?: string, onClose(): void }) {
+  const [target, setTarget] = useState(initial)
+  const [history, setHistory] = useState(false)
   const t = useMessages()
   const workbench = useWorkbench()
   const document = useWorkbenchState(state => state.document)
@@ -38,6 +38,18 @@ export function ExportPanel({ documentOnly = false, embedded = false, onClose }:
   const preparing = useWorkbenchState(state => state.jobPreparing)
   const locale = useWorkbenchState(state => state.locale)
   const [playing, setPlaying] = useState<CompileJob>()
+  const [review, setReview] = useState<string>()
+  const submit = (id: string) => {
+    setReview(undefined)
+    setHistory(true)
+    void workbench.startJob(id)
+  }
+  const start = (id: string) => {
+    const content = source?.content
+    const step = content?.sectionOrder.flatMap(page => content.sections[page]?.stepOrder ?? [])[0]
+    if (id === 'video' && step) setReview(step)
+    else submit(id)
+  }
   const labelOf = (target: Pick<OutputTarget, 'id' | 'label'>) => outputLabel(t, locale, target)
   const targets = answer?.targets ?? []
   const jobs = answer?.jobs ?? []
@@ -45,44 +57,40 @@ export function ExportPanel({ documentOnly = false, embedded = false, onClose }:
   const busy = (id: string) => jobs.some(job => job.target === id && (job.state === 'queued' || job.state === 'running'))
   const primary = PRIMARY.flatMap(id => targets.filter(target => target.id === id))
   const more = targets.filter(target => !PRIMARY.includes(target.id))
-  const button = (target: OutputTarget, describedBy?: string) => (
-    <PmButton small loading={preparing?.target === target.id} icon={iconOf(target.id)} aria-label={t.makeOutput(labelOf(target))} aria-describedby={describedBy} disabled={busy(target.id) || preparing !== undefined} onClick={() => void workbench.startJob(target.id)}>{labelOf(target)}</PmButton>
-  )
+  const choices = [...primary, ...more]
+  const selected = choices.find(item => item.id === target) ?? choices[0]
+  const card = (item: OutputTarget) => ({ value: item.id, label: labelOf(item), icon: iconOf(item.id), description: t.outputHints[item.id], disabled: busy(item.id) })
+  const title = source?.content?.metadata.title
   return (
-    <section className="pmw-pane" aria-labelledby={embedded ? undefined : 'pmw-export-title'} aria-label={embedded ? t.exportPane : undefined}>
-      {!embedded && <PmPanelHeader className="pmw-pane__header" titleId="pmw-export-title" title={documentOnly ? t.documentExport : t.exportPane} actions={<PmIconButton small icon="close" label={t.close} onClick={onClose} />} />}
+    <PmDialog open compact label={history ? t.outputsList : title ? t.exportTitle(title) : t.exportPane} closeLabel={t.close} onClose={onClose}
+      description={history ? title : t.backgroundExport}
+      footer={<>
+        <PmButton small icon={history ? 'plus' : 'history'} disabled={Boolean(preparing)} onClick={() => setHistory(!history)}>{history ? t.newExport : t.outputsList}</PmButton>
+        <PmButton small onClick={onClose}>{history ? t.close : t.cancel}</PmButton>
+        {!history && selected && <PmButton small icon="export" variant="primary" disabled={busy(selected.id) || Boolean(preparing)} onClick={() => start(selected.id)}>{t.makeOutput(labelOf(selected))}</PmButton>}
+      </>}>
+      <div className="pmw-operation">
       {failure && <PmNotice tone="danger">{t.outputFailed(t.jobFailureReasons[failure] ?? failureReason(t, failure))}</PmNotice>}
       {preparing && <PmNotice>{preparing.canCancel ? t.outputConfirmingSave : t.outputStarting} {preparing.canCancel && <PmButton small onClick={() => workbench.cancelJobPreparation()}>{t.cancelOutput}</PmButton>}</PmNotice>}
-      {!embedded && <h3 id="pmw-export-make" className="pmw-export__subtitle">{t.makeLabel}</h3>}
-      <ul className="pmw-export__targets" aria-labelledby={embedded ? undefined : 'pmw-export-make'} aria-label={embedded ? t.makeLabel : undefined}>
-        {primary.map(target => <li key={target.id}>{button(target)}</li>)}
-      </ul>
-      {more.length > 0 && (
-        <details className="pmw-export__more" open={primary.length === 0 || undefined}>
+      {!answer && !failure && <PmSkeleton shape="list" label={t.exportLoading} />}
+      {!history && selected && <>
+        <PmOptionCards label={t.makeLabel} items={primary.map(card)} value={selected.id} onChange={setTarget} disabled={Boolean(preparing)} />
+        {more.length > 0 && <details open={!primary.length || !PRIMARY.includes(selected.id) || undefined}>
           <summary>{t.moreFormats}</summary>
-          <ul className="pmw-export__formats">
-            {more.map(target => {
-              const hint = t.outputHints[target.id]
-              return (
-                <li key={target.id}>
-                  {button(target, hint ? `pmw-export-hint-${target.id}` : undefined)}
-                  {hint && <span id={`pmw-export-hint-${target.id}`} className="pmw-export__hint">{hint}</span>}
-                </li>
-              )
-            })}
-          </ul>
-        </details>
-      )}
-      <h3 className="pmw-export__subtitle">{t.outputsList}</h3>
-      {jobs.length === 0
+          <PmOptionCards label={t.moreFormats} items={more.map(card)} value={selected.id} onChange={setTarget} disabled={Boolean(preparing)} />
+        </details>}
+      </>}
+      {history && answer && (jobs.length === 0
         ? <PmEmpty icon="export">{t.noOutputs}</PmEmpty>
         : (
             <ol className="pmw-jobs">
-              {jobs.map(job => <JobItem key={job.id} job={job} label={label(job.target)} current={Boolean(!source?.error && !source?.loading && !source?.dirty && !source?.saving && !source?.composing && !source?.restored && job.source && job.source.version === source?.version && job.source.fingerprint === source?.fingerprint)} onPlay={() => setPlaying(job)} />)}
+              {jobs.map(job => <JobItem key={job.id} job={job} retry={!busy(job.target) && !preparing && targets.some(target => target.id === job.target) ? () => start(job.target) : undefined} label={label(job.target)} current={Boolean(!source?.error && !source?.loading && !source?.dirty && !source?.saving && !source?.composing && !source?.restored && job.source && job.source.version === source?.version && job.source.fingerprint === source?.fingerprint)} onPlay={() => setPlaying(job)} />)}
             </ol>
-          )}
+          ))}
+      {review && <VoiceoverDialog stepId={review} onClose={() => setReview(undefined)} onExport={() => submit('video')} />}
       <VideoDialog job={playing} label={playing ? label(playing.target) : ''} onClose={() => setPlaying(undefined)} />
-    </section>
+      </div>
+    </PmDialog>
   )
 }
 
@@ -101,13 +109,15 @@ export function VideoDialog({ job, label, onClose }: { job: CompileJob | undefin
   )
 }
 
-function JobItem({ job, label, current, onPlay }: { job: CompileJob, label: string, current: boolean, onPlay(): void }) {
+function JobItem({ job, label, current, onPlay, retry }: { retry?: () => void, job: CompileJob, label: string, current: boolean, onPlay(): void }) {
   const t = useMessages()
   const workbench = useWorkbench()
   const locale = useWorkbenchState(state => state.locale)
   const main = job.main && `${job.url}${job.main}`
   const name = workbench.tree.title(workbench.tree.idOf(job.document) ?? '')
-  const type = job.files.find(file => file.path === job.main)?.type
+  const [confirm, setConfirm] = useState(false)
+  const file = job.files.find(file => file.path === job.main)
+  const type = file?.type
   const progress = job.progress
   return (
     <li className="pmw-job" data-state={job.state}>
@@ -118,6 +128,7 @@ function JobItem({ job, label, current, onPlay }: { job: CompileJob, label: stri
           <PmBadge tone={TONES[job.state]}>{t.jobStates[job.state]}</PmBadge>
           <time dateTime={job.createdAt} title={new Date(job.createdAt).toLocaleString(locale)}>{timeAgo(job.createdAt, locale)}</time>
           {job.state === 'done' && <span>· {!job.source ? t.outputVersionUnknown : current ? t.currentContent : t.olderContent}</span>}
+          {job.state === 'done' && file && <span>· {file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + ' MiB' : Math.ceil(file.size / 1024) + ' KiB'}</span>}
           {job.state === 'done' && job.files.length > 1 && <span>· {t.outputFiles(job.files.length)}</span>}
         </p>
         {job.state === 'running' && progress && (
@@ -139,7 +150,14 @@ function JobItem({ job, label, current, onPlay }: { job: CompileJob, label: stri
           {job.state === 'done' && main && type && SHOWN.has(type) && <a className="pm-ui-button pm-ui-button--small" href={main} target="_blank" rel="noopener"><PmIcon name="external" size={14} />{t.openOutput}</a>}
           {job.state === 'done' && main && type !== 'text/html' && <a className="pm-ui-button pm-ui-button--small" href={downloadUrl(job, job.main!, name)}><PmIcon name="download" size={14} />{t.downloadOutput}</a>}
           {job.state === 'done' && job.archive && <a className="pm-ui-button pm-ui-button--small" href={downloadUrl(job, job.archive, name)}><PmIcon name="download" size={14} />{t.downloadArchive}</a>}
-          {job.canCancel !== false && (job.state === 'queued' || job.state === 'running') && <PmButton small onClick={() => void workbench.cancelJob(job.id)}>{t.cancelOutput}</PmButton>}
+          {retry && (job.state === 'failed' || job.state === 'cancelled') && <PmButton small onClick={retry}>{t.retry}</PmButton>}
+          {job.canCancel !== false && (job.state === 'queued' || job.state === 'running') && <>
+            <PmButton small onClick={() => setConfirm(true)}>{t.stopOutput}</PmButton>
+            {confirm && <PmDialog open label={t.stopTitle} description={t.stopHint} closeLabel={t.close} onClose={() => setConfirm(false)} footer={<>
+              <PmButton onClick={() => setConfirm(false)}>{t.keepOutput}</PmButton>
+              <PmButton variant="danger" onClick={() => { setConfirm(false); void workbench.cancelJob(job.id) }}>{t.stopOutput}</PmButton>
+            </>} />}
+          </>}
         </div>
       </div>
     </li>

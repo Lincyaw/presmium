@@ -18,6 +18,11 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
   let lastReport: string | undefined
   let stopPosition: (() => void) | undefined
   const failed = () => { fatal = true; send() }
+  // The browser delivers the deferred size notifications on the next frame. Keep the live preview mounted.
+  const onError = (event: ErrorEvent) => {
+    if (!event.error && (event.message === 'ResizeObserver loop completed with undelivered notifications.' || event.message === 'ResizeObserver loop limit exceeded')) return
+    failed()
+  }
   const send = () => {
     if (!enabled || !origin || window.parent === window || disposed) return
     const unavailable = root.querySelector('[data-status="failed"], [data-status="missing"], .pm-component-missing')
@@ -84,9 +89,9 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
   document.addEventListener('pointerdown', localIntent, true)
   document.addEventListener('keydown', localIntent, true)
   window.addEventListener('message', command)
-  window.addEventListener('error', failed)
+  window.addEventListener('error', onError)
   window.addEventListener('unhandledrejection', failed)
-  window.addEventListener('pagehide', () => { disposed = true; playback.dispose(); resize.disconnect(); mutations.disconnect(); stopErrors(); stopPosition?.(); document.removeEventListener('pointerdown', localIntent, true); document.removeEventListener('keydown', localIntent, true); window.removeEventListener('message', command); window.removeEventListener('error', failed); window.removeEventListener('unhandledrejection', failed) }, { once: true })
+  window.addEventListener('pagehide', () => { disposed = true; playback.dispose(); resize.disconnect(); mutations.disconnect(); stopErrors(); stopPosition?.(); document.removeEventListener('pointerdown', localIntent, true); document.removeEventListener('keydown', localIntent, true); window.removeEventListener('message', command); window.removeEventListener('error', onError); window.removeEventListener('unhandledrejection', failed) }, { once: true })
   return {
     async ready() {
       await new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))

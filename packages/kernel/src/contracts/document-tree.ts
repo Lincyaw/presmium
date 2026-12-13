@@ -106,7 +106,7 @@ export type TreeOperation =
   | { type: 'create', title: string, parent: DocumentId | null, after?: DocumentId | null }
   | { type: 'move', id: DocumentId, parent: DocumentId | null, after?: DocumentId | null }
   | { type: 'rename', id: DocumentId, title: string }
-  | { type: 'duplicate', id: DocumentId }
+  | { type: 'duplicate', id: DocumentId, title?: string, parent?: DocumentId | null }
   | { type: 'trash', id: DocumentId }
   | { type: 'restore', id: DocumentId }
   | { type: 'purge', id: DocumentId }

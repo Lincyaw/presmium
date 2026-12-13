@@ -234,13 +234,14 @@ export class DocumentTreeActions {
     if (this.#store.state.renamingDocument !== id) this.#store.set({ renamingDocument: id })
   }
 
-  async rename(id: string, title: string): Promise<void> {
-    await this.operate({ type: 'rename', id, title })
+  async rename(id: string, title: string): Promise<boolean> {
+    return Boolean(await this.operate({ type: 'rename', id, title }))
   }
 
-  async duplicate(id: string): Promise<void> {
-    const result = await this.operate({ type: 'duplicate', id })
+  async duplicate(id: string, options: { title?: string, parent?: string | null } = {}): Promise<boolean> {
+    const result = await this.operate({ type: 'duplicate', id, ...options })
     if (result?.created) this.toast(this.#t.duplicated(this.title(result.created) ?? ''))
+    return Boolean(result?.created)
   }
 
   async move(id: string, parent: string | null, after: string | null): Promise<void> {
@@ -256,11 +257,12 @@ export class DocumentTreeActions {
     this.toast(where === undefined ? this.#t.movedToTop(node.title) : this.#t.movedUnder(node.title, where), 'neutral', { label: this.#t.undo, run: () => void this.operate({ type: 'move', id, parent: before.parent, after: before.after }) })
   }
 
-  async trash(id: string): Promise<void> {
+  async trash(id: string): Promise<boolean> {
     const title = this.title(id) ?? ''
     const result = await this.operate({ type: 'trash', id })
-    if (!result) return
+    if (!result) return false
     this.toast(this.#t.trashed(title), 'neutral', { label: this.#t.undo, run: () => void this.restore(id) })
+    return true
   }
 
   /** Restores a document (with the children trashed along with it) and says where it went. */

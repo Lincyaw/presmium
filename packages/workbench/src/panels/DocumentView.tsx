@@ -41,6 +41,7 @@ const hasOpenLayer = () => document.querySelector('[role="dialog"], [role="alert
  */
 export function DocumentView({ reviewHost, onFocusMode, actionHost, active = true, framed = false, onBack, actions, historyRevisionAction }: { actionHost?: HTMLElement | null, reviewHost?: HTMLElement | null, onFocusMode?(focused: boolean): void, active?: boolean, framed?: boolean, onBack?(): void, actions?: ReactNode, historyRevisionAction?: HistoryRevisionAction }) {
   const workbench = useWorkbench()
+  const [exporting, setExporting] = useState(false)
   const [aside, setAside] = useState<DocumentAside | null>(null)
   const [workspace, setWorkspace] = useState<'document' | 'reading' | 'presentation' | 'production'>('document')
   const presenting = workspace === 'presentation', producing = workspace === 'production', reading = workspace === 'reading'
@@ -244,9 +245,10 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
         workbench.setMode('viewing')
         workbench.setWebView('present')
         setWorkspace('presentation')
-      })} onNavigation={() => setAside(current => isRail(current) ? null : 'outline')} onAside={next => setAside(current => (current === next ? null : next))} />
+      })} onNavigation={() => setAside(current => isRail(current) ? null : 'outline')} onAside={next => next === 'export' ? setExporting(true) : setAside(current => (current === next ? null : next))} />
   return (
     <div ref={container.ref} className="pmw-document" data-roomy={roomy || undefined} data-narrow={narrow || undefined} data-workspace={producing ? 'production' : presenting ? 'presentation' : reading ? 'reading' : 'content'} data-presenting={presenting || undefined} data-aside={aside ?? undefined} data-navigation={navigation || undefined}>
+      {exporting && <ExportPanel onClose={() => setExporting(false)} />}
       {reading && <PmToolbar variant="workspace" className="pmw-toolbar" label={t.commands}>
         <span className="pmw-toolbar__title">{t.readDocument}</span>
         <span className="pmw-spacer" />
@@ -272,7 +274,7 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
                 {aside === 'references' && <ReferencesPanel />}
                 {aside === 'comments' && <div ref={setCommentsPortal} />}
               </div>
-            </section> : aside === 'peek' ? peek && <DocumentPeekPanel target={peek} /> : aside === 'narration' ? <DocumentNarrationPanel onClose={() => setAside(null)} /> : aside === 'export' ? <ExportPanel documentOnly onClose={() => setAside(null)} /> : <HistoryPanel onClose={() => setAside(null)} revisionAction={historyRevisionAction} />}
+            </section> : aside === 'peek' ? peek && <DocumentPeekPanel target={peek} /> : aside === 'narration' ? <DocumentNarrationPanel onClose={() => setAside(null)} /> : <HistoryPanel onClose={() => setAside(null)} revisionAction={historyRevisionAction} />}
           </aside>
         )}
       </div>

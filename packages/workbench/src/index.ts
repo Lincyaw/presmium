@@ -11,7 +11,7 @@ export type { StepDurationDraft, StepDurationKey, StepTimingKey, StepTimingPatch
 export { useMessages, useTreeMessages, useWorkbench, useWorkbenchState, WorkbenchProvider } from './context.tsx'
 export { DOCUMENT_TREE_MESSAGES } from './tree-messages.ts'
 export type { DocumentTreeMessages } from './tree-messages.ts'
-export { DocumentBreadcrumb, SearchDialog, WorkbenchToast, WorkspaceSidebar } from './panels/WorkspaceSidebar.tsx'
+export { DocumentBreadcrumb, DocumentActionDialog, type DocumentAction, SearchDialog, WorkbenchToast, WorkspaceSidebar } from './panels/WorkspaceSidebar.tsx'
 export { DocumentTreeActions } from './document-tree.ts'
 export type { RecentDocument } from './document-tree.ts'
 export type { DocumentComment } from '@lincyaw/kernel'

@@ -21,7 +21,12 @@ export function treeOperationOf(body: unknown): TreeOperation | undefined {
     case 'create': return only('title', 'parent', 'after') && typeof body.title === 'string' && body.title.length <= 1000 && isPlace(body.parent) && after ? { type: 'create', title: body.title, parent: body.parent, ...body.after !== undefined ? { after: body.after as string | null } : {} } : undefined
     case 'move': return only('id', 'parent', 'after') && isId(body.id) && isPlace(body.parent) && after ? { type: 'move', id: body.id, parent: body.parent, ...body.after !== undefined ? { after: body.after as string | null } : {} } : undefined
     case 'rename': return only('id', 'title') && isId(body.id) && typeof body.title === 'string' && body.title.length <= 1000 ? { type: 'rename', id: body.id, title: body.title } : undefined
-    case 'duplicate': case 'trash': case 'restore': case 'purge': return only('id') && isId(body.id) ? { type: body.type, id: body.id } : undefined
+    case 'duplicate':
+      if (!only('id', 'title', 'parent') || !isId(body.id)) return undefined
+      if (body.title !== undefined && (typeof body.title !== 'string' || body.title.length > 1000)) return undefined
+      if (body.parent !== undefined && !isPlace(body.parent)) return undefined
+      return { type: 'duplicate', id: body.id, ...body.title !== undefined ? { title: body.title } : {}, ...body.parent !== undefined ? { parent: body.parent } : {} }
+    case 'trash': case 'restore': case 'purge': return only('id') && isId(body.id) ? { type: body.type, id: body.id } : undefined
     case 'embed-to-copy': return only('document', 'block') && isId(body.document) && isId(body.block) ? { type: 'embed-to-copy', document: body.document, block: body.block } : undefined
     default: return undefined
   }

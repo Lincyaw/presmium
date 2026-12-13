@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { hasRole } from '@lincyaw/kernel'
 import type { HistoryRevision } from '@lincyaw/kernel'
-import { PmBadge, PmButton, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPanelHeader } from '../components.tsx'
+import { PmBadge, PmButton, PmDialog, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPanelHeader } from '../components.tsx'
 import type { IconName } from '@lincyaw/design'
 import { useMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { timeAgo } from '../messages.ts'
@@ -34,6 +35,9 @@ export function HistoryPanel({ onClose, revisionAction }: HistoryPanelProps) {
   const locale = useWorkbenchState(state => state.locale)
   const memberId = useWorkbenchState(state => state.authoring?.member?.id)
   const drafts = source?.recoveryDrafts ?? []
+  const [selected, select] = useState<{ token: string, identity: string, version?: string }>()
+  const candidate = selected && selected.identity === source?.identity && selected.version === source.version
+    ? drafts.find(item => item.token === selected.token) : undefined
   const draftBusy = busy || readOnly || Boolean(source?.member && !hasRole(source.member, 'editor'))
     || !source?.identity || Boolean(source.loading || source.saving || source.composing || source.recovering)
   const revisions = history?.revisions ?? []
@@ -67,12 +71,28 @@ export function HistoryPanel({ onClose, revisionAction }: HistoryPanelProps) {
               </p>
             </div>
             <div className="pmw-version__actions">
-              <PmButton small disabled={draftBusy} onClick={() => { if (source?.identity) void workbench.recoverDocumentDraft(draft, source.identity) }}>{t.documentDraftRestore}</PmButton>
+              <PmButton small disabled={draftBusy} onClick={() => { if (source?.identity) select({ token: draft.token, identity: source.identity, version: source.version }) }}>{t.documentDraftRestore}</PmButton>
               <PmButton small disabled={draftBusy} onClick={() => { if (source?.identity) workbench.forgetDocumentDrafts([draft], source.identity) }}>{t.narrationDiscard}</PmButton>
             </div>
           </li>)}
         </ol>
       </section>}
+      {selected && <PmDialog open compact label={t.draftReview} closeLabel={t.close} onClose={() => select(undefined)}
+        footer={<>
+          <PmButton onClick={() => select(undefined)}>{candidate ? t.draftKeep : t.close}</PmButton>
+          {candidate && <PmButton variant="primary" disabled={draftBusy} onClick={() => {
+            select(undefined)
+            void workbench.recoverDocumentDraft(candidate, selected.identity)
+          }}>{t.documentDraftRestore}</PmButton>}
+        </>}>
+        {!candidate ? <PmNotice tone="warn">{t.documentDraftChanged}</PmNotice> : <div className="pmw-operation">
+          {candidate.preview ? <>
+            <div className="pm-ui-account-row"><PmIcon name="history" /><span>{t.draftSaved}<span className="pm-ui-card__hint">{candidate.preview.saved || '—'}</span></span></div>
+            <div className="pm-ui-account-row" data-current><PmIcon name="edit" /><span>{t.documentDrafts} · {timeAgo(new Date(candidate.updatedAt).toISOString(), locale)}<span className="pm-ui-card__hint">{candidate.preview.local || '—'}</span></span></div>
+          </> : <p>{t.draftNonText}</p>}
+          <p className="pmw-muted">{t.draftHint}</p>
+        </div>}
+      </PmDialog>}
       {drafts.length > 0 && <div className="pmw-history-group__header"><h3 className="pmw-pane__title">{t.historySavedVersions}</h3></div>}
       {changes.length === 0
         ? <PmEmpty icon="versions">{t.noHistory}</PmEmpty>

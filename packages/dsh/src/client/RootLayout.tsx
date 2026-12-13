@@ -1,7 +1,7 @@
 import { AssistantDock } from './AssistantDock.tsx'
 import { useStartupReady } from './startup.ts'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
-import { AgentActivityBar, DocumentBreadcrumb, DocumentView, HomePanel, PmDialog, PmDrawer, PmIcon, PmIconButton, PmMenu, SHORTCUTS, SPEECH_SETTINGS_MESSAGES, useTreeMessages, useWorkbenchState, WorkbenchApprovals, WorkbenchProvider, WorkbenchToast, WorkspaceSidebar } from '@lincyaw/workbench'
+import { AgentActivityBar, DocumentBreadcrumb, DocumentActionDialog, type DocumentAction, DocumentView, HomePanel, PmDialog, PmDrawer, PmIcon, PmIconButton, PmMenu, SHORTCUTS, SPEECH_SETTINGS_MESSAGES, useTreeMessages, useWorkbenchState, WorkbenchApprovals, WorkbenchProvider, WorkbenchToast, WorkspaceSidebar } from '@lincyaw/workbench'
 import type { Workbench } from '@lincyaw/workbench'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode, RefObject } from 'react'
@@ -154,6 +154,7 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
   const [commandHost, setCommandHost] = useState<HTMLDivElement | null>(null)
   const [focusMode, setFocusMode] = useState(false)
   const [reviewHost, setReviewHost] = useState<HTMLDivElement | null>(null)
+  const [actionDialog, setActionDialog] = useState<DocumentAction>()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const tt = useTreeMessages()
   const geometry = solveGeometry(info)
@@ -220,8 +221,9 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
     >
       <a className="pmw-frame__skip" href="#pmw-centre">{t.skip}</a>
       <PmDrawer open={narrow && drawerOpen} label={tt.tree} size="sidebar" onClose={() => setDrawerOpen(false)}>
-        <WorkspaceSidebar onHome={showHome} settings={{ label: t.settings, open: () => { setDrawerOpen(false); openSettings() } }} onNavigate={() => setDrawerOpen(false)} closeLabel={tt.closeSidebar} onClose={() => setDrawerOpen(false)} />
+        <WorkspaceSidebar onDocumentAction={setActionDialog} onHome={showHome} settings={{ label: t.settings, open: () => { setDrawerOpen(false); openSettings() } }} onNavigate={() => setDrawerOpen(false)} closeLabel={tt.closeSidebar} onClose={() => setDrawerOpen(false)} />
       </PmDrawer>
+      {actionDialog && <DocumentActionDialog {...actionDialog} onClose={() => setActionDialog(undefined)} />}
       <WorkbenchToast />
 
       <RuntimeDiagnosticsNotice workbench={workbench} />
@@ -235,7 +237,7 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
         {/* Collapsed, not hidden, on a wide screen: a hidden panel's box sits at the page's corner, and react-resizable-panels takes the gap from it to the centre (the activity bar) for a handle. */}
         <Panel id="sessions" panelRef={sidePanelRef} groupResizeBehavior="preserve-pixel-size" collapsible collapsedSize={0} defaultSize={info.sideWidth} minSize={narrow ? 0 : SIDE_MIN} maxSize={SIDE_MAX} className="pmw-frame__side-panel" hidden={narrow}>
           <div className="pmw-frame__sidebar" data-pmw-slot="sidebar" data-activity="documents" data-shown={sideShown || undefined}>
-            {!narrow && <WorkspaceSidebar onHome={showHome} settings={{ label: t.settings, open: openSettings }} />}
+            {!narrow && <WorkspaceSidebar onDocumentAction={setActionDialog} onHome={showHome} settings={{ label: t.settings, open: openSettings }} />}
           </div>
         </Panel>
         {sideShown && <Separator className="pmw-frame__handle" data-side="side" aria-label={t.resize} />}

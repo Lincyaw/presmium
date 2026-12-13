@@ -1,3 +1,4 @@
+import { UpgradeNotice } from './UpgradeNotice.tsx'
 import { createPortal } from 'react-dom'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -31,7 +32,6 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
   const importMessages = IMPORT_MESSAGES[locale]
   const [importing, setImporting] = useState(false)
   const [searching, setSearching] = useState(false)
-  const [upgrading, setUpgrading] = useState(false)
   const [writing, setWriting] = useState(false)
   const readOnly = workbench.client.capabilities?.readOnly === true
   const canImport = Boolean(answer?.git && !answer.single && workbench.client.importDocuments && !readOnly)
@@ -45,10 +45,6 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
   const shown = recent.filter(entry => tree.nodes[entry.id]).slice(0, 8)
   const { references: brokenReferences, embeds: brokenSynced } = attention ?? {}
   const create = () => void workbench.tree.create(null)
-  const upgrade = async () => {
-    setUpgrading(true)
-    try { workbench.tree.toast(tt.upgraded((await workbench.migrateWorkspace()).documents.length)) } catch { workbench.tree.toast(tt.operationFailed(tt.failureGeneric), 'danger') } finally { setUpgrading(false) }
-  }
   const commands = <>
     {actions}
     {canImport && <PmButton icon="upload" onClick={() => setImporting(true)}>{importMessages.title}</PmButton>}
@@ -79,10 +75,10 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
           <p className="pm-ui-card__hint">{tt.importHint}</p>
         </PmCard></li>}
       </ul>}
-      {(pending > 0 || issues.length > 0 || brokenReferences || brokenSynced) && <>
+      {(answer?.migration || issues.length > 0 || brokenReferences || brokenSynced) && <>
         <div className="pmw-home__heading-row"><h2 className="pmw-home__heading">{tt.needsAttention}</h2></div>
         <div className="pmw-workspace-home__attention">
-          {pending > 0 && workbench.client.migrateWorkspace && <PmNotice tone="warn" action={<PmButton small loading={upgrading} onClick={() => void upgrade()}>{tt.upgrade}</PmButton>}>{tt.upgradePending(pending)}</PmNotice>}
+          <UpgradeNotice />
           {issues.length > 0 && <PmNotice tone="warn" action={<PmButton small onClick={() => void workbench.tree.openPlace({ document: issues[0]!.id })}>{tt.show}</PmButton>}>{tt.treeIssues(issues.length)}</PmNotice>}
           {brokenReferences && <PmNotice tone="warn" action={<PmButton small onClick={() => void workbench.tree.openPlace(brokenReferences.first)}>{tt.show}</PmButton>}>{tt.brokenReferences(brokenReferences.places, brokenReferences.documents)}</PmNotice>}
           {brokenSynced && <PmNotice tone="warn" action={<PmButton small onClick={() => void workbench.tree.openPlace(brokenSynced.first)}>{tt.show}</PmButton>}>{tt.brokenSynced(brokenSynced.places, brokenSynced.documents)}</PmNotice>}

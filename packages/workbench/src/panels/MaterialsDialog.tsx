@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DOCUMENT_MATERIALS_MAX_BYTES, DOCUMENT_MATERIALS_MAX_FILES } from '@lincyaw/kernel'
-import { PmButton, PmDialog, PmNotice, PmTextarea } from '../components.tsx'
+import { PmButton, PmDialog, PmIcon, PmIconButton, PmNotice, PmTextarea } from '../components.tsx'
 import { useMessages, useTreeMessages, useWorkbench } from '../context.tsx'
 import { WorkspaceServerError } from '../workspace-client.ts'
 
@@ -23,10 +23,20 @@ export function MaterialsDialog({ onClose }: { onClose(): void }) {
   const controller = useRef<AbortController>()
   useEffect(() => () => controller.current?.abort(), [])
   const select = (list: FileList | null) => {
-    const selected = [...list ?? []]
-    if (selected.length > DOCUMENT_MATERIALS_MAX_FILES || selected.reduce((sum, file) => sum + file.size, 0) > DOCUMENT_MATERIALS_MAX_BYTES) {
-      setFailure(tt.materialsLimit(DOCUMENT_MATERIALS_MAX_FILES, MEBIBYTES)); setFiles([])
-    } else { setFiles(selected); setFailure(undefined) }
+    const selected = files.slice()
+    let total = selected.reduce((sum, file) => sum + file.size, 0)
+    let rejected = false
+    for (const next of list ?? []) {
+      if (selected.some(file => file.name === next.name && file.lastModified === next.lastModified && file.size === next.size)) continue
+      if (selected.length >= DOCUMENT_MATERIALS_MAX_FILES || total + next.size > DOCUMENT_MATERIALS_MAX_BYTES) {
+        rejected = true
+        continue
+      }
+      total += next.size
+      selected.push(next)
+    }
+    setFiles(selected)
+    setFailure(rejected ? tt.materialsLimit(DOCUMENT_MATERIALS_MAX_FILES, MEBIBYTES) : undefined)
   }
   const submit = async () => {
     if (working || !files.length) return
@@ -43,7 +53,7 @@ export function MaterialsDialog({ onClose }: { onClose(): void }) {
     }
   }
   return (
-    <PmDialog open label={tt.fromMaterials} closeLabel={t.close} name="pmw-operation" busy={working} onClose={onClose}>
+    <PmDialog open compact label={tt.fromMaterials} closeLabel={t.close} name="pmw-operation" busy={working} onClose={onClose}>
       <form className="pmw-operation" onSubmit={(event) => { event.preventDefault(); void submit() }}>
         <p>{tt.materialsDescription}</p>
         <p className="pmw-muted">{tt.materialsLimits(DOCUMENT_MATERIALS_MAX_FILES, MEBIBYTES)}</p>
@@ -53,7 +63,11 @@ export function MaterialsDialog({ onClose }: { onClose(): void }) {
         </div>
         {files.length > 0 && <>
           <p>{tt.materialsSelected(files.length)}</p>
-          <ul className="pmw-materials__files">{files.map((file, index) => <li key={`${file.name}-${index}`}>{file.name}</li>)}</ul>
+          <ul className="pmw-materials__files">{files.map((file, index) => <li key={`${file.name}-${index}`} className="pm-ui-account-row">
+            <PmIcon name={file.type.startsWith('image/') ? 'image' : 'document'} />
+            <span>{file.name}<span className="pm-ui-card__hint">{file.size >= 1 << 20 ? (file.size / (1 << 20)).toFixed(1) + ' MiB' : Math.ceil(file.size / 1024) + ' KiB'}</span></span>
+            <PmIconButton small icon="close" label={tt.removeMaterial(file.name)} disabled={working} onClick={() => { setFiles(files.filter((_, at) => at !== index)); setFailure(undefined) }} />
+          </li>)}</ul>
         </>}
         <PmTextarea label={tt.materialsNote} placeholder={tt.materialsNotePlaceholder} rows={3} value={note} disabled={working} maxLength={2000} onChange={event => setNote(event.target.value)} />
         {failure && <PmNotice tone="danger">{failure}</PmNotice>}

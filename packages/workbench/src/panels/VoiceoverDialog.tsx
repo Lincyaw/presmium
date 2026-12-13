@@ -34,7 +34,7 @@ function coversScope(job: VoiceScope, selected: VoiceScope): boolean {
  * Visible author jobs use acknowledged source versions; polling never starts generation. It opens on the whole
  * document, the scope of the voice chosen for it; a narrower scope is a choice in the dialog.
  */
-export function VoiceoverDialog({ stepId, onClose }: { stepId: string, onClose(): void }) {
+export function VoiceoverDialog({ stepId, onClose, onExport }: { stepId: string, onClose(): void, onExport?(): void }) {
   const workbench = useWorkbench(), locale = useWorkbenchState(state => state.locale), t = VOICE_MESSAGES[locale]
   const source = useWorkbenchState(state => state.authoring)
   const serviceVersion = useWorkbenchState(state => state.voiceServiceVersion)
@@ -48,11 +48,13 @@ export function VoiceoverDialog({ stepId, onClose }: { stepId: string, onClose()
   const life = useRef<AbortController>(), read = useRef<AbortController>(), mutation = useRef<AbortController>(), generation = useRef(0), starting = useRef(false)
   const checkedRef = useRef<CheckedVoice>(), statusJobs = useRef(''), owned = useRef(new Map<string, OwnedJob>()), closing = useRef(false), directoryRef = useRef(workbench.getState().document)
 
+  const pendingExport = useRef<string>()
   const cancelOwned = () => {
     for (const [id, { directory }] of owned.current) {
       const job = workbench.getState().voiceoverJobs?.find(value => value.id === id)
       if (!job || active(job)) void workbench.client.cancelVoiceover(directory, id, AbortSignal.timeout(5000)).catch(() => {})
     }
+    pendingExport.current = undefined
     owned.current.clear()
   }
   useEffect(() => {
@@ -129,7 +131,14 @@ export function VoiceoverDialog({ stepId, onClose }: { stepId: string, onClose()
       const units = [...steps, ...unbound]
       const cached = units.reduce((sum, value) => sum + value.cached, 0)
       const missing = units.filter(value => value.state === 'missing').reduce((sum, value) => sum + value.utterances - value.cached, 0)
-      const blocked = units.filter(value => value.state === 'blocked').reduce((sum, value) => sum + value.utterances - value.cached, 0)
+      const blocked = units.filter(value => {
+        if (value.state !== 'blocked') return false
+        if ('target' in value && value.reason === 'voice-unset') {
+          const step = checked.snapshot.ir.sections.find(page => page.id === value.target.section)?.stepIds?.[value.target.step]
+          if (step && resolveDocumentStepVoice(effective, step).value?.type === 'none') return false
+        }
+        return true
+      }).reduce((sum, value) => sum + value.utterances - value.cached, 0)
       const providers = status.capability.providers.filter(provider => ids.some(id => {
         const value = resolveDocumentStepVoice(effective, id).value
         return value?.type === 'tts' && provider.id === speechEngineId(value.voice.engine ?? status.capability.defaultEngine ?? '')
@@ -172,6 +181,7 @@ export function VoiceoverDialog({ stepId, onClose }: { stepId: string, onClose()
       const job = await workbench.client.startVoiceover(value.snapshot.directory, { revision: value.snapshot.revision, source: value.snapshot.source, scope: runtimeScope, confirmed: true }, signal)
       if (closing.current || signal.aborted || generation.current !== version) { if (active(job)) void workbench.client.cancelVoiceover(value.snapshot.directory, job.id, AbortSignal.timeout(5000)).catch(() => {}); return }
       if (!sameSource(job.source, value.snapshot.source) || job.revision !== value.snapshot.revision || !voiceSnapshotCurrent(workbench, value.snapshot)) throw new Error('voice-context-changed')
+      if (onExport) pendingExport.current = job.id
       owned.current.set(job.id, { directory: value.snapshot.directory })
       workbench.rememberVoiceoverJob(value.snapshot.directory, job)
     } catch (failure) { if (!signal.aborted && !closing.current && generation.current === version) setError(voiceFailure(failure, locale)) }
@@ -195,21 +205,32 @@ export function VoiceoverDialog({ stepId, onClose }: { stepId: string, onClose()
   const capabilityFailure = unavailable && selection?.voices.length && status ? voiceFailure(new Error(status.capability.reason), locale) : undefined
   const warnings = [...new Set([...(capabilityFailure ? [capabilityFailure] : []), ...(selection?.reasons ?? []).map(reason => voiceFailure(new Error(reason), locale))])].filter(message => message !== failure)
   const cancelOnClose = submitting || [...owned.current.keys()].some(id => { const job = jobs.find(value => value.id === id); return !job || active(job) })
+  useEffect(() => {
+    const job = jobs.find(item => item.id === pendingExport.current)
+    if (!onExport || !job || active(job) || statusBehind || loading || submitting || closing.current) return
+    pendingExport.current = undefined
+    if (job.state === 'done' && !job.failed && checked && !changed && selection && !selection.missing && !selection.blocked
+      && voiceSnapshotCurrent(workbench, checked.snapshot) && sameSource(job.source, checked.snapshot.source)) onExport()
+  }, [onExport, jobs, statusBehind, loading, submitting, checked, changed, selection, workbench])
+  const skip = !selection || Boolean(selection.missing || selection.blocked)
   const closeLabel = cancelOnClose ? t.cancelAndClose : t.close
-  return <PmDialog open label={scope.kind === 'document' ? t.generationAll : t.generation} closeLabel={closeLabel} onClose={close} footer={<>
+  return <PmDialog open compact={Boolean(onExport)} label={onExport ? t.beforeExport : scope.kind === 'document' ? t.generationAll : t.generation} closeLabel={closeLabel} onClose={close} footer={<>
     <PmButton small onClick={close}>{closeLabel}</PmButton>
     <PmButton small loading={loading} disabled={submitting} onClick={() => setAttempt(value => value + 1)}>{changed ? t.recheck : t.refresh}</PmButton>
-    <PmButton small variant="primary" loading={submitting} disabled={loading || changed || readOnly || hasActive || statusBehind || !selection?.missing || !selection.providers.length || !status?.capability.available} onClick={() => void start()}>{t.confirmGenerate}</PmButton>
+    {onExport && <PmButton small variant={skip ? 'ghost' : 'primary'} disabled={loading || submitting || changed || readOnly || hasActive || statusBehind} onClick={onExport}>{skip ? t.skipGeneration : t.exportNow}</PmButton>}
+    {(!onExport || Boolean(selection?.missing && selection.providers.length && status?.capability.available)) && <PmButton small variant="primary" loading={submitting} disabled={loading || changed || readOnly || hasActive || statusBehind || !selection?.missing || !selection.providers.length || !status?.capability.available} onClick={() => void start()}>{onExport ? t.generateExport : t.confirmGenerate}</PmButton>}
   </>}>
     <div className="pmw-operation">
-    {(source?.content || checked?.document) && <VoiceScopeField document={checked?.document ?? source!.content!} stepId={stepId} value={scope} disabled={loading || submitting || readOnly} onChange={chooseScope} />}
+    {onExport && source?.content && <p>{source.content.metadata.title} · {t.exportSummary(source.content.sectionOrder.length, Object.keys(source.content.steps).length)}</p>}
+    {onExport && !loading && selection && selection.missing > 0 && <PmNotice tone="warn">{t.missingAudio}</PmNotice>}
+    {!onExport && (source?.content || checked?.document) && <VoiceScopeField document={checked?.document ?? source!.content!} stepId={stepId} value={scope} disabled={loading || submitting || readOnly} onChange={chooseScope} />}
     {loading && <PmNotice>{t.refreshing}</PmNotice>}
     {changed && <PmNotice tone="warn">{t.changed}</PmNotice>}
     {failure && <PmNotice tone="danger">{failure}</PmNotice>}
     {status && selection && <>
       {!statusBehind && (selection.missing > 0 || selection.blocked > 0) && <PmNotice>{t.generationSummary(selection.missing, selection.blocked)}</PmNotice>}
       {!changed && !statusBehind && !hasScopeJob && !selection.missing && !selection.blocked && selection.cached > 0 && <PmNotice tone="ok">{t.cacheReady}</PmNotice>}
-      {!selection.missing && !selection.cached && !selection.blocked && <PmNotice>{t.noScript}</PmNotice>}
+      {!selection.missing && !selection.cached && !selection.blocked && !selection.silent && <PmNotice>{t.noScript}</PmNotice>}
       {selection.hasUnbound && <PmNotice tone="warn">{t.unboundScript}</PmNotice>}
       {selection.silent > 0 && <PmNotice>{t.silentScope(selection.silent)}</PmNotice>}
       {warnings.map(message => <PmNotice tone="warn" key={message}>{message}</PmNotice>)}

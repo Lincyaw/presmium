@@ -23,7 +23,7 @@ export interface StoredDocumentDraft extends DocumentDraft {
   updatedAt: number
 }
 export interface RecoverableDocumentDraft extends StoredDocumentDraft { token: string, source: 'durable' | 'rescue', owned: boolean }
-export interface DocumentDraftChoice extends DocumentDraftReference { updatedAt: number, baseVersion: string, source: 'durable' | 'rescue' }
+export interface DocumentDraftChoice extends DocumentDraftReference { preview?: { saved: string, local: string }, updatedAt: number, baseVersion: string, source: 'durable' | 'rescue' }
 export interface DocumentDraftCommit extends DraftStoreCommit { record: StoredDocumentDraft, clearing: boolean }
 
 const PREFIX = 'presmium.document.v2:'

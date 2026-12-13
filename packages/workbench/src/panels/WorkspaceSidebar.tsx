@@ -1,8 +1,9 @@
+import { UpgradeNotice } from './UpgradeNotice.tsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DocumentSearchHit, DocumentTree, TrashEntry } from '@lincyaw/kernel/contracts'
-import { PmButton, PmDialog, PmDocTree, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPopover, PmSearchList, PmSelect, PmSkeleton, PmToast } from '../components.tsx'
+import { PmButton, PmDialog, PmDocTree, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPopover, PmSearchList, PmInput, PmSkeleton, PmToast } from '../components.tsx'
 import type { DocTreeNode, MenuItem } from '../components.tsx'
-import { useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { timeAgo } from '../messages.ts'
 
 /** Typing waits this long before it searches; the previous results stay while the next arrive. */
@@ -46,11 +47,13 @@ function fromTree(tree: DocumentTree, issue: string): { roots: string[], nodes: 
   return { roots: tree.roots, nodes }
 }
 
+export interface DocumentAction { id: string, action: 'rename' | 'duplicate' | 'move' | 'trash' }
+
 /**
  * The workspace's sidebar: its name, search (Ctrl+K), Home, Recent, the document tree with New Document, and the
  * trash. `onNavigate` closes a drawer that holds it.
  */
-export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, settings }: { settings?: { label: string, open(): void }, onHome(): void, onNavigate?(): void, closeLabel?: string, onClose?(): void }) {
+export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, settings, onDocumentAction }: { onDocumentAction?(operation: DocumentAction): void, settings?: { label: string, open(): void }, onHome(): void, onNavigate?(): void, closeLabel?: string, onClose?(): void }) {
   const t = useTreeMessages()
   const workbench = useWorkbench()
   const view = useDocumentTreeView()
@@ -64,7 +67,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const [searching, setSearching] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
-  const [moving, setMoving] = useState<string>()
+  const [actionDialog, setActionDialog] = useState<DocumentAction>()
   const [favoritesOpen, setFavoritesOpen] = useState(false)
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -106,11 +109,8 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
       try { localStorage.setItem('presmium.favorite-documents', JSON.stringify(next)) } catch { /* In-memory only. */ }
     }
     else if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
-    else if (action === 'rename') workbench.tree.startRenaming(id)
     else if (action === 'child') void createChild(id)
-    else if (action === 'duplicate') void workbench.tree.duplicate(id)
-    else if (action === 'move') setMoving(id)
-    else if (action === 'trash') void workbench.tree.trash(id)
+    else if (action === 'rename' || action === 'duplicate' || action === 'move' || action === 'trash') (onDocumentAction ?? setActionDialog)({ id, action })
   }
   const createChild = async (parent: string | null) => {
     if (parent) setExpanded(current => new Set(current).add(parent))
@@ -172,7 +172,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
                 {...editable ? {
                   onRename: (id: string, value: string) => void workbench.tree.rename(id, value),
                   onCreateChild: (id: string) => void createChild(id),
-                  onTrash: (id: string) => void workbench.tree.trash(id),
+                  onTrash: (id: string) => (onDocumentAction ?? setActionDialog)({ id, action: 'trash' }),
                   onMove: (id: string, parent: string | null, after: string | null) => void workbench.tree.move(id, parent, after),
                   menu, onMenu,
                 } : {}}
@@ -184,7 +184,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
       {settings && <button type="button" className="pm-ui-nav-item" onClick={settings.open}><PmIcon name="sliders" />{settings.label}</button>}
       {searching && <SearchDialog onClose={() => setSearching(false)} onOpen={(id, section, block) => { setSearching(false); void workbench.tree.openPlace({ document: id, ...section ? { section } : {}, ...block ? { block } : {} }); onNavigate?.() }} />}
       {trashOpen && <TrashDialog entries={view.trash} onClose={() => setTrashOpen(false)} />}
-      {moving && <MoveDialog id={moving} view={view} onClose={() => setMoving(undefined)} />}
+      {actionDialog && <DocumentActionDialog {...actionDialog} onClose={() => setActionDialog(undefined)} />}
     </nav>
   )
 }
@@ -194,11 +194,7 @@ function MigrationOrEmpty() {
   const t = useTreeMessages()
   const workbench = useWorkbench()
   const migration = useWorkbenchState(state => state.documents?.migration)
-  const [working, setWorking] = useState(false)
-  if (migration?.documents.length && workbench.client.migrateWorkspace) return <PmNotice tone="warn" action={<PmButton small loading={working} onClick={async () => {
-    setWorking(true)
-    try { const answer = await workbench.migrateWorkspace(); workbench.tree.toast(t.upgraded(answer.documents.length)) } catch { workbench.tree.toast(t.operationFailed(t.failureGeneric), 'danger') } finally { setWorking(false) }
-  }}>{t.upgrade}</PmButton>}>{t.upgradePending(migration.documents.length)}</PmNotice>
+  if (migration && workbench.client.migrateWorkspace && !workbench.client.capabilities?.readOnly) return <UpgradeNotice />
   return <p className="pmw-muted pmw-sidebar__empty">{t.treeEmpty}</p>
 }
 
@@ -264,7 +260,7 @@ function TrashDialog({ entries, onClose }: { entries: TrashEntry[], onClose(): v
   const [purging, setPurging] = useState<TrashEntry>()
   const readOnly = workbench.client.capabilities?.readOnly === true
   return (
-    <PmDialog open label={t.trashTitle} closeLabel={t.close} name="pmw-trash" description={t.trashHint} busy={busy} onClose={onClose}>
+    <PmDialog open compact label={t.trashTitle} closeLabel={t.close} name="pmw-trash" description={t.trashHint} busy={busy} onClose={onClose}>
       {entries.length === 0 ? <PmEmpty icon="trash" title={t.trashEmpty} />
         : <ul className="pmw-trash">{entries.map(entry => (
           <li key={entry.id} className="pmw-trash__item">
@@ -289,43 +285,79 @@ function TrashDialog({ entries, onClose }: { entries: TrashEntry[], onClose(): v
   )
 }
 
-/** Move To…: choose the new parent; the document goes last among its children. */
-function MoveDialog({ id, view, onClose }: { id: string, view: DocumentTreeView, onClose(): void }) {
+/** A copy can be placed under its original. A move must exclude the entire subtree. */
+export function DocumentActionDialog({ id, action, onClose }: DocumentAction & { onClose(): void }) {
+  const copy = action === 'duplicate'
+  const messages = useMessages()
+  const view = useDocumentTreeView()
+  const [choosing, setChoosing] = useState(!copy)
   const t = useTreeMessages()
   const workbench = useWorkbench()
   const busy = useWorkbenchState(state => Boolean(state.isDocumentTreeBusy))
   const node = view.nodes[id]
-  const parentOf = (child: string) => Object.values(view.nodes).find(item => item.children.includes(child))?.id ?? ''
-  const [target, setTarget] = useState(parentOf(id))
+  const [title, setTitle] = useState(() => copy ? [...t.copyTitle(node?.title || t.untitled)].slice(0, 200).join('') : node?.title ?? '')
+  const [target, setTarget] = useState(() => Object.values(view.nodes).find(item => item.children.includes(id))?.id ?? '')
   const choices = useMemo(() => {
-    const list: { id: string, label: string }[] = []
-    const visit = (ids: readonly string[], depth: number) => ids.forEach(child => {
-      if (child === id) return
+    const list = [{ value: '', label: t.topLevel, description: t.childCount(view.roots.length) }]
+    const titles = new Set<string>(), repeated = new Set<string>()
+    for (const item of Object.values(view.nodes)) {
+      if (titles.has(item.title)) repeated.add(item.title)
+      titles.add(item.title)
+    }
+    const visit = (ids: readonly string[], path: string) => ids.forEach(child => {
+      if (!copy && child === id) return
       const item = view.nodes[child]
       if (!item) return
-      list.push({ id: child, label: `${'　'.repeat(depth)}${item.title || t.untitled}` })
-      visit(item.children, depth + 1)
+      const label = item.title || t.untitled
+      list.push({ value: child, label, description: (repeated.has(item.title) ? (workbench.tree.dirOf(child) ?? path) + ' · ' : path) + t.childCount(item.children.length) })
+      visit(item.children, path + label + ' / ')
     })
-    visit(view.roots, 0)
+    visit(view.roots, '')
     return list
-  }, [view, id, t])
-  const select = useRef<HTMLSelectElement>(null)
+  }, [view, id, t, copy, workbench])
   if (!node) return null
+  if (action === 'trash') return <PmDialog open label={t.trashQuestion(node.title || t.untitled)} description={t.trashImpact}
+    closeLabel={t.close} busy={busy} onClose={onClose} footer={<>
+      <PmButton disabled={busy} onClick={onClose}>{t.cancel}</PmButton>
+      <PmButton variant="danger" loading={busy} onClick={async () => { if (await workbench.tree.trash(id)) onClose() }}>{t.moveToTrash}</PmButton>
+    </>} />
+  if (action === 'rename') return <PmDialog open compact label={t.renameTitle} closeLabel={t.close} busy={busy} onClose={onClose}>
+    <form className="pmw-operation" onSubmit={async event => {
+      event.preventDefault()
+      if (!busy && title.trim() && await workbench.tree.rename(id, title.trim())) onClose()
+    }}>
+      <PmInput label={t.renameField} value={title} maxLength={200} disabled={busy} onChange={event => setTitle(event.target.value)} />
+      <div className="pmw-operation__actions">
+        <PmButton disabled={busy} onClick={onClose}>{t.cancel}</PmButton>
+        <PmButton type="submit" variant="primary" loading={busy} disabled={!title.trim() || title.trim() === node.title}>{messages.save}</PmButton>
+      </div>
+    </form>
+  </PmDialog>
   return (
-    <PmDialog open label={t.moveTitle(node.title)} closeLabel={t.close} busy={busy} onClose={onClose}
+    <PmDialog open compact label={copy ? t.duplicate : t.moveTitle(node.title)} closeLabel={t.close} busy={busy} onClose={onClose}
+      description={copy ? t.copyHint : undefined}
       footer={<>
         <PmButton disabled={busy} onClick={onClose}>{t.cancel}</PmButton>
-        <PmButton variant="primary" loading={busy} onClick={async () => {
+        <PmButton variant="primary" loading={busy} disabled={(copy && !title.trim()) || !choices.some(choice => choice.value === target)} onClick={async () => {
           const parent = target || null
+          if (copy) {
+            if (await workbench.tree.duplicate(id, { title: title.trim(), parent })) onClose()
+            return
+          }
           const siblings = (parent ? view.nodes[parent]?.children ?? [] : view.roots).filter(child => child !== id)
           await workbench.tree.move(id, parent, siblings.at(-1) ?? null)
           onClose()
-        }}>{t.move}</PmButton>
+        }}>{copy ? t.duplicate : t.move}</PmButton>
       </>}>
-      <PmSelect ref={select} label={t.moveTarget} density="regular" value={target} onChange={event => setTarget(event.target.value)}>
-        <option value="">{t.topLevel}</option>
-        {choices.map(choice => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
-      </PmSelect>
+      <div className="pmw-operation">
+        {copy && <PmInput label={t.renameField} value={title} maxLength={200} disabled={busy} onChange={event => setTitle(event.target.value)} />}
+        {!choosing ? <div className="pm-ui-account-row">
+          <PmIcon name="folder" /><span>{t.destination}<span className="pm-ui-card__hint">{choices.find(choice => choice.value === target)?.label}</span></span>
+          <PmButton small onClick={() => setChoosing(true)}>{t.changeLocation}</PmButton>
+        </div> : <PmSearchList label={copy ? t.destination : t.moveTarget} searchLabel={t.searchDestination} searchPlaceholder={t.renameField}
+          items={choices} value={target} onValueChange={setTarget} onActivate={setTarget} autoFocus
+          resultsLabel={t.searchResults} emptyLabel={t.searchEmpty} loadingLabel={t.searching} disabled={busy} />}
+      </div>
     </PmDialog>
   )
 }

@@ -35,6 +35,37 @@ function placement(root: string, tops: string[]): { directory: string, place(pat
   return { directory, place: path => `${directory}/${path}` }
 }
 
+// A folder copy receives new identities. Keep references among the selected documents, including self-links.
+function copyDocuments(directories: string[], root: string) {
+  const ids = new Map<string, string>()
+  const documents = directories.map(dir => {
+    const entry = join(root, dir, DOCUMENT_ENTRY)
+    let parsed: unknown
+    try { parsed = JSON.parse(readFileSync(entry, 'utf8')) } catch { return bad(422, 'conversion') }
+    const check = validateDocument(parsed)
+    if (!check.document || check.issues.some(issue => issue.severity === 'error')) return bad(422, 'conversion')
+    if (ids.has(check.document.id)) return bad(400, 'invalid')
+    ids.set(check.document.id, randomUUID())
+    return { entry, document: check.document }
+  })
+  function remap(value: unknown): void {
+    if (!value || typeof value !== 'object') return
+    const node = value as Record<string, unknown>
+    const target = node.type === 'reference' ? node.target : node.type === 'embed' ? node.source : undefined
+    if (target && typeof target === 'object' && 'document' in target && typeof target.document === 'string') {
+      target.document = ids.get(target.document) ?? target.document
+    }
+    Object.values(node).forEach(remap)
+  }
+  for (const { entry, document } of documents) {
+    document.id = ids.get(document.id)!
+    if (document.placement.parent) document.placement.parent = ids.get(document.placement.parent) ?? null
+    remap(document.blocks)
+    remap(document.comments)
+    writeFileSync(entry, JSON.stringify(document, null, 2) + '\n')
+  }
+}
+
 /** Uploaded sources are converted before a single locked, rollback-capable workspace publication. */
 export function documentImportRoute(options: { config: WorkspaceConfig, writer: DocumentWriter, locks: DocumentLocks, revisions?: Revisions, changed(change: DocumentsChange): Promise<void> }): Route {
   const { config, writer, locks, revisions } = options
@@ -55,7 +86,9 @@ export function documentImportRoute(options: { config: WorkspaceConfig, writer: 
       if (uploads.some(file => typeof file === 'string') || uploads.reduce((sum, file) => sum + (typeof file === 'string' ? 0 : file.size), 0) > DOCUMENT_IMPORT_MAX_BYTES) return bad(413, 'limit')
       const temporary = mkdtempSync(join(tmpdir(), 'presmium-import-'))
       try {
-        const source = join(temporary, 'source'), output = join(temporary, 'output')
+        const native = paths.filter(path => path.endsWith('/' + DOCUMENT_ENTRY)).map(path => path.slice(0, -DOCUMENT_ENTRY.length - 1))
+        const source = join(temporary, 'source'), output = native.length ? source : join(temporary, 'output')
+        if (native.length && paths.some(path => !native.some(dir => path.startsWith(dir + '/')))) return bad(400, 'invalid')
         mkdirSync(source)
         for (const [index, path] of paths.entries()) {
           const file = uploads[index] as File
@@ -63,7 +96,8 @@ export function documentImportRoute(options: { config: WorkspaceConfig, writer: 
           mkdirSync(dirname(join(source, path)), { recursive: true })
           writeFileSync(join(source, path), Buffer.from(await file.arrayBuffer()), { flag: 'wx' })
         }
-        const report = await importDocuments(source, { out: output, preserveOriginal: true, workspaceRoot: config.root }).catch(() => bad(422, 'conversion'))
+        if (native.length) copyDocuments(native, source)
+        const report = native.length ? { documents: native, unresolved: [], warnings: 0 } : await importDocuments(source, { out: output, preserveOriginal: true, workspaceRoot: config.root }).catch(() => bad(422, 'conversion'))
         if (report.documents.length === 0) return bad(422, paths.some(path => LEGACY.test(path)) ? 'legacy' : 'empty')
         const files: { path: string, content: Buffer }[] = []
         let bytes = 0
@@ -82,7 +116,7 @@ export function documentImportRoute(options: { config: WorkspaceConfig, writer: 
         const documents = report.documents.map(dir => {
           const checked = validateDocument(JSON.parse(readFileSync(join(output, dir, DOCUMENT_ENTRY), 'utf8')))
           if (!checked.document || checked.issues.some(issue => issue.severity === 'error')) return bad(422, 'conversion')
-          checked.document.id = randomUUID()
+          if (!native.length) checked.document.id = randomUUID()
           files.find(file => file.path === `${dir}/${DOCUMENT_ENTRY}`)!.content = Buffer.from(`${JSON.stringify(checked.document, null, 2)}\n`)
           return { dir, title: checked.document.metadata.title }
         })

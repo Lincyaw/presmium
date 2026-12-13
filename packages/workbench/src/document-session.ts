@@ -1,4 +1,4 @@
-import { hasRole, isRecord, randomUUID, validateDocument } from '@lincyaw/kernel'
+import { documentCommentTargets, hasRole, isRecord, randomUUID, validateDocument } from '@lincyaw/kernel'
 import type { CanonicalSource, ClientBodyDraftReference, DocumentAnswer, DocumentChangeAnswer, DocumentImageImportAnswer, DocumentIssue, Member, PresmiumDocument, DocumentDefaults, SettingOrigins } from '@lincyaw/kernel'
 import { WorkspaceServerError } from './workspace-client.ts'
 import type { WorkspaceClient } from './workspace-client.ts'
@@ -98,6 +98,24 @@ function keepsEditorContent(before: PresmiumDocument, after: PresmiumDocument): 
   }
   return serialize(editing(before)) === serialize(editing(after))
     && Object.entries(before.assets).every(([id, asset]) => Object.hasOwn(after.assets, id) && serialize(asset) === serialize(after.assets[id]))
+}
+
+/** Show a short excerpt around the first textual change without exposing the stored IR. */
+function draftPreview(saved: PresmiumDocument, local: PresmiumDocument) {
+  const excerpt = (before: string, after: string) => {
+    let offset = 0
+    while (offset < before.length && before[offset] === after[offset]) offset++
+    const start = Math.max(0, offset - 36)
+    const clip = (text: string) => (start ? '…' : '') + text.slice(start, start + 140) + (text.length > start + 140 ? '…' : '')
+    return { saved: clip(before), local: clip(after) }
+  }
+  if (saved.metadata.title !== local.metadata.title) return excerpt(saved.metadata.title, local.metadata.title)
+  const left = documentCommentTargets(saved), right = documentCommentTargets(local)
+  for (const key of new Set([...left.keys(), ...right.keys()])) {
+    const before = left.get(key)?.text ?? '', after = right.get(key)?.text ?? ''
+    if (before !== after) return excerpt(before, after)
+  }
+  return undefined
 }
 
 async function digest(value: PresmiumDocument): Promise<string> {
@@ -706,7 +724,7 @@ export class DocumentSession {
         if (record.id === own && record.owned || slot.draftOrigins?.some(value => value.id === record.id && value.revision === record.revision && value.token === record.token)) continue
         if (!record.composing && await digest(record.content) === baseHash) continue
         if (!current()) return
-        choices.push({ id: record.id, revision: record.revision, token: record.token, updatedAt: record.updatedAt, baseVersion: record.baseVersion, source: record.source })
+        choices.push({ preview: draftPreview(slot.baseContent, record.content), id: record.id, revision: record.revision, token: record.token, updatedAt: record.updatedAt, baseVersion: record.baseVersion, source: record.source })
       }
       if (!current()) return
       slot.draftFailure = failed

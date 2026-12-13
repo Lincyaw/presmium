@@ -3262,7 +3262,7 @@
   @keyframes pm-float-in { from { opacity: 0; transform: translateY(var(--pm-space-1)); } }
 }
 
-.pm-ui-dialog:is(.pm-ui-account__panel, .pm-ui-confirm__panel) {
+.pm-ui-dialog:is(.pm-ui-account__panel, .pm-ui-confirm__panel, .pm-ui-dialog--compact) {
   top: 50%;
   transform: translate(-50%, -50%);
   width: min(var(--pm-account-width), calc(100% - var(--pm-space-8)));
@@ -3271,6 +3271,9 @@
 .pm-ui-confirm__panel .pm-ui-dialog__body:empty { display: none; }
 .pm-ui-confirm__panel .pm-ui-dialog__description { padding-bottom: var(--pm-space-3); }
 .pm-ui-dialog.pm-ui-confirm__panel { width: fit-content; max-width: min(var(--pm-auth-width), calc(100% - var(--pm-space-8))); }
+.pm-ui-option-cards { display: grid; gap: var(--pm-space-2); grid-template-columns: minmax(0, 1fr); }
+.pm-ui-option-cards .pm-ui-account-row[data-current] { border-color: var(--pm-color-accent); }
+.pm-ui-option-cards .pm-ui-account-row:disabled { cursor: default; color: var(--pm-color-muted); }
 .pm-ui-account-row {
   background: var(--pm-color-surface);
   text-align: start;
