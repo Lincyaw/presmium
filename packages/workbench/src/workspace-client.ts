@@ -86,6 +86,7 @@ export interface WorkspaceClient {
   subscribeRequests?(listener: (event: WorkspaceRequestEvent) => void): () => void
   readDocuments(document?: string): Promise<DocumentsAnswer>
   importDocuments?(files: readonly File[], signal?: AbortSignal): Promise<import('@lincyaw/kernel').DocumentImportAnswer>
+  readDocumentMaterials?(document: string, signal?: AbortSignal): Promise<{ files: string[] }>
   /** Keeps the files as the document's source material, in its folder, recorded as one revision. */
   addDocumentMaterials?(document: string, files: readonly File[], signal?: AbortSignal): Promise<import('@lincyaw/kernel').DocumentMaterialsAnswer>
   /** Converts the workspace's documents to the current format, one revision per document. */
@@ -443,6 +444,7 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
       for (const file of files) body.append('files', file, file.name)
       return call(url('documents/import'), { method: 'POST', body, signal })
     },
+    readDocumentMaterials: (document, signal) => call(url('document/materials', document), { signal }),
     addDocumentMaterials: (document, files, signal) => {
       const body = new FormData()
       for (const file of files) body.append('files', file, file.name)

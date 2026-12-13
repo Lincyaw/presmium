@@ -71,8 +71,8 @@ export function PmTabs({ value, tabs, label, iconOnly, density = 'compact', vari
 export function PmTabPanel({ value, keepMounted, children }: { value: string, keepMounted?: boolean, children: ReactNode }) {
   return <Tabs.Content value={value} forceMount={keepMounted || undefined} data-keep-mounted={keepMounted || undefined} className="pm-ui-tab-panel">{children}</Tabs.Content>
 }
-export function PmSegmented({ label, value, options, density = 'compact', disabled, onChange }: { label: string, value: string, options: Choice[], density?: ControlDensity, disabled?: boolean, onChange(value: string): void }) {
-  return <RadioGroup.Root className="pm-ui-segmented" aria-label={label} value={value} onValueChange={onChange} orientation="horizontal" data-density={density} disabled={disabled}>
+export function PmSegmented({ label, value, options, density = 'compact', equal, disabled, onChange }: { label: string, value: string, options: Choice[], equal?: boolean, density?: ControlDensity, disabled?: boolean, onChange(value: string): void }) {
+  return <RadioGroup.Root data-equal={equal || undefined} className="pm-ui-segmented" aria-label={label} value={value} onValueChange={onChange} orientation="horizontal" data-density={density} disabled={disabled}>
     {options.map(option => <RadioGroup.Item key={option.value} className="pm-ui-segmented__option" value={option.value} disabled={option.disabled}>{option.icon && <PmIcon name={option.icon} />}{option.label}</RadioGroup.Item>)}
   </RadioGroup.Root>
 }

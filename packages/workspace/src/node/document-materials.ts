@@ -1,5 +1,6 @@
 import { existsSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { readdir, realpath } from 'node:fs/promises'
+import { join, resolve, sep } from 'node:path'
 import { DOCUMENT_ENTRY, DOCUMENT_MATERIALS_DIR, DOCUMENT_MATERIALS_MAX_BYTES, DOCUMENT_MATERIALS_MAX_FILES, hasRole, jsonResponse } from '@lincyaw/kernel'
 import type { DocumentMaterialsAnswer, Route } from '@lincyaw/kernel'
 import type { WorkspaceConfig } from './config.ts'
@@ -41,10 +42,20 @@ export function documentMaterialsRoute(options: { config: WorkspaceConfig, write
     role: 'editor',
     maxBody: DOCUMENT_MATERIALS_MAX_BYTES + (1 << 20),
     handle: (request, ctx) => catchRequestErrors(async () => {
-      if (request.method !== 'POST') return bad(405, 'method')
+      if (request.method !== 'GET' && request.method !== 'POST') return bad(405, 'method')
       if (!hasRole(ctx.member, 'editor')) return bad(403, 'forbidden')
       const dir = ctx.document
       if (!existsSync(join(config.root, dir, DOCUMENT_ENTRY))) return bad(404, 'document')
+      if (request.method === 'GET') {
+        const base = await realpath(config.root)
+        const path = resolve(base, dir, DOCUMENT_MATERIALS_DIR)
+        if (!path.startsWith(base + sep) || dir.split('/').some(part => part === '..')) return bad(403, 'forbidden')
+        if (!existsSync(path)) return jsonResponse({ files: [] })
+        if (await realpath(path) !== path) return bad(403, 'forbidden')
+        const files = (await readdir(path, { withFileTypes: true })).filter(entry => entry.isFile())
+          .map(entry => `${DOCUMENT_MATERIALS_DIR}/${entry.name}`).sort()
+        return jsonResponse({ files })
+      }
       const form = await request.formData().catch(() => bad(400, 'invalid'))
       const uploads = form.getAll('files')
       if (uploads.length === 0 || uploads.some(file => typeof file === 'string')) return bad(400, 'invalid')

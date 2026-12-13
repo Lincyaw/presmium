@@ -1,3 +1,4 @@
+import { createDocumentReader } from '@lincyaw/mcp/document-reader'
 import { MEDIA_UPLOAD_PATH } from '@lincyaw/kernel'
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage } from 'node:http'
@@ -15,7 +16,7 @@ import { ControlChannel } from './control.ts'
 import type { ApprovalPolicy } from './control.ts'
 import { FocusStore } from './focus.ts'
 import { DiagnosticStore } from './diagnostics.ts'
-import { bearer, createProxy, header, isLoopback, limitBody, listen, nodeServer, normalizeHostName, urlHost } from './http.ts'
+import { bearer, hasBearerToken, createProxy, header, isLoopback, limitBody, listen, nodeServer, normalizeHostName, urlHost } from './http.ts'
 import type { Decision, ProxyTarget } from './http.ts'
 import { McpTokens } from './mcp-access.ts'
 import { serverMcpHost } from './mcp-host.ts'
@@ -154,6 +155,7 @@ export async function startServer(options: ServerOptions): Promise<PresmiumServe
     focus,
     diagnostics,
   })
+  const reader = createDocumentReader()
   const mcp = options.mcp ? undefined : createPresmiumMcp(mcpHost)
   const serverRoute = createServerRouteHandler({ control, mcpTokens, focus, diagnostics, mcpHost, serverHost: options.serverHost, launcherToken: env.PRESMIUM_SERVICE_TOKEN || undefined })
 
@@ -253,6 +255,26 @@ export async function startServer(options: ServerOptions): Promise<PresmiumServe
     const member = memberOf(req)
     if ('status' in member) return problemResponse(member.status, member.message)
     const document = requestedDocument(req.headers, url)
+    if (path === `${SERVER_PATH}/document-reader`) {
+      const launcher = env.PRESMIUM_SERVICE_TOKEN
+      if (!launcher || !hasBearerToken(request, launcher)) return problemResponse(403, 'launcher-required')
+      const id = url.searchParams.get('id')
+      const host = options.serverHost, authoring = mcpHost.authoring
+      if (!id || !host || !authoring) return problemResponse(404, 'document-not-found')
+      const limited = await limitBody(request, MAX_BODY)
+      if (limited instanceof Response) return limited
+      return reader.fetch(limited, id, async () => {
+        const finish = host.beginOperation?.()
+        if (host.beginOperation && !finish) throw new Error('workspace-service-upgrading')
+        try {
+          const found = (await host.documents()).filter(item => item.id === id)
+          if (found.length !== 1) throw new Error('document-not-found')
+          const { content } = await authoring.read(found[0]!.dir, member)
+          if (content.id !== id) throw new Error('document-not-found')
+          return JSON.stringify(content)
+        } finally { finish?.() }
+      })
+    }
     if (isMcp(path)) return serveMcp(request)
     if (path.startsWith(`${SERVER_PATH}/`)) return await serverRoute(request, path.slice(SERVER_PATH.length + 1), { member, document, req })
     const target = parsePluginPath(path)
@@ -270,6 +292,7 @@ export async function startServer(options: ServerOptions): Promise<PresmiumServe
     mounts.stop()
     mcpTokens.revokeAgentSessions()
     control.close()
+    await reader.close()
     await mcp?.close().catch((error: unknown) => log.error(`MCP failed to close: ${errorMessage(error)}`))
     try {
       await mounts.close()

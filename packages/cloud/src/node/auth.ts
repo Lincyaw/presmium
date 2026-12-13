@@ -12,6 +12,7 @@ export interface CloudUser {
   subject: string
   email?: string
   name: string
+  locale?: string
   emailVerified: boolean
 }
 
@@ -40,6 +41,7 @@ interface UserRow {
   subject: string
   email: string | null
   name: string
+  locale?: string
   email_verified: boolean
 }
 
@@ -65,7 +67,7 @@ const digest = (value: string) => createHash('sha256').update(value).digest('hex
 const random = () => randomBytes(32).toString('base64url')
 const equal = (left: string, right: string) => { const a = Buffer.from(left), b = Buffer.from(right); return a.length === b.length && timingSafeEqual(a, b) }
 const loopback = (url: URL) => ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.hostname.endsWith('.localhost')
-const member = (row: UserRow): CloudUser => ({ id: row.id, issuer: row.issuer, subject: row.subject, ...row.email ? { email: row.email } : {}, name: row.name, emailVerified: row.email_verified })
+const member = (row: UserRow): CloudUser => ({ id: row.id, issuer: row.issuer, subject: row.subject, ...row.email ? { email: row.email } : {}, name: row.name, ...row.locale ? { locale: row.locale } : {}, emailVerified: row.email_verified })
 
 function cookies(request: Request): Record<string, string> {
   return Object.fromEntries((request.headers.get('cookie') ?? '').split(';').flatMap(value => {
@@ -86,7 +88,7 @@ function endpoint(value: string, insecure: { allowInsecureLoopback?: boolean, al
 /** Login may return only to a concrete application route, never an arbitrary URL. */
 export function authenticationReturnPath(value: unknown): string {
   if (typeof value !== 'string' || value.length > 512) return '/'
-  return value === '/' || /^\/s\/[A-Za-z0-9_-]{22}$/.test(value) ? value : '/'
+  return value === '/' || value === '/settings' || /^\/s\/[A-Za-z0-9_-]{22}$/.test(value) ? value : '/'
 }
 
 /** OIDC owns credentials; this service owns only opaque, revocable application sessions. */
@@ -136,7 +138,7 @@ export async function createAuthService(db: Database, config: AuthConfig): Promi
       VALUES ($1, $2, $3, $4, $5, $6)
       ON CONFLICT (issuer, subject) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name,
         email_verified = EXCLUDED.email_verified, updated_at = now()
-      RETURNING id, issuer, subject, email, name, email_verified`, [randomUUID(), config.issuer, claims.sub, email, name, claims.email_verified === true])
+      RETURNING id, issuer, subject, email, COALESCE(display_name,name) AS name, locale, email_verified`, [randomUUID(), config.issuer, claims.sub, email, name, claims.email_verified === true])
     return member(answer.rows[0]!)
   }
 
@@ -157,7 +159,9 @@ export async function createAuthService(db: Database, config: AuthConfig): Promi
     }
     const token = cookies(request)[sessionCookie]
     if (!token || token.length > 256) return undefined
-    const answer = await db.query<UserRow>(`SELECT u.id, u.issuer, u.subject, u.email, u.name, u.email_verified
+    const answer = await db.query<UserRow>(`WITH touch AS (UPDATE sessions SET last_active=now()
+      WHERE id_hash=$1 AND expires_at>now() AND last_active<now()-interval '5 minutes')
+      SELECT u.id, u.issuer, u.subject, u.email, COALESCE(u.display_name,u.name) AS name, u.locale, u.email_verified
       FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = $1 AND s.expires_at > now()`, [digest(token)])
     return answer.rows[0] ? member(answer.rows[0]) : undefined
   }
@@ -185,7 +189,7 @@ export async function createAuthService(db: Database, config: AuthConfig): Promi
       return { resource, authorization_servers: [config.issuer], bearer_methods_supported: ['header'], scopes_supported: ['openid'] }
     },
     routes(app) {
-      const begin = async (c: Context, register: boolean, verificationUser?: CloudUser) => {
+      const begin = async (c: Context, register: boolean, verificationUser?: CloudUser, action: 'VERIFY_EMAIL' | 'UPDATE_PASSWORD' | 'UPDATE_EMAIL' = 'VERIFY_EMAIL') => {
         const browser = random(), state = oidc.randomState(), nonce = oidc.randomNonce(), verifier = oidc.randomPKCECodeVerifier()
         const challenge = await oidc.calculatePKCECodeChallenge(verifier)
         await db.query(`DELETE FROM oidc_flows WHERE expires_at <= now()`)
@@ -197,11 +201,14 @@ export async function createAuthService(db: Database, config: AuthConfig): Promi
         return c.redirect(oidc.buildAuthorizationUrl(configuration, { redirect_uri: callbackUrl, scope: 'openid email profile', state, nonce, code_challenge: challenge, code_challenge_method: 'S256',
           ...locale === 'zh-CN' || locale === 'en' ? { ui_locales: locale } : {},
           ...theme === 'light' || theme === 'dark' ? { ui_theme: theme } : {},
-          ...verificationUser ? { kc_action: 'VERIFY_EMAIL' } : {},
-          ...register ? { prompt: 'create' } : {} }).href)
+          ...verificationUser ? { kc_action: action } : {},
+          ...register ? { prompt: 'create' } : c.req.path === '/api/auth/switch' ? { prompt: 'login' } : {} }).href)
       }
       app.get('/api/auth/login', c => begin(c, false))
+      app.get('/api/auth/switch', c => begin(c, false))
       app.get('/api/auth/register', c => begin(c, true))
+      app.get('/api/auth/change-password', async c => begin(c, false, await service.requireUser(c.req.raw), 'UPDATE_PASSWORD'))
+      app.get('/api/auth/change-email', async c => begin(c, false, await service.requireUser(c.req.raw), 'UPDATE_EMAIL'))
       app.get('/api/auth/verify-email', async c => begin(c, false, await service.requireUser(c.req.raw)))
       app.get('/api/auth/callback', async c => {
         c.header('Cache-Control', 'no-store')
@@ -228,7 +235,7 @@ export async function createAuthService(db: Database, config: AuthConfig): Promi
         await db.transaction(async client => {
           await client.query('DELETE FROM sessions WHERE expires_at <= now()')
           if (previous) await client.query('DELETE FROM sessions WHERE id_hash = $1', [digest(previous)])
-          await client.query(`INSERT INTO sessions (id_hash, user_id, expires_at, id_token) VALUES ($1, $2, now() + $3 * interval '1 second', $4)`, [digest(token), user.id, ttl, idToken ?? null])
+          await client.query(`INSERT INTO sessions (id_hash, user_id, expires_at, id_token, device_kind) VALUES ($1, $2, now() + $3 * interval '1 second', $4, $5)`, [digest(token), user.id, ttl, idToken ?? null, /Android|iPhone|iPad|Mobile/i.test(c.req.header('user-agent') ?? '') ? 'mobile' : 'desktop'])
         })
         setCookie(c, sessionCookie, token, { ...cookieOptions, maxAge: ttl })
         return c.redirect(authenticationReturnPath(saved.returnTo))

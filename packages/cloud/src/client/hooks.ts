@@ -5,6 +5,7 @@ import type { Messages } from './messages.ts'
 export function failureMessage(error: unknown, t: Messages): string {
   if (!(error instanceof ApiError)) return error instanceof TypeError ? t.errorNetwork : t.errorGeneric
   if (['runtime-storage-pool-exhausted', 'runtime-storage-size-unavailable'].includes(error.code)) return t.errorCapacity
+  if (error.code === "already-invited") return t.inviteExists
   if (error.code === 'share-too-large') return t.errorTooLarge
   if (error.code === 'share-not-ready') return t.errorShareNotReady
   if (error.status === 401) return t.errorUnauthorized

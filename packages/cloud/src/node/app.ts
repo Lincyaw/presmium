@@ -5,6 +5,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { CloudError } from '../domain/errors.ts'
 import { authRoutes, createAuthService } from './auth.ts'
 import type { CloudConfig } from './config.ts'
+import { registerConsole } from './console.ts'
 import { Database } from './database.ts'
 import { Hub } from './hub.ts'
 import { AccessTokens, registerMcp } from './mcp.ts'
@@ -40,6 +41,7 @@ export async function createCloudApp(config: CloudConfig, database?: Database) {
   app.get('/health', c => c.json({ status: 'ok' }))
   app.get('/ready', async c => { await db.query('SELECT 1'); return c.json({ status: 'ready' }) })
   authRoutes(app, auth)
+  registerConsole(app, db, auth)
 
   const current = (request: Request) => auth.requireUser(request)
   const mutate = async (request: Request) => { await auth.assertCsrf(request); return current(request) }
@@ -61,6 +63,17 @@ export async function createCloudApp(config: CloudConfig, database?: Database) {
   })
   app.post('/api/studio/start', async c => { const user = await mutate(c.req.raw), name = hub.name(user); await hub.start(name, user); return c.json({ studio: await studio(name) }) })
   app.post('/api/studio/stop', async c => { const name = hub.name(await mutate(c.req.raw)); await hub.stop(name); return c.json({ studio: await studio(name) }) })
+  app.get('/api/usage', async c => {
+    const name = hub.name(await current(c.req.raw))
+    const usage = await hub.state(name) === 'running' ? await (await hub.control(name, '/usage')).json() : null
+    return c.json({ budget: config.budget ?? {}, usage })
+  })
+  app.get('/api/tasks', async c => {
+    const name = hub.name(await current(c.req.raw))
+    if (await hub.state(name) !== 'running') return c.json({ tasks: null })
+    const answer = await (await hub.control(name, '/jobs')).json() as { tasks: { document: string, id: string }[] }
+    return c.json({ tasks: answer.tasks.map(task => ({ ...task, url: hub.openUrl(task) })) })
+  })
   app.get('/api/documents', async c => {
     const name = hub.name(await current(c.req.raw))
     if (await hub.state(name) !== 'running') return c.json({ documents: null })
@@ -69,13 +82,20 @@ export async function createCloudApp(config: CloudConfig, database?: Database) {
   })
 
   app.get('/api/tokens', async c => c.json({ tokens: await tokens.list(await current(c.req.raw)) }))
-  app.post('/api/tokens', async c => { const user = await mutate(c.req.raw); return c.json({ token: await tokens.create(user, await c.req.json()) }, 201) })
+  app.post('/api/tokens', async c => {
+    const user = await mutate(c.req.raw), body = await c.req.json()
+    if (body?.documentId !== undefined) {
+      const listing = await (await hub.control(hub.name(user), '/documents')).json() as { documents: { id: string }[] }
+      if (listing.documents.filter(item => item.id === body.documentId).length !== 1) throw new CloudError(404, 'document-invalid')
+    }
+    return c.json({ token: await tokens.create(user, body) }, 201)
+  })
   app.delete('/api/tokens/:id', async c => { await tokens.revoke(await mutate(c.req.raw), c.req.param('id')); return c.json({ revoked: true }) })
 
   app.get('/api/shares', async c => c.json({ shares: await shares.list(await current(c.req.raw)) }))
-  app.post('/api/shares', async c => { const user = await mutate(c.req.raw), body = await c.req.json(); return c.json({ share: await shares.create(user, body.document, body.title) }, 201) })
+  app.post('/api/shares', async c => { const user = await mutate(c.req.raw), body = await c.req.json(); return c.json({ share: await shares.create(user, body.document, body.title, body.audience, body.allowCopy) }, 201) })
   app.delete('/api/shares/:id', async c => { await shares.revoke(await mutate(c.req.raw), c.req.param('id')); return c.json({ revoked: true }) })
-  app.get('/api/shared/:slug', async c => c.json({ share: await shares.describe(c.req.param('slug')) }))
+  app.get('/api/shared/:slug', async c => c.json({ share: await shares.describe(c.req.param('slug'), await auth.user(c.req.raw), auth.sessionHash(c.req.raw)) }))
   app.post('/api/shared/:slug/fork', async c => {
     const copy = await shares.fork(c.req.param('slug'), await mutate(c.req.raw))
     return c.json({ ...copy, open: hub.openUrl(copy) }, 201)

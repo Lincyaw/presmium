@@ -560,3 +560,6 @@ html:not([data-pmw-coding-view]) [data-composer-dock] {
   bottom: max(calc(var(--pm-statusbar-height) + var(--pm-space-2)), env(safe-area-inset-bottom));
 }
 .pmw-home:has(+ .pmw-dock:not([hidden])) { padding-bottom: var(--pm-size-overlay-control); }
+.pmw-dock__context { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pm-space-2); }
+.pmw-dock__choices { display: flex; gap: var(--pm-space-1); flex-wrap: wrap; }
+.pmw-dock__context .pmw-dock__line { flex-wrap: wrap; }

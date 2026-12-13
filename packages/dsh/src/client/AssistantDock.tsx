@@ -1,6 +1,7 @@
+import { ChatContext } from './ChatContext.tsx'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import { AgentActivityBar, PmButton, PmIcon, PmIconButton, selectedDocument, useWorkbenchState } from '@lincyaw/workbench'
+import { AgentActivityBar, AgentProgress, PmButton, PmIcon, PmIconButton, selectedDocument, useWorkbenchState } from '@lincyaw/workbench'
 import { mainViewAgentSession, postDocumentContext } from './document-context.ts'
 import { useClientMessages } from './messages.ts'
 import type { RootLayoutOptions } from './RootLayout.tsx'
@@ -22,10 +23,11 @@ type Props = Pick<RootLayoutOptions, 'workbench' | 'services' | 'latest' | 'newC
 export function AssistantDock({ reviewHost, workbench, services: source, session, latest, setup, actions, newChat, title, visible, history, conversation, sidebar }: Props) {
   const services = useSyncExternalStore(source.subscribe, source.getSnapshot)
   const t = useClientMessages(workbench)
+  const documentKey = useWorkbenchState(state => state.document)
   const turn = useWorkbenchState(state => state.agentTurn)
   const outcome = useSyncExternalStore(latest.subscribe, latest.getSnapshot)
   const readiness = useSyncExternalStore(setup.readiness.subscribe, setup.readiness.getSnapshot)
-  const [view, show] = useState<'reply' | 'tasks' | 'full' | 'quiet'>('reply')
+  const [view, show] = useState<'reply' | 'tasks' | 'context' | 'full' | 'quiet'>('reply')
   const [confirm, setConfirm] = useState<string>()
   const [archived, setArchived] = useState<string>()
   const [archiveError, setArchiveError] = useState(false)
@@ -33,6 +35,8 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   const [error, setError] = useState(false)
   const [draft, setDraft] = useState('')
   const [question, setQuestion] = useState('')
+  const [collapsed, setCollapsed] = useState(false)
+  useEffect(() => { show(current => current === 'context' ? 'reply' : current) }, [documentKey])
   const input = useRef<HTMLTextAreaElement>(null)
   const previous = useRef<string | undefined>(undefined)
   const id = session?.id
@@ -44,6 +48,7 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   useEffect(() => {
     setError(false)
     setQuestion('')
+    setCollapsed(false)
     setConfirm(undefined)
     show(previous.current && session?.title ? 'full' : 'reply')
     if (!id || !services) return
@@ -58,11 +63,11 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   }, [id, services])
   useEffect(() => {
     if (!history || !visible) setConfirm(undefined)
-    if (running) show(current => current === 'full' ? current : 'reply')
+    if (running) show(current => current === 'full' || current === 'tasks' || current === 'context' ? current : 'reply')
   }, [running, history, visible])
   useEffect(() => {
-    if (visible && !history && !full) input.current?.focus({ preventScroll: true })
-  }, [visible, history, full])
+    if (visible && !history && !full && view !== 'context') input.current?.focus({ preventScroll: true })
+  }, [visible, history, full, view])
 
   const update = (text: string) => {
     setDraft(text)
@@ -84,15 +89,16 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
     } catch { setArchiveError(true) }
     finally { setPending(false) }
   }
-  const send = async () => {
+  const send = async (resend?: string) => {
     if (pending) return
-    const text = draft.trim()
+    const text = (resend ?? draft).trim()
     if (!running && missing) { setup.openModels(); return }
     if (!running && !text) return
     if (!id || !services) return
     setPending(true)
     setError(false)
     select('reply')
+    setCollapsed(false)
     const current = () => mainViewAgentSession(services.sessions.list.getSnapshot().byId)?.id === id
     try {
       if (running) {
@@ -117,6 +123,7 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
     finally { setPending(false) }
   }
   const failed = turn === 'failed' || error
+  const context = view === 'context'
   const tasks = view === 'tasks'
   const connecting = !id || !services
   const card = tasks || (view === 'reply' && (connecting || running || failed || missing || outcome || turn === 'cancelled'))
@@ -124,6 +131,7 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
     if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
       event.stopPropagation()
       if (confirm) { setConfirm(undefined); return }
+      if (context) { show('reply'); return }
       if (history || full || card) select('quiet')
       else { actions.setConversationOpen(false); actions.showNarrowPane(workbench.state.document === undefined ? 'documents' : 'preview') }
     }
@@ -150,6 +158,10 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
       </div>
     </section>}
     <div className="pm-ui-float pmw-dock__thread" data-pmw-slot="main:conversation" hidden={!full}>{conversation}</div>
+    {!history && context && <ChatContext key={documentKey} close={() => show('reply')} apply={text => {
+      update([draft.trimEnd(), text, ''].filter((value, index) => value || index === 2).join('\n'))
+      show('reply')
+    }} />}
     {!history && card && <section className="pm-ui-float pmw-dock__card" aria-live="polite">
       <div className="pmw-dock__line">
         {connecting && !missing ? <span>{t.notReady}</span> : tasks || running ? <>
@@ -157,17 +169,21 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
         </> : failed || missing ? <>
           <PmIcon name="warning" />
           <span>{missing ? t.needsModelTitle : error ? t.connectionFailed : t.turnFailedTitle}</span>
+          {!missing && (question || draft.trim()) && <PmButton small variant="text" loading={pending} onClick={() => void send(question || draft)}>{t.retryTurn}</PmButton>}
           <PmButton small variant="text" onClick={setup.openModels}>{t.models}</PmButton>
         </> : <span className="pmw-dock__question">{outcome?.outcome === 'cancelled' ? t.stopped : question || session?.title || t.viewReply}</span>}
         <PmIconButton small icon="split" label={t.fullChat} onClick={() => select('full')} />
+        {(tasks || running) && <PmIconButton small icon={collapsed ? 'plus' : 'minus'} label={collapsed ? t.expandProgress : t.collapseProgress} onClick={() => setCollapsed(value => !value)} />}
         <PmIconButton small icon="close" label={t.close} onClick={() => select('quiet')} />
       </div>
+      {(tasks || running) && !collapsed && <AgentProgress />}
+      {!running && !failed && outcome?.outcome === 'cancelled' && question && <PmButton small icon="restore" onClick={() => update(question)}>{t.restoreQuestion}</PmButton>}
       {!tasks && !running && !failed && !missing && reply && <div className="pmw-dock__answer">{reply}</div>}
     </section>}
     <div className="pmw-dock__review" ref={reviewHost} />
     <div className="pm-ui-composer" hidden={full}>
       <PmIconButton small icon="sparkle" label={t.models} onClick={setup.openModels} />
-      {title && <button type="button" className="pm-ui-context" title={title} onClick={() => select('full')}><PmIcon name="document" /><span>{title}</span></button>}
+      {title && <button type="button" className="pm-ui-context" title={t.attachContext} aria-label={t.attachContext + ' · ' + title} aria-expanded={context && !history} onClick={() => select(context ? 'reply' : 'context')}><PmIcon name="document" /><span>{title}</span></button>}
       <textarea ref={input} rows={1} value={draft} readOnly={pending} aria-label={t.ask} placeholder={question || session?.title ? t.followUp : t.ask}
         onChange={event => update(event.target.value)} onKeyDown={event => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !running) { event.preventDefault(); void send() }

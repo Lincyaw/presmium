@@ -196,12 +196,14 @@ async function importCopy(request, title) {
 const RELAYED = ['accept', 'content-type', 'mcp-session-id', 'mcp-protocol-version', 'last-event-id']
 
 /** External AI assistants reach the workspace service's MCP server through the console and this relay. */
-function relayMcp(request, response) {
+function relayMcp(request, response, documentId) {
   const endpoint = service()
   if (!endpoint) return json(response, 503, { error: 'studio-starting' })
-  const headers = { authorization: `Bearer ${endpoint.token}` }
+  if (documentId !== undefined && (!documentId || !endpoint.launcherToken)) return json(response, 403, { error: 'document-required' })
+  const target = documentId ? `${endpoint.url}/__presmium/presmium.server/document-reader?${new URLSearchParams({ id: documentId })}` : endpoint.mcp
+  const headers = { authorization: `Bearer ${documentId ? endpoint.launcherToken : endpoint.token}` }
   for (const name of RELAYED) if (request.headers[name]) headers[name] = request.headers[name]
-  const upstream = httpRequest(endpoint.mcp, { method: request.method, headers }, answer => {
+  const upstream = httpRequest(target, { method: request.method, headers }, answer => {
     const passed = {}
     for (const name of ['content-type', 'mcp-session-id', 'cache-control']) if (answer.headers[name]) passed[name] = answer.headers[name]
     response.writeHead(answer.statusCode ?? 502, passed)
@@ -213,11 +215,82 @@ function relayMcp(request, response) {
 
 const json = (response, status, body) => { response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); response.end(JSON.stringify(body)) }
 
+/** Recent output jobs, with no job logs, file contents or launcher credentials in the answer. */
+async function tasks() {
+  const list = await documents(), state = service()
+  if (!state?.launcherToken) throw Object.assign(new Error('studio-starting'), { status: 409 })
+  const results = []
+  const signal = AbortSignal.timeout(20_000)
+  async function worker() {
+    while (list.length) {
+      const { document, title, id } = list.shift()
+      const response = await fetch(`${state.url}/__presmium/presmium.workspace/jobs?${new URLSearchParams({ document })}`, {
+        headers: { authorization: `Bearer ${state.launcherToken}` }, signal,
+      })
+      if (!response.ok) throw Object.assign(new Error('jobs-unavailable'), { status: 502 })
+      for (const job of (await response.json()).jobs) {
+        results.push({ document, title, id, key: job.id, kind: job.kind, state: job.state,
+          createdAt: job.createdAt, done: job.progress?.done, total: job.progress?.total })
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker))
+  return results.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 100)
+}
+
+// Sample the control process's uptime each minute. The workspace volume survives container restarts.
+let last = Date.now() - Math.floor(process.uptime() * 1000)
+let sampling = Promise.resolve()
+function sample() {
+  sampling = sampling.catch(() => {}).then(async () => {
+    const now = new Date()
+    const month = now.toISOString().slice(0, 7)
+    const file = join(SCRATCH, 'usage-' + month)
+    await mkdir(SCRATCH, { recursive: true, mode: 0o700 })
+    const previous = await readFile(file, 'utf8').catch(error => {
+      if (error.code !== 'ENOENT') throw error
+      return '0'
+    })
+    const elapsed = Math.max(0, now.getTime() - Math.max(last, Date.parse(month + '-01T00:00:00Z')))
+    const ms = Number(previous) + elapsed
+    if (!Number.isSafeInteger(ms) || ms < 0) throw new Error('invalid-usage')
+    const temporary = file + '.' + randomBytes(8).toString('hex')
+    await writeFile(temporary, String(ms), { mode: 0o600, flag: 'wx' })
+    await rename(temporary, file)
+    last = now.getTime()
+    return { month, seconds: Math.floor(ms / 1000) }
+  })
+  return sampling
+}
+setInterval(() => { void sample().catch(() => {}) }, 60_000).unref()
+
+async function usage() {
+  let media = 0, files = 0
+  async function walk(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (['.git', 'node_modules', '.presmium'].includes(entry.name)) continue
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) await walk(path)
+      else if (entry.isFile()) {
+        const info = await lstat(path).catch(error => { if (error.code !== 'ENOENT') throw error })
+        if (!info?.isFile()) continue
+        if (/\.(?:wav|mp3|mp4|mov|webm|ogg|m4a|flac|aac|png|jpe?g|gif|avif|webp|svg)$/i.test(entry.name)) media += info.size
+        else files += info.size
+      }
+    }
+  }
+  await walk(SPACE)
+  return { media, files, ...await sample() }
+}
+
 createServer(async (request, response) => {
   try {
     const url = new URL(request.url ?? '/', 'http://control')
     if (url.pathname === '/mcp') return relayMcp(request, response)
     if (request.method === 'GET' && url.pathname === '/status') return json(response, 200, { stage: stage() })
+    if (request.method === 'GET' && url.pathname === '/jobs') return json(response, 200, { tasks: await tasks() })
+    if (request.method === 'GET' && url.pathname === '/usage') return json(response, 200, await usage())
+    if (url.pathname === '/document-reader') return relayMcp(request, response, url.searchParams.get('id'))
     if (request.method === 'GET' && url.pathname === '/documents') return json(response, 200, { documents: await documents() })
     if (request.method === 'POST' && url.pathname === '/snapshots') return json(response, 201, await snapshot(url.searchParams.get('document') ?? '', url.searchParams.get('base') ?? ''))
     const file = /^\/snapshots\/([a-f0-9]{32})\/(source|site)$/.exec(url.pathname)

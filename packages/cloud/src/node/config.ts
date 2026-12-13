@@ -2,6 +2,7 @@ import { CloudError } from '../domain/errors.ts'
 import type { AuthConfig } from './auth.ts'
 
 export interface CloudConfig {
+  budget?: { storageGiB?: number, computeHours?: number }
   databaseUrl: string
   /** The console: login, sharing, MCP access. */
   publicUrl: string
@@ -36,7 +37,14 @@ export async function readCloudConfig(env = process.env): Promise<CloudConfig> {
   if (app.pathname !== '/' || content.pathname !== '/' || (origins === 3 ? basePath !== '/' : origins !== 1 || basePath === '/' || !/^(\/[a-z0-9-]+)+\/$/.test(basePath) || ['/api/', '/p/', '/s/', '/mcp/'].includes(basePath))) {
     throw new CloudError(500, origins === 3 || origins === 1 ? 'configuration-public-url-invalid' : 'configuration-content-origin-required')
   }
+  const target = (value?: string) => {
+    if (!value) return undefined
+    const amount = Number(value)
+    if (!Number.isFinite(amount) || amount <= 0) throw new CloudError(500, 'invalid-budget')
+    return amount
+  }
   return {
+    budget: { storageGiB: target(env.CLOUD_STORAGE_GIB), computeHours: target(env.CLOUD_COMPUTE_HOURS) },
     databaseUrl: required(env, 'CLOUD_DATABASE_URL'), publicUrl, contentUrl,
     host: env.CLOUD_HOST ?? '127.0.0.1', port: port(env.CLOUD_PORT, 8787),
     auth: { publicUrl, issuer: required(env, 'CLOUD_OIDC_ISSUER'), clientId: required(env, 'CLOUD_OIDC_CLIENT_ID'), audience: required(env, 'CLOUD_OIDC_AUDIENCE'), clientSecret: env.CLOUD_OIDC_CLIENT_SECRET, issuerInternalUrl: env.CLOUD_OIDC_ISSUER_INTERNAL_URL, allowInsecureLoopback: allowLoopback, allowInsecureHttp: allowHttp, signOutFirst: new URL('hub/logout', hubPublicUrl).href },

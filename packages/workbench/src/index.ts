@@ -40,7 +40,7 @@ export { SPEECH_SETTINGS_MESSAGES } from './speech-settings-messages.ts'
 export { connectAuthoringClient } from './authoring-client.ts'
 export { connectAuthoringWindow } from './authoring-window.ts'
 export { connectAgentActivity } from './agent-activity.ts'
-export { AgentActivityBar } from './AgentActivityBar.tsx'
+export { AgentActivityBar, AgentProgress } from './AgentActivityBar.tsx'
 export { SHORTCUTS } from './shortcuts.ts'
 
 export { McpSettingsPanel } from './panels/McpSettingsPanel.tsx'

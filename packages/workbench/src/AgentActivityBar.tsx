@@ -1,5 +1,5 @@
 import type { AgentActivity } from '@lincyaw/kernel'
-import { PmAgentActivity, PmIconButton, PmTooltip } from './components.tsx'
+import { PmAgentActivity, PmIcon, PmIconButton, PmTooltip } from './components.tsx'
 import { useWorkbench, useWorkbenchState } from './context.tsx'
 import { latestAgentActivity } from './agent-activity.ts'
 import { AGENT_ACTIVITY_MESSAGES } from './agent-activity-messages.ts'
@@ -34,4 +34,21 @@ export function AgentActivityBar() {
     <PmIconButton small icon={state.agentFollowing ? 'pause' : 'fit'} label={state.agentFollowing ? t.pauseLabel : t.followLabel}
       aria-pressed={Boolean(state.agentFollowing)} onClick={() => workbench.setAgentFollowing(!state.agentFollowing)} />
   </span>
+}
+
+const operationIcons = { read: 'document', edit: 'edit', navigate: 'search', preview: 'eye', build: 'export', voice: 'audio', workspace: 'folder' } as const
+
+/** Show observed operations only. A turn need not run any tools or follow a fixed sequence. */
+export function AgentProgress() {
+  const activities = useWorkbenchState(state => state.agentActivities)
+  const locale = useWorkbenchState(state => state.locale)
+  const t = AGENT_ACTIVITY_MESSAGES[locale]
+  const rows = [...activities ?? []].sort((a, b) => a.startedAt - b.startedAt).slice(-3)
+  if (!rows.length) return null
+  return <ol className="pm-ui-agent-steps">
+    {rows.map(row => <li key={row.id} data-state={row.state} title={t[row.operation]}>
+      <span><PmIcon name={row.state === 'done' ? 'check' : row.state === 'failed' ? 'warning' : row.state === 'cancelled' ? 'stop' : operationIcons[row.operation]} /></span>
+      {t.operations[row.operation]}
+    </li>)}
+  </ol>
 }

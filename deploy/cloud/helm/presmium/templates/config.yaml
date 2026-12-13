@@ -36,6 +36,8 @@ data:
   CLOUD_S3_ENDPOINT: {{ printf "http://%s-object-store:9000" $name | quote }}
   CLOUD_S3_REGION: us-east-1
   CLOUD_S3_BUCKET: presmium
+  CLOUD_STORAGE_GIB: {{ .Values.storageBudgetGiB | default "" | quote }}
+  CLOUD_COMPUTE_HOURS: {{ .Values.computeBudgetHours | default "" | quote }}
   CLOUD_HOST: 0.0.0.0
   CLOUD_PORT: "8787"
   CLOUD_SPAWNER: kubernetes

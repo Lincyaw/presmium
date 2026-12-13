@@ -13,14 +13,14 @@ import type { Hub } from './hub.ts'
 
 /**
  * A share is a snapshot of one document: its committed source (what a fork copies) and its web form built for the
- * content origin (what a visitor reads at `/p/<slug>/`). The link's slug is the only key to it.
+ * content origin (what a visitor reads at `/p/<slug>/`). Member sites use a temporary base URL bound to a console session.
  */
 const SITE_FILE_LIMIT = 64 << 20
 const SITE_TOTAL_LIMIT = 512 << 20
 const SOURCE_LIMIT = 256 << 20
 
-interface ShareRow { id: string, slug: string, user_id: string, document: string, title: string, state: 'pending' | 'ready' | 'failed', error_code: string | null, created_at: Date, owner_name?: string }
-const view = (row: ShareRow, contentUrl: string) => ({ id: row.id, slug: row.slug, document: row.document, title: row.title, state: row.state, errorCode: row.error_code, createdAt: row.created_at.toISOString(), siteUrl: new URL(`/p/${row.slug}/`, contentUrl).href })
+interface ShareRow { audience: 'members' | 'link', allow_copy: boolean, role?: string, id: string, slug: string, user_id: string, document: string, title: string, state: 'pending' | 'ready' | 'failed', error_code: string | null, created_at: Date, owner_name?: string }
+const view = (row: ShareRow, contentUrl: string) => ({ audience: row.audience, allowCopy: row.allow_copy, id: row.id, slug: row.slug, document: row.document, title: row.title, state: row.state, errorCode: row.error_code, createdAt: row.created_at.toISOString(), siteUrl: new URL(`/p/${row.slug}/`, contentUrl).href })
 const slugOf = () => randomBytes(16).toString('base64url')
 const validSlug = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9_-]{22}$/.test(value)
 
@@ -72,13 +72,14 @@ export class Shares {
   }
 
   /** Records the share at once; the snapshot is made in the owner's Studio in the background. */
-  async create(user: CloudUser, document: unknown, title: unknown) {
+  async create(user: CloudUser, document: unknown, title: unknown, audience: unknown = 'link', allowCopy: unknown = true) {
+    if ((audience !== 'members' && audience !== 'link') || typeof allowCopy !== 'boolean') throw new CloudError(400, 'share-invalid')
     const dir = requireText(document, 'document-invalid', 200)
     // The document's folder relative to the workspace; nested documents live in subfolders (`docs/<name>`).
     if (dir.split('/').some(part => !part || part.startsWith('.') || /[\\\0]/.test(part))) throw new CloudError(400, 'document-invalid')
     const name = this.hub.name(user)
-    const row = (await this.db.query<ShareRow>(`INSERT INTO shares (id, slug, user_id, document, title, state) VALUES ($1, $2, $3, $4, $5, 'pending') RETURNING *`,
-      [randomUUID(), slugOf(), user.id, dir, requireText(title ?? dir, 'document-invalid', 200)])).rows[0]!
+    const row = (await this.db.query<ShareRow>(`INSERT INTO shares (id, slug, user_id, document, title, state, audience, allow_copy) VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7) RETURNING *`,
+      [randomUUID(), slugOf(), user.id, dir, requireText(title ?? dir, 'document-invalid', 200), audience, allowCopy])).rows[0]!
     void this.#snapshot(row, name).catch(async error => {
       const code = error instanceof CloudError ? error.code : 'share-failed'
       process.stderr.write(`share ${row.id}: ${error instanceof Error ? error.message : String(error)}\n`)
@@ -108,22 +109,52 @@ export class Shares {
     if (row) await this.storage.removePrefix(`shares/${row.id}/`).catch(error => process.stderr.write(`share ${row.id} cleanup: ${error instanceof Error ? error.message : String(error)}\n`))
   }
 
-  async #shared(slug: string): Promise<ShareRow> {
+  async #shared(slug: string, user?: CloudUser): Promise<ShareRow> {
     if (!validSlug(slug)) throw new CloudError(404, 'share-not-found')
-    const row = (await this.db.query<ShareRow>(`SELECT h.*, u.name AS owner_name FROM shares h JOIN users u ON u.id = h.user_id WHERE h.slug = $1 AND h.revoked_at IS NULL`, [slug])).rows[0]
+    const row = (await this.db.query<ShareRow>(`SELECT h.*, COALESCE(u.display_name,u.name) AS owner_name, m.role
+      FROM shares h JOIN users u ON u.id=h.user_id
+      LEFT JOIN workspace_members m ON m.owner_id=h.user_id AND m.member_id=$2
+      WHERE h.slug=$1 AND h.revoked_at IS NULL`, [slug, user?.id ?? null])).rows[0]
     if (!row) throw new CloudError(404, 'share-not-found')
+    if (row.audience === 'members' && row.user_id !== user?.id && !row.role) {
+      throw new CloudError(user ? 403 : 401, 'membership-required')
+    }
     return row
   }
 
-  /** What anyone with the link sees. */
-  async describe(slug: string) {
-    const row = await this.#shared(slug)
-    return { slug: row.slug, title: row.title, owner: row.owner_name ?? '', state: row.state, createdAt: row.created_at.toISOString(), siteUrl: new URL(`/p/${row.slug}/`, this.contentUrl).href }
+  #canCopy(row: ShareRow, user?: CloudUser) {
+    return row.allow_copy && (row.audience === 'link' || row.user_id === user?.id || row.role === 'editor')
+  }
+
+  async describe(slug: string, user?: CloudUser, session?: string) {
+    const row = await this.#shared(slug, user)
+    let base = slug
+    if (row.audience === 'members' && row.state === 'ready') {
+      if (!session || !user) throw new CloudError(403, 'browser-only')
+      base = slugOf()
+      await this.db.query('DELETE FROM share_views WHERE expires_at <= now()')
+      const inserted = await this.db.query(`INSERT INTO share_views(view_key, share_id, viewer_id, session_hash, expires_at)
+        SELECT $1,$2,user_id,id_hash,LEAST(expires_at, now()+interval '1 hour')
+        FROM sessions WHERE user_id=$3 AND id_hash=$4 AND expires_at>now()`, [base, row.id, user.id, session])
+      if (!inserted.rowCount) throw new CloudError(401, 'auth-required')
+    }
+    return { slug: row.slug, title: row.title, owner: row.owner_name ?? '', state: row.state, allowCopy: this.#canCopy(row, user),
+      createdAt: row.created_at.toISOString(), siteUrl: new URL(`/p/${base}/`, this.contentUrl).href }
+  }
+
+  async #site(base: string) {
+    if (!validSlug(base)) return undefined
+    return (await this.db.query<ShareRow>(`SELECT h.* FROM shares h WHERE h.slug=$1 AND h.audience='link' AND h.revoked_at IS NULL
+      UNION ALL SELECT h.* FROM share_views v JOIN shares h ON h.id=v.share_id
+      WHERE v.view_key=$1 AND v.expires_at>now() AND h.audience='members' AND h.revoked_at IS NULL
+      AND (v.viewer_id=h.user_id OR EXISTS (SELECT 1 FROM workspace_members m
+        WHERE m.owner_id=h.user_id AND m.member_id=v.viewer_id))`, [base])).rows[0]
   }
 
   /** Copies the shared source into the signed-in user's own Studio as a new document, committed there. */
   async fork(slug: string, user: CloudUser): Promise<{ document: string, id: string }> {
-    const row = await this.#shared(slug)
+    const row = await this.#shared(slug, user)
+    if (!this.#canCopy(row, user)) throw new CloudError(403, 'view-only')
     if (row.state !== 'ready') throw new CloudError(409, 'share-not-ready')
     const source = await this.storage.get(`shares/${row.id}/source.tar.gz`)
     if (!source) throw new CloudError(404, 'share-not-found')
@@ -151,14 +182,19 @@ export class Shares {
     app.get('/p/:slug/*', async c => {
       if (c.req.header('host')?.toLowerCase() !== contentHost) return c.text('Not found', 404)
       const slug = c.req.param('slug')
-      const row = await this.#shared(slug).catch(() => undefined)
+      const row = await this.#site(slug)
       if (!row || row.state !== 'ready') return c.text('Not found', 404)
       let path = decodeURIComponent(new URL(c.req.url).pathname.slice(`/p/${slug}/`.length))
       if (!path || path.endsWith('/')) path += 'index.html'
       if (path.split('/').some(part => !part || part === '.' || part === '..')) return c.text('Not found', 404)
       const object = await this.storage.get(`shares/${row.id}/site/${path}`) ?? (path.includes('.') ? undefined : await this.storage.get(`shares/${row.id}/site/${path}/index.html`))
       if (!object) return c.text('Not found', 404)
-      return new Response(object.body, { headers: { 'Content-Type': object.contentType, 'Cache-Control': 'public, max-age=60', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } })
+      const restricted = row.audience === 'members'
+      // The snapshot contains absolute paths, including the base embedded in viewer scripts.
+      const data = restricted && /^(text\/|application\/(javascript|json|xml)|image\/svg)/i.test(object.contentType)
+        ? (await new Response(object.body).text()).replaceAll(row.slug, slug)
+        : object.body
+      return new Response(data, { headers: { 'Content-Type': object.contentType, 'Cache-Control': restricted ? 'private, no-store' : 'public, max-age=60', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } })
     })
   }
 }

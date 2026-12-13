@@ -28,6 +28,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
+    "./document-reader": "./src/document-reader.ts",
     "./cli": "./src/cli.ts"
   },
   "files": [

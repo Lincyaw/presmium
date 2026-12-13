@@ -11,7 +11,7 @@ export function ResourceState({ resource, t, children }: { resource: { loading: 
   return <>{resource.loading && !resource.data && <PmSkeleton label={t.loading} shape="list" />}<ErrorNotice error={resource.error} t={t} retry={resource.refresh} />{resource.data !== undefined && children}</>
 }
 export function SectionHeading({ title, description, children }: { title: string, description?: string, children?: ReactNode }) {
-  return <div className="pmc-heading"><div className="pmc-stack"><h2 className="pm-ui-card__title">{title}</h2>{description && <p className="pm-ui-section-card__description">{description}</p>}</div><div className="pmc-actions">{children}</div></div>
+  return <div className="pmc-heading"><div className="pmc-stack"><h2 className="pm-ui-page-heading__title">{title}</h2>{description && <p className="pm-ui-section-card__description">{description}</p>}</div><div className="pmc-actions">{children}</div></div>
 }
 export function Status({ status, t }: { status: 'stopped' | 'starting' | 'running' | 'stopping' | 'failed' | 'pending' | 'ready', t: Messages }) {
   const label = status === 'failed' ? t.failed : t[status]
