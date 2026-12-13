@@ -25,7 +25,8 @@ export interface BlockPreviewCommand {
   revision: string
   sectionId: string
   stepId: string
-  action: 'seek' | 'pause' | 'sync'
+  action: 'seek' | 'pause' | 'sync' | 'anchor'
+  anchor?: string
   /** The parent's current navigation intent, including repeat visits to the same step. */
   navigation?: string
   /** Omitted and document initial/reload seeks show the completed step; start is an explicit playback boundary. */
@@ -279,10 +280,11 @@ export function toBlockPreviewCommand(value: unknown): BlockPreviewCommand | und
   if (!isRecord(value) || value.type !== 'presmium:block-preview-command' || !text(value.document)
     || !text(value.blockId) || !value.blockId || !text(value.revision) || !value.revision
     || !text(value.sectionId) || !value.sectionId || !text(value.stepId) || !value.stepId
-    || value.action !== 'seek' && value.action !== 'pause' && value.action !== 'sync'
+    || value.action !== 'seek' && value.action !== 'pause' && value.action !== 'sync' && value.action !== 'anchor'
+    || value.action === 'anchor' && !bounded(value.anchor, 4096)
     || (value.action === 'pause' ? !optional(value.navigation, value => bounded(value, 200)) : !bounded(value.navigation, 200))
     || value.at !== undefined && value.at !== 'start' && value.at !== 'end') return undefined
-  return { type: value.type, document: value.document, blockId: value.blockId, revision: value.revision, sectionId: value.sectionId, stepId: value.stepId, action: value.action, ...value.navigation !== undefined ? { navigation: value.navigation as string } : {}, ...value.at !== undefined ? { at: value.at } : {} }
+  return { type: value.type, document: value.document, blockId: value.blockId, revision: value.revision, sectionId: value.sectionId, stepId: value.stepId, action: value.action, ...value.action === 'anchor' ? { anchor: value.anchor as string } : {}, ...value.navigation !== undefined ? { navigation: value.navigation as string } : {}, ...value.at !== undefined ? { at: value.at } : {} }
 }
 
 export function toBlockPreviewPosition(value: unknown): BlockPreviewPosition | undefined {

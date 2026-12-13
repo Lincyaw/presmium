@@ -113,9 +113,9 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false }: { bl
   const initialStep = useMemo(() => stepId, [address?.href, enabled])
   if (initialStep) address?.searchParams.set('presmium-block-step', initialStep)
   const src = address?.href, origin = address?.origin
-  const command = useCallback((action: 'seek' | 'pause', at?: 'start' | 'end', token = navigation) => {
+  const command = useCallback((action: 'seek' | 'pause' | 'anchor', at?: 'start' | 'end', token = navigation, anchor?: string) => {
     if (!origin || !state.snapshot || !sectionId || !stepId) return
-    const value: BlockPreviewCommand = { type: 'presmium:block-preview-command', action, document: directory ?? '', blockId, revision: state.snapshot.revision, sectionId, stepId, navigation: token, ...at ? { at } : {} }
+    const value: BlockPreviewCommand = { type: 'presmium:block-preview-command', action, anchor, document: directory ?? '', blockId, revision: state.snapshot.revision, sectionId, stepId, navigation: token, ...at ? { at } : {} }
     frame.current?.contentWindow?.postMessage(value, origin)
   }, [origin, state.snapshot, directory, blockId, sectionId, stepId, navigation])
   pauseRuntime.current = () => command('pause')
@@ -160,6 +160,14 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false }: { bl
     reportedNavigation.current = navigation
     command(!initial && navigationIntent === 'pause' ? 'pause' : 'seek', 'end')
   }, [state.status, sectionId, stepId, navigation, navigationIntent, command, enabled, src, readiness])
+  const target = useWorkbenchState(state => state.documentNavigation)
+  const delivered = useRef<string>()
+  useEffect(() => {
+    if (!enabled || !frameReady.current || state.status !== 'ready' || !sectionId || !stepId) return
+    if (target?.block !== blockId || !target.anchor || delivered.current === target.request) return
+    delivered.current = target.request
+    command('anchor', undefined, navigation, target.anchor)
+  }, [enabled, state.status, readiness, sectionId, stepId, target, blockId, command, navigation])
   useEffect(() => { frame.current?.toggleAttribute('inert', !frameReady.current || state.status !== 'ready') }, [readiness, state.status, enabled, src])
   useEffect(() => {
     if (!src || !origin || !enabled || !state.snapshot) return

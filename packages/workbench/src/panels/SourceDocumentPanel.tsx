@@ -230,8 +230,21 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
         uploadImage={(file, signal) => workbench.importDocumentImage(file, source.identity!, signal)}
         getPositionToken={() => workbench.getState().documentPositionToken}
         onSectionLink={sectionId => {
-          if (!workbench.getDocument(source.identity)?.sections[sectionId]) return false
-          workbench.goToSection(sectionId); return true
+          const doc = workbench.getDocument(source.identity)
+          if (!doc || !source.identity) return false
+          if (doc.sections[sectionId]) {
+            workbench.goToSection(sectionId)
+            return true
+          }
+          for (const block of Object.values(doc.blocks)) {
+            if (block.type !== 'component') continue
+            const fallback = doc.definitions[block.definitionId]?.data?.fallback
+            if (declaresAnchor(fallback, sectionId)) {
+              workbench.revealDocumentComponent(block.id, source.identity, sectionId)
+              return true
+            }
+          }
+          return false
         }}
         onRelativeLink={href => void workbench.tree.openRelativeLink(source.directory, href)}
         resolveAssetURL={async location => {
@@ -258,4 +271,11 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
     </div>}
     {source?.content && after}
   </section>
+}
+
+function declaresAnchor(value: unknown, anchor: string): boolean {
+  if (!value || typeof value !== 'object') return false
+  const node = value as Record<string, unknown>
+  return node.identifier === anchor || node.label === anchor || node.html_id === anchor
+    || Array.isArray(node.children) && node.children.some(child => declaresAnchor(child, anchor))
 }

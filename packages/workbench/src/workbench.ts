@@ -1500,7 +1500,7 @@ export class Workbench {
   }
 
   /** Material references locate a canonical block in Doc without entering a runtime view or rewriting selection. */
-  revealDocumentComponent(blockId: string, identity: string): void {
+  revealDocumentComponent(blockId: string, identity: string, anchor?: string): void {
     const source = this.#state.authoring, document = this.getDocument(identity)
     if (!document || source?.identity !== identity || this.#state.webView !== 'document' || document.blocks[blockId]?.type !== 'component') return
     const sectionId = documentComponentSection(document, blockId), section = document.sections[sectionId]!
@@ -1508,7 +1508,7 @@ export class Workbench {
     const visible = (index: number) => Boolean(section.stepOrder[index] && effectiveComponentParameters(document, blockId, section.stepOrder[index]).visual?.visible)
     const step = visible(current) ? current : Math.max(0, section.stepOrder.findIndex((_, index) => visible(index)))
     this.#set({ position: { section: sectionId, step, trail: [], view: 'document' }, documentPositionFailure: undefined,
-      documentNavigation: { section: sectionId, block: blockId, request: randomUUID() } })
+      documentNavigation: { section: sectionId, block: blockId, anchor, request: randomUUID() } })
   }
 
   /** Shows a page, or a block on it, of the open document once its content is there (a reference followed from elsewhere). */

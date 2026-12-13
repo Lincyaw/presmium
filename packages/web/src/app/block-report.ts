@@ -69,6 +69,23 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
     }
     const section = viewer.section(value.sectionId), step = section?.stepIds?.indexOf(value.stepId) ?? -1
     if (!section || step < 0 || ![...irBlocks(section.blocks)].some(block => block.id === config.block)) return
+    if (value.action === 'anchor' && value.anchor) {
+      // Replay the reader's fragment click inside the isolated scene without navigating the frame.
+      const link = document.createElement('a')
+      link.hidden = true
+      link.setAttribute('href', '#' + value.anchor)
+      document.body.append(link)
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+      click.preventDefault()
+      link.dispatchEvent(click)
+      link.remove()
+      const target = document.getElementById(value.anchor)
+      if (target && root.contains(target)) {
+        target.scrollIntoView({ block: 'center' })
+        target.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 450 })
+      }
+      return
+    }
     navigation = value.navigation
     // Acknowledging this frame's accepted position must not seek its active clock.
     if (value.action === 'sync') {

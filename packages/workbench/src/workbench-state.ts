@@ -137,7 +137,7 @@ export interface WorkbenchState {
   productionNavigationVersion: number
   documentPositionIntent: 'seek' | 'pause'
   /** An explicit source navigation request; scrolling updates position without issuing another request. */
-  documentNavigation?: { section: string, block?: string, request: string }
+  documentNavigation?: { section: string, block?: string, anchor?: string, request: string }
   documentPositionFailure?: 'removed'
   isCreatingPage?: boolean
   isEditingPage?: boolean
