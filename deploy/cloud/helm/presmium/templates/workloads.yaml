@@ -1,0 +1,86 @@
+{{- $root := . -}}
+{{- $name := include "presmium.name" . -}}
+{{- range $component := list "api" "entrance" "hub" "keycloak" "object-store" }}
+{{- $context := dict "root" $root "component" $component }}
+{{- $selector := include "presmium.selector" $context }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-{{ $component }}
+spec:
+  {{- if has $component (list "hub" "keycloak" "object-store") }}
+  strategy:
+    type: Recreate
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- $selector | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $root.Template.BasePath "/config.yaml") $root | sha256sum }}
+      labels:
+        {{- $selector | nindent 8 }}
+    spec:
+      enableServiceLinks: false
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . | quote }}
+        {{- end }}
+      {{- end }}
+      {{- $isHub := eq $component "hub" }}
+      automountServiceAccountToken: {{ $isHub }}
+      {{- if $isHub }}
+      serviceAccountName: {{ $name }}-hub
+      {{- end }}
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      {{- if $isHub }}
+      initContainers:
+        - name: templates
+          image: {{ include "presmium.image" (dict "root" $root "component" "hub") | quote }}
+          command: [sh, -ec, 'cp -r /srv/jupyterhub/templates/. /templates/']
+          securityContext:
+            {{- include "presmium.security" $root | nindent 12 }}
+          volumeMounts:
+            - name: hub-templates
+              mountPath: /templates
+      {{- end }}
+      {{- if eq $component "api" }}
+      initContainers:
+        - name: storage-init
+          image: {{ include "presmium.image" $context | quote }}
+          args: [node, packages/cloud/bin/presmium-cloud.mjs, storage-init]
+          {{- include "presmium.apiEnv" $root | nindent 10 }}
+          securityContext:
+            {{- include "presmium.security" $root | nindent 12 }}
+      {{- end }}
+      containers:
+        {{- include (printf "presmium.container.%s" $component) $root | nindent 8 }}
+      volumes:
+        - name: files
+          configMap:
+            name: {{ $name }}-files
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        {{- if $isHub }}
+        - name: hub-templates
+          emptyDir: {}
+        {{- end }}
+        {{- if eq $component "entrance" }}
+        - name: caddy-config
+          emptyDir: {}
+        {{- end }}
+        {{- if or $isHub (eq $component "object-store") }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $name }}-{{ $component }}
+        {{- end }}
+{{- end }}

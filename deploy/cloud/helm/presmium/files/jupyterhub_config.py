@@ -20,7 +20,8 @@ internal = (env.get('CLOUD_OIDC_ISSUER_INTERNAL_URL') or issuer).rstrip('/')
 
 c.JupyterHub.base_url = base_url
 c.JupyterHub.hub_ip = '0.0.0.0'
-c.JupyterHub.hub_connect_ip = 'hub'
+hub_service = env.get('CLOUD_HUB_SERVICE', 'hub')
+c.JupyterHub.hub_connect_ip = hub_service
 c.JupyterHub.db_url = 'sqlite:////srv/jupyterhub/data/jupyterhub.sqlite'
 c.JupyterHub.cookie_secret_file = '/srv/jupyterhub/data/cookie_secret'
 c.JupyterHub.redirect_to_server = True
@@ -71,21 +72,17 @@ c.GenericOAuthenticator.logout_redirect_url = f'{console}/api/auth/signed-out'
 c.GenericOAuthenticator.refresh_pre_spawn = False
 c.GenericOAuthenticator.auth_refresh_age = 0
 
-# One container per user from the Studio image, with the files on the user's own volume.
-c.JupyterHub.spawner_class = 'dockerspawner.DockerSpawner'
-c.DockerSpawner.image = env.get('CLOUD_STUDIO_IMAGE', 'presmium-cloud-studio:0.1.0')
-c.DockerSpawner.network_name = env['CLOUD_STUDIOS_NETWORK']
-c.DockerSpawner.name_template = env.get('CLOUD_INSTANCE_ID', 'presmium-cloud') + '-studio-{username}{servername}'
-c.DockerSpawner.volumes = {env.get('CLOUD_INSTANCE_ID', 'presmium-cloud') + '-work-{username}': '/work'}
-c.DockerSpawner.remove = True
-c.DockerSpawner.cmd = ['jupyterhub-singleuser']
-c.DockerSpawner.mem_limit = env.get('CLOUD_STUDIO_MEMORY', '4G')
-c.DockerSpawner.cpu_limit = float(env.get('CLOUD_STUDIO_CPUS', '2'))
-c.DockerSpawner.http_timeout = 240
-c.DockerSpawner.start_timeout = 240
-c.DockerSpawner.environment = {
+# One Studio server per user, with the files on its own volume.
+instance = env.get('CLOUD_INSTANCE_ID', 'presmium-cloud')
+kubernetes = env.get('CLOUD_SPAWNER') == 'kubernetes'
+c.Spawner.cmd = ['jupyterhub-singleuser']
+c.Spawner.mem_limit = env.get('CLOUD_STUDIO_MEMORY', '4G')
+c.Spawner.cpu_limit = float(env.get('CLOUD_STUDIO_CPUS', '2'))
+c.Spawner.http_timeout = 240
+c.Spawner.start_timeout = 480 if kubernetes else 240
+studio_environment = {
     'PRESMIUM_HUB_ORIGIN': f'{urlsplit(public).scheme}://{urlsplit(public).netloc}',
-    'PRESMIUM_HUB_PROXY_URL': 'http://hub:8000' + base_url.rstrip('/'),
+    'PRESMIUM_HUB_PROXY_URL': f'http://{hub_service}:8000' + base_url.rstrip('/'),
     'PRESMIUM_HUB_PROFILES': json.dumps(list(profiles)),
     'JUPYTERHUB_ACTIVITY_INTERVAL': str(activity_interval),
     'PRESMIUM_CONSOLE_URL': console,
@@ -95,14 +92,64 @@ c.Spawner.server_token_scopes = lambda spawner: (
     ['users:activity!user', 'read:users:name!user', 'read:servers!user', 'servers!user', 'access:servers!user']
     if not spawner.name else ['users:activity!user', 'access:servers!server']
 )
-c.DockerSpawner.extra_host_config = {
-    'read_only': True,
-    # Native addons (DeepSeek Harness's loader) are copied to /tmp and loaded from there: exec.
-    'tmpfs': {'/tmp': 'rw,exec,nosuid,nodev,size=1g,mode=1777'},
-    'cap_drop': ['ALL'],
-    'security_opt': ['no-new-privileges:true'],
-    'pids_limit': int(env.get('CLOUD_STUDIO_PIDS', '2048')),
-}
+c.Spawner.environment = studio_environment
+studio_image = env.get('CLOUD_STUDIO_IMAGE', 'presmium-cloud-studio:0.1.0')
+if kubernetes:
+    c.JupyterHub.spawner_class = 'kubespawner.KubeSpawner'
+    c.ConfigurableHTTPProxy.should_start = False
+    c.ConfigurableHTTPProxy.api_url = 'http://127.0.0.1:8001'
+    # A volume driver can apply fsGroup permissions on mount. Harness requires an owner-only credentials file.
+    c.KubeSpawner.cmd = [
+        'sh', '-ec',
+        'credentials=/work/state/presmium/studio/.credentials.yaml; '
+        'if [ -f "$credentials" ]; then chmod 600 "$credentials"; fi; '
+        'exec jupyterhub-singleuser "$@"',
+        'presmium-singleuser',
+    ]
+    c.KubeSpawner.image = studio_image
+    c.KubeSpawner.image_pull_secrets = json.loads(env.get('CLOUD_IMAGE_PULL_SECRETS', '[]'))
+    # {user_server} includes the named environment and hashes truncated identifiers.
+    c.KubeSpawner.pod_name_template = f'{instance}-{{user_server}}'
+    c.KubeSpawner.pvc_name_template = f'{instance}-{{user_server}}'
+    c.KubeSpawner.extra_labels = {'app.kubernetes.io/instance': env['CLOUD_HELM_RELEASE']}
+    c.KubeSpawner.storage_pvc_ensure = True
+    c.KubeSpawner.delete_pvc = False
+    c.KubeSpawner.storage_class = env.get('CLOUD_STORAGE_CLASS') or None
+    c.KubeSpawner.storage_capacity = env['CLOUD_STUDIO_STORAGE']
+    c.KubeSpawner.storage_access_modes = ['ReadWriteOnce']
+    c.KubeSpawner.volumes = [
+        {'name': 'work', 'persistentVolumeClaim': {'claimName': '{pvc_name}'}},
+        {'name': 'tmp', 'emptyDir': {'sizeLimit': '1Gi'}},
+    ]
+    c.KubeSpawner.volume_mounts = [
+        {'name': 'work', 'mountPath': '/work'}, {'name': 'tmp', 'mountPath': '/tmp'},
+    ]
+    c.KubeSpawner.uid = c.KubeSpawner.gid = c.KubeSpawner.fs_gid = 1000
+    c.KubeSpawner.automount_service_account_token = False
+    c.KubeSpawner.container_security_context = {
+        'readOnlyRootFilesystem': True, 'allowPrivilegeEscalation': False,
+        'capabilities': {'drop': ['ALL']},
+    }
+    c.KubeSpawner.pod_security_context = {
+        'runAsNonRoot': True, 'fsGroupChangePolicy': 'OnRootMismatch', 'seccompProfile': {'type': 'RuntimeDefault'},
+    }
+    c.KubeSpawner.cpu_guarantee = float(env['CLOUD_STUDIO_CPU_REQUEST'])
+    c.KubeSpawner.mem_guarantee = env['CLOUD_STUDIO_MEMORY_REQUEST']
+else:
+    c.JupyterHub.spawner_class = 'dockerspawner.DockerSpawner'
+    c.DockerSpawner.image = studio_image
+    c.DockerSpawner.network_name = env['CLOUD_STUDIOS_NETWORK']
+    c.DockerSpawner.name_template = instance + '-studio-{username}{servername}'
+    c.DockerSpawner.volumes = {instance + '-work-{username}': '/work'}
+    c.DockerSpawner.remove = True
+    c.DockerSpawner.extra_host_config = {
+        'read_only': True,
+        # Native addons (DeepSeek Harness's loader) are copied to /tmp and loaded from there: exec.
+        'tmpfs': {'/tmp': 'rw,exec,nosuid,nodev,size=1g,mode=1777'},
+        'cap_drop': ['ALL'],
+        'security_opt': ['no-new-privileges:true'],
+        'pids_limit': int(env.get('CLOUD_STUDIO_PIDS', '2048')),
+    }
 
 
 async def identity(spawner):
@@ -113,7 +160,12 @@ async def identity(spawner):
         spawner.image = profile['image']
         spawner.mem_limit = profile.get('memory', '1G')
         spawner.cpu_limit = float(profile.get('cpus', 1))
-        spawner.volumes = {env.get('CLOUD_INSTANCE_ID', 'presmium-cloud') + '-runtime-{username}-{servername}': '/work'}
+        if kubernetes:
+            spawner.cpu_guarantee = min(spawner.cpu_limit, float(env['CLOUD_STUDIO_CPU_REQUEST']))
+            # Named runtimes may have lower limits than the default Studio request.
+            spawner.mem_guarantee = min(spawner.mem_limit, spawner.mem_guarantee)
+        else:
+            spawner.volumes = {instance + '-runtime-{username}-{servername}': '/work'}
         spawner.environment = {'PRESMIUM_RUNTIME_ONLY': '1', 'JUPYTERHUB_ACTIVITY_INTERVAL': str(activity_interval)}
         return
     # The author's name and email for the workspace's git commits: from their sign-in to JupyterHub, or, when the console
@@ -128,10 +180,16 @@ async def identity(spawner):
 
 c.Spawner.pre_spawn_hook = identity
 
-# Idle Studios stop, and idle named environments (env-*) are stopped and removed; every volume stays. The culler's
-# options are traitlets aliases: each takes its value after `=`.
+# Idle Studios stop, and idle named environments (env-*) are stopped and removed; every volume stays.
+idle_culler = {
+    'name': 'idle-culler',
+    'command': ['python3', '-m', 'jupyterhub_idle_culler', f'--timeout={idle_seconds}', '--remove-named-servers=True'],
+}
+if kubernetes:
+    # The Service does not publish endpoints until the Hub Pod is ready.
+    idle_culler['environment'] = {'JUPYTERHUB_API_URL': f'http://127.0.0.1:8081{base_url}hub/api'}
 c.JupyterHub.services = [
-    {'name': 'idle-culler', 'command': ['python3', '-m', 'jupyterhub_idle_culler', f'--timeout={idle_seconds}', '--remove-named-servers=True']},
+    idle_culler,
     {'name': 'presmium-console', 'api_token': env['CLOUD_HUB_API_TOKEN']},
 ]
 c.JupyterHub.load_roles = [

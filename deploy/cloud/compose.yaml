@@ -108,7 +108,7 @@ services:
     mem_limit: 2g
     depends_on:
       identity-database: { condition: service_healthy }
-    volumes: [./keycloak/presmium-realm.json:/opt/keycloak/data/import/presmium-realm.json:ro]
+    volumes: [./helm/presmium/files/presmium-realm.json:/opt/keycloak/data/import/presmium-realm.json:ro]
     networks: [services, identity]
     healthcheck:
       test: [CMD, bash, /opt/keycloak/bin/presmium-health.sh]

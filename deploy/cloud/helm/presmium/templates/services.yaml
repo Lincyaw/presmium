@@ -1,0 +1,17 @@
+{{- $name := include "presmium.name" . -}}
+{{- range $component, $ports := dict "api" (dict "http" 8787) "database" (dict "postgres" 5432) "entrance" (dict "http" 8080) "hub" (dict "http" 8000 "hub-api" 8081) "identity-db" (dict "postgres" 5432) "keycloak" (dict "http" 8080) "object-store" (dict "s3" 9000) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-{{ $component }}
+spec:
+  selector:
+    {{- include "presmium.selector" (dict "root" $ "component" $component) | nindent 4 }}
+  ports:
+    {{- range $portName, $port := $ports }}
+    - name: {{ $portName }}
+      port: {{ $port }}
+      targetPort: {{ $port }}
+    {{- end }}
+{{- end }}

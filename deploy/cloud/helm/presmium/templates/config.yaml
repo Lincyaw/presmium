@@ -1,0 +1,110 @@
+{{- $public := trimSuffix "/" .Values.publicUrl -}}
+{{- $url := urlParse $public -}}
+{{- $https := eq $url.scheme "https" -}}
+{{- if not (regexMatch "^(https://[a-zA-Z0-9.-]+(:[0-9]+)?|http://(localhost|127[.]0[.]0[.]1)(:[0-9]+)?)$" $public) -}}
+{{- fail "publicUrl must be an HTTPS origin or a loopback HTTP origin" -}}
+{{- end -}}
+{{- if and .Values.ingress.enabled (or (not $https) (not .Values.ingress.tlsSecretName) (contains ":" $url.host)) -}}
+{{- fail "ingress requires an HTTPS host without a port and ingress.tlsSecretName" -}}
+{{- end -}}
+{{- $name := include "presmium.name" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-config
+data:
+  CLOUD_PUBLIC_URL: {{ $public | quote }}
+  CLOUD_HUB_URL: {{ printf "%s/studio" $public | quote }}
+  CLOUD_CONTENT_URL: {{ $public | quote }}
+  CLOUD_OIDC_ISSUER: {{ printf "%s/auth/realms/presmium" $public | quote }}
+  CLOUD_OIDC_ISSUER_INTERNAL_URL: {{ printf "http://%s-keycloak:8080/realms/presmium" $name | quote }}
+  CLOUD_OIDC_CLIENT_ID: presmium-cloud
+  CLOUD_OIDC_AUDIENCE: presmium-api
+  CLOUD_HUB_CLIENT_ID: presmium-hub
+  CLOUD_ALLOW_INSECURE_LOOPBACK: {{ not $https | quote }}
+  CLOUD_HUB_SERVICE: {{ printf "%s-hub" $name | quote }}
+  CLOUD_HUB_API_URL: {{ printf "http://%s-hub:8081/studio/hub/api" $name | quote }}
+  CLOUD_HUB_PROXY_URL: {{ printf "http://%s-hub:8000" $name | quote }}
+  CLOUD_S3_ENDPOINT: {{ printf "http://%s-object-store:9000" $name | quote }}
+  CLOUD_S3_REGION: us-east-1
+  CLOUD_S3_BUCKET: presmium
+  CLOUD_HOST: 0.0.0.0
+  CLOUD_PORT: "8787"
+  CLOUD_SPAWNER: kubernetes
+  CLOUD_INSTANCE_ID: {{ printf "pm-%s" (sha256sum .Release.Name | trunc 8) | quote }}
+  CLOUD_HELM_RELEASE: {{ .Release.Name | quote }}
+  CLOUD_STUDIO_IMAGE: {{ include "presmium.image" (dict "root" . "component" "studio") | quote }}
+  CLOUD_IMAGE_PULL_SECRETS: {{ .Values.imagePullSecrets | toJson | quote }}
+  CLOUD_STORAGE_CLASS: {{ .Values.storage.className | quote }}
+  CLOUD_STUDIO_STORAGE: {{ .Values.studio.storage | quote }}
+  CLOUD_STUDIO_CPU_REQUEST: {{ .Values.studio.cpuRequest | quote }}
+  CLOUD_STUDIO_MEMORY_REQUEST: {{ .Values.studio.memoryRequest | quote }}
+  CLOUD_STUDIO_CPUS: {{ .Values.studio.cpuLimit | quote }}
+  CLOUD_STUDIO_MEMORY: {{ .Values.studio.memoryLimit | quote }}
+  CLOUD_STUDIO_IDLE_SECONDS: {{ .Values.studio.idleSeconds | quote }}
+  CLOUD_ENVIRONMENT_LIMIT: {{ .Values.studio.environmentLimit | quote }}
+  CLOUD_ENVIRONMENT_PROFILES: {{ if .Values.studio.environmentProfiles }}{{ .Values.studio.environmentProfiles | toJson | quote }}{{ else }}""{{ end }}
+  CLOUD_KEYCLOAK_VERIFY_EMAIL: "false"
+  CLOUD_KEYCLOAK_PASSWORD_RESET: "false"
+  CLOUD_KEYCLOAK_SSL_REQUIRED: {{ ternary "external" "none" $https | quote }}
+  CLOUD_SMTP_FROM: no-reply@example.invalid
+  KC_HOSTNAME: {{ printf "%s/auth" $public | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-files
+data:
+  jupyterhub_config.py: |
+    {{- .Files.Get "files/jupyterhub_config.py" | nindent 4 }}
+  presmium-realm.json: |
+    {{- .Files.Get "files/presmium-realm.json" | nindent 4 }}
+  Caddyfile: |
+    {
+      admin off
+      auto_https off
+    }
+
+    (strip_console_cookie) {
+      header_up Cookie "(^|; *)(__Host-)?pm-session=[^;]*" ""
+      header_up Cookie "^; *" ""
+    }
+
+    :8080 {
+      header X-Content-Type-Options nosniff
+      redir /auth /auth/ 308
+      redir /studio /studio/ 308
+
+      handle_path /auth/* {
+        header Referrer-Policy no-referrer
+        reverse_proxy {{ $name }}-keycloak:8080 {
+          import strip_console_cookie
+          header_up X-Forwarded-Proto {{ $url.scheme }}
+        }
+      }
+
+      handle /studio/* {
+        @studioAssets path_regexp ^/studio/user/[^/]+/(preview/__app/(v|d)/|studio/(plugins/$|assets/))
+        encode @studioAssets zstd gzip
+        reverse_proxy {{ $name }}-hub:8000 {
+          import strip_console_cookie
+          header_up X-Forwarded-Proto {{ $url.scheme }}
+          flush_interval -1
+        }
+      }
+
+      handle /p/* {
+        header Referrer-Policy no-referrer
+        reverse_proxy {{ $name }}-api:8787 {
+          header_up -Cookie
+          header_up -Authorization
+          header_down -Set-Cookie
+        }
+      }
+
+      handle {
+        header Referrer-Policy same-origin
+        encode zstd gzip
+        reverse_proxy {{ $name }}-api:8787
+      }
+    }

@@ -17,7 +17,7 @@
 | 服务 | 职责 |
 |---|---|
 | Keycloak | OIDC 注册、登录、找回密码、邮箱验证；控制台与 JupyterHub 是同一 realm 的两个客户端 |
-| JupyterHub（`deploy/cloud/hub`） | DockerSpawner 为每个用户启动 Studio 容器并挂卷，路由 `/user/<名字>/`，idle culler 停止空闲 Studio；唯一持有 Docker 的服务 |
+| JupyterHub | 为每位作者启动 Studio 并挂卷，路由 `/user/<名字>/`，idle culler 停止空闲 Studio。Compose 用 DockerSpawner，Helm 用 KubeSpawner |
 | Studio 容器（`deploy/cloud/studio`） | JupyterHub 的 single-user server，内含 Studio、工作区服务与控制服务 `control.mjs` |
 | 控制台（`presmium-cloud serve`） | 共享、创建副本、访问令牌、MCP 转发、共享网站、Studio 状态与入口；作为 JupyterHub service 访问 Hub API |
 | PostgreSQL | 账号、登录会话、访问令牌与共享记录；不存文稿 |
@@ -60,7 +60,7 @@
 
 ## 7. 存储与 Jupyter 环境
 
-文稿只在各用户卷中，版本即 git 历史。单机部署的卷是 Docker 命名卷，没有容量上限；需要配额时用带配额的卷驱动，或改用 Zero to JupyterHub（KubeSpawner 与带容量的存储类）。
+文稿只在各用户卷中，版本即 git 历史。Compose 用 Docker 命名卷，配额由卷驱动提供。Helm 用 KubeSpawner 为每位作者申请 PVC，容量限制由 StorageClass 的卷驱动提供。
 
 Studio 镜像带 `python3` 内核。未设置 `PRESMIUM_ENV_LAB_URL` 时，具名环境 `lab` 指向用户自己的 single-user server，文稿可声明：
 
@@ -145,7 +145,7 @@ realm `presmium` 启用注册、邮箱登录、密码恢复与暴力尝试限制
 
 ### 8.4 Studio 资源与 AI
 
-`CLOUD_STUDIO_MEMORY`、`CLOUD_STUDIO_CPUS`、`CLOUD_STUDIO_PIDS`、`CLOUD_STUDIO_IDLE_SECONDS`（默认 4G、2、2048、1800）是每个 Studio 的规格；其余加固在 `deploy/cloud/hub/jupyterhub_config.py`。修改后重建并重启 `hub`，运行中的 Studio 下次启动时采用。Studio 容器可访问互联网，以连接作者的模型服务。
+Compose 的 `CLOUD_STUDIO_MEMORY`、`CLOUD_STUDIO_CPUS`、`CLOUD_STUDIO_PIDS`、`CLOUD_STUDIO_IDLE_SECONDS`（默认 4G、2、2048、1800）是每个 Studio 的规格。修改后重建并重启 `hub`，运行中的 Studio 下次启动时采用。Studio 容器可访问互联网，以连接作者的模型服务。Helm 在 `values.yaml` 的 `studio` 中配置资源与空闲回收。
 
 ### 8.5 管理、日志与排障
 
@@ -209,3 +209,32 @@ docker compose --env-file .env -f compose.yaml up -d
 - cookie：控制台的会话 cookie（`__Host-pm-session`，`SameSite=Lax`）只在控制台使用，Caddy 在转发给 Keycloak 与 JupyterHub 前把它从请求中去掉；Keycloak 的 cookie 在 `/auth/realms/presmium/` 路径下，JupyterHub 的在 `/studio/` 之下（`/studio/hub/`、`/studio/user/<名字>/`）；DeepSeek Harness 的会话 cookie 按主机与端口命名，以各用户的 Studio 密钥签名。
 - 控制台的修改接口照旧要求 `Origin` 等于控制台的来源并带 CSRF 令牌；与 Studio 同源后，`/presmium` 的同源跳转页仍然保留。Studio 与预览之间的 `postMessage` 只接受预览地址的来源，与原来相同。控制台访问 Hub 用服务令牌，不经浏览器。
 - 与四个主机名相比，作者自己 Studio 预览中的文稿代码与控制台同源，可以以作者身份调用控制台接口（创建访问令牌、共享）；这与它本来就能以作者身份调用 Studio 是同一个信任边界，仍然只复制信任的文稿。
+
+### 8.9 Kubernetes
+
+Helm Chart 采用单一地址布局（8.8 节），部署控制台、Keycloak、两套 PostgreSQL、S3 Gateway、JupyterHub 与入口代理。JupyterHub 通过命名空间内的权限创建 Studio Pod。每位作者和每个具名运行环境各有一个 `ReadWriteOnce` PVC。基础服务与作者数据使用同一个 StorageClass，可在 `storage.className` 指定。集群需要支持动态卷供应与 NetworkPolicy。[Helm Chart](../deploy/cloud/helm/presmium)
+
+在仓库根目录使用 Helm 3 和 Kubernetes 1.25 或更新版本。每个实例使用独立的命名空间。先创建命名空间和凭据，后续升级沿用原有 Secret。
+
+```sh
+kubectl create namespace presmium
+(
+  umask 077
+  credentials=$(mktemp)
+  trap 'rm -f "$credentials"' EXIT
+  for key in database-password identity-db-password oidc-client-secret hub-client-secret \
+    hub-api-token hub-crypt-key proxy-token s3-access-key s3-secret-key keycloak-admin-password; do
+    printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
+  done >"$credentials"
+  kubectl -n presmium create secret generic presmium-cloud --from-env-file="$credentials"
+)
+helm upgrade --install presmium deploy/cloud/helm/presmium \
+  -n presmium --wait --timeout 12m
+kubectl -n presmium port-forward svc/presmium-entrance 18787:8080
+```
+
+在运行端口转发的机器上打开 `http://localhost:18787`，注册后进入 Studio。初次开启 Studio 要拉取包含浏览器和构建工具的镜像。镜像默认使用 Chart 固定版本；可用 `imageRegistry`、`imageTag` 与 `imagePullSecrets` 指定镜像源。使用外部管理的凭据时，`existingSecret` 指定同命名空间内具有上述键名的 Secret，数据库密码使用十六进制字符串，Hub 加密密钥使用 32 字节的十六进制字符串。
+
+公开入口在首次安装前设置 `publicUrl=https://presmium.example.com`、`ingress.enabled=true` 和 `ingress.tlsSecretName`，并配置 DNS、Ingress 控制器及证书。已有实例换地址时，同步更新 Keycloak realm 中两个 OIDC 客户端的回调及退出地址，realm 导入只在首次启动发生。默认注册不验证邮箱，在 `/auth/admin/` 可用 `operator` 与 Secret 的 `keycloak-admin-password` 管理账号、邮件和注册。将集群使用的其他 Pod、Service 与节点网段加入 `networkPolicy.egressExcept`，保留默认的私网和链路本地网段。
+
+停止或空闲回收 Studio 时保留作者卷。卸载 Helm release 时保留基础 PVC、作者 PVC 与单独创建的 Secret。重新安装时沿用同一 release 名称、命名空间与 Secret。数据库、对象存储、Hub 和作者卷都需要备份。本地盘型 StorageClass 的卷绑定节点。Chart 的数据库、Keycloak、Hub 与对象存储各运行一个实例。

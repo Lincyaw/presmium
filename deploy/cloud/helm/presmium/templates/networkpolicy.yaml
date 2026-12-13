@@ -1,0 +1,52 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $name := include "presmium.name" . }}
+{{- $ingress := dict "api" (list "entrance") "database" (list "api") "keycloak" (list "api" "entrance" "hub") "identity-db" (list "keycloak") "object-store" (list "api") "hub" (list "api" "entrance" "studio") "studio" (list "hub") }}
+{{- range $component, $sources := $ingress }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-{{ $component }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+      app.kubernetes.io/component: {{ ternary "singleuser-server" $component (eq $component "studio") }}
+  policyTypes:
+    - Ingress
+    {{- if eq $component "studio" }}
+    - Egress
+    {{- end }}
+  ingress:
+    - from:
+        {{- range $sources }}
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ $.Release.Name }}
+              app.kubernetes.io/component: {{ ternary "singleuser-server" . (eq . "studio") }}
+        {{- end }}
+  {{- if eq $component "studio" }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ $.Release.Name }}
+              app.kubernetes.io/component: hub
+      ports:
+        - {protocol: TCP, port: 8000}
+        - {protocol: TCP, port: 8081}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              {{- toYaml $.Values.networkPolicy.egressExcept | nindent 14 }}
+  {{- end }}
+{{- end }}
+{{- end }}
