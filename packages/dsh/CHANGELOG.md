@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.180
+
+### Patch Changes
+
+- 0e8180a: Keep the editor open when saving or switching layouts interrupts a reference update. Ignore stale results and let readers retry failed reference loads on narrow screens.
+- @lincyaw/cli@1.0.0-rc.181
+  - @lincyaw/kernel@1.0.0-rc.181
+  - @lincyaw/mcp@1.0.0-rc.181
+  - @lincyaw/skills@1.0.0-rc.181
+
 ## 0.2.0-rc.179
 
 ### Patch Changes

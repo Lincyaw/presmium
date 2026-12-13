@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.183
+
+### Patch Changes
+
+- 0e8180a: Keep the editor open when saving or switching layouts interrupts a reference update. Ignore stale results and let readers retry failed reference loads on narrow screens.
+- @lincyaw/design@1.0.0-rc.181
+  - @lincyaw/kernel@1.0.0-rc.181
+
 ## 0.2.0-rc.182
 
 ### Patch Changes
