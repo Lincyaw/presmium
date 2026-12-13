@@ -12,6 +12,7 @@ type Props = Pick<RootLayoutOptions, 'workbench' | 'services' | 'latest' | 'newC
   setup: RootLayoutOptions['assistant']
   actions: LayoutActions
   title?: string
+  narrow: boolean
   visible: boolean
   history: boolean
   conversation: ReactNode
@@ -20,7 +21,7 @@ type Props = Pick<RootLayoutOptions, 'workbench' | 'services' | 'latest' | 'newC
 }
 
 /** The native views stay mounted for attachments, approvals, drafts and older turns. */
-export function AssistantDock({ reviewHost, workbench, services: source, session, latest, setup, actions, newChat, title, visible, history, conversation, sidebar }: Props) {
+export function AssistantDock({ reviewHost, workbench, services: source, session, latest, setup, actions, newChat, title, narrow, visible, history, conversation, sidebar }: Props) {
   const services = useSyncExternalStore(source.subscribe, source.getSnapshot)
   const t = useClientMessages(workbench)
   const documentKey = useWorkbenchState(state => state.document)
@@ -169,8 +170,12 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
         </> : failed || missing ? <>
           <PmIcon name="warning" />
           <span>{missing ? t.needsModelTitle : error ? t.connectionFailed : t.turnFailedTitle}</span>
-          {!missing && (question || draft.trim()) && <PmButton small variant="text" loading={pending} onClick={() => void send(question || draft)}>{t.retryTurn}</PmButton>}
-          <PmButton small variant="text" onClick={setup.openModels}>{t.models}</PmButton>
+          {!missing && (question || draft.trim()) && (narrow
+            ? <PmIconButton small icon="refresh" label={t.retryTurn} loading={pending} onClick={() => void send(question || draft)} />
+            : <PmButton small variant="text" loading={pending} onClick={() => void send(question || draft)}>{t.retryTurn}</PmButton>)}
+          {narrow
+            ? <PmIconButton small icon="sliders" label={t.models} onClick={setup.openModels} />
+            : <PmButton small variant="text" onClick={setup.openModels}>{t.models}</PmButton>}
         </> : <span className="pmw-dock__question">{outcome?.outcome === 'cancelled' ? t.stopped : question || session?.title || t.viewReply}</span>}
         <PmIconButton small icon="split" label={t.fullChat} onClick={() => select('full')} />
         {(tasks || running) && <PmIconButton small icon={collapsed ? 'plus' : 'minus'} label={collapsed ? t.expandProgress : t.collapseProgress} onClick={() => setCollapsed(value => !value)} />}

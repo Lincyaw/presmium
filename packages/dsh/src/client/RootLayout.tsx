@@ -245,7 +245,7 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
           <div className="pmw-frame__column">
             {!focused && <AppBar commandHost={setCommandHost} workbench={workbench} info={info} actions={actions} activePanel={activePanel} globalPanels={globalPanels} pane={pane} narrow={narrow} openSettings={openSettings} openHelp={() => setHelpOpen(true)} openDrawer={() => setDrawerOpen(true)} />}
             <main id="pmw-centre" className="pmw-frame__centre" aria-label={documentTitle ?? t.centre}>{centre}
-              <AssistantDock latest={latest} workbench={workbench} setup={assistant} services={services} newChat={newChat}
+              <AssistantDock narrow={narrow} latest={latest} workbench={workbench} setup={assistant} services={services} newChat={newChat}
                 session={session} title={documentTitle} actions={actions} sidebar={sidebar} conversation={conversation}
                 history={info.activity === 'sessions'} reviewHost={setReviewHost} visible={dockVisible} />
             </main>
