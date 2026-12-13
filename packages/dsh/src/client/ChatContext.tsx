@@ -68,7 +68,8 @@ export function ChatContext({ close, apply }: { close(): void, apply(value: stri
   const parts = groups.flatMap(([key]) => {
     const item = selected[key]
     if (!item) return []
-    return [t[key] + ' · ' + item.label + ' (' + item.value + ')']
+    const value = key === 'contextFiles' && document ? `${document}/${item.value}` : item.value
+    return [t[key] + ' · ' + item.label + ' (' + value + ')']
   })
   return <section className="pm-ui-float pmw-dock__card pmw-dock__context" aria-label={t.attachContext}>
     <div className="pmw-dock__line"><span>{t.attachContext}</span><PmIconButton small icon="close" label={t.close} onClick={close} /></div>

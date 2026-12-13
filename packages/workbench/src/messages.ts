@@ -451,9 +451,10 @@ const zh = {
       place.quote ? `\n原文：“${place.quote}”` : '',
     ].join('')).filter(Boolean),
   ].join('\n\n'),
-  materialsRequest: (files: string[], note: string) => [
-    '根据这份文稿文件夹中的来源材料写这份文稿：先读完材料，再定标题，写出页面与正文。',
-    `来源材料：\n${files.map(file => `- ${file}`).join('\n')}`,
+  materialsRequest: (entry: string, files: string[], note: string) => [
+    '先读完来源材料，再为当前文稿拟定标题，写出页面与正文。以下路径均相对于工作区根目录。',
+    `目标文稿：${JSON.stringify(entry)}`,
+    `来源材料：\n${files.map(file => `- ${JSON.stringify(file)}`).join('\n')}`,
     note.trim() ? `作者的要求：${note.trim()}` : '',
   ].filter(Boolean).join('\n\n'),
   animationRequest: (page: number, title: string, place: AgentInsertion) => {
@@ -913,9 +914,10 @@ const en: WorkbenchMessages = {
       place.quote ? `\nText: “${place.quote}”` : '',
     ].join('')).filter(Boolean),
   ].join('\n\n'),
-  materialsRequest: (files: string[], note: string) => [
-    'Write this document from the source material in its folder: read all of it first, then choose a title and write the pages and their text.',
-    `Source material:\n${files.map(file => `- ${file}`).join('\n')}`,
+  materialsRequest: (entry: string, files: string[], note: string) => [
+    'Read all the source material, then choose a title and write the pages and their text. All paths are relative to the workspace root.',
+    `Target document: ${JSON.stringify(entry)}`,
+    `Source material:\n${files.map(file => `- ${JSON.stringify(file)}`).join('\n')}`,
     note.trim() ? `What the author wants: ${note.trim()}` : '',
   ].filter(Boolean).join('\n\n'),
   animationRequest: (page: number, title: string, place: AgentInsertion) => {

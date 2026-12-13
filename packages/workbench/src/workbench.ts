@@ -559,7 +559,9 @@ export class Workbench {
       if (!active()) return unsent
       if (target.content.id !== id) throw new Error('document-identity-changed')
       const task = this.#state.materialWriting!
-      const request = this.#messages.materialsRequest(added, [note, task.audience].filter(Boolean).join('\n'))
+      // File tools resolve paths from the workspace, while the upload API returns document-relative paths.
+      const path = (file: string) => dir ? `${dir}/${file}` : file
+      const request = this.#messages.materialsRequest(path(DOCUMENT_ENTRY), added.map(path), [note, task.audience].filter(Boolean).join('\n'))
       this.#set({ materialWriting: { ...task, stage: 'write', version: target.version } })
       const asked = await this.askAgent(request, [])
       if (active() && this.#state.materialWriting?.stage === 'write') {
