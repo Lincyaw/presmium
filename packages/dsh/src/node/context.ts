@@ -10,7 +10,7 @@ export const inject = ['presmium', 'systemPrompt']
 /** What every carrier's agent is told of Presmium: what is where, what it answers for, and what tells it what. */
 export const GUIDE = [
   `This is a Presmium workspace. ${DOCUMENT_ENTRY} in each document folder is the sole editable document (JSON); documents nest through their placement. Runtime snapshots and web/slides/notebook outputs are derived. Keep stable IDs; no Markdown mirror. Referenced code, data and media are separate project files. dist/ and .presmium/ contain generated outputs and state.`,
-  'Paths for file and shell tools are relative to your candidate workspace root. presmium.workspace.yaml lists documents and settings. Follow the workspace instructions. The <presmium-document> context identifies the selected document, sections, author focus and observed diagnostics; its paths are workspace-relative.',
+  'Paths for file and shell tools are relative to your candidate workspace root. presmium.workspace.yaml holds workspace settings. Use read({}) for the current page and its source. Document operations are bound to the selected directory. For splitting pages use document/previewSplit and document/split when offered. If a shell connection closes, inspect affected files before retrying any write. Follow the workspace instructions. The <presmium-document> context identifies the selected document, sections, author focus and observed diagnostics; its paths are workspace-relative.',
   'Presmium offers presmium__find, presmium__read, presmium__edit and presmium__run. find({}) lists documents. find({describe:true}) lists supported object types. With a ref and describe:true, find shows available actions; add verb and action for input fields. Copy refs from results. read({}) reports current editor context.',
   'Do what the author requests. Questions do not authorize file changes. Your file tools and source-changing Presmium operations use a private candidate workspace. The author continues editing the original; successful changes publish with source guards or wait for required review. Do not commit files or write the author workspace through absolute paths. A conflict requires a fresh read and an explicit new decision, never an automatic retry.',
   'Simple edits manage source versions, preflight, saving and readback on the server and return a short receipt. Do not echo plans or full documents, or run checks/captures for every wording change. Advanced plan/apply operations remain for reviewed changes and confirmed deletion. Preserve unsaved input; a lost reply requires reading current state before another write.',
@@ -28,7 +28,7 @@ async function callJsonTool(binding: DocumentBinding, tool: string): Promise<any
   const client = ['get_position', 'get_focus', 'get_runtime'].includes(tool) ? binding.authorClient : binding.client
   const operation = binding.tools.find(item => item.name === tool)
   if (!operation) return undefined
-  const call = operationCall(operation, {})
+  const call = operationCall(operation, tool === 'list_documents' ? { nearby: true } : {})
   const result = await client.call(call.name, call.args, undefined, { unobserved: true }).catch(() => undefined)
   if (!result || result.isError) return undefined
   try {
@@ -89,7 +89,10 @@ export async function documentSnapshot(binding: DocumentBinding, position?: stri
   const files = directoryEntries(binding.dir)
   lines.push(`Files in ${dir ? `${dir}/` : 'the workspace root'}: ${files.slice(0, FILES_SHOWN).join(', ') || 'none'}${files.length > FILES_SHOWN ? `, and ${files.length - FILES_SHOWN} more` : ''}.`)
   if (Array.isArray(documents?.documents) && documents.documents.length > 1) {
-    lines.push('Documents of the workspace (directory: title):', ...(documents.documents as { document: string, title: string }[]).map(doc => `- ${doc.document || '.'}: ${doc.title}`))
+    const nearby = documents.documents as { document: string, id: string, title: string }[]
+    lines.push(`Workspace documents in tree order (${nearby.length} of ${documents.total}, search with find({query:"..."}))`,
+      ...nearby.map(doc => `- ${doc.document || '.'} (tree id ${doc.id}): ${doc.title.slice(0, 160)}`))
+    lines.push(`Selected ref: ${JSON.stringify({ type: 'document', document: dir })}`)
   }
   const diagnostics = binding.diagnostics.snapshot
   if (binding.diagnostics.error) lines.push(`Current diagnostics: unavailable (${binding.diagnostics.error}). This does not establish that the document is healthy.`)

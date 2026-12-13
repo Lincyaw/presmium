@@ -20,7 +20,7 @@ function object(type: string, actions: Partial<Record<Verb, Record<string, strin
 object('document', {
   find: { list: 'list_documents', search: 'search_documents' },
   read: { get: 'get_document_outline', full: 'get_document', field: 'read_document_part', capabilities: 'get_authoring_capabilities' },
-  edit: { change: 'edit_document', title: 'edit_document', preview: 'plan_document_change', apply: 'apply_document_change' },
+  edit: { previewSplit: 'preview_document_split', split: 'split_document', change: 'edit_document', title: 'edit_document', preview: 'plan_document_change', apply: 'apply_document_change' },
 })
 object('current', { read: { get: 'get_context' }, edit: { narration: 'edit_narration' } })
 object('page', { find: { search: 'find_pages' }, edit: { title: 'rename_page', preview: 'plan_page_change', apply: 'apply_page_change', previewCopy: 'plan_page_duplication', copy: 'apply_page_duplication' } }, 'section')

@@ -135,6 +135,10 @@ export function apply(ctx: DshContext): void {
     } catch (error) {
       if (session?.reviewActive) await session.reviewAbort()
       ctx.presmium.bindings.candidateChanged(exec.agent)
+      if (['bash', 'network_bash', 'pwsh'].includes(exec.name) && errorMessage(error).includes('command executor closed the control connection')) {
+        log.warn(`Presmium: shell connection closed during ${exec.name} in session ${agentSessionId}, turn ${state.turn}`)
+        throw new Error('shell-connection-closed: inspect affected files with read before retrying. The command was not replayed.', { cause: error })
+      }
       throw error
     } finally {
       await deltaboxOf(ctx)?.closeCandidate(runtimeAgent(exec.agent))

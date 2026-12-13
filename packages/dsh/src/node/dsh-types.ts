@@ -95,7 +95,7 @@ export interface DshSkill {
   content: string
   path: string
   source: 'bundled'
-  resourceBase: { kind: 'directory', path: string }
+  resourceBase: { kind: 'opaque', description: string }
 }
 
 export interface DshFetchRoute {

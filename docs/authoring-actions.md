@@ -57,6 +57,12 @@ MCP 公开四个工具。本文用 `edit page/title` 表示调用 `edit`，参�
 
 命令行使用同样的调用格式，例如 `presmium mcp call find '{"ref":{"type":"page"}}'`。
 
+单文稿连接的 `find` 只为绑定文稿返回可直接读取的文稿引用，其他目录标记 `select-first`，搜索结果可经树引用预览。树写入只向未绑定的连接提供。文稿目录放在 `ref.document`。查询 `edit document/change` 时，`variant` 可选具体操作，例如 `updateText`。
+
+### 拆出页面
+
+工作区连接与 Studio 私有候选服务提供 `edit document/previewSplit` 和 `edit document/split`。两者使用同一组参数，传入来源 `source`、页面标识数组 `sections`、新标题 `title`、父文稿标识或空值 `parent`、可选前一个同级文稿标识 `after`。预检检查来源、位置与两份文稿结构。保存时再次检查，原稿至少保留一页。页面按原顺序转移，讲稿、时序和批注随所属内容分配，共用素材、定义与项目文件保留副本。已关联译文、跨界批注、跨界步骤依赖和指向移出内容的引用会阻止拆分。拆稿使用文稿树的锁、回滚与历史；返回目标目录、树预览引用与分别运行的检查结果。检查失败时保存仍有效。父文稿的手写目录正文独立编辑。
+
 ## 4. 读取与预算
 
 语音服务的运营者配置由 `get_speech_settings/change_speech_settings` 读取与修改，只向未绑定文稿的工作区所有者提供。Web 路由、MCP 与服务的密钥读取共用一个 `OperatorSpeechSettings` 实例。修改参数由 `SPEECH_SETTINGS_CHANGE_SCHEMA` 定义；HTTP 保留显式 revision，MCP 省略 revision 时在服务端读取，提交仍核对同一版本。修改属于 `write`、作用域为 workspace，保留写入确认；普通文稿编辑授权不会允许它。凭据只写不读，返回的 configured 为 configuration-only，不证明鉴权或合成可用。

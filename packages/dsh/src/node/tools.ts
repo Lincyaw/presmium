@@ -15,10 +15,19 @@ export async function resolvePresmiumCall(binding: DocumentBinding | undefined, 
   if (!binding || !exec.name.startsWith(PREFIX)) throw new Error('operation-unavailable')
   const target = await resolveCatalogCall(binding.registeredTools ?? binding.tools, exec.name.slice(PREFIX.length), exec.arguments)
   if (!target.discovery && JSON.stringify(binding.tools.find(tool => tool.name === target.tool.name)) !== JSON.stringify(target.tool)) throw new Error('operation-definition-changed')
+  if (!target.discovery && typeof target.arguments.document === 'string' && target.arguments.document !== binding.document.dir
+    && !['get_document_preview', 'get_backlinks'].includes(target.tool.name)) {
+    throw new Error(`document-out-of-scope: select ${JSON.stringify(target.arguments.document)} in Studio first. Current document: ${JSON.stringify(binding.document.dir)}`)
+  }
   return target
 }
 
 export async function preparePresmiumCall(binding: DocumentBinding, exec: DshToolExecution, target: CatalogCall) {
+  if (target.tool.name === 'split_document') {
+    const result = await binding.client.call('edit', { ref: { type: 'document' }, action: 'previewSplit', input: target.arguments }, exec.signal)
+    if (result.isError) throw new Error(result.text)
+    return
+  }
   if (target.discovery || !isOrdinaryMediaCall(target.tool.name, target.arguments) && target.tool.name !== 'clone_voice') return
   if (!isRecord(exec.arguments)) throw new Error('operation-arguments-invalid')
   const preparedCalls = binding.preparedCalls ??= new Map()

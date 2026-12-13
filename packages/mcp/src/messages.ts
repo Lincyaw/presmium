@@ -22,6 +22,7 @@ export interface McpMessages {
   historyChange(which: 'undo' | 'redo' | 'revert', revision: string): string
   authoringClientAction(action: string): string
   projectChange: string
+  splitDocument(title: string): string
   treeChange: string
   duplicatePage: string
   applyPagePlan: string
@@ -72,6 +73,7 @@ export const MCP_MESSAGES: Record<Locale, McpMessages> = {
     historyChange: which => which === 'undo' ? '撤消上一次修改' : which === 'redo' ? '恢复上一次撤消的修改' : '撤消版本历史中的一项修改',
     authoringClientAction: () => '在编辑器中执行操作',
     projectChange: '更改工作区',
+    splitDocument: title => `将页面拆到新文稿“${title}”并检查两份文稿`,
     treeChange: '更改文稿树',
     duplicatePage: '复制页面',
     applyPagePlan: '应用页面修改',
@@ -118,6 +120,7 @@ export const MCP_MESSAGES: Record<Locale, McpMessages> = {
     historyChange: which => which === 'undo' ? 'Undo Last Change' : which === 'redo' ? 'Redo Last Change' : 'Undo a Change from Version History',
     authoringClientAction: () => 'Perform Editor Action',
     projectChange: 'Change Workspace',
+    splitDocument: title => `Move pages to “${title}” and check both documents`,
     treeChange: 'Change Document Tree',
     duplicatePage: 'Duplicate Page',
     applyPagePlan: 'Apply Page Change',
@@ -276,7 +279,14 @@ export const MCP_ERROR_TEXT: Record<Locale, Record<string, (detail: Detail) => s
     'object-reference-conflict': () => '对象引用与输入有冲突。请复制结果返回的引用，并省略已经包含的字段。',
     'object-title-target-invalid': () => '请提供标题。修改步骤标题还需要步骤标识。',
     'object-id-required': () => '请使用带有标识的对象引用。',
-    'object-id-unexpected': () => '这项动作不接受对象标识。请查看它的参数。',
+    'split-selection-invalid': () => '请按页面标识选择要拆出的页面，原文稿至少保留一页。',
+    'split-translated': () => '请先处理文稿的译文关联。',
+    'split-comment-crosses-pages': () => '有批注跨越两份文稿，请调整页面选择。',
+    'page-referenced': () => '请先处理跨文稿的引用或步骤依赖。',
+    'document-version-changed': () => '文稿已更改，请重新读取后再操作。',
+    'tree.folder-conflict': () => '新文稿的目标文件夹已被占用。',
+    'document-out-of-scope': () => '请先选中目标文稿。当前会话只可操作选中的文稿。',
+    'object-id-unexpected': () => '这项动作不接受对象标识。文稿目录请填入 ref.document。',
     'object-description-required': () => '查看动作参数时请启用说明。',
     'operation-arguments-invalid': () => '操作参数不符合要求，请查看参数说明后重新决定。',
     'operation-variant-unavailable': () => '这项操作没有所选动作。请查看参数摘要中的可选动作。',
@@ -429,7 +439,14 @@ export const MCP_ERROR_TEXT: Record<Locale, Record<string, (detail: Detail) => s
     'object-reference-conflict': () => 'The reference conflicts with the input. Copy the returned ref and omit fields it already supplies.',
     'object-title-target-invalid': () => 'Supply the title and, for a step, its reference.',
     'object-id-required': () => 'Use a reference that identifies one object.',
-    'object-id-unexpected': () => 'This action applies to the collection. Inspect its arguments with find.',
+    'split-selection-invalid': () => 'Select pages by their stable identifiers and leave at least one in the original document.',
+    'split-translated': () => 'Resolve the translation links before splitting this document.',
+    'split-comment-crosses-pages': () => 'A comment spans both documents. Adjust the selection.',
+    'page-referenced': () => 'Resolve references or step dependencies across the split first.',
+    'document-version-changed': () => 'The document changed. Read it again before continuing.',
+    'tree.folder-conflict': () => 'The destination folder is already occupied.',
+    'document-out-of-scope': () => 'Select the target document in Studio first. This session is bound to the selected document.',
+    'object-id-unexpected': () => 'This action does not accept an object identifier. Use ref.document for a directory.',
     'object-description-required': () => 'Use describe:true to inspect an action.',
     'operation-arguments-invalid': () => 'The operation arguments are invalid. Check its argument summary before deciding again.',
     'operation-variant-unavailable': () => 'That operation has no matching variant. Read its argument summary for available variants.',

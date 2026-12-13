@@ -5,7 +5,7 @@ import { collections } from './object-routes.ts'
 type Args = Record<string, unknown>
 
 /** Refs carry addressing data only. The next call validates its target, version and permissions again. */
-export function objectResult(operation: string, args: Args, result: unknown, document: string | undefined, documents: DocumentSummary[]): unknown {
+export function objectResult(operation: string, args: Args, result: unknown, document: string | undefined, documents: DocumentSummary[], bound?: string): unknown {
   if (!isRecord(result)) return result
   const ref = (type: string, id?: unknown, extra: Args = {}) => ({
     type, ...document !== undefined ? { document } : {}, ...id !== undefined ? { id } : {}, ...extra,
@@ -32,11 +32,13 @@ export function objectResult(operation: string, args: Args, result: unknown, doc
     case 'editor_action':
     case 'get_authoring_client_request':
       return isRecord(result.request) ? { ...result, ref: { type: 'windowRequest', request: result.request } } : result
-    case 'list_documents': return rows('documents', row => ({ ...row, ref: { type: 'document', document: row.document } }))
+    case 'list_documents': return rows('documents', row => bound !== undefined && row.document !== bound
+      ? { ...row, scope: 'select-first' }
+      : { ...row, ref: { type: 'document', document: row.document } })
     case 'get_tree': return isRecord(result.nodes) ? { ...result, nodes: Object.fromEntries(Object.entries(result.nodes).map(([id, node]) => [id, isRecord(node) ? { ...node, ref: { type: 'tree', id } } : node])) } : result
     case 'search_documents': return rows('hits', row => {
       const dir = documents.find(doc => doc.id === row.id)?.dir
-      return { ...row, ref: dir === undefined ? { type: 'tree', id: row.id } : { type: row.block ? 'block' : row.section ? 'page' : 'document', document: dir, ...row.block || row.section ? { id: row.block ?? row.section } : {} } }
+      return { ...row, ref: dir === undefined || bound !== undefined && dir !== bound ? { type: 'tree', id: row.id } : { type: row.block ? 'block' : row.section ? 'page' : 'document', document: dir, ...row.block || row.section ? { id: row.block ?? row.section } : {} } }
     })
     case 'find_pages':
     case 'get_document_outline': {

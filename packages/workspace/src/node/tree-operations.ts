@@ -1,7 +1,10 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { dirname, join, relative, resolve, sep } from 'node:path'
-import { copyEmbeddedBlock, DOCUMENT_ENTRY, documentFolderName, withReferenceFallbacks, freshDocumentId, hasRole, isRecord, ranksBetween, validateDocument } from '@lincyaw/kernel'
+import { versionOf } from './source-editor.ts'
+import { splitPages } from '../domain/split-pages.ts'
+import type { DocumentSplit } from '@lincyaw/kernel'
+import { fnv1a64, copyEmbeddedBlock, DOCUMENT_ENTRY, documentFolderName, withReferenceFallbacks, freshDocumentId, hasRole, isRecord, ranksBetween, validateDocument } from '@lincyaw/kernel'
 import type { BlockId, DocumentId, Member, PresmiumDocument, TreeOperation, TreeOperationResult } from '@lincyaw/kernel'
 import { isWithin } from '../domain/paths.ts'
 import { effectiveContent, isDocumentDir } from './config.ts'
@@ -162,6 +165,7 @@ export class TreeOperations {
   #freshDir(title: string): string {
     const taken = this.#dirs()
     const base = `${NEW_DOCUMENTS_DIR}/${documentFolderName(title)}`
+    if (taken.includes(NEW_DOCUMENTS_DIR)) throw new RequestError(409, 'tree.folder-conflict')
     for (let n = 1; ; n++) {
       const dir = n === 1 ? base : `${base}-${n}`
       if (!existsSync(join(this.#root, dir)) && isDocumentDir(this.#options.config, dir) && !taken.some(other => other !== '' && (isWithin(dir, other) || isWithin(other, dir)))) return dir
@@ -187,7 +191,7 @@ export class TreeOperations {
    * Runs the operation's changes under the documents' locks and the history's lock, then records them as one revision;
    * on any failure every change is undone and nothing is recorded.
    */
-  async #run(kind: TreeOperation['type'], locked: string[], member: Member, origin: 'editor' | 'agent', work: (journal: Journal) => Promise<{ summary: string, body?: string, documents: DocumentId[], created?: DocumentId, converted?: TreeOperationResult['converted'], toTopLevel?: TreeOperationResult['toTopLevel'] }>, automatic = false): Promise<TreeOperationResult> {
+  async #run(kind: TreeOperation['type'] | 'split', locked: string[], member: Member, origin: 'editor' | 'agent', work: (journal: Journal) => Promise<{ summary: string, body?: string, documents: DocumentId[], created?: DocumentId, converted?: TreeOperationResult['converted'], toTopLevel?: TreeOperationResult['toTopLevel'] }>, automatic = false): Promise<TreeOperationResult> {
     const { locks, revisions, index } = this.#options
     await index.ready()
     const before = this.#dirs()
@@ -219,6 +223,55 @@ export class TreeOperations {
       ...done.converted?.length ? { converted: done.converted } : {},
       ...done.toTopLevel?.length ? { toTopLevel: done.toTopLevel } : {},
     }
+  }
+
+  async split(from: string, request: DocumentSplit, member: Member, preview: boolean) {
+    if (!hasRole(member, 'editor')) throw new RequestError(403, 'authoring-permission-denied')
+    const { index, writer } = this.#options
+    await index.ready()
+    const title = this.#title(request.title)
+    const { source, parent, after } = request
+    const directory = this.#freshDir(title)
+    const prepare = () => {
+      if (this.#live(source.documentId).dir !== from) throw new RequestError(409, 'document-version-changed')
+      if (parent !== null) this.#live(parent)
+      const bytes = readFileSync(join(this.#root, from, DOCUMENT_ENTRY))
+      if (versionOf(bytes) !== source.version || fnv1a64(bytes.toString('utf8')) !== source.fingerprint) throw new RequestError(409, 'document-version-changed')
+      const original = this.#read(from)
+      if (original.id !== source.documentId) throw new RequestError(409, 'document-version-changed')
+      const { documents } = index.scan()
+      const result = splitPages(original, request.sections)
+      if (result.error) throw new RequestError(409, result.error)
+      const { retained, extracted } = result
+      for (const entry of documents.values()) {
+        for (const { target } of entry.sites) {
+          if (target.document === original.id && (target.section && Object.hasOwn(extracted.sections, target.section)
+            || target.block && Object.hasOwn(extracted.blocks, target.block))) throw new RequestError(409, 'page-referenced', { document: entry.dir })
+        }
+      }
+      extracted.id = freshDocumentId(new Set(documents.keys()))
+      extracted.metadata.title = title
+      extracted.placement = { parent, rank: this.#rankAfter(parent, after) }
+      for (const doc of [retained, extracted]) {
+        const issues = validateDocument(doc).issues.filter(issue => issue.severity === 'error')
+        if (issues.length) throw new RequestError(422, 'document-invalid', { issues: issues.slice(0, 3) })
+      }
+      return { retained, extracted }
+    }
+    const summary = (retained: PresmiumDocument) => ({ directory, moved: request.sections.length, remaining: retained.sectionOrder.length })
+    if (preview) return summary(prepare().retained)
+    let remaining = 0
+    const result = await this.#run('split', [from, directory], member, 'agent', async journal => {
+      const { retained, extracted } = prepare()
+      remaining = retained.sectionOrder.length
+      makeDocumentDir(this.#root, directory)
+      await journal.created(directory)
+      await writer.copy(from, directory, extracted.id, title)
+      await this.#write(journal, directory, extracted)
+      await this.#write(journal, from, retained)
+      return { summary: `Split pages into ${title}`, documents: [retained.id, extracted.id], created: extracted.id }
+    })
+    return { directory, moved: request.sections.length, remaining, created: result.created, revision: result.revisions[0]?.revision }
   }
 
   async apply(operation: TreeOperation, member: Member, origin: 'editor' | 'agent' = 'editor'): Promise<TreeOperationResult> {

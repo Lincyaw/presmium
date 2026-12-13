@@ -34,7 +34,11 @@ export function apply(ctx: DshContext): void {
     const binding = bindings.bindingOf(exec.agent)
     if (exec.name.startsWith(PREFIX)) {
       let resolved: CatalogCall
-      try { resolved = await resolvePresmiumCall(binding, exec) } catch (error) { return { kind: 'deny', reason: `Presmium: ${errorMessage(error)}` } }
+      try { resolved = await resolvePresmiumCall(binding, exec) } catch (error) {
+        const message = errorMessage(error)
+        const hint = message === 'object-id-unexpected' ? ' Use ref.document for a directory, e.g. ' + JSON.stringify({ type: 'document', document: binding?.document.dir }) : ''
+        return { kind: 'deny', reason: `Presmium: ${message}${hint}` }
+      }
       const tool = resolved.tool
       if (!binding || !tool) return { kind: 'deny', reason: `Presmium: ${exec.name} is no tool of this session's document` }
       if (tool.kind === 'read') return next()

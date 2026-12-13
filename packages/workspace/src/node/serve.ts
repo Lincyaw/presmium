@@ -561,6 +561,8 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
   const treeOperations = new TreeOperations({ config, index: documentIndex, writer, locks, revisions: history?.revisions, changed: documentsChanged, placed, warn: message => log.warn(message) })
   const read = async <T>(answer: () => T) => { await documentIndex.ready(); return answer() }
   treeService = {
+    candidate: env.PRESMIUM_AGENT_CANDIDATE === '1',
+    ...config.singleDeck ? {} : { split: (dir, request, member, preview) => treeOperations.split(dir, request, member, preview) },
     tree: () => read(() => documentIndex.tree()),
     apply: (operation, member, origin) => treeOperations.apply(operation, member, origin),
     links: id => read(() => documentIndex.links(id)),

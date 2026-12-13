@@ -274,9 +274,10 @@ function copyDocument(config: WorkspaceConfig, from: string, to: string, documen
   assertDocumentDir(config, from)
   assertDocumentDir(config, to)
   const entries = documentSourceEntries(join(config.root, from))
+  const children = entries.filter(entry => entry.path.endsWith('/' + DOCUMENT_ENTRY) && !entry.path.startsWith('locales/')).map(entry => entry.path.slice(0, -DOCUMENT_ENTRY.length))
   if (!entries.some(entry => entry.path === DOCUMENT_ENTRY)) throw new FilesError(`The copied document must contain ${DOCUMENT_ENTRY}.`)
   const placement = placementAfter(config, from)
-  writeChanges(config, entries.map(({ path, link, executable }): DocumentFileChange => {
+  writeChanges(config, entries.filter(entry => !children.some(prefix => entry.path.startsWith(prefix))).map(({ path, link, executable }): DocumentFileChange => {
     if (link !== undefined) {
       if (path === DOCUMENT_ENTRY) throw new FilesError('The canonical document entry cannot be a symbolic link when copied.')
       return { path: `${to}/${path}`, link }

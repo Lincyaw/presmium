@@ -1,5 +1,5 @@
 import { PROJECT_TOOLS } from './projects.ts'
-import { DOCUMENT_TREE_TOOLS } from './document-tree.ts'
+import { SPLIT_TOOLS, DOCUMENT_TREE_TOOLS } from './document-tree.ts'
 import { createRequire } from 'node:module'
 import { createMcpHandler, fromJsonSchema, McpServer, ResourceTemplate, UriTemplate } from '@modelcontextprotocol/server'
 import type { AuthInfo, CallToolResult, JsonSchemaType, Variables } from '@modelcontextprotocol/server'
@@ -32,6 +32,7 @@ import { DIAGNOSTIC_TOOLS, diagnosticSnapshot } from './diagnostics.ts'
 import { registerSkillResources, SKILL_TOOLS } from './skills.ts'
 import { CAPTURE_TOOLS, ToolContent } from './capture.ts'
 import { compactSchema } from './schemas.ts'
+import { selectSchemaVariant } from './schemas.ts'
 import { objectTools, describeObjects, INVENTORY_URI, resolveCatalogCall } from './tool-catalog.ts'
 import { objectResult } from './object-results.ts'
 import type { ListedTool } from './client.ts'
@@ -153,6 +154,7 @@ const TOOLS: ToolSpec[] = [
   ...HISTORY_TOOLS,
   ...PROJECT_TOOLS,
   ...DOCUMENT_TREE_TOOLS,
+  ...SPLIT_TOOLS,
   ...AUTHORING_CLIENT_TOOLS,
   ...AUDIO_AUTHORING_TOOLS,
   ...IMAGE_AUTHORING_TOOLS,
@@ -168,7 +170,17 @@ const TOOLS: ToolSpec[] = [
     name: 'list_documents', workspace: 'candidate',
     description: 'The documents (decks) this host serves: directory, title, language, tags.',
     kind: 'read',
-    run: async ({ host }) => ({ documents: (await host.documents()).map(d => ({ document: d.dir, title: d.title, ...d.lang ? { lang: d.lang } : {}, ...d.tags?.length ? { tags: d.tags } : {} })) }),
+    properties: { nearby: { type: 'boolean', description: 'Selected document, parent and nearest entries in tree order.' } },
+    run: async call => {
+      const documents = await call.host.documents()
+      const row = (doc: DocumentSummary) => ({ document: doc.dir, title: doc.title, ...doc.lang ? { lang: doc.lang } : {}, ...doc.tags?.length ? { tags: doc.tags } : {} })
+      if (!call.args.nearby) return { documents: documents.map(row) }
+      const dir = await call.document()
+      const at = documents.findIndex(doc => doc.dir === dir)
+      const parent = documents[at]?.parent
+      const nearby = documents.filter((doc, index) => parent && doc.id === parent || Math.abs(index - at) <= 4)
+      return { total: documents.length, documents: nearby.map(doc => ({ ...row(doc), id: doc.id })) }
+    },
   },
   {
     name: 'deck_info', workspace: 'candidate',
@@ -565,6 +577,8 @@ async function offer(host: McpHost, caller: McpCaller): Promise<Offered> {
   const only = caller.document ?? (documents.length === 1 ? documents[0]!.dir : undefined)
   const offered = (kind: 'read' | ApprovalKind) => kind === 'read' || (canOperate(caller) && host.offers(kind))
   const builtIn = TOOLS.filter(tool => offered(tool.kind) && hostSupports(host, tool.name) && !(caller.confirmed && tool.audience === 'external')
+    && (!SPLIT_TOOLS.includes(tool) || host.documentTree?.split && (caller.document === undefined || caller.confirmed && host.documentTree.candidate))
+    && !(caller.document !== undefined && DOCUMENT_TREE_TOOLS.includes(tool) && tool.kind !== 'read')
     && (tool.access !== 'workspace-owner' || caller.document === undefined && !caller.confirmed && hasRole(caller.member, 'owner')))
   const plugins: AgentTool[] = []
   const names = new Set(TOOLS.map(tool => tool.name))
@@ -643,7 +657,7 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
         finish?.(signal.aborted ? 'cancelled' : 'done')
         if (!spec || result instanceof ToolContent) return result
         const dir = typeof args.document === 'string' ? args.document : caller.document ?? (documents.length === 1 ? documents[0]!.dir : undefined)
-        return objectResult(tool.name, args, result, isRecord(result) && typeof result.document === 'string' ? result.document : dir, documents)
+        return objectResult(tool.name, args, result, isRecord(result) && typeof result.document === 'string' ? result.document : dir, documents, caller.document)
       } catch (error) { finish?.(signal.aborted ? 'cancelled' : 'failed'); throw error }
     }), spec?.structured ?? false, lang, spec ? undefined : (tool as AgentTool).errors)
   }
@@ -653,7 +667,10 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
   const catalog: ListedTool[] = all.map(tool => {
     const own = builtIn.find(spec => spec === tool)
     const permission = meta(tool.kind, own && directAuthoring(own))
-    return { name: tool.name, description: tool.description, kind: tool.kind, inputSchema: toolSchema(tool),
+    const schema = toolSchema(tool)
+    const inputSchema = caller.document !== undefined && tool.name === 'plan_project_change'
+      ? selectSchemaVariant(schema, 'retitle') : schema
+    return { name: tool.name, description: tool.description, kind: tool.kind, inputSchema,
       ...!own && 'object' in tool && tool.object ? { object: tool.object } : {},
       approval: permission[TOOL_APPROVAL_META] === 'allow' ? 'allow' : permission[TOOL_APPROVAL_META] === 'ask' ? 'ask' : undefined, workspace: own ? workspaceOf(own) : undefined }
   })
@@ -783,7 +800,7 @@ async function pluginTool(call: Call, tool: AgentTool): Promise<unknown> {
 
 async function resolveDocument(host: McpHost, named: string | undefined, bound?: string, editorMember?: Member): Promise<string> {
   if (bound !== undefined) {
-    if (named !== undefined && named !== bound) throw Object.assign(new Error(`this token is for the document ${JSON.stringify(bound)}, not ${JSON.stringify(named)}`), { status: 403 })
+    if (named !== undefined && named !== bound) throw Object.assign(new Error('document-out-of-scope'), { status: 403, detail: { bound, requested: named } })
     return bound
   }
   const documents = await host.documents()

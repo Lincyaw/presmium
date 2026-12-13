@@ -19,6 +19,9 @@ export function apply(ctx: DshContext): void {
     const dir = skillDirectory(skill.name)
     const path = join(dir, 'SKILL.md')
     const content = readFileSync(path, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
-    ctx.skills.register({ name: skill.name, description: skill.description, content, path, source: 'bundled', resourceBase: { kind: 'directory', path: dir } })
+    ctx.skills.register({ name: skill.name, description: skill.description, content, path, source: 'bundled', resourceBase: {
+      kind: 'opaque',
+      description: `Use presmium__read with {ref:{type:"skill",id:"${skill.name}"},input:{path:"references/..."}} for relative files. Follow nextOffset as input.offset. Use presmium__find with {ref:{type:"skill",id:"${skill.name}"},input:{details:true}} to list files.`,
+    } })
   }
 }

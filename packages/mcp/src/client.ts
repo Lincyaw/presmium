@@ -271,6 +271,7 @@ export function describeOperation(tool: string, args: Record<string, unknown>, l
     case 'navigate': return m.navigate(text(args.section), typeof args.step === 'number' ? args.step : 0)
     case 'run_code': return m.run(text(args.section), text(args.block))
     case 'build': return m.build(m.renderers(Array.isArray(args.to) ? args.to.map(text) : []))
+    case 'split_document': return m.splitDocument(text(args.title))
     case 'rename_page':
     case 'edit_document':
     case 'apply_document_change': return m.applyDocumentChange

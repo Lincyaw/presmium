@@ -1,4 +1,5 @@
-import type { DocumentTreeService, TreeOperation } from '@lincyaw/kernel'
+import { DOCUMENT_PAGE_DUPLICATION_SCHEMA } from '@lincyaw/kernel'
+import type { DocumentSplit, DocumentTreeService, TreeOperation } from '@lincyaw/kernel'
 import type { Call, ToolSpec } from './mcp.ts'
 
 const service = (call: Call): DocumentTreeService => { if (!call.host.documentTree) throw Object.assign(new Error('tree-host-unavailable'), { status: 503 }); return call.host.documentTree }
@@ -24,18 +25,18 @@ const REFERENCES = 'To cite a document, page or block inline, put a reference no
 
 /** The document tree's tools: reads, and the tree operations, which map one to one to the workspace's (`tree/operation`). */
 export const DOCUMENT_TREE_TOOLS: ToolSpec[] = [
-  { name: 'get_tree', kind: 'read', structured: true,
+  { name: 'get_tree', workspace: 'candidate', kind: 'read', structured: true,
     description: 'The workspace\'s document tree: roots and every node (id, title, folder path, parent, rank, depth, children in display order, issues), and the trash (trashed documents with what was trashed along). Documents are addressed by ID in the tree tools; list_documents gives folders.',
     run: async call => service(call).tree() },
-  { name: 'search_documents', kind: 'read', structured: true,
+  { name: 'search_documents', workspace: 'candidate', kind: 'read', structured: true,
     description: `Find documents by title (first), then by page title and block text; each hit has its ancestors' titles and, for text, the matching sentence and its page and block. Use it to find the IDs a reference or synced block needs. ${REFERENCES}`,
     properties: { query: { type: 'string', minLength: 1, maxLength: 200 }, limit: { type: 'integer', minimum: 1, maximum: 100, description: 'At most this many hits (20).' } }, required: ['query'],
     run: async call => ({ hits: service(call).search(str(call.args.query), typeof call.args.limit === 'number' ? call.args.limit : 20) }) },
-  { name: 'get_backlinks', kind: 'read', structured: true,
+  { name: 'get_backlinks', workspace: 'candidate', kind: 'read', structured: true,
     description: 'A document\'s references in both directions: incoming (who cites it inline or shows its blocks as synced blocks, with the sentence around each reference) and outgoing (what it cites, with current titles and missing or trashed targets).',
     properties: { document: id('The document ID.') }, required: ['document'],
     run: async call => service(call).links(str(call.args.document)) },
-  { name: 'get_document_preview', kind: 'read', structured: true,
+  { name: 'get_document_preview', workspace: 'candidate', kind: 'read', structured: true,
     description: 'What a reference to a document, page or block shows on hover: title, ancestors, first paragraph, pages, steps and how many documents cite it; missing or trashed when so.',
     properties: { document: id('The document ID.'), section: id('A page ID in it.'), block: id('A block ID in it.') }, required: ['document'],
     run: async call => service(call).preview(str(call.args.document), { ...typeof call.args.section === 'string' ? { section: call.args.section } : {}, ...typeof call.args.block === 'string' ? { block: call.args.block } : {} }) },
@@ -72,3 +73,43 @@ export const DOCUMENT_TREE_TOOLS: ToolSpec[] = [
     properties: { document: id('The ID of the document holding the synced block.'), block: id('The synced block\'s ID.') }, required: ['document', 'block'],
     run: call => operate(call, { type: 'embed-to-copy', document: str(call.args.document), block: str(call.args.block) }) },
 ]
+
+async function split(call: Call, preview: boolean) {
+  const tree = service(call)
+  const document = await call.document()
+  const { document: _directory, ...fields } = call.args
+  const request = fields as unknown as DocumentSplit
+  if (!tree.split || call.caller.document !== undefined && !(call.caller.confirmed && tree.candidate)) {
+    throw Object.assign(new Error('tree-permission-denied'), { status: 403 })
+  }
+  const capability = call.host.authoring?.capabilities(document, call.caller.member)
+  if (!preview && !capability?.actions.apply) throw Object.assign(new Error('authoring-review-required'), { status: 409 })
+  const prepare = () => tree.split!(document, request, call.caller.member, true)
+  if (preview) return prepare()
+  await call.approve('operate', m => m.splitDocument(request.title), { scope: 'workspace', check: prepare })
+  const result = await tree.split(document, request, call.caller.member, false)
+  // A failed check cannot roll back a saved transaction or turn it into a retryable write.
+  const checks = []
+  for (const dir of [document, result.directory]) {
+    try {
+      const findings = await call.host.check(dir)
+      checks.push({ document: dir, completed: true, errors: findings.filter(item => item.severity === 'error').length,
+        warnings: findings.filter(item => item.severity === 'warning').length, findings: findings.slice(0, 3).map(item => item.message.slice(0, 320)) })
+    } catch {
+      checks.push({ document: dir, completed: false })
+    }
+  }
+  return { ...result, saved: true, checks, browser: 'unobserved', ref: { type: 'tree', id: result.created } }
+}
+
+export const SPLIT_TOOLS: ToolSpec[] = ['preview_document_split', 'split_document'].map(name => ({
+  name, workspace: 'candidate', kind: name === 'split_document' ? 'operate' : 'read', structured: true,
+  description: 'Move selected pages into a new document under parent. Preview validates the selection. Split saves both together and checks both.',
+  properties: {
+    document: { type: 'string', maxLength: 200, description: 'Source document directory.' }, source: DOCUMENT_PAGE_DUPLICATION_SCHEMA.properties.source,
+    sections: { type: 'array', items: id('Page ID'), minItems: 1, uniqueItems: true, description: 'Stable page IDs in the source. Leave at least one page.' },
+    title: id('Title of the new document.'), ...PLACE,
+  },
+  required: ['source', 'sections', 'title', 'parent'],
+  run: call => split(call, name === 'preview_document_split'),
+}))

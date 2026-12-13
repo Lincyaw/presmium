@@ -17,8 +17,8 @@ const input = { type: 'object', description: 'Fields for this action. Use find w
 const properties = { ref: reference, action: string, input }
 const schema = (fields: Args) => ({ type: 'object', additionalProperties: false, properties: fields })
 const descriptions: Record<Verb, string> = {
-  find: 'Find documents by default, or list objects of ref.type. Use query to search documents. describe:true lists object types or the actions on one type; add verb and action for its input. Reuse returned refs.',
-  read: 'Read one object by ref. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. Discover supported views with find.',
+  find: 'Find documents by default, or list objects of ref.type. Use query to search documents. describe:true lists object types or the actions on one type; add verb and action for its input. For document/change use variant for one operation or schema:true for full JSON Schema. Reuse returned refs.',
+  read: 'Read one object by ref. For a document use {type:"document",document:"folder"}. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. Discover supported views with find.',
   edit: 'Save a change to ref. Example: {ref:{type:"page",id:1},action:"title",input:{title:"Introduction"}}. Batch content edits with document/change. Use the source in returned refs to pin intent.',
   run: 'Start work or control a session. For example use ref.type build with action start. Read the returned job ref for progress; pass the same ref with action cancel to request cancellation. Each action enforces its own approval.',
 }
@@ -168,7 +168,15 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
   if (matches.length !== 1 || !args.action) return { ref, actions: matches.map(({ verb, action }) => ({ verb, action })) }
   const route = matches[0]!, tool = tools.find(item => item.name === route.operation)!
   let fields = compactSchema(tool.inputSchema)
-  if (args.variant) fields = selectSchemaVariant(fields, String(args.variant))
+  const batch = route.operation === 'edit_document' && route.action === 'change'
+  if (batch && args.variant && isRecord(fields.$defs) && isRecord(fields.$defs.DocumentOperation) && isRecord(fields.properties)) {
+    const operations = fields.properties.operations
+    if (isRecord(operations)) {
+      const selected = selectSchemaVariant({ ...fields.$defs.DocumentOperation, $defs: fields.$defs }, String(args.variant))
+      const { $defs: _definitions, ...items } = selected
+      fields = compactSchema({ ...fields, properties: { ...fields.properties, operations: { ...operations, items } } })
+    }
+  } else if (args.variant) fields = selectSchemaVariant(fields, String(args.variant))
   const native = isRecord(fields.properties) ? fields.properties : {}
   if (route.action === 'title' && route.operation === 'edit_document') fields = { ...schema({ title: DOCUMENT_PAGE_DUPLICATION_SCHEMA.properties.title, source: native.source, requestId: native.requestId, details: native.details }), required: ['title'] }
   else if (ref.plan) fields = route.type === 'document' ? { ...fields, properties: { change: native.change }, required: ['change'] }
@@ -196,6 +204,12 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
   fields = withoutFields(fields, bound)
   const needsId = route.type !== 'document' && route.operation === 'read_document_part' || route.type === 'step' && route.action === 'title'
   const summary = schemaArguments(fields)
+  if (batch && summary.operations && isRecord(fields.properties) && isRecord(fields.properties.operations)) {
+    const items = fields.properties.operations.items
+    const operation = args.variant ? items : isRecord(fields.$defs) ? fields.$defs.DocumentOperation : undefined
+    if (isRecord(operation)) summary.operations.items = schemaArguments(operation)
+    if (!args.variant || args.variant === 'setTitle') summary.operations.example = [{ type: 'setTitle', target: { kind: 'document' }, title: 'Introduction' }]
+  }
   const full = args.schema || !Object.keys(summary).length && Array.isArray(fields.oneOf)
   return { ref, verb: route.verb, action: route.action, permission: tool.kind,
     ...needsId ? { requiredRef: ['id'] } : {}, ...full ? { inputSchema: fields } : { input: summary } }

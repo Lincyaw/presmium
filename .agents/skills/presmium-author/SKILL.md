@@ -39,6 +39,12 @@ Terms used throughout:
 | Details of every studio and MCP action: conflicts, approvals, audio and image import, transcription | [Assistance](references/assistance.md) |
 | Implement a component or service | `presmium-develop` |
 
+## Split pages into a new document
+
+In Studio use `presmium__read({ref:{type:"skill",id:"presmium-author"},input:{path:"references/document.md"}})` for bundled references. Use `read({})` for the current source, `read({ref:{type:"document"}})` for page IDs and `find({input:{nearby:true}})` for parent IDs. A directory goes in `ref.document`. Other documents marked `select-first` require a new selection for ordinary edits.
+
+When offered, use `edit({ref:{type:"document",source},action:"previewSplit",input:{sections:["page-id"],title:"New title",parent:"parent-id"}})` then the same request with action `split`. Keep at least one page. Pass `after` for a preceding sibling. Assets and supporting files are copied, hand-written parent lists are separate. Read both checks and the returned tree preview ref. A saved split with a failed check needs inspection before another write. A shell disconnect also requires inspecting affected files before retrying. For a batch edit inspect one operation with `find({describe:true,ref:{type:"document"},verb:"edit",action:"change",variant:"updateText"})`.
+
 ## Writing in one paragraph
 
 Each page has one idea and two versions. The reading version is written like a book: formal written language, Chinese in Chinese word order and English in English word order, every sentence carrying information. The presentation version shows a claim as its heading, keywords and pictures, and moves with steps; its explanation is the narration, a separate spoken script rather than the reading text read aloud. Both use one name per concept throughout, and formal words of the audience's field (its own terms, not calques) in titles, labels and narration; a concept is shown before it is named and used, and its first mention defines it. Neither version defends against a reading nobody would make. Shared figures, animations and code are written once; reading paragraphs are limited to `["web", "notebook"]` (or `["web"]` when the document doesn't build a notebook), slide keywords to `["slides", "lecture"]`. [Writing](references/writing.md) has the rules and the review.
