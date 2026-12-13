@@ -1,5 +1,18 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.188
+
+### Patch Changes
+
+- @lincyaw/design@1.0.0-rc.185
+  - @lincyaw/kernel@1.0.0-rc.185
+
+## 0.2.0-rc.187
+
+### Patch Changes
+
+- 736196d: Send an anchored comment to the assistant and review the suggested replacement in context. Link accepted script changes to the affected step and its voiceover status.
+
 ## 0.2.0-rc.186
 
 ### Patch Changes

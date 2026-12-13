@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.184
+
+### Patch Changes
+
+- Bundle the updated comment review and script-to-voiceover actions in Studio.
+- @lincyaw/cli@1.0.0-rc.185
+  - @lincyaw/kernel@1.0.0-rc.185
+  - @lincyaw/mcp@1.0.0-rc.185
+  - @lincyaw/skills@1.0.0-rc.185
+
 ## 0.2.0-rc.183
 
 ### Patch Changes
