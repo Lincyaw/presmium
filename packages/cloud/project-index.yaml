@@ -10,7 +10,7 @@ requirements:
   status: implemented
   source: 用户决定云端采用每用户一个 Studio 的方案，并改用 JupyterHub。
   code:
-  - path: deploy/cloud/hub/jupyterhub_config.py
+  - path: deploy/cloud/helm/presmium/files/jupyterhub_config.py
   - path: deploy/cloud/studio/Dockerfile
   - path: deploy/cloud/studio/presmium_hub.py
   - path: packages/cloud/src/node/hub.ts
@@ -24,7 +24,7 @@ requirements:
   status: implemented
   code:
   - path: packages/cloud/src/node/auth.ts
-  - path: deploy/cloud/keycloak/presmium-realm.json
+  - path: deploy/cloud/helm/presmium/files/presmium-realm.json
   notes: 三个账号经注册表单真实注册，进入 Studio 时没有再次登录。
 - id: REQ-003
   title: 隔离
@@ -32,7 +32,7 @@ requirements:
   priority: P0
   status: implemented
   code:
-  - path: deploy/cloud/hub/jupyterhub_config.py
+  - path: deploy/cloud/helm/presmium/files/jupyterhub_config.py
   - path: deploy/cloud/compose.yaml
   notes: 另一个用户访问他人的 studio、preview、cloud 路径均为 403。
 - id: REQ-004
@@ -73,7 +73,7 @@ requirements:
   - path: packages/addon-exec-jupyter/src/node/hub.ts
   - path: packages/addon-exec-jupyter/src/node/proxy.ts
   - path: packages/addon-exec-jupyter/src/client/jupyter-client.ts
-  - path: deploy/cloud/hub/jupyterhub_config.py
+  - path: deploy/cloud/helm/presmium/files/jupyterhub_config.py
   docs:
   - path: docs/cloud.md
   notes: team 回环部署首次启动、并发复用、独立资源卷、真实内核运行、跨用户拒绝与空闲回收通过；查看和编译不启动环境。

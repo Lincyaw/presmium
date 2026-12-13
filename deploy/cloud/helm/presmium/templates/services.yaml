@@ -6,12 +6,23 @@ kind: Service
 metadata:
   name: {{ $name }}-{{ $component }}
 spec:
+  {{- $nodePort := and (eq $component "entrance") $.Values.nodePort.enabled }}
+  {{- if $nodePort }}
+  type: NodePort
+  {{- end }}
   selector:
     {{- include "presmium.selector" (dict "root" $ "component" $component) | nindent 4 }}
   ports:
+    {{- if $nodePort }}
+    - name: https
+      port: 443
+      targetPort: 8080
+      nodePort: {{ $.Values.nodePort.port }}
+    {{- else }}
     {{- range $portName, $port := $ports }}
     - name: {{ $portName }}
       port: {{ $port }}
       targetPort: {{ $port }}
+    {{- end }}
     {{- end }}
 {{- end }}

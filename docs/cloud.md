@@ -235,6 +235,20 @@ kubectl -n presmium port-forward svc/presmium-entrance 18787:8080
 
 在运行端口转发的机器上打开 `http://localhost:18787`，注册后进入 Studio。初次开启 Studio 要拉取包含浏览器和构建工具的镜像。镜像默认使用 Chart 固定版本；可用 `imageRegistry`、`imageTag` 与 `imagePullSecrets` 指定镜像源。使用外部管理的凭据时，`existingSecret` 指定同命名空间内具有上述键名的 Secret，数据库密码使用十六进制字符串，Hub 加密密钥使用 32 字节的十六进制字符串。
 
-公开入口在首次安装前设置 `publicUrl=https://presmium.example.com`、`ingress.enabled=true` 和 `ingress.tlsSecretName`，并配置 DNS、Ingress 控制器及证书。已有实例换地址时，同步更新 Keycloak realm 中两个 OIDC 客户端的回调及退出地址，realm 导入只在首次启动发生。默认注册不验证邮箱，在 `/auth/admin/` 可用 `operator` 与 Secret 的 `keycloak-admin-password` 管理账号、邮件和注册。将集群使用的其他 Pod、Service 与节点网段加入 `networkPolicy.egressExcept`，保留默认的私网和链路本地网段。
+使用 Ingress 时设置 `publicUrl=https://presmium.example.com`、`ingress.enabled=true` 和 `ingress.tlsSecretName`，并配置 DNS、Ingress 控制器及证书。
+
+使用 NodePort 时，先在命名空间内创建 Kubernetes TLS Secret，证书须覆盖访问所用的节点 IP 或域名。以下 values 由入口代理终止 TLS，浏览器访问 `publicUrl`。
+
+```yaml
+publicUrl: https://192.0.2.10:31887
+nodePort:
+  enabled: true
+  port: 31887
+  tlsSecretName: presmium-entrance-tls
+```
+
+NodePort 和 Ingress 二选一。客户端需能访问节点的 TCP 端口，并信任证书的 CA。更新 NodePort 的 TLS Secret 后重启入口 Deployment 加载证书。
+
+已有实例换地址时，同步更新 Keycloak 的 `presmium-cloud` 和 `presmium-hub` 客户端回调及退出地址，并将控制台 PostgreSQL 中 `users.issuer` 的旧 realm 地址更新为新地址，保留用户 ID 和 `subject`。从回环 HTTP 切换到 HTTPS 时，将 realm 的 SSL 要求设为 `external`。realm 导入只在首次启动发生。默认注册不验证邮箱，在 `/auth/admin/` 可用 `operator` 与 Secret 的 `keycloak-admin-password` 管理账号、邮件和注册。将集群使用的其他 Pod、Service 与节点网段加入 `networkPolicy.egressExcept`，保留默认的私网和链路本地网段。
 
 停止或空闲回收 Studio 时保留作者卷。卸载 Helm release 时保留基础 PVC、作者 PVC 与单独创建的 Secret。重新安装时沿用同一 release 名称、命名空间与 Secret。数据库、对象存储、Hub 和作者卷都需要备份。本地盘型 StorageClass 的卷绑定节点。Chart 的数据库、Keycloak、Hub 与对象存储各运行一个实例。

@@ -77,6 +77,12 @@ spec:
         {{- if eq $component "entrance" }}
         - name: caddy-config
           emptyDir: {}
+        {{- if $root.Values.nodePort.enabled }}
+        - name: entrance-tls
+          secret:
+            secretName: {{ $root.Values.nodePort.tlsSecretName | quote }}
+            defaultMode: 0440
+        {{- end }}
         {{- end }}
         {{- if or $isHub (eq $component "object-store") }}
         - name: data

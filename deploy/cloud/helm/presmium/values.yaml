@@ -33,6 +33,10 @@ ingress:
   className: ""
   annotations: {}
   tlsSecretName: ""
+nodePort:
+  enabled: false
+  port: 31887
+  tlsSecretName: ""
 networkPolicy:
   enabled: true
   # Deny Studio traffic to private networks, link-local metadata and the cluster's Pod, Service and node CIDRs.

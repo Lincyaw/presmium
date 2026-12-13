@@ -7,6 +7,14 @@
 {{- if and .Values.ingress.enabled (or (not $https) (not .Values.ingress.tlsSecretName) (contains ":" $url.host)) -}}
 {{- fail "ingress requires an HTTPS host without a port and ingress.tlsSecretName" -}}
 {{- end -}}
+{{- if .Values.nodePort.enabled -}}
+{{- if .Values.ingress.enabled -}}
+{{- fail "enable either ingress or nodePort" -}}
+{{- end -}}
+{{- if or (not $https) (not .Values.nodePort.tlsSecretName) (not .Values.nodePort.port) -}}
+{{- fail "nodePort requires an HTTPS publicUrl, nodePort.port, and nodePort.tlsSecretName" -}}
+{{- end -}}
+{{- end -}}
 {{- $name := include "presmium.name" . -}}
 apiVersion: v1
 kind: ConfigMap
@@ -63,6 +71,12 @@ data:
     {
       admin off
       auto_https off
+      {{- if .Values.nodePort.enabled }}
+      default_sni {{ $url.hostname }}
+      servers {
+        protocols h1 h2
+      }
+      {{- end }}
     }
 
     (strip_console_cookie) {
@@ -70,7 +84,10 @@ data:
       header_up Cookie "^; *" ""
     }
 
-    :8080 {
+    {{ ternary "https://:8080" ":8080" .Values.nodePort.enabled }} {
+      {{- if .Values.nodePort.enabled }}
+      tls /etc/presmium/tls/tls.crt /etc/presmium/tls/tls.key
+      {{- end }}
       header X-Content-Type-Options nosniff
       redir /auth /auth/ 308
       redir /studio /studio/ 308

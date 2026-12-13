@@ -187,6 +187,11 @@ env:
       readOnly: true
     - name: caddy-config
       mountPath: /config
+    {{- if .Values.nodePort.enabled }}
+    - name: entrance-tls
+      mountPath: /etc/presmium/tls
+      readOnly: true
+    {{- end }}
 {{- end -}}
 
 {{- define "presmium.container.object-store" -}}
