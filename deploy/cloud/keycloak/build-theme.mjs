@@ -77,8 +77,23 @@ const styles = [
   await fingerprintAsset('css/layout.css', await readFile(join(source, 'login/resources/css/layout.css'))),
 ]
 // The public constant SVG is embedded synchronously; appearance.js never fetches HTML or replaces forms.
+const messages = {}
+for (const locale of ['zh_CN', 'en']) {
+  const bundle = await readFile(join(source, 'login/messages', `messages_${locale}.properties`), 'utf8')
+  const entries = bundle.split(/\r?\n/).filter(line => /^(presmium\.|emailSentMessage=|verifyEmailMessage=|updatePasswordMessage=|backToLogin=)/.test(line))
+  messages[locale] = Object.fromEntries(entries.map(line => {
+    const split = line.indexOf('=')
+    return [line.slice(0, split).replace(/^presmium\./, ''), line.slice(split + 1)]
+  }))
+}
+const assets = {
+  PresmiumBrandMarkup: brandMarkup(),
+  PresmiumLanguageIconMarkup: iconMarkup('language'),
+  PresmiumAuth: { eye: iconMarkup('eye'), plus: iconMarkup('plus'), messages },
+}
 const scripts = [
-  await fingerprintAsset('js/brand.js', `globalThis.PresmiumBrandMarkup = ${JSON.stringify(brandMarkup())}\nglobalThis.PresmiumLanguageIconMarkup = ${JSON.stringify(iconMarkup('language'))}\n`),
+  await fingerprintAsset('js/brand.js', Object.entries(assets)
+    .map(([key, value]) => `globalThis.${key} = ${JSON.stringify(value)}\n`).join('')),
   await fingerprintAsset('js/appearance.js', await readFile(join(source, 'login/resources/js/appearance.js'))),
 ]
 let properties = await readFile(join(source, 'login/theme.properties'), 'utf8')

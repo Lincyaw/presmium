@@ -26,7 +26,62 @@
       brand.classList.add('pm-auth__brand-content')
     }
     // These official base-template nodes have no theme.properties class slot.
-    document.getElementById('kc-page-title')?.classList.add('pm-ui-card__title')
+    const title = document.getElementById('kc-page-title')
+    title?.classList.add('pm-ui-page-heading__title')
+    const assets = globalThis.PresmiumAuth
+    const messages = assets.messages[document.documentElement.lang.startsWith('zh') ? 'zh_CN' : 'en']
+    const login = document.getElementById('kc-form-login')
+    const reset = document.getElementById('kc-reset-password-form')
+    const register = document.getElementById('kc-register-form')
+    const updatePassword = document.getElementById('kc-passwd-update-form')
+    const registerHint = register?.querySelector('input[type="password"]') ? messages.create : messages.register
+    const instruction = login ? messages.signIn : register ? registerHint : updatePassword ? messages.update : null
+    if (instruction && title) {
+      const hint = document.createElement('p')
+      hint.className = 'pm-ui-page-heading__description'
+      hint.textContent = instruction
+      title.after(hint)
+    }
+    if (reset) {
+      const info = document.getElementById('kc-info')
+      if (info) reset.before(info)
+    }
+    const primary = (reset || updatePassword)?.querySelector('input[type="submit"]')
+    if (primary) primary.value = reset ? messages.sendReset : messages.savePassword
+    const signup = document.querySelector('#kc-registration > span')
+    if (signup) {
+      signup.classList.add('pm-ui-card', 'pm-auth__signup')
+      const icon = document.createElement('span')
+      icon.className = 'pm-ui-card__icon'
+      icon.setAttribute('aria-hidden', 'true')
+      icon.innerHTML = assets.plus
+      signup.prepend(icon)
+    }
+    // Keycloak returns the login form alongside a successful reset request.
+    // Keep the original form and its hidden fields available for the return action.
+    const sent = document.querySelector('.alert-success .pm-auth__message')
+    if (login && title && sent?.textContent.trim() === messages.emailSentMessage) {
+      const form = document.getElementById('kc-form')
+      const info = document.getElementById('kc-info')
+      const alert = sent.closest('.alert-success')
+      const hint = title.nextElementSibling
+      const previousTitle = title.textContent
+      const back = document.createElement('button')
+      back.type = 'button'
+      back.className = 'pm-ui-button pm-ui-button--ghost pm-auth__submit'
+      back.textContent = messages.backToLogin
+      title.textContent = messages.resetSent
+      for (const node of [form, info, hint]) node?.classList.add('pm-auth__hidden')
+      alert.after(back)
+      back.addEventListener('click', () => {
+        for (const node of [form, info, hint]) node?.classList.remove('pm-auth__hidden')
+        title.textContent = previousTitle
+        alert.remove()
+        back.remove()
+        login.querySelector('input:not([type="hidden"])')?.focus()
+      })
+      back.focus()
+    }
     const localeButton = document.getElementById('kc-current-locale-link')
     if (localeButton && typeof globalThis.PresmiumLanguageIconMarkup === 'string') {
       const currentLocale = localeButton.textContent.trim()
@@ -45,19 +100,25 @@
     document.querySelectorAll('select.pm-ui-input').forEach((node) => node.classList.replace('pm-ui-input', 'pm-ui-select'))
     document.querySelectorAll('textarea.pm-ui-input').forEach((node) => node.classList.replace('pm-ui-input', 'pm-ui-textarea'))
     document.querySelectorAll('.subtitle, .instruction').forEach((node) => node.classList.add('pm-ui-field__hint'))
+    // Activation instructions are routine guidance. Leave all other alerts intact.
+    const warning = document.querySelector('.alert-warning .pm-auth__message')
+    if (warning && [messages.verifyEmailMessage, messages.updatePasswordMessage].includes(warning.textContent.trim())) {
+      const notice = warning.closest('.alert-warning')
+      notice.classList.remove('pm-ui-notice')
+      notice.classList.add('pm-ui-card__hint')
+    }
     const tones = { error: 'danger', warning: 'warn', success: 'ok', info: 'accent' }
     for (const [type, tone] of Object.entries(tones)) {
       document.querySelectorAll(`.pm-ui-notice.alert-${type}`).forEach((node) => node.classList.add(`pm-ui-notice--${tone}`))
     }
     document.querySelectorAll('[data-password-toggle]').forEach((button) => {
-      // The official passwordVisibility.js updates its first child's class and its own aria-label.
-      // Keep that child and handler intact, and show the translated accessible name as button text.
+      // Keycloak updates the first child and the translated label on every toggle.
       if (button.firstElementChild) button.firstElementChild.hidden = true
-      const label = document.createElement('span')
-      label.className = 'pm-ui-button__content'
-      label.setAttribute('aria-hidden', 'true')
-      const update = () => { label.textContent = button.getAttribute('aria-label') ?? '' }
-      button.append(label)
+      button.insertAdjacentHTML('beforeend', assets.eye)
+      const update = () => {
+        button.title = button.getAttribute('aria-label') ?? ''
+        button.setAttribute('aria-pressed', String(button.parentElement.querySelector('input')?.type === 'text'))
+      }
       update()
       new MutationObserver(update).observe(button, { attributes: true, attributeFilter: ['aria-label'] })
     })
