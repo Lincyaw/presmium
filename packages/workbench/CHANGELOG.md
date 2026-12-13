@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.191
+
+### Patch Changes
+
+- f476058: 空白文稿右栏支持直接插入内容块，也可在当前文稿中添加来源材料并请 AI 写作。
+- @lincyaw/design@1.0.0-rc.188
+  - @lincyaw/kernel@1.0.0-rc.188
+
 ## 0.2.0-rc.190
 
 ### Patch Changes

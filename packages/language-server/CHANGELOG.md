@@ -1,5 +1,16 @@
 # @lincyaw/language-server
 
+## 1.0.0-rc.188
+
+### Patch Changes
+
+- @lincyaw/cli@1.0.0-rc.188
+  - @lincyaw/compiler@1.0.0-rc.188
+  - @lincyaw/host@1.0.0-rc.188
+  - @lincyaw/kernel@1.0.0-rc.188
+  - @lincyaw/viewer@1.0.0-rc.188
+  - @lincyaw/web@1.0.0-rc.188
+
 ## 1.0.0-rc.187
 
 ### Patch Changes
