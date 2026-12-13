@@ -2,6 +2,9 @@ import type { CanonicalSource, DiagnosticSnapshot, DocumentsAnswer, FocusReport,
 import type { DocumentSessionState } from './document-session.ts'
 import type { Locale } from './messages.ts'
 
+export interface CommentRequestContext { author: string, section: string, text: string }
+export interface ReviewScripts { documentId: string, version: string, scripts: Map<string, string> }
+
 /** `editing`: the canonical document is edited in the parent; `viewing`: a derived snapshot is presented. */
 export type WorkbenchMode = 'editing' | 'viewing'
 
@@ -143,6 +146,8 @@ export interface WorkbenchState {
   isFocusPending: boolean
   focusFailure?: string
   review?: ReviewSnapshot
+  reviewComment?: CommentRequestContext & { session: string }
+  acceptedScriptBase?: ReviewScripts
   history?: RevisionsAnswer
   /** Files changed elsewhere and not yet in the history. */
   outside?: UncommittedFile[]

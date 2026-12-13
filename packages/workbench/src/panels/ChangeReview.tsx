@@ -71,7 +71,7 @@ function SwapPreview({ sentence }: { sentence: string }) {
   </div>
 }
 
-function FileChange({ change }: { change: ReviewChange }) {
+function FileChange({ change, comment }: { change: ReviewChange, comment?: boolean }) {
   const t = useMessages()
   const passage = useMemo(() => excerpt(change), [change])
   const script = useWorkbenchState(state => {
@@ -83,33 +83,43 @@ function FileChange({ change }: { change: ReviewChange }) {
     const index = steps.findIndex(step => doc.steps[step]?.narrationIds.includes(matches[0]!.id))
     return index < 0 ? undefined : t.reviewScript(index + 1)
   })
+  const compact = comment && !!passage?.after
+  const stats = change.binary ? <PmBadge>{t.reviewBinary}</PmBadge> : <>
+    {change.removed > 0 && <PmBadge tone="danger">−{change.removed}</PmBadge>}
+    {change.added > 0 && <PmBadge tone="ok">+{change.added}</PmBadge>}
+  </>
+  const before = passage?.before && <del>{passage.before}</del>
   return <li>
     <div className="pmw-review__row">
-      <PmIcon name={script ? 'edit' : 'document'} /><strong title={change.path}>{script ?? change.path}</strong>
-      {change.binary ? <PmBadge>{t.reviewBinary}</PmBadge> : <>
-        {change.removed > 0 && <PmBadge tone="danger">−{change.removed}</PmBadge>}
-        {change.added > 0 && <PmBadge tone="ok">+{change.added}</PmBadge>}
-      </>}
+      <PmIcon name={script || compact ? 'edit' : 'document'} /><strong title={change.path}>{compact ? t.reviewReplacement : script ?? change.path}</strong>
+      {!compact && stats}
     </div>
-    {passage?.before && <del>{passage.before}</del>}
+    {!compact && before}
     {passage?.after && <ins>{passage.after}</ins>}
     {passage?.after && <SwapPreview sentence={passage.after} />}
-    {change.diff ? <details><summary>{t.reviewDiff}</summary><pre>{change.diff}</pre></details>
-      : !change.binary && <span className="pm-ui-card__hint">{t.reviewUnavailable}</span>}
+    {change.diff ? <details>
+      <summary>{t.reviewDiff}</summary>
+      {compact && <><div className="pmw-review__row"><strong>{change.path}</strong>{stats}</div>{before}</>}
+      <pre>{change.diff}</pre>
+    </details> : !change.binary && <span className="pm-ui-card__hint">{t.reviewUnavailable}</span>}
   </li>
 }
 
 export function ChangeReview({ review }: { review: ReviewSnapshot }) {
   const t = useMessages(), workbench = useWorkbench()
   const busy = useWorkbenchState(state => state.isHistoryBusy)
+  const comment = useWorkbenchState(state => state.reviewComment?.session === review.session ? state.reviewComment : undefined)
   const [folded, fold] = useState(false)
-  return <section className="pm-ui-float pmw-review" aria-label={t.reviewTitle}>
+  return <section className="pm-ui-float pmw-review" aria-label={comment ? t.reviewCommentTitle : t.reviewTitle}>
     <div className="pmw-review__row">
-      <PmIcon name="sparkle" /><strong>{t.agentWaiting(review.changes.length)}</strong>
+      <PmIcon name="sparkle" /><strong>{comment ? t.reviewCommentTitle : t.agentWaiting(review.changes.length)}</strong>
       <PmIconButton small icon={folded ? 'plus' : 'minus'} aria-expanded={!folded} label={folded ? t.expandReview : t.foldReview} onClick={() => fold(!folded)} />
     </div>
     {!folded && <>
-      <ul>{review.changes.map(change => <FileChange key={change.path} change={change} />)}</ul>
+      <ul>
+        {comment && <li><div className="pmw-review__row"><PmIcon name="comment" /><strong>{comment.author} · {comment.section}</strong></div><span className="pm-ui-card__hint">{comment.text}</span></li>}
+        {review.changes.map(change => <FileChange key={change.path} change={change} comment={!!comment && review.changes.length === 1} />)}
+      </ul>
       <div className="pmw-review__row">
         <PmButton small disabled={busy} onClick={() => void workbench.rejectReview()}>{t.rejectChanges}</PmButton>
         <PmButton small disabled={busy} variant="primary" onClick={() => void workbench.acceptReview()}>{t.applyChanges}</PmButton>

@@ -347,7 +347,7 @@ export class DocumentThreadStore extends ThreadStore {
 }
 
 /** A member's own display name; the local author's built-in name is a placeholder, not one the author chose. */
-function displayName(member: Member | undefined): string | undefined {
+export function displayName(member: Member | undefined): string | undefined {
   const name = member?.name.trim()
   return name && !(member!.id === LOCAL_AUTHOR.id && member!.name === LOCAL_AUTHOR.name) ? name : undefined
 }

@@ -1,3 +1,4 @@
+import { ScriptUpdate } from './ScriptUpdate.tsx'
 import { ChangeReview } from './ChangeReview.tsx'
 import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -260,7 +261,7 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
       </PmToolbar>}
       {!producing && !presenting && !reading && (actionHost ? createPortal(toolbar, actionHost) : toolbar)}
       {viewFailure && <PmNotice tone="danger">{viewFailure}</PmNotice>}
-      <DocumentNotices reviewHost={reviewHost} />
+      <DocumentNotices reviewHost={reviewHost} showScript={() => { setAside('narration') }} />
       <div className="pmw-document__body" role="region" aria-label={producing ? PRODUCTION_MESSAGES[workbench.getState().locale].title : presenting ? t.presentationPreview : reading ? t.readDocument : t.documentEditor}>
         <div className="pmw-document__main"><div className="pmw-document__source" hidden={presenting || producing || reading}><SourceDocumentPanel commentsPortal={commentsPortal} onCommentDraftRestore={() => setAside(current => current === 'comments' ? null : current)} onOpenComments={() => setAside('comments')} after={narrow ? <ReferencesSummary /> : undefined} /></div>{producing && <ProductionPanel actions={actions} active={active} closing={changingView} onClose={() => void exitPresent()} />}<PreviewPanel presentation={presenting} active={active && (presenting || reading)} onPresentationAction={action => { if (action === 'refresh') void compilePresentation(); else void exitPresent() }} /></div>
         {!presenting && !producing && !reading && aside && (
@@ -480,7 +481,7 @@ function SaveStatus() {
 }
 
 /** What needs the author's attention: the AI's change, an edit to hand over, a failed save, content that did not display. */
-function DocumentNotices({ reviewHost }: { reviewHost?: HTMLElement | null }) {
+function DocumentNotices({ reviewHost, showScript }: { reviewHost?: HTMLElement | null, showScript(): void }) {
   const t = useMessages()
   const workbench = useWorkbench()
   const review = useWorkbenchState(state => state.review)
@@ -490,7 +491,9 @@ function DocumentNotices({ reviewHost }: { reviewHost?: HTMLElement | null }) {
   const historyFailure = useWorkbenchState(state => state.historyFailure)
   const focusFailure = useWorkbenchState(state => state.focusFailure)
   const askFailure = useWorkbenchState(state => (state.pointer ? undefined : state.askFailure))
-  const pendingReview = review && !review.running && review.changes.length > 0 && <ChangeReview key={review.id} review={review} />
+  const scriptBase = useWorkbenchState(state => state.webView === 'document' && state.acceptedScriptBase)
+  const pendingReview = review && !review.running && review.changes.length > 0 ? <ChangeReview key={review.id} review={review} />
+    : scriptBase && <ScriptUpdate key={scriptBase.version} base={scriptBase} showScript={showScript} />
   return (
     <div className="pmw-notices">
       {pendingReview && (reviewHost ? createPortal(pendingReview, reviewHost) : pendingReview)}

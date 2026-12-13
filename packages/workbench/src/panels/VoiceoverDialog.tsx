@@ -34,14 +34,14 @@ function coversScope(job: VoiceScope, selected: VoiceScope): boolean {
  * Visible author jobs use acknowledged source versions; polling never starts generation. It opens on the whole
  * document, the scope of the voice chosen for it; a narrower scope is a choice in the dialog.
  */
-export function VoiceoverDialog({ stepId, onClose, onExport }: { stepId: string, onClose(): void, onExport?(): void }) {
+export function VoiceoverDialog({ stepId, onClose, onExport, initialScope }: { stepId: string, initialScope?: DocumentVoiceScope, onClose(): void, onExport?(): void }) {
   const workbench = useWorkbench(), locale = useWorkbenchState(state => state.locale), t = VOICE_MESSAGES[locale]
   const source = useWorkbenchState(state => state.authoring)
   const serviceVersion = useWorkbenchState(state => state.voiceServiceVersion)
   const jobs = useWorkbenchState(state => state.voiceoverJobs) ?? NO_JOBS
   const jobsFailure = useWorkbenchState(state => state.voiceoverJobsFailure)
   const readOnly = useWorkbenchState(state => Boolean(state.authoring?.loading || state.authoring?.composing) || isAgentChanging(state))
-  const [scope, setScope] = useState<DocumentVoiceScope>({ kind: 'document' })
+  const [scope, setScope] = useState<DocumentVoiceScope>(initialScope ?? { kind: 'document' })
   const [checked, setChecked] = useState<CheckedVoice>(), [status, setStatus] = useState<VoiceoverSnapshot>(), [statusStamp, setStatusStamp] = useState('')
   const [loading, setLoading] = useState(true), [submitting, setSubmitting] = useState(false), [cancelling, setCancelling] = useState<string>()
   const [changed, setChanged] = useState(false), [error, setError] = useState<string>(), [attempt, setAttempt] = useState(0)
@@ -60,7 +60,7 @@ export function VoiceoverDialog({ stepId, onClose, onExport }: { stepId: string,
   useEffect(() => {
     life.current = new AbortController(); closing.current = false
     directoryRef.current = workbench.getState().document
-    setScope({ kind: 'document' })
+    setScope(initialScope ?? { kind: 'document' })
     return () => { closing.current = true; generation.current++; life.current?.abort(); read.current?.abort(); mutation.current?.abort(); cancelOwned() }
   }, [workbench, stepId, source?.identity])
   useEffect(() => workbench.observeVoiceoverJobs(), [workbench, source?.identity])
@@ -214,7 +214,7 @@ export function VoiceoverDialog({ stepId, onClose, onExport }: { stepId: string,
   }, [onExport, jobs, statusBehind, loading, submitting, checked, changed, selection, workbench])
   const skip = !selection || Boolean(selection.missing || selection.blocked)
   const closeLabel = cancelOnClose ? t.cancelAndClose : t.close
-  return <PmDialog open compact={Boolean(onExport)} label={onExport ? t.beforeExport : scope.kind === 'document' ? t.generationAll : t.generation} closeLabel={closeLabel} onClose={close} footer={<>
+  return <PmDialog open compact={Boolean(onExport || initialScope)} label={onExport ? t.beforeExport : scope.kind === 'document' ? t.generationAll : t.generation} closeLabel={closeLabel} onClose={close} footer={<>
     <PmButton small onClick={close}>{closeLabel}</PmButton>
     <PmButton small loading={loading} disabled={submitting} onClick={() => setAttempt(value => value + 1)}>{changed ? t.recheck : t.refresh}</PmButton>
     {onExport && <PmButton small variant={skip ? 'ghost' : 'primary'} disabled={loading || submitting || changed || readOnly || hasActive || statusBehind} onClick={onExport}>{skip ? t.skipGeneration : t.exportNow}</PmButton>}

@@ -235,6 +235,10 @@ const zh = {
   postComment: '发布',
   noComments: '还没有批注。选中文字或单击一段内容，点“新建批注”写下要改的地方；写完几条后一起发送给 AI。',
   askAboutComment: '发送给 AI',
+  reviewCommentTitle: '审阅批注修改',
+  reviewReplacement: '建议替换',
+  scriptVoiceBlocked: '配音服务不可用。',
+  scriptVoiceSettings: '语音服务设置',
   askAboutAll: '全部发送给 AI',
   sendComments: (n: number) => `发送 ${n} 条批注给 AI`,
   pendingComments: (n: number) => `${n} 条批注等待发送。写完后一起发送给 AI，AI 的修改会成为一个版本。`,
@@ -374,6 +378,10 @@ const zh = {
   assetUsed: (n: number) => `已用于第 ${n} 页`,
   assetFailure: '无法导入素材，请检查文件格式和大小。',
   assetInsertFailure: '无法插入，请重新选择插入位置。',
+  scriptUpdated: (page: number) => `第 ${page} 页讲稿已更新`,
+  viewScript: '查看讲稿',
+  scriptNeedsVoice: '新讲稿尚未生成配音。',
+  generateScriptVoice: '前往生成',
   reviewTitle: '审阅修改',
   foldReview: '隐藏修改',
   expandReview: '显示修改',
@@ -454,7 +462,7 @@ const zh = {
       : place.after ? `在${at}中“${excerpt(place.after, 16)}”这一段之后加一个动画：` : `在${at}的这个位置加一个动画：`
   },
   commentsRequest: (comments: (AgentPlace & { text: string })[]) => [
-    comments.length === 1 ? '我在文稿上写了一条批注：' : `我在文稿上写了 ${comments.length} 条批注：`,
+    comments.length === 1 ? '请根据以下批注修改对应内容，保留批注供我审阅：' : `我在文稿上写了 ${comments.length} 条批注：`,
     ...comments.map((comment, i) => [
       `${comments.length > 1 ? `${i + 1}. ` : ''}“${comment.text}”`,
       comment.section ? `\n位置：“${comment.section}”` : '',
@@ -690,6 +698,10 @@ const en: WorkbenchMessages = {
   postComment: 'Post',
   noComments: 'No comments yet. Select some text or click a block and choose New Comment to note what should change; when you have written them, send them to the AI together.',
   askAboutComment: 'Send to AI',
+  reviewCommentTitle: 'Review Comment Edits',
+  reviewReplacement: 'Suggested Replacement',
+  scriptVoiceBlocked: 'Voiceover is unavailable.',
+  scriptVoiceSettings: 'Speech Settings',
   askAboutAll: 'Send All to AI',
   sendComments: (n: number) => `Send ${n} ${n === 1 ? 'Comment' : 'Comments'} to AI`,
   pendingComments: (n: number) => `${n} comment${n === 1 ? ' is' : 's are'} waiting to be sent. Send them to the AI together; its changes become one version.`,
@@ -829,6 +841,10 @@ const en: WorkbenchMessages = {
   assetUsed: (n: number) => `Used on page ${n}`,
   assetFailure: 'Could not import the asset. Check the file format and size.',
   assetInsertFailure: 'Could not insert the asset. Select the insertion point again.',
+  scriptUpdated: (page: number) => `Script updated on page ${page}`,
+  viewScript: 'View Script',
+  scriptNeedsVoice: 'The new script needs voiceover.',
+  generateScriptVoice: 'Generate Voiceover',
   reviewTitle: 'Review Changes',
   foldReview: 'Hide Changes',
   expandReview: 'Show Changes',
@@ -908,7 +924,7 @@ const en: WorkbenchMessages = {
       : place.after ? `Add an animation on ${at}, after the paragraph “${excerpt(place.after, 40)}”: ` : `Add an animation at this point on ${at}: `
   },
   commentsRequest: (comments: (AgentPlace & { text: string })[]) => [
-    comments.length === 1 ? 'I left a comment on the document:' : `I left ${comments.length} comments on the document:`,
+    comments.length === 1 ? 'Revise the corresponding passage based on this comment and keep the comment for my review:' : `I left ${comments.length} comments on the document:`,
     ...comments.map((comment, i) => [
       `${comments.length > 1 ? `${i + 1}. ` : ''}“${comment.text}”`,
       comment.section ? `\nWhere: “${comment.section}”` : '',

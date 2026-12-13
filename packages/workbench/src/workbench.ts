@@ -1,7 +1,7 @@
 import { DocumentProduction } from './document-production.ts'
 import { DocumentEditing } from './document-editing.ts'
 import { isAgentChanging } from './workbench-state.ts'
-import type { AgentAnswer, AgentDraft, AgentRequest, PlaybackKey, Pointer, PreviewSink, WebView, WorkbenchMode, WorkbenchState, WorkbenchStore } from './workbench-state.ts'
+import type { CommentRequestContext, AgentAnswer, AgentDraft, AgentRequest, PlaybackKey, Pointer, PreviewSink, WebView, WorkbenchMode, WorkbenchState, WorkbenchStore } from './workbench-state.ts'
 import { documentFolderName, enableDocumentProduction, randomUUID, DOCUMENT_ENTRY } from '@lincyaw/kernel'
 import type { ProjectOperation, ProjectPlan, AuthoringWindowSnapshot, AuthoringWindowAction, AuthoringWindowRequest, AuthoringWindowRequestResult } from '@lincyaw/kernel'
 import { CommentDraftBank } from './document-editor/comment-drafts.ts'
@@ -87,7 +87,7 @@ const DOCUMENT_RESET = {
   diagnostics: undefined, isDiagnosticsUnavailable: false, isRepairingDiagnostics: false, diagnosticsRepairFailure: undefined,
   pointer: undefined, save: { kind: 'idle' },
   focus: [], isFocusPending: false, focusFailure: undefined,
-  review: undefined, history: undefined, outside: undefined, historyFailure: undefined, isHistoryBusy: false, askFailure: undefined,
+  review: undefined, reviewComment: undefined, acceptedScriptBase: undefined, history: undefined, outside: undefined, historyFailure: undefined, isHistoryBusy: false, askFailure: undefined,
   jobs: undefined, jobsFailure: undefined, jobPreparing: undefined,
   voiceoverJobs: undefined, voiceoverJobsFailure: undefined, voiceoverCacheRefresh: undefined,
   documentPeek: undefined,
@@ -413,7 +413,12 @@ export class Workbench {
 
   setAgentActivities(activities: import('@lincyaw/kernel').AgentActivity[]): void { this.#set({ agentActivities: activities }) }
   setAgentFollowing(following: boolean): void { this.#set({ agentFollowing: following }) }
-  setAgentTurn(turn: import('./workbench-state.ts').AgentTurnState): void { if (this.#state.agentTurn !== turn) this.#set({ agentTurn: turn }) }
+  setAgentTurn(turn: import('./workbench-state.ts').AgentTurnState): void {
+    if (this.#state.agentTurn === turn) return
+    const fresh = turn === 'running' && !this.#state.review
+    this.#set({ agentTurn: turn, ...fresh ? { acceptedScriptBase: undefined } : {},
+      ...fresh && !this.#state.isAsking ? { reviewComment: undefined } : {} })
+  }
 
   /** Presence never owns drafts or playback. Human input aborts this read-only navigation. */
   async followAgentActivity(activity: import('@lincyaw/kernel').AgentActivity, signal: AbortSignal): Promise<void> {
@@ -1325,6 +1330,11 @@ export class Workbench {
   }
 
   /** Hands `instruction` about what the author points at (or `focus`) to the conversation's agent. */
+  async askAboutComment(comment: CommentRequestContext, target: FocusReport): Promise<boolean> {
+    if (this.#state.isAsking || this.#state.agentTurn === 'running' || this.#state.review || !comment.text.trim()) return false
+    return this.#ask('comments', [target], () => this.#messages.commentsRequest([{ ...comment, quote: target.quote }]), comment)
+  }
+
   askAgent(instruction: string, focus: FocusReport[] = this.#state.pointer ? [this.#focusReportOf(this.#state.pointer)] : []): Promise<boolean> {
     return this.#ask('request', focus, places => this.#messages.agentRequest(instruction, [...places.values()]))
   }
@@ -1333,7 +1343,7 @@ export class Workbench {
    * Sets `focus` as the document's focus, then sends the agent the message `compose` writes from the places, by focus id.
    * The message names places as the author sees them; the agent's document context has their source ranges.
    */
-  async #ask(kind: 'request' | 'comments', focus: FocusReport[], compose: (places: Map<string, AgentPlace>) => string): Promise<boolean> {
+  async #ask(kind: 'request' | 'comments', focus: FocusReport[], compose: (places: Map<string, AgentPlace>) => string, comment?: CommentRequestContext): Promise<boolean> {
     const document = this.#state.document
     const asker = [...this.#askers][0]
     if (document === undefined) return false
@@ -1344,7 +1354,7 @@ export class Workbench {
       this.#set({ askFailure: 'no-conversation' })
       return false
     }
-    this.#set({ isAsking: true, askFailure: undefined })
+    this.#set({ isAsking: true, askFailure: undefined, reviewComment: undefined })
     let text: string | undefined
     try {
       if (focus.length > 0) {
@@ -1356,7 +1366,7 @@ export class Workbench {
       text = compose(places)
       const answer = await asker({ text, focus })
       asked({ 'presmium.ask.text': text, 'presmium.outcome': 'sent', 'dsh.session.id': answer?.session, 'dsh.request.id': answer?.request })
-      if (this.#state.document === document) this.#set({ isAsking: false, pointer: undefined })
+      if (this.#state.document === document) this.#set({ isAsking: false, pointer: undefined, reviewComment: comment && answer?.session ? { ...comment, session: answer.session } : undefined })
       this.#broadcast({ type: 'highlight', target: null })
       return true
     } catch (error) {
@@ -1568,6 +1578,8 @@ export class Workbench {
   revertRevision(id: string): Promise<boolean> {
     return this.#changeHistory('revert', id)
   }
+
+  dismissScriptUpdate(): void { this.#set({ acceptedScriptBase: undefined }) }
 
   acceptReview(): Promise<boolean> {
     return this.#timed('review.accept', {}, () => this.#history.acceptReview(), done => (done ? 'done' : 'refused'))

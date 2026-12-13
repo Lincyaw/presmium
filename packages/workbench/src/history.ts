@@ -1,8 +1,12 @@
 import { errorMessage, randomUUID } from '@lincyaw/kernel'
-import type { RevertResult, ReviewChange, ReviewSnapshot, ReviewUpdate } from '@lincyaw/kernel'
-import type { WorkbenchStore } from './workbench-state.ts'
+import type { PresmiumDocument, RevertResult, ReviewChange, ReviewSnapshot, ReviewUpdate } from '@lincyaw/kernel'
+import type { ReviewScripts, WorkbenchStore } from './workbench-state.ts'
 import { WorkspaceServerError } from './workspace-client.ts'
 import type { WorkspaceClient } from './workspace-client.ts'
+
+export function stepScript(document: PresmiumDocument, stepId: string) {
+  return JSON.stringify(document.steps[stepId]?.narrationIds.flatMap(id => document.narrations[id]?.content ?? []) ?? [])
+}
 
 const HISTORY_READ_RETRIES = 4
 const HISTORY_RETRY_DELAY_MS = 150
@@ -24,6 +28,7 @@ export class DocumentHistory {
   #scope = 0
   #unsubscribeReview?: () => void
   #review?: ReviewSnapshot
+  #scriptBase?: ReviewScripts
   #told?: string
 
   constructor(client: WorkspaceClient, store: WorkbenchStore, changed: (changes: ReviewChange[]) => void = () => {}) {
@@ -43,6 +48,7 @@ export class DocumentHistory {
     this.#unsubscribeReview?.()
     this.#unsubscribeReview = undefined
     this.#review = undefined
+    this.#scriptBase = undefined
   }
 
   async read(dir: string, signal?: AbortSignal): Promise<void> {
@@ -106,7 +112,18 @@ export class DocumentHistory {
 
   #handleReviewUpdate(dir: string, event: ReviewUpdate): void {
     if (this.#store.state.document !== dir) return
-    this.#store.set({ review: event.review })
+    const source = this.#store.state.authoring
+    if (event.review && event.review.id !== this.#review?.id) {
+      const doc = source?.content
+      this.#scriptBase = doc && source.version && source.directory === dir && !source.dirty
+        ? { documentId: doc.id, version: source.version, scripts: new Map(Object.keys(doc.steps).map(id => [id, stepScript(doc, id)])) }
+        : undefined
+    }
+    this.#store.set({
+      review: event.review,
+      ...event.ended ? { reviewComment: undefined } : {},
+      ...event.review || event.ended ? { acceptedScriptBase: event.ended?.outcome === 'accepted' ? this.#scriptBase : undefined } : {},
+    })
     if (event.review) this.#review = event.review
     const settled = event.review && !event.review.running ? event.review : event.ended?.outcome === 'accepted' ? this.#review : undefined
     // One review spans the turns until it is accepted; each turn's changes are told once.
@@ -117,6 +134,7 @@ export class DocumentHistory {
     }
     if (event.ended) {
       this.#review = undefined
+      this.#scriptBase = undefined
       void this.read(dir)
     }
   }

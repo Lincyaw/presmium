@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { FocusEvent, ReactNode } from 'react'
-import { documentAnchorOrder, isDocumentPlaceAnchor, randomUUID } from '@lincyaw/kernel'
+import { documentBlockSection, IMPORT_COMMENT_AUTHOR, LOCAL_AUTHOR, documentAnchorOrder, isDocumentPlaceAnchor, randomUUID } from '@lincyaw/kernel'
 import type { DocumentPlaceAnchor, PresmiumDocument } from '@lincyaw/kernel'
 import { CommentEditorSubmitExtension, CommentsExtension } from '@blocknote/core/comments'
 import { components } from '@blocknote/mantine'
@@ -9,8 +9,9 @@ import type { ComponentProps, ThreadProps } from '@blocknote/react'
 import type { Locale } from '../messages.ts'
 import { PmButton, PmEmpty, PmNotice, PmSelect } from '../components.tsx'
 import { isApprovalTarget } from '../approvals.tsx'
-import { useWorkbenchState } from '../context.tsx'
-import { enterSubmits } from './comments.ts'
+import { useMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { IMPORT_MESSAGES } from '../import-messages.ts'
+import { displayName, enterSubmits } from './comments.ts'
 import type { DocumentCommentEditorHandle, DocumentThreadStore } from './comments.ts'
 import type { CommentDrafts, CommentDraftCandidate, CommentDraftRecord, CommentDraftReference, CommentDraftOperation } from './comment-drafts.ts'
 import { commentDraftBaseline, isNewCommentDraft, sameCommentDraftTarget } from './comment-drafts.ts'
@@ -34,7 +35,32 @@ const composerDrafts = new WeakMap<object, { owner: CommentDrafts | undefined, c
 
 /** The public Thread boundary supplies identity; an editor never guesses the selected thread. */
 export function DocumentCommentThread(props: ThreadProps) {
-  return <THREAD_CONTEXT.Provider value={props.thread.id}><Thread {...props} /></THREAD_CONTEXT.Provider>
+  return <THREAD_CONTEXT.Provider value={props.thread.id}><Thread {...props} />
+    {!props.thread.resolved && !props.thread.deletedAt && !props.orphaned && <CommentRequest id={props.thread.id} quote={props.referenceText} />}
+  </THREAD_CONTEXT.Provider>
+}
+
+function CommentRequest({ id, quote }: { id: string, quote?: string }) {
+  const context = useContext(COMMENT_EDITOR_CONTEXT), workbench = useWorkbench(), t = useMessages()
+  const enabled = useWorkbenchState(state => state.canAskAgent && !state.review && state.agentTurn !== 'running')
+  const busy = useWorkbenchState(state => state.isAsking)
+  if (!context || context.readOnly || !enabled) return null
+  const thread = context.store.threadSnapshot(id), anchor = thread?.anchor
+  const comment = thread?.comments.findLast(item => !item.deletedAt && item.content?.length)
+  const text = fallbackText(comment?.content).trim()
+  if (!anchor || !comment || !text) return null
+  const doc = context.store.document, block = isDocumentPlaceAnchor(anchor) ? anchor.blockId : anchor.from.blockId
+  const section = documentBlockSection(doc, block)
+  if (!section || !doc.sections[section]) return null
+  const stepId = isDocumentPlaceAnchor(anchor) ? anchor.stepId : undefined
+  const step = stepId ? doc.sections[section].stepOrder.indexOf(stepId) : -1
+  const author = comment.userId === IMPORT_COMMENT_AUTHOR ? IMPORT_MESSAGES[context.locale].commentAuthor
+    : comment.userId === context.store.member?.id || comment.userId === LOCAL_AUTHOR.id || comment.userId === 'local-author'
+      ? (comment.userId === context.store.member?.id && displayName(context.store.member)) || DOCUMENT_EDITOR_MESSAGES[context.locale].author : comment.userId
+  return <PmButton small variant="text" icon="sparkle" disabled={busy} onClick={() => void workbench.askAboutComment(
+    { author, section: doc.sections[section]!.title, text },
+    { id: comment.id, from: 'source', section, block, ...step >= 0 ? { step } : {}, ...quote ? { quote: quote.slice(0, 2000) } : {} },
+  )}>{t.askAboutComment}</PmButton>
 }
 
 /** Keep the native controller and reply editor while body selection owns the pointer. */
