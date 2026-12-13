@@ -50,8 +50,9 @@ export function Members({ user, t }: Props) {
           : <PmButton variant="danger" loading={mutation.pending} onClick={() => update('/api/members/' + dialog.id)}>{t.remove}</PmButton>}
       </>}>
       {dialog === 'invite' ? <form id="pmc-invite" className="pmc-form" onSubmit={event => { event.preventDefault(); update('/api/members', { email: email.trim(), role }) }}>
-        <PmInput type="email" label={t.emailAddress} value={email} required maxLength={254} onChange={event => setEmail(event.target.value)} />
-        <span>{t.invitationHint}</span>
+        <strong>{title(t, user.name ?? user.email ?? t.owner)}</strong>
+        <PmInput type="email" prefixIcon="account" label={t.emailAddress} value={email} required maxLength={254} onChange={event => setEmail(event.target.value)} />
+        <span className="pm-ui-card__hint">{t.invitationHint}</span>
         <PmSegmented equal label={t.role} value={role} options={roles(t)} onChange={value => setRole(value as Role)} />
         <span className="pm-ui-card__hint">{role === 'reader' ? t.readerHint : t.editorHint}</span>
       </form> : <div className="pmc-stack"><strong>{dialog.email}</strong>{t.removeHint}</div>}
@@ -97,9 +98,10 @@ export function SpacePicker({ user, t, selected, onSelect }: Props & { selected?
               setOpen(false)
               onSelect({ ...space, pending: false })
             })}>{t.join}</PmButton></div>
-          </div> : <button type="button" key={space?.id ?? user.id} className="pm-ui-account-row" disabled={mutation.pending} onClick={() => choose(space)}>
+          </div> : <button type="button" key={space?.id ?? user.id} className="pm-ui-account-row" disabled={mutation.pending}
+            data-current={space?.id === selected?.id || undefined} aria-current={space?.id === selected?.id || undefined} onClick={() => choose(space)}>
             <PmIcon name="folder" /><span>{label(space)}<span className="pm-ui-card__hint">{t[space?.role ?? 'owner']}</span></span>
-            <PmIcon name={space?.id === selected?.id ? 'check' : 'chevron-right'} />
+            {space?.id === selected?.id ? <PmBadge tone="accent">{t.selectedSpace}</PmBadge> : <PmIcon name="chevron-right" />}
           </button>)}
         </ResourceState>
         <ErrorNotice error={mutation.error} t={t} />

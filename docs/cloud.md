@@ -153,6 +153,8 @@ docker compose --env-file .env -f compose.yaml ps
 
 realm `presmium` 启用注册、邮箱登录、密码恢复与暴力尝试限制，客户端为 `presmium-cloud`（控制台，PKCE）与 `presmium-hub`。公网部署验证邮箱：首次启动前填 `CLOUD_SMTP_*`；没有邮件服务时把 `CLOUD_KEYCLOAK_VERIFY_EMAIL` 与 `CLOUD_KEYCLOAK_PASSWORD_RESET` 设为 `false`（注册不验证、不能找回密码），`CLOUD_SMTP_FROM` 为空时用不会发出的占位地址，以便 realm 导入。realm 只在不存在时导入，之后的修改在身份域的 `/admin/` 中进行（`CLOUD_KEYCLOAK_ADMIN`、`CLOUD_KEYCLOAK_ADMIN_PASSWORD`）。登录主题由 `deploy/cloud/keycloak/build-theme.mjs` 打包。
 
+个人资料中的“更改邮箱”使用 Keycloak 的 `UPDATE_EMAIL` 操作。新建的 realm 为这项操作单独启用 `Force Email Verification`，即使注册时免验证，也要验证新地址后才会更换登录邮箱。更换邮箱需要配置可用的 SMTP 服务。已有部署在 Keycloak 管理控制台选择 `presmium`，在 `Authentication → Required actions` 启用 `UPDATE_EMAIL`，并在该操作的配置中打开 `Force Email Verification`。
+
 ### 8.4 Studio 资源与 AI
 
 Compose 的 `CLOUD_STUDIO_MEMORY`、`CLOUD_STUDIO_CPUS`、`CLOUD_STUDIO_PIDS`、`CLOUD_STUDIO_IDLE_SECONDS`（默认 4G、2、2048、1800）是每个 Studio 的规格。修改后重建并重启 `hub`，运行中的 Studio 下次启动时采用。Studio 容器可访问互联网，以连接作者的模型服务。Helm 在 `values.yaml` 的 `studio` 中配置资源与空闲回收。

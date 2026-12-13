@@ -198,11 +198,14 @@ export async function createAuthService(db: Database, config: AuthConfig): Promi
         setCookie(c, flowCookie, browser, { ...cookieOptions, maxAge: 600 })
         c.header('Cache-Control', 'no-store')
         const locale = c.req.query('locale'), theme = c.req.query('theme')
-        return c.redirect(oidc.buildAuthorizationUrl(configuration, { redirect_uri: callbackUrl, scope: 'openid email profile', state, nonce, code_challenge: challenge, code_challenge_method: 'S256',
+        const authorization = oidc.buildAuthorizationUrl(configuration, { redirect_uri: callbackUrl, scope: 'openid email profile', state, nonce, code_challenge: challenge, code_challenge_method: 'S256',
           ...locale === 'zh-CN' || locale === 'en' ? { ui_locales: locale } : {},
           ...theme === 'light' || theme === 'dark' ? { ui_theme: theme } : {},
           ...verificationUser ? { kc_action: action } : {},
-          ...register ? { prompt: 'create' } : c.req.path === '/api/auth/switch' ? { prompt: 'login' } : {} }).href)
+          ...register ? { prompt: 'create' } : c.req.path === '/api/auth/switch' ? { prompt: 'login' } : {} })
+        // With an existing sign-in Keycloak redirects before the theme can read the query.
+        if (verificationUser && (theme === 'light' || theme === 'dark')) authorization.hash = 'ui_theme=' + theme
+        return c.redirect(authorization.href)
       }
       app.get('/api/auth/login', c => begin(c, false))
       app.get('/api/auth/switch', c => begin(c, false))

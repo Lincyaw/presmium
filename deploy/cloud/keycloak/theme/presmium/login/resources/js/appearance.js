@@ -1,7 +1,7 @@
 // Presentation only. Keycloak owns forms, actions, validation, password reveal, and locale selection.
 (() => {
   const key = 'presmium.auth.appearance'
-  const explicit = new URLSearchParams(location.search).get('ui_theme')
+  const explicit = new URLSearchParams(location.search).get('ui_theme') ?? new URLSearchParams(location.hash.slice(1)).get('ui_theme')
   const valid = (value) => value === 'light' || value === 'dark'
   let selected = valid(explicit) ? explicit : null
   try {
@@ -48,6 +48,8 @@
     }
     const primary = (reset || updatePassword)?.querySelector('input[type="submit"]')
     if (primary) primary.value = reset ? messages.sendReset : messages.savePassword
+    const sendVerification = document.querySelector('#kc-update-email-form input[type="submit"]')
+    if (sendVerification) sendVerification.value = messages.sendVerification
     const signup = document.querySelector('#kc-registration > span')
     if (signup) {
       signup.classList.add('pm-ui-card', 'pm-auth__signup')

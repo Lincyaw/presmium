@@ -38,7 +38,7 @@ export default function App() {
   useEffect(() => { document.documentElement.lang = locale; document.title = t.pageTitle; savePreference('locale', locale) }, [locale, t.pageTitle])
   useEffect(() => { document.documentElement.classList.toggle('dark', dark); savePreference('theme', dark ? 'dark' : 'light') }, [dark])
   useEffect(() => { setCsrfToken(session.data?.csrfToken); return () => setCsrfToken(undefined) }, [session.data?.csrfToken])
-  const authenticationUrl = (action: 'login' | 'register') => `/api/auth/${action}?${new URLSearchParams({ returnTo: window.location.pathname, locale, theme: dark ? 'dark' : 'light' })}`
+  const authenticationUrl = (action: 'login' | 'register' | 'switch' | 'verify-email' | 'change-email' | 'change-password') => `/api/auth/${action}?${new URLSearchParams({ returnTo: window.location.pathname, locale, theme: dark ? 'dark' : 'light' })}`
   const logout = async () => {
     const answer = await request<{ logoutUrl?: string }>('/api/auth/logout', { method: 'POST' })
     setCsrfToken(undefined)
@@ -57,13 +57,13 @@ export default function App() {
       <a className="pmc-brand" href="/"><span aria-hidden="true" dangerouslySetInnerHTML={MARK} /><strong>{t.brand}</strong></a>
       {toolbar}
     </header>}
-    {user && account && <Account user={user} locale={locale} onSaved={value => { setLocale(value); session.refresh() }} onClose={() => setAccount(false)} logout={logout} />}
+    {user && account && <Account path={authenticationUrl} user={user} locale={locale} onSaved={value => { setLocale(value); session.refresh() }} onClose={() => setAccount(false)} logout={logout} />}
     <main className="pmc-main">
       <ErrorNotice error={session.error} t={t} retry={session.error ? session.refresh : undefined} />
       {session.loading && !session.data && <PmSkeleton label={t.loading} />}
       {session.data && route.page === 'shared' && <SharedPage slug={route.slug} t={t} signedIn={Boolean(user)} loginUrl={authenticationUrl('login')} />}
       {session.data && route.page !== 'shared' && !user && <div className="pmc-welcome"><PmCard><h1 className="pm-ui-card__title">{t.welcomeTitle}</h1><p>{t.welcomeHint}</p><div className="pmc-actions"><PmButton variant="primary" onClick={() => window.location.assign(authenticationUrl('login'))}>{t.login}</PmButton><PmButton onClick={() => window.location.assign(authenticationUrl('register'))}>{t.register}</PmButton></div></PmCard></div>}
-      {user && route.page === 'home' && <Launch t={t} locale={locale} />}
+      {user && route.page === 'home' && <Launch t={t} locale={locale} user={user} switchUrl={authenticationUrl('switch')} />}
       {user && route.page === 'settings' && <Home toolbar={toolbar} user={user} t={t} locale={locale} mcpUrl={session.data?.mcpUrl ?? ''} />}
     </main>
   </div>
@@ -86,7 +86,7 @@ function recentHops(): number[] {
  * After sign-in: starts the author's Studio, shows how far its start has come, and opens it in this tab when it is
  * ready. The stages are the real ones (the Hub's spawn, the workspace copy of a first start, Studio's own start).
  */
-function Launch({ t, locale }: { t: Messages, locale: Locale }) {
+function Launch({ t, locale, user, switchUrl }: { t: Messages, locale: Locale, user: User, switchUrl: string }) {
   const [stage, setStage] = useState<StudioStage>('container')
   const [failed, setFailed] = useState<unknown>()
   const [stalled, setStalled] = useState<string>()
@@ -149,10 +149,20 @@ function Launch({ t, locale }: { t: Messages, locale: Locale }) {
   // A stage passed by unseen (a warm workspace, a Studio still running) is not listed.
   const shown = STAGES.filter((item, index) => index === current || index < current && (item === 'container' || seen.current.has(item)))
   return <div className="pmc-welcome"><PmCard>
-    <h1 className="pm-ui-card__title">{t.launchTitle}</h1>
+    <h1 className="pm-ui-card__title">{failed === undefined ? t.launchTitle : t.launchErrorTitle}</h1>
+    <div className="pmc-actions">
+      <PmIcon name="account" /><span>{[user.name, user.email].filter(Boolean).join(' · ')}</span>
+      {user.emailVerified && <span className="pm-ui-card__hint">{t.emailVerified}</span>}
+    </div>
     {firstStart && failed === undefined && !stalled && <p className="pm-ui-section-card__description">{t.launchHint}</p>}
     <ol className="pmc-stages">{shown.map(item => <li key={item}><PmAgentActivity label={labels[item]} state={failed !== undefined && item === stage ? 'failed' : item === stage && !stalled ? 'running' : 'done'} /></li>)}</ol>
-    {failed !== undefined && <><PmNotice tone="danger">{failed instanceof Error ? failureMessage(failed, t) : t.launchFailed}</PmNotice><div className="pmc-actions"><PmButton variant="primary" icon="refresh" onClick={() => { seen.current.clear(); setStage('container'); setAttempt(value => value + 1) }}>{t.retry}</PmButton></div></>}
+    {failed !== undefined && <>
+      <PmNotice tone="danger">{failed instanceof Error ? failureMessage(failed, t) : t.launchFailed}</PmNotice>
+      <div className="pmc-actions">
+        <a className="pm-ui-button" href={switchUrl}>{t.switchAccount}</a>
+        <PmButton variant="primary" icon="refresh" onClick={() => { seen.current.clear(); setStage('container'); setAttempt(value => value + 1) }}>{t.retry}</PmButton>
+      </div>
+    </>}
     {stalled && <><PmNotice>{t.launchStalled}</PmNotice><div className="pmc-actions"><a className="pm-ui-button pm-ui-button--primary" href={stalled} onClick={() => { try { sessionStorage.removeItem(HOPS) } catch { /* Nothing kept. */ } }}><span>{t.openStudio}</span></a></div></>}
     <div className="pmc-actions"><a className="pm-ui-button pm-ui-button--ghost" href="/settings"><PmIcon name="share" /><span>{t.settings}</span></a></div>
   </PmCard></div>
