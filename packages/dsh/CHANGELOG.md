@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.181
+
+### Patch Changes
+
+- 9e8ee38: Choose a document or one of its pages from the insert menu. Replace a broken link or reconnect a synced block in place, and restore a trashed source from the editor.
+- @lincyaw/cli@1.0.0-rc.182
+  - @lincyaw/kernel@1.0.0-rc.182
+  - @lincyaw/mcp@1.0.0-rc.182
+  - @lincyaw/skills@1.0.0-rc.182
+
 ## 0.2.0-rc.180
 
 ### Patch Changes

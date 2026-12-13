@@ -1,5 +1,13 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.184
+
+### Patch Changes
+
+- 9e8ee38: Choose a document or one of its pages from the insert menu. Replace a broken link or reconnect a synced block in place, and restore a trashed source from the editor.
+- @lincyaw/design@1.0.0-rc.182
+  - @lincyaw/kernel@1.0.0-rc.182
+
 ## 0.2.0-rc.183
 
 ### Patch Changes
