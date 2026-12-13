@@ -87,17 +87,16 @@ An ordinary preview may reuse a viewer containing more plugins; a distributable 
 
 An update that changes what a public package ships (its sources and files under `packages/`, including the skills
 `@lincyaw/skills` ships, listed in `packages/skills/package.json` `presmium.skills`) adds a changeset (`pnpm changeset`,
-one sentence for users) and is released. Docs, examples, tests, scripts, CI, configuration and unshipped skills alone
-get no changeset and no release: commit and push them. Follow `.changeset/README.md` for package selection and
+one sentence for users). Commit and push each verified update. Accumulate changesets across related features
+and fixes in the same task. Run versioning and publishing once the entire batch is complete and verified,
+unless the user explicitly requests an earlier release. Docs, examples, tests, scripts, CI, configuration
+and unshipped skills alone require only a commit and push. Follow `.changeset/README.md` for package selection and
 the release procedure. `pnpm release:check` packs without uploading. After `pnpm changeset publish`,
 `node scripts/release-latest.mjs` waits until npm lists the current version of every public package, then
 sets `latest` (and `rc` in prerelease mode) and prints the dist-tags npm confirms; it never moves a tag
 back, and `--dry-run` only polls and reports. `pnpm consumer [<directory>]` installs
-`presmium` outside the monorepo, including Studio by default (about 865 MB with its dependencies); `--studio` also lists Studio as a direct dependency for compatibility. Studio uses `@lincyaw/presmium` as its peer host; the host includes Studio as a dependency, so one install provides `presmium studio` without a hard dependency cycle. A global `presmium` always runs its own installation; it does not forward to a project installation. Use `pnpm exec presmium` explicitly to run a project version. Publishing follows
-`.changeset/README.md` under the standing authorization in the root `AGENTS.md`: after scoped
-verification, commit and push every completed update, and release those that change a public package, without asking
-again. Publish from a
-checkout containing only committed changes for the release, so unrelated working-tree edits stay out.
+`presmium` outside the monorepo, including Studio by default (about 865 MB with its dependencies); `--studio` also lists Studio as a direct dependency for compatibility. Studio uses `@lincyaw/presmium` as its peer host; the host includes Studio as a dependency, so one install provides `presmium studio` without a hard dependency cycle. A global `presmium` always runs its own installation; it does not forward to a project installation. Use `pnpm exec presmium` explicitly to run a project version. The root `AGENTS.md` grants standing authorization for commits, pushes and batch releases.
+Publish from a checkout containing only committed changes for the release, so unrelated working-tree edits stay out.
 
 For Studio installation changes, verify a fresh default pnpm installation outside the monorepo and start
 its actual installed command, with no inherited `NODE_PATH` or hoisting options.
