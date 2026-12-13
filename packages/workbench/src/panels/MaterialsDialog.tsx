@@ -11,7 +11,7 @@ const ACCEPTED = '.pdf,.md,.markdown,.txt,.docx,.doc,.pptx,.ppt,.key,.odt,.odp,.
  * Write from Source Material: the author chooses files and may say what they want; the workbench creates the document,
  * keeps the files in its folder, opens it and hands the AI the request.
  */
-export function MaterialsDialog({ onClose }: { onClose(): void }) {
+export function MaterialsDialog({ onClose, documentId }: { onClose(): void, documentId?: string }) {
   const t = useMessages()
   const tt = useTreeMessages()
   const workbench = useWorkbench()
@@ -43,19 +43,21 @@ export function MaterialsDialog({ onClose }: { onClose(): void }) {
     const pending = controller.current = new AbortController()
     setWorking(true); setFailure(undefined)
     try {
-      const { asked } = await workbench.writeFromMaterials(files, note, pending.signal)
+      const { asked } = documentId
+        ? await workbench.writeInDocument(documentId, files, note, pending.signal)
+        : await workbench.writeFromMaterials(files, note, pending.signal)
       onClose()
-      if (!asked) workbench.tree.toast(tt.materialsNotSent)
+      if (!asked) workbench.tree.toast(documentId ? tt.existingNotSent : tt.materialsNotSent)
     } catch (error) {
       if (pending.signal.aborted) return
-      setFailure(error instanceof WorkspaceServerError && error.status === 413 ? tt.materialsLimit(DOCUMENT_MATERIALS_MAX_FILES, MEBIBYTES) : tt.materialsFailed)
+      setFailure(error instanceof WorkspaceServerError && error.status === 413 ? tt.materialsLimit(DOCUMENT_MATERIALS_MAX_FILES, MEBIBYTES) : documentId ? tt.existingFailed : tt.materialsFailed)
       setWorking(false)
     }
   }
   return (
     <PmDialog open compact label={tt.fromMaterials} closeLabel={t.close} name="pmw-operation" busy={working} onClose={onClose}>
       <form className="pmw-operation" onSubmit={(event) => { event.preventDefault(); void submit() }}>
-        <p>{tt.materialsDescription}</p>
+        <p>{documentId ? tt.existingDescription : tt.materialsDescription}</p>
         <p className="pmw-muted">{tt.materialsLimits(DOCUMENT_MATERIALS_MAX_FILES, MEBIBYTES)}</p>
         <input ref={input} type="file" multiple hidden accept={ACCEPTED} onChange={(event) => { select(event.currentTarget.files); event.currentTarget.value = '' }} />
         <div className="pmw-operation__actions">
@@ -73,7 +75,7 @@ export function MaterialsDialog({ onClose }: { onClose(): void }) {
         {failure && <PmNotice tone="danger">{failure}</PmNotice>}
         <div className="pmw-operation__actions">
           <PmButton disabled={working} onClick={onClose}>{t.cancel}</PmButton>
-          <PmButton type="submit" variant="primary" loading={working} disabled={!files.length}>{tt.materialsSubmit}</PmButton>
+          <PmButton type="submit" variant="primary" loading={working} disabled={!files.length}>{documentId ? tt.existingSubmit : tt.materialsSubmit}</PmButton>
         </div>
       </form>
     </PmDialog>

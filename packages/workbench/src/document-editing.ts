@@ -1,5 +1,6 @@
 import { duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
 import type { PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
+import { SuggestionMenu } from '@blocknote/core/extensions'
 import { undoDepth, redoDepth } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
 import { isAgentChanging } from './workbench-state.ts'
@@ -255,6 +256,18 @@ export class DocumentEditing {
       if (field.editor && this.#activeDocumentHistory === field.editor) this.activateHistory(this.#documentEditor)
     }
   }
+  openInsertMenu(): void {
+    const editor = this.#documentEditor
+    const source = this.#store.state.authoring
+    if (!editor?.isEditable || !source?.identity || this.#documentEditorBinding?.identity !== source.identity ||
+      this.#documentEditorBinding.reset !== source.reset || editor.prosemirrorView.isDestroyed) return
+    const body = editor.document.find(block => block.type === 'paragraph')
+    if (!body) return
+    editor.setTextCursorPosition(body, 'start')
+    editor.focus()
+    editor.getExtension(SuggestionMenu)?.openSuggestionMenu('/', { deleteTriggerCharacter: false, ignoreQueryLength: true })
+  }
+
   /** Toolbar commands use the focused native editor's own history, without replacing the body editor. */
   activateHistory(editor: DocumentHistoryEditor | undefined): void {
     if (editor && editor !== this.#documentEditor && ![...this.#documentFields.values()].some(field => field.editor === editor && field.identity === this.#store.state.authoring?.identity)) return

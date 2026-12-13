@@ -1,10 +1,11 @@
+import { MaterialsDialog } from './MaterialsDialog.tsx'
 import { ScriptUpdate } from './ScriptUpdate.tsx'
 import { ChangeReview } from './ChangeReview.tsx'
 import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useContainerLayout } from '../container-layout.ts'
 import type { ReactNode, RefObject } from 'react'
-import { PmBadge, PmButton, PmDialog, PmIcon, PmIconButton, PmMenu, PmNotice, PmPanelHeader, PmSkeleton, PmSortableList, PmTabs, PmToolbar, PmToolbarButton } from '../components.tsx'
+import { PmBadge, PmButton, PmEmpty, PmDialog, PmIcon, PmIconButton, PmMenu, PmNotice, PmPanelHeader, PmSkeleton, PmSortableList, PmTabs, PmToolbar, PmToolbarButton } from '../components.tsx'
 import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { ReferencesPanel, ReferencesSummary } from './ReferencesPanel.tsx'
 import { failureReason, problemText, timeAgo } from '../messages.ts'
@@ -43,6 +44,9 @@ const hasOpenLayer = () => document.querySelector('[role="dialog"], [role="alert
  */
 export function DocumentView({ reviewHost, onFocusMode, actionHost, active = true, framed = false, onBack, actions, historyRevisionAction }: { actionHost?: HTMLElement | null, reviewHost?: HTMLElement | null, onFocusMode?(focused: boolean): void, active?: boolean, framed?: boolean, onBack?(): void, actions?: ReactNode, historyRevisionAction?: HistoryRevisionAction }) {
   const workbench = useWorkbench()
+  const [writing, setWriting] = useState<string>()
+  const documentId = useWorkbenchState(state => state.authoring?.content?.id)
+  useEffect(() => { setWriting(undefined) }, [documentId])
   const [exporting, setExporting] = useState(false)
   const [aside, setAside] = useState<DocumentAside | null>(null)
   const [workspace, setWorkspace] = useState<'document' | 'reading' | 'presentation' | 'production'>('document')
@@ -250,6 +254,7 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
       })} onNavigation={() => setAside(current => isRail(current) ? null : 'outline')} onAside={next => next === 'export' ? setExporting(true) : setAside(current => (current === next ? null : next))} />
   return (
     <div ref={container.ref} className="pmw-document" data-roomy={roomy || undefined} data-narrow={narrow || undefined} data-workspace={producing ? 'production' : presenting ? 'presentation' : reading ? 'reading' : 'content'} data-presenting={presenting || undefined} data-aside={aside ?? undefined} data-navigation={navigation || undefined}>
+      {writing && writing === documentId && <MaterialsDialog documentId={writing} onClose={() => setWriting(undefined)} />}
       {exporting && <ExportPanel onClose={() => setExporting(false)} />}
       {reading && <PmToolbar variant="workspace" className="pmw-toolbar" label={t.commands}>
         <span className="pmw-toolbar__title">{t.readDocument}</span>
@@ -272,7 +277,7 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
                 <PmIconButton small icon="close" label={t.close} onClick={() => setAside(null)} />
               </div>
               <div className="pmw-rail__body">
-                {aside === 'outline' && <NavigationPane embedded onClose={() => setAside(null)} onSelect={() => { if (!roomy) setAside(null) }} />}
+                {aside === 'outline' && <NavigationPane embedded onWrite={id => { if (!roomy) setAside(null); setWriting(id) }} onClose={() => setAside(null)} onSelect={() => { if (!roomy) setAside(null) }} />}
                 {aside === 'references' && <ReferencesPanel />}
                 {aside === 'comments' && <div ref={setCommentsPortal} />}
               </div>
@@ -285,8 +290,35 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
   )
 }
 
+/** Keep the starter page in the outline so the author can rename or reorganize it. */
+function BlankPageActions({ onSelect, onWrite, disabled }: { onSelect(): void, onWrite(id: string): void, disabled: boolean }) {
+  const tt = useTreeMessages()
+  const workbench = useWorkbench()
+  const blankId = useWorkbenchState(state => {
+    const doc = state.authoring?.content
+    if (!doc || doc.sectionOrder.length !== 1 || doc.metadata.title !== tt.untitled || state.materialWriting) return
+    const page = doc.sections[doc.sectionOrder[0]!]
+    if (!page || page.title !== tt.untitled || page.children.length !== 1 || page.stepOrder.length !== 1) return
+    const body = doc.blocks[page.children[0]!]
+    if (body?.type === 'text' && body.content.length === 1 && body.content[0]?.type === 'paragraph' &&
+        !body.content[0].children.length && !doc.steps[page.stepOrder[0]!]?.narrationIds.length) return doc.id
+  })
+  const readiness = useWorkbenchState(state => state.agentReadiness)
+  const canAsk = useWorkbenchState(state => state.canAskAgent)
+  if (!blankId) return null
+  return <PmEmpty title={tt.emptyOutline} icon="document" action={<>
+    <PmButton small icon="plus" disabled={disabled} onClick={() => {
+      onSelect()
+      workbench.editing.openInsertMenu()
+    }}>{tt.insertContent}</PmButton>
+    {workbench.client.addDocumentMaterials && (canAsk || readiness) && <PmButton small variant="text" icon="sparkle"
+      disabled={disabled || (!canAsk && readiness !== 'missing')}
+      onClick={() => readiness === 'missing' ? workbench.openAgentSetup() : onWrite(blankId)}>{tt.startWriting}</PmButton>}
+  </>}>{tt.emptyOutlineHint}</PmEmpty>
+}
+
 /** The document's sections, or its slides: where the preview is, and a click to go to another. */
-function NavigationPane({ embedded, onClose, onSelect }: { embedded?: boolean, onClose(): void, onSelect(): void }) {
+function NavigationPane({ embedded, onClose, onSelect, onWrite }: { embedded?: boolean, onWrite(id: string): void, onClose(): void, onSelect(): void }) {
   const t = useMessages()
   const workbench = useWorkbench()
   const outline = useMemo(() => new DocumentOutline(), [])
@@ -338,6 +370,7 @@ function NavigationPane({ embedded, onClose, onSelect }: { embedded?: boolean, o
         <PmIconButton icon="close" label={t.closeNavigation} small onClick={onClose} />
       </>} />}
       {failure && !renaming && !deleting && <PmNotice tone="danger">{failure}</PmNotice>}
+      {embedded && editing && <BlankPageActions key={identity} onSelect={onSelect} onWrite={onWrite} disabled={!canCreate || pageBusy || creating} />}
       {items.length === 0 && loading ? <div className="pmw-navigation__empty"><PmSkeleton shape="list" label={t.loadingPages} /></div>
         : items.length === 0
         ? <p className="pmw-muted pmw-navigation__empty">{t.noSections}</p>

@@ -527,11 +527,27 @@ export class Workbench {
       await this.tree.operate({ type: 'trash', id }).catch(() => undefined)
       throw error
     }
-    this.#record('document.materials', { 'presmium.document': id, 'presmium.files': added.join('\n') })
     const opened = await this.tree.openPlace({ document: id })
+    if (!opened) return { document: id, asked: false }
+    return this.#requestMaterialDraft(dir, id, added, note)
+  }
+
+  /** Attach the files to the open document. Upload failure never moves an existing document to the trash. */
+  async writeInDocument(id: string, files: readonly File[], note: string, signal: AbortSignal) {
+    const source = this.#state.authoring
+    if (!this.client.addDocumentMaterials || source?.content?.id !== id || this.#state.document !== source.directory) throw new Error('document-materials-document')
+    await this.flushPendingEdits(signal)
+    signal.throwIfAborted()
+    if (this.#state.authoring?.identity !== source.identity) throw new Error('document-identity-changed')
+    const { files: added } = await this.client.addDocumentMaterials(source.directory, files, signal)
+    return this.#requestMaterialDraft(source.directory, id, added, note)
+  }
+
+  async #requestMaterialDraft(dir: string, id: string, added: string[], note: string) {
+    this.#record('document.materials', { 'presmium.document': id, 'presmium.files': added.join('\n') })
     const unsent = { document: id, asked: false }
-    if (!opened || this.#state.document !== dir) return unsent
-    // Opening the document unmounts the file picker. The document now owns preparation.
+    if (this.#state.document !== dir) return unsent
+    // The document owns preparation once its files are saved.
     const active = () => this.#state.materialWriting?.id === id && this.#state.document === dir
     this.#set({ materialWriting: { id, directory: dir, stage: 'read' } })
     try {
