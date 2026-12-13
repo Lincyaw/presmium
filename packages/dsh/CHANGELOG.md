@@ -1,5 +1,16 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.189
+
+### Patch Changes
+
+- e7c13ef: 模型连接失败时，在原对话的空输入栏恢复问题，保留新草稿。精简对话归档确认卡。
+- @lincyaw/cli@1.0.0-rc.190
+  - @lincyaw/design@1.0.0-rc.190
+  - @lincyaw/kernel@1.0.0-rc.190
+  - @lincyaw/mcp@1.0.0-rc.190
+  - @lincyaw/skills@1.0.0-rc.190
+
 ## 0.2.0-rc.188
 
 ### Patch Changes
