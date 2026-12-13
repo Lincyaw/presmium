@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.185
+
+### Patch Changes
+
+- 65a229e: AI 助手以紧凑卡片显示讲稿核对和材料写作进度，支持补充读者水平，并在采用草稿后显示页面和步骤摘要。
+- @lincyaw/cli@1.0.0-rc.186
+  - @lincyaw/kernel@1.0.0-rc.186
+  - @lincyaw/mcp@1.0.0-rc.186
+  - @lincyaw/skills@1.0.0-rc.186
+
 ## 0.2.0-rc.184
 
 ### Patch Changes
