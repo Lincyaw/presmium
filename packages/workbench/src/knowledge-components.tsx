@@ -391,7 +391,7 @@ export interface DocPreview { path: string[], title: string, excerpt: string, me
  * no hover: a tap on the trigger opens the card at once instead of activating the trigger, a second tap or one outside
  * closes it. `load` runs when it opens; `children` is the trigger.
  */
-export function PmDocPreviewCard({ label, load, loadingLabel, failedLabel, actions, children }: { label: string, load(): Promise<DocPreview>, loadingLabel: string, failedLabel: string, actions?: ReactNode, children: ReactElement }) {
+export function PmDocPreviewCard({ label, load, loadingLabel, failedLabel, actions, missingActions, children }: { label: string, load(): Promise<DocPreview>, loadingLabel: string, failedLabel: string, actions?: ReactNode, missingActions?: ReactNode, children: ReactElement }) {
   const [open, setOpen] = useState(false)
   const [preview, setPreview] = useState<DocPreview | 'loading' | 'failed'>('loading')
   const timer = useRef<ReturnType<typeof setTimeout>>()
@@ -475,7 +475,7 @@ export function PmDocPreviewCard({ label, load, loadingLabel, failedLabel, actio
                 {preview.excerpt && <p className="pm-ui-doc-preview__excerpt">{preview.excerpt}</p>}
                 <p className="pm-ui-doc-preview__meta">{preview.meta}</p>
                 {/* An action leads elsewhere (the document, or the right pane): the card closes behind it. */}
-                {!preview.missing && actions && <div className="pm-ui-doc-preview__actions" onClick={dismiss}>{actions}</div>}
+                {(preview.missing ? missingActions : actions) && <div className="pm-ui-doc-preview__actions" onClick={dismiss}>{preview.missing ? missingActions : actions}</div>}
               </>}
         </Popover.Content>
       </Popover.Portal>
@@ -534,7 +534,7 @@ export function PmSyncedBlockFrame({ source, state = 'default', stateLabel, acti
         <span className="pm-ui-synced-block__source">{state === 'default' ? source : stateLabel}</span>
         {actions && <span className="pm-ui-synced-block__actions">{actions}</span>}
       </figcaption>
-      <div className="pm-ui-synced-block__body">{children}</div>
+      {state === 'missing' ? children : <div className="pm-ui-synced-block__body">{children}</div>}
     </figure>
   )
 }

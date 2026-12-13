@@ -46,7 +46,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
   const positionFailure = useWorkbenchState(state => state.documentPositionFailure)
   const locale = useWorkbenchState(state => state.locale), messages = DOCUMENT_EDITOR_MESSAGES[locale]
   const tt = useTreeMessages()
-  const syncedPicker = useMemo<{ open?: (editor: NativeDocumentEditor) => void }>(() => ({}), [])
+  const targetPicker = useMemo<{ open?: (mode: 'reference' | 'synced') => void }>(() => ({}), [])
   const navigation = useWorkbenchState(state => state.documentNavigation)
   const readOnly = useWorkbenchState(state => state.mode !== 'editing' || workbench.client.capabilities?.readOnly === true || Boolean(state.authoring?.member && !hasRole(state.authoring.member, 'editor')) || Boolean(state.authoring?.loading) || isAgentChanging(state))
   const nodeViews = useMemo<DocumentNodeViews>(() => {
@@ -58,12 +58,12 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
         const fallback = <DocumentBlockFallback block={block} document={effective} locale={locale} />
         return hasBlockPreview(block, effective.metadata.plugins) ? <DocumentBlockPreview blockId={id} fallback={fallback} /> : fallback
       },
-      renderReference: (target, label, fallback) => <DocumentReference document={target.document} section={target.section} block={target.block} label={label} fallback={fallback} />,
-      renderEmbed: (id, embed) => <SyncedBlock id={id} document={embed.document} block={embed.block} />,
+      renderReference: (target, label, fallback, replace) => <DocumentReference replace={readOnly ? undefined : replace} document={target.document} section={target.section} block={target.block} label={label} fallback={fallback} />,
+      renderEmbed: (id, embed, replace) => <SyncedBlock replace={readOnly ? undefined : replace} id={id} document={embed.document} block={embed.block} />,
       mathEditor: workbench.client.mathEditor,
       ...workbench.tree.available ? {
-        slashItems: editor => readOnly ? [] : referenceSlashItems(editor, tt, tt.documents, workbench, () => syncedPicker.open?.(editor)),
-        editorChildren: editor => readOnly ? null : <ReferenceEditorTools editor={editor} picker={syncedPicker} />,
+        slashItems: editor => readOnly ? [] : referenceSlashItems(editor, tt, tt.documents, workbench, mode => targetPicker.open?.(mode)),
+        editorChildren: editor => readOnly ? null : <ReferenceEditorTools editor={editor} picker={targetPicker} />,
         pasteText: (text, editor) => {
           const source = parseSyncedLink(text)
           if (!source || readOnly) return false
@@ -73,7 +73,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
         copySyncedLink: link => { void navigator.clipboard.writeText(link).then(() => workbench.tree.toast(tt.linkCopied), () => workbench.tree.toast(tt.copyFailed, 'danger')) },
       } : {},
     }
-  }, [source?.content, source?.inherited, locale, workbench, workbench.client.mathEditor, workbench.tree.available, readOnly, tt, syncedPicker])
+  }, [source?.content, source?.inherited, locale, workbench, workbench.client.mathEditor, workbench.tree.available, readOnly, tt, targetPicker])
   const container = useRef<HTMLElement>(null)
   const viewportInitialization = useRef<(directory: string) => void>()
   const consumedNavigation = useRef<string>()

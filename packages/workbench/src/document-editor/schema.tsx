@@ -14,9 +14,9 @@ export interface DocumentNodeViews {
   renderBlock?(id: string, kind: string): ReactNode
   renderInline?(id: string, kind: string, label: string): ReactNode
   /** An inline reference to a document, a page or a block: the current title, its preview and the way to it. */
-  renderReference?(target: ReferenceTarget, label: string | undefined, fallback: string): ReactNode
+  renderReference?(target: ReferenceTarget, label: string | undefined, fallback: string, replace: (target: ReferenceTarget, title: string) => void): ReactNode
   /** A synced block: the source's current content, read-only. */
-  renderEmbed?(id: string, source: { document: string, block: string }): ReactNode
+  renderEmbed?(id: string, source: { document: string, block: string }, replace: (source: { document: string, block: string }) => void): ReactNode
   /** The link that inserts the native block's document block as a synced block elsewhere; none when it has none yet. */
   syncedLink?(nativeBlockId: string): string | undefined
   copySyncedLink?(link: string): void
@@ -82,11 +82,13 @@ const reference = createReactInlineContentSpec({
   propSchema: { document: { default: '' }, section: { default: '' }, block: { default: '' }, label: { default: '' }, fallback: { default: '' } },
   content: 'none',
 }, {
-  render: ({ inlineContent }) => {
+  render: ({ inlineContent, updateInlineContent, editor }) => {
     const views = useContext(DOCUMENT_NODE_VIEWS)
     const { document, section, block, label, fallback } = inlineContent.props
     const target: ReferenceTarget = { document, ...section ? { section } : {}, ...block ? { block } : {} }
-    return <span className="pm-document-editor__reference" contentEditable={false}>{views.renderReference?.(target, label || undefined, fallback) ?? (label || fallback)}</span>
+    return <span className="pm-document-editor__reference" contentEditable={false}>{views.renderReference?.(target, label || undefined, fallback, (next, title) => {
+      if (editor.isEditable) updateInlineContent({ type: 'presmiumReference', props: { document: next.document, section: next.section ?? '', block: next.block ?? '', label, fallback: title } })
+    }) ?? (label || fallback)}</span>
   },
 })
 
@@ -95,9 +97,13 @@ const embed = createReactBlockSpec({
   propSchema: { document: { default: '' }, block: { default: '' } },
   content: 'none',
 }, {
-  render: ({ block }) => {
+  render: ({ block, editor }) => {
     const views = useContext(DOCUMENT_NODE_VIEWS)
-    return <div className="pm-document-editor__embed" contentEditable={false}>{views.renderEmbed?.(block.id, { document: block.props.document, block: block.props.block })}</div>
+    return <div className="pm-document-editor__embed" contentEditable={false}>{views.renderEmbed?.(block.id, { document: block.props.document, block: block.props.block }, source => {
+      const current = editor.getBlock(block.id)
+      if (editor.isEditable && current?.type === 'presmiumEmbed' && current.props.document === block.props.document && current.props.block === block.props.block)
+        editor.updateBlock(current, { type: 'presmiumEmbed', props: source })
+    })}</div>
   },
 })()
 

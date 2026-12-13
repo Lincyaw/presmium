@@ -1,6 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { SuggestionMenu as SuggestionMenuExtension } from '@blocknote/core/extensions'
 import { SuggestionMenuController } from '@blocknote/react'
 import type { DefaultReactSuggestionItem, SuggestionMenuProps } from '@blocknote/react'
 import type { DocumentBlock, EmbedBlock, InlineNode, PresmiumDocument, ReferenceTarget, RichTextNode } from '@lincyaw/kernel'
@@ -49,8 +48,7 @@ function previewOf(t: DocumentTreeMessages, workbench: Workbench, target: Refere
 }
 
 /** An inline reference in the editor: the target's current title as a mention, its preview on hover, Enter or a click to go there. */
-// Memoised on primitive props: the editor's node views render again on each edit, a chip only when its target changes.
-export const DocumentReference = memo(function DocumentReference({ document, section, block, label, fallback }: { document: string, section?: string, block?: string, label?: string, fallback: string }) {
+export const DocumentReference = memo(function DocumentReference({ document, section, block, label, fallback, replace }: { document: string, section?: string, block?: string, label?: string, fallback: string, replace?: (target: ReferenceTarget, title: string) => void }) {
   const target = useMemo<ReferenceTarget>(() => ({ document, ...section ? { section } : {}, ...block ? { block } : {} }), [document, section, block])
   const t = useTreeMessages()
   const workbench = useWorkbench()
@@ -58,13 +56,20 @@ export const DocumentReference = memo(function DocumentReference({ document, sec
   useWorkbenchState(state => state.authoring?.content?.metadata.title)
   const own = workbench.getState().authoring?.content?.id === target.document
   const missing = Boolean(tree && !own && !tree.nodes[target.document] && !tree.trash.some(entry => entry.id === target.document))
+  const [changing, setChanging] = useState(false)
+  const trashed = tree?.trash.some(item => item.id === document)
+  const repair = replace && <PmButton small onClick={() => setChanging(true)}>{t.replaceReference}</PmButton>
+  const restore = replace && trashed && workbench.client.operateTree && <PmButton small variant="primary" onClick={() => void workbench.tree.restore(document)}>{t.restore}</PmButton>
   const title = label ?? currentTitle(workbench, target) ?? fallback
   const open = () => void workbench.tree.openPlace(target, { focus: 'body' })
   return (
-    <PmDocPreviewCard label={t.previewLabel} loadingLabel={t.previewLoading} failedLabel={t.previewFailed} load={() => previewOf(t, workbench, target, fallback)}
-      actions={<><PmButton small variant="primary" onClick={open}>{t.open}</PmButton><PmButton small icon="rail" onClick={() => workbench.tree.peek(target)}>{t.openOnSide}</PmButton></>}>
-      <PmDocMention title={title} missing={missing} missingLabel={fallback || t.missingDocument} onActivate={open} />
-    </PmDocPreviewCard>
+    <>
+      {changing && replace && <TargetDialog mode="reference" replacing onClose={() => setChanging(false)} onReference={replace} />}
+      <PmDocPreviewCard missingActions={replace && <>{restore}{repair}</>} label={t.previewLabel} loadingLabel={t.previewLoading} failedLabel={t.previewFailed} load={() => previewOf(t, workbench, target, fallback)}
+        actions={trashed && replace ? <>{restore}{repair}</> : <><PmButton small variant="primary" onClick={open}>{t.open}</PmButton><PmButton small icon="rail" onClick={() => workbench.tree.peek(target)}>{t.openOnSide}</PmButton></>}>
+        <PmDocMention title={title} missing={missing} missingLabel={fallback || t.missingDocument} onActivate={open} />
+      </PmDocPreviewCard>
+    </>
   )
 })
 
@@ -141,7 +146,7 @@ export function ReadOnlyBlock({ view, id }: { view: ReadOnlyBlocks, id: string }
 }
 
 /** A synced block in the editor: its source's current content, Edit Original and Convert to Copy, or why it is missing. */
-export const SyncedBlock = memo(function SyncedBlock({ id, document, block }: { id: string, document: string, block: string }) {
+export const SyncedBlock = memo(function SyncedBlock({ id, document, block, replace }: { id: string, document: string, block: string, replace?: (source: BlockSource) => void }) {
   const source = useMemo(() => ({ document, block }), [document, block])
   const t = useTreeMessages()
   const workbench = useWorkbench()
@@ -151,6 +156,7 @@ export const SyncedBlock = memo(function SyncedBlock({ id, document, block }: { 
   const busy = useWorkbenchState(state => Boolean(state.isDocumentTreeBusy))
   const generation = useWorkbenchState(state => state.documentLinksGeneration)
   const [answer, setAnswer] = useState<EmbedSource | 'loading' | 'failed'>('loading')
+  const [changing, setChanging] = useState(false)
   const [editing, setEditing] = useState<string>()
   const target = JSON.stringify([document, block])
   useEffect(() => {
@@ -184,16 +190,19 @@ export const SyncedBlock = memo(function SyncedBlock({ id, document, block }: { 
     if (await workbench.tree.embedToCopy(ownId, id)) workbench.tree.toast(t.converted)
   }
   const actions = <>
+    {!readOnly && replace && state !== 'default' && <PmButton small disabled={busy} onClick={() => setChanging(true)}>{t.changeSource}</PmButton>}
+    {!readOnly && state === 'trashed' && workbench.client.operateTree && <PmButton small disabled={busy} onClick={() => void workbench.tree.restore(document)}>{t.restore}</PmButton>}
     {!readOnly && state === 'default' && ready && editing !== target && <PmButton small variant="text" onClick={() => setEditing(target)}>{t.editSyncedBlock}</PmButton>}
     {!readOnly && state !== 'missing' && editing !== target && workbench.client.operateTree && <PmButton small variant="text" disabled={busy} onClick={() => void convert()}>{t.convertToCopy}</PmButton>}
   </>
   return (
     <PmSyncedBlockFrame label={t.syncedLabel} state={state} stateLabel={state === 'missing' ? t.sourceMissing : t.sourceTrashed} actions={actions}
       source={<><span>{t.syncedFrom}</span><button type="button" className="pm-ui-synced-block__link" onClick={openOriginal}>{[documentTitle, blockLabel].filter(Boolean).join(' › ')}</button></>}>
+      {changing && !readOnly && replace && <TargetDialog mode="synced" replacing exclude={ownId ? { document: ownId, block: id } : undefined} onClose={() => setChanging(false)} onInsert={replace} />}
       {editing === target ? <SyncedBlockEditor key={target} target={source} disabled={readOnly || state !== 'default'} onClose={() => setEditing(undefined)} />
         : answer === 'loading' ? <PmSkeleton shape="list" label={t.syncedLoading} />
         : answer === 'failed' ? <p className="pmw-muted">{t.syncedFailed}</p>
-          : missing ? <p className="pmw-muted">{t.sourceMissing}</p>
+          : missing ? null
             : runtime ? <DocumentBlockPreview blockId={id} synced />
               : <div className="pm-document-editor__synced-content">{view && <ReadOnlyBlock view={view} id={source.block} />}</div>}
     </PmSyncedBlockFrame>
@@ -221,8 +230,8 @@ function MentionMenu(props: SuggestionMenuProps<MentionItem> & { query: () => st
     onCreate={create ? () => props.onItemClick?.(create) : undefined} />
 }
 
-function insertReference(editor: NativeDocumentEditor, document: string, title: string): void {
-  editor.insertInlineContent([{ type: 'presmiumReference', props: { document, section: '', block: '', label: '', fallback: title } }, ' '])
+function insertReference(editor: NativeDocumentEditor, document: string, title: string, section = ''): void {
+  editor.insertInlineContent([{ type: 'presmiumReference', props: { document, section, block: '', label: '', fallback: title } }, ' '])
 }
 
 /**
@@ -282,14 +291,14 @@ export function DocumentMentionMenus({ editor }: { editor: NativeDocumentEditor 
 }
 
 /** The slash menu's items: Link to Document, Synced Block and Child Document. */
-export function referenceSlashItems(editor: NativeDocumentEditor, t: DocumentTreeMessages, group: string, workbench: Workbench, pickSynced: () => void): DefaultReactSuggestionItem[] {
+export function referenceSlashItems(editor: NativeDocumentEditor, t: DocumentTreeMessages, group: string, workbench: Workbench, pick: (mode: PickMode) => void): DefaultReactSuggestionItem[] {
   if (!workbench.client.readTree) return []
   const aliases = (value: string) => value.split('|')
   const items: DefaultReactSuggestionItem[] = [
     inlineSlashItem({ title: t.linkToDocument, subtext: t.linkToDocumentHint, group, aliases: aliases(t.linkAliases), icon: <PmIcon name="reference" />,
-      onItemClick: () => editor.getExtension(SuggestionMenuExtension)?.openSuggestionMenu('@') }),
+      onItemClick: () => pick('reference') }),
   ]
-  if (workbench.client.readEmbedSource) items.push({ title: t.syncedBlock, subtext: t.syncedBlockHint, group, aliases: aliases(t.syncedAliases), icon: <PmIcon name="synced" />, onItemClick: pickSynced })
+  if (workbench.client.readEmbedSource) items.push({ title: t.syncedBlock, subtext: t.syncedBlockHint, group, aliases: aliases(t.syncedAliases), icon: <PmIcon name="synced" />, onItemClick: () => pick('synced') })
   if (workbench.client.operateTree && workbench.client.capabilities?.readOnly !== true) items.push({ title: t.childDocument, subtext: t.childDocumentHint, group, aliases: aliases(t.childAliases), icon: <PmIcon name="document-add" />,
     onItemClick: () => {
       const own = workbench.getState().authoring?.content?.id
@@ -324,48 +333,85 @@ function blockLabel(document: PresmiumDocument, id: string): string {
   return id
 }
 
-/** Insert Synced Block: choose a document, then one of its content blocks. */
-export function SyncedBlockDialog({ onClose, onInsert }: { onClose(): void, onInsert(source: { document: string, block: string }): void }) {
+type BlockSource = { document: string, block: string }
+type PickMode = 'reference' | 'synced'
+type TargetProps = { onClose(): void, replacing?: boolean } & (
+  | { mode: 'reference', onReference(target: ReferenceTarget, title: string): void }
+  | { mode: 'synced', onInsert(source: BlockSource): void, exclude?: BlockSource }
+)
+
+/** Both pickers start with a document. Links can target the entire document or a page. */
+function TargetDialog(props: TargetProps) {
+  const { onClose, replacing, mode } = props
   const t = useTreeMessages()
   const workbench = useWorkbench()
   const tree = useWorkbenchState(state => state.documentTree)
   const [query, setQuery] = useState('')
   const [documentId, setDocumentId] = useState('')
+  const [highlighted, setHighlighted] = useState('')
   const [content, setContent] = useState<PresmiumDocument | 'loading' | 'failed'>()
-  const [block, setBlock] = useState('')
+  const [choice, setChoice] = useState('')
+  const [attempt, retry] = useState(0)
   const documents = useMemo(() => Object.values(tree?.nodes ?? {}).map(node => ({ value: node.id, label: node.title || t.untitled, icon: 'document' as const, description: workbench.tree.ancestors(node.id).map(item => item.title).join(' › ') })), [tree, workbench, t])
   useEffect(() => {
+    setContent(undefined)
+    setChoice('')
     if (!documentId) return
     const dir = workbench.tree.dirOf(documentId)
     if (dir === undefined) { setContent('failed'); return }
     let active = true
-    setContent('loading'); setBlock('')
-    workbench.client.readDocument(dir).then(answer => { if (active) setContent(answer.content) }, () => { if (active) setContent('failed') })
+    setContent('loading')
+    workbench.client.readDocument(dir).then(answer => { if (active) setContent(answer.content?.id === documentId ? answer.content : 'failed') }, () => { if (active) setContent('failed') })
     return () => { active = false }
-  }, [workbench, documentId])
-  const blocks = typeof content === 'object' ? content.sectionOrder.flatMap(section => content.sections[section]!.children.map(id => ({ value: id, label: blockLabel(content, id), description: content.sections[section]!.title }))) : []
+  }, [workbench, documentId, attempt])
+  const reference = mode === 'reference'
+  const title = reference ? replacing ? t.replaceReference : t.referenceDialog : replacing ? t.changeSource : t.insertSynced
+  const submit = reference ? replacing ? t.replaceReference : t.insertReference : replacing ? t.changeSource : t.insert
+  const loaded = typeof content === 'object' && content.id === documentId ? content : undefined
+  const choices = loaded ? reference
+    ? [{ value: '', label: t.wholeDocument }, ...loaded.sectionOrder.map((id, index) => ({ value: id, label: `${index + 1} · ${loaded.sections[id]!.title || t.untitledPage}` }))]
+    : loaded.sectionOrder.flatMap(section => loaded.sections[section]!.children
+        .filter(id => props.exclude?.document !== documentId || props.exclude.block !== id)
+        .map(id => ({ value: id, label: blockLabel(loaded, id), description: loaded.sections[section]!.title }))) : []
+  const ready = Boolean(tree?.nodes[documentId]) && choices.some(item => item.value === choice)
+  const apply = () => {
+    if (!loaded || !ready) return
+    if (props.mode === 'reference') {
+      const name = loaded.metadata.title || t.untitled
+      props.onReference(choice ? { document: documentId, section: choice } : { document: documentId },
+        choice ? `${name} › ${loaded.sections[choice]!.title || t.untitledPage}` : name)
+    } else props.onInsert({ document: documentId, block: choice })
+    onClose()
+  }
+  const detail = reference ? t.referencePage : t.chooseBlock
   return (
-    <PmDialog open label={t.insertSynced} closeLabel={t.close} onClose={onClose}
-      footer={<><PmButton onClick={onClose}>{t.cancel}</PmButton><PmButton variant="primary" disabled={!documentId || !block} onClick={() => onInsert({ document: documentId, block })}>{t.insert}</PmButton></>}>
+    <PmDialog open compact label={title} closeLabel={t.close} onClose={onClose}
+      footer={<><PmButton onClick={onClose}>{t.cancel}</PmButton><PmButton variant="primary" disabled={!ready} onClick={apply}>{submit}</PmButton></>}>
       <div className="pm-document-editor__synced-picker">
-        <PmSearchList label={t.chooseDocument} searchLabel={t.searchField} searchPlaceholder={t.searchPlaceholder} items={documents} value={documentId} query={query} onQueryChange={setQuery}
-          onValueChange={setDocumentId} resultsLabel={t.searchResults} emptyLabel={t.searchEmpty} loadingLabel={t.treeLoading} loading={!tree} autoFocus />
-        {documentId && (content === 'loading' ? <PmSkeleton shape="list" label={t.syncedLoading} />
-          : content === 'failed' ? <PmNotice tone="danger">{t.syncedFailed}</PmNotice>
-            : blocks.length === 0 ? <p className="pmw-muted">{t.noBlocks}</p>
-              : <PmSearchList label={t.chooseBlock} searchLabel={t.chooseBlock} items={blocks} value={block} onValueChange={setBlock} onActivate={value => onInsert({ document: documentId, block: value })}
-                resultsLabel={t.searchResults} emptyLabel={t.noBlocks} loadingLabel={t.syncedLoading} />)}
+        {documentId ? <button type="button" className="pm-ui-nav-item" onClick={() => setDocumentId('')}>
+          <PmIcon name="document" /><span>{workbench.tree.title(documentId) || t.untitled}</span>
+          <span className="pm-ui-nav-item__count">{t.changeLocation}</span>
+        </button> : <PmSearchList label={t.chooseDocument} searchLabel={t.searchField} searchPlaceholder={t.searchPlaceholder} items={documents} value={highlighted} query={query} onQueryChange={setQuery}
+          onValueChange={setHighlighted} onActivate={setDocumentId} resultsLabel={t.searchResults} emptyLabel={t.searchEmpty} loadingLabel={t.treeLoading} loading={!tree} autoFocus />}
+        {documentId && (content === 'failed' ? <PmNotice tone="danger" action={<PmButton small onClick={() => retry(n => n + 1)}>{t.retry}</PmButton>}>{reference ? t.pageLoadFailed : t.syncedFailed}</PmNotice>
+          : !loaded ? <PmSkeleton shape="list" label={reference ? t.treeLoading : t.syncedLoading} />
+            : choices.length === 0 ? <p className="pmw-muted">{t.noBlocks}</p>
+              : <PmSearchList key={documentId} label={detail} searchLabel={detail} items={choices} value={choice} onValueChange={setChoice} autoFocus
+                  resultsLabel={t.searchResults} emptyLabel={t.noBlocks} loadingLabel={t.syncedLoading} />)}
       </div>
     </PmDialog>
   )
 }
 
-/** The editor's reference tools: the @ and [[ pickers and Insert Synced Block, opened from the slash menu through `picker`. */
-export function ReferenceEditorTools({ editor, picker }: { editor: NativeDocumentEditor, picker: { open?: (editor: NativeDocumentEditor) => void } }) {
-  const [picking, setPicking] = useState<NativeDocumentEditor>()
-  useEffect(() => { picker.open = setPicking; return () => { picker.open = undefined } }, [picker])
+export function ReferenceEditorTools({ editor, picker }: { editor: NativeDocumentEditor, picker: { open?: (mode: PickMode) => void } }) {
+  const [mode, setMode] = useState<PickMode>()
+  useEffect(() => { picker.open = setMode; return () => { picker.open = undefined } }, [picker])
+  const close = () => setMode(undefined)
   return <>
     <DocumentMentionMenus editor={editor} />
-    {picking && <SyncedBlockDialog onClose={() => setPicking(undefined)} onInsert={source => { insertSyncedBlock(picking, source); setPicking(undefined) }} />}
+    {mode === 'synced' && <TargetDialog mode="synced" onClose={close} onInsert={source => { if (editor.isEditable) insertSyncedBlock(editor, source) }} />}
+    {mode === 'reference' && <TargetDialog mode="reference" onClose={close} onReference={(target, title) => {
+      if (editor.isEditable) insertReference(editor, target.document, title, target.section)
+    }} />}
   </>
 }
