@@ -1,3 +1,4 @@
+import { ChangeReview } from './ChangeReview.tsx'
 import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useContainerLayout } from '../container-layout.ts'
@@ -489,14 +490,7 @@ function DocumentNotices({ reviewHost }: { reviewHost?: HTMLElement | null }) {
   const historyFailure = useWorkbenchState(state => state.historyFailure)
   const focusFailure = useWorkbenchState(state => state.focusFailure)
   const askFailure = useWorkbenchState(state => (state.pointer ? undefined : state.askFailure))
-  const pendingReview = review && !review.running && review.changes.length > 0 && (
-        <PmNotice tone="accent" action={<>
-          <PmButton small onClick={() => void workbench.rejectReview()}>{t.reject}</PmButton>
-          <PmButton small variant="primary" onClick={() => void workbench.acceptReview()}>{t.accept}</PmButton>
-        </>}>
-          {t.agentWaiting(review.changes.length)}
-        </PmNotice>
-      )
+  const pendingReview = review && !review.running && review.changes.length > 0 && <ChangeReview key={review.id} review={review} />
   return (
     <div className="pmw-notices">
       {pendingReview && (reviewHost ? createPortal(pendingReview, reviewHost) : pendingReview)}
