@@ -1,5 +1,15 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.183
+
+### Patch Changes
+
+- 5c2f0ba: Browse, import and reuse local images, audio and videos from the document editor's asset library.
+- @lincyaw/cli@1.0.0-rc.184
+  - @lincyaw/kernel@1.0.0-rc.184
+  - @lincyaw/mcp@1.0.0-rc.184
+  - @lincyaw/skills@1.0.0-rc.184
+
 ## 0.2.0-rc.182
 
 ### Patch Changes

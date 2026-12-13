@@ -1,5 +1,15 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.184
+
+### Patch Changes
+
+- 5c2f0ba: Browse, import and reuse local images, audio and videos from the document editor's asset library.
+- @lincyaw/compiler@1.0.0-rc.184
+  - @lincyaw/design@1.0.0-rc.184
+  - @lincyaw/kernel@1.0.0-rc.184
+  - @lincyaw/server@1.0.0-rc.184
+
 ## 1.0.0-rc.183
 
 ### Patch Changes
