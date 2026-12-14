@@ -218,8 +218,30 @@ span.pmw-appbar__place {
   height: 100%;
 }
 
-.pmw-frame__panel {
+/* Size only the Harness dialog that directly hosts a global panel. Its nested
+ * menus and dialogs keep their own dimensions and keyboard handling. */
+[role='dialog']:has(> .pmw-panel-dialog) {
+  width: min(var(--pm-sheet-width), 100%);
+  height: min(90dvh, var(--pm-sheet-width));
+  padding: 0;
+}
+
+.pmw-panel-dialog {
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  min-height: 0;
+}
+
+.pmw-panel-dialog__close {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--pm-space-3) var(--pm-space-3) 0;
+}
+
+.pmw-frame__panel {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
 }
 
@@ -392,6 +414,13 @@ span.pmw-appbar__place {
  * generated class names.
  */
 @media (max-width: 767px) {
+  [role='dialog']:has(> .pmw-panel-dialog) {
+    flex: none;
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
   [data-shortcut-modal='settings'] { position: relative; flex-direction: column; }
   [data-shortcut-modal='settings'] > nav { inline-size: auto; min-inline-size: 0; max-inline-size: none; gap: var(--pm-space-2); padding: var(--pm-space-5) var(--pm-space-3) var(--pm-space-2); border-block-end: var(--pm-size-hairline) solid var(--pm-color-line); }
   [data-shortcut-modal='settings'] > nav > :last-child { flex-direction: row; flex-wrap: wrap; overflow: visible; }

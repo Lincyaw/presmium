@@ -1,3 +1,4 @@
+import { Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import { AssistantDock } from './AssistantDock.tsx'
 import { useStartupReady } from './startup.ts'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
@@ -160,7 +161,7 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
   const geometry = solveGeometry(info)
   const { narrow, collapsed } = geometry
   const sidePanelRef = usePanelRef()
-  const focused = focusMode && document_ !== undefined && activePanel === null
+  const focused = focusMode && document_ !== undefined
   const sideShown = !focused && !narrow && (collapsed ? info.isSideExpanded : info.isSideOpen)
   useLayoutEffect(() => {
     if (sideShown) sidePanelRef.current?.expand()
@@ -195,6 +196,10 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
   const conversation = useMemo(() => renderSlot('main', {}, { entryKey: 'conversation' }), [renderSlot])
   const overlays = useMemo(() => renderSlot('shell.overlay', {}), [renderSlot])
   const bottom = useMemo(() => renderSlot('shell.bottom', {}), [renderSlot])
+  const panels = useSyncExternalStore(globalPanels.subscribe, globalPanels.getSnapshot)
+  const more = panels.map(({ options }) => ({ id: options.id!, label: typeof options.label === 'function' ? options.label() : options.label ?? options.id! }))
+  const panelLabel = activePanel === null ? undefined : more.find(item => item.id === activePanel)?.label
+  const closePanel = () => actions.selectPanel(null)
   const panel = activePanel !== null ? renderSlot('main', {}, { entryKey: activePanel }) : null
   const rightbar = renderSlot('rightbar', { width: rightbarBox?.width ?? geometry.rightbar, viewportWidth: geometry.viewport, canShow: geometry.rightbar > 0 })
 
@@ -207,14 +212,13 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
   useEffect(() => { void workbench.tree.load() }, [workbench])
 
   const pane: NarrowPane = narrow ? info.isConversationOpen ? 'conversation' : info.narrowPane : 'documents'
-  const documentShown = panel === null && document_ !== undefined && (!narrow || pane !== 'documents')
-  const dockVisible = panel === null && !focused && (narrow ? pane === 'conversation' : info.isConversationOpen)
+  const documentShown = document_ !== undefined && (!narrow || pane !== 'documents')
+  const dockVisible = !focused && (narrow ? pane === 'conversation' : info.isConversationOpen)
   const centre = <>
-    {panel !== null && <div className="pmw-frame__panel" data-pmw-slot={`main:${activePanel}`}>{panel}</div>}
     {retainedDocument.current && <div className="pmw-frame__document" hidden={!documentShown}>
       <DocumentView active={documentShown} onFocusMode={setFocusMode} reviewHost={documentShown && dockVisible ? reviewHost : null} actionHost={documentShown ? commandHost : null} framed />
     </div>}
-    {panel === null && (document_ === undefined || (narrow && pane === 'documents')) && <HomePanel actionHost={narrow ? null : commandHost} />}
+    {(document_ === undefined || (narrow && pane === 'documents')) && <HomePanel actionHost={narrow ? null : commandHost} />}
   </>
 
   return (
@@ -250,7 +254,7 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
         {sideShown && <Separator className="pmw-frame__handle" data-side="side" aria-label={t.resize} />}
         <Panel id="centre" minSize={narrow ? 0 : centreMinWidth()} className="pmw-frame__centre-panel">
           <div className="pmw-frame__column">
-            {!focused && <AppBar commandHost={setCommandHost} workbench={workbench} info={info} actions={actions} activePanel={activePanel} globalPanels={globalPanels} pane={pane} narrow={narrow} openSettings={openSettings} openHelp={() => setHelpOpen(true)} openDrawer={() => setDrawerOpen(true)} />}
+            {!focused && <AppBar commandHost={setCommandHost} workbench={workbench} info={info} actions={actions} more={more} pane={pane} narrow={narrow} openSettings={openSettings} openHelp={() => setHelpOpen(true)} openDrawer={() => setDrawerOpen(true)} />}
             <main id="pmw-centre" className="pmw-frame__centre" aria-label={documentTitle ?? t.centre}>{centre}
               <AssistantDock narrow={narrow} latest={latest} workbench={workbench} setup={assistant} services={services} newChat={newChat}
                 session={session} title={documentTitle} actions={actions} sidebar={sidebar} conversation={conversation}
@@ -270,6 +274,13 @@ function RootLayout({ latest, assistant, services, newChat, useStore, useSession
       <div className="pmw-frame__bottom" data-pmw-slot="shell.bottom">{bottom}</div>
       <div className="pmw-frame__overlay" data-pmw-slot="shell.overlay">{overlays}</div>
 
+      {/* Keep Harness menus and nested editors on the same modal stack as Settings. */}
+      {panel !== null && panelLabel !== undefined && <Modal key={activePanel} open headless title={panelLabel} onClose={closePanel}>
+        <div className="pmw-panel-dialog pm-ui">
+          <div className="pmw-panel-dialog__close"><PmIconButton icon="close" label={t.close} onClick={closePanel} /></div>
+          <div className="pmw-frame__panel" data-pmw-slot={`main:${activePanel}`}>{panel}</div>
+        </div>
+      </Modal>}
       <PmDialog open={helpOpen} label={t.help} closeLabel={t.close} onClose={() => setHelpOpen(false)}>
         <ul className="pmw-help">{t.helpItems.map(item => <li key={item}>{item.replace('{undo}', SHORTCUTS.undo).replace('{redo}', SHORTCUTS.redo)}</li>)}</ul>
       </PmDialog>
@@ -282,8 +293,7 @@ interface AppBarProps {
   workbench: Workbench
   info: LayoutState['layoutInfo']
   actions: LayoutActions
-  activePanel: string | null
-  globalPanels: RootLayoutOptions['globalPanels']
+  more: { id: string, label: string }[]
   pane: NarrowPane
   narrow: boolean
   openSettings(): void
@@ -291,11 +301,6 @@ interface AppBarProps {
   openDrawer(): void
 }
 
-/**
- * The bar across the top, as an editor has: the brand and where the author is (the documents, the open document or a
- * global panel), then operations waiting for the author's approval, the AI assistant, more (plugins, automation), settings and help. On a narrow screen the places
- * are the panes it switches between.
- */
 /** The settings menu's entries that open a page of Settings directly (the whole dialog until it can). */
 const SETTINGS_SECTIONS: Record<string, () => boolean> = { 'presmium-models': openModelSettings, 'presmium-speech': openSpeechSettings, 'presmium-mcp': openMcpSettings }
 
@@ -313,20 +318,17 @@ function cloudConsole(): string | undefined {
   }
 }
 
-function AppBar({ commandHost, workbench, info, actions, activePanel, globalPanels, pane, narrow, openSettings, openHelp, openDrawer }: AppBarProps) {
+function AppBar({ commandHost, workbench, info, actions, more, pane, narrow, openSettings, openHelp, openDrawer }: AppBarProps) {
   const tt = useTreeMessages()
   const t = useClientMessages(workbench)
   const locale = useWorkbenchState(state => state.locale)
   const document_ = useWorkbenchState(state => state.document)
   const documentTitle = useWorkbenchState(state => state.documents?.documents.find(doc => doc.dir === state.document)?.title)
   const working = useWorkbenchState(state => Boolean(state.review?.running))
-  const panels = useSyncExternalStore(globalPanels.subscribe, globalPanels.getSnapshot)
   const [consoleUrl] = useState(cloudConsole)
   const chatShown = narrow ? pane === 'conversation' || pane === 'sessions' : info.isConversationOpen
-  const more = panels.map(({ options }) => ({ id: options.id!, label: typeof options.label === 'function' ? options.label() : options.label ?? options.id! }))
-  const panelLabel = activePanel === null ? undefined : more.find(item => item.id === activePanel)?.label
-  const atDocuments = activePanel === null && (narrow ? pane === 'documents' : document_ === undefined)
-  const atDocument = activePanel === null && document_ !== undefined && (!narrow || pane !== 'documents')
+  const atDocuments = narrow ? pane === 'documents' : document_ === undefined
+  const atDocument = document_ !== undefined && (!narrow || pane !== 'documents')
 
   const showDocuments = () => {
     actions.selectPanel(null)
@@ -363,7 +365,6 @@ function AppBar({ commandHost, workbench, info, actions, activePanel, globalPane
             </button>
           </li>
         )}
-        {panelLabel && <li><span className="pmw-appbar__place" aria-current="page"><span className="pmw-appbar__label">{panelLabel}</span></span></li>}
       </ol>
       <span className="pmw-spacer" />
       <div ref={commandHost} className="pmw-appbar__actions" />
@@ -382,8 +383,7 @@ function AppBar({ commandHost, workbench, info, actions, activePanel, globalPane
           if (id === 'presmium-cloud-console') { window.open(consoleUrl, '_blank', 'noopener'); return }
           const section = SETTINGS_SECTIONS[id]
           if (section) { if (!section()) openSettings(); return }
-          actions.selectPanel(activePanel === id ? null : id)
-          if (narrow) actions.showNarrowPane('documents')
+          actions.selectPanel(id)
         }} />
       </span>
     </nav>
