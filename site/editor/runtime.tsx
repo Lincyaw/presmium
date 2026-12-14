@@ -1,10 +1,12 @@
-import { createRoot } from 'react-dom/client'
 import * as host from '@lincyaw/host'
-import { docBlocks, IR_VERSION, withPublishedAssets } from '@lincyaw/kernel'
-import type { IRDocument } from '@lincyaw/kernel'
-import { BlockPreview, createViewer, loadDocumentParts, OverlayViewOutlet, PageViewOutlet, registerComponent, ViewerProvider } from '@lincyaw/viewer'
-import { createViewerNavigation, createWebHostAdapter } from '../../packages/web/src/client/host.ts'
-import { lowerDocument } from '../../packages/compiler/src/document-lowering.ts'
+import { docBlocks, documentBlockSection, PREVIEW_APPEARANCE_PARAM, PREVIEW_SLIDE_FIT_PARAM, withPublishedAssets } from '@lincyaw/kernel'
+import { loadDocumentParts, registerComponent, slideCrowdingProblems } from '@lincyaw/viewer'
+import { createViewerNavigation } from '../../packages/web/src/client/host.ts'
+import { createPageApp } from '../../packages/web/src/app/page-app.ts'
+import { blockPreviewReporter } from '../../packages/web/src/app/block-report.ts'
+import { connectWebPreviewFrame } from '../../packages/web/src/client/preview-connect.ts'
+import { siteShell } from '../../packages/web/src/domain/config.ts'
+import { snapshot as compile } from './snapshot.ts'
 import PmScene from '../../packages/addon-motion/components/PmScene.tsx'
 import PmMarkmap from '../../packages/addon-content/components/PmMarkmap.tsx'
 import PmMedia from '../../packages/addon-content/components/PmMedia.tsx'
@@ -15,21 +17,20 @@ import { loader } from './loader.ts'
 import type { Payload } from './project.ts'
 import '../../packages/web/src/app/base.css'
 import '@lincyaw/design/block-preview.css'
-import './runtime.css'
+import '../../packages/web/src/app/site.css'
 
-async function mount(input: Payload, port: MessagePort) {
-  const { doc, mode, assets, modules } = input
+async function mount({ doc, assets, modules, revision, directory }: Payload) {
+  const params = new URLSearchParams(location.search)
+  const block = params.get('presmium-block') ?? undefined
+  const fit = params.get(PREVIEW_SLIDE_FIT_PARAM)
   const lang = document.documentElement.lang = doc.metadata.lang ?? 'zh-CN'
-  document.documentElement.classList.toggle('dark', input.dark)
-  document.body.dataset.mode = mode
+  const dark = host.createStore(params.get(PREVIEW_APPEARANCE_PARAM) === 'dark')
+  const appearance = () => document.documentElement.classList.toggle('dark', dark.getSnapshot())
+  dark.subscribe(appearance)
+  appearance()
   const urls = new Map([...assets].map(([location, file]) => [location, URL.createObjectURL(file)]))
   for (const asset of Object.values(doc.assets)) asset.location = urls.get(asset.location) ?? ''
-  const snapshot: IRDocument = {
-    ir: IR_VERSION, meta: { title: doc.metadata.title, entry: 'index.pmd', lang },
-    config: { plugins: doc.metadata.plugins ?? [], presmium: doc.metadata.presmium ?? {}, renderers: doc.metadata.renderers ?? {} },
-    sections: lowerDocument(doc, '/index.pmd', '/', () => {}, () => {}),
-    diagnostics: [], production: doc.production, productionAssets: doc.assets,
-  }
+  const snapshot = compile(doc, revision)
   const load = loader(modules)
   for (const [name, component] of Object.entries({ PmScene, PmMarkmap, PmMedia, PmQuiz, PmHint })) registerComponent(name, component)
   for (const { block } of docBlocks(snapshot)) {
@@ -68,51 +69,33 @@ async function mount(input: Payload, port: MessagePort) {
       } catch { /* Viewer renders the author's fallback. */ }
     }
   }
-  const viewer = createViewer(snapshot, { embedded: true, exitPresentation: () => port.postMessage({ exit: true }) })
-  const shared = host.createSharedStates(doc.id)
-  const dark = host.createStore(input.dark)
-  const adapter = createWebHostAdapter(viewer, { lang, shared, isDark: () => dark })
-  host.installHost(adapter)
-  if (mode === 'present') viewer.setView('present')
-  if (mode === 'read') viewer.show({ section: input.section, step: input.step })
-  else viewer.go({ section: input.section, step: input.step })
-  const navigation = createViewerNavigation(viewer)
-  await host.startHost({ mode: 'document', config: snapshot.config.presmium, navigation, transports: shared.transports })
-  await loadDocumentParts(snapshot)
-  const root = document.getElementById('preview')!
-  const target = [...docBlocks(snapshot)].find(({ block }) => block.id === input.block)
-  createRoot(root).render(<host.HostProvider adapter={adapter}><ViewerProvider viewer={viewer}>
-    {mode === 'present' ? <div className="pm-slides-page pm-document"><OverlayViewOutlet /></div> :
-      target ? <BlockPreview block={target.block} section={target.section} /> :
-      <PageViewOutlet sections={doc.sectionOrder} />}
-  </ViewerProvider></host.HostProvider>)
-  if (mode === 'block') new ResizeObserver(() => port.postMessage({ height: root.offsetHeight })).observe(root)
-  viewer.position.subscribe(() => port.postMessage({ position: viewer.position.getSnapshot() }))
-  port.onmessage = ({ data }) => {
-    const here = viewer.position.getSnapshot()
-    if (data.position && (here.section !== data.position.section || here.step !== data.position.step)) viewer.show(data.position)
-    if (typeof data.dark === 'boolean') {
-      document.documentElement.classList.toggle('dark', data.dark)
-      dark.set(data.dark)
-    }
+  const config = {
+    kind: 'document' as const, base: './', document: directory, lang, block, origins: [location.origin],
+    site: { title: doc.metadata.title, shell: siteShell({}, lang), locales: [], links: {} },
   }
+  const page = createPageApp({ config, doc: snapshot, embedded: true, components: {}, dark, ssr: false,
+    slideFit: fit ? () => parent.postMessage({ type: 'presmium-slide-fit', nonce: fit, problems: slideCrowdingProblems() }, location.origin) : undefined })
+  const viewer = page.viewer!
+  const navigation = createViewerNavigation(viewer)
+  await host.startHost({ mode: 'document', config: snapshot.config.presmium, navigation, transports: page.shared.transports })
+  await loadDocumentParts(snapshot)
+  const section = block && documentBlockSection(doc, block)
+  if (section) viewer.go({ section, step: Math.max(0, doc.sections[section]!.stepOrder.indexOf(params.get('presmium-block-step') ?? '')) })
+  const reporter = block && blockPreviewReporter(config, snapshot, viewer)
+  await page.app.mount('#app')
+  if (reporter) await reporter.ready()
+  else if (!fit) connectWebPreviewFrame({ viewer, dark, setActive: async value => { page.active.set(value) } }, config)
   addEventListener('keydown', event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault()
-      if (event.isTrusted) port.postMessage({ draft: true })
-    }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') event.preventDefault()
   }, true)
-  port.postMessage({ ready: true })
 }
 
-// Never run project code when preview.html is visited directly or embedded with origin access.
 if (window.parent !== window && window.origin === 'null') {
-  parent.postMessage('presmium:viewer-ready', location.origin)
   const connect = (event: MessageEvent) => {
-    if (event.source !== parent || event.origin !== location.origin || !event.ports[0]) return
+    if (event.source !== parent || event.origin !== location.origin || event.data !== 'snapshot' || !event.ports[0]) return
     removeEventListener('message', connect)
-    const port = event.ports[0]
-    void mount(event.data, port).catch(error => { console.error(error); port.postMessage({ failed: true }) })
+    event.ports[0].onmessage = ({ data }) => { void mount(data) }
   }
   addEventListener('message', connect)
+  parent.postMessage('presmium:viewer-ready', location.origin)
 }

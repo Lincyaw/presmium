@@ -1,2 +1,0 @@
-body[data-mode="block"] { min-height: 0; background: var(--pm-color-surface); }
-body[data-mode="read"] #preview { max-width: var(--pm-site-reading-width); margin-inline: auto; padding: var(--pm-space-5); }
