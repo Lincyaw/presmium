@@ -24,14 +24,14 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false }: { bl
   const documentView = useWorkbenchState(state => state.webView === 'document')
   const dark = useWorkbenchState(state => state.isDark)
   const locale = useWorkbenchState(state => state.locale), t = DOCUMENT_EDITOR_MESSAGES[locale], p = BLOCK_PREVIEW_MESSAGES[locale]
-  const position = useWorkbenchState(state => state.position)
   const navigation = useWorkbenchState(state => state.documentPositionToken)
   const navigationIntent = useWorkbenchState(state => state.documentPositionIntent)
   const block = source?.content?.blocks[blockId]
   const definition = block?.type === 'component' ? source?.content?.definitions[block.definitionId] : undefined
   const sectionId = source?.content && documentBlockSection(source.content, blockId)
   const section = sectionId ? source?.content?.sections[sectionId] : undefined
-  const stepId = section?.stepOrder[position && position.section === sectionId ? position.step : 0] ?? section?.stepOrder[0]
+  const stepIndex = useWorkbenchState(() => sectionId ? workbench.documentStepIndex(sectionId) : 0)
+  const stepId = section?.stepOrder[stepIndex]
   const [narrationOpen, setNarrationOpen] = useState(() => Boolean(workbench.editing.pendingField(blockId, source?.identity)
     || source?.identity && stepId && (workbench.production.timingDraft(stepId, 'minimumHoldMs', source.identity, source.reset) || workbench.production.timingDraft(stepId, 'trailingPauseMs', source.identity, source.reset)))), narrationPanel = useId()
   const root = useRef<HTMLElement>(null), viewport = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement | null>(null)

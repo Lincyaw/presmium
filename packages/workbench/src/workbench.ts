@@ -1491,10 +1491,17 @@ export class Workbench {
     this.#broadcast({ type: 'highlight', target })
   }
 
+  /** Moving the caret to another page must leave each inline preview on its own selected step. */
+  documentStepIndex(section: string): number {
+    const { position, document, authoring } = this.#state
+    const index = position?.section === section ? position.step : this.#selectedSteps.get(`${document}\0${section}`) ?? 0
+    return authoring?.content?.sections[section]?.stepOrder[index] ? index : 0
+  }
+
   /** Shows a section in the preview: from the navigation pane, the section to read or the slide to show. */
   goToSection(section: string): void {
     if (this.#state.webView === 'document' && this.#state.authoring?.content?.sections[section]) {
-      this.#set({ position: { section, step: 0, trail: [], view: 'document' }, documentPositionFailure: undefined, documentNavigation: { section, request: randomUUID() } }); return
+      this.#set({ position: { section, step: this.documentStepIndex(section), trail: [], view: 'document' }, documentPositionFailure: undefined, documentNavigation: { section, request: randomUUID() } }); return
     }
     this.goToStep(section, this.#selectedSteps.get(`${this.#state.document}\0${section}`) ?? 0)
   }
@@ -1504,7 +1511,7 @@ export class Workbench {
     const source = this.#state.authoring, document = this.getDocument(identity)
     if (!document || source?.identity !== identity || this.#state.webView !== 'document' || document.blocks[blockId]?.type !== 'component') return
     const sectionId = documentComponentSection(document, blockId), section = document.sections[sectionId]!
-    const current = this.#state.position?.section === sectionId ? this.#state.position.step : this.#selectedSteps.get(`${this.#state.document}\0${sectionId}`) ?? 0
+    const current = this.documentStepIndex(sectionId)
     const visible = (index: number) => Boolean(section.stepOrder[index] && effectiveComponentParameters(document, blockId, section.stepOrder[index]).visual?.visible)
     const step = visible(current) ? current : Math.max(0, section.stepOrder.findIndex((_, index) => visible(index)))
     this.#set({ position: { section: sectionId, step, trail: [], view: 'document' }, documentPositionFailure: undefined,
@@ -1522,7 +1529,7 @@ export class Workbench {
     if (!place || place.document !== this.#state.document || !content) return
     this.#pendingPlace = undefined
     if (!content.sections[place.section]) return
-    this.#set({ position: { section: place.section, step: 0, trail: [], view: 'document' }, documentPositionFailure: undefined,
+    this.#set({ position: { section: place.section, step: this.documentStepIndex(place.section), trail: [], view: 'document' }, documentPositionFailure: undefined,
       documentNavigation: { section: place.section, ...place.block && content.blocks[place.block] ? { block: place.block } : {}, request: randomUUID() } })
   }
 
@@ -1530,7 +1537,7 @@ export class Workbench {
     if (this.#state.webView !== 'document' || !this.#state.authoring?.content?.sections[section]) return
     if (this.#state.documentPositionFailure) this.#set({ documentPositionFailure: undefined })
     if (this.#state.position?.section === section) return
-    this.#set({ position: { section, step: this.#selectedSteps.get(`${this.#state.document}\0${section}`) ?? 0, trail: [], view: 'document' } })
+    this.#set({ position: { section, step: this.documentStepIndex(section), trail: [], view: 'document' } })
   }
 
   /** A read-only inline runtime chooses a source step without navigating or editing the document. */
