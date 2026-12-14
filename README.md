@@ -17,7 +17,9 @@ The [Software Engineering course](examples/se-course/README.md) in `examples/se-
 
 [Open the web editor](https://profile.aoyangfang.top/presmium/editor/?lang=en) to create a document, open a local folder or edit a GitHub repository. No installation is required. In desktop Chrome or Edge, select a folder to work with images and save changes in place. Other browsers can import and download PMD or ZIP copies. Local drafts use IndexedDB. On a shared device, delete drafts when you finish.
 
-You can browse public repositories without signing in. To commit, enter a fine-grained token with Contents read and write permission for the target repository. Check the repository and branch before committing. The editor sends the token only to GitHub and keeps it in memory. Use Studio for full component previews, slides, AI and exports.
+You can browse public repositories without signing in. To commit, enter a fine-grained token with Contents read and write permission for the target repository. Check the repository and branch before committing. The editor sends the token only to GitHub and keeps it in memory. Press Ctrl/Cmd+S to save a writable local file or keep a browser draft. Download and GitHub commit are separate actions.
+
+Choose **Try an animation** to edit the Fourier example, inspect component properties and present slides. F5 presents from the beginning, Shift+F5 starts at the current position, and Esc returns to the editor. For your own TS/TSX components and motion scenes, open the entire project folder, ZIP or repository and enable project code only if you trust its source. Studio is still needed for Node plugins, code execution, AI and production exports.
 
 ### Install the CLI and Studio
 

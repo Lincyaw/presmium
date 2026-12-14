@@ -87,7 +87,9 @@ The language, token and primitive rules are in `CLAUDE.md`; in practice:
 
 The private site in `site/editor` uses the Workbench document editor without a Studio server. Run
 `pnpm -C site editor:dev`, `pnpm -C site editor:check` and `pnpm -C site editor:build`. Serve
-`site/editor/dist` over HTTPS or localhost. Pages copies it to `editor/` beside the gallery.
+`site/editor/dist` over HTTPS or localhost with public CORS for the static assets. Pages copies it to `editor/` beside the gallery.
+The dev command builds then serves the static output. Use the Fourier example to verify inline motion, step changes
+and presentation. Keep the Viewer sandbox opaque and project code opt-in. Ctrl/Cmd+S must never download or commit.
 Keep GitHub credentials in memory and verify local reopen, download and conflict handling on copies.
 
 ## Run the studio from the repository

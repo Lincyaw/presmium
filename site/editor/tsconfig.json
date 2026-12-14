@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["vite/client"], "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"] },
-  "include": ["*.ts", "*.tsx", "../../packages/workbench/src/document-editor/styles.d.ts"]
+  "compilerOptions": { "types": ["vite/client", "node"], "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"] },
+  "include": ["*.ts", "*.tsx", "../../packages/addon-motion/src/client/env.d.ts", "../../packages/workbench/src/document-editor/styles.d.ts"]
 }
