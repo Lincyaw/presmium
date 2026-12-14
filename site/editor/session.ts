@@ -5,7 +5,7 @@ import type { Draft } from './drafts.ts'
 
 export async function openDocument(workspace: Workspace, path: string, drafts: Draft[], prompt: string) {
   const original = await (await workspace.read(path)).text()
-  const source = JSON.stringify([workspace.name, workspace.branch, path])
+  const source = workspace.example ? 'example:fourier' : JSON.stringify([workspace.name, workspace.branch, path])
   const found = drafts.find(item => item.source === source && item.original === original)
   const draft = found && confirm(prompt) ? found : {
     id: crypto.randomUUID(), original, source, path, document: parse(original), additions: new Map(), updated: 0,

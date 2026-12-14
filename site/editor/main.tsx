@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { brandMarkup } from '@lincyaw/design'
-import { localeOf } from '@lincyaw/kernel'
-import { PmButton, PmIconButton, PmInput, PmNotice } from '@lincyaw/workbench/components'
+import type { PresmiumDocument } from '@lincyaw/kernel'
+import { documentBlockSection, localeOf } from '@lincyaw/kernel'
+import { PmButton, PmIconButton, PmInput, PmNotice, PmSegmented } from '@lincyaw/workbench/components'
 import { workspaceClient } from '../../packages/workbench/src/workspace-client.ts'
 import { WorkbenchProvider } from '../../packages/workbench/src/context.tsx'
 import { Workbench } from '../../packages/workbench/src/workbench.ts'
@@ -11,6 +12,10 @@ import type { DocumentEditorCommands } from '../../packages/workbench/src/docume
 import { DocumentBlockFallback } from '../../packages/workbench/src/document-editor/DocumentBlockFallback.tsx'
 import { archive, blank, folder, localFile, picker, serialize } from './workspace.ts'
 import type { Workspace } from './workspace.ts'
+import { Properties } from './Properties.tsx'
+import { Preview } from './Preview.tsx'
+import type { Place } from './Preview.tsx'
+import { project, media } from './project.ts'
 import { github } from './github.ts'
 import { openDocument, Session } from './session.ts'
 import { list, persist } from './drafts.ts'
@@ -78,11 +83,11 @@ function App() {
   return <div className="shell pm-ui">
     <header className="row mast">
       <strong><span dangerouslySetInnerHTML={{ __html: brandMarkup() }} /> Presmium</strong>
-      <span className="grow">{workspace?.name}{workspace?.branch && ' · ' + workspace.branch}</span>
+      <span className="grow">{session?.draft.document.metadata.title ?? workspace?.name}{workspace?.branch && ' · ' + workspace.branch}</span>
       <PmIconButton icon={dark ? 'sun' : 'moon'} label={dark ? t.light : t.dark} onClick={() => setDark(!dark)} />
     </header>
     {error && <PmNotice tone="danger" action={<PmIconButton icon="close" label={t.close} onClick={() => setError('')} />}>{error}</PmNotice>}
-    {session ? <Editor key={session.draft.id} session={session} busy={busy} run={run} leave={leave} fail={setError} /> :
+    {session ? <Editor dark={dark} key={session.draft.id} session={session} busy={busy} run={run} leave={leave} fail={setError} /> :
       <main className="start">
         <h1>{workspace ? t.choose : remote ? t.github : t.title}</h1>
         {busy && <span role="status">{t.loading}</span>}
@@ -114,6 +119,7 @@ function App() {
               {picker.showOpenFilePicker && <PmButton density="regular" icon="document" onClick={() => run(() => open(localFile()))}>{t.file}</PmButton>}
               <PmButton density="regular" icon="upload" onClick={() => input.current?.click()}>{t.import}</PmButton>
               <PmButton density="regular" icon="branch" onClick={() => { setRemote(true); setError('') }}>{t.github}</PmButton>
+              <PmButton density="regular" icon="play" onClick={() => run(() => open(import('./example.ts').then(m => m.example())))}>{t.example}</PmButton>
               <input hidden ref={input} type="file" accept=".pmd,.zip" onChange={event => {
                 const file = event.target.files?.[0]
                 event.target.value = ''
@@ -123,7 +129,11 @@ function App() {
             <p>{t.local}</p>
             {!!drafts.length && <h2>{t.drafts}</h2>}
             {drafts.map(item => <div key={item.id} className="row">
-              <PmButton icon="restore" onClick={() => setSession(new Session(item))}>{item.document.metadata.title}</PmButton>
+              <PmButton icon="restore" onClick={() => run(async () => {
+                const source = item.source === 'example:fourier' ? await (await import('./example.ts')).example() : undefined
+                setWorkspace(source)
+                setSession(new Session(item, source))
+              })}>{item.document.metadata.title}</PmButton>
               <small className="grow">{new Date(item.updated).toLocaleString(locale)}</small>
               <PmIconButton icon="trash" label={t.remove} onClick={() => {
                 if (confirm(t.confirm)) void run(async () => { await persist(item.id); await refresh() })
@@ -136,6 +146,7 @@ function App() {
 }
 
 interface EditorProps {
+  dark: boolean
   session: Session
   busy: boolean
   run(action: () => Promise<void>): Promise<void>
@@ -143,13 +154,60 @@ interface EditorProps {
   fail(message: string): void
 }
 
-function Editor({ session, busy, run, leave, fail }: EditorProps) {
+function Editor({ dark, session, busy, run, leave, fail }: EditorProps) {
   const { workspace, draft } = session
   const locale = localeOf(draft.document.metadata.lang) ?? language
   const t = messages[locale]
   const commands = useRef<DocumentEditorCommands>()
   const [doc, setDoc] = useState(draft.document)
-  const [reading, setReading] = useState(false)
+  const [properties, setProperties] = useState<{ blockId: string, stepId?: string }>()
+  function change(next: PresmiumDocument) {
+    draft.document = next
+    draft.updated = Date.now()
+    setDoc(next)
+    setStatus(t.dirty)
+  }
+  const [view, setView] = useState<'edit' | 'read'>('edit')
+  const [presenting, setPresenting] = useState(false)
+  const [outline, setOutline] = useState(() => matchMedia('(min-width: 769px)').matches)
+  const [trusted, setTrusted] = useState(!!workspace?.example)
+  const [page, setPage] = useState(doc.sectionOrder[0]!)
+  const [steps, setSteps] = useState<Record<string, number>>({})
+  const section = doc.sections[page] ? page : doc.sectionOrder[0]!
+  const stepAt = (id: string) => Math.min(steps[id] ?? 0, Math.max(0, (doc.sections[id]?.stepOrder.length ?? 1) - 1))
+  const step = stepAt(section)
+  const sheet = useRef<HTMLElement>(null)
+  const hasFiles = Object.values(doc.definitions).some(definition => definition.implementation.type === 'file')
+  const mediaKeys = JSON.stringify(Object.values(doc.blocks).flatMap(block => block.type === 'component' &&
+    doc.definitions[block.definitionId]?.implementation.type === 'plugin' ? [block.parameters] : []))
+  const resources = useMemo(() => {
+    let modules: ReturnType<typeof project> | undefined, assets: ReturnType<typeof media> | undefined
+    return async () => {
+      modules ??= project(session, doc, trusted)
+      assets ??= media(session, doc)
+      return { modules: await modules, assets: await assets }
+    }
+  }, [session, trusted, mediaKeys, JSON.stringify(doc.assets), JSON.stringify(doc.definitions)])
+  function move({ section, step }: Place) {
+    setPage(section)
+    setSteps(previous => previous[section] === step ? previous : { ...previous, [section]: step })
+  }
+  function select(id: string) {
+    setPage(id)
+    if (matchMedia('(max-width: 768px)').matches) setOutline(false)
+    if (view === 'edit') requestAnimationFrame(() => scrollToPage(id))
+  }
+  function scrollToPage(id: string) {
+    sheet.current?.querySelector('[data-document-section="' + CSS.escape(id) + '"]')?.scrollIntoView({ block: 'start' })
+  }
+  function present(first = false) {
+    if (first) move({ section: doc.sectionOrder[0]!, step: 0 })
+    setPresenting(true)
+  }
+  function stop() {
+    setPresenting(false)
+    select(section)
+  }
   const [status, setStatus] = useState(draft.updated ? t.cached : '')
   const [message, setMessage] = useState('')
   const [committing, setCommitting] = useState(false)
@@ -177,7 +235,7 @@ function Editor({ session, busy, run, leave, fail }: EditorProps) {
   }, [doc, busy, dirty])
 
   async function save() {
-    if (!workspace?.save) { await session.download(); setStatus(t.exported); return }
+    if (!workspace?.save) return
     const text = serialize(doc)
     await workspace.save(draft.path, draft.original, session.files(text), message.trim())
     draft.original = text
@@ -189,63 +247,120 @@ function Editor({ session, busy, run, leave, fail }: EditorProps) {
       await persist(draft.id).catch(() => fail(t.errors.cleanup))
     }
   }
+  async function cache() {
+    if (busy) return
+    if (!draft.updated && workspace?.save) return
+    draft.updated ||= Date.now()
+    try {
+      await persist(draft.id, draft)
+      if (draft.document === doc && draft.updated) setStatus(t.cached)
+    } catch { fail(t.errors.draft) }
+  }
   function requestSave() {
-    if (busy || committing) return
-    if (remote && workspace?.save) setCommitting(true)
-    else void run(save)
+    if (busy) return
+    if (!workspace?.save || remote) void cache()
+    else if (dirty) void run(save)
   }
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
         event.preventDefault()
-        if (dirty || !workspace?.save) requestSave()
+        if (!event.repeat && !properties) requestSave()
+      } else if (event.key === 'Escape' && presenting) stop()
+      else if (event.key === 'F5') {
+        event.preventDefault()
+        if (!presenting && !properties && !committing) present(!event.shiftKey)
       }
     }
     function unload(event: BeforeUnloadEvent) {
       if (draft.updated && (workspace?.save || status !== t.cached && status !== t.exported)) event.preventDefault()
     }
-    addEventListener('keydown', shortcut)
+    addEventListener('keydown', shortcut, true)
     addEventListener('beforeunload', unload)
-    return () => { removeEventListener('keydown', shortcut); removeEventListener('beforeunload', unload) }
+    return () => { removeEventListener('keydown', shortcut, true); removeEventListener('beforeunload', unload) }
   })
 
   return <>
     <div className="row tools">
       <PmIconButton icon="home" label={t.home} disabled={busy} onClick={() => exit(true)} />
       {multiple ? <PmButton icon="folder" disabled={busy} onClick={() => exit(false)}>{t.choose}</PmButton> : null}
+      <PmIconButton icon="outline" label={t.outline} aria-pressed={outline} onClick={() => setOutline(!outline)} />
+      <PmSegmented label={t.mode} value={view} options={[{ value: 'edit', label: t.edit, icon: 'edit' }, { value: 'read', label: t.preview, icon: 'eye' }]} onChange={value => {
+        if (value === 'edit') {
+          setView('edit')
+          requestAnimationFrame(() => scrollToPage(section))
+        } else setView('read')
+      }} />
       <span className="grow" title={draft.path}>{draft.path}</span>
       <small role="status">{busy ? t.saving : status}</small>
-      {!reading && <PmButton disabled={busy} icon="plus" onClick={() => commands.current?.insertPage(undefined, t.page)}>{t.add}</PmButton>}
-      <PmButton disabled={busy} icon={reading ? 'edit' : 'eye'} onClick={() => setReading(!reading)}>{reading ? t.edit : t.preview}</PmButton>
-      {workspace?.save && <PmIconButton disabled={busy} icon="download" label={t.download} onClick={() => run(() => session.download())} />}
-      <PmButton variant="primary" disabled={busy || (!!workspace?.save && !dirty)} icon={workspace?.save ? 'save' : 'download'} onClick={requestSave}>
-        {workspace?.save ? remote ? t.commit : t.save : t.download}
+      {view === 'edit' && <PmIconButton disabled={busy} icon="document-add" label={t.add} onClick={() => {
+        const created = commands.current?.insertPage(section, t.page)
+        if (created) select(created.sectionId)
+      }} />}
+      <PmIconButton disabled={busy} icon="download" label={t.download} onClick={() => run(async () => { await session.download(); setStatus(t.exported) })} />
+      <PmButton disabled={busy || (!!workspace?.save && !dirty)} icon="save" onClick={requestSave}>
+        {workspace?.save && !remote ? t.save : t.draftSave}
       </PmButton>
+      {remote && workspace?.save && <PmButton disabled={busy || !dirty} icon="branch" onClick={() => setCommitting(true)}>{t.commit}</PmButton>}
+      <PmButton variant="primary" icon="slides" disabled={busy || !section} onClick={() => present()}>{t.present}</PmButton>
     </div>
     {committing && <form className="row tools" onSubmit={event => { event.preventDefault(); void run(save) }}>
       <PmInput label={t.message} value={message} onChange={event => setMessage(event.target.value)} required autoFocus />
       <PmButton disabled={busy || !message.trim()} variant="primary" type="submit">{t.commit} · {workspace?.branch}</PmButton>
       <PmButton disabled={busy} onClick={() => setCommitting(false)}>{t.close}</PmButton>
     </form>}
-    {reading ? <PmNotice>{t.limitations}</PmNotice> : remote && !workspace?.save ? <PmNotice>{t.anonymous}</PmNotice> :
+    {remote && !workspace?.save ? <PmNotice>{t.anonymous}</PmNotice> :
       !workspace && draft.source ? <PmNotice>{t.copy}</PmNotice> : null}
-    <main className="sheet">
-      <DocumentEditor identity={draft.id} document={doc} locale={locale} readOnly={reading || busy}
+    {hasFiles && !trusted && (workspace && !workspace.singleFile && (workspace.archive || workspace.save || remote)
+      ? <PmNotice action={<PmButton onClick={() => setTrusted(true)}>{t.trust}</PmButton>}>{t.warning}</PmNotice>
+      : <PmNotice>{t.missing}</PmNotice>)}
+    {properties && <Properties {...properties} locale={locale} doc={doc} close={() => setProperties(undefined)}
+      apply={next => { commands.current?.rememberComponentConfiguration(next); change(next) }} />}
+    <div className="desk">
+      {outline && <aside className="outline">
+        <div className="row"><strong className="grow">{t.outline} · {doc.sectionOrder.length}</strong>
+          <PmIconButton icon="play" label={t.fromStart} onClick={() => present(true)} /></div>
+        {doc.sectionOrder.map((id, index) => <div className="page-link" key={id} data-active={id === section}>
+          <PmButton variant="ghost" aria-current={id === section ? 'page' : undefined} onClick={() => select(id)}>
+            {index + 1}　{doc.sections[id]!.title}
+          </PmButton>
+        </div>)}
+      </aside>}
+      <div className="paper" hidden={view !== 'edit'}>
+      <main className="sheet" ref={sheet}>
+      <DocumentEditor identity={draft.id} document={doc} locale={locale} readOnly={busy} onEditingPosition={position => setPage(position.sectionId)} onSectionLink={id => { select(id); return true }}
         getDocument={() => draft.document} resolveAssetURL={session.resolve}
         uploadImage={workspace?.singleFile ? undefined : session.upload}
         onReady={(_, api) => { commands.current = api }}
         onError={() => fail(t.errors.invalid)}
         nodeViews={{ renderBlock: id => {
           const block = doc.blocks[id]
-          return block && <DocumentBlockFallback block={block} document={doc} locale={locale} />
+          const owner = documentBlockSection(doc, id)
+          const definition = block?.type === 'component' && doc.definitions[block.definitionId]
+          if (!owner || view !== 'edit' || presenting || (definition && definition.implementation.type === 'file' && !trusted))
+            return block && <DocumentBlockFallback block={block} document={doc} locale={locale} />
+          const index = stepAt(owner), count = doc.sections[owner]!.stepOrder.length
+          const schema = definition && definition.parameterSchema
+          const configurable = schema && typeof schema === 'object' && schema.properties && Object.keys(schema.properties).length > 0
+          const states = doc.sections[owner]!.stepOrder.map(key => doc.steps[key]!.visuals.find(item => item.blockId === id))
+          return <div className="inline-preview">
+            <Preview key={JSON.stringify([block, states])} move={move} mode="block" block={id} doc={doc} dark={dark} section={owner} step={index} resources={resources} save={cache} />
+            {(count > 1 || configurable) && <div className="row stepper">
+              {configurable && <PmButton icon="sliders" variant="ghost" onClick={() => setProperties({ blockId: id, stepId: doc.sections[owner]!.stepOrder[index] })}>{t.properties}</PmButton>}
+              {count > 1 && <>
+              <PmIconButton icon="chevron-left" label={t.prev} disabled={!index} onClick={() => move({ section: owner, step: index - 1 })} />
+              <small>{t.step} {index + 1} / {count}</small>
+              <PmIconButton icon="chevron-right" label={t.next} disabled={index + 1 >= count} onClick={() => move({ section: owner, step: index + 1 })} />
+              </>}
+            </div>}
+          </div>
         } }}
-        onChange={next => {
-          draft.document = next
-          draft.updated = Date.now()
-          setDoc(next)
-          setStatus(t.dirty)
-        }} />
-    </main>
+        onChange={change} />
+      </main>
+      </div>
+      {view === 'read' && !presenting && <Preview doc={doc} section={section} step={step} dark={dark} resources={resources} mode="read" move={move} save={cache} />}
+      {presenting && <Preview doc={doc} section={section} step={step} dark={dark} resources={resources} mode="present" exit={stop} move={move} save={cache} />}
+    </div>
   </>
 }
 

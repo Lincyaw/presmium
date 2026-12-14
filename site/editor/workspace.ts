@@ -11,6 +11,7 @@ export interface Workspace {
   branch?: string
   archive?: JSZip
   singleFile?: boolean
+  example?: boolean
 }
 
 export function blank(title: string, lang: string) {
