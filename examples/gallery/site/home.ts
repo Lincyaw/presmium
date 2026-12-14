@@ -10,7 +10,7 @@ type Locale = 'zh-CN' | 'en'
 const messages = {
   'zh-CN': {
     title: '把复杂的内容讲清楚', description: 'Presmium 是开源的演示工具：同一份文稿既能用于课堂讲授，也能发布为网站或导出为视频。',
-    nav: ['功能', '影片', '示例', 'GitHub'], mainNav: '主导航', menu: '打开菜单', closeMenu: '关闭菜单', ready: '准备就绪', start: '开始使用',
+    editor: '在线编辑', nav: ['功能', '影片', '示例', 'GitHub'], mainNav: '主导航', menu: '打开菜单', closeMenu: '关闭菜单', ready: '准备就绪', start: '开始使用',
     eyebrow: '开源的演示工具', hero: '一份文稿，\n讲课、建站、出片',
     lead: '把公式、代码、数据和动画写进同一份文稿，圈出段落就能让 AI 修改。课上逐步讲解，课后发布为网站或导出为视频。',
     watch: '观看 60 秒影片', source: '打开示例文稿', sourceLabel: '一份文稿，三种用途',
@@ -52,7 +52,7 @@ const messages = {
   },
   en: {
     title: 'Make complex things clear', description: 'Write one document and present it live, publish it as a website, or export it as a video. Presmium is an open-source presentation tool.',
-    nav: ['Features', 'Film', 'Examples', 'GitHub'], mainNav: 'Main navigation', menu: 'Open menu', closeMenu: 'Close menu', ready: 'Ready to present', start: 'Get started',
+    editor: 'Web editor', nav: ['Features', 'Film', 'Examples', 'GitHub'], mainNav: 'Main navigation', menu: 'Open menu', closeMenu: 'Close menu', ready: 'Ready to present', start: 'Get started',
     eyebrow: 'Open-source presentation tool', hero: 'Write it once.\nPresent it anywhere.',
     lead: 'Equations, code, data and animation in one document. Mark a passage and the AI edits it. Present it step by step, then share it as a website or a video.',
     watch: 'Watch the 60-second film', source: 'Open the example', sourceLabel: 'One document, three ways to use it',
@@ -180,7 +180,7 @@ function render() {
     <a class="skip pm-ui-link" href="#main">${t.skip}</a>
     <div class="ambient" aria-hidden="true"><img class="ambient-blue" src="${new URL('./assets/ambient-blue.svg', import.meta.url)}" alt=""><img class="ambient-teal" src="${new URL('./assets/ambient-teal.svg', import.meta.url)}" alt=""><img class="ambient-violet" src="${new URL('./assets/ambient-violet.svg', import.meta.url)}" alt=""></div>
     <header class="topbar"><div class="topbar-inner wrap"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a>
-      <nav id="site-nav" aria-label="${t.mainNav}"><a href="#features">${t.nav[0]}</a><a href="#film">${t.nav[1]}</a><a href="#/examples"${view.gallery ? ' aria-current="page"' : ''}>${t.nav[2]}</a><a class="nav-external" href="${repoUrl}" target="_blank" rel="noopener">${t.nav[3]}${icon('external')}</a></nav>
+      <nav id="site-nav" aria-label="${t.mainNav}"><a href="#features">${t.nav[0]}</a><a href="#film">${t.nav[1]}</a><a href="#/examples"${view.gallery ? ' aria-current="page"' : ''}>${t.nav[2]}</a><a href="https://profile.aoyangfang.top/presmium/editor/?lang=${locale}">${t.editor}</a><a class="nav-external" href="${repoUrl}" target="_blank" rel="noopener">${t.nav[3]}${icon('external')}</a></nav>
       <div class="nav-actions"><button class="pm-ui-button pm-ui-button--ghost" id="language" aria-label="${t.languageLabel}">${icon('language')}<span>${t.language}</span></button><button class="pm-ui-icon-button pm-ui-icon-button--ghost" id="appearance" aria-label="${t.appearance}">${icon('contrast')}</button>${button('#start',t.start,true)}<button class="pm-ui-icon-button pm-ui-icon-button--ghost menu-button" id="menu" aria-label="${t.menu}" aria-expanded="false" aria-controls="site-nav">${icon('menu')}</button></div>
     </div></header>
     <main id="main">${view.gallery ? gallery(view.category) : home()}</main><footer><div class="footer-inner wrap"><div class="footer-brand"><a class="wordmark" href="${base}">${icon('slides')}<span>Presmium</span></a><p>${t.footer}</p></div>${[[['#features',0],['#film',1],['#/examples',2],['#start',3]],[[repoUrl,4],[npmUrl,5],[sourceUrl,6]]].map((links,g)=>`<div class="footer-group"><h2>${t.footerGroups[g]}</h2>${links.map(([href,i])=>`<a href="${href}">${t.footerLinks[i as number]}</a>`).join('')}</div>`).join('')}</div></footer>`

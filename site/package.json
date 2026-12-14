@@ -4,14 +4,23 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "serve": "presmium serve"
+    "serve": "presmium serve",
+    "editor:build": "vite build editor --base ./",
+    "editor:dev": "vite editor",
+    "editor:check": "tsc -p editor"
   },
   "dependencies": {
     "@lincyaw/cli": "workspace:*",
     "@lincyaw/kernel": "workspace:*",
-    "@lincyaw/web": "workspace:*"
+    "@lincyaw/web": "workspace:*",
+    "@lincyaw/design": "workspace:*",
+    "@lincyaw/workbench": "workspace:*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "jszip": "3.10.2"
   },
   "devDependencies": {
-    "typedoc": "0.28.20"
+    "typedoc": "0.28.20",
+    "vite": "8.3.4"
   }
 }

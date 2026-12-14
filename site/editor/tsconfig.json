@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["vite/client"], "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"] },
+  "include": ["*.ts", "*.tsx", "../../packages/workbench/src/document-editor/styles.d.ts"]
+}

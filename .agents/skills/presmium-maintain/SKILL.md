@@ -83,6 +83,13 @@ The language, token and primitive rules are in `CLAUDE.md`; in practice:
 - **UI dependencies.** Reuse maintained components (Radix, dnd kit, BlockNote, Lucide;
   `docs/architecture.md` section 12); do not reimplement focus, keyboard, positioning or dragging.
 
+## Static editor
+
+The private site in `site/editor` uses the Workbench document editor without a Studio server. Run
+`pnpm -C site editor:dev`, `pnpm -C site editor:check` and `pnpm -C site editor:build`. Serve
+`site/editor/dist` over HTTPS or localhost. Pages copies it to `editor/` beside the gallery.
+Keep GitHub credentials in memory and verify local reopen, download and conflict handling on copies.
+
 ## Run the studio from the repository
 
 `pnpm studio [directory]` starts the workbench; open the full printed address, stop with `Ctrl+C`. Without

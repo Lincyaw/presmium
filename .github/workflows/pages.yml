@@ -56,6 +56,11 @@ jobs:
           "
       - run: pnpm demo:check
       - run: pnpm demo:build
+      - name: Build the browser editor
+        run: |
+          pnpm -C site editor:check
+          pnpm -C site editor:build
+          cp -R site/editor/dist examples/gallery/dist/web/editor
       - run: pnpm --filter presmium-papers check
       - run: pnpm --filter presmium-papers build
       - run: pnpm --filter presmium-se-course check

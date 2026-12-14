@@ -13,7 +13,15 @@ The [Software Engineering course](examples/se-course/README.md) in `examples/se-
 
 ## Quick start
 
-Presmium requires Node.js 24.22.3 or later in the 24.x series, or 26.13.1 or later and pnpm (`corepack enable pnpm`).
+### Edit in your browser
+
+[Open the web editor](https://profile.aoyangfang.top/presmium/editor/?lang=en) to create a document, open a local folder or edit a GitHub repository. No installation is required. In desktop Chrome or Edge, select a folder to work with images and save changes in place. Other browsers can import and download PMD or ZIP copies. Local drafts use IndexedDB. On a shared device, delete drafts when you finish.
+
+You can browse public repositories without signing in. To commit, enter a fine-grained token with Contents read and write permission for the target repository. Check the repository and branch before committing. The editor sends the token only to GitHub and keeps it in memory. Use Studio for full component previews, slides, AI and exports.
+
+### Install the CLI and Studio
+
+The CLI requires Node.js 24.22.3 or later in the 24.x series, or 26.13.1 or later and pnpm (`corepack enable pnpm`).
 
 ### Write on your own computer
 
