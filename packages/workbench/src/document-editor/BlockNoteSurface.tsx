@@ -205,6 +205,7 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
   }, [editor])
   return <DOCUMENT_EDITOR_LOCALE.Provider value={props.locale}><MATH_EDITOR.Provider value={props.nodeViews?.mathEditor}><DOCUMENT_LINKS.Provider value={links}><DOCUMENT_NODE_VIEWS.Provider value={props.nodeViews ?? {}}><COMMENT_EDITOR_CONTEXT.Provider value={props.comments ? { store: props.comments, locale: props.locale, sidebar: Boolean(props.commentsPortal), readOnly: Boolean(props.readOnly), getPositionToken: () => current.current.getPositionToken?.(), onDraftRestore: () => current.current.onCommentDraftRestore?.(), openComments: () => current.current.onOpenComments?.() } : undefined}>
     <div className="pm-document-editor pm-ui-block-editor pm-ui" data-document-editor={props.identity}
+      data-block-menu={!props.richTextOnly && !props.readOnly || undefined}
       onDragEnter={event => { if (event.dataTransfer.types.includes('Files')) event.stopPropagation() }}
       onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.stopPropagation() }}
       onClick={event => {

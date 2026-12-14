@@ -1530,6 +1530,12 @@
 .pm-ui-block-editor[data-document-editor] .bn-editor { padding-inline: var(--pm-space-12); }
 @media (max-width: 768px) {
   .pm-ui-block-editor[data-document-editor] .bn-editor { padding-inline: var(--pm-space-2); }
+  /* The stacked menu sits immediately before the text. Reserve one full button inside the sheet. */
+  .pm-ui-block-editor[data-block-menu] .bn-editor { padding-inline-start: var(--pm-size-tool); }
+}
+
+@media (max-width: 768px) and (pointer: coarse) {
+  .pm-ui-block-editor[data-block-menu] .bn-editor { padding-inline-start: var(--pm-control-hit-area); }
 }
 
 .pm-ui-block-editor .bn-block-content::before { color: inherit; }
