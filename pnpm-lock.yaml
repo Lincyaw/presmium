@@ -1852,16 +1852,34 @@ importers:
       '@lincyaw/cli':
         specifier: workspace:*
         version: link:../packages/cli
+      '@lincyaw/design':
+        specifier: workspace:*
+        version: link:../packages/design
       '@lincyaw/kernel':
         specifier: workspace:*
         version: link:../packages/kernel
       '@lincyaw/web':
         specifier: workspace:*
         version: link:../packages/web
+      '@lincyaw/workbench':
+        specifier: workspace:*
+        version: link:../packages/workbench
+      jszip:
+        specifier: 3.10.2
+        version: 3.10.2
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
     devDependencies:
       typedoc:
         specifier: 0.28.20
         version: 0.28.20(typescript@6.0.3)
+      vite:
+        specifier: 8.3.4
+        version: 8.3.4(@types/node@24.19.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)
 
 packages:
 
