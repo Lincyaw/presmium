@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { errorMessage } from '@lincyaw/kernel'
-import { isInside } from '@lincyaw/kernel/node'
+import { acquireCandidateLease, isInside } from '@lincyaw/kernel/node'
 import type { DshAgent, DshContext, DshToolExecution } from './dsh-types.ts'
 import { WORKSPACE_ROUTES } from './server-routes.ts'
 import { isCandidateTool, PREFIX, resolvePresmiumCall } from './tools.ts'
-import { deltaboxOf, runtimeAgent } from './deltabox-runtime.ts'
 
 // What a writing tool answers when the change cannot be recorded. The AI reads it and tells the author in their own
 // language, so it names what the author sees (Version History) and none of the internals behind it.
@@ -14,8 +13,7 @@ const NOTHING_CHANGED = 'Nothing was changed.'
 export const name = 'presmium-turns'
 export const inject = ['presmium', 'tools']
 
-const FILE_WRITING_TOOLS = new Set(['write', 'edit', 'str_replace_editor', 'apply_patch'])
-export const WRITING_TOOLS = new Set([...FILE_WRITING_TOOLS, 'bash', 'network_bash', 'pwsh', 'terminal_send'])
+export const WRITING_TOOLS = new Set(['write', 'edit', 'str_replace_editor', 'apply_patch', 'bash', 'pwsh', 'terminal_send'])
 
 const REVIEW = `${WORKSPACE_ROUTES}review`
 const RETRY_MS = 2000
@@ -107,43 +105,30 @@ export function apply(ctx: DshContext): void {
     if (!exec.agent) return next()
     const { root } = await ctx.presmium.server.ready
     if (!ctx.presmium.bindings.candidateRootOf(exec.agent) && !isInside(ctx.presmium.bindings.workingDirectoryOf(exec.agent), root)) return next()
-    await ctx.presmium.bindings.candidateOf(exec.agent)
+    const candidate = await ctx.presmium.bindings.candidateOf(exec.agent)
     const binding = ctx.presmium.bindings.bindingOf(exec.agent)
     const target = exec.name.startsWith(PREFIX) ? await resolvePresmiumCall(binding, exec) : undefined
     const tool = target?.tool
     if (!WRITING_TOOLS.has(exec.name) && (!tool || tool.kind === 'read' || !isCandidateTool(tool))) {
-      try { return await next() }
-      finally { await deltaboxOf(ctx)?.closeCandidate(runtimeAgent(exec.agent)) }
+      return next()
     }
     const document = ctx.presmium.bindings.bindingOf(exec.agent)?.document.dir ?? ''
     const agentSessionId = rootAgentSessionOf(exec.agent.session.id)
     const state = turnStateOf(agentSessionId)
-    await deltaboxOf(ctx)?.closeCandidate(runtimeAgent(exec.agent))
     try {
-      await postReview(document, agentSessionId, 'open', { ...state.turn !== undefined ? { turn: state.turn } : {}, ...deltaboxOf(ctx) ? { backend: 'deltabox' } : {} })
+      await postReview(document, agentSessionId, 'open', { ...state.turn !== undefined ? { turn: state.turn } : {} })
     } catch (error) {
       throw new Error(`${errorMessage(error)} ${NOTHING_CHANGED}`)
     }
     state.document = document
     state.wrote = true
-    const session = await deltaboxOf(ctx)?.acquireFor(runtimeAgent(exec.agent))
+    const release = await acquireCandidateLease((await candidate.ready).root, exec.signal)
     let result
     try {
-      const hostFileWrite = process.platform === 'darwin' && FILE_WRITING_TOOLS.has(exec.name)
-      result = session && (target || hostFileWrite) ? await session.runMutable(() => next()) : await next()
-      if (session?.reviewActive) await session.reviewCommit()
-    } catch (error) {
-      if (session?.reviewActive) await session.reviewAbort()
-      ctx.presmium.bindings.candidateChanged(exec.agent)
-      if (['bash', 'network_bash', 'pwsh'].includes(exec.name) && errorMessage(error).includes('command executor closed the control connection')) {
-        log.warn(`Presmium: shell connection closed during ${exec.name} in session ${agentSessionId}, turn ${state.turn}`)
-        throw new Error('shell-connection-closed: inspect affected files with read before retrying. The command was not replayed.', { cause: error })
-      }
-      throw error
+      result = await next()
     } finally {
-      await deltaboxOf(ctx)?.closeCandidate(runtimeAgent(exec.agent))
+      await release()
     }
-    ctx.presmium.bindings.candidateChanged(exec.agent)
     await postReview(document, agentSessionId, 'step', { ...state.turn !== undefined ? { turn: state.turn } : {}, label: labelOf(target ? { ...exec, name: PREFIX + target.tool.name, arguments: target.arguments } : exec), tool: target ? PREFIX + target.tool.name : exec.name })
     return result
   }

@@ -16,6 +16,14 @@ Conversation file links, code line references and the workspace file list open t
 
 Presmium provides one navigation shell and composes Harness's session browser and settings through public slots. Chat history is the single activity entry for history and conversation; selecting a history row restores chat even when the same session was hidden. Plugins and automations sit beside Settings in the activity bar and open global panels without losing document drafts. New chat, history and close actions use the conversation's resident header; the duplicate right-sidebar opener is removed. Auxiliary panels follow the actual resized track; on smaller windows, panels give way rather than covering each other. The fallback layout enables both Harness's `ui-layout` and `ui-sidebar`.
 
+## Authoring in Studio
+
+Open Full Chat for microphone input and the Session panel. Voice input uses the configured DeepSeek cloud service or local SenseVoice. Check the provider before recording. In an existing conversation, use `/side` to start a separate discussion or `/timeline` to see the task tree. Timed model reports are off by default. After a restart, choose whether to continue interrupted sessions.
+
+Use Settings → Plugins → Connectors to install and authorize a source or add an MCP server. External operations are subject to the connector's permissions and are outside local document history.
+
+DSH's native file and shell services work in the session's private directory. Presmium checks source versions and handles publication and review. Finish any pending edits in an older Studio before upgrading.
+
 ## Documentation
 
 Studio keeps the teaching workflow simple: describe a change, inspect its preview, select the relevant content and review the agent's edit. Full code editing can use the VS Code extension. Each agent step receives current document, focus and bounded browser feedback. `read diagnostics/get` reads the same bounded diagnostic snapshot as the workbench without compiling; `run diagnostics/check` explicitly runs compilation and plugin checks; `read presentation/outputs` reads compiled recordings, and `read window/runtime` reads reported browser failures, live code results and session resets. These reports are observations, not verification of newly edited source; rerun affected code after a change. No author window means no browser feedback is available.

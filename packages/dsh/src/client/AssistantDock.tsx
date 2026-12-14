@@ -175,6 +175,15 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   const send = async (resend?: string) => {
     if (pending || (preparing && !running)) return
     const text = (resend ?? draft).trim()
+    // The full composer owns slash-command arbitration. Never forward these as prompts.
+    if (!running && !resend && /^\/(side|timeline)(?:\s|$)/.test(text)) {
+      select('full')
+      if (id && services) requestAnimationFrame(() => {
+        const binding = services.sessions.binding(id)
+        if (binding && mainViewAgentSession(services.sessions.list.getSnapshot().byId)?.id === id) services.conversation.input.for(binding.ctx).focus()
+      })
+      return
+    }
     if (!running && missing) { setup.openModels(); return }
     if (!running && !text) return
     if (!id || !services) return
@@ -334,8 +343,9 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
         onChange={event => update(event.target.value)} onKeyDown={event => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !running) { event.preventDefault(); void send() }
         }} />
+      {narrow && <PmIconButton small icon="comment" label={t.fullChat} title={t.chatTools} onClick={() => select('full')} />}
       <div className="pm-ui-composer__modes">
-        <PmIconButton small icon="comment" label={t.fullChat} aria-pressed={!tasks && !history} onClick={() => select(tasks || history ? 'reply' : 'full')} />
+        <PmIconButton small icon="comment" label={t.fullChat} title={t.chatTools} aria-pressed={!tasks && !history} onClick={() => select(tasks || history ? 'reply' : 'full')} />
         <PmIconButton small icon="tasks" label={t.tasks} aria-pressed={tasks && !history} onClick={() => select(tasks ? 'reply' : 'tasks')} />
       </div>
       <PmIconButton small icon="navigation" label={t.conversationHistory} aria-pressed={history} onClick={() => { setArchiveError(false); actions.toggleConversations() }} />

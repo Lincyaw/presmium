@@ -17,6 +17,7 @@ import { registerNavigationShell } from './navigation-shell.tsx'
 import { createObservable } from './observable.ts'
 import { isSamePath } from './paths.ts'
 import { registerAgentRequests } from './agent-requests.ts'
+import { registerSessionActivities } from './session-activities.ts'
 import { registerAgentTurn } from './agent-turn.ts'
 import { registerAssistantSetup } from './assistant-setup.tsx'
 import { registerModelSetup } from './model-setup.tsx'
@@ -58,6 +59,7 @@ export function apply(ctx: DshClientContext): void {
     return () => dockServices.set(undefined)
   }, 'presmium: compact conversation controls'))
   const latest = registerAgentTurn(ctx, workbench)
+  registerSessionActivities(ctx, workbench)
   ctx.effect(() => runtimeDiagnostics(workbench).start(), 'presmium: runtime diagnostics')
   let showEditor = (layout: DshClientContext['layout']) => layout.selectPanel(FALLBACK_PANEL)
   registerSourceLinks(ctx, workbench, layout => showEditor(layout))

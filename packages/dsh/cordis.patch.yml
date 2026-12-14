@@ -1,17 +1,35 @@
-# DeltaBox owns execution inside Presmium's per-session candidate. Publication and
-# author review remain one Presmium transaction, with source guards and validation.
-- id: deltabox-runtime
-  disabled: true
-- id: deltabox-fs
-  disabled: true
-- id: deltabox-view
-  disabled: true
-- id: deltabox-bash
-  disabled: !!js process.platform !== 'darwin'
+# DSH resolves native filesystem and shell policy from the session's working directory.
 - id: working-directory
-  disabled: !!js process.platform !== 'darwin'
-- id: deltabox-review-policy
   disabled: true
+- id: agent-preset-registry
+  disabled: true
+- id: permission
+  config:
+    presets:
+      workspace-write: { sandbox: workspace-write, approval: ask }
+      danger-full-access: { sandbox: danger-full-access, approval: ask }
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: preset-chat
+  disabled: true
+- id: jobs
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-bash
+  disabled: !!js process.platform === 'win32'
+  config: { enableRunInBackground: false }
+- id: tool-pwsh
+  disabled: !!js process.platform !== 'win32'
+  config: { enableRunInBackground: false }
 - id: ptc-runtime
   disabled: true
 - id: workflow-ptc
@@ -22,22 +40,6 @@
 - insert:
     - id: presmium-candidate-working-directory
       name: '@lincyaw/dsh/candidate-working-directory'
-      disabled: !!js process.platform === 'darwin'
-    - id: presmium-candidate-shell
-      name: '@lincyaw/dsh/candidate-shell'
-      disabled: !!js process.platform === 'darwin'
-    - id: presmium-candidate-fs
-      name: '@lincyaw/dsh/candidate-fs'
-      disabled: !!js process.platform !== 'darwin'
-    - id: presmium-candidate-view-fs
-      name: '@lincyaw/dsh/candidate-view-fs'
-      disabled: !!js process.platform === 'darwin'
-    - id: presmium-deltabox-runtime
-      name: '@lincyaw/dsh/deltabox-runtime'
-      config:
-        binary: !!js process.env.DELTABOX_BINARY ?? 'deltabox'
-        fsMode: !!js "process.platform === 'darwin' ? 'cbcow-through' : 'cbcow-private'"
-        projectSessionReuse: false
     - id: presmium-service
       name: '@lincyaw/dsh/service'
       config:

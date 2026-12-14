@@ -138,7 +138,17 @@ interface DshSessionInput {
   readonly state: DshObservable<{ draft: string, phase: 'plain' | 'adjudicating' | 'claimed' | 'submitting' }>
 }
 
+interface DshActivity {
+  id: string
+  text: string
+  status: 'running' | 'attention' | 'done'
+  time?: number
+}
+
 interface DshClientContext {
+  sessionPanelActivities: {
+    register(activity: { id: string, title(): string, order: number, observe(sessionId: string): DshObservable<readonly DshActivity[]> }): () => void
+  }
   remote: { workspace: {
     archiveSession(request: { sessionId: string }): Promise<{ ok: boolean }>
     unarchiveSession(request: { sessionId: string }): Promise<{ ok: boolean }>

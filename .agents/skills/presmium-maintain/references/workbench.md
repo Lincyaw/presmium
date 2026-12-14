@@ -79,53 +79,22 @@ never synthesize values or reveal undeclared `additionalProperties` names.
 
 ## Editing the document
 
-Studio composes the official `dsh-deltabox` bundle before Presmium. Its public runtime adapter binds
-each Agent to Presmium's private candidate root. macOS uses `cbcow-through`: native Shell, the
-candidate-only provider extending official `fs-sandbox`, and candidate MCP share the same real directory.
-Keep canonical candidate-only writes (including symlink and temp-directory paths), protected DeltaBox
-state, read-before-edit and CAS checks. Wrap file and MCP mutations in `runMutable`; `bash` and
-`network_bash` share the publication transaction. Native ownership holds the cross-process candidate
-lease; close and release it before host refresh, review, reject, restore or deletion. Closing is
-single-flight and pending lock acquisition is cancellable. Reuse the candidate service without moving
-the working directory. Serialize only candidate tools per root session, never collaboration or waiting
-tools. Linux and Windows retain `cbcow-private`. Linux uses a host-owned symlink in a private directory;
-Windows uses a logon-local DOS device bound to the unique WinFsp NT volume and a fixed PowerShell
-filesystem-drive name. Keep Shell specs in backing-candidate coordinates for the official executor;
-use the confirmed execution drive only for the PowerShell drive root and retain UNC file coordinates.
-Do not use a junction to a WinFsp network volume or bind a recyclable drive letter.
-Both have cancellable cross-process ownership; serialize install, detach and removal per entry, disable
-the entry before unmount and release ownership once. FS and Shell translate only public coordinates and retain native target
-identities and guards. Resolve the complete Shell command and directory before network authorization;
-keep both the authorized spec object and its content unchanged during execution. Keep delegate
-coordinates native inside FS operations, including iterator advances, watch callbacks and disposal.
-Renew the private view and every related MCP binding at a step boundary after mutation, a changed author
-baseline or a host candidate version change. Host rejection, restore and dependency-link creation must
-invalidate that version. Preserve recovered native changes before rebuilding from the authoritative
-host candidate; require a workspace service with candidate version tracking. Never rewrite arbitrary
-command output to hide physical paths. Serialize directory validation with view renewal, and release
-entry ownership and native resources at their lifecycle boundary. Handoff the view between exact Agent
-owners under that queue; never alias `currentSession`/`acquireFor` to a parent while the other public
-session methods still return the child. Directory `ensure` and `set` enter the candidate queue before
-the official directory queue, including calls made by stock tools and context assembly. Child disposal
-retires its view only while it is still the active owner. Windows private views reject reparse points:
-snapshot the installed dependency graph with the public Yarn hoister and independent ordinary files,
-retaining peers, aliases, cycles, dev dependencies and existing build outputs. Include graph edges and
-file contents in its stamp; check copied bytes against that stamp before replacing the snapshot. Never
-reinstall dependencies, rerun scripts or expand pnpm junction cycles to make this snapshot. Model
-resolved installed peers as exact dependency edges, preserving path identities; use the public CHECK
-level for final hoister validation instead of repeating full graph checks after every move. Windows
+Studio runs DSH's sandboxed file and foreground shell providers in the same per-session
+candidate directory as Presmium's MCP server. Keep working-directory operations and candidate
+tools in the root session queue. Hold the cross-process candidate lease for mutations and release
+it before review, refresh, publication or restoration. Rebind on a changed candidate version.
+Keep read-before-edit, source guards and the author's review decision. Only candidate calls
+take the queue. Windows snapshots installed dependencies as independent files without directory
+links. Preserve peer resolution, aliases and existing build outputs. Windows
 execution HOME creation and validation use native ACLs, including inherited child access; reject
-reparse points and untrusted accounts while retaining existing content and permissions. Keep the stock DeltaBox review row disabled and the
-authoring preset registry enabled. Close native views and services on Agent disposal.
+reparse points and untrusted accounts while retaining existing content and permissions. Close candidate services on Agent disposal.
 Windows process ownership uses an anonymous native Job Object: assign the watchdog itself before
 spawning, retain a non-inheritable kill-on-close handle and keep nested PSEC jobs compatible. Do not
 substitute PID enumeration or Unix process-group signals for this Windows ownership boundary.
 Identify persisted reviews by native canonical paths, accepting older Windows short-name keys.
 Check the saved Git directory entry and identity before resolving its path, including both resume
 and automatic rollback; canonicalize recovered Git coordinates together.
-Preserve DeltaBox-backed candidates during restart until the native orphan has been adopted and
-staged; an empty host Git diff alone cannot prove the native review is empty. Verify stable `pwd`
-across reads, writes and author refresh; read then edit, native abort, required acceptance/rejection,
+Verify stable directories across reads, writes and refresh, required acceptance and rejection,
 source conflicts and restart. Do not read dependency internals or replace these boundaries with a
 second approval or an unguarded native host commit.
 
@@ -387,4 +356,4 @@ bind and persist the new endpoint before disposing the old one. Copy uses a fres
 contain credential file locations rather than credential values. Verify occupied ports, authentication, multiple
 windows and cleanup with real service connections.
 
-DSH is pinned to `0.2.3-alpha.2`; run it with Node.js `^24.22.3 || >=26.13.1`, including CI, cloud images and desktop sidecars. Client bundles publish deferred stylesheet metadata (`meta: () => ({ stylesheets })`); the renderer owns installation and cleanup. The custom history shell supplies the public `sidebar.workspaces` section-scroller hook. Browser-only event and model-setup rows belong to the Web patch. Keep the host subprocess service available for connector account operations while DeltaBox owns agent file and shell execution. Official Timeline and connector plugins remain opt-in through Plugins; external MCP connectors can use `toolLoading: on-demand`, while Presmium retains its shared compact catalog. With `client-hmr` disabled, reload open pages after plugin or synced-configuration changes; preserve drafts before reloading.
+DSH is pinned to `0.3.0-rc.1`; run it with Node.js `^24.22.3 || >=26.13.1`, including CI, cloud images and desktop sidecars. Client bundles publish deferred stylesheet metadata (`meta: () => ({ stylesheets })`); the renderer owns installation and cleanup. The custom history shell supplies the public `sidebar.workspaces` section-scroller hook. Browser-only event and model-setup rows belong to the Web patch. Keep the host subprocess service available for connector account operations while DSH owns sandboxed file and shell execution. The Web profile includes Timeline, side conversations, voice input, Connectors and recovery. Keep both recovery policies at `ask`, timed reports off by default and account connections explicit. Session panel activities must belong to the displayed session. See Studio section 25. Presmium's external MCP connectors can use `toolLoading: on-demand`, while Presmium retains its shared compact catalog. With `client-hmr` disabled, reload open pages after plugin or synced-configuration changes; preserve drafts before reloading.

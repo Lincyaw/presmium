@@ -36,10 +36,6 @@
     "./routes": "./entries/routes.mjs",
     "./turns": "./entries/turns.mjs",
     "./assistant": "./entries/assistant.mjs",
-    "./deltabox-runtime": "./entries/deltabox-runtime.mjs",
-    "./candidate-fs": "./entries/candidate-fs.mjs",
-    "./candidate-view-fs": "./entries/candidate-view-fs.mjs",
-    "./candidate-shell": "./entries/candidate-shell.mjs",
     "./telemetry": "./entries/telemetry.mjs",
     "./events": {
       "types": "./src/node/workspace-events.ts",
@@ -91,8 +87,7 @@
     "prepack": "node build/client.mjs"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-fs": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-fs-sandbox": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-sidechat": "0.3.0-rc.1",
     "@deepseek-ai/dsh-home-paths": "0.3.0-rc.1",
     "@deepseek-ai/dsh-working-directory": "0.3.0-rc.1",
     "@lincyaw/cli": "workspace:*",
@@ -100,7 +95,6 @@
     "@lincyaw/kernel": "workspace:*",
     "@lincyaw/mcp": "workspace:*",
     "@lincyaw/skills": "workspace:*",
-    "dsh-deltabox": "0.1.8",
     "eventsource": "3.0.7",
     "jiti": "^2.7.0",
     "koffi": "3.3.8",

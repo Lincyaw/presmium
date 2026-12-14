@@ -3,10 +3,9 @@ import { objectTools, isOrdinaryMediaCall, mediaResult, prepareMediaArguments, o
 import type { CalledImage, CatalogCall, ListedTool } from '@lincyaw/mcp/client'
 import type { DshAgent, DshAttachments, DshContentBlock, DshContext, DshImageMediaType, DshLlm, DshToolDefinition, DshToolExecution } from './dsh-types.ts'
 import type { DocumentBinding, PreparedBindingCall } from './bindings.ts'
-import { deltaboxOf, runtimeAgent } from './deltabox-runtime.ts'
 
 export const name = 'presmium-tools'
-export const inject = ['presmium', 'tools', 'deltabox']
+export const inject = ['presmium', 'tools']
 
 export const PREFIX = 'presmium__'
 export const isCandidateTool = (tool: ListedTool): boolean => tool.workspace === 'candidate'
@@ -186,7 +185,7 @@ export function apply(ctx: DshContext): void {
     for (const dispose of previous?.dispose ?? []) dispose()
     const bindings = ctx.presmium.bindings
     await bindings.serializeCandidate(agent, async () => {
-      if (bindings.rootSessionOf(agent) === agent.session.id || deltaboxOf(ctx)?.ownsCandidate(runtimeAgent(agent))) await bindings.retireCandidate(agent)
+      if (bindings.rootSessionOf(agent) === agent.session.id) await bindings.retireCandidate(agent)
       else await bindings.unbind(agent.session.id, false)
     })
   })

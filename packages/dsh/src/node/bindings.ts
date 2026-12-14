@@ -11,7 +11,6 @@ import { SERVER_ROUTES } from './server-routes.ts'
 import type { WorkspaceServerClient } from './service.ts'
 import { WorkspaceServerClient as CandidateServer } from './service.ts'
 import { WORKSPACE_ROUTES } from './server-routes.ts'
-import { deltaboxOf, runtimeAgent } from './deltabox-runtime.ts'
 
 /** Fixed inputs owned by one pending invocation, including native resources that need retirement. */
 export interface PreparedBindingCall { signature: string, arguments: Record<string, unknown>, native?: PreparedMcpCall }
@@ -211,10 +210,8 @@ export class DocumentBindings {
   readonly #candidates = new Map<string, Promise<WorkspaceServerClient>>()
   readonly #parents = new Map<string, string>()
   readonly #candidateRoots = new Map<string, string>()
-  readonly #candidateViews = new Map<string, string>()
   readonly #candidateVersions = new Map<string, string>()
   readonly #candidateOwners = new Map<string, Set<string>>()
-  readonly #renewCandidates = new Set<string>()
   readonly #executions = new Map<string, Promise<unknown>>()
   readonly #execution = new AsyncLocalStorage<{ root: string, active: boolean }>()
 
@@ -223,7 +220,7 @@ export class DocumentBindings {
     return owner?.active && owner.root === this.rootSessionOf(agent) ? operation() : this.serializeCandidate(agent, operation)
   }
 
-  /** View renewal and tools share a boundary; a parent's running tool keeps its entry until it ends. */
+  /** Serialize tools and workspace refreshes across sessions sharing one candidate. */
   serializeCandidate<T>(agent: DshAgent, operation: () => Promise<T>): Promise<T> {
     const id = this.rootSessionOf(agent)
     const pending = (this.#executions.get(id) ?? Promise.resolve()).catch(() => undefined).then(() => {
@@ -247,7 +244,6 @@ export class DocumentBindings {
   }
 
   async #candidateOf(agent: DshAgent): Promise<WorkspaceServerClient> {
-    await deltaboxOf(this.#ctx)?.selectCandidateAgent(runtimeAgent(agent))
     const id = this.rootSessionOf(agent)
     let owners = this.#candidateOwners.get(id)
     if (!owners) this.#candidateOwners.set(id, owners = new Set())
@@ -258,29 +254,8 @@ export class DocumentBindings {
         const { root: providedRoot, version } = await this.#server.requestJson<{ root: string, version?: string }>(`${WORKSPACE_ROUTES}review/workspace`, { body: { session: id } })
         const root = realPath(providedRoot)
         this.#candidateRoots.set(id, root)
-        const runtime = deltaboxOf(this.#ctx)
-        if (runtime && process.platform !== 'darwin' && !version) throw new Error('Presmium needs an updated workspace service with candidate version tracking; restart the workspace service before continuing this conversation')
         if (version) this.#candidateVersions.set(id, version)
-        const previous = runtime?.candidateSession(runtimeAgent(agent))
-        if (previous && previous.projectRoot !== root) await previous.close()
-        let session = await runtime?.acquireFor(runtimeAgent(agent))
-        let view: string
-        try {
-          if (session?.recoveredFrom && session.reviewActive) await session.reviewCommit()
-          if (session && process.platform !== 'darwin') {
-            // An adopted accepted view can predate a host restore. Preserve a pending native
-            // review first, then start from the authoritative candidate before binding any tools.
-            if (session.reviewActive) await session.reviewCommit()
-            await runtime!.closeView(runtimeAgent(agent))
-            session = await runtime!.acquireFor(runtimeAgent(agent))
-          }
-          view = session ? (await session.target()).mountpoint : root
-        } finally {
-          await runtime?.closeCandidate(runtimeAgent(agent))
-        }
-        if (session) await this.#server.requestJson(`${WORKSPACE_ROUTES}review/workspace`, { body: { session: id, resumed: true } })
-        this.#candidateViews.set(id, view)
-        const candidate = new CandidateServer({ root: view, candidate: true, presmium: this.#server.presmium }, this.#log)
+        const candidate = new CandidateServer({ root, candidate: true, presmium: this.#server.presmium }, this.#log)
         await candidate.ready
         return candidate
       })()
@@ -291,12 +266,7 @@ export class DocumentBindings {
     const directory = await candidate.ready
     const workingDirectory = this.#ctx.get('workingDirectory') as { set(agent: DshAgent, path: string): Promise<string> } | undefined
     if (!workingDirectory) throw new Error('Presmium needs the workingDirectory service for concurrent authoring')
-    try {
-      const logical = this.candidateDirectoryOf(agent) ?? directory.root
-      if (!isInside(this.workingDirectoryOf(agent), logical)) await workingDirectory.set(agent, logical)
-    } finally {
-      await deltaboxOf(this.#ctx)?.closeCandidate(runtimeAgent(agent))
-    }
+    if (!isInside(this.workingDirectoryOf(agent), directory.root)) await workingDirectory.set(agent, directory.root)
     return candidate
   }
 
@@ -304,58 +274,26 @@ export class DocumentBindings {
     return agent ? this.#candidateRoots.get(this.rootSessionOf(agent)) : undefined
   }
 
-  /** Learns the candidate's root of an agent whose project (`projectRoot`) is in the author's workspace. */
-  async prepareCandidateRoot(agent: DshAgent, projectRoot: string): Promise<void> {
-    if (this.candidateRootOf(agent)) return
-    const { root } = await this.#server.ready
-    if (!isInside(realPath(projectRoot), realPath(root))) return
-    const id = this.rootSessionOf(agent)
-    const candidate = await this.#server.requestJson<{ root: string }>(`${WORKSPACE_ROUTES}review/workspace`, { body: { session: id } })
-    if (!this.#candidateRoots.has(id)) this.#candidateRoots.set(id, realPath(candidate.root))
-  }
-
-  candidateViewOf(agent: DshAgent | undefined): string | undefined {
-    return agent ? this.#candidateViews.get(this.rootSessionOf(agent)) : undefined
-  }
-
-  candidateDirectoryOf(agent: DshAgent | undefined): string | undefined {
-    const root = this.candidateRootOf(agent)
-    const runtime = deltaboxOf(this.#ctx)
-    return root && process.platform !== 'darwin' && runtime ? runtime.paths.pathFor(root) : root
-  }
-
   async refreshCandidate(agent: DshAgent): Promise<void> {
     const { root } = await this.#server.ready
     if (!this.candidateRootOf(agent) && !isInside(this.workingDirectoryOf(agent), root)) return
     await this.candidateOf(agent)
     const id = this.rootSessionOf(agent)
-    const runtime = deltaboxOf(this.#ctx)
-    await runtime?.closeCandidate(runtimeAgent(agent))
     const { changed, version } = await this.#server.requestJson<{ changed: boolean, version?: string }>(`${WORKSPACE_ROUTES}review/workspace`, { body: { session: id, refresh: true } })
     const restored = version !== undefined && version !== this.#candidateVersions.get(id)
     if (version) this.#candidateVersions.set(id, version)
-    // Through mode keeps the candidate service on the same real directory after refresh/publication.
-    if (process.platform === 'darwin' && runtime) { this.#renewCandidates.delete(id); return }
-    if (runtime && (changed || restored || this.#renewCandidates.has(id))) {
+    if (changed || restored) {
       await this.retireCandidate(agent)
       await this.candidateOf(agent)
     }
   }
 
-  candidateChanged(agent: DshAgent): void { this.#renewCandidates.add(this.rootSessionOf(agent)) }
-
-  /** Retire the private view only at a tool/step boundary, before its next binding is installed. */
   async retireCandidate(agent: DshAgent): Promise<void> {
     const id = this.rootSessionOf(agent)
     for (const owner of this.#candidateOwners.get(id) ?? [agent.session.id]) await this.unbind(owner, false)
     const candidate = this.#candidates.get(id)
     this.#candidates.delete(id)
     if (candidate) await (await candidate).close()
-    this.#candidateViews.delete(id)
-    const runtime = deltaboxOf(this.#ctx)
-    await runtime?.closeCandidate(runtimeAgent(agent))
-    await runtime?.closeView(runtimeAgent(agent))
-    this.#renewCandidates.delete(id)
   }
 
   constructor(ctx: DshContext, server: WorkspaceServerClient, log: DshLogger) {
@@ -374,10 +312,7 @@ export class DocumentBindings {
   }
 
   bind(agent: DshAgent): Promise<DocumentBinding | undefined> {
-    return this.accessCandidate(agent, async () => {
-      await deltaboxOf(this.#ctx)?.selectCandidateAgent(runtimeAgent(agent))
-      return this.#bindOnce(agent)
-    })
+    return this.accessCandidate(agent, () => this.#bindOnce(agent))
   }
 
   #bindOnce(agent: DshAgent): Promise<DocumentBinding | undefined> {
@@ -402,7 +337,10 @@ export class DocumentBindings {
     const { root } = await this.#server.ready
     const id = agent.session.id
     const documents = await this.#server.readDocuments()
-    const selected = this.#selected.get(id)
+    const origin = agent.session.header as { origin?: string, parentSession?: string } | undefined
+    const selected = this.#selected.has(id) ? this.#selected.get(id)
+      : origin?.origin === 'side' && origin.parentSession ? this.#selected.get(origin.parentSession) : undefined
+    if (origin?.origin === 'side' && selected !== undefined) this.#selected.set(id, selected)
     const cwd = this.workingDirectoryOf(agent)
     if (!this.candidateRootOf(agent) && !isInside(cwd, root)) return undefined
     const document = selected === undefined ? documentAt(root, agent.session.header?.cwd ?? root, documents) ?? (documents.length === 1 ? documents[0] : undefined) : documents.find(doc => doc.dir === selected)
@@ -518,15 +456,12 @@ export class DocumentBindings {
       const owners = this.#candidateOwners.get(ownerId)
       owners?.delete(agentSessionId)
       if (owners?.size === 0) {
-        const root = this.#candidateRoots.get(ownerId)
         this.#candidateOwners.delete(ownerId)
         this.#candidateRoots.delete(ownerId)
-        this.#candidateViews.delete(ownerId)
         this.#candidateVersions.delete(ownerId)
         const candidate = this.#candidates.get(ownerId)
         this.#candidates.delete(ownerId)
         if (candidate) await (await candidate).close()
-        if (root) await deltaboxOf(this.#ctx)?.retirePaths(root)
         await this.#server.requestJson(`${WORKSPACE_ROUTES}review/workspace`, { body: { session: ownerId, close: true } })
       }
     }
@@ -547,7 +482,6 @@ export class DocumentBindings {
     await Promise.all([...this.#candidates.values()].map(async candidate => (await candidate).close()))
     this.#candidates.clear()
     this.#candidateRoots.clear()
-    this.#candidateViews.clear()
     this.#candidateVersions.clear()
     this.#candidateOwners.clear()
     this.#parents.clear()

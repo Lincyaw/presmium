@@ -6,7 +6,7 @@
   disabled: true
 
 # Connector account operations use the host subprocess service. Agent file and
-# shell execution still use DeltaBox's private candidate services.
+# shell execution use DSH's sandbox in each private candidate directory.
 - id: subprocess
   disabled: false
 

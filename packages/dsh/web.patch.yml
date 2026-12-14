@@ -1,3 +1,13 @@
+# Interruptions never send another request without a decision from the author.
+- id: session-auto-resume
+  config:
+    policy: ask
+    unsettledPolicy: ask
+- id: timeline-experimental
+  config:
+    reportsEnabled: false
+    autoOpenSidebar: false
+
 - insert:
     - id: presmium-workspaces
       name: '@lincyaw/dsh/workspaces'

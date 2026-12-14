@@ -343,10 +343,6 @@ span.pmw-appbar__place {
   gap: var(--pm-space-2);
 }
 
-[data-plugin-group='extensions'] {
-  display: none !important;
-}
-
 .pmw-fallback {
   height: 100%;
   overflow: auto;

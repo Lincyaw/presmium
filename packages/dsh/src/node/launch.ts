@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -190,6 +190,15 @@ export function launchWorkspaceServer(options: { presmium: string, dir: string, 
   return { process: server, ready }
 }
 
+const SIDECHAT = '@deepseek-ai/dsh-client-ui-sidechat'
+const WEB_BUNDLES = [
+  '@deepseek-ai/dsh-session-auto-resume',
+  '@deepseek-ai/dsh-experimental-voice-input-bundle',
+  '@deepseek-ai/dsh-client-ui-connectors',
+  SIDECHAT,
+  '@deepseek-ai/dsh-timeline',
+]
+
 export function writeProfile(dshHome: string, name: string, carrier: Carrier, bundle = PACKAGE_DIR): string {
   const dir = join(dshHome, 'profiles', name)
   mkdirSync(join(dir, 'node_modules', '@lincyaw'), { recursive: true })
@@ -200,8 +209,12 @@ export function writeProfile(dshHome: string, name: string, carrier: Carrier, bu
   const manifestFile = join(dir, 'package.json')
   const saved = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {}
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new TypeError('Invalid profile package manifest')
-  const required = ['@deepseek-ai/dsh-base', CARRIERS[carrier], 'dsh-deltabox', PACKAGE_NAME]
-  const extra = Array.isArray(saved.dsh?.profile?.bundles) ? saved.dsh.profile.bundles.filter((bundle: unknown) => typeof bundle === 'string' && !required.includes(bundle) && !Object.values(CARRIERS).includes(bundle as string)) : []
+  const required = ['@deepseek-ai/dsh-base', CARRIERS[carrier], PACKAGE_NAME, ...(carrier === 'web' ? WEB_BUNDLES : [])]
+  // Drop the legacy execution bundle on existing installations. Leave other installed plugins alone.
+  const managed = new Set(['dsh-deltabox', ...required, ...Object.values(CARRIERS)])
+  const extra = Array.isArray(saved.dsh?.profile?.bundles)
+    ? saved.dsh.profile.bundles.filter((name: unknown) => typeof name === 'string' && !managed.has(name))
+    : []
   writeChanged(manifestFile, `${JSON.stringify({
     ...saved,
     name: `dsh-profile-${name}`,
@@ -221,13 +234,18 @@ export function writeProfile(dshHome: string, name: string, carrier: Carrier, bu
     rmSync(link, { force: true, recursive: true })
     symlinkSync(target, link, 'junction')
   }
-  const deltabox = join(dir, 'node_modules', 'dsh-deltabox')
-  const deltaboxTarget = dirname(createRequire(join(bundle, 'package.json')).resolve('dsh-deltabox/package.json'))
-  let currentDeltabox: string | undefined
-  try { currentDeltabox = realpathSync(deltabox) } catch {}
-  if (currentDeltabox !== deltaboxTarget) {
-    rmSync(deltabox, { force: true, recursive: true })
-    symlinkSync(deltaboxTarget, deltabox, 'junction')
+  if (carrier === 'web') {
+    const sidechat = join(dir, 'node_modules', SIDECHAT)
+    mkdirSync(dirname(sidechat), { recursive: true })
+    const target = dirname(createRequire(join(bundle, 'package.json')).resolve(SIDECHAT + '/package.json'))
+    let linked: string | undefined
+    try { linked = realpathSync(sidechat) } catch {}
+    // A manually installed package can already own this directory. Only maintain our junction.
+    const entry = lstatSync(sidechat, { throwIfNoEntry: false })
+    if (!entry || (entry.isSymbolicLink() && linked !== target && !saved.dependencies?.[SIDECHAT])) {
+      if (entry) rmSync(sidechat, { force: true })
+      symlinkSync(target, sidechat, 'junction')
+    }
   }
   return dir
 }
