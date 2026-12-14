@@ -112,6 +112,7 @@
   --pm-caption-burn-halo: 0 0 0.03em color-mix(in srgb, var(--pm-color-bg) 85%, transparent);
   --pm-text-reading: 1.0625rem;
   --pm-text-title: 1.25rem;
+  --pm-text-section-title: 1.5rem;
   --pm-text-page-title: 1.75rem;
   --pm-text-display: 2rem;
   --pm-leading-tight: 1.25;

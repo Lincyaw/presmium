@@ -13,6 +13,11 @@
   color: var(--pm-color-ink);
 }
 
+/* Both the docked sidebar and the narrow drawer start below the macOS window controls. */
+html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-sidebar {
+  padding-block-start: var(--pm-space-8);
+}
+
 .pmw-sidebar__header {
   display: flex;
   align-items: center;

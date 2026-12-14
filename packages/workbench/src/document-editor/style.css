@@ -6,6 +6,12 @@
 .pm-document-editor__file-errors { margin: 0; padding-inline-start: var(--pm-space-4); overflow-wrap: anywhere; }
 .pm-document-editor .pm-document-editor__page-title { margin-block: var(--pm-space-5) var(--pm-space-3); font-family: var(--pm-font-sans); font-size: var(--pm-text-title); font-weight: var(--pm-weight-semibold); line-height: var(--pm-leading-tight); }
 .pm-document-editor h1.pm-document-editor__page-title { font-size: var(--pm-text-page-title); }
+/* BlockNote omits data-level for H1. Keep body headings below the page title. */
+.pm-document-editor .bn-block-content[data-content-type='heading'] { line-height: var(--pm-leading-tight); }
+.pm-document-editor .bn-block-content[data-content-type='heading']:not([data-level]),
+.pm-document-editor .bn-block-content[data-content-type='heading'][data-level='1'] { --level: var(--pm-text-section-title); }
+.pm-document-editor .bn-block-content[data-content-type='heading'][data-level='2'] { --level: var(--pm-text-title); }
+.pm-document-editor .bn-block-content[data-content-type='heading'][data-level='3'] { --level: var(--pm-text-reading); }
 .pm-document-editor__atom { flex: 1; width: 100%; min-width: 0; }
 .pm-document-editor .bn-block-content[data-content-type='presmiumAtom'] > * { flex: 1; width: 100%; min-width: 0; }
 .pm-document-editor__fallback { display: grid; gap: var(--pm-space-2); min-width: 0; }

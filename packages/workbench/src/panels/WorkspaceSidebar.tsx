@@ -120,7 +120,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
 
   return (
     <nav className="pmw-sidebar" aria-label={t.sidebar}>
-      <header className="pmw-sidebar__header">
+      <header className="pmw-sidebar__header" data-pm-window-drag>
         <span className="pmw-sidebar__mark" aria-hidden="true">{(title ?? '').trim().slice(0, 1) || <PmIcon name="folder" />}</span>
         <span className="pmw-sidebar__workspace">
           <span className="pmw-sidebar__name" title={title}>{title ?? ''}</span>
