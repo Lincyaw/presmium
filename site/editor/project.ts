@@ -4,11 +4,8 @@ import type { Session } from './session.ts'
 
 export interface Payload {
   doc: PresmiumDocument
-  mode: 'block' | 'read' | 'present'
-  block?: string
-  section: string
-  step: number
-  dark: boolean
+  directory: string
+  revision: string
   assets: Map<string, Blob>
   modules: Map<string, string>
 }
