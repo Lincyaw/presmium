@@ -19,7 +19,7 @@
   "type": "module",
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "0.2.3-alpha.2"
+    "dsh": "0.3.0-rc.1"
   },
   "publishConfig": {
     "access": "public"
@@ -91,9 +91,10 @@
     "prepack": "node build/client.mjs"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-fs": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-fs-sandbox": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-working-directory": "0.2.3-alpha.2",
+    "@deepseek-ai/dsh-fs": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-fs-sandbox": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-home-paths": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.1",
     "@lincyaw/cli": "workspace:*",
     "@lincyaw/design": "workspace:*",
     "@lincyaw/kernel": "workspace:*",
@@ -109,11 +110,11 @@
     "zod": "4.4.3"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": "0.2.3-alpha.2"
+    "@deepseek-ai/dsh": "0.3.0-rc.1"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh": "0.2.3-alpha.2",
-    "@deepseek-ai/dsh-util-workspace-path": "0.2.3-alpha.2",
+    "@deepseek-ai/dsh": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-util-workspace-path": "0.3.0-rc.1",
     "@lincyaw/workbench": "workspace:*",
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
