@@ -1570,6 +1570,8 @@
 /* Formulas: BlockNote's preview-with-source popup, held to the editor's tokens. */
 .pm-ui-block-editor .bn-preview-container { color: var(--pm-color-ink); }
 .pm-ui-block-editor .bn-block-content .bn-preview-with-source-popup { padding: var(--pm-space-3); }
+/* Inline previews share the block wrapper, but its padding would enlarge the text line. */
+.pm-ui-block-editor .bn-inline-content-section .bn-preview-with-source-popup { padding: 0; }
 .pm-ui-block-editor .bn-block-content .pm-document-editor__math--display { width: 100%; overflow-x: auto; text-align: center; }
 
 /* A table or formula wider than the page scrolls sideways; a shade at the edge that has more shows it can. */
