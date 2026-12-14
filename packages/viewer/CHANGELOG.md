@@ -1,5 +1,12 @@
 # @lincyaw/viewer
 
+## 1.0.0-rc.196
+
+### Patch Changes
+
+- @lincyaw/host@1.0.0-rc.196
+  - @lincyaw/kernel@1.0.0-rc.196
+
 ## 1.0.0-rc.195
 
 ### Patch Changes

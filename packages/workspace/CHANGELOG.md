@@ -1,5 +1,14 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.196
+
+### Patch Changes
+
+- @lincyaw/compiler@1.0.0-rc.196
+  - @lincyaw/design@1.0.0-rc.196
+  - @lincyaw/kernel@1.0.0-rc.196
+  - @lincyaw/server@1.0.0-rc.196
+
 ## 1.0.0-rc.195
 
 ### Patch Changes

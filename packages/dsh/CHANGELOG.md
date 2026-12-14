@@ -1,5 +1,16 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.195
+
+### Patch Changes
+
+- 5a52d73: Studio 的“插件”和“自动化任务”改用弹窗，关闭后保留文稿阅读位置和 AI 助手状态。
+- @lincyaw/cli@1.0.0-rc.196
+  - @lincyaw/design@1.0.0-rc.196
+  - @lincyaw/kernel@1.0.0-rc.196
+  - @lincyaw/mcp@1.0.0-rc.196
+  - @lincyaw/skills@1.0.0-rc.196
+
 ## 0.2.0-rc.194
 
 ### Patch Changes
