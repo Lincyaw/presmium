@@ -1,5 +1,15 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.195
+
+### Patch Changes
+
+- Updated dependencies [b87234b]
+  - @lincyaw/design@1.0.0-rc.195
+  - @lincyaw/compiler@1.0.0-rc.195
+  - @lincyaw/kernel@1.0.0-rc.195
+  - @lincyaw/server@1.0.0-rc.195
+
 ## 1.0.0-rc.194
 
 ### Patch Changes

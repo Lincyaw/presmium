@@ -1,5 +1,16 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.194
+
+### Patch Changes
+
+- Updated dependencies [b87234b]
+  - @lincyaw/design@1.0.0-rc.195
+  - @lincyaw/cli@1.0.0-rc.195
+  - @lincyaw/kernel@1.0.0-rc.195
+  - @lincyaw/mcp@1.0.0-rc.195
+  - @lincyaw/skills@1.0.0-rc.195
+
 ## 0.2.0-rc.193
 
 ### Minor Changes

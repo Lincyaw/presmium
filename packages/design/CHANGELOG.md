@@ -1,5 +1,11 @@
 # @lincyaw/design
 
+## 1.0.0-rc.195
+
+### Patch Changes
+
+- b87234b: 去掉编辑器中行内公式四周多余的留白，保留独立公式的间距。
+
 ## 1.0.0-rc.194
 
 ### Patch Changes
