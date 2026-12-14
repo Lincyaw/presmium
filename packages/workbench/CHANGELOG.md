@@ -1,5 +1,14 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.196
+
+### Patch Changes
+
+- 6bce333: macOS 窗口按钮避开工作区侧栏和应用栏，缩小正文编辑器的前三级标题并收紧行距。
+- Updated dependencies [6bce333]
+  - @lincyaw/design@1.0.0-rc.193
+  - @lincyaw/kernel@1.0.0-rc.193
+
 ## 0.2.0-rc.195
 
 ### Patch Changes

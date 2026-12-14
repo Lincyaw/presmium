@@ -1,5 +1,11 @@
 # create-presmium
 
+## 1.0.0-rc.193
+
+### Patch Changes
+
+- @lincyaw/kernel@1.0.0-rc.193
+
 ## 1.0.0-rc.192
 
 ### Patch Changes

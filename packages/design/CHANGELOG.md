@@ -1,5 +1,11 @@
 # @lincyaw/design
 
+## 1.0.0-rc.193
+
+### Patch Changes
+
+- 6bce333: macOS 窗口按钮避开工作区侧栏和应用栏，缩小正文编辑器的前三级标题并收紧行距。
+
 ## 1.0.0-rc.192
 
 No changes in this release.
