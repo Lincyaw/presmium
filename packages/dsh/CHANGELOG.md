@@ -1,5 +1,23 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.193
+
+### Minor Changes
+
+- f0586cf: Studio now asks before continuing interrupted conversations and includes voice input, session progress, side conversations, task timelines and the connector catalog. DSH's native sandbox replaces DeltaBox while preserving per-session workspaces and author review.
+
+### Patch Changes
+
+- 2e41891: 正文内预览保留各页选中的步骤，切换页面时图示和讲稿不再跳回第一步。
+- c87e702: 窄窗口下为正文块的添加按钮和拖动手柄保留完整的点击区域。
+- 67d9e78: Upgrade Studio and its Presmium bundle to DeepSeek Harness 0.3.0-rc.1.
+- Updated dependencies [c87e702]
+  - @lincyaw/design@1.0.0-rc.194
+  - @lincyaw/cli@1.0.0-rc.194
+  - @lincyaw/mcp@1.0.0-rc.194
+  - @lincyaw/kernel@1.0.0-rc.194
+  - @lincyaw/skills@1.0.0-rc.194
+
 ## 0.2.0-rc.192
 
 ### Patch Changes

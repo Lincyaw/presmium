@@ -1,5 +1,17 @@
 # @lincyaw/workspace
 
+## 1.0.0-rc.194
+
+### Patch Changes
+
+- f0586cf: Studio now asks before continuing interrupted conversations and includes voice input, session progress, side conversations, task timelines and the connector catalog. DSH's native sandbox replaces DeltaBox while preserving per-session workspaces and author review.
+- Updated dependencies [c87e702]
+- Updated dependencies [38f86c1]
+  - @lincyaw/design@1.0.0-rc.194
+  - @lincyaw/compiler@1.0.0-rc.194
+  - @lincyaw/server@1.0.0-rc.194
+  - @lincyaw/kernel@1.0.0-rc.194
+
 ## 1.0.0-rc.193
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @lincyaw/design
 
+## 1.0.0-rc.194
+
+### Patch Changes
+
+- c87e702: 窄窗口下为正文块的添加按钮和拖动手柄保留完整的点击区域。
+
 ## 1.0.0-rc.193
 
 ### Patch Changes

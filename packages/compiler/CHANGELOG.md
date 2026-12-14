@@ -1,5 +1,12 @@
 # @lincyaw/compiler
 
+## 1.0.0-rc.194
+
+### Patch Changes
+
+- 38f86c1: 修复 Studio 打开根目录没有配置文件的工作区时，跨文稿同步块找不到源文稿、文稿无法继承上级设置的问题。
+- @lincyaw/kernel@1.0.0-rc.194
+
 ## 1.0.0-rc.193
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @lincyaw/web
 
+## 1.0.0-rc.194
+
+### Patch Changes
+
+- Updated dependencies [c87e702]
+  - @lincyaw/design@1.0.0-rc.194
+
 ## 1.0.0-rc.193
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.197
+
+### Patch Changes
+
+- 2e41891: 正文内预览保留各页选中的步骤，切换页面时图示和讲稿不再跳回第一步。
+- c87e702: 窄窗口下为正文块的添加按钮和拖动手柄保留完整的点击区域。
+- Updated dependencies [c87e702]
+  - @lincyaw/design@1.0.0-rc.194
+  - @lincyaw/kernel@1.0.0-rc.194
+
 ## 0.2.0-rc.196
 
 ### Patch Changes

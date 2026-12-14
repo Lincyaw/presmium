@@ -1,5 +1,17 @@
 # @lincyaw/studio
 
+## 0.2.0-rc.193
+
+### Patch Changes
+
+- 67d9e78: Upgrade Studio and its Presmium bundle to DeepSeek Harness 0.3.0-rc.1.
+- Updated dependencies [2e41891]
+- Updated dependencies [c87e702]
+- Updated dependencies [f0586cf]
+- Updated dependencies [67d9e78]
+  - @lincyaw/dsh@0.2.0-rc.193
+  - @lincyaw/kernel@1.0.0-rc.194
+
 ## 0.2.0-rc.192
 
 ### Patch Changes
