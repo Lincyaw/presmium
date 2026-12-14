@@ -60,7 +60,7 @@
 ### 3.3 版本
 
 - **工作台的包保持 0.x。** `@lincyaw/workbench`、`@lincyaw/dsh`、`@lincyaw/studio` 有自己的版本号，不随 Presmium 的统一版本，`scripts/check-packages.mjs` 检查。dsh 发布正式版、且升级闸门在连续两个 dsh 版本上通过之后才进入 1.x。
-- **dsh 精确锁定**，现在是 `0.2.3-alpha.2`（`engines.dsh` 与精确对等依赖，dsh 安装与启动时检查），不用 dist-tag。运行环境为 Node.js `^24.22.3 || >=26.13.1`，命令行、CI、云端镜像与桌面内置运行时一致。
+- **dsh 精确锁定**，现在是 `0.3.0-rc.1`（`engines.dsh` 与精确对等依赖，dsh 安装与启动时检查），不用 dist-tag。运行环境为 Node.js `^24.22.3 || >=26.13.1`，命令行、CI、云端镜像与桌面内置运行时一致。
 
 ## 4. 预览协议 v1
 
