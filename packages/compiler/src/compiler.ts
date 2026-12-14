@@ -297,7 +297,9 @@ export class Compiler {
     if (workspace.needsMigration) report({ checkId: 'presmium.workspace', severity: 'error', message: `${WORKSPACE_CONFIG} still lists documents:, which documents no longer use; run presmium migrate to place them in the document tree`, source: { file: join(workspaceRoot, WORKSPACE_CONFIG), line: 1 } })
     // Settings the document leaves out come from its ancestors and the workspace defaults.
     const stored = validated.document
-    const document = effectiveDocumentIn(existsSync(join(workspaceRoot, WORKSPACE_CONFIG)) ? workspaceRoot : this.deckDir, this.entry, stored)
+    // Studio can open a folder without a config. Only an inferred Git root may be unrelated to the document tree.
+    const treeRoot = this.options.workspaceRoot || existsSync(join(workspaceRoot, WORKSPACE_CONFIG)) ? workspaceRoot : this.deckDir
+    const document = effectiveDocumentIn(treeRoot, this.entry, stored)
     const headmatter = withHeadmatter({ ...document.metadata }, this.options.headmatter)
     const defaultVoice = document.production.defaults.voiceSource
     const declared = isRecord((headmatter.renderers as Record<string, unknown> | undefined)?.lecture)
@@ -316,7 +318,7 @@ export class Compiler {
     const listed = stringList(headmatter.plugins)
     // Synced blocks can show components whose plugins only their source documents name: those plugins are loaded for
     // this compile too (and listed in the snapshot's plugins), never written into the document.
-    const links = workspaceLinks(existsSync(join(workspaceRoot, WORKSPACE_CONFIG)) ? workspaceRoot : this.deckDir)
+    const links = workspaceLinks(treeRoot)
     const needs = embeddedPlugins(document, links)
     const own = listedPlugins(listed)
     const borrowed = new Set(listedPlugins(needs.packages).filter(name => !own.includes(name)))
