@@ -334,6 +334,9 @@ fn create_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     #[cfg(target_os = "macos")]
     let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
     let window = builder
+        // Let the WebView deliver HTML dragover/drop to BlockNote and the document tree.
+        // Tauri's native file-drop handler consumes even drags without files on macOS.
+        .disable_drag_drop_handler()
         .title(messages::current().title)
         .initialization_script(include_str!("../../build/ui/bridge.js"))
         .initialization_script_for_all_frames(include_str!("../../build/ui/scroll.js"))
