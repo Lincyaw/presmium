@@ -1,5 +1,11 @@
 # @lincyaw/kernel
 
+## 1.0.0-rc.199
+
+### Patch Changes
+
+- a7d67a0: 工作台支持折叠章节、全部展开与折叠，搜索时显示命中内容。可批量拖动、复制和转换块，拖动时显示缩进与落点。折叠块标题也可搜索。
+
 ## 1.0.0-rc.198
 
 No changes in this release.
