@@ -1,5 +1,11 @@
 # @lincyaw/kernel
 
+## 1.0.0-rc.197
+
+### Patch Changes
+
+- bc7d0fc: 支持通过斜杠菜单插入折叠块，或将已有内容设为折叠块。作者可设置初始状态，读者点击标题自行展开。
+
 ## 1.0.0-rc.196
 
 No changes in this release.

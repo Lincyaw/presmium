@@ -1,5 +1,9 @@
 # @lincyaw/addon-publish
 
+## 1.0.0-rc.197
+
+No changes in this release.
+
 ## 1.0.0-rc.196
 
 No changes in this release.

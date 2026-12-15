@@ -1,5 +1,17 @@
 # @lincyaw/viewer
 
+## 1.0.0-rc.197
+
+### Minor Changes
+
+- bc7d0fc: 支持通过斜杠菜单插入折叠块，或将已有内容设为折叠块。作者可设置初始状态，读者点击标题自行展开。
+
+### Patch Changes
+
+- Updated dependencies [bc7d0fc]
+  - @lincyaw/kernel@1.0.0-rc.197
+  - @lincyaw/host@1.0.0-rc.197
+
 ## 1.0.0-rc.196
 
 ### Patch Changes
