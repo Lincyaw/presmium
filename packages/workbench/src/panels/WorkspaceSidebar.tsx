@@ -182,7 +182,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
         <PmIcon name="trash" />{t.trash}{view.trash.length > 0 && <span className="pm-ui-nav-item__count">{view.trash.length}</span>}
       </button>}
       {settings && <button type="button" className="pm-ui-nav-item" onClick={settings.open}><PmIcon name="sliders" />{settings.label}</button>}
-      {searching && <SearchDialog onClose={() => setSearching(false)} onOpen={(id, section, block) => { setSearching(false); void workbench.tree.openPlace({ document: id, ...section ? { section } : {}, ...block ? { block } : {} }); onNavigate?.() }} />}
+      {searching && <SearchDialog onClose={() => setSearching(false)} onOpen={(id, section, block, query) => { setSearching(false); void workbench.tree.openPlace({ document: id, ...section ? { section } : {}, ...block ? { block } : {} }, { query }); onNavigate?.() }} />}
       {trashOpen && <TrashDialog entries={view.trash} onClose={() => setTrashOpen(false)} />}
       {actionDialog && <DocumentActionDialog {...actionDialog} onClose={() => setActionDialog(undefined)} />}
     </nav>
@@ -216,7 +216,7 @@ export function RecentList({ onOpen }: { onOpen(id: string): void }) {
 }
 
 /** Search across the workspace's titles and text (`documents/search`); Enter opens the result at its place. */
-export function SearchDialog({ onClose, onOpen }: { onClose(): void, onOpen(id: string, section?: string, block?: string): void }) {
+export function SearchDialog({ onClose, onOpen }: { onClose(): void, onOpen(id: string, section?: string, block?: string, query?: string): void }) {
   const t = useTreeMessages()
   const workbench = useWorkbench()
   const [query, setQuery] = useState('')
@@ -240,7 +240,7 @@ export function SearchDialog({ onClose, onOpen }: { onClose(): void, onOpen(id: 
     description: [hit.ancestors.join(' › '), hit.match === 'content' && hit.excerpt ? t.contentMatch(hit.excerpt) : ''].filter(Boolean).join(' · ') }))
   const activate = (selected: string) => {
     const hit = hits.find(item => key(item) === selected)
-    if (hit) onOpen(hit.id, hit.section, hit.block)
+    if (hit) onOpen(hit.id, hit.section, hit.block, query.trim())
   }
   return (
     <PmDialog open label={t.searchTitle} closeLabel={t.close} name="pmw-search" onClose={onClose}>

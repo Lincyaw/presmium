@@ -149,7 +149,7 @@ export function documentSearchText(doc: PresmiumDocument): { pages: { id: Sectio
   const sectionOf = blockSectionLookup(doc)
   const pages = doc.sectionOrder.flatMap(id => doc.sections[id] ? [{ id, title: doc.sections[id]!.title }] : [])
   const blocks = Object.values(doc.blocks).flatMap((block) => {
-    const text = blockInlines(block).map(run => inlinePlainText(run)).join('\n').trim() || (block.type === 'image' ? block.alt : block.type === 'code' ? block.title ?? '' : '')
+    const text = blockInlines(block).map(run => inlinePlainText(run)).join('\n').trim() || (block.type === 'image' ? block.alt : block.type === 'code' ? block.title ?? '' : block.type === 'container' ? block.properties.title ?? '' : '')
     if (!text) return []
     const section = sectionOf(block.id)
     return [{ id: block.id, ...section !== undefined ? { section } : {}, text }]

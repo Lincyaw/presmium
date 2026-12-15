@@ -120,7 +120,7 @@ export class Workbench {
   #removedDocumentPosition?: { identity: string, documentId: string, sectionId: string, stepId?: string, version: string, fingerprint: string, scope: number, generation: number, token: string }
   readonly editing: DocumentEditing
   readonly tree: DocumentTreeActions
-  #pendingPlace?: { document: string | undefined, section: string, block?: string }
+  #pendingPlace?: { document: string | undefined, section: string, block?: string, query?: string }
   #state: WorkbenchState
   readonly #listeners = new Set<Listener>()
   readonly #clientControls = new Set<AuthoringClientControls>()
@@ -254,7 +254,7 @@ export class Workbench {
       flush: signal => this.flushPendingEdits(signal), goToSection: section => this.goToSection(section),
       rememberStep: (directory, section, step) => { this.#selectedSteps.set(`${directory}\0${section}`, step) },
       canAskAnimation: () => this.#drafters.size > 0, askAnimation: place => this.draftAnimation(place) })
-    this.tree = new DocumentTreeActions({ client: this.client, store, open: (dir, focus) => this.openDocument(dir, focus ? { focus } : {}), reveal: (section, block) => this.#revealInDocument(section, block) })
+    this.tree = new DocumentTreeActions({ client: this.client, store, open: (dir, focus) => this.openDocument(dir, focus ? { focus } : {}), reveal: (section, block, query) => this.#revealInDocument(section, block, query) })
     this.#diagnostics = new DocumentDiagnostics(this.client, store)
     this.#jobs = new DocumentJobs(this.client, store)
     this.#voiceover = new VoiceoverJobs(this.client, store, (job, signal) => this.#refreshVoiceover(job, signal))
@@ -1519,8 +1519,8 @@ export class Workbench {
   }
 
   /** Shows a page, or a block on it, of the open document once its content is there (a reference followed from elsewhere). */
-  #revealInDocument(section: string, block?: string): void {
-    this.#pendingPlace = { document: this.#state.document, section, ...block ? { block } : {} }
+  #revealInDocument(section: string, block?: string, query?: string): void {
+    this.#pendingPlace = { document: this.#state.document, section, query, ...block ? { block } : {} }
     this.#applyPendingPlace()
   }
 
@@ -1530,7 +1530,7 @@ export class Workbench {
     this.#pendingPlace = undefined
     if (!content.sections[place.section]) return
     this.#set({ position: { section: place.section, step: this.documentStepIndex(place.section), trail: [], view: 'document' }, documentPositionFailure: undefined,
-      documentNavigation: { section: place.section, ...place.block && content.blocks[place.block] ? { block: place.block } : {}, request: randomUUID() } })
+      documentNavigation: { section: place.section, query: place.query, ...place.block && content.blocks[place.block] ? { block: place.block } : {}, request: randomUUID() } })
   }
 
   observeDocumentSection(section: string): void {

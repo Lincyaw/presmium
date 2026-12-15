@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BlockNoteSchema, createBlockSpec, defaultBlockSpecs, defaultInlineContentSpecs, defaultStyleSpecs } from '@blocknote/core'
 import type { Block, BlockNoteEditor, PartialBlock, StyleConfig, StyleSpec } from '@blocknote/core'
@@ -21,6 +21,7 @@ export interface DocumentNodeViews {
   /** The link that inserts the native block's document block as a synced block elsewhere; none when it has none yet. */
   syncedLink?(nativeBlockId: string): string | undefined
   copySyncedLink?(link: string): void
+  reportCopy?(success: boolean): void
   /** More slash menu items, controls rendered with the editor (suggestion menus, dialogs), and plain text pasted. */
   slashItems?(editor: NativeDocumentEditor): DefaultReactSuggestionItem[]
   editorChildren?(editor: NativeDocumentEditor): ReactNode
@@ -66,6 +67,14 @@ const container = createReactBlockSpec({
     const t = DOCUMENT_EDITOR_MESSAGES[useContext(DOCUMENT_EDITOR_LOCALE)]
     const { title, fold } = block.props
     const [expanded, setExpanded] = useState(editor.isEditable || fold === 'open')
+    const header = useRef<HTMLDivElement>(null)
+    useEffect(() => {
+      const element = header.current
+      if (!element) return
+      const update = (event: Event) => setExpanded((event as CustomEvent<boolean>).detail)
+      element.addEventListener('pm-fold', update)
+      return () => element.removeEventListener('pm-fold', update)
+    }, [fold])
     // Indenting a sibling or following a link can place the caret inside a closed group.
     useEffect(() => {
       if (expanded || fold === 'none' || !editor.isEditable) return
@@ -80,7 +89,7 @@ const container = createReactBlockSpec({
       })
     }, [editor, block.id, expanded, fold])
     if (fold === 'none') return <div className="pm-document-editor__container-label" contentEditable={false}>{title || block.props.layout}</div>
-    return <div className="pm-ui-disclosure" contentEditable={false} data-expanded={expanded}>
+    return <div ref={header} className="pm-ui-disclosure" contentEditable={false} data-expanded={expanded}>
       <button type="button" className="pm-ui-disclosure__toggle" aria-label={expanded ? t.collapse : t.expand}
         aria-expanded={expanded} onClick={() => setExpanded(!expanded)} />
       {editor.isEditable ? <input className="pm-ui-disclosure__title" aria-label={t.foldTitle} placeholder={t.details}

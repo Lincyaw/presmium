@@ -13,6 +13,8 @@ import { DOCUMENT_EDITOR_MESSAGES, slashAliases } from './messages.ts'
 import { DOCUMENT_EDITOR_LOCALE } from './math.tsx'
 import type { NativeDocumentEditor } from './schema.tsx'
 import { DOCUMENT_NODE_VIEWS } from './schema.tsx'
+import { beginMove, copyBlocks, duplicateBlocks, handleBlocks } from './block-actions.ts'
+import { showAll } from './outline.ts'
 import { DOCUMENT_TREE_MESSAGES } from '../tree-messages.ts'
 
 const useMessages = () => DOCUMENT_EDITOR_MESSAGES[useContext(DOCUMENT_EDITOR_LOCALE)]
@@ -144,16 +146,43 @@ function FoldItem() {
       }}>{t.unwrap}</Item>
     </>
   }
-  // Only group siblings. Keep page boundaries and nested selections intact.
-  const selected = editor.getSelection()?.blocks ?? []
-  const group = selected.length > 1 && selected.some(item => item.id === block.id)
-  if (group && selected.some(item => item.type === 'presmiumPage' || editor.getParentBlock(item)?.id !== parent?.id)) return null
+  const children = handleBlocks(editor, block.id)
+  if (!children.length) return null
   return <Item className="bn-menu-item" onClick={() => {
-    const ids = group ? selected.map(item => item.id) : [block.id]
-    const children = ids.flatMap(id => editor.getBlock(id) ?? [])
-    if (children.length !== ids.length) return
     editor.replaceBlocks(children, [{ type: 'presmiumContainer', props: { fold: 'closed' }, children }])
   }}>{t.wrap}</Item>
+}
+
+function BlockActions() {
+  const { reportCopy } = useContext(DOCUMENT_NODE_VIEWS)
+  const Components = useComponentsContext()!, portalElement = usePortalElement(), t = useMessages()
+  const editor = useBlockNoteEditor<any, any, any>() as unknown as NativeDocumentEditor
+  const block = useExtensionState(SideMenuExtension, { editor, selector: state => state?.block })
+  if (!block) return null
+  const blocks = handleBlocks(editor, block.id)
+  const Menu = Components.Generic.Menu
+  const choices = [
+    [t.body, { type: 'paragraph' }], [t.h1, { type: 'heading', props: { level: 1 } }],
+    [t.h2, { type: 'heading', props: { level: 2 } }], [t.h3, { type: 'heading', props: { level: 3 } }],
+    [t.bullets, { type: 'bulletListItem' }], [t.numbers, { type: 'numberedListItem' }], [t.quote, { type: 'quote' }],
+  ] as const
+  return <>
+    {!!blocks.length && <Menu.Item className="bn-menu-item" onClick={() => {
+      void copyBlocks(editor, blocks).then(() => reportCopy?.(true), () => reportCopy?.(false))
+    }}>{t.copyBlocks}</Menu.Item>}
+    {!!blocks.length && <Menu.Item className="bn-menu-item" onClick={() => duplicateBlocks(editor, blocks)}>{t.duplicate}</Menu.Item>}
+    {!!blocks.length && blocks.every(item => !item.children.length && choices.some(([, choice]) => choice.type === item.type)) &&
+      <Menu.Root position="right" sub portalElement={portalElement}>
+        <Menu.Trigger sub><Menu.Item className="bn-menu-item" subTrigger>{t.convert}</Menu.Item></Menu.Trigger>
+        <Menu.Dropdown sub className="bn-menu-dropdown">
+          {choices.map(([label, choice]) => <Menu.Item key={label} className="bn-menu-item" onClick={() => editor.transact(() => {
+            for (const item of blocks) editor.updateBlock(item, choice)
+          })}>{label}</Menu.Item>)}
+        </Menu.Dropdown>
+      </Menu.Root>}
+    <Menu.Item className="bn-menu-item" onClick={() => showAll(editor, false)}>{t.collapseAll}</Menu.Item>
+    <Menu.Item className="bn-menu-item" onClick={() => showAll(editor, true)}>{t.expandAll}</Menu.Item>
+  </>
 }
 
 function DocumentDragHandleMenu() {
@@ -164,10 +193,17 @@ function DocumentDragHandleMenu() {
     <TableRowHeaderItem>{dict.drag_handle.header_row_menuitem}</TableRowHeaderItem>
     <TableColumnHeaderItem>{dict.drag_handle.header_column_menuitem}</TableColumnHeaderItem>
     <FoldItem />
+    <BlockActions />
     <CopySyncedLinkItem />
   </DragHandleMenu>
 }
-export function DocumentSideMenu(props: SideMenuProps) { return <SideMenu {...props} dragHandleMenu={DocumentDragHandleMenu} /> }
+export function DocumentSideMenu(props: SideMenuProps) {
+  const editor = useBlockNoteEditor<any, any, any>() as unknown as NativeDocumentEditor
+  const block = useExtensionState(SideMenuExtension, { editor, selector: state => state?.block })
+  return <div onDragStartCapture={event => {
+    if (block) beginMove(editor, block.id, event.nativeEvent)
+  }}><SideMenu {...props} dragHandleMenu={DocumentDragHandleMenu} /></div>
+}
 
 type TableBlock = Block<any, any, any> & { type: 'table', content: { type: 'tableContent', rows: { cells: any[] }[], headerRows?: number, headerCols?: number } }
 

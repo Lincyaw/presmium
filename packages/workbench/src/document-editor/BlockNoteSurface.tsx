@@ -18,6 +18,7 @@ import { IMPORT_MESSAGES } from '../import-messages.ts'
 import { imageFileInput, pickingImages } from './file-input.ts'
 import type { ImageImportFailure } from './file-input.ts'
 import { nativeTextClipboard } from './clipboard.ts'
+import { documentOutline } from './outline.ts'
 import { documentPageBodies, focusDocumentEnd } from './page-body.ts'
 import { documentAgentTargets } from './agent-targets.ts'
 import { documentBlockColors } from './colors.ts'
@@ -189,7 +190,7 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
     dictionary, tables: { splitCells: true, cellBackgroundColor: true, cellTextColor: true, headers: true },
     // The surface's own click handler opens links in editable and read-only states alike.
     links: { onClick: () => true },
-    extensions: [nativeTextClipboard, documentBlockColors, documentAgentTargets, documentPageBodies(), imageFileInput({
+    extensions: [nativeTextClipboard, documentBlockColors, documentAgentTargets, documentPageBodies(), ...props.richTextOnly ? [] : [documentOutline(t)], imageFileInput({
       onStart: () => { if (current.current.identity === props.identity) setFileErrors(undefined) },
       onFailure: failure => { if (current.current.identity === props.identity) setFileErrors(value => ({ identity: props.identity, failures: [...(value?.identity === props.identity ? value.failures : []), failure] })) },
     }), ...props.comments ? [nativeCommentSelection(), nativeComments(props.comments, t.author, IMPORT_MESSAGES[props.locale].commentAuthor)] : []],

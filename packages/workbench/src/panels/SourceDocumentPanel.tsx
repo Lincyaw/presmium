@@ -13,6 +13,7 @@ import { DocumentBlockFallback } from '../document-editor/DocumentBlockFallback.
 import { DocumentBlockPreview } from '../document-editor/DocumentBlockPreview.tsx'
 import { nativeEditingCursor } from '../document-editor/selection.ts'
 import { hasBlockPreview } from '../document-editor/projection.ts'
+import { revealTarget } from '../document-editor/outline.ts'
 import type { DocumentNodeViews, NativeDocumentEditor } from '../document-editor/schema.tsx'
 import { isAgentChanging } from '../workbench-state.ts'
 import { effectiveOf } from '../effective-settings.ts'
@@ -63,6 +64,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
       renderReference: (target, label, fallback, replace) => <DocumentReference replace={readOnly ? undefined : replace} document={target.document} section={target.section} block={target.block} label={label} fallback={fallback} />,
       renderEmbed: (id, embed, replace) => <SyncedBlock replace={readOnly ? undefined : replace} id={id} document={embed.document} block={embed.block} />,
       mathEditor: workbench.client.mathEditor,
+      reportCopy: success => success ? workbench.tree.toast(messages.blocksCopied) : workbench.tree.toast(messages.copyBlocksFailed, 'danger'),
       slashItems: editor => readOnly ? [] : [
         { title: t.assetLibrary, group: tt.documents, aliases: ['assets', 'media'], icon: <PmIcon name="folder" />,
           onItemClick: () => setLibrary({ editor, anchor: editor.getTextCursorPosition().block.id }) },
@@ -102,9 +104,17 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
     const nativeId = text?.type === 'list' ? text.children[0]?.id : text?.id ?? navigation.block
     const preview = navigation.block && container.current?.querySelector(`[data-block-preview="${CSS.escape(navigation.block)}"]`)
     const native = nativeId && container.current?.querySelector(`[data-id="${CSS.escape(nativeId)}"]`)
-    const target = preview || native || heading
+    const query = navigation.query?.toLowerCase()
+    const match = query && block?.type === 'text' && block.content.flatMap(node => node.type === 'list' ? node.children.map(item => item.id) : [node.id])
+      .map(id => container.current?.querySelector(`[data-id="${CSS.escape(id)}"]`))
+      .find(element => element?.textContent?.toLowerCase().includes(query))
+    const target = match || preview || native || heading
     if (target) {
-      consumedNavigation.current = request; target.scrollIntoView({ block: navigation.block ? 'center' : 'start' })
+      consumedNavigation.current = request
+      if (bodyEditor.current) revealTarget(bodyEditor.current, target)
+      requestAnimationFrame(() => {
+        if (target.isConnected && consumedNavigation.current === request) target.scrollIntoView({ block: navigation.block ? 'center' : 'start' })
+      })
       if (navigation.block) target.querySelector<HTMLElement>('[data-component-properties]')?.focus({ preventScroll: true })
     }
   }, [navigation, source?.identity, source?.reset])

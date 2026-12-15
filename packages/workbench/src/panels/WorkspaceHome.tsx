@@ -112,7 +112,7 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
         if (result.documents.length === 1) open()
       }} />}
       {writing && <MaterialsDialog onClose={() => setWriting(false)} />}
-      {searching && <SearchDialog onClose={() => setSearching(false)} onOpen={(id, section, block) => { setSearching(false); void workbench.tree.openPlace({ document: id, ...section ? { section } : {}, ...block ? { block } : {} }) }} />}
+      {searching && <SearchDialog onClose={() => setSearching(false)} onOpen={(id, section, block, query) => { setSearching(false); void workbench.tree.openPlace({ document: id, ...section ? { section } : {}, ...block ? { block } : {} }, { query }) }} />}
     </section>
   )
 }

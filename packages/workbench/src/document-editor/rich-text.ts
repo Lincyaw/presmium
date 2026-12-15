@@ -141,8 +141,10 @@ export function nativeRichTextToProduct(blocks: readonly DocumentEditorBlock[], 
       context.rich.set(block.id, { original: structuredClone(table) })
       result.push(table)
     } else if (block.type === 'presmiumAtom' && block.props.kind.startsWith('rich:')) {
-      if (!identity?.original) throw new Error('document-rich-reference')
-      const original = structuredClone(identity.original)
+      const source = identity?.original ?? context.rich.get(block.props.entityId)?.original
+      if (!source) throw new Error('document-rich-reference')
+      const original = structuredClone(source)
+      original.id = block.id
       if (original.type === 'blockquote') original.children = nativeRichTextToProduct(block.children, context, usedListIds ??= new Set())
       else usedListIds = rememberListIds(original, usedListIds)
       result.push(original)
