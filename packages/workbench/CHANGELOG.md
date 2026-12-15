@@ -1,5 +1,14 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.201
+
+### Patch Changes
+
+- 5882e97: 折叠块标题可直接在文中编辑，回车进入正文。六点菜单支持设置读者默认状态和折叠同层选区。
+- Updated dependencies [5882e97]
+  - @lincyaw/design@1.0.0-rc.198
+  - @lincyaw/kernel@1.0.0-rc.198
+
 ## 0.2.0-rc.200
 
 ### Patch Changes

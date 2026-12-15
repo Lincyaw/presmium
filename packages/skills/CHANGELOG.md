@@ -1,5 +1,11 @@
 # @lincyaw/skills
 
+## 1.0.0-rc.198
+
+### Patch Changes
+
+- @lincyaw/kernel@1.0.0-rc.198
+
 ## 1.0.0-rc.197
 
 ### Patch Changes

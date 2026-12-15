@@ -1,5 +1,13 @@
 # @lincyaw/viewer
 
+## 1.0.0-rc.198
+
+### Patch Changes
+
+- 5882e97: 折叠块标题可直接在文中编辑，回车进入正文。六点菜单支持设置读者默认状态和折叠同层选区。
+- @lincyaw/host@1.0.0-rc.198
+  - @lincyaw/kernel@1.0.0-rc.198
+
 ## 1.0.0-rc.197
 
 ### Minor Changes
