@@ -7,7 +7,7 @@ import type { BlockProps } from './block.ts'
 import { FINAL_STEP } from '../domain/index.ts'
 import { useSectionContext } from './section-context.ts'
 
-const MESSAGES = { 'zh-CN': { tabs: '分组内容', item: (index: number) => `内容 ${index}` }, en: { tabs: 'Grouped content', item: (index: number) => `Content ${index}` } }
+const MESSAGES = { 'zh-CN': { details: '详情', tabs: '分组内容', item: (index: number) => `内容 ${index}` }, en: { details: 'Details', tabs: 'Grouped content', item: (index: number) => `Content ${index}` } }
 function LayoutTabs({ title, tabTitles, children }: ContentLayoutProps & { tabTitles?: string[] }) {
   const t = useMessages(MESSAGES), printed = useStaticRender(), section = useSectionContext()
   const tabs = Children.toArray(children).map((content, index) => {
@@ -18,5 +18,13 @@ function LayoutTabs({ title, tabTitles, children }: ContentLayoutProps & { tabTi
   return h(PmTabGroup, { title, label: t.tabs, tabs, staticView: printed })
 }
 
+function LayoutStack({ title, defaultOpen, children }: ContentLayoutProps & { defaultOpen?: boolean }) {
+  const t = useMessages(MESSAGES), printed = useStaticRender()
+  if (defaultOpen === undefined) return h(PmStack, { title }, children)
+  const label = title?.trim() || t.details
+  if (printed) return h(PmStack, { title: label }, children)
+  return h('details', { open: defaultOpen }, h('summary', null, label), h(PmStack, null, children))
+}
+
 /** Layout nodes are part of the document runtime and need no separately installed plugin. */
-export const DOCUMENT_LAYOUT_COMPONENTS = { PmColumns, PmStack, PmTabs: LayoutTabs }
+export const DOCUMENT_LAYOUT_COMPONENTS = { PmColumns, PmStack: LayoutStack, PmTabs: LayoutTabs }

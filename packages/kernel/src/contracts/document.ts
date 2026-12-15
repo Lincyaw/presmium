@@ -137,7 +137,7 @@ export type RichTextNode = ParagraphNode | HeadingNode | ListNode | QuoteNode | 
 
 export interface BlockScope { only?: string[], audience?: string[] }
 export interface TextBlock extends BlockScope { id: BlockId, type: 'text', content: RichTextNode[], reveal?: { type: 'items', order: string[] } }
-export interface ContainerProperties { title?: string, columnWidths?: number[], tabTitles?: string[] }
+export interface ContainerProperties { title?: string, defaultOpen?: boolean, columnWidths?: number[], tabTitles?: string[] }
 export interface ContainerBlock extends BlockScope { id: BlockId, type: 'container', layout: 'stack' | 'columns' | 'tabs', children: BlockId[], properties: ContainerProperties }
 /** An image without an asset is an authored placeholder, not an asset with an empty location. */
 export interface ImageBlock extends BlockScope { id: BlockId, type: 'image', assetId?: AssetId, alt: string, caption?: InlineNode[], width?: number, alignment?: TextAlignment }

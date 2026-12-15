@@ -50,7 +50,8 @@ function productBlock(blockId: string, context: DocumentProjection, sectionId: s
     return native
   }
   context.owners.set(block.id, block.id)
-  if (block.type === 'container') return [{ id: block.id, type: 'presmiumContainer', props: { entityId: block.id, layout: block.layout, title: block.properties.title ?? '' }, children: block.children.flatMap(child => productBlock(child, context, sectionId)) }]
+  if (block.type === 'container') return [{ id: block.id, type: 'presmiumContainer', props: { entityId: block.id, layout: block.layout, title: block.properties.title ?? '',
+    fold: block.layout !== 'stack' || block.properties.defaultOpen === undefined ? 'none' : block.properties.defaultOpen ? 'open' : 'closed' }, children: block.children.flatMap(child => productBlock(child, context, sectionId)) }]
   if (block.type === 'image') return [{ id: block.id, type: 'image', props: { url: block.assetId ? document.assets[block.assetId]?.location ?? '' : '', caption: plain(block.caption ?? []), name: block.alt, textAlignment: block.alignment ?? 'left', ...block.width !== undefined ? { previewWidth: block.width } : {} } }]
   if (block.type === 'embed') return [{ id: block.id, type: 'presmiumEmbed', props: { document: block.source.document, block: block.source.block } }]
   if (block.type === 'code' && block.value !== undefined && !isDiagram(block, context.plugins)) return [{ id: block.id, type: 'codeBlock', props: { language: block.language }, content: block.value }]
@@ -182,6 +183,10 @@ function nativeChildren(native: readonly DocumentEditorBlock[], context: Documen
     if (block.type === 'presmiumContainer') {
       const children = nativeChildren(block.children, context, next, usedListIds)
       const properties = { ...original?.type === 'container' ? original.properties : {}, ...block.props.title ? { title: block.props.title } : {} }
+      if (block.props.fold !== 'none') {
+        properties.defaultOpen = block.props.fold === 'open'
+        if (!block.props.title) delete properties.title
+      }
       if (original?.type === 'container') {
         if (properties.columnWidths) properties.columnWidths = children.map(child => original.properties.columnWidths?.[original.children.indexOf(child)] ?? 1)
         if (properties.tabTitles) properties.tabTitles = children.map(child => original.properties.tabTitles?.[original.children.indexOf(child)] ?? '')

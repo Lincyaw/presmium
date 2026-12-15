@@ -54,3 +54,5 @@
 .pm-document-editor__math-field:focus-within { border-color: var(--pm-color-accent); box-shadow: var(--pm-shadow-control-focus); }
 .pm-document-editor__math-field::part(menu-toggle) { display: none; }
 .pm-document-editor__math-visual { order: -1; margin-inline-end: auto; }
+.pm-document-editor__fold { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--pm-space-2); width: 100%; }
+.pm-document-editor .bn-block:has(> .node-presmiumContainer > .bn-block-content > .pm-document-editor__fold[data-expanded="false"]) > .bn-block-group { display: none; }

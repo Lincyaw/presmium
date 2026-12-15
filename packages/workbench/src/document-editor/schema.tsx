@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BlockNoteSchema, createBlockSpec, defaultBlockSpecs, defaultInlineContentSpecs, defaultStyleSpecs } from '@blocknote/core'
 import type { Block, BlockNoteEditor, PartialBlock, StyleConfig, StyleSpec } from '@blocknote/core'
@@ -8,7 +8,9 @@ import { DOCUMENT_IMAGE_MEDIA_TYPES } from '@lincyaw/kernel'
 import type { ReferenceTarget } from '@lincyaw/kernel'
 import { tableIdentityExtension } from './table-identities.ts'
 import { documentColorStyles } from './colors.ts'
-import { mathBlock, mathInline } from './math.tsx'
+import { PmButton, PmIconButton, PmInput } from '../components.tsx'
+import { DOCUMENT_EDITOR_MESSAGES } from './messages.ts'
+import { DOCUMENT_EDITOR_LOCALE, mathBlock, mathInline } from './math.tsx'
 
 export interface DocumentNodeViews {
   renderBlock?(id: string, kind: string): ReactNode
@@ -57,10 +59,28 @@ const atom = createReactBlockSpec({
 
 const container = createReactBlockSpec({
   type: 'presmiumContainer',
-  propSchema: { entityId: { default: '' }, layout: { default: 'stack', values: ['stack', 'columns', 'tabs'] as const }, title: { default: '' } },
+  propSchema: { entityId: { default: '' }, layout: { default: 'stack', values: ['stack', 'columns', 'tabs'] as const }, title: { default: '' },
+    fold: { default: 'none', values: ['none', 'closed', 'open'] as const } },
   content: 'none',
 }, {
-  render: ({ block }) => <div className="pm-document-editor__container-label" contentEditable={false}>{block.props.title || block.props.layout}</div>,
+  render: function Container({ block, editor }) {
+    const t = DOCUMENT_EDITOR_MESSAGES[useContext(DOCUMENT_EDITOR_LOCALE)]
+    const { title, fold } = block.props
+    const [expanded, setExpanded] = useState(editor.isEditable || fold === 'open')
+    if (fold === 'none') return <div className="pm-document-editor__container-label" contentEditable={false}>{title || block.props.layout}</div>
+    return <div className="pm-document-editor__fold" contentEditable={false} data-expanded={expanded}>
+      <PmIconButton small icon={expanded ? 'chevron-down' : 'chevron-right'} label={expanded ? t.collapse : t.expand}
+        aria-expanded={expanded} onClick={() => setExpanded(!expanded)} />
+      {editor.isEditable ? <>
+        <PmInput labelHidden label={t.foldTitle} placeholder={t.details} value={title} onKeyDown={event => event.stopPropagation()}
+          onChange={event => editor.updateBlock(block, { props: { title: event.target.value } })} />
+        <PmButton small variant="ghost" aria-pressed={fold === 'open'}
+          onClick={() => editor.updateBlock(block, { props: { fold: fold === 'open' ? 'closed' : 'open' } })}>
+          {fold === 'open' ? t.initiallyOpen : t.initiallyClosed}
+        </PmButton>
+      </> : title || t.details}
+    </div>
+  },
 })()
 
 const inline = createReactInlineContentSpec({

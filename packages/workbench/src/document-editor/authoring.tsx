@@ -124,6 +124,22 @@ function CopySyncedLinkItem() {
   return <Components.Generic.Menu.Item className="bn-menu-item" onClick={() => views.copySyncedLink!(link)}>{DOCUMENT_TREE_MESSAGES[locale].copySyncedLink}</Components.Generic.Menu.Item>
 }
 
+function FoldItem() {
+  const Components = useComponentsContext()!, t = useMessages()
+  const editor = useBlockNoteEditor<any, any, any>() as unknown as NativeDocumentEditor
+  const block = useExtensionState(SideMenuExtension, { editor, selector: state => state?.block })
+  if (!block || block.type === 'presmiumPage') return null
+  const parent = editor.getParentBlock(block.id)
+  if (parent && parent.type !== 'presmiumContainer') return null
+  const unwrap = block.type === 'presmiumContainer' && block.props.fold !== 'none'
+  return <Components.Generic.Menu.Item className="bn-menu-item" onClick={() => {
+    const current = editor.getBlock(block.id)
+    if (!current) return
+    if (unwrap) editor.replaceBlocks([current], current.children.length ? current.children : [{ type: 'paragraph' }])
+    else editor.replaceBlocks([current], [{ type: 'presmiumContainer', props: { fold: 'closed' }, children: [current] }])
+  }}>{unwrap ? t.unwrap : t.wrap}</Components.Generic.Menu.Item>
+}
+
 function DocumentDragHandleMenu() {
   const dict = useDictionary()
   return <DragHandleMenu>
@@ -131,6 +147,7 @@ function DocumentDragHandleMenu() {
     <BlockColorsItem>{dict.drag_handle.colors_menuitem}</BlockColorsItem>
     <TableRowHeaderItem>{dict.drag_handle.header_row_menuitem}</TableRowHeaderItem>
     <TableColumnHeaderItem>{dict.drag_handle.header_column_menuitem}</TableColumnHeaderItem>
+    <FoldItem />
     <CopySyncedLinkItem />
   </DragHandleMenu>
 }

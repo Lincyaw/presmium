@@ -75,6 +75,7 @@ IRDocument ──► web · slides（同一查看器）· notebook · lecture �
 `DocumentBlock` 是 `text`、`container`、`image`、`code`、`component`、`embed` 之一，可带媒介限定 `only` 与受众 `audience`。
 
 - 内容所有权是一棵树：一个块只有一个父节点，不成环。跨处复用靠素材或定义。
+- `container` 的 `stack` 布局可用 `properties.defaultOpen` 表示折叠块。省略时保持普通堆叠，`false` 默认折叠，`true` 默认展开。`properties.title` 为摘要，子块保留原有顺序与 ID。
 - `image` 没有 `assetId` 表示尚未选图，可以保存，编译给出警告与回退；写出的 `assetId` 必须指向图片素材。
 - `code` 保存内联 `value` 或工程文件引用 `origin`，可带 `execution`、按步骤的高亮与 `variants`。
 - `component` 引用定义，保存自己的参数，可以有子块。

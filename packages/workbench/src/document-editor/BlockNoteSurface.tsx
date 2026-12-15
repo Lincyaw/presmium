@@ -22,6 +22,7 @@ import { documentPageBodies, focusDocumentEnd } from './page-body.ts'
 import { documentAgentTargets } from './agent-targets.ts'
 import { documentBlockColors } from './colors.ts'
 import { DOCUMENT_EDITOR_LOCALE, MATH_EDITOR } from './math.tsx'
+import { insertOrUpdateBlockForSlashMenu } from '@blocknote/core'
 import { DOCUMENT_LINKS, DocumentColorButton, DocumentLinkToolbar, DocumentSideMenu, DocumentTableCellButton, DocumentTableHandle, documentSlashMenu, FormulaToolbarButton, formulaSlashItems, openDocumentLink, slashItemsAt } from './authoring.tsx'
 import type { DocumentLinks } from './authoring.tsx'
 import { excludeCommentMarkHistory, nativeComments, nativeCommentSelection } from './comments.ts'
@@ -240,11 +241,19 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
             slashBlocksOnly.current = offered.blocksOnly
             return offered.items
           }
+          const parent = editor.getParentBlock(editor.getTextCursorPosition().block)
           const offered = slashItemsAt(editor, [...withGroupItems(withGroupItems(pickingImages(editor, general), formulas), current.current.animationRequest?.available() ? [{
           title: t.animateWithAI, subtext: t.animateWithAIHint, group: dictionary.slash_menu.image.group, icon: <PmIcon name="sparkle" />, aliases: slashAliases('animateWithAIAliases'),
           // The menu has already taken back the typed “/” and query; the AI is asked, the document stays as it was.
           onItemClick: () => current.current.animationRequest?.request(editor),
         }] : []), ...current.current.nodeViews?.slashItems?.(editor) ?? [], {
+          title: t.fold, subtext: t.foldHint, aliases: slashAliases('foldAliases'), group: t.document, icon: <PmIcon name="chevron-right" />,
+          onItemClick: () => {
+            const fold = insertOrUpdateBlockForSlashMenu(editor, { type: 'presmiumContainer', props: { fold: 'closed' }, children: [{ type: 'paragraph' }] })
+            const first = editor.getBlock(fold.id)?.children[0]
+            if (first) editor.setTextCursorPosition(first)
+          },
+        }, {
           title: t.page, aliases: slashAliases('pageAliases'), group: t.document,
           // As with the page bar's +, the new page's default title is selected: the author's next words name it.
           onItemClick: () => {
@@ -257,7 +266,15 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
             editor.transact(transaction => transaction.setSelection(TextSelection.create(transaction.doc, title.from, title.to)).scrollIntoView())
             editor.focus()
           },
-        }], query); slashBlocksOnly.current = offered.blocksOnly; return offered.items }} />
+        }].filter(item => !(parent && (item.title === t.page || (item.title === t.fold && parent.type !== 'presmiumContainer')))), query)
+          slashBlocksOnly.current = offered.blocksOnly
+          // Exact shortcuts take precedence over BlockNote's similarly named toggle headings.
+          if (slashAliases('foldAliases').includes(query.toLowerCase())) {
+            const index = offered.items.findIndex(item => item.title === t.fold)
+            if (index > 0) offered.items.unshift(...offered.items.splice(index, 1))
+          }
+          return offered.items
+        }} />
         {props.nodeViews?.editorChildren?.(editor)}
         {props.children}
         </CommentProvider></BlockNoteViewEditor>
