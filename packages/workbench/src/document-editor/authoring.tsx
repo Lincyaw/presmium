@@ -131,13 +131,29 @@ function FoldItem() {
   if (!block || block.type === 'presmiumPage') return null
   const parent = editor.getParentBlock(block.id)
   if (parent && parent.type !== 'presmiumContainer') return null
-  const unwrap = block.type === 'presmiumContainer' && block.props.fold !== 'none'
-  return <Components.Generic.Menu.Item className="bn-menu-item" onClick={() => {
-    const current = editor.getBlock(block.id)
-    if (!current) return
-    if (unwrap) editor.replaceBlocks([current], current.children.length ? current.children : [{ type: 'paragraph' }])
-    else editor.replaceBlocks([current], [{ type: 'presmiumContainer', props: { fold: 'closed' }, children: [current] }])
-  }}>{unwrap ? t.unwrap : t.wrap}</Components.Generic.Menu.Item>
+  const Item = Components.Generic.Menu.Item
+  if (block.type === 'presmiumContainer' && block.props.fold !== 'none') {
+    const open = block.props.fold === 'open'
+    return <>
+      <Item className="bn-menu-item" onClick={() => editor.updateBlock(block.id, { type: 'presmiumContainer', props: { fold: open ? 'closed' : 'open' } })}>
+        {open ? t.initiallyClosed : t.initiallyOpen}
+      </Item>
+      <Item className="bn-menu-item" onClick={() => {
+        const current = editor.getBlock(block.id)
+        if (current) editor.replaceBlocks([current], current.children.length ? current.children : [{ type: 'paragraph' }])
+      }}>{t.unwrap}</Item>
+    </>
+  }
+  // Only group siblings. Keep page boundaries and nested selections intact.
+  const selected = editor.getSelection()?.blocks ?? []
+  const group = selected.length > 1 && selected.some(item => item.id === block.id)
+  if (group && selected.some(item => item.type === 'presmiumPage' || editor.getParentBlock(item)?.id !== parent?.id)) return null
+  return <Item className="bn-menu-item" onClick={() => {
+    const ids = group ? selected.map(item => item.id) : [block.id]
+    const children = ids.flatMap(id => editor.getBlock(id) ?? [])
+    if (children.length !== ids.length) return
+    editor.replaceBlocks(children, [{ type: 'presmiumContainer', props: { fold: 'closed' }, children }])
+  }}>{t.wrap}</Item>
 }
 
 function DocumentDragHandleMenu() {

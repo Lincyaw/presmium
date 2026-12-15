@@ -250,8 +250,9 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
           title: t.fold, subtext: t.foldHint, aliases: slashAliases('foldAliases'), group: t.document, icon: <PmIcon name="chevron-right" />,
           onItemClick: () => {
             const fold = insertOrUpdateBlockForSlashMenu(editor, { type: 'presmiumContainer', props: { fold: 'closed' }, children: [{ type: 'paragraph' }] })
-            const first = editor.getBlock(fold.id)?.children[0]
-            if (first) editor.setTextCursorPosition(first)
+            requestAnimationFrame(() => {
+              editor.domElement?.querySelector<HTMLInputElement>(`[data-id="${CSS.escape(fold.id)}"] .pm-ui-disclosure__title`)?.focus()
+            })
           },
         }, {
           title: t.page, aliases: slashAliases('pageAliases'), group: t.document,

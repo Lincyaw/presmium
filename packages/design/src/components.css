@@ -3353,3 +3353,54 @@ button.pm-ui-account-row { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .pm-ui-agent-steps [data-state='running'] > span { animation: pm-ui-agent-breathe var(--pm-duration-pulse) var(--pm-ease) infinite; }
 }
+
+/* A disclosure is a line of document text. In the editor the marker and title are separate targets. */
+.pm-ui-disclosure {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  width: 100%;
+  font-weight: var(--pm-weight-medium);
+  overflow-wrap: anywhere;
+}
+summary.pm-ui-disclosure { cursor: pointer; list-style: none; }
+summary.pm-ui-disclosure::-webkit-details-marker { display: none; }
+.pm-ui-disclosure__toggle,
+summary.pm-ui-disclosure::before {
+  flex: none;
+  width: var(--pm-space-6);
+  height: var(--pm-space-6);
+  color: var(--pm-color-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pm-radius-small);
+  padding: 0;
+  cursor: pointer;
+  align-self: flex-start;
+}
+.pm-ui-disclosure__toggle { display: grid; place-items: center; }
+.pm-ui-disclosure__toggle::before,
+summary.pm-ui-disclosure::before {
+  content: '';
+  background: currentColor;
+  clip-path: polygon(34% 24%, 77% 50%, 34% 76%);
+}
+.pm-ui-disclosure__toggle::before { width: 100%; height: 100%; }
+.pm-ui-disclosure__toggle[aria-expanded=true]::before,
+.pm-ui-fold[open] > summary.pm-ui-disclosure::before { transform: rotate(90deg); }
+.pm-ui-disclosure__toggle:hover { background: var(--pm-color-hover); color: inherit; }
+.pm-ui-disclosure__toggle:focus-visible { outline: var(--pm-size-hairline) solid var(--pm-color-accent); }
+.pm-ui-disclosure__title {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.pm-ui-disclosure__title::placeholder { color: var(--pm-color-muted); }
+.pm-ui-disclosure__title:focus-visible { caret-color: var(--pm-color-accent); }
+.pm-ui-fold > .pm-layout-stack { margin-inline-start: var(--pm-space-6); margin-block-start: var(--pm-space-1); }

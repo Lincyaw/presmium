@@ -23,7 +23,7 @@ function LayoutStack({ title, defaultOpen, children }: ContentLayoutProps & { de
   if (defaultOpen === undefined) return h(PmStack, { title }, children)
   const label = title?.trim() || t.details
   if (printed) return h(PmStack, { title: label }, children)
-  return h('details', { open: defaultOpen }, h('summary', null, label), h(PmStack, null, children))
+  return h('details', { className: 'pm-ui-fold', open: defaultOpen }, h('summary', { className: 'pm-ui-disclosure' }, label), h(PmStack, null, children))
 }
 
 /** Layout nodes are part of the document runtime and need no separately installed plugin. */

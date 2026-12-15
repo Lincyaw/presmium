@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BlockNoteSchema, createBlockSpec, defaultBlockSpecs, defaultInlineContentSpecs, defaultStyleSpecs } from '@blocknote/core'
 import type { Block, BlockNoteEditor, PartialBlock, StyleConfig, StyleSpec } from '@blocknote/core'
@@ -8,7 +8,6 @@ import { DOCUMENT_IMAGE_MEDIA_TYPES } from '@lincyaw/kernel'
 import type { ReferenceTarget } from '@lincyaw/kernel'
 import { tableIdentityExtension } from './table-identities.ts'
 import { documentColorStyles } from './colors.ts'
-import { PmButton, PmIconButton, PmInput } from '../components.tsx'
 import { DOCUMENT_EDITOR_MESSAGES } from './messages.ts'
 import { DOCUMENT_EDITOR_LOCALE, mathBlock, mathInline } from './math.tsx'
 
@@ -67,18 +66,37 @@ const container = createReactBlockSpec({
     const t = DOCUMENT_EDITOR_MESSAGES[useContext(DOCUMENT_EDITOR_LOCALE)]
     const { title, fold } = block.props
     const [expanded, setExpanded] = useState(editor.isEditable || fold === 'open')
+    // Indenting a sibling or following a link can place the caret inside a closed group.
+    useEffect(() => {
+      if (expanded || fold === 'none' || !editor.isEditable) return
+      return editor.onSelectionChange(() => {
+        const { $head } = editor.prosemirrorState.selection
+        for (let depth = $head.depth - 1; depth > 0; depth--) {
+          if ($head.node(depth).attrs.id === block.id) {
+            setExpanded(true)
+            break
+          }
+        }
+      })
+    }, [editor, block.id, expanded, fold])
     if (fold === 'none') return <div className="pm-document-editor__container-label" contentEditable={false}>{title || block.props.layout}</div>
-    return <div className="pm-document-editor__fold" contentEditable={false} data-expanded={expanded}>
-      <PmIconButton small icon={expanded ? 'chevron-down' : 'chevron-right'} label={expanded ? t.collapse : t.expand}
+    return <div className="pm-ui-disclosure" contentEditable={false} data-expanded={expanded}>
+      <button type="button" className="pm-ui-disclosure__toggle" aria-label={expanded ? t.collapse : t.expand}
         aria-expanded={expanded} onClick={() => setExpanded(!expanded)} />
-      {editor.isEditable ? <>
-        <PmInput labelHidden label={t.foldTitle} placeholder={t.details} value={title} onKeyDown={event => event.stopPropagation()}
-          onChange={event => editor.updateBlock(block, { props: { title: event.target.value } })} />
-        <PmButton small variant="ghost" aria-pressed={fold === 'open'}
-          onClick={() => editor.updateBlock(block, { props: { fold: fold === 'open' ? 'closed' : 'open' } })}>
-          {fold === 'open' ? t.initiallyOpen : t.initiallyClosed}
-        </PmButton>
-      </> : title || t.details}
+      {editor.isEditable ? <input className="pm-ui-disclosure__title" aria-label={t.foldTitle} placeholder={t.details}
+        value={title} onChange={event => editor.updateBlock(block, { props: { title: event.target.value } })}
+        onKeyDown={event => {
+          event.stopPropagation()
+          if (event.nativeEvent.isComposing || event.key !== 'Enter') return
+          event.preventDefault()
+          setExpanded(true)
+          // An empty partial block uses the document schema’s default paragraph.
+          const child = block.children[0] ?? editor.updateBlock(block, { children: [{}] }).children[0]
+          if (child) requestAnimationFrame(() => {
+            editor.setTextCursorPosition(child, 'start')
+            editor.focus()
+          })
+        }} /> : title || t.details}
     </div>
   },
 })()

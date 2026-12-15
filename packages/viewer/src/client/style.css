@@ -405,14 +405,14 @@
   margin: 0 0 0.5rem 1.5rem;
 }
 
-.pm-block details {
+.pm-block details:not(.pm-ui-fold) {
   margin: 1rem 0;
   padding: 0.25rem 1rem;
   border: var(--pm-size-hairline) solid var(--pm-c-border);
   border-radius: 0.25rem;
 }
 
-.pm-block summary {
+.pm-block summary:not(.pm-ui-disclosure) {
   font-weight: 600;
   cursor: pointer;
 }
