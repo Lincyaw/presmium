@@ -288,6 +288,22 @@ export class DocumentBindings {
     }
   }
 
+  /** Keep the on-disk workspace, selection and tool identities for the next pre-step. */
+  async sleepCandidate(agent: DshAgent, stillIdle: () => boolean): Promise<boolean> {
+    return this.serializeCandidate(agent, async () => {
+      const id = this.rootSessionOf(agent)
+      const candidate = this.#candidates.get(id)
+      if (this.#closed || !candidate || !stillIdle()) return false
+      const { idle } = await (await candidate).requestJson<{ idle: boolean }>(`${WORKSPACE_ROUTES}candidate-idle`, { signal: AbortSignal.timeout(5000) })
+      if (!idle || this.#closed || !stillIdle() || this.#candidates.get(id) !== candidate) return false
+      for (const owner of this.#candidateOwners.get(id) ?? []) {
+        if (this.#syncing.has(owner) || this.#bound.get(owner)?.preparedCalls?.size) return false
+      }
+      await this.retireCandidate(agent)
+      return true
+    })
+  }
+
   async retireCandidate(agent: DshAgent): Promise<void> {
     const id = this.rootSessionOf(agent)
     for (const owner of this.#candidateOwners.get(id) ?? [agent.session.id]) await this.unbind(owner, false)

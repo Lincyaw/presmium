@@ -36,9 +36,12 @@ export class CompileSession {
     if (this.#latest) return Promise.resolve(this.#latest)
     if (!this.#first) {
       const first = this.recompile()
-      first.catch(() => {
+      // Deduplicate concurrent opens only. A settled promise would pin the original
+      // compilation even after many subsequent revisions replaced #latest.
+      const release = () => {
         if (this.#first === first) this.#first = undefined
-      })
+      }
+      void first.then(release, release)
       this.#first = first
     }
     return this.#first

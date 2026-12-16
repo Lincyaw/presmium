@@ -3,10 +3,13 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { ChildProcess } from 'node:child_process'
-import { findWorkspaceRoot, WORKSPACE_CONFIG } from '@lincyaw/compiler'
+import { findWorkspaceRoot, WORKSPACE_CONFIG } from '@lincyaw/compiler/locations'
 import { compareServiceVersion, findWorkspaceServiceState, readServiceState, serveStateDir, SERVICE_VERSION, ServiceUpgradeError, spawnInteractiveNode, upgradeWorkspaceService } from '@lincyaw/kernel/node'
 import type { ApprovalKind } from '@lincyaw/kernel'
 import type { ServiceState } from '@lincyaw/kernel/node'
+import { createJiti } from 'jiti'
+import { errorMessage } from '@lincyaw/kernel'
+import { resolveInstalled } from './installation.ts'
 import { CLI_MESSAGES, systemLocale } from './messages.ts'
 
 interface WorkspaceTarget { mcp: string, token: string, pid: number }
@@ -100,4 +103,18 @@ export function mcpWorkspaceSession(bundled: string) {
     },
     close,
   }
+}
+
+export async function runMcpCommand(argv: string[], bundled: string): Promise<number> {
+  const entry = resolveInstalled('@lincyaw/mcp/cli', bundled)
+  if (!entry) {
+    process.stderr.write(`${CLI_MESSAGES[systemLocale()].mcpMissing}\n`)
+    return 2
+  }
+  console.log = console.info = console.debug = console.error
+  const workspace = mcpWorkspaceSession(bundled)
+  const { main: mcpMain } = await createJiti(import.meta.url).import<{ main(argv: string[], options: { bundled: string, startWorkspace: typeof workspace.startWorkspace, locateWorkspace: typeof workspace.locateWorkspace }): Promise<number | undefined> }>(entry)
+  try { return await mcpMain(argv, { bundled, startWorkspace: workspace.startWorkspace, locateWorkspace: workspace.locateWorkspace }) ?? 0 }
+  catch (error) { process.stderr.write(`presmium: ${errorMessage(error)}\n`); return 2 }
+  finally { await workspace.close() }
 }

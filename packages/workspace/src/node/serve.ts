@@ -78,6 +78,7 @@ export interface ServeOptions {
   signal?: AbortSignal
   /** A CLI host ends its process after a graceful upgrade; stdio relays remain separate. */
   onUpgrade?(version: string): void
+  idle?: { ms: number, stop(): void }
 }
 
 export interface WorkspaceServer {
@@ -360,7 +361,7 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
   const ready = new Promise<void>(resolve => started = resolve)
 
   const serverHost: ServerHost = {
-    beginOperation: route => route?.plugin === WORKSPACE_ID && route.path === 'host-upgrade' ? () => {} : activity.begin(),
+    beginOperation: route => route?.plugin === WORKSPACE_ID && (route.path === 'host-upgrade' || route.path === 'candidate-idle') ? () => {} : activity.begin(),
     agentActivity: agentActivity.service,
     workspaceRoot: root,
     get authoring() { return documentEditor },
@@ -449,7 +450,16 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
   }
 
   const stateFile = join(stateDir, 'server.json')
+  const busy = () => locks.holder('') !== undefined || jobs.list().some(job => job.state === 'running' || job.state === 'queued')
+    || transcriptions?.busy() || voiceAuthoring?.busy() || audioAuthoring?.busy() || imageAuthoring?.busy()
+  const idle = options.idle
   server = await startServer({
+    ...idle ? { idle: { ms: idle.ms, stop() {
+      if (!site || busy() || !activity.quiesce()) return false
+      removeServiceState(stateFile)
+      idle.stop()
+      return true
+    } } } : {},
     mode: 'serve',
     listenAddress: options.listenAddress,
     port: options.port,
@@ -542,6 +552,7 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
       workbench,
       jobs,
       previewOrigins: preview.origins,
+      ...env.PRESMIUM_AGENT_CANDIDATE === '1' ? { candidateIdle: () => !busy() && !activity.busy() } : {},
       hostUpgrade: hostUpgradeRoute(locks, jobs, () => !transcriptions?.busy() && !voiceAuthoring?.busy() && !audioAuthoring?.busy() && !imageAuthoring?.busy() && activity.quiesce(), version => options.onUpgrade?.(version)),
       ...launcherToken ? { launcherToken } : {},
   }

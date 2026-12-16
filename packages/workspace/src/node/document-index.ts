@@ -54,13 +54,11 @@ export interface IndexEntry {
   excerpt: string
   pageExcerpts: Map<SectionId, string>
   steps: number
-  /** Lowercase search text: the title, then everything (for a quick test), then page titles and blocks. */
-  search: { title: string, all: string, pages: { id: SectionId, title: string, lower: string }[], blocks: { id: BlockId, section?: SectionId, text: string, lower: string }[] }
+  /** Keep searchable fields once, without a second concatenated copy of the entire document. */
+  search: { title: string, pages: { id: SectionId, title: string, lower: string }[], blocks: { id: BlockId, section?: SectionId, text: string, lower: string }[] }
   schemaVersion: unknown
   /** What a client's tree shows of it; a change of this is a change of the tree. */
   treeKey: string
-  /** What references to it show; a change of this can make other documents' fallbacks outdated. */
-  titleKey: string
 }
 
 export interface TrashedEntry extends IndexEntry { record: TrashRecord }
@@ -84,10 +82,16 @@ function indexEntry(document: PresmiumDocument, dir: string): IndexEntry {
     id: document.id, dir, title, placement: document.placement, sites, pages, blocks, schemaVersion: document.schemaVersion,
     excerpt: targetExcerpt(document, {}), pageExcerpts,
     steps: document.sectionOrder.reduce((sum, section) => sum + (document.sections[section]?.stepOrder.length ?? 0), 0),
-    search: { title: title.toLowerCase(), all: [title, ...text.pages.map(page => page.title), ...text.blocks.map(block => block.text)].join('\n').toLowerCase(), pages: searchPages, blocks: searchBlocks },
+    search: { title: title.toLowerCase(), pages: searchPages, blocks: searchBlocks },
     treeKey: JSON.stringify([document.id, title, document.placement?.parent ?? null, document.placement?.rank ?? '', dir]),
-    titleKey: JSON.stringify([title, [...pages], [...blocks]]),
   }
+}
+
+/** Compare reference labels directly. Their order does not affect a reference by ID. */
+function sameLabels(before: Map<string, string>, after: Map<string, string>): boolean {
+  if (before.size !== after.size) return false
+  for (const [key, label] of before) if (after.get(key) !== label) return false
+  return true
 }
 
 function parseDocument(text: string): PresmiumDocument | undefined {
@@ -357,7 +361,8 @@ export class DocumentIndex {
     const treeChanged = !before || structural || trashChanged || changes.some(change => change.before?.treeKey !== change.after?.treeKey)
     if (treeChanged) this.#derived = this.#derive()
     else for (const change of changes) if (change.before && change.after) this.#replace(before, change.before, change.after)
-    const titleChanged = changes.flatMap(change => change.after && change.before?.titleKey !== change.after.titleKey ? [change.after.id] : [])
+    const titleChanged = before && this.#titleListeners.size ? changes.flatMap(({ before, after }) =>
+      after && (!before || before.title !== after.title || !sameLabels(before.pages, after.pages) || !sameLabels(before.blocks, after.blocks)) ? [after.id] : []) : []
     if (before && treeChanged) for (const listener of [...this.#listeners]) listener()
     if (before && titleChanged.length) for (const listener of [...this.#titleListeners]) listener(titleChanged)
     if (before && this.#attentionListeners.size) {
@@ -537,7 +542,7 @@ export class DocumentIndex {
     for (const id of order) {
       if (hits.length >= limit) break
       const entry = documents.get(id)
-      if (!entry || titled.has(id) || !entry.search.all.includes(q)) continue
+      if (!entry || titled.has(id)) continue
       const page = entry.search.pages.find(page => page.lower.includes(q))
       const block = page ? undefined : entry.search.blocks.find(block => block.lower.includes(q))
       if (!page && !block) continue

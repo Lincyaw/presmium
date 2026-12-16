@@ -60,7 +60,7 @@ export async function main(argv: string[], options: MainOptions = {}): Promise<n
   // plugins in this installation when the project does not install them.
   process.env[INSTALLATION_VARIABLE] = bundled
   if (argv[0] === 'studio') return runStudioCommand(argv.slice(1), bundled, options.bin ?? PRESMIUM_BIN)
-  if (argv[0] === 'mcp') return runMcpCommand(argv.slice(1), bundled)
+  if (argv[0] === 'mcp') return (await import('./mcp-workspace.ts')).runMcpCommand(argv.slice(1), bundled)
   if (argv[0] === 'import') return runImportCommand(argv.slice(1))
   if (argv[0] === 'migrate') return (await import('./migrate.ts')).runMigrateCommand(argv.slice(1), t)
   if (argv[0] === 'voiceover') return runVoiceoverCommand(argv.slice(1), bundled)
@@ -279,6 +279,7 @@ async function runServeCommand(command: Command, bundled: string): Promise<numbe
   try {
     const started = await serveWorkspace({
       dir: command.entry,
+      ...parentPipe ? { idle: { ms: 300_000, stop: quit } } : {},
       listenAddress: command.listenAddress,
       port: command.port,
       ...command.operatorDir ? { operatorDir: resolve(command.operatorDir) } : {},
@@ -506,21 +507,6 @@ async function runStudioCommand(argv: string[], bundled: string, presmiumBin: st
 }
 
 /** MCP on stdio, from the installed `@lincyaw/mcp`; stdout carries only its messages. */
-async function runMcpCommand(argv: string[], bundled: string): Promise<number> {
-  const entry = resolveInstalled('@lincyaw/mcp/cli', bundled)
-  if (!entry) {
-    process.stderr.write(`${t.mcpMissing}\n`)
-    return 2
-  }
-  console.log = console.info = console.debug = console.error
-  const { mcpWorkspaceSession } = await import('./mcp-workspace.ts')
-  const workspace = mcpWorkspaceSession(bundled)
-  const { main: mcpMain } = await createJiti(import.meta.url).import<{ main(argv: string[], options: { bundled: string, startWorkspace: typeof workspace.startWorkspace, locateWorkspace: typeof workspace.locateWorkspace }): Promise<number | undefined> }>(entry)
-  try { return await mcpMain(argv, { bundled, startWorkspace: workspace.startWorkspace, locateWorkspace: workspace.locateWorkspace }) ?? 0 }
-  catch (error) { return fail(errorMessage(error), 2) }
-  finally { await workspace.close() }
-}
-
 async function networkLines(listenAddress: string | undefined, url: string): Promise<string> {
   const { isAnyAddress, isLoopback } = await import('@lincyaw/server')
   if (!listenAddress || isLoopback(listenAddress)) return ''

@@ -38,6 +38,7 @@ export async function main(argv: string[], options: MainOptions = {}): Promise<n
     const { main } = await createJiti(import.meta.url).import<{ main(argv: string[]): Promise<number> }>(entry)
     return main(argv.slice(1))
   }
+  if (argv[0] === 'mcp') return (await import('./mcp-workspace.ts')).runMcpCommand(argv.slice(1), bundled)
   if (argv[0] === 'skills') return (await import('@lincyaw/skills')).main(argv.slice(1))
   if (argv[0] !== 'studio') return (await import('./cli.ts')).main(argv, options)
   let entry: string

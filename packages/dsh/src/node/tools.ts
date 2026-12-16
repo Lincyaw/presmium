@@ -142,9 +142,44 @@ export function apply(ctx: DshContext): void {
     calls?.delete(exec.token)
     await prepared?.native?.close()
   })
-  const live = new WeakSet<DshAgent>()
+  const live = new Set<DshAgent>()
+  const idleSince = new Map<DshAgent, number>()
   const selections = new WeakMap<DshAgent, () => void>()
   const registered = new WeakMap<DshAgent, { binding?: DocumentBinding, tools?: ListedTool[], catalog: ListedTool[], stop?: () => void, dispose: (() => void)[] }>()
+  // A root and all of its subagents share a process. Never evict it for one idle sibling.
+  const sweep = async () => {
+    const bindings = ctx.presmium.bindings
+    const roots = new Set<string>()
+    for (const agent of idleSince.keys()) {
+      const root = bindings.rootSessionOf(agent)
+      if (roots.has(root)) continue
+      roots.add(root)
+      const members = () => [...live].filter(member => bindings.rootSessionOf(member) === root)
+      const idle = () => live.has(agent) && members().every(member =>
+        member.status === 'idle' && (idleSince.get(member) ?? Infinity) <= Date.now() - 120_000)
+      if (!idle()) continue
+      try {
+        if (!await bindings.sleepCandidate(agent, idle)) continue
+        for (const member of members()) {
+          if (bindings.bindingOf(member)) continue
+          idleSince.delete(member)
+          const prior = registered.get(member)
+          prior?.stop?.()
+          // DSH admits tool identities before pre-step. Retain the schema until rebind.
+          if (prior) registered.set(member, { catalog: prior.catalog, tools: prior.tools, dispose: prior.dispose })
+        }
+      } catch (error) { ctx.logger?.('presmium')?.warn(errorMessage(error)) }
+    }
+  }
+  ctx.effect(() => {
+    let sweeping = false
+    const timer = setInterval(() => {
+      if (sweeping || !idleSince.size) return
+      sweeping = true
+      void sweep().finally(() => { sweeping = false })
+    }, 15_000).unref()
+    return () => { clearInterval(timer); live.clear(); idleSince.clear() }
+  })
   const install = (agent: DshAgent, binding: DocumentBinding | undefined) => {
     if (!live.has(agent) || ctx.presmium.bindings.bindingOf(agent) !== binding) return
     const previous = registered.get(agent)
@@ -169,6 +204,7 @@ export function apply(ctx: DshContext): void {
     const binding = await ctx.presmium.bindings.syncBinding(agent)
     if (binding?.toolChanges.error) await binding.toolChanges.refresh()
     install(agent, binding)
+    if (live.has(agent) && agent.status === 'idle') idleSince.set(agent, Date.now())
   }
   ctx.on('agent/created', async ({ agent }: { agent: DshAgent }) => {
     live.add(agent)
@@ -178,6 +214,7 @@ export function apply(ctx: DshContext): void {
   })
   ctx.on('agent/disposed', async ({ agent }: { agent: DshAgent }) => {
     live.delete(agent)
+    idleSince.delete(agent)
     selections.get(agent)?.(); selections.delete(agent)
     const previous = registered.get(agent)
     registered.delete(agent)
@@ -195,6 +232,10 @@ export function apply(ctx: DshContext): void {
     return next()
   })
   ctx.on('agent/status', ({ agent, status }: { agent: DshAgent, status: DshAgent['status'] }) => {
-    if (status === 'idle') install(agent, ctx.presmium.bindings.bindingOf(agent))
+    if (!live.has(agent)) return
+    if (status === 'idle') {
+      idleSince.set(agent, Date.now())
+      install(agent, ctx.presmium.bindings.bindingOf(agent))
+    } else idleSince.delete(agent)
   })
 }

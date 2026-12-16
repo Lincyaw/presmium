@@ -3,12 +3,19 @@ import type { DocumentIssue, PresmiumDocument } from '@lincyaw/kernel'
 
 /** How many recently checked document texts are remembered. */
 const REMEMBERED = 16
+const MAX_CHARS = 2 * 1024 * 1024
+let retained = 0
 const remembered = new Map<string, { valid: boolean, issues: DocumentIssue[] }>()
 
 function remember(text: string, valid: boolean, issues: DocumentIssue[]): void {
-  remembered.delete(text)
+  if (text.length > MAX_CHARS) return
+  if (!remembered.delete(text)) retained += text.length
   remembered.set(text, { valid, issues })
-  while (remembered.size > REMEMBERED) remembered.delete(remembered.keys().next().value!)
+  while (remembered.size > REMEMBERED || retained > MAX_CHARS) {
+    const oldest = remembered.keys().next().value!
+    retained -= oldest.length
+    remembered.delete(oldest)
+  }
 }
 
 /**

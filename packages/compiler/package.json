@@ -24,6 +24,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./locations": "./src/locations.ts",
     "./migrate": "./src/migrate.ts"
   },
   "files": [

@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, statSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
 import { ANCHOR_LOCK_PATH, AnchorLock, DEFAULT_LANG, IR_VERSION, PROCESS_SANDBOX, createAnchorResolverRegistry, docBlocks, environmentExecutor, errorMessage, failedRun, fnv1a64, isRecord, productionAssetIds, validateDocument } from '@lincyaw/kernel'
@@ -20,7 +20,7 @@ import { checkLinks } from './links.ts'
 import { pluginLogger } from './logging.ts'
 import { NodeServices } from './node-services.ts'
 import { lowerDocument } from './document-lowering.ts'
-import { DECK_ENTRY } from './paths.ts'
+import { DECK_ENTRY, resolveEntry } from './paths.ts'
 import { currentPluginName, DECK_PLUGIN, directoryComponents, isRetiredPlugin, listedPlugins, loadOperatorPlugins, loadPlugins, pluginId } from './plugins.ts'
 import type { LoadedPlugin, PluginProblem, PluginSources } from './plugins.ts'
 import { resolveReferences } from './references.ts'
@@ -33,7 +33,7 @@ import { embeddedPlugins, workspaceLinks } from './document-links.ts'
 import type { DocumentLinks } from './document-links.ts'
 import type { OperatorSettings } from './workspace-settings.ts'
 
-export { DECK_ENTRY }
+export { DECK_ENTRY, resolveEntry }
 
 const BUILTIN_RENDERERS = ['web', 'slides', 'notebook']
 
@@ -114,13 +114,6 @@ export interface DocumentNodeServices {
   source: CanonicalSource
   findings: Finding[]
   service<T>(token: ServiceToken<T>): T | undefined
-}
-
-export function resolveEntry(deck: string): string {
-  const path = resolve(deck)
-  const entry = existsSync(path) && statSync(path).isDirectory() ? join(path, DECK_ENTRY) : path
-  if (basename(entry) !== DECK_ENTRY) throw new Error(`The document entry is ${DECK_ENTRY}; migrate the old source before compiling.`)
-  return entry
 }
 
 interface Workspace {

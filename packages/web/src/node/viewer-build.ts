@@ -13,26 +13,11 @@ export type ViewerBuildRequest =
   | { kind: 'app', cacheDir: string, plugins: AppPlugin[] }
   | { kind: 'document', input: DocumentBundleInput }
 
-// Kept for the next build a while, then gone (a build holds much memory).
-const IDLE_MS = 30_000
-let running = 0
-let idle: ReturnType<typeof setTimeout> | undefined
-const rest = () => {
-  clearTimeout(idle)
-  if (running === 0) idle = setTimeout(() => process.exit(0), IDLE_MS)
-}
-
 process.on('message', ({ id, ...request }: ViewerBuildRequest & { id: number }) => {
-  running++
-  clearTimeout(idle)
   const building = request.kind === 'app' ? buildViewerApp(request.cacheDir, request.plugins) : buildDocumentBundle(request.input)
   building.then(
-    result => process.send!({ id, ok: true, result }),
-    (error: unknown) => process.send!({ id, ok: false, error: errorMessage(error) }),
-  ).finally(() => {
-    running--
-    rest()
-  })
+    result => process.send!({ id, ok: true, result, rss: process.memoryUsage.rss() }),
+    (error: unknown) => process.send!({ id, ok: false, error: errorMessage(error), rss: process.memoryUsage.rss() }),
+  )
 })
 process.on('disconnect', () => process.exit(0))
-rest()

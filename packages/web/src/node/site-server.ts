@@ -118,6 +118,7 @@ interface DocumentState {
   timer?: ReturnType<typeof setTimeout>
   /** The published IR of each form and language (`slides:`, `web:` the document's own, `web:<lang>` a translation's). */
   published: Map<string, Published>
+  expiry?: NodeJS.Timeout
   caches: Map<Form, PublicationCache>
   listeners: Set<{ res: ServerResponse, app: string, lang: string, form: Form }>
   assets?: Promise<RuntimeAssets[]>
@@ -148,17 +149,27 @@ interface BuildWorker {
 function createBuildWorker(): BuildWorker {
   let child: ChildProcess | undefined
   let serial = 0
+  let idle: NodeJS.Timeout | undefined
   const waiting = new Map<number, { resolve(value: unknown): void, reject(error: Error): void }>()
   const start = () => {
     const spawned = spawnInteractiveNode(BUILD_SCRIPT, [], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] })
-    spawned.on('message', ({ id, ok, result, error }: { id: number, ok: boolean, result?: unknown, error?: string }) => {
+    spawned.on('message', ({ id, ok, result, error, rss }: { id: number, ok: boolean, rss: number, result?: unknown, error?: string }) => {
+      if (child !== spawned) return
       const answer = waiting.get(id)
       waiting.delete(id)
+      // Only the sender knows whether another request is already in flight over IPC.
+      if (!waiting.size) idle = setTimeout(() => {
+        if (child !== spawned || waiting.size) return
+        child = undefined
+        if (spawned.connected) spawned.disconnect()
+      }, rss >= 512 * 1024 * 1024 ? 250 : 10_000).unref()
       if (ok) answer?.resolve(result)
       else answer?.reject(new Error(error))
     })
     spawned.once('exit', (code) => {
-      if (child === spawned) child = undefined
+      if (child !== spawned) return
+      clearTimeout(idle)
+      child = undefined
       for (const answer of waiting.values()) answer.reject(new Error(`the viewer's build process exited with code ${code}`))
       waiting.clear()
     })
@@ -167,6 +178,7 @@ function createBuildWorker(): BuildWorker {
   }
   return {
     run<T>(request: ViewerBuildRequest) {
+      clearTimeout(idle)
       const worker = child ??= start()
       const id = ++serial
       return new Promise<T>((resolve, reject) => {
@@ -175,6 +187,7 @@ function createBuildWorker(): BuildWorker {
       })
     },
     close() {
+      clearTimeout(idle)
       child?.kill()
     },
   }
@@ -437,10 +450,22 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
   /** A document's cover for the home page's cards, published where its pages' files are. */
   const coverOf = (dir: string, location: string) => publishedCover(ctx, join(ctx.workspaceRoot, dir, DOCUMENT_ENTRY), location, join(options.workDir, 'media', segment(dir)), documentBase(base, dir))
 
+  // Published views include serialized JSON, transformed sections and search data.
+  // Keep the diff baseline while a preview listens, then let a later visit rebuild it.
+  const expireViews = (state: DocumentState) => {
+    clearTimeout(state.expiry)
+    if (closed || state.listeners.size) return
+    state.expiry = setTimeout(() => {
+      state.published.clear()
+      state.caches.clear()
+    }, 30_000).unref()
+  }
+
   /** The document's IR in a form and language as its pages read it: published, its files below its site path. */
   const published = (dir: string, doc: IRDocument, lang = '', form: Form = 'web', unfiltered = false): Published => {
     const state = stateOf(dir)
     const key = `${unfiltered ? 'block' : form}:${lang}`
+    expireViews(state)
     const known = state.published.get(key)
     if (known?.source === doc) return known
     const own = options.context(dir, doc)
@@ -619,11 +644,13 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     res.write('retry: 1000\n\n')
     // A page of an app whose code has since changed reloads to the current one.
     if (outdated.has(listener.app)) res.write('event: reload\ndata: {}\n\n')
+    clearTimeout(state.expiry)
     state.listeners.add(listener)
     const keepalive = setInterval(() => res.write(': keepalive\n\n'), KEEPALIVE_MS)
     req.on('close', () => {
       clearInterval(keepalive)
       state.listeners.delete(listener)
+      expireViews(state)
     })
   }
 
@@ -851,6 +878,7 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
       worker.close()
       for (const state of states.values()) {
         state.watcher?.close()
+        clearTimeout(state.expiry)
         clearTimeout(state.timer)
         for (const { res } of state.listeners) res.end()
         state.listeners.clear()

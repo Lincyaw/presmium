@@ -29,6 +29,8 @@ function isMcp(path: string): boolean {
 }
 
 export interface ServerOptions {
+  /** Auto-started hosts only. Streaming responses and upgraded sockets keep the host awake. */
+  idle?: { ms: number, stop(): boolean }
   mode: 'dev' | 'serve'
   listenAddress?: string
   port?: number
@@ -285,8 +287,27 @@ export async function startServer(options: ServerOptions): Promise<PresmiumServe
   const proxy = createProxy()
   const http = nodeServer({ decide, decideUpgrade, fetch: handle, proxy })
   const mcpListeners = new Set<() => Promise<void>>()
+  const idle = options.idle
+  let idleTimer: NodeJS.Timeout | undefined
+  if (idle) {
+    let active = 0
+    const arm = () => {
+      idleTimer = setTimeout(() => {
+        if (!closing && !active && (mcpListeners.size || !idle.stop())) arm()
+      }, idle.ms).unref()
+    }
+    const begin = () => {
+      clearTimeout(idleTimer)
+      active++
+      return () => { if (!--active && !closing) arm() }
+    }
+    http.server.on('request', (_, response) => response.once('close', begin()))
+    http.server.on('upgrade', (_, socket) => socket.once('close', begin()))
+    arm()
+  }
   let closing: Promise<void> | undefined
   const close = (): Promise<void> => closing ??= Promise.resolve().then(async () => {
+    clearTimeout(idleTimer)
     await Promise.all([...mcpListeners].map(close => close().catch(error => log.error(`MCP listener failed to close: ${errorMessage(error)}`))))
     if (options.stateFile) removeServiceState(options.stateFile)
     mounts.stop()

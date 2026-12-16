@@ -8,6 +8,7 @@ export function createHostActivity() {
       let finished = false
       return () => { if (!finished) { finished = true; active-- } }
     },
+    busy: () => active > 0 || stopped,
     quiesce(): boolean {
       if (active) return false
       stopped = true

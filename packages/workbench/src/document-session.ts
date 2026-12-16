@@ -173,7 +173,12 @@ export class DocumentSession {
     this.#active = directory
     this.#unsubscribe?.()
     const cached = this.#slots.get(directory)
-    if (cached) { cached.read++; cached.state = { ...cached.state, loading: true } }
+    if (cached) {
+      this.#slots.delete(directory)
+      this.#slots.set(directory, cached)
+      cached.read++
+      cached.state = { ...cached.state, loading: true }
+    }
     this.#changed(cached ? { ...cached.state } : { directory, loading: true, dirty: false, saving: false, restored: false, composing: false, storageFailure: false, reset: 0, issues: [] })
     try {
       const [info, answer] = await waitForDraft(Promise.all([this.#client.readWorkbenchInfo(), this.#client.readDocument(directory, signal)]), signal)
@@ -222,9 +227,14 @@ export class DocumentSession {
 
   close(): void { this.interrupt(); this.#active = undefined; this.#opening++; this.#unsubscribe?.(); this.#unsubscribe = undefined }
   #prune(): void {
-    for (const [directory, slot] of this.#slots) {
-      if (this.#slots.size <= 8) return
-      if (directory === this.#active || slot.flight || slot.assetFlight || slot.state.dirty || slot.state.composing) continue
+    // A clean slot owns both the working document and the saved merge base.
+    // Keep the two most recently visited clean documents besides the current one.
+    let warm = 0
+    for (const [directory, slot] of [...this.#slots].reverse()) {
+      const state = slot.state
+      if (directory === this.#active || slot.flight || slot.assetFlight || slot.clearing || slot.saveWaiters?.size
+        || state.dirty || state.composing || state.saving || state.recovering || state.backupPending || state.storageFailure || state.restored) continue
+      if (++warm <= 2) continue
       clearTimeout(slot.timer)
       slot.drafts.close()
       this.#slots.delete(directory)

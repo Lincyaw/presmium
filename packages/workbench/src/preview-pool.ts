@@ -5,7 +5,7 @@ import type { Workbench } from './workbench.ts'
 
 // Retain loaded modules, not running documents. Unsupported previews are removed.
 const LIMIT = 2
-const IDLE_MS = 120_000
+const IDLE_MS = 20_000
 const ACTIVITY_MS = 1500
 const READY_MS = 15_000
 // A page loaded out of sight is removed this long after its load, its lazy modules and styles fetched; or at the latest.
@@ -104,6 +104,7 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
     if (!selected(entry) || entries.get(entry.key) !== entry || !entry.active) return
     if (entry.detach && !entry.frame.hidden && entry.frame.dataset.active === 'true' && (irRevision === undefined || irRevision === entry.irRevision)) return
     clearTimeout(entry.expiry)
+    entry.expiry = undefined
     entry.used = ++uses
     entry.frame.hidden = false
     entry.frame.style.display = ''
@@ -143,8 +144,8 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
       }
     }
     if (entries.get(entry.key) === entry && generation === entry.generation) {
-      clearTimeout(entry.expiry)
-      entry.expiry = setTimeout(() => { if (!entry.active) destroy(entry) }, IDLE_MS)
+      // Unrelated selections must not keep extending a hidden frame's lifetime.
+      entry.expiry ??= setTimeout(() => { if (!entry.active && !selected(entry)) destroy(entry) }, IDLE_MS)
     }
   }
   const enqueue = (work: () => Promise<void>) => {
@@ -288,6 +289,7 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
         // Its idle timer must not remove it during that asynchronous pause.
         if (wanted) {
           clearTimeout(wanted.expiry)
+          wanted.expiry = undefined
           if (target) {
             wanted.target = { ...target, address: wanted.target.address }
             wanted.frame.title = target.title

@@ -1,9 +1,17 @@
-import { isAbsolute, relative, sep } from 'node:path'
+import { existsSync, statSync } from 'node:fs'
+import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { DOCUMENT_ENTRY, irBlocks } from '@lincyaw/kernel'
 import type { IRDocument, SourcePos } from '@lincyaw/kernel'
 import { isInside } from '@lincyaw/kernel/node'
 
 export const DECK_ENTRY = DOCUMENT_ENTRY
+
+export function resolveEntry(deck: string): string {
+  const path = resolve(deck)
+  const entry = existsSync(path) && statSync(path).isDirectory() ? join(path, DECK_ENTRY) : path
+  if (basename(entry) !== DECK_ENTRY) throw new Error(`The document entry is ${DECK_ENTRY}; migrate the old source before compiling.`)
+  return entry
+}
 
 /** The deck's directory of generated files: renderer work directories, staged files, caches. */
 export const WORK_DIR = '.presmium'

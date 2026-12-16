@@ -4,20 +4,15 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { PassThrough } from 'node:stream'
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { APPROVAL_KINDS, DOCUMENT_ENTRY, errorMessage, isRecord, LOCAL_AUTHOR } from '@lincyaw/kernel'
 import type { ApprovalKind } from '@lincyaw/kernel'
 import { devStateFile, fileVersion, findWorkspaceServiceState, readServiceState } from '@lincyaw/kernel/node'
-import { buildSummary, buildToDist, Compiler, findPackageDir, resolveEntry, runBlock } from '@lincyaw/compiler'
+import { resolveEntry } from '@lincyaw/compiler/locations'
 import type { Compilation } from '@lincyaw/compiler'
-import { bridgeStdio } from './bridge.ts'
 import type { BridgeTarget } from './bridge.ts'
-import { connectPresmiumMcp } from './client.ts'
 import type { PresmiumMcpClient } from './client.ts'
 import type { McpHost } from './host.ts'
-import { createPresmiumMcp } from './mcp.ts'
 import { MCP_CLI_MESSAGES, systemLocale } from './messages.ts'
-import { schemaArguments } from './schemas.ts'
 
 const OWN_DIR = fileURLToPath(new URL('..', import.meta.url))
 const CLI_PACKAGE = '@lincyaw/cli'
@@ -31,8 +26,10 @@ async function stamps(files: string[]): Promise<string> {
 
 /** `installation`: the package whose dependencies hold the renderers and plugins (the presmium command's own). */
 export function compilerMcpHost(entry: string, allow: readonly ApprovalKind[], installation?: string): McpHost {
-  const bundled = installation ?? findPackageDir(CLI_PACKAGE, dirname(entry)) ?? findPackageDir(CLI_PACKAGE, OWN_DIR) ?? OWN_DIR
-  const compiler = new Compiler(entry, { bundled })
+  const runtime = import('@lincyaw/compiler').then(({ Compiler, findPackageDir }) => {
+    const bundled = installation ?? findPackageDir(CLI_PACKAGE, dirname(entry)) ?? findPackageDir(CLI_PACKAGE, OWN_DIR) ?? OWN_DIR
+    return new Compiler(entry, { bundled })
+  })
   let inputs = [entry]
   let latest: { compilation: Compilation, files: string[], stamp: string } | undefined
   let queue = Promise.resolve()
@@ -40,7 +37,7 @@ export function compilerMcpHost(entry: string, allow: readonly ApprovalKind[], i
     const next = queue.then(async () => {
       if (latest && await stamps(latest.files) === latest.stamp) return latest.compilation
       const before = await stamps(inputs)
-      const compilation = await compiler.compile()
+      const compilation = await (await runtime).compile()
       const files = [...new Set([...compilation.sourceFiles, ...compilation.inputs.files])]
       const stamp = await stamps(files)
       const known = new Set(inputs)
@@ -73,9 +70,10 @@ export function compilerMcpHost(entry: string, allow: readonly ApprovalKind[], i
       return [...compilation.doc.diagnostics, ...await compilation.check()]
     },
     async build(document, options) {
+      const { buildSummary, buildToDist } = await import('@lincyaw/compiler')
       return buildSummary(await buildToDist(await only(document), { to: options.to }))
     },
-    run: async (document, target, signal) => runBlock(await only(document), target, signal),
+    run: async (document, target, signal) => (await import('@lincyaw/compiler')).runBlock(await only(document), target, signal),
     approve: async request => allow.includes(request.kind),
     offers: kind => allow.includes(kind),
     async tools() {
@@ -140,15 +138,34 @@ export async function main(argv: string[], options: McpCliOptions = {}): Promise
     return running
   }
   try {
+    // A client may provision several stdio endpoints without ever sending a request.
+    // Leave the first chunk buffered for the bridge, including a partial JSON line.
+    if (!input.readableLength && !controller.signal.aborted) {
+      await new Promise<void>(resolve => {
+        const done = () => {
+          input.off('readable', done)
+          controller.signal.removeEventListener('abort', done)
+          resolve()
+        }
+        input.once('readable', done)
+        controller.signal.addEventListener('abort', done, { once: true })
+      })
+    }
+    controller.signal.throwIfAborted()
+    const { bridgeStdio } = await import('./bridge.ts')
+    const fallback = compilerOnly ? {
+      createPresmiumMcp: (await import('./mcp.ts')).createPresmiumMcp,
+      StreamableHTTPClientTransport: (await import('@modelcontextprotocol/client')).StreamableHTTPClientTransport,
+    } : undefined
     const running = await locate()
     if (running) process.stderr.write(`${t.bridging(running.mcp)}\n`)
     await bridgeStdio(running, {
     locate, input, signal: controller.signal, unreachable: t.unreachable, invalidRequest: t.invalidRequest,
     log: message => process.stderr.write(`presmium mcp: ${describe(message)}\n`),
     connected: target => process.stderr.write(`${t.bridging(target.mcp)}\n`),
-    ...compilerOnly ? { fallback: () => {
-      const handler = createPresmiumMcp(compilerMcpHost(deck, allow, options.bundled))
-      const transport = new StreamableHTTPClientTransport(new URL('http://presmium.local/mcp'), {
+    ...fallback ? { fallback: () => {
+      const handler = fallback.createPresmiumMcp(compilerMcpHost(deck, allow, options.bundled))
+      const transport = new fallback.StreamableHTTPClientTransport(new URL('http://presmium.local/mcp'), {
         fetch: (url, init) => handler.fetch(new Request(url, init), { member: LOCAL_AUTHOR, mode: 'author', document: '' }),
       })
       return { transport, async close() {
@@ -220,6 +237,7 @@ async function toolCommand(command: 'call' | 'tools', argv: string[]): Promise<n
   let client: PresmiumMcpClient
   try {
     const url = new URL(target.mcp)
+    const { connectPresmiumMcp } = await import('./client.ts')
     client = await connectPresmiumMcp(url.href, target.token, 'presmium-cli')
   } catch (error) {
     process.stderr.write(`presmium mcp: ${t.unreachable} (${errorMessage(error)})\n`)
@@ -233,6 +251,7 @@ async function toolCommand(command: 'call' | 'tools', argv: string[]): Promise<n
         process.stderr.write(`presmium mcp: ${t.unknownTool(tool)}\n`)
         return 2
       }
+      const { schemaArguments } = await import('./schemas.ts')
       const overview = (listed: typeof tools[number]) => ({ name: listed.name, description: listed.description, input: schemaArguments(listed.inputSchema) })
       if (json) process.stdout.write(`${JSON.stringify(schemas ? selected ?? tools : selected ? overview(selected) : tools.map(overview))}\n`)
       else for (const listed of tools) process.stdout.write(`${listed.name}\t${listed.kind}\t${listed.description.replace(/\s+/g, ' ').split(/(?<=\.) /)[0]}\n`)
