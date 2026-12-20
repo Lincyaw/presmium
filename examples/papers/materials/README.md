@@ -1,28 +1,51 @@
-# Designing Research Presentations
+# Designing research slides with AI agents
 
-[Open the English tutorial](index.pmd) to turn a paper into a visual argument. A fictional museum guide gives a visitor the wrong closing time. Follow that error from the first reading of the paper to a diagram, an experiment and a final design review. The timetable, search strategies and scores are illustrative.
+[Open the 14-slide tutorial](index.pmd). An agent can read a design skill and still draw an oversized icon or repeat a layout. The first slide shows two mistakes from this guide’s earlier drafts. The rest of the guide teaches you to describe a decision, demonstrate the edit and check the result on screen.
 
-| Pages | Chapter | What you make |
+| Slides | What you do | Worked example |
 | --- | --- | --- |
-| 1–2 | Opening | A plan for the talk |
-| 3–8 | Read for the story | An audience, a claim, its evidence and an ordered storyboard |
-| 9–15 | Draw the visual language | Four [reusable symbols](scenes/museum.ts) and a faithful redraw of the method |
-| 16–23 | Compose the frame | Margins, alignment, reading order, layout choices, figure sizing and variation across slides |
-| 24–31 | Set type and color | Type roles, a scale, units, code, color meanings and a monochrome check |
-| 32–44 | Show the research argument | A worked sequence from the visitor’s task through prior approaches, a method, a controlled test and limits |
-| 45–54 | Animate the explanation | Click destinations and motion studies for a ray, a model comparison and a memory tile |
-| 55–59 | Review the story | A narrower claim, a verified diagram and a silent reading check |
-| 60–86 | Paper Visual Kit | 24 copyable templates and reference sheets for type and color, components and icons |
+| 1–2 | Decide what the audience should understand. Ask about the task, motivation, prior work, method, evidence and limits. | Diagnose the draft, then turn [Attention Is All You Need](https://arxiv.org/abs/1706.03762) into five questions. |
+| 3–5 | Draw [symbols](scenes/symbols.ts) for the paper, test them at label size and choose a layout for each reading task. | Redraw a source page, align a timing comparison and try six layouts. |
+| 6 | Give type and color consistent roles. | Add code and a quotation to a two-level text hierarchy. |
+| 7–8 | Redraw the mechanism and check a comparison against its source. | Inspect [FlashAttention](https://arxiv.org/abs/2205.14135) in three stages. Compare the two 34-layer models in [ResNet, Table 2](https://arxiv.org/pdf/1512.03385#page=5). |
+| 9–10 | Choose motion by what the viewer needs to track. | Adapt a gallery path to the ResNet shortcut. |
+| 11–12 | Use depth when a projection hides a relationship. | Orbit a point cloud in Three.js, then follow one [NeRF](https://arxiv.org/abs/2003.08934) ray to a pixel. |
+| 13–14 | Vary the layout and give the agent a brief you can verify. | Replace three identical reveals and rehearse the corrected comparison. |
 
-Each lesson pairs a visual with a short principle and a reason. In the appendix, four comparisons address caption overlap, staggered actions, clipped bar axes and a grid without a finding. The template command leaves the guidance and counterexamples out of new talks.
+## Decide what each click should reveal
 
-Each click runs one reversible 440 ms transition. The lower 12% of the slide stays clear for captions, which start hidden. The reading view includes the detailed explanations. The [storyboard](storyboard.md) records the design and motion choices.
+A first frame should already pose a question. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.
 
-## Vary the layout and motion between slides
+- **Build a diagram in steps** when each part depends on the previous one. On slide 12 the ray establishes the path. Samples, weights and a single pixel follow on separate clicks.
+- **Keep the source visible** when the audience needs to verify a detail. Slide 8 holds the source table in place. Follow the outline to see which rows or columns produced the chart.
+- **Show the whole, inspect the parts, restore the whole** when order matters. Slide 7 enlarges one stage at a time. It then returns to the same diagram to explain why the process works.
 
-Never repeat the same layout or animation on consecutive slides. Review three thumbnails at a time. Changing the color, title or icon alone still leaves the same arrangement. Slide 23 shows how to replace three identical reveals with a timeline that measures the error, a diagram that follows the selected passage and a chart that compares results.
+Use one reversible action per click, at most 500 ms. This guide uses 440 ms. A move and its labels share one progress value. Avoid delays, staggered entrances and automatic follow-up actions. Hold until the presenter advances. Check the start, midpoint, end and backward arrival. See the [storyboard](storyboard.md) for the intended result at each stop.
 
-Keep the object, its name and its meaning consistent. When one operation needs several stages on the same diagram, use successive clicks on that slide. Do not use Markdown block quotes or a vertical rule to the left of explanatory text. Put the explanation near the object it describes.
+## Adapt a gallery scene to a paper
+
+Slide 10 shows all four steps on one canvas.
+
+1. **Browse** the [animation gallery](../../../.agents/skills/presmium-animate/gallery). Inspect the operation in [GSAP draw-svg](../../../.agents/skills/presmium-animate/gallery/gsap/scenes/draw-svg.ts), [D3 line-draw](../../../.agents/skills/presmium-animate/gallery/d3/scenes/line-draw.ts) and [Three.js clusters](../../../.agents/skills/presmium-animate/gallery/three/scenes/clusters.ts).
+2. **Choose** by the question. [ResNet, Figure 2](https://arxiv.org/pdf/1512.03385#page=2) shows an identity shortcut. An edge trace lets viewers follow the unchanged input from its source to the sum.
+3. **Draw** the [residual block](scenes/shortcut.ts). Replace the gallery tree with the input, learned branch and addition. Borrow the path operation and assign one 440 ms click to the shortcut.
+4. **Check** the endpoints and the order of operations against the source. The inputs meet before the activation. Rewind, advance and pause halfway. The path should shorten or extend while its endpoints stay fixed.
+
+## Review both the slide and its neighbors
+
+Use the upper 88% for content. Keep the lower 12% clear for captions, including during motion. Check the smallest meaningful feature at presentation size. If labels merge, isolate the relevant region. If an oversized icon leaves no room for the example and its explanation, reduce it and show it in use.
+
+Never repeat the same layout or animation on consecutive slides. Slide 13 shows the problem and the correction together. Change the reading task while preserving the object, its name and its meaning. Do not use Markdown block quotes or vertical rules beside prose. Keep a plain sentence close to its subject.
+
+## Link the chart to its source
+
+[Slide 8](scenes/research.ts) uses the same measurements in four views. First select the 18-layer row, then the 34-layer row. The [ECharts bars](../kit/templates/echarts.ts) use one zero-based scale. Follow the two columns with D3 lines, then compare each row using the distance between [paired dots](../kit/templates/dumbbell.ts). A longer line between the two dots indicates a larger difference.
+
+[Slide 11](scenes/point-views.ts) uses three illustrative point groups. D3 projects their coordinates onto XY and XZ. Three.js then rotates an orthographic camera around the same 96 points. The highlighted cells show why two centers coincide in one projection and differ by four units in depth.
+
+Use [focusFrame](../kit/focus.ts) behind SVG content. Pass two rectangles in the same coordinate system and animate the parent’s `--progress` from 0 to 1. [highlight](../kit/templates/highlight.ts) uses this outline for a process. [table](../kit/templates/table.ts) uses it for rows. Each updates its explanation on the same click.
+
+The 28 copyable templates are stored as component definitions with JSON Schema examples in [index.pmd](index.pmd). The command below lists them without adding a catalogue to the presentation.
 
 ## Use a template
 
@@ -33,17 +56,18 @@ pnpm material
 pnpm --silent material pipeline
 pnpm --silent material pipeline --schema
 pnpm material --new talk pipeline
+pnpm material --new results highlight table echarts dumbbell
 pnpm exec presmium check papers/talk
 pnpm exec presmium dev papers/talk
 ```
 
-The first command lists names and states. The next two print copyable JSON for an instance and its parameter schema. The fourth creates a **new** document under `papers/`. Repeating a name creates independent instances. The command never overwrites an existing directory or copies the catalogue narration. The new document targets web and slides. Add your own narration and production settings for video.
+The first command lists names and states. The next two print copyable JSON for an instance and its parameter schema. Each command with `--new` creates a **new** document under `papers/`. Repeating a name creates independent instances. The command never overwrites an existing directory or copies tutorial narration. The new document targets web and slides. Add your own narration and production settings for video.
 
 For the exercise, change the second node’s label from `Evidence` to `Results` in `papers/talk/index.pmd`. Update its accessible description and text fallback. Advance once and check that Question stays fixed while Results and Answer appear together.
 
-Edit the instance parameters in Studio or in the new document’s `index.pmd`. Replace the title, sample values, page title, accessible `alt`, and the definition’s text fallback. Keep numerical units explicit and cite actual results in the reading text. The gallery omits branding, explanatory subtitles, and source footers by default.
+Edit the instance parameters in Studio or in the new document’s `index.pmd`. Replace the title, sample values, page title, accessible `alt`, and the definition’s text fallback. Keep numerical units explicit and cite actual results in the reading text. Include a source with the measurements you use.
 
-For an existing paper, reuse a component definition already present or copy the matching definition from the catalogue. Add a component block with its own ID and parameters, then show it in the desired steps using the definition’s state IDs. Use a forwarding file in the paper’s `scenes/` directory, for example `scenes/benchmark.ts`.
+For an existing paper, reuse a component definition already present or copy the matching definition from the guide’s definitions. Add a component block with its own ID and parameters, then show it in the desired steps using the definition’s state IDs. Use a forwarding file in the paper’s `scenes/` directory, for example `scenes/benchmark.ts`.
 
 ```ts
 export { default } from '../../../kit/templates/benchmark.ts'
@@ -60,6 +84,10 @@ export { default } from '../../../kit/templates/benchmark.ts'
 | Key number | `metric` | Value, optional starting value, precision and unit |
 | Quotation | `quote` | A short passage |
 | Text highlight | `spotlight` | Prefix, focus span and suffix including surrounding spaces |
+| Move focus | `highlight` | 3–4 labels, two zero-based indices, before and after explanations |
+| Inspect a table | `table` | 2–4 columns and 2–4 rows of short strings, two row indices and two explanations |
+| ECharts bars | `echarts` | 2–4 nonnegative values, labels, unit, decimal places and optional maximum |
+| D3 paired dots | `dumbbell` | 2–4 pairs with labels, two series names, a shared unit and decimal places |
 | Process | `pipeline` | 3–5 ordered nodes |
 | Matched example | `contrast` | One input and two labelled outputs |
 | Timeline | `timeline` | 3–5 equally spaced milestones |

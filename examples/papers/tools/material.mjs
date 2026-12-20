@@ -10,18 +10,12 @@ const read = path => JSON.parse(readFileSync(join(root, path, 'index.pmd'), 'utf
 const catalog = read('materials')
 const templates = new Map()
 const modules = new Set(readdirSync(join(root, 'kit/templates')))
-for (const id of catalog.sectionOrder) {
-  const section = catalog.sections[id]
-  const block = catalog.blocks[section.children[0]]
-  const definition = catalog.definitions[block.definitionId]
-  const name = block.parameters.scene
-  if (modules.has(name + '.ts')) {
-    // Tutorial instructions belong to the catalogue, never to a standalone slide.
-    delete block.parameters.lesson
-    delete block.parameters.context
-    delete definition.parameterSchema.properties.lesson
-    templates.set(name, { section, block, definition })
-  }
+// The tutorial owns reusable definitions. Their schema examples are ready-to-edit starting values.
+for (const definition of Object.values(catalog.definitions)) {
+  const parameters = definition.parameterSchema.examples?.[0]
+  if (!parameters || !modules.has(parameters.scene + '.ts')) continue
+  const block = { type: 'component', definitionId: definition.id, parameters }
+  templates.set(parameters.scene, { block, definition })
 }
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
@@ -37,8 +31,8 @@ function template(name) {
 
 if (values.help || !positionals.length && values.new === undefined) {
   console.log('pnpm material [template] [--schema]\npnpm material --new <slug> <template> ...\n')
-  for (const [name, { definition, section }] of templates) {
-    const label = section.title.split(' · ')[0].replace(/^Appendix \/ /, '')
+  for (const [name, { definition, block }] of templates) {
+    const label = block.parameters.title?.replace(/\s*\n\s*/g, ' ') ?? block.parameters.label ?? block.parameters.term ?? name
     console.log(name.padEnd(16), label, '   ', definition.states.map(s => s.id).join(' → '))
   }
 } else if (values.new === undefined) {
@@ -67,21 +61,22 @@ if (values.help || !positionals.length && values.new === undefined) {
   }
   // Instances share one implementation and definition but have independent data and step IDs.
   for (const [i, name] of positionals.entries()) {
-    const { section, block, definition } = template(name)
+    const { block, definition } = template(name)
     const id = `p-${i + 1}-${name}`, blockId = id + '-scene'
-    doc.definitions[definition.id] = definition
+    const { examples, ...parameterSchema } = definition.parameterSchema
+    doc.definitions[definition.id] = { ...definition, parameterSchema }
     doc.sectionOrder.push(id)
     const parameters = { ...block.parameters }
     doc.blocks[blockId] = { ...block, id: blockId, parameters }
-    const stepOrder = section.stepOrder.map((sourceId, j) => {
-      const step = catalog.steps[sourceId]
+    const stepOrder = definition.states.map((state, j) => {
       const stepId = `${id}-step-${j}`
-      doc.steps[stepId] = { ...step, id: stepId, sectionId: id, narrationIds: [],
-        visuals: step.visuals.map(v => ({ ...v, blockId })) }
+      doc.steps[stepId] = { id: stepId, sectionId: id, title: state.title, narrationIds: [],
+        visuals: [{ blockId, visible: true, state: state.id }] }
       return stepId
     })
     const title = parameters.title?.replace(/\s*\n\s*/g, ' ') ?? name
-    doc.sections[id] = { ...section, id, title, stepOrder, children: [blockId] }
+    doc.sections[id] = { id, title, level: 2, stepOrder, children: [blockId],
+      layout: { type: 'scrolly', renderers: { web: { layout: 'scrolly' }, slides: { layout: 'full' } } } }
   }
   const dest = join(papers, slug)
   mkdirSync(dest)

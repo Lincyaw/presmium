@@ -1,4 +1,1 @@
-import { lesson } from './lesson.ts'
-import example from '../../kit/templates/motion.ts'
-
-export default lesson('motion', example)
+export { default } from '../../kit/templates/motion.ts'

@@ -1,156 +1,60 @@
-# Designing Research Presentations
+# Designing research slides with AI agents
 
-## A. Brief
+## Brief
 
-An English design tutorial for researchers with a paper and a blank deck. Readers should be able to plan an argument, draw a paper-specific visual vocabulary, stage the mechanism and explain the evidence. Keep each page readable on its own, vary layouts, and reserve comparisons for consequential mistakes. Use the upper 88% of a 16:9 frame, without branding or footers. One click drives one reversible operation of at most 500 ms. No export.
+The audience has a paper, an AI assistant and a set of design rules. The practical question is how to tell whether the draft follows those rules. The opening examines two visible decisions in an earlier draft of this very guide. It makes no claim about how often an agent succeeds. The viewer leaves with a brief, a review procedure and editable examples they can copy.
 
-## B. Claim
+The design task ties the talk together. Each paper supplies a local example for one task. Learn what to say, draw the objects, place them on the canvas, teach a mechanism, compare evidence and rehearse the movement. Apply the same decisions to the brief at the end.
 
-Readers can follow a research argument when the same objects carry a question through the failed approach, the change in method and the evidence. A paper lists many results, but the reader needs a reason to care about each one. Choose a question first and let that question determine what to draw.
+## Terms and marks
 
-## C. Central picture
-
-A fictional museum guide answers “When does the museum close on Sunday?” A keyword search ranks the weekday schedule first. A day filter checks the requested day before the answer is chosen. Reuse the same problem for planning, redrawing and evaluation. The invented timetable and illustrative evaluation are teaching fixtures, never attributed to a real paper. Different research designs appear as short motion studies.
-
-## D. Terms and visual roles
-
-| First use | Object | Meaning and appearance |
-| --- | --- | --- |
-| Understanding | Question | A visitor asks for Sunday hours. Keep Sunday in focus. |
-| Understanding | Passage | A source excerpt, shown as a small page. Weekdays close at 18:00 and Sunday at 16:00. |
-| Visual language | Day filter | The paper-specific gate admits passages matching the requested day. |
-| Visual language | Answer | A clock with the selected closing time. |
-| Research story | Baseline | Keyword search without the filter. Use ink or a muted dashed line. |
-| Research story | Filtered search | The same search with the day filter. Use the accent and a label. |
-| Research story | Accuracy | Correct answers out of ten identical questions. Illustrative baseline 6/10 and filtered 8/10. |
-
-Read from left to right. Use ink for known objects, accent for the path under discussion, muted for context, danger for rejected mismatches and success for confirmed matches. Headings use Hanken Grotesk, text IBM Plex Sans, quotations Source Serif 4 and code IBM Plex Mono.
-
-## E. Sequence and operations
-
-| Chapter | First frame | Operation and reading hold | Carry forward |
+| First slide | Object | Meaning and encoding | Continuity |
 | --- | --- | --- | --- |
-| Opening | A paper and the visitor's question | Trace the design workflow | The question |
-| 1. Understand the paper | An excerpt, a visitor, competing details | Isolate a claim, match its evidence, adapt the opening to the audience, order the beats, plan each boundary | Sunday and two timetables |
-| 2. Build a visual language | Terms and a dense method diagram | Extract entities, draw custom icons, change their states, simplify the method and reassemble it with the same links | Question, passage, day filter, answer |
-| 3. Compose the frame | Empty 16:9 frame | Set guides, align objects and fit a diagram to the claim. Show where the caption band starts. | One fixed reference frame |
-| 4. Typography and color | The same words at equal weight | Establish a reading order, align units, map roles and remove color as a check | Stable encodings |
-| 5. Visualize the story | A visitor gets the weekday answer | Follow one question through the baseline, related approaches, gap, insight, method and test. Reveal observations only once the experiment is defined. | A supported claim with limits |
-| 6. Animate the explanation | A stable diagram or data point | Choose the closest gallery pattern. Transform the object and hold the result until the next click. | Identity, motion paths and fixed references |
-| 7. Review | The storyboard and draft | Trace claims back to evidence, check silent frames and seek backward. Return to the visitor. | Completed story |
-| Appendix | Component and scene specimens | Browse by purpose and inspect the original template parameters | Reusable kit |
+| 1 | Agent, design skill, source paper | An outlined face draws the draft. A checklist holds the rules. A folded page stands for the source. | Retain each silhouette and name at small sizes. |
+| 1 | Draft and review | A small slide is the work under review. A check inside a lens means inspection. | The same sequence appears on slides 3, 5, 13 and 14. |
+| 2 | Self-attention and BLEU | Positions can interact directly. BLEU measures overlap with reference translations. The row band marks the question now being answered. | Earlier answers remain legible. The final question bounds the claim. |
+| 3 | Grid and stroke | A 64-unit drawing surface establishes scale. The fold, tab and text marks distinguish a paper from a checklist. | Keep the fold when reducing the symbol. |
+| 4 | Frame and caption area | The inset is a 16:9 slide. Guides mark 6% side margins. A band across its bottom marks the reserved 12%. | The real caption area stays clear on every step. |
+| 6 | Type and color | Hanken Grotesk headings, IBM Plex Sans text, IBM Plex Mono code and Source Serif 4 quotations. Blue marks the active detail. | Use a label or shape as a second cue. Omit vertical quotation bars. |
+| 7 | HBM, SRAM, Q, K, V and O | Main memory and fast on-chip memory. Queries and keys produce a local score tile. Scores weight the values to update the output. | The same cells, labels and arrows expand and return. Matrix shading is schematic. |
+| 8 | Top-1 error and percentage points | The share of wrong first predictions. Differences between two percentages use percentage points. | Keep the table, common zero and test conditions fixed. |
+| 9 | Action and hold | A rising path is one change. Its flat continuation is reading time. | Every click has one destination. The speaker controls when to proceed. |
+| 10 | Residual block | Input x takes a shortcut around the learned residual F(x). The plus sign is the addition before activation. | A single drawn path connects the fixed input and addition. |
+| 11 | Projected clusters | D3 selects coordinate pairs. Three.js orbits an orthographic camera around fixed 3D points. | Keep the points and their labels attached. Focus on the axes, then the two depth values. |
+| 12 | Ray and samples | A ray from the camera corresponds to a pixel. Colored squares mark sample locations. Strip lengths illustrate their weights. | Keep the camera, ray and target fixed as the contributions converge. |
 
-## F. Scene conventions
+## Click sequence
 
-Plan the final frame of each click before the transition. Keep the existing subject through each operation and make the result readable at rest. Put short guidance on the slide and fuller explanations in notes. Use positive and negative examples only when a mistake is easier to see than describe. The examples and motion steps belong to index.pmd.
+Each arrow in the table separates two presenter-controlled stops. The first stop establishes context. On each click, one 440 ms transition runs from the previous state and holds indefinitely. Labels and graphics belonging to one operation share its clock. There is no delayed reveal within a click. The narration in [index.pmd](index.pmd) provides the spoken cues.
 
-Never repeat the same layout or animation on consecutive slides. A new color or icon alone leaves the layout unchanged. Keep related stages on the same slide when they use the same frame. Between slides, let the reader’s task determine the new arrangement. Show a time difference on a timeline, move a passage through a filter, then extend bars on a common scale. Preserve the visual identity of the objects throughout.
-
-Do not use Markdown block quotes or a left-hand rule beside explanatory text. Put short explanations near the relevant drawing. Keep the lower 12% free for subtitles.
-
-## G. Acceptance
-
-Inspect pages at rest in both themes. Check click timing, meaningful midpoints, direct and backward arrival, accessible fallbacks, and independence of standalone template copies. Ask a fresh reader what changed and what the evidence establishes.
-
-## H. Click plan
-
-These tables identify the visible operation and its stopping point. Each operation begins with its corresponding step and settles after 440 ms. The next one waits for an explicit advance. The step titles and narration in [index.pmd](index.pmd) give the cues for each move. Each final picture can be inspected without the narration.
-
-### 1–2. Reading and drawing the example
-
-| Variant | Setup, operation and hold | Object carried forward |
+| Slide | Spoken cue and visible operation, in order | What stays in sight and why |
 | --- | --- | --- |
-| visitor-stakes | Match the visitor’s day to the guide’s schedule. Mark the lost two hours on the time axis. | Sunday, 16:00 and 18:00 |
-| read-excerpt | Locate the problem, mechanism and test in a fictional abstract. Connect each phrase to its job. | Day check |
-| choose-audience | Keep the same observation and derive questions for visitors, researchers and operators. | Wrong day |
-| match-evidence | Trace each claim to its supporting material. Narrow the accuracy claim to ten questions. | Claim scope |
-| causal-order | Link the broken lookup to the missing check, then to the method and its test. | Day check |
-| sketch-beats | Keep both timetable rows and move selection from the weekday row to Sunday. | Two passages |
-| entity-map | Turn named objects into labeled glyphs. Use verbs to choose links. | Four glyphs |
-| draw-icon | Enlarge one folded page, add a small tab and check the smaller mark. | Passage |
-| gate-states | Keep the gate geometry and add distinct reject and admit marks. | Day filter |
-| trace-source | Follow the dense schematic from question to answer. Isolate the check and both of its inputs. | Condition and candidate |
-| redraw-path | Replace long labels with the same custom symbols. Route both inputs into the gate. | Same path |
-| audit-links | Restore the rejected branch to an oversimplified view. | Rejected passage |
-| reuse-glyphs | Locate each recurring object in the story, method and evaluation. | Matched visual roles |
+| 1 | Inspect the oversized paper → compare two repeated drafts → give the agent a rule, a demonstration and a check. | Keep the user request and skill visible. The two failures explain why a worked example helps. |
+| 2 | Establish translation and the recurrent bottleneck → reveal direct attention → add the measured result → question its scope. | Move the band one row per answer. Retain the question column as a map. |
+| 3 | Find the page outline in the source → add the tab and two strokes on the grid → test the symbol beside the skill and the rest of the set. | The page fold connects the drawing at two scales. |
+| 4 | Mark margins around the draft → align the revision and its two columns → move the emphasis to 440 ms → locate the caption area. | Compare the delayed and immediate starts in the same inset. The 200 ms delay is a hypothetical error, never part of playback. |
+| 5 | Name one object or follow a sequence → add explanation and layers → add comparison and a linked detail. | Earlier pairs move aside as a unit. The audience can still consult all six layouts at the end. |
+| 6 | Establish title and body → add the duration in code → give the quotation a distinct typeface → explain the accent and direct labels. | Each specimen appears with its role and size. Widths refer to the full slide. |
+| 7 | Ask what crosses the memory boundary → enlarge the copy → inspect local scores → inspect the running update → reunite all three and answer the opening question. | The active diagram borrows space from the others. Each operation moves a single explanation into view. The final drawing matches the first. |
+| 8 | Select the 18-layer row → compare 34 layers on the same scale → read down the columns with D3 lines → compare the two distances. | The left table stays fixed as the ECharts and D3 views change. Every view answers a different question. |
+| 9 | Trace a 440 ms move and a hold → carry a dot → grow a bar from zero → focus a ring on a point. | A separate gallery example answers each motion question. The timeline stays above the examples. |
+| 10 | Browse three gallery examples → choose an edge trace for the story → draw the identity path → check the sum and replay. | The gallery becomes a compact key. Keep the input and learned branch still while the shortcut draws. |
+| 11 | Select X and Y → change Y to Z → orbit the cloud → measure the separation. | The points stay at fixed spatial coordinates. The highlights identify each projection in the table. |
+| 12 | Trace the camera ray → sample color and density → show how visibility affects weights → collect the contributions at the selected pixel. | Three samples explain the operation. The strip and blended color illustrate the process. |
+| 13 | Spot the same split and fade three times → measure the delay → move the draft to review → compare total durations. | Keep the repeated row above the revisions. Never repeat the same layout or animation on consecutive slides. |
+| 14 | Locate the source → check legibility and scale → check one action at a time → return to the source row. | Pair each new instruction with a question the reviewer can answer by looking at the result. |
 
-### 3. Composition
+## Source checks
 
-| Page | Visible operation | Why it matters |
-| --- | --- | --- |
-| Canvas | Mark the margins of a 16:9 frame. Raise the caption band into the bottom 12%. | Check that the lowest label clears the band. |
-| Alignment | Reveal guides. Move the indented filter row into alignment. | Three stages of equal status share the same edges. |
-| Priority | Keep the visitor still and slide one reading band from weekdays to Sunday. | Show the alternative that caused the mistake. |
-| Layout choices | Fill three small frames and reveal the question each answers. | A centered idea, a figure with text and a comparison support different reading tasks. |
-| Mechanism | Draw a sequence and a stack. Enlarge the selected passage detail. | Decide whether order, dependency or local detail explains the mechanism. |
-| Size | Enlarge the calendar until the funnel reads. Put the selection rule beside it. | The audience can tell why the day filter matters. |
-| Assembly | Establish the two passages, add the gate and reveal the time on successive clicks. | The reader can retrace the evidence. |
-| Variation | Show three identical frames. Pull out a second row of distinct diagrams. | Change the layout and animation between slides. Use a timeline, a route and a comparison. |
+- Slide 2 uses [Vaswani et al., Table 2](https://arxiv.org/pdf/1706.03762) for 28.4 BLEU on WMT 2014 English-to-German. The open question about another domain is a prompt for the audience.
+- Slide 7 uses [Dao et al., Section 3](https://arxiv.org/pdf/2205.14135) for tiling and normalization. QKᵀ is the unscaled product. The drawing omits implementation details and focuses on where the score tile lives.
+- Slide 8 uses [He et al., Table 2](https://arxiv.org/pdf/1512.03385#page=5) for ImageNet validation with ten-crop testing. Subtract 25.03% from 28.54% at 34 layers to obtain 3.51 percentage points.
+- Slide 10 adapts the edge trace in [draw-svg](../../../.agents/skills/presmium-animate/gallery/gsap/scenes/draw-svg.ts) to [He et al., Figure 2](https://arxiv.org/pdf/1512.03385#page=2). Compare against the identity case with equal dimensions. The diagram stops at the sum, before ReLU.
+- Slide 11 uses illustrative centers A (2, 2, 1), B (2, 2, 5) and C (5, 4, 3). The difference in Z between A and B is four units. The points in each group are mirrored around their center.
+- Slide 12 follows [Mildenhall et al., Section 4](https://arxiv.org/pdf/2003.08934). The three positions, weights and colors are schematic. The copyable templates accept replacement data.
 
-### 4. Type and color
+## Review notes
 
-| Page | Visible operation and result |
-| --- | --- |
-| Type roles | Set the same four examples in their respective faces. Attach a family and role to each. |
-| Hierarchy | Enlarge the finding relative to the body. Show the title, body and label sizes against slide width. |
-| Line breaks | Read the orphaned word, then revise the sentence into two complete phrases. |
-| Units | Align the two fractions and rates. Bracket the difference in percentage points. |
-| Code | Expose the equality test and substitute the day from the question and passage. |
-| Color roles | Locate the gate in accent. Pair check and cross marks with the decisions. |
-| Palettes | Compare methods by distinct shapes. Map ordered counts to six intensities. |
-| Monochrome | Retain the six and eight endpoints. Attach names to the lines without relying on hue. |
+The early draft spread one procedure across many similar slides. The revision groups connected actions. The template command reads examples from the component definitions without a separate catalogue page. A first playback check found hidden states in diagrams using CSS variables. Explicit endpoints restore direct and backward navigation. A second check separated moving lines of explanation so they cannot overlap.
 
-### 5. Research story
-
-The schedule is fictional. The survey compares two illustrative strategies. Trial scores are illustrative totals only, with no individual outcomes or error causes implied.
-
-| Page | Persistent object | Click operation and result |
-| --- | --- | --- |
-| Background | Visitor, timetable | Introduce the two rows, then move the reading line to Sunday. |
-| Motivation | Hours and answer clock | Trace the first keyword hit. Measure the two-hour gap between the answer and closing time. |
-| Prior work | One Sunday question | Move the focus across the columns of rules and requirements. Compare the assumptions they need. |
-| Gap | Search path | Open the gap between ranking and answering. Mark the absent check. |
-| Insight | Two candidates | Move the decision from first rank to matching day. Keep both candidates visible. |
-| Overview | The same search path | Fill the open position with the day filter. Fold the local rule back into the full method. |
-| Worked change | Day filter, answer | Stop the weekday passage. Route the matching Sunday time into the answer. |
-| Setup | One ten-question set | Fork the same set to both configurations. Leave the records and scoring rule fixed. |
-| Metric | Answer, reference | Align times, then reveal the accuracy calculation. |
-| Evidence | Fixed ruler | Establish six correct, compare eight correct, measure the two-answer gap. |
-| Errors | Eight correct out of ten | Count eight checks and two crosses. Recover the question, ranked text and prediction before diagnosing an error. |
-| Scope | Measured questions | Draw the boundary around the evaluated task and name the unanswered cases. |
-| Close | Original question, timetable and answer | Follow Sunday to 16:00, then reconnect the single case to the bounded result. |
-
-### 6. Motion operations
-
-Each row is a sequence of click destinations. Each arrow means another click, with the result held between clicks. Narration order follows those destinations. Diagram values for the gallery studies are illustrative.
-
-| Page | Object and operation | Reference |
-| --- | --- | --- |
-| Rest frames | Mark Sunday in two schedule rows → connect the matching time to its final frame. | presmium-animate, Ground rules |
-| Carry identity | Mark the weekday mismatch → move the Sunday row through a fixed day filter into the answer slot. | gallery/catalog/carry/scenes/one-dot.ts |
-| Pace | Uncover the 440 ms action band → extend its stationary hold until the next click. | references/acceptance.md §3 |
-| Choose a pattern | Trace the object path → trace a value to its chart → locate a detail. | one-dot, chart-story, figure-tour |
-| Compare | Set a six-answer bar → extend the filtered bar to eight → measure the difference with a bracket. | gallery/catalog/data-code/scenes/chart-story.ts |
-| Guide the eye | Anchor a point on a chart → extend its guides to both scales. | gallery/catalog/paper-figure/scenes/figure-tour.ts |
-| NeRF | Draw one camera ray → show local samples → collect their weighted colors into one pixel. | references/storyboards.md, NeRF teaser |
-| ImageNetV2 | Draw an equality line → place three model markers at equality → move the same markers vertically to the new scores. | references/storyboards.md, ImageNetV2 |
-| FlashAttention | Isolate a tile → take the tile into working memory → update a running output. | references/storyboards.md, FlashAttention |
-| Verify | Register identical endpoint positions → reverse the Sunday row to its starting position. | references/acceptance.md §4 |
-
-All three paper studies adapt the operations in the skill's storyboards. Their schematics do not reproduce paper measurements.
-
-### 7. Review
-
-| Page | Check and operation |
-| --- | --- |
-| Wording | Compare the draft with the test conditions. Replace an unsupported promise with the measured difference. |
-| Diagram | Run the Sunday passage to completion, then follow the weekday branch to rejection. |
-| Silent reading | Show a draft without the original timetable. Ask which evidence is missing. |
-| Rewind | Move Sunday to the answer and back. Compare the positions at both stops. |
-| Close | Restore the missing hours and trace the day check to 16:00. Keep the holiday exception visible. |
-
-## I. Review decisions
-
-The first visual pass exposed a repeated title, illustration and left-bordered note. The revised composition follows the particular task and uses the text next to its evidence. The chart comparison leads to an inspection of individual records. The source passage shows the day and the time together.
-
-In the independent read, the selected row and the model markers remained identifiable through the move. The successful path needed a visible source for the time. The revised passage supplies Sunday at 16:00 and the alternative shows weekdays at 18:00. Both rewind arrows use the same weight. The memory study reserves dashed slots for values that have yet to arrive.
+A reviewer followed the gallery of layouts, the changing attention diagram and the two-model comparison from timed captures. The reviewer noticed that a bar at half length already carried the final percentage. The ECharts views show each measurement at full length on a common scale. A wording pass aligned the caption terminology, the source title and the brief. The example distribution now counts slides in this guide.

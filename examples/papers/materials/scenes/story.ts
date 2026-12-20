@@ -1,113 +1,75 @@
-import { museum } from './museum.ts'
+import { symbol } from './symbols.ts'
 import { teach } from './teach.ts'
 
 const ink = 'var(--c-ink)'
 const muted = 'var(--c-muted)'
 const accent = 'var(--c-accent)'
 const soft = 'var(--c-accent-soft)'
-const danger = 'var(--pm-color-danger)'
+const paper = 'var(--c-surface)'
+const rule = 'var(--c-line-strong)'
 
 export default teach((p, { txt, line, arrow, box, beat }) => {
+  const label = (x: number, y: number, text: string, size = 23, color = ink, weight = 530) =>
+    txt(x,y,text,size,color,weight,'start')
   switch (p.variant) {
-    case 'visitor-stakes': {
-      beat(0, '.request', { x: -24, opacity: 0.4 })
-      beat(1, '.early', { opacity: 0, y: -30 })
-      return `<g class="request">${museum('question', 91, 64, 72, accent)}
-        ${txt(150, 75, 'When does the museum close on Sunday?', 35, ink, 700, 'start')}</g>
-        ${line(88, 217, 910, 217)}
-        ${[14,15,16,17,18].map((hour, i) => {
-          const x = 90 + i * 205
-          return line(x, 207, x, 227, muted) + txt(x, 265, hour + ':00', 24, muted)
-        }).join('')}
-        ${txt(910, 158, 'Guide says', 23, danger)}
-        ${line(910, 173, 910, 217, danger, 4)}
-        <g class="early">
-          ${box(500, 186, 410, 25, soft, 2)}
-          ${line(500, 173, 500, 217, accent, 4)}
-          ${txt(500, 158, 'Sunday closing', 23, accent)}
-          ${txt(705, 163, '2 hours', 29, accent, 750)}
+    case 'guide-motivation': {
+      beat(0, '.icon-review', { opacity: 0, x: -18 })
+      beat(1, '.repeat', { opacity: 0, x: -22 })
+      beat(2, '.recipe', { opacity: 0, y: 13 })
+      const thumbnail = (x: number, y: number) =>
+        box(x,y,170,96,paper,5,rule) + line(x+14,y+16,x+97,y+16,ink,5) +
+        symbol('brief',x+45,y+56,48,accent) + line(x+89,y+36,x+89,y+78,accent,3) +
+        [0,1,2].map(i => line(x+101,y+40+i*16,x+151-i*6,y+40+i*16,muted,4)).join('')
+      return `${symbol('agent',32,32,58,accent)}
+        ${label(77,41,'“Make slides that explain this paper.”',29,ink,720)}
+        ${symbol('skill',692,32,52,accent)}${label(732,40,'Design skill supplied',24,muted)}
+        ${box(4,95,210,118,paper,5,rule)}${symbol('brief',109,154,113,accent)}
+        <g class="icon-review">
+          ${label(238,123,'Oversized icon',25,ink,735)}
+          ${label(238,161,'Which details',23)}
+          ${label(238,191,'should I keep?',23)}
+        </g>
+        <g class="repeat">
+          ${thumbnail(483,90)}
+          ${thumbnail(528,136)}
+          ${label(723,115,'Same split and fade',25,ink,735)}
+          ${label(723,153,'A bar beside the text',23)}
+          ${label(723,183,'adds no meaning.',23)}
+        </g>
+        ${line(5,260,995,260,'var(--c-line)',2)}
+        <g class="recipe">
+          ${label(6,301,'Story, layout, figures and motion',27,ink,730)}
+          ${symbol('skill',30,357,55,accent)}${label(73,365,'State the rule',23,ink,640)}
+          ${arrow(265,357,326,357)}${symbol('slide',383,357,57,accent)}
+          ${label(430,365,'Show the edit',23,ink,640)}
+          ${arrow(609,357,670,357)}${symbol('check',729,357,56,accent)}
+          ${label(773,365,'Verify the result',23,ink,640)}
         </g>`
     }
-    case 'read-excerpt': {
-      beat(0, '.excerpt', { '--mark': 0 })
-      beat(1, '.roles', { y: -12, opacity: 0 })
-      const phrases = [
-        ['Keyword search ', 'returns weekday hours', ' for a Sunday visit.', 'Failure', 280],
-        ['The filter ', 'checks the requested day', ' before answering.', 'Change', 188],
-        ['We ', 'compare both systems', ' on the same ten questions.', 'Test', 94],
+    case 'reader-questions': {
+      // Keep the source and the reading order visible as the focus passes from problem to evidence.
+      const rows = [
+        ['Background', 'What is the task?', 'Translate a sentence.'],
+        ['Prior work', 'Where is the bottleneck?', 'Recurrent steps run in order.'],
+        ['Method', 'What changes?', 'Self-attention links positions directly.'],
+        ['Test', 'Which result supports it?', '28.4 BLEU on WMT14 English–German.'],
+        ['Scope', 'What remains open?', 'Will this hold for a new domain?'],
       ] as const
-      return `<g style="--mark:1"><g class="excerpt" style="font-family:var(--pm-font-serif)">
-        ${phrases.map(([prefix, mark, suffix], i) =>
-          `<text x="38" y="${51+i*110}" font-size="32" fill="${ink}">${prefix}<tspan
-             style="text-decoration:underline; text-underline-offset:0.18em; text-decoration-thickness:0.1em;
-             text-decoration-color:color-mix(in srgb, ${accent} calc(var(--mark) * 100%), transparent)">${mark}</tspan>${suffix}</text>`).join('')}
-        </g></g>
-        <g class="roles">${phrases.map(([, , , role, x], i) =>
-          txt(x, 92+i*110, role, 23, accent, 720, 'start')).join('')}</g>`
+      // A single sliding highlight reveals the matching part of the answer column.
+      const stages = ['gap','method','test','scope']
+      stages.forEach((name,i)=>beat(i,'.questions',{['--'+name]:0}))
+      const vars = stages.map(name=>'--'+name+':1').join(';')
+      const advance = stages.map(name=>'var(--'+name+')').join(' + ')
+      return `<g class="questions" style="${vars}">
+          <g style="transform:translateY(calc((${advance}) * 69px))">${box(3,52,994,62,soft,6)}</g>` +
+        label(21,35,'Story',23,muted,690)+label(216,35,'Reader’s question',23,muted,690)+
+        label(555,35,'Attention Is All You Need',25,ink,720)+
+        rows.map(([name,q,detail],i)=>{
+          const y=91+69*i
+          return label(21,y,name,23,accent,700)+label(216,y,q,23,ink,580)+`<g style="opacity:${i ? 'var(--'+stages[i-1]+')' : '1'}">${label(555,y,detail,22,ink,480)}</g>` +
+            line(4,y-41,994,y-41,'var(--c-line)',1.5)
+        }).join('') + '</g>'
     }
-    case 'choose-audience': {
-      beat(0, '.fact', { x: 330 })
-      beat(1, '.angles', { opacity: 0, x: -85 })
-      const questions = [
-        ['Visitors', 'Will I arrive after closing?'],
-        ['Researchers', 'Why does the wrong passage rank first?'],
-        ['Operators', 'Can the guide check the day?'],
-      ]
-      return `<g class="fact">${museum('question', 164, 91, 84, accent)}
-          ${txt(164, 183, 'Sunday visit', 34, ink, 750)}
-          ${txt(164, 225, 'Two closing times', 24, muted)}</g>
-        <g class="angles">${questions.map(([audience, question], i) => {
-          const y = 62+109*i
-          return `<path d="M295 170C348 170 347 ${y} 398 ${y}" fill="none" stroke="${accent}" stroke-width="3"/>
-            ${txt(425, y-9, audience!, 23, accent, 720, 'start')}
-            ${txt(425, y+28, question!, 26, ink, 570, 'start')}`
-        }).join('')}</g>`
-    }
-    case 'match-evidence': {
-      beat(0, '.claims', { y: 12, opacity: 0.35 })
-      beat(1, '.proof', { x: -35, opacity: 0 })
-      beat(2, '.scope', { y: 20, opacity: 0 })
-      const rows = [['The first answer is wrong', 'Sunday schedule · 16:00'],
-        ['The filter checks the day', 'Method diagram · day check'],
-        ['More answers are correct', 'Test table · 6/10 to 8/10']]
-      return `${txt(48, 33, 'Claim', 25, muted, 630, 'start')}
-        ${txt(555, 33, 'Evidence to locate', 25, muted, 630, 'start')}
-        ${rows.map(([claim, proof], i) => {
-          const y=97+71*i
-          return `${line(48,y-43,944,y-43,'var(--c-line)',2)}
-          <g class="claims">${txt(48,y,claim!,26,ink,620,'start')}</g>
-          <g class="proof">${arrow(435,y-10,515,y-10)}${txt(555,y,proof!,26,accent,620,'start')}</g>`
-        }).join('')}
-        <g class="scope">${box(48, 263, 896, 59, soft, 9)}
-          ${txt(496, 301, 'On these ten questions, the filter adds two correct answers.', 25, accent, 720)}</g>`
-    }
-    case 'causal-order': {
-      beat(0, '.setup', { opacity: 0.35 })
-      beat(1, '.gap', { opacity: 0, y: -38 })
-      beat(2, '.test', { opacity: 0, x: -50 })
-      const step = (x: number, id: string, label: string, first: string, second: string, color: string) =>
-        `${txt(x,68,label,26,color,740)}<circle cx="${x}" cy="147" r="32" fill="${color}"/>
-          ${txt(x,156,id,27,'var(--c-surface)',760)}${txt(x,233,first,24,ink)}${txt(x,265,second,24,ink)}`
-      return `<g class="setup">${step(120,'1','Failure','Weekday hours','on Sunday',ink)}</g>
-        <g class="gap">${arrow(165,147,322,147)}${step(372,'2','Gap','No check for','the day',accent)}</g>
-        <g class="test">${arrow(417,147,574,147)}${step(624,'3','Change','Filter by day','before selection',accent)}
-          ${arrow(669,147,826,147)}${step(876,'4','Test','Reuse the same','questions',ink)}</g>`
-    }
-    case 'sketch-beats': {
-      beat(0, '.cursor', { opacity: 0, x: -35 })
-      beat(1, '.selection', { y: -80 })
-      beat(2, '.answer', { opacity: 0, x: -35 })
-      return `${museum('question', 116, 150, 88, accent)}${txt(116,234,'Sunday?',28,ink,720)}
-        ${arrow(200,165,287,165)}
-        ${txt(486,44,'Two passages',25,muted)}
-        <g class="selection"><g class="cursor">
-          ${box(305,174,365,69,soft,10,accent)}
-          <path d="M316 197L330 208L316 219Z" fill="${accent}"/></g></g>
-        ${txt(354,137,'Weekdays',26,ink,600,'start')}${txt(637,137,'18:00',26,ink,630,'end')}
-        ${txt(354,217,'Sunday',26,ink,600,'start')}${txt(637,217,'16:00',26,ink,630,'end')}
-        <g class="answer">${arrow(691,208,776,208)}
-          ${museum('answer',866,150,88,accent)}${txt(866,234,'16:00',32,accent,740)}</g>`
-    }
-    default: throw new Error('Unknown story variant')
+    default: throw new Error('Unknown story lesson')
   }
 })

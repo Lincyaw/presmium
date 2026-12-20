@@ -20,7 +20,14 @@
     "@lincyaw/presmium": "workspace:*",
     "@lincyaw/render-slides": "workspace:*",
     "@lincyaw/web": "workspace:*",
+    "d3": "7.9.0",
+    "echarts": "6.0.0",
     "fractional-indexing": "3.2.0",
+    "three": "0.186.1",
     "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/d3": "7.4.3",
+    "@types/three": "0.186.0"
   }
 }
