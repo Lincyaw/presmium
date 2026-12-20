@@ -264,6 +264,7 @@ export interface ChoiceSelectProps {
 
 /** A consistent choice menu; Radix owns typeahead, navigation, dismissal and focus return. */
 export function PmChoiceSelect({ label, value, choices, onValueChange, placeholder, hint, error, disabled, required, requiredMessage, name, id, density = 'regular', 'aria-describedby': describedBy }: ChoiceSelectProps) {
+  const inDialog = useContext(PmDialogLayerContext)
   const [invalid, setInvalid] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const feedback = error ?? (invalid ? requiredMessage : undefined)
@@ -276,7 +277,7 @@ export function PmChoiceSelect({ label, value, choices, onValueChange, placehold
       <DropdownMenu.Trigger asChild><button ref={trigger} id={field.id} type="button" className="pm-ui-choice-select__trigger" data-density={density} data-placeholder={!selected || undefined} disabled={disabled} aria-labelledby={`${field.id}-label ${field.id}-value`} aria-describedby={field.describedBy} aria-invalid={Boolean(error || invalid) || undefined}>
         {selected?.icon && <PmIcon name={selected.icon} />}<span id={`${field.id}-value`} className="pm-ui-choice-select__value">{selected?.label ?? placeholder ?? label}</span><PmIcon name="chevron-down" />
       </button></DropdownMenu.Trigger>
-      <DropdownMenu.Portal><DropdownMenu.Content className="pm-ui-menu pm-ui-floating pm-ui pm-ui-choice-select__menu" data-density={density} aria-label={label} side="bottom" align="start" sideOffset={6} collisionPadding={16} onEscapeKeyDown={event => event.stopPropagation()}>
+      <DropdownMenu.Portal><DropdownMenu.Content className="pm-ui-menu pm-ui-floating pm-ui pm-ui-choice-select__menu" data-layer={inDialog ? 'dialog' : undefined} data-density={density} aria-label={label} side="bottom" align="start" sideOffset={6} collisionPadding={16} onEscapeKeyDown={event => event.stopPropagation()}>
         <DropdownMenu.RadioGroup value={value} onValueChange={change}>
           {choices.filter(choice => choice.value !== '').map(choice => <DropdownMenu.RadioItem key={choice.value} value={choice.value} textValue={choice.label} disabled={choice.disabled} className="pm-ui-menu__item pm-ui-choice-select__option">
             {choice.icon && <PmIcon name={choice.icon} />}<span className="pm-ui-choice-select__text"><span>{choice.label}</span>{choice.description && <span className="pm-ui-choice-select__description">{choice.description}</span>}</span><span className="pm-ui-choice-select__check"><DropdownMenu.ItemIndicator><PmIcon name="check" /></DropdownMenu.ItemIndicator></span>
@@ -333,9 +334,19 @@ const placementOf = (placement: PopoverPlacement) => ({ side: placement.startsWi
 export const PmDialogActionsContext = createContext<ReactNode>(undefined)
 const PmDialogLayerContext = createContext(false)
 
-export function PmDialog({ open, label, closeLabel, compact, name, actions, description, footer, busy, onClose, onOpenAutoFocus, onCloseAutoFocus, children }: { open: boolean, label: string, closeLabel: string, compact?: boolean, name?: string, actions?: ReactNode, description?: string, footer?: ReactNode, busy?: boolean, onClose(): void, onOpenAutoFocus?(event: Event): void, onCloseAutoFocus?(event: Event): void, children?: ReactNode }) {
+type ModalEvents = {
+  open: boolean
+  busy?: boolean
+  onClose(): void
+  onOpenAutoFocus?(event: Event): void
+  onCloseAutoFocus?(event: Event): void
+}
+
+/** The shared Radix focus boundary. Dialogs and focused workspaces supply their own existing chrome. */
+export function PmModalLayer({ open, busy, onClose, onOpenAutoFocus, onCloseAutoFocus, className, density, described, label, children }: ModalEvents & {
+  className: string, density: ControlDensity, described?: boolean, label?: string, children: ReactNode
+}) {
   const id = useId()
-  const hostActions = useContext(PmDialogActionsContext)
   // A descendant's React autoFocus runs before Radix's open-focus event.
   const trigger = useRef<HTMLElement | null>(typeof document === 'undefined' ? null : document.activeElement as HTMLElement)
   useEffect(() => {
@@ -351,7 +362,7 @@ export function PmDialog({ open, label, closeLabel, compact, name, actions, desc
     <Dialog.Root open={open} modal onOpenChange={next => { if (!next && !busy) onClose() }}>
       <Dialog.Portal>
         <Dialog.Overlay className="pm-ui-dialog-overlay" />
-        <Dialog.Content className={cls('pm-ui-dialog', 'pm-ui', compact && 'pm-ui-dialog--compact', !children && Boolean(footer) && 'pm-ui-confirm__panel', name && `${name}__panel`)} data-pm-dialog={id} data-density="regular" aria-modal="true" aria-busy={busy || undefined} {...description ? {} : { 'aria-describedby': undefined }} onInteractOutside={event => event.preventDefault()} onEscapeKeyDown={event => { event.stopPropagation(); if (busy) event.preventDefault() }} onOpenAutoFocus={event => {
+        <Dialog.Content className={cls('pm-ui', className)} data-pm-dialog={id} data-density={density} aria-modal="true" aria-busy={busy || undefined} {...described ? {} : { 'aria-describedby': undefined }} onInteractOutside={event => event.preventDefault()} onEscapeKeyDown={event => { event.stopPropagation(); if (busy) event.preventDefault() }} onOpenAutoFocus={event => {
           onOpenAutoFocus?.(event)
           if (event.defaultPrevented || !(event.target instanceof HTMLElement)) return
           const panel = event.target
@@ -367,19 +378,32 @@ export function PmDialog({ open, label, closeLabel, compact, name, actions, desc
           target?.focus()
         }}>
           <PmDialogLayerContext.Provider value>
-          <div className="pm-ui-dialog__header">
-            <Dialog.Title className="pm-ui-dialog__title">{label}</Dialog.Title>
-            {actions}
-            {hostActions}
-            <Dialog.Close asChild><PmIconButton icon="close" label={closeLabel} small disabled={busy} /></Dialog.Close>
-          </div>
-          {description && <Dialog.Description className="pm-ui-dialog__description">{description}</Dialog.Description>}
-          <div className="pm-ui-dialog__body">{children}</div>
-          {footer && <div className="pm-ui-dialog__footer">{footer}</div>}
+            {label && <Dialog.Title className="pm-ui-sr-only">{label}</Dialog.Title>}
+            {children}
           </PmDialogLayerContext.Provider>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  )
+}
+
+export function PmDialog({ label, closeLabel, compact, name, actions, description, footer, children, ...events }: ModalEvents & {
+  label: string, closeLabel: string, compact?: boolean, name?: string, actions?: ReactNode, description?: string, footer?: ReactNode, children?: ReactNode
+}) {
+  const hostActions = useContext(PmDialogActionsContext)
+  return (
+    <PmModalLayer {...events} density="regular" described={Boolean(description)}
+      className={cls('pm-ui-dialog', compact && 'pm-ui-dialog--compact', !children && Boolean(footer) && 'pm-ui-confirm__panel', name && `${name}__panel`)}>
+      <div className="pm-ui-dialog__header">
+        <Dialog.Title className="pm-ui-dialog__title">{label}</Dialog.Title>
+        {actions}
+        {hostActions}
+        <Dialog.Close asChild><PmIconButton icon="close" label={closeLabel} small disabled={events.busy} /></Dialog.Close>
+      </div>
+      {description && <Dialog.Description className="pm-ui-dialog__description">{description}</Dialog.Description>}
+      <div className="pm-ui-dialog__body">{children}</div>
+      {footer && <div className="pm-ui-dialog__footer">{footer}</div>}
+    </PmModalLayer>
   )
 }
 

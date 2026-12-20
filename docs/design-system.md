@@ -168,7 +168,8 @@ Checkbox、Radio、Switch 只有 `pm-ui-checkbox` 的基础着色；首次使用
 ### 4.3 浮层
 
 - Dialog 模态，有标题、说明与关闭操作；外部按下不关闭，`Esc` 关闭，关闭后焦点回到触发器。打开时聚焦显式 `autoFocus` 的字段，否则聚焦首个可用控件。
-- 工作台宿主可通过 `WorkbenchProvider.dialogActions` 为共享 `PmDialog` 的标题栏提供操作。Studio 在此提供原有批准入口，模态及嵌套确认框内可直接批准或拒绝请求，保留 Radix 的模态焦点边界。对话框内的 `PmPopover` 自动使用 `--pm-z-dialog-popover`，经 Portal 渲染时仍位于对话框之上。
+- `PmDialog` 与全窗口图形编辑器通过 `PmModalLayer` 共用 Radix 的模态焦点边界、关闭与焦点归还逻辑。全窗口编辑器用 `PmPanelHeader` 和工作台分栏组织内容。
+- 工作台宿主可通过 `WorkbenchProvider.dialogActions` 为模态标题栏提供操作。Studio 在此提供原有批准入口，模态及嵌套确认框内可直接批准或拒绝请求。模态内的 `PmPopover` 与 `PmChoiceSelect` 菜单自动使用 `--pm-z-dialog-popover`，经 Portal 渲染时仍位于对话框之上。
 - 非模态的属性编辑用面板、Drawer 或 Popover。
 - 非模态批注表单在作者操作全局批准入口及批准浮层时保持打开；通过共享 `PmPopover` 的原生外部交互回调区分这类操作。批准不改变原生表单的目标或输入版本。
 - Menu 打开后聚焦首个可用项，方向键、首尾、选择后关闭与焦点归还由 Radix 管理。

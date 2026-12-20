@@ -1,8 +1,11 @@
+import type { IconName } from '@lincyaw/design'
 import { FIGURE_MIN_SIZE, FIGURE_SIZE } from '@lincyaw/kernel'
 import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
 
 export type FigureSelection = { kind: 'node' | 'edge', id: string }
 export type ChangeFigure = (update: (figure: FigureParameters) => FigureParameters) => void
+
+export const shapeIcons = { rect: 'rectangle', ellipse: 'ellipse', diamond: 'diamond', trapezoid: 'polygon', text: 'text' } as const satisfies Record<FigureNode['type'], IconName>
 
 export function bound(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
@@ -14,12 +17,17 @@ export function fitNode(node: FigureNode): FigureNode {
   return { ...node, width, height, x: bound(node.x, width / 2, FIGURE_SIZE.width - width / 2), y: bound(node.y, height / 2, FIGURE_SIZE.height - height / 2) }
 }
 
-export function dragNode(node: FigureNode, dx: number, dy: number, resize: boolean) {
-  if (!resize) return fitNode({ ...node, x: node.x + dx, y: node.y + dy })
-  const left = node.x - node.width / 2, top = node.y - node.height / 2
-  const width = bound(node.width + dx, FIGURE_MIN_SIZE, FIGURE_SIZE.width - left)
-  const height = bound(node.height + dy, FIGURE_MIN_SIZE, FIGURE_SIZE.height - top)
-  return { ...node, x: left + width / 2, y: top + height / 2, width, height }
+export const corners = ['nw', 'ne', 'sw', 'se'] as const
+export type Corner = typeof corners[number]
+
+/** Keep the opposite corner stationary, including at the page boundary and the minimum size. */
+export function dragNode(node: FigureNode, dx: number, dy: number, corner?: Corner) {
+  if (!corner) return fitNode({ ...node, x: node.x + dx, y: node.y + dy })
+  const sx = corner.endsWith('e') ? 1 : -1, sy = corner.startsWith('s') ? 1 : -1
+  const anchorX = node.x - sx * node.width / 2, anchorY = node.y - sy * node.height / 2
+  const width = bound(node.width + sx * dx, FIGURE_MIN_SIZE, sx > 0 ? FIGURE_SIZE.width - anchorX : anchorX)
+  const height = bound(node.height + sy * dy, FIGURE_MIN_SIZE, sy > 0 ? FIGURE_SIZE.height - anchorY : anchorY)
+  return { ...node, x: anchorX + sx * width / 2, y: anchorY + sy * height / 2, width, height }
 }
 
 export function withNode(figure: FigureParameters, id: string, change: Partial<FigureNode>) {

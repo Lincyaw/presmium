@@ -9,7 +9,7 @@ Use the built-in **PmFigure** for diagrams people will edit in Studio. Each disp
 
 ## 1. Editable figures
 
-Give each step a short ID and decide what it shows. In Studio, type `/figure` or `/图形`, choose **Figure** and then **Edit Figure**. Select a picture, drag an object or its lower-right handle, double-click to edit its text, or choose an object or connection from the list. Changes save to the displayed step. Undo and Redo in the canvas apply to that step.
+Give each step a short ID and decide what it shows. In Studio, type `/figure` or `/图形`, choose **Figure** and then **Edit Figure**. Pick a thumbnail in **Steps**. Drag an object to move it, drag any corner to resize it, or double-click to edit its text. Use **Objects** to find overlapping objects and connections and **Object Properties** to adjust them. On smaller screens, open **Steps and Objects** from the toolbar. Changes save to the displayed step. Undo and Redo in the canvas apply to that step.
 
 For a new figure in a document, read the [complete three-step example](references/editable/index.pmd). Reuse its definition including its public parameter schema, or create one with `figureDefinition(id)` from `@lincyaw/kernel`. The implementation is `{"type":"plugin","plugin":"presmium.figure","name":"PmFigure"}`. No project code or extra plugin installation is needed. Give the component block a unique export `name` and an accessible `title` in its parameters. Put the block ID in the page's children and each step in its stepOrder. Save full `nodes` and `edges` maps in each visible step's visual, for example
 

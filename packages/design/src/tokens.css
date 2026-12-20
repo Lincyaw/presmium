@@ -178,6 +178,9 @@
   /* A document pane this wide keeps its right pane (outline, references, comments) beside the page instead of over it. */
   --pm-layout-roomy-width: 64rem;
   --pm-production-wide-width: 68.75rem;
+  /* Space for a row of drawing tools, a splitter and the properties panel. */
+  --pm-figure-landscape-width: 39rem;
+  --pm-figure-stack-min-height: 32rem;
   --pm-opacity-disabled: 0.55;
   --pm-assistant-width: 42.5rem;
   --pm-assistant-bottom: 1.625rem;

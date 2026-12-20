@@ -1,17 +1,24 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { useContext, useEffect, useReducer, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { designLength } from '@lincyaw/design'
 import { FIGURE_SHAPES, randomUUID } from '@lincyaw/kernel'
 import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
-import { FigureSvg } from '@lincyaw/viewer/figure'
-import { PmBadge, PmButton, PmCard, PmDialog, PmIcon, PmIconButton, PmNotice, PmSelect, PmSkeleton } from '../components.tsx'
+import { useContainerLayout } from '../container-layout.ts'
+import {
+  PmBadge, PmButton, PmDialogActionsContext, PmEmpty, PmIconButton, PmModalLayer, PmNotice, PmPanelHeader, PmPopover,
+  PmSkeleton, PmSplitGroup, PmSplitHandle, PmSplitPanel, PmToolbar, PmToolbarButton, PmTooltip,
+} from '../components.tsx'
 import { useWorkbench, useWorkbenchState } from '../context.tsx'
 import { FigureSession } from './figure-session.ts'
 import type { FigureTarget } from './figure-session.ts'
-import { placeNode, withNode, withoutSelection } from './figure-objects.ts'
+import { placeNode, shapeIcons, withNode, withoutSelection } from './figure-objects.ts'
 import type { ChangeFigure, FigureSelection } from './figure-objects.ts'
 import { FIGURE_MESSAGES } from './figure-messages.ts'
 import { FigureCanvas } from './FigureCanvas.tsx'
 import { FigureInspector } from './FigureInspector.tsx'
+import { FigureNavigation } from './FigureNavigation.tsx'
+
+const zoomLevels = [50, 75, 100, 125, 150, 200, 300]
 
 function firstNode(figure: FigureParameters): FigureSelection | undefined {
   const id = Object.keys(figure.nodes)[0]
@@ -27,7 +34,10 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   const [zoom, setZoom] = useState(100)
   const [closing, setClosing] = useState(false)
   const editorRef = useRef<HTMLDivElement>(null)
-  const stepsRef = useRef<HTMLDivElement>(null)
+  const selectedRef = useRef<HTMLDivElement>(null)
+  const layout = useContainerLayout()
+  const hostActions = useContext(PmDialogActionsContext)
+  const [help, setHelp] = useState(false), [navigation, setNavigation] = useState(false)
   const labelRef = useRef<HTMLTextAreaElement>(null)
   const [, refresh] = useReducer(n => n + 1, 0)
   const [attempt, retry] = useReducer(n => n + 1, 0)
@@ -52,16 +62,11 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
     return () => window.removeEventListener('beforeunload', warn)
   }, [session?.pending])
 
-  useLayoutEffect(() => {
-    const strip = stepsRef.current, current = strip?.querySelector('[aria-current="step"]')
-    if (!strip || !current) return
-    const view = strip.getBoundingClientRect(), item = current.getBoundingClientRect()
-    if (item.left < view.left || item.right > view.right) strip.scrollLeft += (item.left + item.right - view.left - view.right) / 2
-  }, [session?.current.id])
-
-  if (!session) return <PmDialog open label={t.edit} closeLabel={t.close} onClose={onClose}>
-    {unavailable ? <PmNotice tone="warn" action={<PmButton onClick={retry}>{t.retry}</PmButton>}>{t.unavailable}</PmNotice> : <PmSkeleton label={t.loading} />}
-  </PmDialog>
+  const back = <PmIconButton icon="arrow-left" label={t.back} onClick={onClose} />
+  if (!session) return <PmModalLayer open className="pmw-figure__panel" density="compact" label={t.edit} onClose={onClose}>
+    <PmPanelHeader variant="workspace" title={t.edit} leading={back} actions={hostActions} />
+    {unavailable ? <PmNotice tone="warn" action={<PmButton onClick={retry}>{t.retry}</PmButton>}>{t.unavailable}</PmNotice> : <PmSkeleton shape="preview" label={t.loading} />}
+  </PmModalLayer>
 
   const { current, revision, status } = session
   const stale = status === 'changed' || status !== 'saving' && (revision.version !== source?.version || revision.fingerprint !== source.fingerprint)
@@ -70,7 +75,6 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   const node = selection?.kind === 'node' ? current.figure.nodes[selection.id] : undefined
   const selected = selection && (node || selection.kind === 'edge' && current.figure.edges[selection.id]) ? selection : undefined
   const figure = node && selected && text !== undefined ? withNode(current.figure, selected.id, { label: text }) : current.figure
-  const objectName = (id: string) => figure.nodes[id]!.label || t.shapes[figure.nodes[id]!.type]
   const select = (next?: FigureSelection) => {
     if (connecting && selected && node && next?.kind === 'node' && selected.id !== next.id) {
       const id = randomUUID(), to = next.id
@@ -96,13 +100,11 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   const history = (direction: 'undo' | 'redo') => {
     if (disabled || dragging) return
     session.history(direction)
-    // A header button can become disabled after this change. Keep subsequent shortcuts inside the editor.
-    if (!editorRef.current?.contains(document.activeElement)) editorRef.current?.focus({ preventScroll: true })
     setText(undefined)
     setConnecting(false)
   }
   const key = (event: KeyboardEvent) => {
-    if (disabled || dragging || event.nativeEvent.isComposing || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return
+    if (event.defaultPrevented || disabled || dragging || event.nativeEvent.isComposing || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return
     const command = event.metaKey || event.ctrlKey
     if (command && event.key.toLowerCase() === 'z') history(event.shiftKey ? 'redo' : 'undo')
     else if (command && event.key.toLowerCase() === 'y') history('redo')
@@ -124,72 +126,116 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
     onClose()
   }
   const locked = disabled || dragging
-  return <PmDialog open name="pmw-figure" label={t.edit} closeLabel={t.close} onClose={() => void close()} busy={closing || dragging || disabled && session.pending}
-    actions={<>
-      <PmIconButton small icon="undo" label={t.undo} disabled={locked || !current.undo.length} onClick={() => history('undo')} />
-      <PmIconButton small icon="redo" label={t.redo} disabled={locked || !current.redo.length} onClick={() => history('redo')} />
-    </>}>
+  const busy = closing || dragging || disabled && session.pending
+  const at = session.pictures.indexOf(current)
+  const chooseStep = (index: number) => {
+    const picture = session.pictures[index]
+    if (locked || !picture) return
+    session.select(picture)
+    setNavigation(false)
+    setConnecting(false)
+    setText(undefined)
+    if (!selected || !(selected.kind === 'node' ? picture.figure.nodes : picture.figure.edges)[selected.id]) setSelection(firstNode(picture.figure))
+  }
+  const navigator = <FigureNavigation session={session} figure={figure} t={t} selection={selected} connecting={connecting}
+    locked={locked} popover={!layout.roomy} chooseStep={chooseStep} select={next => { select(next); setNavigation(false) }} />
+  const scale = zoomLevels.indexOf(zoom)
+  const tight = layout.narrow
+  const stacked = tight && !layout.figureLandscape
+  const stepCount = source?.content?.sections[session.sectionId]?.stepOrder.length ?? session.pictures.length
+  const stepPosition = t.place(current.index + 1, stepCount)
+  return <PmModalLayer open className="pmw-figure__panel" density="compact" label={t.edit} busy={busy}
+    onOpenAutoFocus={event => { event.preventDefault(); editorRef.current?.focus({ preventScroll: true }) }}
+    onClose={() => { if (connecting) setConnecting(false); else void close() }}>
     <div className="pmw-figure" ref={editorRef} tabIndex={-1} onKeyDown={key}>
+      <PmPanelHeader variant="workspace" title={t.edit} meta={!tight && figure.title}
+        leading={tight ? undefined : <PmIconButton icon="arrow-left" label={t.back} disabled={busy} onClick={() => void close()} />}
+        actions={<>
+          {hostActions}
+          <span role="status">{!stale && (status === 'saving' || status === 'saved') &&
+            <PmBadge tone={status === 'saved' ? 'ok' : 'accent'}>{t[status]}</PmBadge>}</span>
+          <PmToolbar label={t.edit}>
+            <PmToolbarButton asChild><PmIconButton icon="undo" label={t.undo} shortcut="Ctrl+Z" disabled={locked || !current.undo.length} onClick={() => history('undo')} /></PmToolbarButton>
+            <PmToolbarButton asChild><PmIconButton icon="redo" label={t.redo} shortcut="Ctrl+Shift+Z" disabled={locked || !current.redo.length} onClick={() => history('redo')} /></PmToolbarButton>
+          </PmToolbar>
+          {!tight && <PmPopover label={t.helpTitle} open={help} onOpenChange={setHelp} trigger={<PmIconButton icon="help" label={t.helpTitle} />}>
+            <div className="pmw-figure__tips"><strong>{t.helpTitle}</strong><span>{t.help}</span><span>{t.guide}</span><span>{t.linkHelp}</span></div>
+          </PmPopover>}
+          {tight && <PmButton variant="primary" loading={closing} disabled={busy} onClick={() => void close()}>{t.done}</PmButton>}
+        </>} />
       {(stale || status === 'failure' || readOnly) && <PmNotice tone="warn" action={<>
         {status === 'failure' && !stale && !readOnly && <PmButton small onClick={() => void session.save()}>{t.retry}</PmButton>}
         {session.pending && status !== 'saving' && <PmButton small onClick={onClose}>{t.discard}</PmButton>}
       </>}>{stale ? t.changed : status === 'failure' ? t.failure : t.unavailable}</PmNotice>}
-      <div className="pmw-figure__bar">
-        <PmBadge tone="accent">{t.scope}</PmBadge>
-        <span className="pmw-figure__step-label">{t.step(current.index + 1, current.title)}</span>
-        <span className="pmw-muted" role="status">{!stale && (status === 'saving' || status === 'saved') && t[status]}</span>
-      </div>
-      <div className="pmw-figure__workspace">
-        <div className="pmw-figure__main">
-          <div className="pmw-figure__tools">
-            <PmSelect label={t.add} labelHidden value="" onChange={event => add(event.target.value as FigureNode['type'])} disabled={locked}>
-              <option value="" disabled>＋ {t.add}</option>
-              {FIGURE_SHAPES.map(type => <option key={type} value={type}>{t.shapes[type]}</option>)}
-            </PmSelect>
-            <PmButton small icon="link" aria-pressed={connecting} disabled={locked || !node || Object.keys(figure.nodes).length < 2} onClick={() => setConnecting(!connecting)}>{connecting ? t.cancel : t.connect}</PmButton>
-            <PmIconButton small icon="copy" label={t.copy} disabled={locked || !node} onClick={() => node && add(node.type, node)} />
-            <PmIconButton small icon="trash" label={t.remove} disabled={locked || !selected} onClick={remove} />
-          </div>
-          <FigureCanvas zoom={zoom} figure={figure} selection={selected} t={t} edit={edit} select={select} onDrag={setDragging} connecting={connecting}
-            disabled={disabled} rename={() => { labelRef.current?.focus(); labelRef.current?.select() }} />
-          <div className="pmw-figure__guide">
-            <span className="pmw-muted" aria-live="polite">{connecting ? t.target : t.help}</span>
-            <PmSelect label={t.zoom} labelHidden value={zoom} disabled={dragging} onChange={event => setZoom(Number(event.target.value))}>
-              <option value={100}>{t.fit}</option>
-              {[150, 200, 300].map(value => <option key={value} value={value}>{value}%</option>)}
-            </PmSelect>
-          </div>
-          {session.pictures.length > 1 && <div className="pmw-figure__strip" ref={stepsRef} role="group" aria-label={t.steps}>
-            {session.pictures.map(picture => <div key={picture.id} className="pmw-figure__step" data-current={current === picture || undefined}>
-              <PmCard variant="interactive">
-                <div aria-hidden="true"><FigureSvg figure={picture === current ? figure : picture.figure} /></div>
-                <button type="button" className="pm-ui-card__cover" aria-current={current === picture ? 'step' : undefined}
-                  data-figure-step={picture.id} disabled={locked} title={t.step(picture.index + 1, picture.title)} aria-label={t.step(picture.index + 1, picture.title)} onClick={() => {
-                    session.select(picture)
-                    setConnecting(false)
-                    setText(undefined)
-                    if (!selected || !(selected.kind === 'node' ? picture.figure.nodes : picture.figure.edges)[selected.id]) setSelection(firstNode(picture.figure))
-                  }}>
-                  <span className="pmw-figure__step-label">{current === picture && <PmIcon name="check" />}{t.step(picture.index + 1, '')}{picture.title && <span className="pmw-figure__step-title"> · {picture.title}</span>}</span>
-                </button>
-              </PmCard>
-            </div>)}
-          </div>}
-        </div>
-        <fieldset className="pmw-figure__inspector" disabled={locked} aria-label={t.object}>
-          <PmSelect label={t.object} labelHidden value={selected ? selected.kind + ':' + selected.id : ''} onChange={event => {
-            const [kind, id] = event.target.value.split(':')
-            select(id ? { kind: kind === 'node' ? 'node' : 'edge', id } : undefined)
-          }}>
-            <option value="">{t.choose}</option>
-            {Object.keys(figure.nodes).map(id => <option key={id} value={'node:' + id}>{objectName(id)}</option>)}
-            {!connecting && Object.entries(figure.edges).map(([id, edge]) => <option key={'edge:' + id} value={'edge:' + id}>{objectName(edge.from)} → {objectName(edge.to)}</option>)}
-          </PmSelect>
-          {selected && <FigureInspector key={current.id + ':' + selected.kind + ':' + selected.id} figure={figure} selection={selected} edit={edit} t={t} labelRef={labelRef} previewText={setText} />}
-        </fieldset>
+      <div ref={layout.ref} className="pmw-figure__workspace" data-narrow={tight || undefined} data-stacked={stacked || undefined}>
+        {layout.measured && <PmSplitGroup orientation={stacked ? 'vertical' : 'horizontal'} className="pmw-figure__panes">
+          {layout.roomy && <PmSplitPanel id="figure-library" defaultSize={designLength('--pm-navigation-width')} minSize={designLength('--pm-menu-min-width')} maxSize="28%">
+            {navigator}
+          </PmSplitPanel>}
+          {layout.roomy && <PmSplitHandle label={t.resizeNavigation} />}
+          <PmSplitPanel id="figure-visual" minSize={stacked ? '35%' : tight ? '50%' : designLength('--pm-canvas-min-width') - designLength('--pm-split-handle-size')} defaultSize={stacked ? '46%' : undefined}>
+            <div className="pmw-figure__tool-row">
+              <PmToolbar label={t.tools} className="pmw-figure__tools">
+                {!layout.roomy && <PmPopover label={t.navigation} placement="below-start" open={navigation} onOpenChange={setNavigation}
+                  trigger={<PmToolbarButton asChild><PmIconButton icon="steps" label={t.navigation} aria-pressed={navigation} /></PmToolbarButton>}>
+                  <div className="pmw-figure__picker">{navigator}</div>
+                </PmPopover>}
+                {layout.roomy && <><PmToolbarButton asChild><PmIconButton icon="select" label={t.select} aria-pressed={!connecting} disabled={locked} onClick={() => setConnecting(false)} /></PmToolbarButton>
+                  <span className="pm-ui-toolbar__separator" aria-hidden="true" /></>}
+                {FIGURE_SHAPES.map(type => <PmToolbarButton asChild key={type}>
+                  <PmIconButton icon={shapeIcons[type]} label={t.insert[type]} disabled={locked} onClick={() => add(type)} />
+                </PmToolbarButton>)}
+                {layout.roomy && <span className="pm-ui-toolbar__separator" aria-hidden="true" />}
+                <PmToolbarButton asChild><PmIconButton icon="connector" aria-pressed={connecting} label={connecting ? t.cancel : t.connect}
+                  hint={connecting ? t.target : t.linkHelp} disabled={locked || !node || Object.keys(figure.nodes).length < 2} onClick={() => setConnecting(!connecting)} /></PmToolbarButton>
+              </PmToolbar>
+              {!tight && <span className="pmw-figure__truncate pmw-figure__hint">{t.scope}</span>}
+            </div>
+            {connecting && <PmNotice tone="accent">{t.target}</PmNotice>}
+            <FigureCanvas zoom={zoom} figure={figure} selection={selected} selectedRef={selectedRef} t={t} edit={edit} select={select} onDrag={setDragging} connecting={connecting}
+              disabled={disabled} rename={() => { labelRef.current?.focus(); labelRef.current?.select() }} />
+            <div className="pmw-figure__bar">
+              <PmToolbar label={t.steps}>
+                <PmToolbarButton asChild><PmIconButton icon="chevron-left" label={t.previous} disabled={locked || at === 0} onClick={() => chooseStep(at - 1)} /></PmToolbarButton>
+                <span className="pmw-figure__place" title={stepPosition}>{tight ? `${current.index + 1} / ${stepCount}` : stepPosition}</span>
+                <PmToolbarButton asChild><PmIconButton icon="chevron-right" label={t.next} disabled={locked || at + 1 === session.pictures.length} onClick={() => chooseStep(at + 1)} /></PmToolbarButton>
+              </PmToolbar>
+              <span className="pmw-figure__truncate pmw-figure__hint" title={current.title}>{current.title}</span>
+              <PmToolbar label={t.zoom}>
+                <PmToolbarButton asChild><PmIconButton icon="minus" label={t.zoomOut} disabled={dragging || scale === 0} onClick={() => setZoom(zoomLevels[scale - 1]!)} /></PmToolbarButton>
+                {tight ? <PmTooltip label={t.fit}><PmToolbarButton asChild><PmButton variant="text" aria-label={t.fit}
+                  disabled={dragging} onClick={() => setZoom(100)}>{zoom}%</PmButton></PmToolbarButton></PmTooltip>
+                  : <output className="pm-ui-timeline__scale">{zoom}%</output>}
+                <PmToolbarButton asChild><PmIconButton icon="plus" label={t.zoomIn} disabled={dragging || scale + 1 === zoomLevels.length} onClick={() => setZoom(zoomLevels[scale + 1]!)} /></PmToolbarButton>
+                {!tight && <PmToolbarButton asChild><PmIconButton icon="fit" label={t.fit} disabled={dragging} onClick={() => setZoom(100)} /></PmToolbarButton>}
+              </PmToolbar>
+            </div>
+          </PmSplitPanel>
+          <PmSplitHandle label={t.resizeProperties} />
+          <PmSplitPanel id="figure-properties" minSize={stacked ? '22%' : designLength('--pm-aside-width')}
+            defaultSize={stacked ? '54%' : layout.roomy ? '24%' : designLength('--pm-aside-width')} maxSize={stacked ? '65%' : tight ? '50%' : '43%'}>
+            <PmPanelHeader title={t.properties} meta={node ? t.shapes[node.type] : selected && t.line}
+              actions={<PmToolbar label={t.object}>
+                <PmToolbarButton asChild><PmIconButton icon="copy" label={t.copy} shortcut="Ctrl+D" disabled={locked || !node} onClick={() => node && add(node.type, node)} /></PmToolbarButton>
+                <PmToolbarButton asChild><PmIconButton icon="trash" label={t.remove} shortcut="Delete" disabled={locked || !selected} onClick={remove} /></PmToolbarButton>
+              </PmToolbar>} />
+            <div className="pmw-figure__sidebar">
+              <fieldset className="pmw-figure__inspector" disabled={locked} aria-label={t.object} onKeyDown={event => {
+                if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+                if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+                  event.preventDefault()
+                  selectedRef.current?.focus({ preventScroll: true })
+                }
+              }}>
+                {selected ? <FigureInspector key={current.id + ':' + selected.kind + ':' + selected.id} figure={figure} selection={selected} edit={edit} t={t} labelRef={labelRef} previewText={setText} />
+                  : <PmEmpty icon="select" title={t.choose}>{t.selectHelp}</PmEmpty>}
+              </fieldset>
+            </div>
+          </PmSplitPanel>
+        </PmSplitGroup>}
       </div>
     </div>
-  </PmDialog>
+  </PmModalLayer>
 }
 
 function withNodeAdded(figure: FigureParameters, id: string, node: FigureNode) {

@@ -1,19 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { Ref } from 'react'
 import { useDrag } from '@use-gesture/react'
 import { FIGURE_SIZE, figureLine } from '@lincyaw/kernel'
 import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
 import { FigureSvg } from '@lincyaw/viewer/figure'
-import { dragNode, withNode } from './figure-objects.ts'
-import type { ChangeFigure, FigureSelection } from './figure-objects.ts'
+import { PmBadge, PmEmpty } from '../components.tsx'
+import { corners, dragNode, withNode } from './figure-objects.ts'
+import type { ChangeFigure, Corner, FigureSelection } from './figure-objects.ts'
 import type { FigureMessages } from './figure-messages.ts'
 
 type Props = {
-  zoom: number, figure: FigureParameters, selection?: FigureSelection, connecting: boolean, disabled: boolean, t: FigureMessages
+  zoom: number, figure: FigureParameters, selection?: FigureSelection, selectedRef: Ref<HTMLDivElement>, connecting: boolean, disabled: boolean, t: FigureMessages
   select(value?: FigureSelection): void, edit: ChangeFigure, rename(): void, onDrag(active: boolean): void
 }
-type Drag = { id: string, node: FigureNode, scaleX: number, scaleY: number, resize: boolean, cancel(): void }
+type Drag = { id: string, node: FigureNode, scaleX: number, scaleY: number, corner?: Corner, cancel(): void }
 
-export function FigureCanvas({ zoom, figure, selection, select, connecting, disabled, t, edit, rename, onDrag }: Props) {
+export function FigureCanvas({ zoom, figure, selection, selectedRef, select, connecting, disabled, t, edit, rename, onDrag }: Props) {
   const stage = useRef<HTMLDivElement>(null), drag = useRef<Drag>()
   const [preview, setPreview] = useState<{ id: string, node: FigureNode }>()
   const current = preview ? withNode(figure, preview.id, preview.node) : figure
@@ -22,8 +24,8 @@ export function FigureCanvas({ zoom, figure, selection, select, connecting, disa
     const view = stage.current?.parentElement
     if (!view || !stage.current || drag.current) return
     const target = stage.current.querySelector<HTMLElement>('[aria-pressed="true"]')
-    view.scrollLeft = (target ? target.offsetLeft + target.offsetWidth / 2 : view.scrollWidth / 2) - view.clientWidth / 2
-    view.scrollTop = (target ? target.offsetTop + target.offsetHeight / 2 : view.scrollHeight / 2) - view.clientHeight / 2
+    view.scrollLeft = (target ? stage.current.offsetLeft + target.offsetLeft + target.offsetWidth / 2 : view.scrollWidth / 2) - view.clientWidth / 2
+    view.scrollTop = (target ? stage.current.offsetTop + target.offsetTop + target.offsetHeight / 2 : view.scrollHeight / 2) - view.clientHeight / 2
   }, [zoom, selection?.id, selection?.kind])
   const bind = useDrag(({ first, last, event, movement: [mx, my], cancel, canceled, args: [id] }) => {
     if (first) {
@@ -31,15 +33,16 @@ export function FigureCanvas({ zoom, figure, selection, select, connecting, disa
       if (!stage.current || !node || drag.current || disabled || connecting) return
       const box = stage.current.getBoundingClientRect()
       if (!box.width || !box.height) return
-      const resize = event.target instanceof Element && Boolean(event.target.closest('[data-resize]'))
-      drag.current = { id, node, scaleX: FIGURE_SIZE.width / box.width, scaleY: FIGURE_SIZE.height / box.height, resize, cancel }
+      const handle = event.target instanceof HTMLElement ? event.target.dataset.resize : undefined
+      const corner = corners.find(key => key === handle)
+      drag.current = { id, node, scaleX: FIGURE_SIZE.width / box.width, scaleY: FIGURE_SIZE.height / box.height, corner, cancel }
       select({ kind: 'node', id })
       onDrag(true)
     }
     const active = drag.current
     if (!active || active.id !== id) return
     const dx = Math.round(mx * active.scaleX), dy = Math.round(my * active.scaleY)
-    const node = dragNode(active.node, dx, dy, active.resize)
+    const node = dragNode(active.node, dx, dy, active.corner)
     if (last || canceled || event.type === 'pointercancel' || disabled) {
       drag.current = undefined
       setPreview(undefined)
@@ -73,28 +76,35 @@ export function FigureCanvas({ zoom, figure, selection, select, connecting, disa
     }
   }, [disabled, onDrag])
 
-  return <div className="pmw-figure__viewport" data-zoomed={zoom > 100 || undefined}
+  return <div className="pmw-figure__viewport" tabIndex={-1}
     onPointerDownCapture={event => {
       // Drag selection replaces the inspector before the browser's normal focus change.
       const field = event.currentTarget.ownerDocument.activeElement
       if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.blur()
     }}>
-    <div className="pmw-figure__canvas" data-figure-canvas="" style={{ width: zoom + '%' }} data-connecting={connecting || undefined} ref={stage}
+    <div className="pmw-figure__canvas" data-figure-canvas=""
+      style={{ width: `calc(min(100cqw, 100cqh * ${FIGURE_SIZE.width} / ${FIGURE_SIZE.height}) * ${zoom / 100})` }}
+      data-connecting={connecting || undefined} ref={stage}
       onClick={event => { if (event.target === stage.current) select() }}>
       <div className="pmw-figure__drawing"><FigureSvg figure={current} /></div>
-      {!Object.keys(figure.nodes).length && <div className="pmw-figure__empty pmw-muted">{t.empty}</div>}
+      {!Object.keys(figure.nodes).length && <div className="pmw-figure__empty"><PmEmpty icon="shapes">{t.empty}</PmEmpty></div>}
       <svg className="pmw-figure__edges" aria-hidden="true" viewBox={`0 0 ${FIGURE_SIZE.width} ${FIGURE_SIZE.height}`}>
         {Object.entries(current.edges).map(([id, edge]) => {
           const line = figureLine(current.nodes[edge.from]!, current.nodes[edge.to]!)
           if (!line) return null
-          return <line key={id} data-figure-edge={id} data-selected={selection?.kind === 'edge' && selection.id === id || undefined}
-            x1={line.x1} x2={line.x2} y1={line.y1} y2={line.y2} vectorEffect="non-scaling-stroke"
-            onClick={() => { if (!disabled && !connecting) select({ kind: 'edge', id }) }} />
+          const selected = selection?.kind === 'edge' && selection.id === id
+          const { x1, x2, y1, y2 } = line
+          return <g key={id} data-selected={selected || undefined}>
+            <line data-figure-edge={id} x1={x1} x2={x2} y1={y1} y2={y2} vectorEffect="non-scaling-stroke"
+              onClick={() => { if (!disabled && !connecting) select({ kind: 'edge', id }) }} />
+            <line x1={x1} x2={x2} y1={y1} y2={y2} vectorEffect="non-scaling-stroke" />
+            {selected && <><circle cx={x1} cy={y1} vectorEffect="non-scaling-stroke" /><circle cx={x2} cy={y2} vectorEffect="non-scaling-stroke" /></>}
+          </g>
         })}
       </svg>
       {Object.entries(current.nodes).map(([id, node]) => {
         const selected = selection?.kind === 'node' && selection.id === id
-        return <div key={id} role="button" tabIndex={disabled ? -1 : 0} aria-pressed={selected} aria-disabled={disabled}
+        return <div key={id} ref={selected ? selectedRef : undefined} role="button" tabIndex={disabled ? -1 : 0} aria-pressed={selected} aria-disabled={disabled}
           aria-label={node.label || t.shapes[node.type]} className="pmw-figure__object" data-figure-node={id}
           style={{ left: (node.x - node.width / 2) / FIGURE_SIZE.width * 100 + '%', top: (node.y - node.height / 2) / FIGURE_SIZE.height * 100 + '%',
             width: node.width / FIGURE_SIZE.width * 100 + '%', height: node.height / FIGURE_SIZE.height * 100 + '%' }}
@@ -116,10 +126,14 @@ export function FigureCanvas({ zoom, figure, selection, select, connecting, disa
               event.preventDefault()
               event.stopPropagation()
               select({ kind: 'node', id })
-              edit(value => withNode(value, id, dragNode(value.nodes[id]!, dx, dy, event.altKey)))
+              edit(value => withNode(value, id, dragNode(value.nodes[id]!, dx, dy, event.altKey ? 'se' : undefined)))
             }
           }}>
-          {selected && !connecting && <span data-resize="" title={t.resize} className="pmw-figure__resize" />}
+          {selected && !connecting && !disabled && corners.map(corner =>
+            <span key={corner} data-resize={corner} title={t.resize} className="pmw-figure__resize" />)}
+          {preview?.id === id && <span className="pmw-figure__measure" aria-hidden="true" data-above={node.y > FIGURE_SIZE.height / 2 || undefined}>
+            <PmBadge tone="accent">{drag.current?.corner ? `${node.width} × ${node.height}` : `X ${node.x}  Y ${node.y}`}</PmBadge>
+          </span>}
         </div>
       })}
     </div>

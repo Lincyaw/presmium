@@ -215,7 +215,8 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
       if (!event.repeat) void workbench.flushPendingEdits().catch(() => {})
     }
     const keys = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || isTyping(event.target) || inDocument(event.target) || !(event.ctrlKey || event.metaKey) || event.altKey) return
+      // A modal editor owns its own history, even while a field is handing focus back to its canvas.
+      if (event.defaultPrevented || isTyping(event.target) || inDocument(event.target) || !(event.ctrlKey || event.metaKey) || event.altKey || globalThis.document.querySelector('[aria-modal="true"]')) return
       const key = event.key.toLowerCase()
       if (key === 'z' && !event.shiftKey) {
         event.preventDefault()
