@@ -4,11 +4,12 @@ import { C } from './paper.ts'
 
 // The dataset page: what SpecGuardBench contains. The left column holds the headline counts (291 tasks from 13
 // repositories, 8 types of verification logic) and the three specification categories as one stacked bar. The right
-// column lists the eight types of verification logic as empty tracks, then grows their bars in the order the narration
-// names them; a dashed line at 50% shows the leading type stops just short of half. The Lite Set (100 cells) closes
-// the page.
+// column lists the eight types of verification logic as labelled tracks, then grows their bars together; a dashed line
+// at 50% shows the leading type stops just short of half. The Lite Set (100 cells) closes the page.
 //
-// Two states: counts (the dataset and the eight types, unexpanded), types (the eight bars and the Lite Set).
+// Six states, one simple reveal each: tasks (headline and 291), repos (13), types (8 and the eight type rows),
+// classes (the stacked category bar and its legend), bars (the eight bars, their counts and the 50% line), lite (the
+// 100-cell grid and its labels). Everything revealed stays on screen.
 
 const TASKS = 291
 const REPOS = 13
@@ -119,8 +120,10 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   const rows = TYPES.map((t, i) => {
     const y = cy(i)
     return `<g class="row">
-      ${text(t.name, 88, y + 0.72, { cls: `tl tl-${i}`, size: 1.95, weight: 600, anchor: 'end' })}
-      ${rect(X0, y - 1.25, TRACK, 2.5, { cls: `trk trk-${i}`, fill: LINE, fo: 0.55, rx: 1.25 })}
+      <g class="rlab">
+        ${text(t.name, 88, y + 0.72, { size: 1.95, weight: 600, anchor: 'end' })}
+        ${rect(X0, y - 1.25, TRACK, 2.5, { cls: `trk trk-${i}`, fill: LINE, fo: 0.55, rx: 1.25 })}
+      </g>
       ${rect(X0, y - 1.25, 0, 2.5, { cls: `bar bar-${i}`, fill: C.spec, rx: 1.25 })}
       ${text(String(t.n), 143, y + 0.72, { cls: `cnt cnt-${i}`, size: 2.0, weight: 750, anchor: 'end', tabular: true })}
       ${text(t.pct, 156, y + 0.72, { cls: `pct pct-${i}`, size: 1.85, anchor: 'end', fill: MUTED, tabular: true })}
@@ -146,55 +149,46 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   </g>`
 
   frame(root, `
-    .h0, .h1 { position: absolute; left: 5cqw; top: 4.5cqh; font-size: 2.5cqw; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .h0 { position: absolute; left: 5cqw; top: 4.5cqh; font-size: 2.5cqw; font-weight: 800; line-height: 1.2; white-space: nowrap; }
     .src { position: absolute; right: 2.5cqw; top: 5.7cqh; font-size: 1.15cqw; color: var(--pm-color-muted); white-space: nowrap; }
   `, `
     <div class="h0">291 tasks from 13 repositories</div>
-    <div class="h1">8 types of verification logic</div>
     <div class="src">§3.3 · Appendix Table 5</div>
     <svg class="layer" ${LAYER}>${left}${chip}${rows}${half}${lite}</svg>`)
 
   const tl = gsap.timeline()
-  gsap.set(['.h1', '.n291', '.n13', '.n8', '.vlchip', '.tl', '.trk', '.strack', '.catslab', '.lg', '.half', '.cnt', '.pct', '.lc', '.lst', '.lsp'], { autoAlpha: 0 })
+  gsap.set(['.h0', '.n291', '.n13', '.n8', '.vlchip', '.rlab', '.strack', '.catslab', '.lg', '.half', '.cnt', '.pct', '.lite'], { autoAlpha: 0 })
+  gsap.set(['.n291', '.n13', '.n8'], { y: 6 })
 
-  // State 0 — the dataset: 291 tasks, 13 repositories, 8 types of verification logic; then the three specification
-  // categories fill one stacked bar, counts landing before the segments.
-  tl.to('.h0', { autoAlpha: 1, duration: 0.2 }, T(0, 0))
-  tl.fromTo('.n291', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, T(0, 0.02))
-  tl.fromTo('.n13', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, T(0, 0.16))
-  tl.fromTo('.n8', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, T(0, 0.30))
-  // the eight types wait as labels and empty tracks
-  tl.to('.vlchip', { autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, T(0, 0.36))
-  tl.to('.trk', { autoAlpha: 1, duration: 0.3, stagger: 0.012 }, T(0, 0.40))
-  tl.to('.tl', { autoAlpha: 0.6, duration: 0.3, stagger: 0.012 }, T(0, 0.40))
-  // the stacked bar: the numbers have landed, so the segments fill now
-  tl.to(['.strack', '.catslab'], { autoAlpha: 1, duration: 0.3 }, T(0, 0.58))
-  CATS.forEach((c, i) => {
-    const f = 0.60 + i * 0.11
-    tl.to(`.seg${i}`, { attr: { width: cw[i] }, duration: 0.5, ease: 'power2.out' }, T(0, f))
-    tl.to(`.lg${i}`, { autoAlpha: 1, duration: 0.28, ease: 'power2.out' }, T(0, f + 0.05))
+  // State 0 — 291 tasks: the headline and the 291 readout.
+  tl.to('.h0', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(0, 0))
+  tl.to('.n291', { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' }, T(0, 0))
+
+  // State 1 — 13 real-world repositories: the second readout joins the first.
+  tl.to('.n13', { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' }, T(1, 0))
+
+  // State 2 — 8 types of verification logic: the count, the definition chip and the eight labelled tracks fade in.
+  tl.to('.n8', { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' }, T(2, 0))
+  tl.to('.vlchip', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(2, 0))
+  tl.to('.rlab', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(2, 0))
+
+  // State 3 — the specification categories: the stacked bar fills as one and its legend fades in beside it.
+  tl.to(['.catslab', '.strack'], { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(3, 0))
+  CATS.forEach((_, i) => {
+    tl.to(`.seg${i}`, { attr: { width: cw[i] }, duration: 0.5, ease: 'power2.out' }, T(3, 0))
   })
+  tl.to('.lg', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(3, 0))
 
-  // State 1 — the eight types: the left column steps back; the bars grow in the order the narration names them,
-  // each readout landing after its bar; the 50% line shows the leader stops just short of half; then the Lite Set.
-  tl.to('.h0', { autoAlpha: 0, duration: 0.15 }, T(1))
-  tl.to('.h1', { autoAlpha: 1, duration: 0.2 }, T(1, 0.02))
-  tl.to('.left', { opacity: 0.45, duration: 0.35, ease: 'power2.out' }, T(1, 0.02))
-  tl.to('.tl', { autoAlpha: 1, duration: 0.3, stagger: 0.01 }, T(1, 0.02))
-
-  const BAR_AT = [0.05, 0.26, 0.38, 0.50, 0.53, 0.56, 0.59, 0.62]
-  const BAR_DUR = [0.55, 0.45, 0.4, 0.34, 0.34, 0.34, 0.34, 0.34]
-  const NUM_AT = [0.15, 0.35, 0.46, 0.57, 0.60, 0.63, 0.66, 0.69]
+  // State 4 — the eight types: every bar grows together, with its count, percentage and the 50% line.
   TYPES.forEach((t, i) => {
-    tl.to(`.bar-${i}`, { attr: { width: t.n * K }, duration: BAR_DUR[i], ease: 'power2.out' }, T(1, BAR_AT[i]))
-    tl.to([`.cnt-${i}`, `.pct-${i}`], { autoAlpha: 1, duration: 0.22 }, T(1, NUM_AT[i]))
+    tl.to(`.bar-${i}`, { attr: { width: t.n * K }, duration: 0.5, ease: 'power2.out' }, T(4, 0))
   })
-  tl.to('.half', { autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, T(1, 0.13))
+  tl.to(['.cnt', '.pct'], { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(4, 0))
+  tl.to('.half', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(4, 0))
 
-  tl.to('.lc', { autoAlpha: 1, duration: 0.18, stagger: 0.004 }, T(1, 0.74))
-  tl.to('.lst', { autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, T(1, 0.77))
-  tl.to('.lsp', { autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, T(1, 0.82))
+  // State 5 — the Lite Set: the 100-cell grid and its labels fade in together.
+  tl.to('.lite', { autoAlpha: 1, duration: 0.45, ease: 'power2.out' }, T(5, 0))
 
-  tl.set({}, {}, T(2))
+  tl.set({}, {}, T(6))
   return tl
 })

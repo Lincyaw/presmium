@@ -8,8 +8,10 @@ import { C } from './paper.ts'
 // mirrors the reference it was shown: faithfulness falls 19 to 31 points, and the unseen gold implementation
 // is rejected on 12 to 41 percent of the Lite Set tasks (Table 2).
 //
-// One state: flip. Setup (gold reference, checks, the arrow that follows it) -> the flip -> the mirror
-// definition -> the two outcomes, one per metric, each with one row per agent.
+// Four states: setup (the gold reference card, the checks gate and the arrow that follows it) -> flip (the same
+// reference card changes colour to the violating implementation and the mirror definition appears) ->
+// faithfulness (faithfulness falls 19 to 31 points for every agent) -> gold (the unseen gold implementation is
+// rejected on 12 to 41% of the Lite Set tasks). Each state is one fade-in of its new elements.
 
 const INK = 'var(--c-ink)'
 const MUTED = 'var(--c-muted)'
@@ -66,24 +68,18 @@ function badge(cx: number, cy: number, kind: 'gold' | 'violating', s = 1.15) {
 }
 
 type RowSpec = { key: string; y: number; before: number; after: number; color: string }
-function geom(r: RowSpec) {
+
+/** One agent's change, settled: a hollow dot where it started and an arrow to the filled dot where it ended. */
+function rowSvg(r: RowSpec) {
   const bx = X(r.before)
   const ax = X(r.after)
   const dir = ax < bx ? -1 : 1
-  // The arrowhead and the filled dot are drawn at the start and slide to the end; the line grows to meet them.
-  return { bx, tip0: bx - dir * 0.85, wing0: bx - dir * 2.0, wing: ax - dir * 2.0, dx: ax - bx }
-}
-
-/** One agent's change: a hollow dot where it started, an arrow to the filled dot where it ended. */
-function rowSvg(r: RowSpec) {
-  const { bx, wing0, tip0 } = geom(r)
+  const wing = ax - dir * 2.0
   return `<g class="row row-${r.key}">
-    <circle class="fr fr-${r.key}" cx="${bx}" cy="${r.y}" r="0.62" fill="${SURF}" stroke="${r.color}" stroke-width="0.42"/>
-    <line class="ln ln-${r.key}" x1="${bx}" y1="${r.y}" x2="${bx}" y2="${r.y}" stroke="${MUTED}" stroke-width="0.34" stroke-linecap="round"/>
-    <g class="to to-${r.key}">
-      <circle cx="${bx}" cy="${r.y}" r="0.62" fill="${r.color}"/>
-      <path d="M${wing0},${r.y - 0.78} L${tip0},${r.y} L${wing0},${r.y + 0.78}" fill="none" stroke="${MUTED}" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
+    <line x1="${bx}" y1="${r.y}" x2="${wing}" y2="${r.y}" stroke="${MUTED}" stroke-width="0.34" stroke-linecap="round"/>
+    <circle cx="${bx}" cy="${r.y}" r="0.62" fill="${SURF}" stroke="${r.color}" stroke-width="0.42"/>
+    <circle cx="${ax}" cy="${r.y}" r="0.62" fill="${r.color}"/>
+    <path d="M${wing},${r.y - 0.78} L${ax},${r.y} L${wing},${r.y + 0.78}" fill="none" stroke="${MUTED}" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round"/>
   </g>`
 }
 
@@ -155,7 +151,8 @@ export default gsapScene(({ root, gsap, at, durations }) => {
 
   // ---- Outcome 1: faithfulness falls 19 to 31 points for every agent ----------------------------------------
   const rows1 = T2.map((r, i) => rowSvg({ key: `f${i}`, y: ROW1 + i * ROW_STEP, before: r.faith[0], after: r.faith[1], color: C.faithful })).join('')
-  const ticks1 = [0, 25, 50, 75, 100].map(t => `<line x1="${X(t)}" y1="43.2" x2="${X(t)}" y2="44.0" stroke="${LINE}" stroke-width="0.3"/>`).join('')
+  const ticks1 = [0, 25, 50, 75, 100].map(t => `<line x1="${X(t)}" y1="43.2" x2="${X(t)}" y2="44.0" stroke="${LINE}" stroke-width="0.3"/>` +
+    text(`${t}${t === 100 ? '%' : ''}`, X(t), 45.5, { size: 1.45, fill: MUTED, anchor: 'middle' })).join('')
   const panel1 = `<g class="panel1">
     <g class="p1head">
       <g transform="translate(103.4 16.7) scale(1.05)">
@@ -218,55 +215,26 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <svg class="layer" ${LAYER}>${refCard}${follow}${gate}${forkTop}${forkBottom}${mirror}${panel1}${panel2}${legend}</svg>`)
 
   const tl = gsap.timeline()
-  gsap.set(['.cardViolating', '.txtViolating', '.bViolating', '.follow', '.mirror', '.forkTop', '.forkBottom',
-    '.p1head', '.p1stat', '.p1axis', '.p2head', '.p2stat', '.p2axis', '.fr', '.to', '.ln', '.legend'], { autoAlpha: 0 })
+  gsap.set(['.cardViolating', '.txtViolating', '.bViolating', '.mirror', '.forkTop', '.panel1', '.legend', '.forkBottom', '.panel2'], { autoAlpha: 0 })
 
-  // Setup: the reference card (gold), the checks, and the arrow that follows the reference.
-  tl.fromTo('.refCard', { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.01))
-  tl.fromTo('.gate', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.06))
-  tl.fromTo('.follow', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.10))
+  // State 0 — setup: the reference card (gold), the checks gate, and the arrow that follows the reference.
+  tl.fromTo('.refCard', { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
+  tl.fromTo('.gate', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
+  tl.fromTo('.follow', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
 
-  // Operation: give the violating implementation as the reference — the same card changes colour.
-  const FLIP = 0.26
-  tl.to('.cardGold', { autoAlpha: 0, duration: 0.3, ease: 'power1.inOut' }, T(0, FLIP))
-  tl.to('.cardViolating', { autoAlpha: 1, duration: 0.3, ease: 'power1.inOut' }, T(0, FLIP))
-  tl.to('.txtGold', { autoAlpha: 0, duration: 0.25 }, T(0, FLIP))
-  tl.to('.txtViolating', { autoAlpha: 1, duration: 0.3 }, T(0, FLIP + 0.01))
-  tl.to('.bGold', { autoAlpha: 0, duration: 0.2 }, T(0, FLIP))
-  tl.fromTo('.bViolating', { autoAlpha: 0, y: 1.4 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, T(0, FLIP + 0.02))
-  tl.to('.flipArrows', { attr: { transform: 'rotate(180)' }, duration: 0.55, ease: 'power2.inOut' }, T(0, FLIP))
+  // State 1 — flip: the reference card becomes the violating implementation, and the mirror definition appears.
+  tl.to('.cardGold', { autoAlpha: 0, duration: 0.35, ease: 'power1.inOut' }, T(1, 0))
+  tl.to('.cardViolating', { autoAlpha: 1, duration: 0.35, ease: 'power1.inOut' }, T(1, 0))
+  tl.to(['.txtGold', '.bGold'], { autoAlpha: 0, duration: 0.15, ease: 'power1.out' }, T(1, 0))
+  tl.to(['.txtViolating', '.bViolating'], { autoAlpha: 1, duration: 0.32, ease: 'power2.out' }, T(1, 0.08))
+  tl.fromTo('.mirror', { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(1, 0))
 
-  // The new concept: mirror.
-  tl.fromTo('.mirror', { autoAlpha: 0, x: -5 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.37))
+  // State 2 — faithfulness: the top strip (faithfulness falls 19 to 31 points) with its rows and the legend.
+  tl.fromTo(['.forkTop', '.panel1', '.legend'], { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(2, 0))
 
-  // Result 1: every agent loses 19 to 31 points of faithfulness.
-  tl.to('.forkTop', { autoAlpha: 1, duration: 0.3 }, T(0, 0.41))
-  tl.fromTo('.p1head', { autoAlpha: 0, y: 2 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.42))
-  tl.to(['.p1axis', '.legend'], { autoAlpha: 1, duration: 0.3 }, T(0, 0.44))
-  tl.fromTo('.p1stat', { autoAlpha: 0, y: 3 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.46))
-  T2.forEach((r, i) => {
-    const f = 0.48 + i * 0.016
-    const key = `f${i}`
-    const { dx, wing } = geom({ key, y: 0, before: r.faith[0], after: r.faith[1], color: C.faithful })
-    tl.to(`.fr-${key}`, { autoAlpha: 1, duration: 0.2 }, T(0, f))
-    tl.to(`.ln-${key}`, { autoAlpha: 1, attr: { x2: wing }, duration: 0.24, ease: 'power2.out' }, T(0, f))
-    tl.to(`.to-${key}`, { autoAlpha: 1, x: dx, duration: 0.24, ease: 'power2.out' }, T(0, f))
-  })
+  // State 3 — gold: the bottom strip (unseen gold rejected on 12 to 41% of tasks) with its rows.
+  tl.fromTo(['.forkBottom', '.panel2'], { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(3, 0))
 
-  // Result 2: and rejects the unseen gold implementation on 12 to 41% of the tasks.
-  tl.to('.forkBottom', { autoAlpha: 1, duration: 0.3 }, T(0, 0.65))
-  tl.fromTo('.p2head', { autoAlpha: 0, y: 2 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.66))
-  tl.to('.p2axis', { autoAlpha: 1, duration: 0.3 }, T(0, 0.68))
-  tl.fromTo('.p2stat', { autoAlpha: 0, y: 3 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.71))
-  T2.forEach((r, i) => {
-    const f = 0.73 + i * 0.014
-    const key = `g${i}`
-    const { dx, wing } = geom({ key, y: 0, before: r.goldReject[0], after: r.goldReject[1], color: C.falseAlarm })
-    tl.to(`.fr-${key}`, { autoAlpha: 1, duration: 0.2 }, T(0, f))
-    tl.to(`.ln-${key}`, { autoAlpha: 1, attr: { x2: wing }, duration: 0.24, ease: 'power2.out' }, T(0, f))
-    tl.to(`.to-${key}`, { autoAlpha: 1, x: dx, duration: 0.24, ease: 'power2.out' }, T(0, f))
-  })
-
-  tl.set({}, {}, T(1))
+  tl.set({}, {}, T(4))
   return tl
 })

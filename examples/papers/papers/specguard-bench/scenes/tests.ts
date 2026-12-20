@@ -3,11 +3,12 @@ import { clock, escape, frame, LAYER } from '../../../kit/frame.ts'
 import { C } from './paper.ts'
 
 // The premise, and why it fails: a passing test suite is not a passing specification.
-//   0 tests     — one atomic specification (illustrative: lowercase and strip), the three existing tests that
-//                 check it and all pass, and the untested input the suite never tries (a dashed ? fork).
-//   1 violation — a violating implementation (never strips) passes all three tests; the untested input
-//                 " Hello " becomes a witness that splits into what the spec requires ("hello") and what the
-//                 implementation returns (" hello "), breaking the one word `stripped`.
+//   0 tests     — one atomic specification (illustrative: lowercase and strip) and the three existing tests that
+//                 check it, all passing.
+//   1 gap       — the untested input the suite never tries (a dashed ? fork).
+//   2 violation — a violating implementation (never strips) that passes all three tests.
+//   3 breaks    — the untested input " Hello " becomes a witness that splits into what the spec requires ("hello")
+//                 and what the implementation returns (" hello "), breaking the one word `stripped`.
 
 const INK = 'var(--c-ink)'
 const MUTED = 'var(--c-muted)'
@@ -111,8 +112,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
       <circle cx="90.6" cy="${ROW_Y[i]}" r="0.75" fill="${LINE}"/>
       ${text(r, 94.2, ROW_Y[i] + 0.65, { size: 1.85, mono: true })}
     </g>
-    <g class="tb tb-${i}">${checkBadge(150.5, ROW_Y[i], 2.2)}</g>
-    <circle class="tp tp-${i}" cx="150.5" cy="${ROW_Y[i]}" r="2.2" fill="none" stroke="${C.faithful}" stroke-width="0.35"/>`).join('')}
+    <g class="tb tb-${i}">${checkBadge(150.5, ROW_Y[i], 2.2)}</g>`).join('')}
     <g class="tread">${text('3 / 3 pass', 156, 51.4, { size: 2.0, weight: 700, fill: C.faithful, anchor: 'end' })}</g>
   </g>`
 
@@ -216,55 +216,32 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   const tl = gsap.timeline()
   gsap.set([
     '.h0', '.h1', '.spec-frame', '.spec-label', '.specline', '.spec-hi',
-    '.tests-head', '.tr', '.tb', '.tp', '.tread',
+    '.tests-head', '.tr', '.tb', '.tread',
     '.wit-head', '.gchip', '.gfork', '.gout', '.wchip', '.wfork', '.wout', '.wnote',
     '.impl-card', '.impl-label', '.impl-code', '.ist-label', '.ist', '.ist-read',
   ], { autoAlpha: 0 })
 
-  // State 0 — the specification, the existing tests that all pass, and the input they never try.
-  tl.to('.h0', { autoAlpha: 1, duration: 0.2 }, T(0, 0))
-  tl.fromTo('.spec-frame', { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.02))
-  tl.fromTo('.spec-label', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(0, 0.07))
-  tl.fromTo('.specline', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(0, 0.10))
-  tl.fromTo('.tests-head', { autoAlpha: 0, x: 6 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.12))
-  const rowF = [0.16, 0.23, 0.30]
-  rowF.forEach((f, i) => {
-    tl.fromTo(`.tr-${i}`, { autoAlpha: 0, x: -5 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(0, f))
-    tl.fromTo(`.tb-${i}`, { autoAlpha: 0, y: 2.6 }, { autoAlpha: 1, y: 0, duration: 0.32, ease: 'back.out(1.8)', immediateRender: false }, T(0, f + 0.06))
-    tl.fromTo(`.tp-${i}`, { attr: { r: 2.2 }, autoAlpha: 0.7 }, { attr: { r: 5.4 }, autoAlpha: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, f + 0.2))
-  })
-  tl.to('.tread', { autoAlpha: 1, duration: 0.3 }, T(0, 0.43))
-  // "a test suite only checks the cases it happens to include": the gap the suite leaves out.
-  tl.fromTo('.wit-head', { autoAlpha: 0, x: 6 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.58))
-  tl.fromTo('.gchip', { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.64))
-  tl.to('.gfork', { autoAlpha: 1, duration: 0.3 }, T(0, 0.70))
-  tl.to('.gout-0', { autoAlpha: 1, duration: 0.3 }, T(0, 0.74))
-  tl.to('.gout-1', { autoAlpha: 1, duration: 0.3 }, T(0, 0.78))
+  // State 0 — tests: the specification card and the three original tests, all passing, fade in together.
+  tl.to('.h0', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(0, 0))
+  tl.fromTo(['.spec-frame', '.spec-label', '.specline'], { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
+  tl.fromTo(['.tests-head', '.tr', '.tb', '.tread'], { autoAlpha: 0, x: 4 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
 
-  // State 1 — the violating implementation passes every original test, and the untested input breaks the spec.
-  tl.to('.h0', { autoAlpha: 0, duration: 0.15 }, T(1))
-  tl.to('.h1', { autoAlpha: 1, duration: 0.2 }, T(1, 0.02))
-  tl.fromTo('.impl-card', { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(1, 0.02))
-  tl.fromTo('.impl-label', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(1, 0.07))
-  tl.to('.impl-code', { autoAlpha: 1, duration: 0.3 }, T(1, 0.10))
-  // passes every original test: the three ticks land on the three rows in turn.
-  tl.to('.ist-label', { autoAlpha: 1, duration: 0.25 }, T(1, 0.28))
-  const passF = [0.32, 0.36, 0.40]
-  passF.forEach((f, i) => {
-    tl.fromTo(`.ist-${i}`, { autoAlpha: 0, y: 2.2 }, { autoAlpha: 1, y: 0, duration: 0.28, ease: 'back.out(1.8)', immediateRender: false }, T(1, f))
-    tl.fromTo(`.tp-${i}`, { attr: { r: 2.2 }, autoAlpha: 0.7 }, { attr: { r: 5.4 }, autoAlpha: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(1, f + 0.07))
-  })
-  tl.to('.ist-read', { autoAlpha: 1, duration: 0.25 }, T(1, 0.47))
-  // the untested ? becomes the witness input " Hello ", which splits into its two answers.
-  tl.to(['.gchip', '.gfork'], { autoAlpha: 0, duration: 0.2 }, T(1, 0.56))
-  tl.to(['.wchip', '.wfork'], { autoAlpha: 1, duration: 0.28 }, T(1, 0.58))
-  tl.to(['.gout-0', '.gout-1'], { autoAlpha: 0, duration: 0.2 }, T(1, 0.62))
-  tl.fromTo('.wout-0', { autoAlpha: 0, x: -3 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(1, 0.66))
-  tl.fromTo('.wout-1', { autoAlpha: 0, x: -3 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(1, 0.74))
-  tl.to('.wnote', { autoAlpha: 1, duration: 0.25 }, T(1, 0.80))
-  // the witness breaks the one word the tests never exercised.
-  tl.to('.spec-hi', { autoAlpha: 1, duration: 0.3 }, T(1, 0.85))
+  // State 1 — gap: the untested input the suite never tries fades in below the tests.
+  tl.fromTo('.wit-head', { autoAlpha: 0, x: 6 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(1, 0))
+  tl.fromTo(['.gchip', '.gfork', '.gout'], { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(1, 0))
 
-  tl.set({}, {}, T(2))
+  // State 2 — violation: the violating implementation card fades in, and the headline crossfades to its verdict.
+  tl.to('.h0', { autoAlpha: 0, duration: 0.2 }, T(2, 0))
+  tl.to('.h1', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(2, 0.15))
+  tl.fromTo(['.impl-card', '.impl-label', '.impl-code', '.ist-label', '.ist', '.ist-read'], { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(2, 0))
+
+  // State 3 — breaks: the dashed ? chip and its fork crossfade into the witness " Hello ", its two answers, the
+  // note and the highlight on `stripped`.
+  tl.to(['.gchip', '.gfork', '.gout'], { autoAlpha: 0, duration: 0.35 }, T(3, 0))
+  tl.to(['.wchip', '.wfork', '.wout'], { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(3, 0))
+  tl.to('.spec-hi', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(3, 0))
+  tl.fromTo('.wnote', { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(3, 0))
+
+  tl.set({}, {}, T(4))
   return tl
 })

@@ -8,7 +8,8 @@ import { C } from './paper.ts'
 // as well. A harness fails in two ways: a false alarm rejects something the specification permits, and a
 // missed violation accepts something that breaks it.
 //
-// Three states: harness (setup), faithful (verdicts), failures (the two errors).
+// Seven states, one reveal each: spec, scenarios, checks, judged, faithful, falseAlarm, missed. Each state
+// adds its new elements with one plain fade (a small slide), and everything already shown stays in place.
 
 const INK = 'var(--c-ink)'
 const MUTED = 'var(--c-muted)'
@@ -129,7 +130,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   const v2a = verdict('v2a', 74, 'accept', C.faithful, 'accept', 'spec permits it')
   const v2b = verdict('v2b', 74, 'reject', C.falseAlarm, 'false alarm', 'rejects something permitted', C.falseAlarm)
 
-  // ---- Top right: what the verdicts add up to ------------------------------------------------------------------
+  // ---- Top right: the definition chip of the current concept ----------------------------------------------------
   const faith = `<g class="faith">
     <g transform="translate(108.8 15.2) scale(1.25)">
       <path d="M0,-3.2 L3.1,-2.1 V0.3 C3.1,2.1 1.5,3.2 0,3.9 C-1.5,3.2 -3.1,2.1 -3.1,0.3 V-2.1 Z" fill="${C.faithful}" fill-opacity="0.14" stroke="${C.faithful}" stroke-width="0.42"/>
@@ -140,11 +141,14 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     ${text("accepts what's permitted", 115.4, 24.0, { size: 1.85, fill: MUTED })}
   </g>`
 
-  const fails = `<g class="fails">
+  const faChip = `<g class="fa">
     <g transform="translate(108.8 14.8)"><circle r="2.7" fill="${C.falseAlarm}" fill-opacity="0.14" stroke="${C.falseAlarm}" stroke-width="0.45"/>
       ${text('!', 0, 1.0, { size: 2.8, weight: 800, anchor: 'middle', fill: C.falseAlarm })}</g>
     ${text('false alarm', 115.4, 15.4, { size: 2.3, weight: 750, fill: C.falseAlarm })}
     ${text('rejects something permitted', 115.4, 18.8, { size: 1.8, fill: MUTED })}
+  </g>`
+
+  const msChip = `<g class="ms">
     <g transform="translate(108.8 23.8)"><circle r="2.7" fill="${C.missed}" fill-opacity="0.14" stroke="${C.missed}" stroke-width="0.45"/>
       ${text('!', 0, 1.0, { size: 2.8, weight: 800, anchor: 'middle', fill: C.missed })}</g>
     ${text('missed violation', 115.4, 24.4, { size: 2.3, weight: 750, fill: C.missed })}
@@ -157,31 +161,42 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <div class="h0">A harness: scenarios and checks</div>
     <div class="h1">Faithful: reject the violation, accept what's permitted</div>
     <div class="h2">Two ways a harness fails</div>
-    <svg class="layer" ${LAYER}>${specCard}${scen}${arrows}${gate}${impls}${v0}${v1a}${v1b}${v2a}${v2b}${faith}${fails}</svg>`)
+    <svg class="layer" ${LAYER}>${specCard}${scen}${arrows}${gate}${impls}${v0}${v1a}${v1b}${v2a}${v2b}${faith}${faChip}${msChip}</svg>`)
 
   const tl = gsap.timeline()
-  gsap.set(['.h1', '.h2', '.v0', '.v1a', '.v1b', '.v2a', '.v2b', '.faith', '.fails'], { autoAlpha: 0 })
-  gsap.set(['.spec', '.scen', '.gate', '.impl', '.ar', '.h0'], { autoAlpha: 0 })
+  gsap.set(['.h1', '.h2', '.v0', '.v1a', '.v1b', '.v2a', '.v2b', '.faith', '.fa', '.ms'], { autoAlpha: 0 })
+  gsap.set(['.h0', '.spec', '.scen', '.gate', '.impl', '.ar'], { autoAlpha: 0 })
 
-  // State 0 — the harness: the specification, the scenarios, the gate, and the three implementations it judges.
-  tl.to('.h0', { autoAlpha: 1, duration: 0.2 }, T(0, 0))
-  tl.fromTo('.spec', { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.04))
-  tl.fromTo('.scen', { autoAlpha: 0, y: -6 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.14))
-  tl.fromTo('.gate', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.24))
-  tl.to('.impl', { autoAlpha: 1, duration: 0.35, stagger: 0.06 }, T(0, 0.34))
-  tl.to('.ar', { autoAlpha: 1, duration: 0.3, stagger: 0.06 }, T(0, 0.5))
+  // State 0 — spec: the specification card.
+  tl.to('.h0', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(0, 0))
+  tl.fromTo('.spec', { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
 
-  // State 1 — the gate judges: gold accepted, violating rejected, valid alternative accepted; faithful.
-  tl.to('.h0', { autoAlpha: 0, duration: 0.15 }, T(1))
-  tl.to('.h1', { autoAlpha: 1, duration: 0.2 }, T(1, 0.02))
-  tl.fromTo(['.v0', '.v1a', '.v2a'], { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out', stagger: 0.07, immediateRender: false }, T(1, 0.1))
-  tl.to('.faith', { autoAlpha: 1, duration: 0.25 }, T(1, 0.3))
+  // State 1 — scenarios: the scenarios label and the three chips.
+  tl.fromTo('.scen', { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(1, 0))
 
-  // State 2 — two ways the gate fails: false alarm and missed violation.
-  tl.to(['.h1', '.faith', '.v1a', '.v2a'], { autoAlpha: 0, duration: 0.15 }, T(2))
-  tl.to('.h2', { autoAlpha: 1, duration: 0.2 }, T(2, 0.02))
-  tl.to(['.fails', '.v1b', '.v2b'], { autoAlpha: 1, duration: 0.25, stagger: 0.06 }, T(2, 0.08))
+  // State 2 — checks: the gate frame with its "checks" label and phrase.
+  tl.fromTo('.gate', { autoAlpha: 0, x: 6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(2, 0))
 
-  tl.set({}, {}, T(3))
+  // State 3 — judged: the three implementation rows and the three lines running through the gate.
+  tl.fromTo(['.impl', '.ar'], { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(3, 0))
+
+  // State 4 — faithful: the three verdict seals and labels, and the faithful definition chip.
+  tl.to('.h0', { autoAlpha: 0, duration: 0.2, ease: 'power2.out' }, T(4, 0))
+  tl.to('.h1', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(4, 0.15))
+  tl.fromTo(['.v0', '.v1a', '.v2a'], { autoAlpha: 0, x: 6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(4, 0))
+  tl.to('.faith', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(4, 0))
+
+  // State 5 — false alarm: the valid alternative's verdict becomes the red reject, replacing the faithful chip.
+  tl.to(['.h1', '.faith', '.v2a'], { autoAlpha: 0, duration: 0.2, ease: 'power2.out' }, T(5, 0))
+  tl.to('.h2', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(5, 0.15))
+  tl.fromTo('.v2b', { autoAlpha: 0, x: 5 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(5, 0.15))
+  tl.to('.fa', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(5, 0.15))
+
+  // State 6 — missed violation: the violating implementation's verdict becomes the amber accept, and its definition appears.
+  tl.to('.v1a', { autoAlpha: 0, duration: 0.3, ease: 'power2.out' }, T(6, 0))
+  tl.fromTo('.v1b', { autoAlpha: 0, x: 5 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(6, 0))
+  tl.to('.ms', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(6, 0))
+
+  tl.set({}, {}, T(7))
   return tl
 })

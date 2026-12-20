@@ -2,12 +2,15 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { clock, escape, frame, LAYER } from '../../../kit/frame.ts'
 import { C, PAPER } from './paper.ts'
 
-// Closing card, one state: a faithful check asserts no more and no less than the specification requires.
-// Setup: the specification band and two guides mark the exact span a check must assert.
-// Operation: three checks are tried against it — one asserting more (its extra assertions grow out past the guides:
-// false alarm, red), one asserting less (the ends of the specification stay uncovered: missed violation, amber),
-// and one asserting exactly the same span.
-// Result: the exact check lands on the guides and takes the accept seal (faithful check, green), and the card holds.
+// Closing card: a faithful check asserts no more and no less than the specification requires.
+//
+// Four states, one reveal each. Everything already shown stays in place; each state only adds its row with one
+// plain fade and a small rise.
+//   spec  — the headline, the specification band and the two guides that mark its exact span.
+//   more  — a check that asserts more: its bar runs past both guides, the extra ends solid red (false alarm).
+//   less  — a check that asserts less: its bar stops short of both guides, leaving the ends uncovered (missed violation, amber).
+//   exact — a check that asserts exactly the specification: its bar lands on the guides, takes the accept seal (faithful, green),
+//           and the footer appears.
 
 const INK = 'var(--c-ink)'
 const MUTED = 'var(--c-muted)'
@@ -51,46 +54,47 @@ export default gsapScene(({ root, gsap, at, durations }) => {
       ${text('specification', XL + 7.8, 18.6, { size: 2.4, weight: 750, fill: C.spec })}
       ${text('what the check must assert', XL + 7.8, 21.8, { size: 1.7, fill: MUTED })}
     </g>
-    <rect class="specband" x="${XL}" y="${BAND_Y}" width="0" height="${BAND_H}" rx="${BAND_H / 2}" fill="${C.spec}"/>`
+    <rect class="specband" x="${XL}" y="${BAND_Y}" width="${XR - XL}" height="${BAND_H}" rx="${BAND_H / 2}" fill="${C.spec}"/>`
 
   // The two guides drop from the ends of the specification band through every check row.
   const guides = [XL, XR].map(x => `
-    <line class="guide" x1="${x}" y1="${GUIDE_TOP}" x2="${x}" y2="${GUIDE_TOP}" stroke="${MUTED}" stroke-width="0.28"
+    <line class="guide" x1="${x}" y1="${GUIDE_TOP}" x2="${x}" y2="${GUIDE_BOT}" stroke="${MUTED}" stroke-width="0.28"
       stroke-dasharray="0.8 0.9" stroke-opacity="0.6" stroke-linecap="round"/>`).join('')
 
   // ---- Row 1: asserts more — the extra assertions stick out past the guides: false alarm -------------------------
-  const rowMore = `
-    ${rect(XC, R1 - 1.4, 0, 2.8, { cls: 'bar1', rx: 1.4, fill: C.falseAlarm, fo: 0.18, stroke: C.falseAlarm, sw: 0.5 })}
-    ${rect(XL, R1 - 1.4, 0, 2.8, { cls: 'exL', rx: 1.4, fill: C.falseAlarm })}
-    ${rect(XR, R1 - 1.4, 0, 2.8, { cls: 'exR', rx: 1.4, fill: C.falseAlarm })}
-    ${text('asserts more', 26, R1 + 0.85, { cls: 'kw1', size: 2.4, weight: 750, fill: C.falseAlarm, anchor: 'end' })}
-    ${text('false alarm', 128, R1 - 0.8, { cls: 'tm1', size: 2.15, weight: 750, fill: C.falseAlarm })}
-    ${text('rejects something permitted', 128, R1 + 2.5, { cls: 'ph1', size: 1.7, fill: MUTED })}`
+  const rowMore = `<g class="row1">
+    ${rect(XL - OVER, R1 - 1.4, XR - XL + 2 * OVER, 2.8, { rx: 1.4, fill: C.falseAlarm, fo: 0.18, stroke: C.falseAlarm, sw: 0.5 })}
+    ${rect(XL - OVER, R1 - 1.4, OVER, 2.8, { rx: 1.4, fill: C.falseAlarm })}
+    ${rect(XR, R1 - 1.4, OVER, 2.8, { rx: 1.4, fill: C.falseAlarm })}
+    ${text('asserts more', 26, R1 + 0.85, { size: 2.4, weight: 750, fill: C.falseAlarm, anchor: 'end' })}
+    ${text('false alarm', 128, R1 - 0.8, { size: 2.15, weight: 750, fill: C.falseAlarm })}
+    ${text('rejects something permitted', 128, R1 + 2.5, { size: 1.7, fill: MUTED })}
+  </g>`
 
   // ---- Row 2: asserts less — the ends of the specification stay uncovered: missed violation ----------------------
-  const rowLess = `
-    ${rect(XC, R2 - 1.4, 0, 2.8, { cls: 'bar2', rx: 1.4, fill: C.missed, fo: 0.18, stroke: C.missed, sw: 0.5 })}
-    ${rect(XL + OVER, R2 - 1.4, 0, 2.8, { cls: 'gapL', rx: 1.4, fill: C.missed, fo: 0.12, stroke: C.missed, sw: 0.42, dash: '1.1 0.8' })}
-    ${rect(XR - OVER, R2 - 1.4, 0, 2.8, { cls: 'gapR', rx: 1.4, fill: C.missed, fo: 0.12, stroke: C.missed, sw: 0.42, dash: '1.1 0.8' })}
-    ${text('asserts less', 26, R2 + 0.85, { cls: 'kw2', size: 2.4, weight: 750, fill: C.missed, anchor: 'end' })}
-    ${text('missed violation', 128, R2 - 0.8, { cls: 'tm2', size: 2.15, weight: 750, fill: C.missed })}
-    ${text('accepts a violation', 128, R2 + 2.5, { cls: 'ph2', size: 1.7, fill: MUTED })}`
+  const rowLess = `<g class="row2">
+    ${rect(XL + OVER, R2 - 1.4, XR - XL - 2 * OVER, 2.8, { rx: 0, fill: C.missed, fo: 0.18, stroke: C.missed, sw: 0.5 })}
+    <path d="M${XL + 1.4},${R2 - 1.4} H${XL + OVER} V${R2 + 1.4} H${XL + 1.4} A1.4,1.4 0 0 1 ${XL},${R2} A1.4,1.4 0 0 1 ${XL + 1.4},${R2 - 1.4} Z" fill="${C.missed}" fill-opacity="0.12" stroke="${C.missed}" stroke-width="0.42" stroke-dasharray="1.1 0.8"/>
+    <path d="M${XR - OVER},${R2 - 1.4} H${XR - 1.4} A1.4,1.4 0 0 1 ${XR},${R2} A1.4,1.4 0 0 1 ${XR - 1.4},${R2 + 1.4} H${XR - OVER} Z" fill="${C.missed}" fill-opacity="0.12" stroke="${C.missed}" stroke-width="0.42" stroke-dasharray="1.1 0.8"/>
+    ${text('asserts less', 26, R2 + 0.85, { size: 2.4, weight: 750, fill: C.missed, anchor: 'end' })}
+    ${text('missed violation', 128, R2 - 0.8, { size: 2.15, weight: 750, fill: C.missed })}
+    ${text('accepts a violation', 128, R2 + 2.5, { size: 1.7, fill: MUTED })}
+  </g>`
 
   // ---- Row 3: asserts exactly — the same span, the accept seal: faithful check ----------------------------------
-  const rowExact = `
-    ${rect(XC, R3 - 1.8, 0, 3.6, { cls: 'bar3', rx: 1.8, fill: C.faithful })}
-    <g class="seal" transform="translate(${XR + 5.6} ${R3})"><g class="seal3i">
+  const rowExact = `<g class="row3">
+    ${rect(XL, R3 - 1.8, XR - XL, 3.6, { rx: 1.8, fill: C.faithful })}
+    <g transform="translate(${XR + 5.6} ${R3})">
       <circle r="3.2" fill="${C.faithful}" fill-opacity="0.14"/>
       <circle r="3.2" fill="none" stroke="${C.faithful}" stroke-width="0.55"/>
       <circle r="2.5" fill="none" stroke="${C.faithful}" stroke-width="0.24" stroke-opacity="0.55"/>
       <path d="M-1.35,0.05 L-0.25,1.15 L1.4,-1.1" fill="none" stroke="${C.faithful}" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
-    </g></g>
-    ${text('asserts exactly', 26, R3 + 0.85, { cls: 'kw3', size: 2.4, weight: 750, fill: C.faithful, anchor: 'end' })}
-    ${text('faithful check', 128, R3 - 1.1, { cls: 'tm3', size: 2.35, weight: 750, fill: C.faithful })}
-    <g class="ph3">
-      ${text('rejects violations,', 128, R3 + 2.4, { size: 1.7, fill: MUTED })}
-      ${text("accepts what's permitted", 128, R3 + 4.8, { size: 1.7, fill: MUTED })}
-    </g>`
+    </g>
+    ${text('asserts exactly', 26, R3 + 0.85, { size: 2.4, weight: 750, fill: C.faithful, anchor: 'end' })}
+    ${text('faithful check', 128, R3 - 1.1, { size: 2.35, weight: 750, fill: C.faithful })}
+    ${text('rejects violations,', 128, R3 + 2.4, { size: 1.7, fill: MUTED })}
+    ${text("accepts what's permitted", 128, R3 + 4.8, { size: 1.7, fill: MUTED })}
+  </g>`
 
   const footer = text(`${PAPER.short} · ${PAPER.authors}`, 8, 80.6, { cls: 'foot', size: 1.6, fill: MUTED })
 
@@ -100,40 +104,25 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   `, `
     <div class="h0">No more, no less</div>
     <div class="sub">A faithful check asserts exactly what the specification requires.</div>
-    <svg class="layer" ${LAYER}>${guides}${spec}${rowMore}${rowLess}${rowExact}${footer}</svg>`)
+    <svg class="layer" ${LAYER}><g class="specg">${guides}${spec}</g>${rowMore}${rowLess}${rowExact}${footer}</svg>`)
 
   const tl = gsap.timeline()
-  gsap.set(['.h0', '.sub', '.speclab', '.seal3i', '.kw1', '.tm1', '.ph1',
-    '.kw2', '.tm2', '.ph2', '.kw3', '.tm3', '.ph3', '.foot'], { autoAlpha: 0 })
+  gsap.set(['.h0', '.sub', '.specg', '.row1', '.row2', '.row3', '.foot'], { autoAlpha: 0 })
 
-  // Setup — headline, the specification band, and the guides that mark its exact ends.
-  tl.to('.h0', { autoAlpha: 1, duration: 0.2 }, T(0, 0.01))
-  tl.to('.sub', { autoAlpha: 1, duration: 0.25 }, T(0, 0.03))
-  tl.fromTo('.speclab', { autoAlpha: 0, x: -5 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.05))
-  tl.to('.specband', { attr: { width: XR - XL }, duration: 0.5, ease: 'power2.out' }, T(0, 0.08))
-  tl.to('.guide', { attr: { y2: GUIDE_BOT }, duration: 0.45, ease: 'power2.out', stagger: 0.05 }, T(0, 0.16))
+  // State 0 — spec: headline, the specification band, and the guides that mark its exact ends.
+  tl.fromTo('.h0', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0))
+  tl.fromTo('.specg', { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
 
-  // Operation — a check that asserts more: its span overshoots both guides, and the excess grows out past them.
-  tl.to('.bar1', { attr: { x: XL - OVER, width: XR - XL + 2 * OVER }, duration: 0.45, ease: 'power2.out' }, T(0, 0.24))
-  tl.to('.exL', { attr: { x: XL - OVER, width: OVER }, duration: 0.3, ease: 'back.out(1.7)' }, T(0, 0.32))
-  tl.to('.exR', { attr: { width: OVER }, duration: 0.3, ease: 'back.out(1.7)' }, T(0, 0.36))
-  tl.fromTo('.kw1', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(0, 0.40))
-  tl.fromTo(['.tm1', '.ph1'], { autoAlpha: 0, x: 4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', stagger: 0.07, immediateRender: false }, T(0, 0.42))
+  // State 1 — asserts more: the red bar overshoots both guides, its excess ends solid, with its labels.
+  tl.fromTo('.row1', { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(1, 0))
 
-  // Operation — a check that asserts less: its span stops short, and the uncovered ends of the spec light up.
-  tl.to('.bar2', { attr: { x: XL + OVER, width: XR - XL - 2 * OVER }, duration: 0.45, ease: 'power2.out' }, T(0, 0.46))
-  tl.to('.gapL', { attr: { x: XL, width: OVER }, duration: 0.28, ease: 'back.out(1.6)' }, T(0, 0.54))
-  tl.to('.gapR', { attr: { width: OVER }, duration: 0.28, ease: 'back.out(1.6)' }, T(0, 0.57))
-  tl.fromTo('.kw2', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(0, 0.60))
-  tl.fromTo(['.tm2', '.ph2'], { autoAlpha: 0, x: 4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', stagger: 0.07, immediateRender: false }, T(0, 0.61))
+  // State 2 — asserts less: the amber bar stops short of both guides, the uncovered ends dashed, with its labels.
+  tl.fromTo('.row2', { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(2, 0))
 
-  // Result — a check that asserts exactly the specification: it lands on both guides and takes the accept seal.
-  tl.to('.bar3', { attr: { x: XL, width: XR - XL }, duration: 0.45, ease: 'power2.out' }, T(0, 0.66))
-  tl.fromTo('.seal3i', { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 0.32, ease: 'back.out(1.8)', immediateRender: false }, T(0, 0.74))
-  tl.fromTo('.kw3', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(0, 0.77))
-  tl.fromTo(['.tm3', '.ph3'], { autoAlpha: 0, x: 4 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', stagger: 0.07, immediateRender: false }, T(0, 0.78))
-  tl.to('.foot', { autoAlpha: 1, duration: 0.3 }, T(0, 0.85))
+  // State 3 — asserts exactly: the green bar spans the guides, the accept seal and labels, and the footer.
+  tl.fromTo(['.row3', '.sub'], { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(3, 0))
+  tl.to('.foot', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(3, 0))
 
-  tl.set({}, {}, T(1))
+  tl.set({}, {}, T(4))
   return tl
 })

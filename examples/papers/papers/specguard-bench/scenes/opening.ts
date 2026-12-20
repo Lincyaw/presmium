@@ -2,12 +2,10 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { clock, escape, frame, LAYER } from '../../../kit/frame.ts'
 import { C, PAPER } from './paper.ts'
 
-// The cover: the paper's name, the question it asks and the venue. One state, cover.
-//   setup   — the venue line settles at the top left, then the name rises and a blue rule opens under it.
-//   operation — the question appears in two lines while the emblem on the right is built: the specification
-//               card (blue), the gate of checks, the three implementations entering it and the verdicts leaving it.
-//   result  — gold is accepted, the violating implementation is rejected, the valid alternative is accepted.
-//   hold    — the title card rests complete.
+// The cover: the paper's name, the question it asks and the venue. Two states, one transition each.
+//   title    — the venue line "ICLR 2027 submission", the title and its blue rule fade in together.
+//   question — the two-line question and the emblem (the specification card, the gate of checks, the three
+//              implementations and the verdicts leaving it) fade in together as one group.
 //
 // The emblem uses the film's icons and colours only: blue specification, ink gate and tracks, green accepted
 // implementations and verdicts, red rejected. No labels: the gate itself is introduced on the next page.
@@ -34,9 +32,9 @@ function sealShape(kind: 'accept' | 'reject', color: string, r = 4.5) {
 /** The small badge that marks each implementation: gold ✓, violating ✗, valid alternative ≈. */
 function badgeShape(kind: 'gold' | 'violating' | 'alternative') {
   if (kind === 'gold') return `<circle r="2.4" fill="${C.faithful}"/>
-    <path d="M-1.1,0.05 L-0.3,0.9 L1.15,-0.95" fill="none" stroke="var(--pm-color-surface)" stroke-width="0.52" stroke-linecap="round" stroke-linejoin="round"/>`
+    <path d="M-1.1,0.05 L-0.3,0.9 L1.15,-0.95" fill="none" stroke="#fff" stroke-width="0.52" stroke-linecap="round" stroke-linejoin="round"/>`
   if (kind === 'violating') return `<circle r="2.4" fill="${C.falseAlarm}"/>
-    <path d="M-0.8,-0.8 L0.8,0.8 M0.8,-0.8 L-0.8,0.8" fill="none" stroke="var(--pm-color-surface)" stroke-width="0.52" stroke-linecap="round"/>`
+    <path d="M-0.8,-0.8 L0.8,0.8 M0.8,-0.8 L-0.8,0.8" fill="none" stroke="#fff" stroke-width="0.52" stroke-linecap="round"/>`
   return `<circle r="2.4" fill="none" stroke="${C.faithful}" stroke-width="0.42" stroke-dasharray="0.7 0.5"/>
     <text x="0" y="0.8" font-size="2.3" font-weight="700" text-anchor="middle" style="fill:${C.faithful}">≈</text>`
 }
@@ -56,6 +54,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   const SEAL_X = 150.2
   const SEAL_R = 4.5
   const BADGE_X = 105.2
+  const TRACK_W = SEAL_X - SEAL_R - (BADGE_X + 3.8)
 
   // The specification card above the gate: the checks assert it. The same card as on the gate page (left bar and
   // lines of text), drawn in the specification's blue.
@@ -81,7 +80,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     { kind: 'alternative' as const, y: TRACK[2], verdict: 'accept' as const, color: C.faithful },
   ]
   const badges = impls.map((im, i) => `<g transform="translate(${BADGE_X} ${im.y})"><g class="ib ib-${i}">${badgeShape(im.kind)}</g></g>`).join('')
-  const tracks = impls.map((im, i) => rect(BADGE_X + 3.8, im.y - 0.25, 0, 0.5, { cls: `tr tr-${i}`, fill: LINE, rx: 0.25 })).join('')
+  const tracks = impls.map((im, i) => rect(BADGE_X + 3.8, im.y - 0.25, TRACK_W, 0.5, { cls: `tr tr-${i}`, fill: LINE, rx: 0.25 })).join('')
   const seals = impls.map((im, i) => `<g transform="translate(${SEAL_X} ${im.y})"><g class="seal seal-${i}">${sealShape(im.verdict, im.color, SEAL_R)}</g></g>`).join('')
 
   frame(root, `
@@ -91,14 +90,13 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     .title { position: absolute; left: 5cqw; top: 15cqh; font-size: 6.9cqw; font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; white-space: nowrap; }
     .sub { position: absolute; left: 5cqw; top: 35.5cqh; font-size: 2.35cqw; font-weight: 500; line-height: 1.42; white-space: nowrap; color: var(--pm-color-ink); }
     .sub1, .sub2 { display: block; }
-    .ib, .seal, .gp, .gl, .tr { transform-box: fill-box; }
     .sub1, .sub2, .title, .h0, .sub { font-family: var(--pm-font-sans); }
   `, `
     <div class="h0"><span class="m"></span>${escape(PAPER.venue)} <span class="v">submission</span></div>
     <div class="title">${escape(PAPER.short)}</div>
     <div class="sub"><span class="sub1">${escape(QUESTION_1)}</span><span class="sub2">${escape(QUESTION_2)}</span></div>
     <svg class="layer" ${LAYER}>
-      <g class="ruleWrap">${rect(8, 29.6, 0, 1.0, { cls: 'rule', fill: C.spec, rx: 0.5 })}</g>
+      <g class="ruleWrap">${rect(8, 29.6, 22, 1.0, { cls: 'rule', fill: C.spec, rx: 0.5 })}</g>
       <g class="emblem">
         ${specCard}
         ${conn}
@@ -111,35 +109,16 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     </svg>`)
 
   const tl = gsap.timeline()
-  gsap.set(['.h0', '.title', '.rule', '.sub1', '.sub2', '.spec', '.conn', '.gp', '.gl', '.tr', '.ib', '.seal'], { autoAlpha: 0 })
-  gsap.set('.base', { autoAlpha: 0 })
+  gsap.set(['.h0', '.title', '.rule', '.sub', '.emblem'], { autoAlpha: 0 })
 
-  // 0.00 — the venue line settles at the top left (the headline slot).
-  tl.fromTo('.h0', { autoAlpha: 0, y: -3 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out', immediateRender: false }, T(0, 0))
-  // 0.03 — "This is SpecGuardBench": the name rises into place, then the blue rule opens under it.
-  tl.fromTo('.title', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out', immediateRender: false }, T(0, 0.03))
-  tl.fromTo('.rule', { autoAlpha: 0, attr: { width: 0 } }, { autoAlpha: 1, attr: { width: 22 }, duration: 0.5, ease: 'power2.inOut', immediateRender: false }, T(0, 0.12))
+  // State 0 — title: the venue line, the title and its rule fade in together and settle.
+  tl.fromTo(['.h0', '.title', '.rule'], { autoAlpha: 0, y: 5 },
+    { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0))
 
-  // 0.17 — "a benchmark that asks whether coding agents can build validation harnesses": the question arrives.
-  tl.fromTo('.sub1', { autoAlpha: 0, y: 7 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, T(0, 0.17))
-  tl.fromTo('.sub2', { autoAlpha: 0, y: 7 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, T(0, 0.26))
+  // State 1 — question: the two-line question and the whole emblem fade in together and settle.
+  tl.fromTo(['.sub', '.emblem'], { autoAlpha: 0, y: 6 },
+    { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(1, 0))
 
-  // 0.42 — the specification appears, the gate rises to assert it, and the baseline grounds the frame.
-  tl.to('.base', { autoAlpha: 1, duration: 0.4 }, T(0, 0.4))
-  tl.fromTo('.spec', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out', immediateRender: false }, T(0, 0.42))
-  tl.fromTo('.conn', { autoAlpha: 0, attr: { height: 0 } }, { autoAlpha: 1, attr: { height: 9 }, duration: 0.4, ease: 'power2.inOut', immediateRender: false }, T(0, 0.48))
-  tl.fromTo('.gp', { autoAlpha: 0, attr: { y: BASE, height: 0 } },
-    { autoAlpha: 1, attr: { y: GATE_TOP, height: BASE - GATE_TOP }, duration: 0.55, ease: 'power3.out', stagger: 0.05, immediateRender: false }, T(0, 0.52))
-  tl.fromTo('.gl', { autoAlpha: 0, attr: { width: 0 } },
-    { autoAlpha: 1, attr: { width: 25 }, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.58))
-
-  // 0.62 — "that faithfully capture a natural language specification": the implementations arrive, cross the
-  // gate, and the verdicts land one after another.
-  tl.fromTo('.ib', { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(1.7)', stagger: 0.06, transformOrigin: '50% 50%', immediateRender: false }, T(0, 0.62))
-  tl.fromTo('.tr', { autoAlpha: 0, attr: { width: 0 } },
-    { autoAlpha: 1, attr: { width: SEAL_X - SEAL_R - (BADGE_X + 3.8) }, duration: 0.55, ease: 'power2.inOut', stagger: 0.07, immediateRender: false }, T(0, 0.65))
-  tl.fromTo('.seal', { autoAlpha: 0, scale: 0.55 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(1.7)', stagger: 0.05, transformOrigin: '50% 50%', immediateRender: false }, T(0, 0.77))
-
-  tl.set({}, {}, T(1))
+  tl.set({}, {}, T(2))
   return tl
 })

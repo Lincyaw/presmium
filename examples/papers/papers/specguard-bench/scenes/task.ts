@@ -3,14 +3,13 @@ import { clock, escape, frame, LAYER } from '../../../kit/frame.ts'
 import { C } from './paper.ts'
 
 // The task page: what an agent is given, the validation harness it builds, and how that harness is scored.
-//   0 given   — an atomic specification, the repository and a reference implementation of unknown status;
-//               the three inputs feed the coding agent. The "?" callout states that the agent is not told
-//               whether the reference is correct or violating.
-//   1 harness — the agent builds a validation harness: a scenario generator (amber chips) and checks (the gate),
-//               which judge any scenario (amber arrow) against the specification (blue line). The gate's ✓ is
-//               the result of judging.
-//   2 judged  — the harness scores three implementations: gold (accept), violating (reject), valid alternative
-//               (accept). Objective rest frame per state; every beat sits at a fraction of its state.
+//   0 inputs  — an atomic specification, the repository and a reference implementation feed the coding agent.
+//   1 unknown — the "not told: correct or violating?" callout on the reference row.
+//   2 harness — the agent glides up and the validation harness fades in: header, scenario generator and chips.
+//   3 checks  — the gate, the scenario arrow, the blue specification line and the check badge fade in.
+//   4 judged  — the harness scores gold (accept), violating (reject) and the valid alternative (accept).
+// Each state fades its new elements in together over 0.45 s from the state start and holds; the only
+// non-fade move is the coding agent sliding up to make room for the harness.
 
 const INK = 'var(--c-ink)'
 const MUTED = 'var(--c-muted)'
@@ -228,55 +227,44 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     </svg>`)
 
   const tl = gsap.timeline()
-  gsap.set(['.h1', '.h2', '.refq-lead', '.refq-ring', '.refq-txt', '.hf-arrowg', '.hf-head', '.hf-brace', '.gen', '.chip',
-    '.genarrowg', '.gate', '.checklbl', '.chk', '.speclineg', '.specrel', '.foot', '.rail', '.ra', '.rnm', '.rnt', '.rsl',
-    '.spec', '.repo', '.ref', '.brk', '.brkA', '.agent'], { autoAlpha: 0 })
-  gsap.set(['.chk', '.rsl', '.chip'], { scale: 0.4 })
+  gsap.set(['.h0', '.h1', '.h2', '.spec', '.repo', '.ref', '.brk', '.brkA', '.agent',
+    '.refq-lead', '.refq-ring', '.refq-txt',
+    '.hf-arrowg', '.hf-head', '.hf-brace', '.gen', '.chip', '.foot',
+    '.genarrowg', '.gate', '.checklbl', '.chk', '.speclineg', '.specrel',
+    '.rail', '.ra', '.rnm', '.rnt', '.rsl'], { autoAlpha: 0 })
 
-  // State 0 — given: the agent gets an atomic specification, the repository and a reference of unknown status.
-  tl.to('.h0', { autoAlpha: 1, duration: 0.2 }, T(0, 0))
-  tl.fromTo('.agent', { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.08))
-  tl.fromTo('.spec', { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.22))
-  tl.fromTo('.repo', { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.42))
-  tl.fromTo('.ref', { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.55))
-  tl.fromTo('.brk', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.66))
-  tl.to('.brkA', { autoAlpha: 1, duration: 0.15 }, T(0, 0.82))
-  tl.fromTo('.refq-lead', { autoAlpha: 0, scaleX: 0 }, { autoAlpha: 1, scaleX: 1, transformOrigin: '0% 50%', duration: 0.4, ease: 'power2.inOut', immediateRender: false }, T(0, 0.72))
-  tl.fromTo('.refq-ring', { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, transformOrigin: '50% 50%', duration: 0.35, ease: 'back.out(1.6)', immediateRender: false }, T(0, 0.80))
-  tl.to('.refq-txt', { autoAlpha: 1, duration: 0.25 }, T(0, 0.86))
+  // State 0 — inputs: the three inputs, the bracket and the coding agent fade in together.
+  tl.to('.h0', { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, T(0, 0))
+  tl.fromTo(['.spec', '.repo', '.ref', '.brk', '.brkA', '.agent'],
+    { autoAlpha: 0, y: 4 },
+    { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
 
-  // State 1 — harness: the agent moves up and builds the generator and the checks; scenarios and spec feed the gate.
-  tl.to('.h0', { autoAlpha: 0, duration: 0.15 }, T(1, 0))
-  tl.to('.h1', { autoAlpha: 1, duration: 0.2 }, T(1, 0.02))
-  tl.to(['.brk', '.brkA', '.refq-lead', '.refq-ring', '.refq-txt'], { autoAlpha: 0, duration: 0.18 }, T(1, 0.02))
-  tl.to('.agent', { y: -24.5, duration: 0.5, ease: 'power2.inOut' }, T(1, 0.03))
-  tl.fromTo('.hf-arrowg', { autoAlpha: 0, y: -3 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(1, 0.18))
-  tl.fromTo('.hf-head', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(1, 0.22))
-  tl.to('.hf-brace', { autoAlpha: 1, duration: 0.3 }, T(1, 0.30))
-  tl.fromTo('.gen', { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(1, 0.38))
-  chips.forEach((_, i) => {
-    tl.fromTo(`.chip${i}`, { autoAlpha: 0, scale: 0.7, x: -5 }, { autoAlpha: 1, scale: 1, x: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'back.out(1.6)', immediateRender: false }, T(1, 0.46 + i * 0.04))
-  })
-  tl.fromTo('.gate', { autoAlpha: 0, y: -5 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(1, 0.56))
-  tl.to('.checklbl', { autoAlpha: 1, duration: 0.25 }, T(1, 0.60))
-  tl.fromTo('.genarrowg', { autoAlpha: 0, x: -2 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power2.out', immediateRender: false }, T(1, 0.68))
-  tl.to('.foot', { autoAlpha: 1, duration: 0.25 }, T(1, 0.70))
-  tl.to('.speclineg', { autoAlpha: 1, duration: 0.35 }, T(1, 0.80))
-  tl.to('.specrel', { autoAlpha: 1, duration: 0.15 }, T(1, 0.92))
-  tl.fromTo('.chk', { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, transformOrigin: '50% 50%', duration: 0.3, ease: 'back.out(1.8)', immediateRender: false }, T(1, 0.90))
+  // State 1 — unknown: the "not told" callout rises onto the reference row.
+  tl.fromTo(['.refq-lead', '.refq-ring', '.refq-txt'],
+    { autoAlpha: 0, y: 4 },
+    { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(1, 0))
 
-  // State 2 — judged: the harness scores the gold, the violating and the valid alternative implementations.
-  tl.to('.h1', { autoAlpha: 0, duration: 0.15 }, T(2, 0))
-  tl.to('.h2', { autoAlpha: 1, duration: 0.2 }, T(2, 0.02))
-  tl.to('.rail', { autoAlpha: 1, duration: 0.3 }, T(2, 0.04))
-  const rowBeats = [0.26, 0.42, 0.60]
-  rowBeats.forEach((f, i) => {
-    tl.fromTo(`.rn${i}`, { autoAlpha: 0, x: 6 }, { autoAlpha: 1, x: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(2, f))
-    tl.to(`.ra${i}`, { autoAlpha: 1, duration: 0.2 }, T(2, f + 0.02))
-    tl.to(`.rt${i}`, { autoAlpha: 1, duration: 0.25 }, T(2, f + 0.06))
-    tl.fromTo(`.rs${i}`, { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, transformOrigin: '50% 50%', duration: 0.35, ease: 'back.out(1.6)', immediateRender: false }, T(2, f + 0.12))
-  })
+  // State 2 — harness: the agent glides up; the callout and connector make way as the harness fades in.
+  tl.to(['.h0', '.brk', '.brkA', '.refq-lead', '.refq-ring', '.refq-txt'],
+    { autoAlpha: 0, duration: 0.2, ease: 'power1.out' }, T(2, 0))
+  tl.to('.h1', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(2, 0.15))
+  tl.to('.agent', { y: -24.5, duration: 0.35, ease: 'power2.out' }, T(2, 0))
+  tl.fromTo(['.hf-arrowg', '.hf-head', '.hf-brace', '.gen', '.chip', '.foot'],
+    { autoAlpha: 0, y: 4 },
+    { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(2, 0))
 
-  tl.set({}, {}, T(3))
+  // State 3 — checks: the gate, the scenario arrow, the specification line and the check badge fade in together.
+  tl.fromTo(['.genarrowg', '.gate', '.checklbl', '.chk', '.speclineg', '.specrel'],
+    { autoAlpha: 0, y: 4 },
+    { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(3, 0))
+
+  // State 4 — judged: the rail and the three scored implementations with their seals fade in together.
+  tl.to('.h1', { autoAlpha: 0, duration: 0.2, ease: 'power1.out' }, T(4, 0))
+  tl.to('.h2', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(4, 0.15))
+  tl.fromTo(['.rail', '.ra', '.rnm', '.rnt', '.rsl'],
+    { autoAlpha: 0, y: 4 },
+    { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(4, 0))
+
+  tl.set({}, {}, T(5))
   return tl
 })

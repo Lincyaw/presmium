@@ -2,16 +2,16 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { clock, escape, frame, LAYER } from '../../../kit/frame.ts'
 import { C } from './paper.ts'
 
-// The construction page: a funnel from FeatureBench to the 291 tasks. Five segments land one after the next, left to
-// right, each after the operation that feeds it:
-//   1. FeatureBench, the source: 30 instances.
-//   2. One specification split into atomic specifications: 953.
-//   3. A violation injected beside the gold implementation, with a differential witness that separates the two.
-//   4. Two small gates: the original tests miss it, and an audit from another model family confirms it breaks that
-//      specification alone.
-//   5. 346 survive; their sibling violations become the valid alternatives, leaving 291 tasks.
+// The construction page: a funnel from FeatureBench to the 291 tasks, revealed in six states, one segment per state:
+//   1. source: FeatureBench, the source of the specifications: 30 instances.
+//   2. atoms: one specification split into atomic specifications: 953.
+//   3. witness: a violation injected beside the gold implementation, with a differential witness that separates the two.
+//   4. filters: two small gates — the original tests miss it, and an audit from another model family confirms it breaks
+//      that specification alone.
+//   5. tasks: 346 pass synthesis and audit; 291 tasks survive.
+//   6. alternatives: their sibling violations become the valid alternatives.
 //
-// One state: funnel (setup -> operation -> result -> hold).
+// Each state is one transition: the new elements fade in together (with a small move) at the state start, then hold.
 
 const INK = 'var(--c-ink)'
 const MUTED = 'var(--c-muted)'
@@ -176,19 +176,20 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   const glab1 = `<g class="glab1">${text('original tests miss it', 100.2, 32, { size: 1.85, weight: 650, anchor: 'middle' })}</g>`
   const glab2 = `<g class="glab2">${text('audit confirms', 107.8, 35.6, { size: 1.85, weight: 650, anchor: 'middle' })}</g>`
 
-  // ---- Segment 4: 346 survive; segment 5: 291 tasks -----------------------------------------------------------------
+  // ---- Segment 4: 346 pass synthesis and audit; segment 5: 291 tasks survive ---------------------------------------
   const s4 = `<g class="seg s4">
     ${band(114, 134)}
     <g class="count4">
       ${text('346', 124, 52.5, { size: 5.4, weight: 800, anchor: 'middle' })}
-      ${text('survive', 124, 57.6, { size: 1.9, fill: MUTED, anchor: 'middle' })}
+      ${text('pass synthesis', 124, 57.2, { size: 1.75, fill: MUTED, anchor: 'middle' })}
+      ${text('+ audit', 124, 59.7, { size: 1.75, fill: MUTED, anchor: 'middle' })}
     </g>
   </g>`
   const s5 = `<g class="seg s5">
     ${band(136, 156)}
     <g class="count5">
       ${text('291', 146, 52.5, { size: 5.4, weight: 800, anchor: 'middle' })}
-      ${text('tasks', 146, 57.6, { size: 1.9, fill: MUTED, anchor: 'middle' })}
+      ${text('tasks survive', 146, 57.6, { size: 1.9, fill: MUTED, anchor: 'middle' })}
     </g>
   </g>`
 
@@ -230,57 +231,34 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     </svg>`)
 
   const tl = gsap.timeline()
-  gsap.set(['.h0', '.def0', '.def1', '.def2', '.seg', '.fan', '.atom', '.count2', '.count4', '.count5',
-    '.gold', '.viol', '.inputlbl', '.heads', '.cardlbl', '.gate', '.glab1', '.glab2',
-    '.cap0', '.cap1', '.cap2', '.lead', '.sib', '.alt', '.sibcap', '.src'], { autoAlpha: 0 })
-  gsap.set(['.fork', '.sibarrow'], { drawSVG: 0 })
-  gsap.set('.atom', { scale: 0.4, transformOrigin: '50% 50%' })
+  gsap.set(['.h0', '.def0', '.def1', '.def2', '.s1', '.s2', '.s3', '.s4', '.s5',
+    '.g1', '.g2', '.glab1', '.glab2', '.cap0', '.cap1', '.cap2',
+    '.lead', '.sib', '.sibarrow', '.alt', '.sibcap', '.src'], { autoAlpha: 0 })
 
-  // Setup — FeatureBench, the source of the specifications: 30 instances.
-  tl.to('.h0', { autoAlpha: 1, duration: 0.2 }, T(0, 0))
-  tl.fromTo('.s1', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.02))
-  tl.fromTo('.def0', { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.045))
+  // State 0 — source: FeatureBench, the source of the specifications: 30 instances.
+  tl.fromTo(['.h0', '.s1', '.def0', '.src'], { autoAlpha: 0, y: 4 },
+    { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0))
 
-  // Split — one specification becomes 953 atomic specifications.
-  tl.fromTo('.s2', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.105))
-  tl.to('.fan', { autoAlpha: 1, duration: 0.3 }, T(0, 0.115))
-  tl.to('.atom', { autoAlpha: 1, scale: 1, duration: 0.32, stagger: 0.035, ease: 'back.out(1.8)' }, T(0, 0.125))
-  tl.fromTo('.count2', { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.38, ease: 'power2.out', immediateRender: false }, T(0, 0.16))
-  tl.fromTo('.cap0', { autoAlpha: 0, y: 3 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.175))
+  // State 1 — atoms: one specification splits into 953 atomic specifications.
+  tl.fromTo(['.s2', '.cap0'], { autoAlpha: 0, x: -6 },
+    { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(1, 0))
 
-  // Inject — the gold implementation, the violation injected beside it, and the witness that separates them.
-  tl.fromTo('.s3', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.225))
-  tl.fromTo('.gold', { autoAlpha: 0, y: 3 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.235))
-  tl.fromTo('.viol', { autoAlpha: 0, scale: 0.82, transformOrigin: '50% 50%' }, { autoAlpha: 1, scale: 1, duration: 0.42, ease: 'back.out(1.7)', immediateRender: false }, T(0, 0.27))
-  tl.to('.inputlbl', { autoAlpha: 1, duration: 0.25 }, T(0, 0.31))
-  tl.to('.fork', { drawSVG: '100%', duration: 0.55, ease: 'power2.inOut' }, T(0, 0.325))
-  tl.to('.heads', { autoAlpha: 1, duration: 0.2 }, T(0, 0.36))
-  tl.fromTo('.def1', { autoAlpha: 0, y: -5 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.335))
-  tl.to('.cardlbl', { autoAlpha: 1, duration: 0.3 }, T(0, 0.37))
-  tl.fromTo('.cap1', { autoAlpha: 0, y: 3 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.39))
+  // State 2 — witness: the gold implementation, the violation injected beside it, and the witness that separates them.
+  tl.fromTo(['.s3', '.def1', '.cap1'], { autoAlpha: 0, y: 5 },
+    { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(2, 0))
 
-  // Filter — the original tests miss it, and an audit from another model family confirms it breaks that spec alone.
-  tl.fromTo('.g1', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.465))
-  tl.fromTo('.glab1', { autoAlpha: 0, y: -3 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.55))
-  tl.fromTo('.g2', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.64))
-  tl.fromTo('.def2', { autoAlpha: 0, x: 6 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.68))
-  tl.fromTo('.glab2', { autoAlpha: 0, y: -3 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.73))
+  // State 3 — filters: the original tests miss it, and an audit from another model family confirms it.
+  tl.fromTo(['.g1', '.g2', '.glab1', '.glab2', '.def2'], { autoAlpha: 0, y: 5 },
+    { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(3, 0))
 
-  // Survive — 346 candidates pass synthesis and the audit.
-  tl.fromTo('.s4', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.78))
-  tl.fromTo('.count4', { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.38, ease: 'power2.out', immediateRender: false }, T(0, 0.795))
-  tl.fromTo('.cap2', { autoAlpha: 0, y: 3 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.815))
+  // State 4 — tasks: 346 pass synthesis and audit; 291 tasks survive.
+  tl.fromTo(['.s4', '.s5', '.cap2'], { autoAlpha: 0, x: -6 },
+    { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(4, 0))
 
-  // Result — 291 tasks survive; their sibling violations become the valid alternatives.
-  tl.fromTo('.s5', { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0.845))
-  tl.fromTo('.count5', { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.38, ease: 'power2.out', immediateRender: false }, T(0, 0.855))
-  tl.to('.lead', { autoAlpha: 1, duration: 0.3 }, T(0, 0.885))
-  tl.fromTo('.sib', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.895))
-  tl.to('.sibarrow', { drawSVG: '100%', duration: 0.35, ease: 'power2.inOut' }, T(0, 0.92))
-  tl.fromTo('.alt', { autoAlpha: 0, x: 4 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0.945))
-  tl.fromTo('.sibcap', { autoAlpha: 0, y: 3 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, T(0, 0.94))
-  tl.to('.src', { autoAlpha: 1, duration: 0.35 }, T(0, 0.94))
+  // State 5 — alternatives: the sibling violations become the valid alternatives.
+  tl.fromTo(['.lead', '.sib', '.sibarrow', '.alt', '.sibcap'], { autoAlpha: 0 },
+    { autoAlpha: 1, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(5, 0))
 
-  tl.set({}, {}, T(1))
+  tl.set({}, {}, T(6))
   return tl
 })

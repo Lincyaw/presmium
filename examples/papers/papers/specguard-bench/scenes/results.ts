@@ -2,11 +2,16 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { clock, escape, frame, LAYER } from '../../../kit/frame.ts'
 import { C, D } from './paper.ts'
 
-// The core results page. Two states share the same eight agent rows:
-//   0 results  — detection (grey) and faithfulness (green) for each agent; faithfulness stops at 63%, detection
-//                runs 11–25 points ahead of it.
-//   1 failures — each row becomes the failure mix: false alarm (red, 34–66%) and missed violation (amber), and
-//                the witness fork marks the six agents whose most missed violations persist.
+// The core results page. The same eight agent rows carry the page through seven states:
+//   0 bars       — detection (grey) above faithfulness (green) for each agent; the rows grow in together.
+//   1 faithful   — the dashed 63% ceiling and the "42–63% faithfulness" readout.
+//   2 gap        — the "11–25 points: detection − faithfulness" readout.
+//   3 edge       — the "71–86% edge coverage" readout.
+//   4 failures   — each row becomes the failure mix: false alarm (red, 34–66%) and missed violation (amber);
+//                  the headline and legend switch, and the "34–66%" readout appears.
+//   5 witness    — the witness fork marks the six agents whose most missed violations persist, with "6 / 8".
+//   6 bottleneck — "19–46%": at most, scenarios' share of failures.
+// Each state is one transition at its start: the new elements fade in (with a small move) and the state holds.
 
 const A = D.agents
 const S = D.summary
@@ -55,12 +60,13 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   `).join('')
 
   const s1 = A.map((a, i) => `
-    <rect class="rfa rfa-${i}" x="${X0}" y="${cy(i) - 1.4}" width="0" height="2.8" rx="0.35" fill="${C.falseAlarm}"/>
-    <rect class="rms rms-${i}" x="${X0 + a.falseAlarmShare * K}" y="${cy(i) - 1.4}" width="0" height="2.8" rx="0.35" fill="${C.missed}"/>
+    <rect class="rfa rfa-${i}" x="${X0}" y="${cy(i) - 1.4}" width="${a.falseAlarmShare * K}" height="2.8" rx="0.35" fill="${C.falseAlarm}"/>
+    <rect class="rms rms-${i}" x="${X0 + a.falseAlarmShare * K}" y="${cy(i) - 1.4}" width="${a.missed * K}" height="2.8" rx="0.35" fill="${C.missed}"/>
     <text class="tfa tfa-${i}" x="${X0 + (a.falseAlarmShare * K) / 2}" y="${cy(i) + 0.65}" font-size="1.8" font-weight="700" text-anchor="middle" fill="#ffffff">${a.falseAlarmShare}</text>
     <text class="tms tms-${i}" x="${X0 + (a.falseAlarmShare + a.missed / 2) * K}" y="${cy(i) + 0.65}" font-size="1.8" font-weight="700" text-anchor="middle" fill="#2b1d00">${a.missed}</text>
-    ${a.persistentMajority ? fork(X100 + 3.4, cy(i), `wit-${i}`) : ''}
   `).join('')
+
+  const forks = A.map((a, i) => (a.persistentMajority ? fork(X100 + 3.4, cy(i), `wit-${i}`) : '')).join('')
 
   const ticks = [0, 25, 50, 75, 100].map(t => `
     <line x1="${X0 + t * K}" y1="65" x2="${X0 + t * K}" y2="65.9" stroke="var(--c-line-strong)" stroke-width="0.25"/>
@@ -76,7 +82,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     .legend { position: absolute; left: 5cqw; top: 84cqh; display: flex; gap: 2.4cqw; align-items: center; font-size: 1.28cqw; color: var(--pm-color-muted); white-space: nowrap; }
     .legend b { color: var(--pm-color-ink); font-weight: 700; }
     .sw { display: inline-block; width: 1.9cqw; height: 0.6cqw; border-radius: 99cqw; margin-right: 0.55cqw; vertical-align: middle; }
-    .forki { width: 2.6cqw; height: 1.5cqw; margin-right: 0.5cqw; vertical-align: middle; overflow: visible; }
+    .forki { display: inline-block; width: 2.6cqw; height: 1.5cqw; margin-right: 0.5cqw; vertical-align: middle; overflow: visible; }
     .src { position: absolute; left: 5cqw; top: 88cqh; font-size: 1.15cqw; color: var(--pm-color-muted); white-space: nowrap; }
     .al, .vd, .vf, .tfa, .tms, .wit { font-family: var(--pm-font-sans); }
   `, `
@@ -90,7 +96,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <div class="side k1">
       <div class="k k1a"><b>${FA}</b><span>of failures are<br>false alarms</span></div>
       <div class="k k1b"><b>${S.persistentMajorityCount} / 8</b><span>agents still miss most<br>with witness scenarios</span></div>
-      <div class="k k1c"><b>≤ ${SCEN}</b><span>scenarios' share<br>of failures</span></div>
+      <div class="k k1c"><b>${SCEN}</b><span>at most: scenarios'<br>share of failures</span></div>
     </div>
     <div class="legend l0">
       <span><i class="sw" style="background:${C.detection}"></i><b>Detection</b> — rejects the violating one</span>
@@ -108,55 +114,54 @@ export default gsapScene(({ root, gsap, at, durations }) => {
         ${ticks}
       </g>
       <g class="cap">
-        <line x1="${capX}" y1="11" x2="${capX}" y2="64" stroke="var(--c-muted)" stroke-width="0.25" stroke-dasharray="0.7 0.7"/>
-        <text x="${capX + 0.8}" y="12.6" font-size="1.8" font-weight="700" fill="var(--c-muted)">63%</text>
+        <line x1="${capX}" y1="10" x2="${capX}" y2="64" stroke="var(--c-muted)" stroke-width="0.25" stroke-dasharray="0.7 0.7"/>
+        <text x="${capX + 0.8}" y="11" font-size="1.8" font-weight="700" fill="var(--c-muted)">63%</text>
       </g>
       <g class="labels">${labels}</g>
       <g class="s0">${s0}</g>
       <g class="s1">${s1}</g>
+      <g class="forks">${forks}</g>
     </svg>
   `)
 
   const tl = gsap.timeline()
-  gsap.set(['.h1', '.k1', '.l1', '.s1', '.cap'], { autoAlpha: 0 })
-  gsap.set(['.al', '.vd', '.vf', '.k0a', '.k0b', '.k0c', '.k1a', '.k1b', '.k1c', '.l0'], { autoAlpha: 0 })
-  gsap.set(['.tfa', '.tms', '.wit'], { autoAlpha: 0 })
+  gsap.set(['.h0', '.h1', '.l0', '.l1', '.cap', '.labels', '.s0', '.s1', '.forks',
+    '.k0a', '.k0b', '.k0c', '.k1a', '.k1b', '.k1c'], { autoAlpha: 0 })
 
-  // State 0 — eight agents: detection (grey) above, faithfulness (green) below.
-  tl.to('.l0', { autoAlpha: 1, duration: 0.3 }, T(0, 0.01))
+  // State 0 — bars: headline, legend and the eight rows (labels, grey detection bars, green faithfulness bars)
+  // grow and fade in together.
+  tl.fromTo(['.h0', '.l0'], { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(0, 0))
+  tl.fromTo(['.labels', '.s0'], { autoAlpha: 0, y: 5 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, T(0, 0))
   A.forEach((a, i) => {
-    const f = 0.04 + i * 0.047
-    tl.to(`.al-${i}`, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, T(0, f))
-    tl.to(`.bd-${i}`, { attr: { width: a.detection * K }, duration: 0.6, ease: 'power2.out' }, T(0, f + 0.01))
-    tl.to(`.bf-${i}`, { attr: { width: a.faithfulness * K }, duration: 0.6, ease: 'power2.out' }, T(0, f + 0.12))
-    tl.to(`.vd-${i}`, { autoAlpha: 1, duration: 0.22 }, T(0, f + 0.26))
-    tl.to(`.vf-${i}`, { autoAlpha: 1, duration: 0.22 }, T(0, f + 0.38))
+    const grow = { duration: 0.45, ease: 'power2.out' }
+    tl.to(`.bd-${i}`, { attr: { width: a.detection * K }, ...grow }, T(0, 0))
+    tl.to(`.bf-${i}`, { attr: { width: a.faithfulness * K }, ...grow }, T(0, 0))
+    tl.fromTo(`.vd-${i}`, { attr: { x: X0 } }, { attr: { x: X0 + a.detection * K + 0.9 }, immediateRender: false, ...grow }, T(0, 0))
+    tl.fromTo(`.vf-${i}`, { attr: { x: X0 } }, { attr: { x: X0 + a.faithfulness * K + 0.9 }, immediateRender: false, ...grow }, T(0, 0))
   })
-  // the 63% ceiling and the three readouts, in the order the narration gives them
-  tl.to(['.cap'], { autoAlpha: 1, duration: 0.35 }, T(0, 0.30))
-  tl.to('.k0a', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(0, 0.32))
-  tl.to('.k0b', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(0, 0.56))
-  tl.to('.k0c', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(0, 0.78))
 
-  // State 1 — the same rows become the failure mix; witness fork on the six persistent agents.
-  tl.to(['.h0', '.k0', '.l0', '.s0', '.cap'], { autoAlpha: 0, duration: 0.3 }, T(1))
-  tl.to(['.h1', '.l1', '.k1'], { autoAlpha: 1, duration: 0.35 }, T(1, 0.02))
-  tl.to('.s1', { autoAlpha: 1, duration: 0.01 }, T(1, 0.02))
-  A.forEach((a, i) => {
-    const f = 0.05 + i * 0.045
-    tl.to(`.rfa-${i}`, { attr: { width: a.falseAlarmShare * K }, duration: 0.55, ease: 'power2.out' }, T(1, f))
-    tl.to(`.tfa-${i}`, { autoAlpha: 1, duration: 0.22 }, T(1, f + 0.28))
-    tl.to(`.rms-${i}`, { attr: { width: a.missed * K }, duration: 0.55, ease: 'power2.out' }, T(1, f + 0.12))
-    tl.to(`.tms-${i}`, { autoAlpha: 1, duration: 0.22 }, T(1, f + 0.44))
-  })
-  const major = A.map((a, i) => ({ a, i })).filter(({ a }) => a.persistentMajority)
-  major.forEach(({ i }, j) => {
-    tl.to(`.wit-${i}`, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' }, T(1, 0.52 + j * 0.022))
-  })
-  tl.to('.k1a', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(1, 0.14))
-  tl.to('.k1b', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(1, 0.52))
-  tl.to('.k1c', { autoAlpha: 1, duration: 0.35, ease: 'power2.out' }, T(1, 0.78))
+  // State 1 — faithful: the dashed 63% ceiling and the "42–63% faithfulness" readout.
+  tl.to('.cap', { autoAlpha: 1, duration: 0.4, ease: 'power1.out' }, T(1, 0))
+  tl.fromTo('.k0a', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(1, 0))
 
-  tl.set({}, {}, T(2))
+  // State 2 — gap: the "11–25 points: detection − faithfulness" readout.
+  tl.fromTo('.k0b', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(2, 0))
+
+  // State 3 — edge: the "71–86% edge coverage" readout.
+  tl.fromTo('.k0c', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(3, 0))
+
+  // State 4 — failures: the rows crossfade to the failure mix (red false alarm + amber missed violation); the
+  // headline, legend and readouts crossfade to match.
+  tl.to(['.h0', '.l0', '.s0', '.cap', '.k0'], { autoAlpha: 0, duration: 0.15, ease: 'power1.out' }, T(4, 0))
+  tl.to(['.h1', '.l1', '.s1', '.k1a'], { autoAlpha: 1, duration: 0.3, ease: 'power1.out' }, T(4, 0.1))
+
+  // State 5 — witness: the fork appears on the six persistent agents, with the "6 / 8" readout.
+  tl.fromTo('.forks', { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(5, 0))
+  tl.fromTo('.k1b', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(5, 0))
+
+  // State 6 — bottleneck: the "19–46%" readout (at most, scenarios' share of failures).
+  tl.fromTo('.k1c', { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(6, 0))
+
+  tl.set({}, {}, T(7))
   return tl
 })
