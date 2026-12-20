@@ -1,5 +1,12 @@
 # @lincyaw/render-notebook
 
+## 1.0.0-rc.201
+
+### Patch Changes
+
+- Updated dependencies [8bb46fa]
+  - @lincyaw/design@1.0.0-rc.201
+
 ## 1.0.0-rc.200
 
 ### Minor Changes
