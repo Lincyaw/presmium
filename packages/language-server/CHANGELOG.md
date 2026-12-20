@@ -1,5 +1,17 @@
 # @lincyaw/language-server
 
+## 1.0.0-rc.200
+
+### Patch Changes
+
+- Updated dependencies [1b1615b]
+  - @lincyaw/kernel@1.0.0-rc.200
+  - @lincyaw/viewer@1.0.0-rc.200
+  - @lincyaw/cli@1.0.0-rc.200
+  - @lincyaw/compiler@1.0.0-rc.200
+  - @lincyaw/host@1.0.0-rc.200
+  - @lincyaw/web@1.0.0-rc.200
+
 ## 1.0.0-rc.199
 
 ### Patch Changes

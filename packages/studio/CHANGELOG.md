@@ -1,5 +1,13 @@
 # @lincyaw/studio
 
+## 0.2.0-rc.199
+
+### Patch Changes
+
+- Updated dependencies [1b1615b]
+  - @lincyaw/kernel@1.0.0-rc.200
+  - @lincyaw/dsh@0.2.0-rc.199
+
 ## 0.2.0-rc.198
 
 ### Patch Changes

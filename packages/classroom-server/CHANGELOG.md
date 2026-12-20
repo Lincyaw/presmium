@@ -1,5 +1,12 @@
 # @lincyaw/classroom-server
 
+## 1.0.0-rc.200
+
+### Patch Changes
+
+- Updated dependencies [1b1615b]
+  - @lincyaw/kernel@1.0.0-rc.200
+
 ## 1.0.0-rc.199
 
 ### Patch Changes
