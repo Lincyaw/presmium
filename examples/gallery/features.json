@@ -829,7 +829,7 @@
     },
     {
       "id": "animated-paper",
-      "title": "A4 竖版论文的流程、图表和表格联动",
+      "title": "A4 动态论文的四种版式与图表联动",
       "document": "cases/a4-paper",
       "section": "note",
       "package": "@lincyaw/addon-motion",

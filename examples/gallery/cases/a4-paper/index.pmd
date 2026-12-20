@@ -5,8 +5,8 @@
   "metadata": {
     "title": "A4 · How a Search Query Evolves",
     "lang": "en",
-    "description": "An animated, single-page research note. Six rounds of query revision on a fictional library catalogue.",
-    "tags": ["范例", "A4", "论文", "动画模板"],
+    "description": "One animated research note in four layouts. Compare the original with IEEE, ACM and ICLR styles using the same simulated search results.",
+    "tags": ["范例", "A4", "论文", "动画模板", "IEEE", "ACM", "ICLR"],
     "plugins": ["@lincyaw/addon-motion", "@lincyaw/addon-lecture"],
     "renderers": {
       "web": {},
@@ -20,7 +20,7 @@
       "id": "note",
       "title": "How a Search Query Evolves",
       "level": 1,
-      "children": ["paper"],
+      "children": ["presentation"],
       "stepOrder": ["run", "replay"],
       "layout": { "type": "stack", "renderers": { "slides": { "layout": "full" } } }
     }
@@ -28,19 +28,53 @@
   "steps": {
     "run": {
       "id": "run", "sectionId": "note", "title": "Six rounds",
-      "visuals": [{ "blockId": "paper", "visible": true, "state": "run" }], "narrationIds": []
+      "visuals": [
+        { "blockId": "styles", "visible": true },
+        { "blockId": "presentation", "visible": true },
+        { "blockId": "original", "visible": true, "state": "run", "parameters": { "paperStyle": "original" } },
+        { "blockId": "ieee", "visible": true, "state": "run", "parameters": { "paperStyle": "ieee" } },
+        { "blockId": "acm", "visible": true, "state": "run", "parameters": { "paperStyle": "acm" } },
+        { "blockId": "iclr", "visible": true, "state": "run", "parameters": { "paperStyle": "iclr" } },
+        { "blockId": "paper", "visible": true, "state": "run" }
+      ], "narrationIds": []
     },
     "replay": {
       "id": "replay", "sectionId": "note", "title": "Replay",
-      "visuals": [{ "blockId": "paper", "visible": true, "state": "replay" }], "narrationIds": []
+      "visuals": [
+        { "blockId": "styles", "visible": true },
+        { "blockId": "presentation", "visible": true },
+        { "blockId": "original", "visible": true, "state": "replay", "parameters": { "paperStyle": "original" } },
+        { "blockId": "ieee", "visible": true, "state": "replay", "parameters": { "paperStyle": "ieee" } },
+        { "blockId": "acm", "visible": true, "state": "replay", "parameters": { "paperStyle": "acm" } },
+        { "blockId": "iclr", "visible": true, "state": "replay", "parameters": { "paperStyle": "iclr" } },
+        { "blockId": "paper", "visible": true, "state": "replay" }
+      ], "narrationIds": []
     }
   },
   "blocks": {
+    "styles": {
+      "id": "styles", "type": "container", "only": ["web"], "layout": "tabs",
+      "properties": { "tabTitles": ["Original", "IEEE", "ACM", "ICLR"] },
+      "children": ["original", "ieee", "acm", "iclr"]
+    },
+    "original": { "id": "original", "type": "embed", "only": ["web"], "source": { "document": "a4-paper", "block": "paper" } },
+    "ieee": { "id": "ieee", "type": "embed", "only": ["web"], "source": { "document": "a4-paper", "block": "paper" } },
+    "acm": { "id": "acm", "type": "embed", "only": ["web"], "source": { "document": "a4-paper", "block": "paper" } },
+    "iclr": { "id": "iclr", "type": "embed", "only": ["web"], "source": { "document": "a4-paper", "block": "paper" } },
+    "presentation": {
+      "id": "presentation", "type": "component", "definitionId": "paper-view",
+      "parameters": {}, "children": ["paper", "styles"]
+    },
     "paper": {
       "id": "paper",
       "type": "component",
       "definitionId": "sheet",
       "parameters": {
+        "paperStyle": "original",
+        "figureName": "Figure",
+        "conceptsLabel": "CCS Concepts",
+        "keywordsLabel": "Keywords",
+        "concepts": "Information systems → Query reformulation • Retrieval effectiveness",
         "aspect": "210/297",
         "alt": "A fictional search for otter studies. Six revisions raise the number of relevant results in the first twenty from five to seventeen.",
         "labels": ["Abstract.", "Index Terms", "Fig.", "Table", "Algorithm", "Takeaway", "8 candidates"],
@@ -60,7 +94,7 @@
         "keywords": "information retrieval, query reformulation, relevance judgments, precision at twenty",
         "baseline": ["reader", "one word", "catalogue", "first 20 results", "5 relevant", "15 others", "(a)  A single search"],
         "process": ["Misses", "Edit query", "Score", "Keep best", "New query", "Run search", "Read results", "(b)  Successive revisions"],
-        "figure": "The reader first searches for “otter”. In the loop, she uses the irrelevant results to choose edits. Each bar counts relevant records for one candidate. The black bar tracks the edit under review, then settles on the winner.",
+        "figure": "The reader first searches for “otter”. In the loop, she uses the irrelevant results to choose edits. Each bar counts relevant records for one candidate. The highlighted bar tracks the edit under review, then settles on the winner.",
         "headings": ["The first search", "The revision rule", "Which edits help?", "What the score means"],
         "body": [
           "One word can describe many kinds of books. A reader interested in river otter populations may also find picture books, memoirs and field guides. Only five of the first twenty records in this example describe a recent survey.",
@@ -111,6 +145,13 @@
   "narrations": {},
   "assets": {},
   "definitions": {
+    "paper-view": {
+      "id": "paper-view", "kind": "component", "schemaVersion": 1,
+      "implementation": { "type": "file", "path": "components/PaperView.tsx" },
+      "parameterSchema": { "type": "object" },
+      "states": [],
+      "data": { "plugin": "deck", "name": "PaperView", "language": "tsx" }
+    },
     "sheet": {
       "id": "sheet",
       "kind": "scene",
@@ -119,6 +160,11 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
+          "paperStyle": { "type": "string", "enum": ["original", "ieee", "acm", "iclr"] },
+          "figureName": { "type": "string" },
+          "conceptsLabel": { "type": "string" },
+          "keywordsLabel": { "type": "string" },
+          "concepts": { "type": "string" },
           "aspect": { "type": "string", "enum": ["210/297", "3/4"] },
           "alt": { "type": "string" },
           "labels": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "string" } },

@@ -2,6 +2,19 @@
 
 [文稿](index.pmd)用一次虚构的图书检索演示六轮改写。读者先用一个词搜索，再逐轮修改检索式。前二十条结果中，相关记录从 5 条增加到 17 条。分数均为示例数据。网页可拖动时间轴，放映和讲授使用同一张纸。
 
+## 比较四种风格
+
+阅读页顶部的选项卡可以切换版式。四种风格共用一份正文和同一组分数。网页切换只影响预览，放映和导出使用 `blocks.paper.parameters.paperStyle`。例如，把这个值设为 `"acm"`，就能导出通栏主图在前的版本。省略时采用 `"original"`。
+
+| `paperStyle` | 排版 | 适合突出 |
+|---|---|---|
+| `original` | 标题关键词反白、跨栏摘要、黑白双栏、结论框 | 一句话结论 |
+| `ieee` | 居中常规字重标题、左栏粗体摘要、罗马数字节标题与表号、深蓝色标记 | 算法与实验步骤 |
+| `acm` | 粗体标题下先放通栏主图，双栏内分别列摘要、CCS 分类与关键词，墨绿色标记 | 系统和交互流程 |
+| `iclr` | 宽页边距、左对齐小型大写标题、内缩摘要、单栏正文，紫色标记 | 方法推导与结果对照 |
+
+版式参考 [IEEE Conference](https://www.overleaf.com/latex/templates/ieee-conference-template/grfzhhncsfqn/)、[ACM SIG Proceedings](https://www.overleaf.com/latex/templates/association-for-computing-machinery-acm-sigchi-proceedings-template/nhjwrrczcyys) 和 [ICLR 2026](https://github.com/ICLR/Master-Template/blob/master/iclr2026/iclr2026_conference.tex)。三种风格都为单页动画调整了字号、留白和图表位置，仅用于演示。投稿请使用对应会议指定的模板。
+
 ## 参考视频怎么动
 
 参考片《The End of Harness Engineering》长约 26.15 秒，1080 × 1440，60 帧/秒。画面是 3∶4，略宽于 A4。全程一个固定镜头，配器乐，没有旁白。左、右页边距各约占画宽的 6.25%。文字提供上下文，黑色标记告诉读者此刻该看哪里。
@@ -19,12 +32,13 @@
 
 ## 换成另一篇
 
-复制本文件夹的 `index.pmd` 和 `scenes/` 到新目录。留在同一工作区时，给新文稿设置唯一的 `id` 和同级排序值 `placement.rank`。正文、数据和节奏都在 `index.pmd`。先改 `metadata` 中的标题、语言、描述和页面标题，再改 `blocks.paper.parameters`。
+复制本文件夹的 `index.pmd`、`layout.ts`、`components/` 和 `scenes/` 到新目录。留在同一工作区时，给新文稿设置唯一的 `id` 和同级排序值 `placement.rank`。手动更换文稿 ID 时，把四个同步块的 `source.document` 一并改成新 ID，确保选项卡仍引用这份文稿的 `paper` 块。正文、数据和节奏都在 `index.pmd`。先改 `metadata` 中的标题、语言、描述和页面标题，再改 `blocks.paper.parameters`。
 
 | 参数 | 如何填写 |
 |---|---|
-| `title`、`subtitle`、`byline` | 标题拆成左、中、右三段，中段反白。副标题写问题，署名行注明出处 |
-| `abstract`、`keywords` | 摘要分六段，每轮划一段。合计控制在五行内 |
+| `title`、`subtitle`、`byline` | 标题拆成左、中、右三段，原版中段反白。副标题写问题，署名行注明出处 |
+| `abstract`、`keywords` | 摘要分六段，每轮划一段。保持简短，换稿时检查最窄的双栏摘要 |
+| `concepts`、`conceptsLabel`、`keywordsLabel`、`figureName` | ACM 的分类内容及栏目名、ACM 与 ICLR 的图名前缀 |
 | `labels`、`baseline`、`process` | 依次替换栏目名称、左图标签、右图七个节点和图名。每个节点用短语 |
 | `headings`、`body`、`code` | 四个小节，每段最多四行。六行伪代码分别写输入、生成、评分、选择、更新、输出 |
 | `table`、`columns` | 上表含表头共四行三列，下表四个列名对应轮次、操作、保留分数、增量 |
