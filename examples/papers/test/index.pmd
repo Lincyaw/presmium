@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "id": "278b0a31-52fc-48c3-b261-019e84686641",
+  "placement": {
+    "parent": null,
+    "rank": "aD"
+  },
+  "metadata": {
+    "title": "Test",
+    "lang": "zh-CN",
+    "plugins": [
+      "@lincyaw/addon-lecture",
+      "@lincyaw/addon-speech"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {},
+      "notebook": {},
+      "lecture": {}
+    }
+  },
+  "sectionOrder": [
+    "intro",
+    "24de84a0-5b94-4c63-a7b8-9ac6ec0357a8"
+  ],
+  "sections": {
+    "intro": {
+      "id": "intro",
+      "title": "Test",
+      "children": [
+        "intro-body"
+      ],
+      "stepOrder": [
+        "intro-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "24de84a0-5b94-4c63-a7b8-9ac6ec0357a8": {
+      "id": "24de84a0-5b94-4c63-a7b8-9ac6ec0357a8",
+      "title": "新页面",
+      "children": [
+        "e811a7bb-f215-4757-bdaf-68c4ac269d93"
+      ],
+      "stepOrder": [
+        "52594185-e095-475c-a113-cfc2198c5d61"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "blocks": {
+    "intro-body": {
+      "id": "intro-body",
+      "type": "text",
+      "content": [
+        {
+          "id": "intro-paragraph",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "asdasd "
+            }
+          ]
+        }
+      ]
+    },
+    "e811a7bb-f215-4757-bdaf-68c4ac269d93": {
+      "id": "e811a7bb-f215-4757-bdaf-68c4ac269d93",
+      "type": "text",
+      "content": [
+        {
+          "id": "15451be5-3c9b-4faa-972d-2c44b8de76a9",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "asdasd "
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "steps": {
+    "intro-step": {
+      "id": "intro-step",
+      "sectionId": "intro",
+      "visuals": [
+        {
+          "blockId": "intro-body",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    },
+    "52594185-e095-475c-a113-cfc2198c5d61": {
+      "id": "52594185-e095-475c-a113-cfc2198c5d61",
+      "sectionId": "24de84a0-5b94-4c63-a7b8-9ac6ec0357a8",
+      "visuals": [
+        {
+          "blockId": "e811a7bb-f215-4757-bdaf-68c4ac269d93",
+          "visible": true
+        }
+      ],
+      "narrationIds": []
+    }
+  },
+  "narrations": {},
+  "assets": {},
+  "definitions": {},
+  "production": {
+    "defaults": {},
+    "stepOverrides": {
+      "intro-step": {
+        "minimumHoldMs": 4000,
+        "trailingPauseMs": 500
+      },
+      "52594185-e095-475c-a113-cfc2198c5d61": {
+        "minimumHoldMs": 4000,
+        "trailingPauseMs": 500
+      }
+    },
+    "mediaClips": []
+  }
+}
