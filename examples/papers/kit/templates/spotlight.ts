@@ -21,7 +21,7 @@ export default stage<Passage>((p, { draw, tone, beat }) => {
     .passage::before { content: ''; position: absolute; left: 13.75cqw; top: -4.7cqh;
       width: 9.3cqw; height: 0.17cqw; background: var(--atom-tone); opacity: var(--offset); }
     .annotation { display: flex; align-items: center; gap: 1cqw; position: absolute; bottom: 1cqh;
-      padding-left: 1.3cqw; border-left: 0.32cqw solid currentColor; font-size: 2.25cqw; color: var(--atom-tone); font-weight: 700; }
+      font-size: 2.25cqw; color: var(--atom-tone); font-weight: 700; }
   `, `<div class="passage">${icon('quote')}<span>${escape(p.prefix)}</span>${mark(p.focus, tone)}<span>${escape(p.suffix)}</span></div>
     ${p.note ? `<div class="annotation">${escape(p.note)}</div>` : ''}`)
   beat(0, '.stage', { '--arrival': 0 })

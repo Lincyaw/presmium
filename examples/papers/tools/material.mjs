@@ -16,6 +16,10 @@ for (const id of catalog.sectionOrder) {
   const definition = catalog.definitions[block.definitionId]
   const name = block.parameters.scene
   if (modules.has(name + '.ts')) {
+    // Tutorial instructions belong to the catalogue, never to a standalone slide.
+    delete block.parameters.lesson
+    delete block.parameters.context
+    delete definition.parameterSchema.properties.lesson
     templates.set(name, { section, block, definition })
   }
 }
@@ -34,7 +38,8 @@ function template(name) {
 if (values.help || !positionals.length && values.new === undefined) {
   console.log('pnpm material [template] [--schema]\npnpm material --new <slug> <template> ...\n')
   for (const [name, { definition, section }] of templates) {
-    console.log(name.padEnd(16), section.title.split(' · ')[0], '   ', definition.states.map(s => s.id).join(' → '))
+    const label = section.title.split(' · ')[0].replace(/^Appendix \/ /, '')
+    console.log(name.padEnd(16), label, '   ', definition.states.map(s => s.id).join(' → '))
   }
 } else if (values.new === undefined) {
   if (positionals.length !== 1) fail('Choose one template.')
@@ -66,9 +71,7 @@ if (values.help || !positionals.length && values.new === undefined) {
     const id = `p-${i + 1}-${name}`, blockId = id + '-scene'
     doc.definitions[definition.id] = definition
     doc.sectionOrder.push(id)
-    // Omit the tutorial chapter prefix when reusing a scene in another deck.
     const parameters = { ...block.parameters }
-    if (parameters.title) parameters.title = parameters.title.replace(/^0[1-4] [^·]+ · /, '')
     doc.blocks[blockId] = { ...block, id: blockId, parameters }
     const stepOrder = section.stepOrder.map((sourceId, j) => {
       const step = catalog.steps[sourceId]

@@ -1,18 +1,28 @@
-# Paper Visual Kit
+# Designing Research Presentations
 
-[Open the tutorial](index.pmd) to build a slide with three nodes and two links. The first 13 pages use the same templates you can copy into a new talk. Pages 14–27 are a gallery of examples with illustrative research data.
+[Open the English tutorial](index.pmd) to turn a paper into a visual argument. A fictional museum guide gives a visitor the wrong closing time. Follow that error from the first reading of the paper to a diagram, an experiment and a final design review. The timetable, search strategies and scores are illustrative.
 
-| Pages | Lesson | What you make |
+| Pages | Chapter | What you make |
 | --- | --- | --- |
-| 1–2 | Meet the kit | A plan for a pipeline slide |
-| 3–4 | Layout | A 16:9 frame with three positions and space for captions |
-| 5–7 | Components | Three labelled nodes using `question`, `doc` and `bulb` |
-| 8 | Color | A fixed input in ink and an accented path |
-| 9–10 | Motion | One click that reveals the two remaining nodes and links |
-| 11–13 | Practice | Your own copy with the middle node renamed to Results |
-| 14–27 | Gallery | Examples of text, figures, charts and scope statements |
+| 1–2 | Opening | A plan for the talk |
+| 3–8 | Read for the story | An audience, a claim, its evidence and an ordered storyboard |
+| 9–15 | Draw the visual language | Four [reusable symbols](scenes/museum.ts) and a faithful redraw of the method |
+| 16–23 | Compose the frame | Margins, alignment, reading order, layout choices, figure sizing and variation across slides |
+| 24–31 | Set type and color | Type roles, a scale, units, code, color meanings and a monochrome check |
+| 32–44 | Show the research argument | A worked sequence from the visitor’s task through prior approaches, a method, a controlled test and limits |
+| 45–54 | Animate the explanation | Click destinations and motion studies for a ray, a model comparison and a memory tile |
+| 55–59 | Review the story | A narrower claim, a verified diagram and a silent reading check |
+| 60–86 | Paper Visual Kit | 24 copyable templates and reference sheets for type and color, components and icons |
 
-Advance once for one 440 ms transition. The next change waits for another click. The presentation keeps captions off by default. The reading view pairs each frame with its explanation.
+Each lesson pairs a visual with a short principle and a reason. In the appendix, four comparisons address caption overlap, staggered actions, clipped bar axes and a grid without a finding. The template command leaves the guidance and counterexamples out of new talks.
+
+Each click runs one reversible 440 ms transition. The lower 12% of the slide stays clear for captions, which start hidden. The reading view includes the detailed explanations. The [storyboard](storyboard.md) records the design and motion choices.
+
+## Vary the layout and motion between slides
+
+Never repeat the same layout or animation on consecutive slides. Review three thumbnails at a time. Changing the color, title or icon alone still leaves the same arrangement. Slide 23 shows how to replace three identical reveals with a timeline that measures the error, a diagram that follows the selected passage and a chart that compares results.
+
+Keep the object, its name and its meaning consistent. When one operation needs several stages on the same diagram, use successive clicks on that slide. Do not use Markdown block quotes or a vertical rule to the left of explanatory text. Put the explanation near the object it describes.
 
 ## Use a template
 
@@ -85,7 +95,7 @@ Use `region.x` and `region.y` for the upper left corner and `region.w` and `regi
 
 ## Compose a scene
 
-[Frame](../kit/frame.ts) defines the type scale and clock. Headings use Hanken Grotesk, labels use IBM Plex Sans, code uses IBM Plex Mono, and quotations use Source Serif 4. Short labels keep numbers and units together. Reserve the bottom 23% of the frame for captions.
+[Frame](../kit/frame.ts) defines the type scale and clock. Headings use Hanken Grotesk, labels use IBM Plex Sans, code uses IBM Plex Mono, and quotations use Source Serif 4. Short labels keep numbers and units together. Keep the example and its explanation in the upper 88% of the frame. Reserve the bottom 12% for captions.
 
 [Icons](../kit/icons.ts) provides 36 named glyphs. [Atoms](../kit/atoms.ts) provides `chip`, `definitionChip`, `stat` and the timeline operations. [Parts](../kit/parts.ts) adds `node`, `link`, `mark`, `meter` and `delta`. Include `PART_CSS` once when using these in a custom frame. The [two-step stage](../kit/templates/stage.ts) includes it automatically.
 

@@ -15,7 +15,7 @@ export default stage<Contrast>(({ input, before, after }, { draw, beat }) => {
     .routes path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--branch)); }
     .alt { --branch: var(--lower); color: var(--atom-tone); }
     .branch { opacity: var(--branch); transform: translateX(calc((var(--branch) - 1) * 9%));
-      display: flex; flex-direction: column; padding: 1.3cqh 2.1cqw; border-left: 0.35cqw solid currentColor;
+      display: flex; flex-direction: column; padding: 1.3cqh 2.1cqw;
       font-size: 1.7cqw; gap: 0.5cqh; }
     .branch b { font-size: 2.5cqw; }
     .branch.base b { color: var(--c-ink); }

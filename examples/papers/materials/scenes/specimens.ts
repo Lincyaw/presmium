@@ -30,13 +30,14 @@ export default gsapScene(({ root, parameters: p, gsap, at, durations }) => {
     specimen('node', node({ icon: 'question', label: String(p.tag) })),
     specimen('link', link('accent')),
     specimen('mark', mark(String(p.term))),
-    specimen('meter', meter(77, 100)),
+    specimen('meter', meter(88, 100)),
     specimen('delta', delta(64.2, 76.6, String(p.unit), 1, 'accent')),
   ].join('')
   const styles = p.variant === 'styles'
   frame(root, `${PART_CSS}
-    .name { position: absolute; left: 6cqw; top: 9cqh; font: 780 4.2cqw/1.15 var(--pm-font-site); letter-spacing: -0.025em; }
-    .samples { position: absolute; inset: 22cqh 6cqw 24cqh; display: grid; align-items: center; }
+    .name { position: absolute; left: 6cqw; top: 6cqh; font: 780 4.2cqw/1.15 var(--pm-font-site); letter-spacing: -0.025em; }
+    .guidance { position: absolute; top: 16.5cqh; left: 6cqw; font-size: 1.95cqw; }
+    .samples { position: absolute; inset: 25cqh 6cqw 15cqh; display: grid; align-items: center; }
     .styles { grid-template-columns: 1.65fr 1fr; gap: 3cqw; }
     .scale { display: flex; align-items: center; gap: 1cqw; line-height: 1.16; padding: 0.65cqh 0; }
     .mono { font-size: 1.4cqw; color: var(--c-muted); }
@@ -48,14 +49,18 @@ export default gsapScene(({ root, parameters: p, gsap, at, durations }) => {
     .swatch i { width: 1em; height: 1em; background: currentColor; border-radius: 50%; }
     .parts { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1cqw; }
     .specimen { display: grid; justify-items: center; gap: 1cqh; font-weight: 600; }
-    .chosen { background: var(--c-accent-soft); border-radius: 1.2cqw; padding-bottom: 1cqh; }
+    .chosen { --emphasis: 100%; background: color-mix(in srgb, var(--c-accent-soft) var(--emphasis), transparent);
+      border-radius: 1.2cqw; padding-bottom: 1cqh; }
     .chosen .mono { color: var(--c-accent); font-weight: 650; }
     .specimen > div { display: grid; height: 19cqh; align-items: center; justify-items: center; font-size: 2.9cqw; }
     .specimen .part-link, .specimen .part-meter { width: 12cqw; }
   `, `<div class="name">${escape(String(p.title))}</div>
+    <div class="guidance">${escape(String(p.guidance))}</div>
     ${styles ? `<div class="samples styles"><div>${sizes}</div><div class="tones">${swatches}</div></div>`
       : `<div class="samples parts">${parts}</div>`}`)
   const tl = gsap.timeline()
-  clicks(tl, at, durations)(0, '.samples', { opacity: 0.3, yPercent: 5 })
+  const beat = clicks(tl, at, durations)
+  if (styles) beat(0, '.tones', { opacity: 0, xPercent: -15 })
+  else beat(0, '.chosen', { '--emphasis': '0%', scale: 0.85 })
   return tl
 })

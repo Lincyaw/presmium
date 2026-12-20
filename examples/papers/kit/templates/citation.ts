@@ -9,7 +9,7 @@ export default stage<Citation>((p, { draw, beat }) => {
   draw(`
     .reference { display: grid; grid-template-columns: 30% 65%; gap: 5%; height: 100%; align-items: center; }
     .volume { position: relative; width: 18cqw; height: 39cqh; margin-left: 3cqw; border-radius: 0.4cqw 1.1cqw 1.1cqw 0.4cqw;
-      background: var(--atom-tone-soft); color: var(--atom-tone); border-left: 0.72cqw solid currentColor;
+      background: var(--atom-tone-soft); color: var(--atom-tone);
       display: grid; place-items: center; align-content: center; gap: 3cqh; font-weight: 800; font-size: 2cqw; }
     .volume .ic { font-size: 8cqw; }
     .authors { font-size: 2.4cqw; font-weight: 750; margin-bottom: 2cqh; }
