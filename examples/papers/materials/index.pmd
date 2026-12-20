@@ -1,0 +1,5736 @@
+{
+  "schemaVersion": 2,
+  "id": "materials",
+  "placement": {
+    "parent": null,
+    "rank": "aE"
+  },
+  "metadata": {
+    "title": "Paper Visual Kit",
+    "lang": "en",
+    "description": "Reusable scenes, typography, color, icons, and motion for research presentations. All example data is illustrative.",
+    "tags": [
+      "Design system",
+      "Templates"
+    ],
+    "plugins": [
+      "@lincyaw/addon-motion"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    }
+  },
+  "sectionOrder": [
+    "p-hero",
+    "p-styles",
+    "p-icons",
+    "p-parts",
+    "p-motion",
+    "p-statement",
+    "p-definition",
+    "p-metric",
+    "p-quote",
+    "p-spotlight",
+    "p-contributions",
+    "p-pipeline",
+    "p-contrast",
+    "p-timeline",
+    "p-formula",
+    "p-diff",
+    "p-figure",
+    "p-ratio",
+    "p-composition",
+    "p-funnel",
+    "p-benchmark",
+    "p-trend",
+    "p-tradeoff",
+    "p-heatmap",
+    "p-ablation",
+    "p-boundary",
+    "p-citation"
+  ],
+  "sections": {
+    "p-statement": {
+      "id": "p-statement",
+      "title": "Text / Statement · statement",
+      "level": 2,
+      "children": [
+        "statement--scene"
+      ],
+      "stepOrder": [
+        "statement--step-0"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-definition": {
+      "id": "p-definition",
+      "title": "Text / Definition · definition",
+      "level": 2,
+      "children": [
+        "definition--scene"
+      ],
+      "stepOrder": [
+        "definition--step-0"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-metric": {
+      "id": "p-metric",
+      "title": "Text / Key number · metric",
+      "level": 2,
+      "children": [
+        "metric--scene"
+      ],
+      "stepOrder": [
+        "metric--step-0"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-quote": {
+      "id": "p-quote",
+      "title": "Text / Quotation · quote",
+      "level": 2,
+      "children": [
+        "quote--scene"
+      ],
+      "stepOrder": [
+        "quote--step-0"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-icons": {
+      "id": "p-icons",
+      "title": "Foundations / Icons · icons",
+      "level": 2,
+      "children": [
+        "icons--scene"
+      ],
+      "stepOrder": [
+        "icons--step-0"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-styles": {
+      "id": "p-styles",
+      "title": "Foundations / Type and color · styles",
+      "level": 2,
+      "children": [
+        "styles--scene"
+      ],
+      "stepOrder": [
+        "styles--step-0"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-parts": {
+      "id": "p-parts",
+      "title": "Foundations / Components · parts",
+      "level": 2,
+      "children": [
+        "parts--scene"
+      ],
+      "stepOrder": [
+        "parts--step-0"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-pipeline": {
+      "id": "p-pipeline",
+      "title": "Method / Pipeline · pipeline",
+      "level": 2,
+      "children": [
+        "pipeline--scene"
+      ],
+      "stepOrder": [
+        "pipeline--step-0",
+        "pipeline--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-contrast": {
+      "id": "p-contrast",
+      "title": "Method / Shared input · contrast",
+      "level": 2,
+      "children": [
+        "contrast--scene"
+      ],
+      "stepOrder": [
+        "contrast--step-0",
+        "contrast--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-spotlight": {
+      "id": "p-spotlight",
+      "title": "Text / Highlight · spotlight",
+      "level": 2,
+      "children": [
+        "spotlight--scene"
+      ],
+      "stepOrder": [
+        "spotlight--step-0",
+        "spotlight--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-benchmark": {
+      "id": "p-benchmark",
+      "title": "Results / Comparison · benchmark",
+      "level": 2,
+      "children": [
+        "benchmark--scene"
+      ],
+      "stepOrder": [
+        "benchmark--step-0",
+        "benchmark--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-trend": {
+      "id": "p-trend",
+      "title": "Results / Trend · trend",
+      "level": 2,
+      "children": [
+        "trend--scene"
+      ],
+      "stepOrder": [
+        "trend--step-0",
+        "trend--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-ratio": {
+      "id": "p-ratio",
+      "title": "Data / Percentage · ratio",
+      "level": 2,
+      "children": [
+        "ratio--scene"
+      ],
+      "stepOrder": [
+        "ratio--step-0",
+        "ratio--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-composition": {
+      "id": "p-composition",
+      "title": "Data / Composition · composition",
+      "level": 2,
+      "children": [
+        "composition--scene"
+      ],
+      "stepOrder": [
+        "composition--step-0",
+        "composition--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-ablation": {
+      "id": "p-ablation",
+      "title": "Results / Ablation · ablation",
+      "level": 2,
+      "children": [
+        "ablation--scene"
+      ],
+      "stepOrder": [
+        "ablation--step-0",
+        "ablation--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-funnel": {
+      "id": "p-funnel",
+      "title": "Data / Filtering · funnel",
+      "level": 2,
+      "children": [
+        "funnel--scene"
+      ],
+      "stepOrder": [
+        "funnel--step-0",
+        "funnel--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-hero": {
+      "id": "p-hero",
+      "title": "Opening / Title · hero",
+      "level": 2,
+      "children": [
+        "hero--scene"
+      ],
+      "stepOrder": [
+        "hero--step-0",
+        "hero--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-boundary": {
+      "id": "p-boundary",
+      "title": "Closing / Scope · boundary",
+      "level": 2,
+      "children": [
+        "boundary--scene"
+      ],
+      "stepOrder": [
+        "boundary--step-0",
+        "boundary--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-timeline": {
+      "id": "p-timeline",
+      "title": "Method / Timeline · timeline",
+      "level": 2,
+      "children": [
+        "timeline--scene"
+      ],
+      "stepOrder": [
+        "timeline--step-0",
+        "timeline--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-contributions": {
+      "id": "p-contributions",
+      "title": "Opening / Contributions · contributions",
+      "level": 2,
+      "children": [
+        "contributions--scene"
+      ],
+      "stepOrder": [
+        "contributions--step-0",
+        "contributions--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-tradeoff": {
+      "id": "p-tradeoff",
+      "title": "Results / Trade-off · tradeoff",
+      "level": 2,
+      "children": [
+        "tradeoff--scene"
+      ],
+      "stepOrder": [
+        "tradeoff--step-0",
+        "tradeoff--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-heatmap": {
+      "id": "p-heatmap",
+      "title": "Results / Heatmap · heatmap",
+      "level": 2,
+      "children": [
+        "heatmap--scene"
+      ],
+      "stepOrder": [
+        "heatmap--step-0",
+        "heatmap--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-formula": {
+      "id": "p-formula",
+      "title": "Method / Equation · formula",
+      "level": 2,
+      "children": [
+        "formula--scene"
+      ],
+      "stepOrder": [
+        "formula--step-0",
+        "formula--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-diff": {
+      "id": "p-diff",
+      "title": "Method / Code change · diff",
+      "level": 2,
+      "children": [
+        "diff--scene"
+      ],
+      "stepOrder": [
+        "diff--step-0",
+        "diff--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-citation": {
+      "id": "p-citation",
+      "title": "Closing / References · citation",
+      "level": 2,
+      "children": [
+        "citation--scene"
+      ],
+      "stepOrder": [
+        "citation--step-0",
+        "citation--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-figure": {
+      "id": "p-figure",
+      "title": "Method / Figure detail · figure",
+      "level": 2,
+      "children": [
+        "figure--scene"
+      ],
+      "stepOrder": [
+        "figure--step-0",
+        "figure--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-motion": {
+      "id": "p-motion",
+      "title": "Foundations / Motion · motion",
+      "level": 2,
+      "children": [
+        "motion--scene"
+      ],
+      "stepOrder": [
+        "motion--step-0",
+        "motion--step-1"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "statement--scene": {
+      "id": "statement--scene",
+      "type": "component",
+      "definitionId": "statement--scene--definition",
+      "parameters": {
+        "scene": "statement",
+        "alt": "A research question in large display type.",
+        "text": "Can a model find evidence in a long report?",
+        "tone": "accent"
+      }
+    },
+    "definition--scene": {
+      "id": "definition--scene",
+      "type": "component",
+      "definitionId": "definition--scene--definition",
+      "parameters": {
+        "scene": "definition",
+        "alt": "A target icon introduces recall and its definition.",
+        "icon": "target",
+        "term": "Recall",
+        "phrase": "Share of relevant items retrieved",
+        "tone": "accent"
+      }
+    },
+    "metric--scene": {
+      "id": "metric--scene",
+      "type": "component",
+      "definitionId": "metric--scene--definition",
+      "parameters": {
+        "scene": "metric",
+        "alt": "Throughput rises from 640 to 1,280 samples per second.",
+        "value": 1280,
+        "decimals": 0,
+        "unit": "",
+        "label": "Samples processed per second",
+        "tone": "accent",
+        "from": 640
+      }
+    },
+    "quote--scene": {
+      "id": "quote--scene",
+      "type": "component",
+      "definitionId": "quote--scene--definition",
+      "parameters": {
+        "scene": "quote",
+        "alt": "A question in serif type, set below a quotation mark.",
+        "text": "Does the answer change when we rephrase the question?",
+        "tone": "accent"
+      }
+    },
+    "icons--scene": {
+      "id": "icons--scene",
+      "type": "component",
+      "definitionId": "icons--scene--definition",
+      "parameters": {
+        "scene": "icons",
+        "alt": "A named grid of 36 line icons, nine per row."
+      }
+    },
+    "styles--scene": {
+      "id": "styles--scene",
+      "type": "component",
+      "definitionId": "styles--scene--definition",
+      "parameters": {
+        "scene": "specimens",
+        "alt": "Seven text sizes and eight semantic color roles.",
+        "tone": "accent",
+        "title": "Type scale and color roles",
+        "variant": "styles",
+        "sample": "Research"
+      }
+    },
+    "parts--scene": {
+      "id": "parts--scene",
+      "type": "component",
+      "definitionId": "parts--scene--definition",
+      "parameters": {
+        "scene": "specimens",
+        "alt": "A chip, definition, number, node, connector, highlight, bar, and signed difference.",
+        "tone": "accent",
+        "title": "Reusable components",
+        "variant": "parts",
+        "tag": "Samples",
+        "term": "Recall",
+        "phrase": "Share recovered",
+        "unit": "pp"
+      }
+    },
+    "pipeline--scene": {
+      "id": "pipeline--scene",
+      "type": "component",
+      "definitionId": "pipeline--scene--definition",
+      "parameters": {
+        "scene": "pipeline",
+        "alt": "The pipeline splits documents into passages, retrieves candidates, and reranks them.",
+        "tone": "accent",
+        "title": "From documents to evidence",
+        "nodes": [
+          {
+            "icon": "doc",
+            "label": "Documents",
+            "detail": "Raw text"
+          },
+          {
+            "icon": "layers",
+            "label": "Split",
+            "detail": "Passages"
+          },
+          {
+            "icon": "search",
+            "label": "Retrieve",
+            "detail": "Candidates"
+          },
+          {
+            "icon": "target",
+            "label": "Rerank",
+            "detail": "Evidence"
+          }
+        ]
+      }
+    },
+    "contrast--scene": {
+      "id": "contrast--scene",
+      "type": "component",
+      "definitionId": "contrast--scene--definition",
+      "parameters": {
+        "scene": "contrast",
+        "alt": "One query leads to two different search results.",
+        "tone": "accent",
+        "title": "How do I cool a battery?",
+        "input": {
+          "icon": "search",
+          "label": "Query"
+        },
+        "before": {
+          "label": "Keyword match",
+          "output": "Battery manufacturing"
+        },
+        "after": {
+          "label": "Semantic match",
+          "output": "Battery cooling systems"
+        }
+      }
+    },
+    "spotlight--scene": {
+      "id": "spotlight--scene",
+      "type": "component",
+      "definitionId": "spotlight--scene--definition",
+      "parameters": {
+        "scene": "spotlight",
+        "alt": "The shared inference budget is highlighted in a sample sentence.",
+        "tone": "accent",
+        "title": "Experimental control",
+        "prefix": "We compare all methods under ",
+        "focus": "the same inference budget",
+        "suffix": "."
+      }
+    },
+    "benchmark--scene": {
+      "id": "benchmark--scene",
+      "type": "component",
+      "definitionId": "benchmark--scene--definition",
+      "parameters": {
+        "scene": "benchmark",
+        "alt": "Method B scores 76.6%, up 12.4 percentage points from the 64.2% baseline.",
+        "tone": "accent",
+        "title": "Test accuracy",
+        "unit": "%",
+        "deltaUnit": "pp",
+        "decimals": 1,
+        "max": 100,
+        "rows": [
+          {
+            "label": "Baseline",
+            "value": 64.2
+          },
+          {
+            "label": "Method A",
+            "value": 70.1
+          },
+          {
+            "label": "Method B",
+            "value": 76.6
+          }
+        ]
+      }
+    },
+    "trend--scene": {
+      "id": "trend--scene",
+      "type": "component",
+      "definitionId": "trend--scene--definition",
+      "parameters": {
+        "scene": "trend",
+        "alt": "Two lines trace validation accuracy over five epochs, ending at 66% and 84%.",
+        "tone": "accent",
+        "title": "Validation accuracy by epoch",
+        "unit": "%",
+        "decimals": 1,
+        "baseline": "Baseline",
+        "comparison": "Method A",
+        "points": [
+          {
+            "label": "1",
+            "base": 48,
+            "test": 46
+          },
+          {
+            "label": "2",
+            "base": 57,
+            "test": 58
+          },
+          {
+            "label": "3",
+            "base": 63,
+            "test": 71
+          },
+          {
+            "label": "4",
+            "base": 65,
+            "test": 79
+          },
+          {
+            "label": "5",
+            "base": 66,
+            "test": 84
+          }
+        ]
+      }
+    },
+    "ratio--scene": {
+      "id": "ratio--scene",
+      "type": "component",
+      "definitionId": "ratio--scene--definition",
+      "parameters": {
+        "scene": "ratio",
+        "alt": "Seventy-two of the hundred squares light up, leaving 28 for retries.",
+        "tone": "accent",
+        "title": "First-pass success rate",
+        "percent": 72,
+        "label": "First pass",
+        "remainder": "Retry"
+      }
+    },
+    "composition--scene": {
+      "id": "composition--scene",
+      "type": "component",
+      "definitionId": "composition--scene--definition",
+      "parameters": {
+        "scene": "composition",
+        "alt": "The ring divides 1,200 samples into four groups and shows the count and percentage for each.",
+        "tone": "accent",
+        "title": "Sample sources",
+        "totalLabel": "Total samples",
+        "groups": [
+          {
+            "label": "Public datasets",
+            "count": 540
+          },
+          {
+            "label": "Human labels",
+            "count": 300
+          },
+          {
+            "label": "Synthetic data",
+            "count": 240
+          },
+          {
+            "label": "User feedback",
+            "count": 120
+          }
+        ]
+      }
+    },
+    "ablation--scene": {
+      "id": "ablation--scene",
+      "type": "component",
+      "definitionId": "ablation--scene--definition",
+      "parameters": {
+        "scene": "ablation",
+        "alt": "The full model reaches 84.2%. Removing search reduces the score by 6.4 percentage points.",
+        "tone": "accent",
+        "title": "Module ablation",
+        "fullLabel": "Full model",
+        "full": 84.2,
+        "metric": "Accuracy ↑",
+        "unit": "%",
+        "deltaUnit": "pp",
+        "decimals": 1,
+        "modules": [
+          {
+            "label": "Search",
+            "without": 77.8
+          },
+          {
+            "label": "Rerank",
+            "without": 82.1
+          },
+          {
+            "label": "Verify",
+            "without": 83.5
+          }
+        ]
+      }
+    },
+    "funnel--scene": {
+      "id": "funnel--scene",
+      "type": "component",
+      "definitionId": "funnel--scene--definition",
+      "parameters": {
+        "scene": "funnel",
+        "alt": "The pool narrows from 12,000 samples to 4,500 after three filters.",
+        "tone": "accent",
+        "title": "Sample selection",
+        "keptLabel": "Retained",
+        "removedLabel": "Removed",
+        "stages": [
+          {
+            "label": "Raw samples",
+            "count": 12000
+          },
+          {
+            "label": "Deduplicated",
+            "count": 8400
+          },
+          {
+            "label": "Quality checks",
+            "count": 5700
+          },
+          {
+            "label": "Human review",
+            "count": 4500
+          }
+        ]
+      }
+    },
+    "hero--scene": {
+      "id": "hero--scene",
+      "type": "component",
+      "definitionId": "hero--scene--definition",
+      "parameters": {
+        "scene": "hero",
+        "alt": "A stack of layers connects foundations, components, and scenes.",
+        "tone": "accent",
+        "title": "Paper\nVisual Kit",
+        "icon": "layers",
+        "keywords": [
+          "Foundations",
+          "Components",
+          "Scenes"
+        ]
+      }
+    },
+    "boundary--scene": {
+      "id": "boundary--scene",
+      "type": "component",
+      "definitionId": "boundary--scene--definition",
+      "parameters": {
+        "scene": "boundary",
+        "alt": "One column lists the evaluated settings and the other lists open questions.",
+        "tone": "accent",
+        "title": "Scope",
+        "scope": {
+          "label": "Evaluated",
+          "items": [
+            "English text",
+            "Single-turn queries",
+            "Public datasets"
+          ]
+        },
+        "limits": {
+          "label": "Still open",
+          "items": [
+            "Multilingual retrieval",
+            "Multi-turn conversations",
+            "Private collections"
+          ]
+        }
+      }
+    },
+    "timeline--scene": {
+      "id": "timeline--scene",
+      "type": "component",
+      "definitionId": "timeline--scene--definition",
+      "parameters": {
+        "scene": "timeline",
+        "alt": "Four milestones connect the first hypothesis to the release of reproducible scripts.",
+        "tone": "accent",
+        "title": "From hypothesis to release",
+        "events": [
+          {
+            "time": "Week 1",
+            "label": "Hypothesis",
+            "detail": "Pick a metric"
+          },
+          {
+            "time": "Week 3",
+            "label": "Prototype",
+            "detail": "Test a sample"
+          },
+          {
+            "time": "Week 5",
+            "label": "Validation",
+            "detail": "Switch domains"
+          },
+          {
+            "time": "Week 6",
+            "label": "Release",
+            "detail": "Share scripts"
+          }
+        ]
+      }
+    },
+    "contributions--scene": {
+      "id": "contributions--scene",
+      "type": "component",
+      "definitionId": "contributions--scene--definition",
+      "parameters": {
+        "scene": "contributions",
+        "alt": "A list connects the dataset, encoder, and evaluation kit to the resources each provides.",
+        "tone": "accent",
+        "title": "Three research contributions",
+        "items": [
+          {
+            "icon": "data",
+            "label": "Open dataset",
+            "detail": "Annotated samples across domains"
+          },
+          {
+            "icon": "layers",
+            "label": "Shared encoder",
+            "detail": "One representation for both tasks"
+          },
+          {
+            "icon": "bars",
+            "label": "Evaluation kit",
+            "detail": "Scripts to reproduce the results"
+          }
+        ]
+      }
+    },
+    "tradeoff--scene": {
+      "id": "tradeoff--scene",
+      "type": "component",
+      "definitionId": "tradeoff--scene--definition",
+      "parameters": {
+        "scene": "tradeoff",
+        "alt": "The highlighted point C has a latency of 38 milliseconds and 84% accuracy.",
+        "tone": "accent",
+        "title": "Latency and accuracy",
+        "xLabel": "Latency (ms)",
+        "yLabel": "Accuracy (%)",
+        "points": [
+          {
+            "label": "A",
+            "x": 21,
+            "y": 69
+          },
+          {
+            "label": "B",
+            "x": 43,
+            "y": 72
+          },
+          {
+            "label": "C",
+            "x": 38,
+            "y": 84
+          },
+          {
+            "label": "D",
+            "x": 64,
+            "y": 86
+          },
+          {
+            "label": "E",
+            "x": 82,
+            "y": 90
+          }
+        ],
+        "focus": 2
+      }
+    },
+    "heatmap--scene": {
+      "id": "heatmap--scene",
+      "type": "component",
+      "definitionId": "heatmap--scene--definition",
+      "parameters": {
+        "scene": "heatmap",
+        "alt": "A grid of three models and four tasks highlights the 91% score for Model B on Task B.",
+        "tone": "accent",
+        "title": "Accuracy by task",
+        "unit": "%",
+        "decimals": 1,
+        "columns": [
+          "Task A",
+          "Task B",
+          "Task C",
+          "Task D"
+        ],
+        "rows": [
+          {
+            "label": "Model A",
+            "values": [
+              72,
+              65,
+              39,
+              54
+            ]
+          },
+          {
+            "label": "Model B",
+            "values": [
+              82,
+              91,
+              68,
+              72
+            ]
+          },
+          {
+            "label": "Model C",
+            "values": [
+              88,
+              77,
+              76,
+              68
+            ]
+          }
+        ],
+        "focusRow": 1,
+        "focusColumn": 1
+      }
+    },
+    "formula--scene": {
+      "id": "formula--scene",
+      "type": "component",
+      "definitionId": "formula--scene--definition",
+      "parameters": {
+        "scene": "formula",
+        "alt": "The loss is the task loss plus a weighted penalty. Braces identify each term.",
+        "tone": "accent",
+        "title": "Loss function",
+        "terms": [
+          {
+            "symbol": "L",
+            "label": "Total loss"
+          },
+          {
+            "operator": "=",
+            "symbol": "L₁",
+            "label": "Task loss"
+          },
+          {
+            "operator": "+",
+            "symbol": "λ",
+            "label": "Weight"
+          },
+          {
+            "operator": "×",
+            "symbol": "L₂",
+            "label": "Penalty"
+          }
+        ]
+      }
+    },
+    "diff--scene": {
+      "id": "diff--scene",
+      "type": "component",
+      "definitionId": "diff--scene--definition",
+      "parameters": {
+        "scene": "diff",
+        "alt": "A single line changes from argmax to topk while the surrounding code stays fixed.",
+        "tone": "accent",
+        "title": "Candidate selection",
+        "above": "scores = model(inputs)",
+        "before": "ids = scores.argmax(dim=-1)",
+        "after": "ids = scores.topk(k=5).indices",
+        "below": "return ids"
+      }
+    },
+    "citation--scene": {
+      "id": "citation--scene",
+      "type": "component",
+      "definitionId": "citation--scene--definition",
+      "parameters": {
+        "scene": "citation",
+        "alt": "The venue and author names appear beside short addresses for a paper, its code, and its data.",
+        "tone": "accent",
+        "title": "Cross-domain retrieval",
+        "authors": "A. Author, B. Author, C. Author",
+        "venue": "Venue",
+        "resources": [
+          {
+            "name": "Paper",
+            "value": "example.org/paper"
+          },
+          {
+            "name": "Code",
+            "value": "example.org/code"
+          },
+          {
+            "name": "Data",
+            "value": "example.org/data"
+          }
+        ]
+      }
+    },
+    "figure--scene": {
+      "id": "figure--scene",
+      "type": "component",
+      "definitionId": "figure--scene--definition",
+      "parameters": {
+        "scene": "figure",
+        "alt": "A zoomed view shows the hub that connects three clusters.",
+        "tone": "accent",
+        "title": "Network structure",
+        "region": {
+          "x": 0.44,
+          "y": 0.38,
+          "w": 0.29,
+          "h": 0.51
+        },
+        "label": "Bridge node"
+      }
+    },
+    "motion--scene": {
+      "id": "motion--scene",
+      "type": "component",
+      "definitionId": "motion--scene--definition",
+      "parameters": {
+        "scene": "motion",
+        "alt": "A label exits, a second changes, and a key term grows. A connector, bar, and count follow.",
+        "tone": "accent",
+        "title": "Motion primitives",
+        "first": "Input",
+        "second": "Output",
+        "label": "Focus",
+        "value": 86
+      }
+    }
+  },
+  "steps": {
+    "statement--step-0": {
+      "id": "statement--step-0",
+      "sectionId": "p-statement",
+      "title": "Statement",
+      "visuals": [
+        {
+          "blockId": "statement--scene",
+          "visible": true,
+          "state": "s0"
+        }
+      ],
+      "narrationIds": [
+        "statement--step-0--n0"
+      ]
+    },
+    "definition--step-0": {
+      "id": "definition--step-0",
+      "sectionId": "p-definition",
+      "title": "Definition",
+      "visuals": [
+        {
+          "blockId": "definition--scene",
+          "visible": true,
+          "state": "s0"
+        }
+      ],
+      "narrationIds": [
+        "definition--step-0--n0"
+      ]
+    },
+    "metric--step-0": {
+      "id": "metric--step-0",
+      "sectionId": "p-metric",
+      "title": "Measure",
+      "visuals": [
+        {
+          "blockId": "metric--scene",
+          "visible": true,
+          "state": "s0"
+        }
+      ],
+      "narrationIds": [
+        "metric--step-0--n0"
+      ]
+    },
+    "quote--step-0": {
+      "id": "quote--step-0",
+      "sectionId": "p-quote",
+      "title": "Quotation",
+      "visuals": [
+        {
+          "blockId": "quote--scene",
+          "visible": true,
+          "state": "s0"
+        }
+      ],
+      "narrationIds": [
+        "quote--step-0--n0"
+      ]
+    },
+    "icons--step-0": {
+      "id": "icons--step-0",
+      "sectionId": "p-icons",
+      "title": "Icon names",
+      "visuals": [
+        {
+          "blockId": "icons--scene",
+          "visible": true,
+          "state": "s0"
+        }
+      ],
+      "narrationIds": [
+        "icons--step-0--n0"
+      ]
+    },
+    "styles--step-0": {
+      "id": "styles--step-0",
+      "sectionId": "p-styles",
+      "title": "Type and color",
+      "visuals": [
+        {
+          "blockId": "styles--scene",
+          "visible": true,
+          "state": "palette"
+        }
+      ],
+      "narrationIds": [
+        "styles--step-0--n0"
+      ]
+    },
+    "parts--step-0": {
+      "id": "parts--step-0",
+      "sectionId": "p-parts",
+      "title": "Components",
+      "visuals": [
+        {
+          "blockId": "parts--scene",
+          "visible": true,
+          "state": "parts"
+        }
+      ],
+      "narrationIds": [
+        "parts--step-0--n0"
+      ]
+    },
+    "pipeline--step-0": {
+      "id": "pipeline--step-0",
+      "sectionId": "p-pipeline",
+      "title": "Input",
+      "visuals": [
+        {
+          "blockId": "pipeline--scene",
+          "visible": true,
+          "state": "input"
+        }
+      ],
+      "narrationIds": [
+        "pipeline--step-0--n0"
+      ]
+    },
+    "pipeline--step-1": {
+      "id": "pipeline--step-1",
+      "sectionId": "p-pipeline",
+      "title": "Process",
+      "visuals": [
+        {
+          "blockId": "pipeline--scene",
+          "visible": true,
+          "state": "process"
+        }
+      ],
+      "narrationIds": [
+        "pipeline--step-1--n0"
+      ]
+    },
+    "contrast--step-0": {
+      "id": "contrast--step-0",
+      "sectionId": "p-contrast",
+      "title": "Baseline",
+      "visuals": [
+        {
+          "blockId": "contrast--scene",
+          "visible": true,
+          "state": "baseline"
+        }
+      ],
+      "narrationIds": [
+        "contrast--step-0--n0"
+      ]
+    },
+    "contrast--step-1": {
+      "id": "contrast--step-1",
+      "sectionId": "p-contrast",
+      "title": "Alternative",
+      "visuals": [
+        {
+          "blockId": "contrast--scene",
+          "visible": true,
+          "state": "alternative"
+        }
+      ],
+      "narrationIds": [
+        "contrast--step-1--n0"
+      ]
+    },
+    "spotlight--step-0": {
+      "id": "spotlight--step-0",
+      "sectionId": "p-spotlight",
+      "title": "Passage",
+      "visuals": [
+        {
+          "blockId": "spotlight--scene",
+          "visible": true,
+          "state": "passage"
+        }
+      ],
+      "narrationIds": [
+        "spotlight--step-0--n0"
+      ]
+    },
+    "spotlight--step-1": {
+      "id": "spotlight--step-1",
+      "sectionId": "p-spotlight",
+      "title": "Highlight",
+      "visuals": [
+        {
+          "blockId": "spotlight--scene",
+          "visible": true,
+          "state": "focus"
+        }
+      ],
+      "narrationIds": [
+        "spotlight--step-1--n0"
+      ]
+    },
+    "benchmark--step-0": {
+      "id": "benchmark--step-0",
+      "sectionId": "p-benchmark",
+      "title": "Baseline",
+      "visuals": [
+        {
+          "blockId": "benchmark--scene",
+          "visible": true,
+          "state": "baseline"
+        }
+      ],
+      "narrationIds": [
+        "benchmark--step-0--n0"
+      ]
+    },
+    "benchmark--step-1": {
+      "id": "benchmark--step-1",
+      "sectionId": "p-benchmark",
+      "title": "Difference",
+      "visuals": [
+        {
+          "blockId": "benchmark--scene",
+          "visible": true,
+          "state": "comparison"
+        }
+      ],
+      "narrationIds": [
+        "benchmark--step-1--n0"
+      ]
+    },
+    "trend--step-0": {
+      "id": "trend--step-0",
+      "sectionId": "p-trend",
+      "title": "Baseline",
+      "visuals": [
+        {
+          "blockId": "trend--scene",
+          "visible": true,
+          "state": "baseline"
+        }
+      ],
+      "narrationIds": [
+        "trend--step-0--n0"
+      ]
+    },
+    "trend--step-1": {
+      "id": "trend--step-1",
+      "sectionId": "p-trend",
+      "title": "Comparison",
+      "visuals": [
+        {
+          "blockId": "trend--scene",
+          "visible": true,
+          "state": "comparison"
+        }
+      ],
+      "narrationIds": [
+        "trend--step-1--n0"
+      ]
+    },
+    "ratio--step-0": {
+      "id": "ratio--step-0",
+      "sectionId": "p-ratio",
+      "title": "Grid",
+      "visuals": [
+        {
+          "blockId": "ratio--scene",
+          "visible": true,
+          "state": "grid"
+        }
+      ],
+      "narrationIds": [
+        "ratio--step-0--n0"
+      ]
+    },
+    "ratio--step-1": {
+      "id": "ratio--step-1",
+      "sectionId": "p-ratio",
+      "title": "Share",
+      "visuals": [
+        {
+          "blockId": "ratio--scene",
+          "visible": true,
+          "state": "share"
+        }
+      ],
+      "narrationIds": [
+        "ratio--step-1--n0"
+      ]
+    },
+    "composition--step-0": {
+      "id": "composition--step-0",
+      "sectionId": "p-composition",
+      "title": "Total",
+      "visuals": [
+        {
+          "blockId": "composition--scene",
+          "visible": true,
+          "state": "total"
+        }
+      ],
+      "narrationIds": [
+        "composition--step-0--n0"
+      ]
+    },
+    "composition--step-1": {
+      "id": "composition--step-1",
+      "sectionId": "p-composition",
+      "title": "Groups",
+      "visuals": [
+        {
+          "blockId": "composition--scene",
+          "visible": true,
+          "state": "groups"
+        }
+      ],
+      "narrationIds": [
+        "composition--step-1--n0"
+      ]
+    },
+    "ablation--step-0": {
+      "id": "ablation--step-0",
+      "sectionId": "p-ablation",
+      "title": "Full model",
+      "visuals": [
+        {
+          "blockId": "ablation--scene",
+          "visible": true,
+          "state": "full"
+        }
+      ],
+      "narrationIds": [
+        "ablation--step-0--n0"
+      ]
+    },
+    "ablation--step-1": {
+      "id": "ablation--step-1",
+      "sectionId": "p-ablation",
+      "title": "Remove one module",
+      "visuals": [
+        {
+          "blockId": "ablation--scene",
+          "visible": true,
+          "state": "remove"
+        }
+      ],
+      "narrationIds": [
+        "ablation--step-1--n0"
+      ]
+    },
+    "funnel--step-0": {
+      "id": "funnel--step-0",
+      "sectionId": "p-funnel",
+      "title": "Pool",
+      "visuals": [
+        {
+          "blockId": "funnel--scene",
+          "visible": true,
+          "state": "pool"
+        }
+      ],
+      "narrationIds": [
+        "funnel--step-0--n0"
+      ]
+    },
+    "funnel--step-1": {
+      "id": "funnel--step-1",
+      "sectionId": "p-funnel",
+      "title": "Filters",
+      "visuals": [
+        {
+          "blockId": "funnel--scene",
+          "visible": true,
+          "state": "filter"
+        }
+      ],
+      "narrationIds": [
+        "funnel--step-1--n0"
+      ]
+    },
+    "hero--step-0": {
+      "id": "hero--step-0",
+      "sectionId": "p-hero",
+      "title": "Topic",
+      "visuals": [
+        {
+          "blockId": "hero--scene",
+          "visible": true,
+          "state": "topic"
+        }
+      ],
+      "narrationIds": [
+        "hero--step-0--n0"
+      ]
+    },
+    "hero--step-1": {
+      "id": "hero--step-1",
+      "sectionId": "p-hero",
+      "title": "Keywords",
+      "visuals": [
+        {
+          "blockId": "hero--scene",
+          "visible": true,
+          "state": "keywords"
+        }
+      ],
+      "narrationIds": [
+        "hero--step-1--n0"
+      ]
+    },
+    "boundary--step-0": {
+      "id": "boundary--step-0",
+      "sectionId": "p-boundary",
+      "title": "Scope",
+      "visuals": [
+        {
+          "blockId": "boundary--scene",
+          "visible": true,
+          "state": "scope"
+        }
+      ],
+      "narrationIds": [
+        "boundary--step-0--n0"
+      ]
+    },
+    "boundary--step-1": {
+      "id": "boundary--step-1",
+      "sectionId": "p-boundary",
+      "title": "Limits",
+      "visuals": [
+        {
+          "blockId": "boundary--scene",
+          "visible": true,
+          "state": "limits"
+        }
+      ],
+      "narrationIds": [
+        "boundary--step-1--n0"
+      ]
+    },
+    "timeline--step-0": {
+      "id": "timeline--step-0",
+      "sectionId": "p-timeline",
+      "title": "Start",
+      "visuals": [
+        {
+          "blockId": "timeline--scene",
+          "visible": true,
+          "state": "origin"
+        }
+      ],
+      "narrationIds": [
+        "timeline--step-0--n0"
+      ]
+    },
+    "timeline--step-1": {
+      "id": "timeline--step-1",
+      "sectionId": "p-timeline",
+      "title": "Milestones",
+      "visuals": [
+        {
+          "blockId": "timeline--scene",
+          "visible": true,
+          "state": "milestones"
+        }
+      ],
+      "narrationIds": [
+        "timeline--step-1--n0"
+      ]
+    },
+    "contributions--step-0": {
+      "id": "contributions--step-0",
+      "sectionId": "p-contributions",
+      "title": "Lead contribution",
+      "visuals": [
+        {
+          "blockId": "contributions--scene",
+          "visible": true,
+          "state": "lead"
+        }
+      ],
+      "narrationIds": [
+        "contributions--step-0--n0"
+      ]
+    },
+    "contributions--step-1": {
+      "id": "contributions--step-1",
+      "sectionId": "p-contributions",
+      "title": "Supporting contributions",
+      "visuals": [
+        {
+          "blockId": "contributions--scene",
+          "visible": true,
+          "state": "list"
+        }
+      ],
+      "narrationIds": [
+        "contributions--step-1--n0"
+      ]
+    },
+    "tradeoff--step-0": {
+      "id": "tradeoff--step-0",
+      "sectionId": "p-tradeoff",
+      "title": "Options",
+      "visuals": [
+        {
+          "blockId": "tradeoff--scene",
+          "visible": true,
+          "state": "points"
+        }
+      ],
+      "narrationIds": [
+        "tradeoff--step-0--n0"
+      ]
+    },
+    "tradeoff--step-1": {
+      "id": "tradeoff--step-1",
+      "sectionId": "p-tradeoff",
+      "title": "Selection",
+      "visuals": [
+        {
+          "blockId": "tradeoff--scene",
+          "visible": true,
+          "state": "focus"
+        }
+      ],
+      "narrationIds": [
+        "tradeoff--step-1--n0"
+      ]
+    },
+    "heatmap--step-0": {
+      "id": "heatmap--step-0",
+      "sectionId": "p-heatmap",
+      "title": "Matrix",
+      "visuals": [
+        {
+          "blockId": "heatmap--scene",
+          "visible": true,
+          "state": "matrix"
+        }
+      ],
+      "narrationIds": [
+        "heatmap--step-0--n0"
+      ]
+    },
+    "heatmap--step-1": {
+      "id": "heatmap--step-1",
+      "sectionId": "p-heatmap",
+      "title": "Cell",
+      "visuals": [
+        {
+          "blockId": "heatmap--scene",
+          "visible": true,
+          "state": "focus"
+        }
+      ],
+      "narrationIds": [
+        "heatmap--step-1--n0"
+      ]
+    },
+    "formula--step-0": {
+      "id": "formula--step-0",
+      "sectionId": "p-formula",
+      "title": "Expression",
+      "visuals": [
+        {
+          "blockId": "formula--scene",
+          "visible": true,
+          "state": "expression"
+        }
+      ],
+      "narrationIds": [
+        "formula--step-0--n0"
+      ]
+    },
+    "formula--step-1": {
+      "id": "formula--step-1",
+      "sectionId": "p-formula",
+      "title": "Terms",
+      "visuals": [
+        {
+          "blockId": "formula--scene",
+          "visible": true,
+          "state": "terms"
+        }
+      ],
+      "narrationIds": [
+        "formula--step-1--n0"
+      ]
+    },
+    "diff--step-0": {
+      "id": "diff--step-0",
+      "sectionId": "p-diff",
+      "title": "Original",
+      "visuals": [
+        {
+          "blockId": "diff--scene",
+          "visible": true,
+          "state": "original"
+        }
+      ],
+      "narrationIds": [
+        "diff--step-0--n0"
+      ]
+    },
+    "diff--step-1": {
+      "id": "diff--step-1",
+      "sectionId": "p-diff",
+      "title": "Revision",
+      "visuals": [
+        {
+          "blockId": "diff--scene",
+          "visible": true,
+          "state": "revision"
+        }
+      ],
+      "narrationIds": [
+        "diff--step-1--n0"
+      ]
+    },
+    "citation--step-0": {
+      "id": "citation--step-0",
+      "sectionId": "p-citation",
+      "title": "Reference",
+      "visuals": [
+        {
+          "blockId": "citation--scene",
+          "visible": true,
+          "state": "identity"
+        }
+      ],
+      "narrationIds": [
+        "citation--step-0--n0"
+      ]
+    },
+    "citation--step-1": {
+      "id": "citation--step-1",
+      "sectionId": "p-citation",
+      "title": "Resources",
+      "visuals": [
+        {
+          "blockId": "citation--scene",
+          "visible": true,
+          "state": "resources"
+        }
+      ],
+      "narrationIds": [
+        "citation--step-1--n0"
+      ]
+    },
+    "figure--step-0": {
+      "id": "figure--step-0",
+      "sectionId": "p-figure",
+      "title": "Overview",
+      "visuals": [
+        {
+          "blockId": "figure--scene",
+          "visible": true,
+          "state": "overview"
+        }
+      ],
+      "narrationIds": [
+        "figure--step-0--n0"
+      ]
+    },
+    "figure--step-1": {
+      "id": "figure--step-1",
+      "sectionId": "p-figure",
+      "title": "Detail",
+      "visuals": [
+        {
+          "blockId": "figure--scene",
+          "visible": true,
+          "state": "detail"
+        }
+      ],
+      "narrationIds": [
+        "figure--step-1--n0"
+      ]
+    },
+    "motion--step-0": {
+      "id": "motion--step-0",
+      "sectionId": "p-motion",
+      "title": "Initial state",
+      "visuals": [
+        {
+          "blockId": "motion--scene",
+          "visible": true,
+          "state": "setup"
+        }
+      ],
+      "narrationIds": [
+        "motion--step-0--n0"
+      ]
+    },
+    "motion--step-1": {
+      "id": "motion--step-1",
+      "sectionId": "p-motion",
+      "title": "Changes",
+      "visuals": [
+        {
+          "blockId": "motion--scene",
+          "visible": true,
+          "state": "changes"
+        }
+      ],
+      "narrationIds": [
+        "motion--step-1--n0"
+      ]
+    }
+  },
+  "narrations": {
+    "statement--step-0--n0": {
+      "id": "statement--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Can a model find evidence in a long report?"
+        }
+      ]
+    },
+    "definition--step-0--n0": {
+      "id": "definition--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Recall measures the share of relevant items retrieved."
+        }
+      ]
+    },
+    "metric--step-0--n0": {
+      "id": "metric--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Throughput doubled from 640 to 1,280 samples per second."
+        }
+      ]
+    },
+    "quote--step-0--n0": {
+      "id": "quote--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Does the answer change when we rephrase the question?"
+        }
+      ]
+    },
+    "icons--step-0--n0": {
+      "id": "icons--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Thirty-six line icons."
+        }
+      ]
+    },
+    "styles--step-0--n0": {
+      "id": "styles--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Seven type sizes and eight color roles."
+        }
+      ]
+    },
+    "parts--step-0--n0": {
+      "id": "parts--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Labels, numbers, and connectors."
+        }
+      ]
+    },
+    "pipeline--step-0--n0": {
+      "id": "pipeline--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We start with raw documents."
+        }
+      ]
+    },
+    "pipeline--step-1--n0": {
+      "id": "pipeline--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We split them into passages, retrieve candidates, and rerank the evidence."
+        }
+      ]
+    },
+    "contrast--step-0--n0": {
+      "id": "contrast--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A keyword search returns a page about battery manufacturing."
+        }
+      ]
+    },
+    "contrast--step-1--n0": {
+      "id": "contrast--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Semantic search finds cooling systems."
+        }
+      ]
+    },
+    "spotlight--step-0--n0": {
+      "id": "spotlight--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We compare all methods under the same inference budget."
+        }
+      ]
+    },
+    "spotlight--step-1--n0": {
+      "id": "spotlight--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The budget stays fixed."
+        }
+      ]
+    },
+    "benchmark--step-0--n0": {
+      "id": "benchmark--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The baseline reaches 64.2 percent accuracy."
+        }
+      ]
+    },
+    "benchmark--step-1--n0": {
+      "id": "benchmark--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Method B gains 12.4 percentage points."
+        }
+      ]
+    },
+    "trend--step-0--n0": {
+      "id": "trend--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The baseline reaches 66 percent after five epochs."
+        }
+      ]
+    },
+    "trend--step-1--n0": {
+      "id": "trend--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The curves diverge after the second epoch."
+        }
+      ]
+    },
+    "ratio--step-0--n0": {
+      "id": "ratio--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "How many runs succeed on the first try?"
+        }
+      ]
+    },
+    "ratio--step-1--n0": {
+      "id": "ratio--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Seventy-two pass on the first try. The remaining 28 need a retry."
+        }
+      ]
+    },
+    "composition--step-0--n0": {
+      "id": "composition--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The dataset contains 1,200 samples."
+        }
+      ]
+    },
+    "composition--step-1--n0": {
+      "id": "composition--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Public datasets account for 45 percent."
+        }
+      ]
+    },
+    "ablation--step-0--n0": {
+      "id": "ablation--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The full model reaches 84.2 percent accuracy."
+        }
+      ]
+    },
+    "ablation--step-1--n0": {
+      "id": "ablation--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Removing search causes the largest drop, at 6.4 percentage points."
+        }
+      ]
+    },
+    "funnel--step-0--n0": {
+      "id": "funnel--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The initial pool contains 12,000 samples."
+        }
+      ]
+    },
+    "funnel--step-1--n0": {
+      "id": "funnel--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "After three filters, 4,500 remain."
+        }
+      ]
+    },
+    "hero--step-0--n0": {
+      "id": "hero--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Paper Visual Kit"
+        }
+      ]
+    },
+    "hero--step-1--n0": {
+      "id": "hero--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Foundations, components, and scenes."
+        }
+      ]
+    },
+    "boundary--step-0--n0": {
+      "id": "boundary--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We evaluated single-turn queries on public English datasets."
+        }
+      ]
+    },
+    "boundary--step-1--n0": {
+      "id": "boundary--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Multilingual retrieval and multi-turn conversations remain open questions."
+        }
+      ]
+    },
+    "timeline--step-0--n0": {
+      "id": "timeline--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The first week starts with a hypothesis."
+        }
+      ]
+    },
+    "timeline--step-1--n0": {
+      "id": "timeline--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A prototype, validation, and release follow."
+        }
+      ]
+    },
+    "contributions--step-0--n0": {
+      "id": "contributions--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The dataset covers several domains."
+        }
+      ]
+    },
+    "contributions--step-1--n0": {
+      "id": "contributions--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The release includes a shared encoder and evaluation scripts."
+        }
+      ]
+    },
+    "tradeoff--step-0--n0": {
+      "id": "tradeoff--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Each point represents a different configuration."
+        }
+      ]
+    },
+    "tradeoff--step-1--n0": {
+      "id": "tradeoff--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Configuration C reaches 84 percent accuracy at 38 milliseconds."
+        }
+      ]
+    },
+    "heatmap--step-0--n0": {
+      "id": "heatmap--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We evaluate three models on four tasks."
+        }
+      ]
+    },
+    "heatmap--step-1--n0": {
+      "id": "heatmap--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Model B scores 91 percent on Task B."
+        }
+      ]
+    },
+    "formula--step-0--n0": {
+      "id": "formula--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The loss combines two terms."
+        }
+      ]
+    },
+    "formula--step-1--n0": {
+      "id": "formula--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Lambda controls the weight of the penalty."
+        }
+      ]
+    },
+    "diff--step-0--n0": {
+      "id": "diff--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The original function selects one index."
+        }
+      ]
+    },
+    "diff--step-1--n0": {
+      "id": "diff--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The revised function returns the five highest-ranked indices."
+        }
+      ]
+    },
+    "citation--step-0--n0": {
+      "id": "citation--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Cross-domain retrieval."
+        }
+      ]
+    },
+    "citation--step-1--n0": {
+      "id": "citation--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Paper, code, and data."
+        }
+      ]
+    },
+    "figure--step-0--n0": {
+      "id": "figure--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Three clusters share two links."
+        }
+      ]
+    },
+    "figure--step-1--n0": {
+      "id": "figure--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The middle hub connects the outer clusters."
+        }
+      ]
+    },
+    "motion--step-0--n0": {
+      "id": "motion--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Input and focus."
+        }
+      ]
+    },
+    "motion--step-1--n0": {
+      "id": "motion--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A change of state."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "statement--scene--definition": {
+      "id": "statement--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/statement.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "kicker": {
+            "type": "string",
+            "maxLength": 29
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 1
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          }
+        },
+        "required": [
+          "alt",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "s0",
+          "title": "Statement"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A research question in large display type."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "definition--scene--definition": {
+      "id": "definition--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/definition.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "term": {
+            "type": "string",
+            "maxLength": 29,
+            "minLength": 1
+          },
+          "phrase": {
+            "type": "string",
+            "maxLength": 45,
+            "minLength": 1
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "doc",
+              "quote",
+              "checklist",
+              "check",
+              "cross",
+              "gate",
+              "agent",
+              "scenario",
+              "witness",
+              "verdict",
+              "bars",
+              "funnel",
+              "clock",
+              "warning",
+              "question",
+              "bulb",
+              "link",
+              "layers",
+              "target",
+              "search",
+              "book",
+              "spark",
+              "play",
+              "arrow",
+              "split",
+              "flip",
+              "grid",
+              "code",
+              "data",
+              "people",
+              "shield",
+              "flag",
+              "info",
+              "loop",
+              "chat",
+              "list"
+            ]
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          }
+        },
+        "required": [
+          "alt",
+          "term"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "s0",
+          "title": "Definition"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A target icon introduces recall and its definition."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "metric--scene--definition": {
+      "id": "metric--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/metric.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "value": {
+            "type": "number"
+          },
+          "from": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 34
+          },
+          "prefix": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "suffix": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          }
+        },
+        "required": [
+          "alt",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "s0",
+          "title": "Measure"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Throughput rises from 640 to 1,280 samples per second."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "quote--scene--definition": {
+      "id": "quote--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/quote.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 110,
+            "minLength": 1
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          }
+        },
+        "required": [
+          "alt",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "s0",
+          "title": "Quotation"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          6000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A question in serif type, set below a quotation mark."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "icons--scene--definition": {
+      "id": "icons--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/icons.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          }
+        },
+        "required": [
+          "alt"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "s0",
+          "title": "Icon names"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          5000
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A named grid of 36 line icons, nine per row."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "styles--scene--definition": {
+      "id": "styles--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/specimens.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "variant": {
+            "const": "styles"
+          },
+          "sample": {
+            "type": "string",
+            "maxLength": 9,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "variant",
+          "sample"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "palette",
+          "title": "Type and color"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Seven text sizes and eight semantic color roles."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "parts--scene--definition": {
+      "id": "parts--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/specimens.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "variant": {
+            "const": "parts"
+          },
+          "tag": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 1
+          },
+          "term": {
+            "type": "string",
+            "maxLength": 9,
+            "minLength": 1
+          },
+          "phrase": {
+            "type": "string",
+            "maxLength": 18,
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 11
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "variant",
+          "tag",
+          "term",
+          "phrase",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "parts",
+          "title": "Components"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A chip, definition, number, node, connector, highlight, bar, and signed difference."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "pipeline--scene--definition": {
+      "id": "pipeline--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/pipeline.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "icon": {
+                  "type": "string",
+                  "enum": [
+                    "doc",
+                    "quote",
+                    "checklist",
+                    "check",
+                    "cross",
+                    "gate",
+                    "agent",
+                    "scenario",
+                    "witness",
+                    "verdict",
+                    "bars",
+                    "funnel",
+                    "clock",
+                    "warning",
+                    "question",
+                    "bulb",
+                    "link",
+                    "layers",
+                    "target",
+                    "search",
+                    "book",
+                    "spark",
+                    "play",
+                    "arrow",
+                    "split",
+                    "flip",
+                    "grid",
+                    "code",
+                    "data",
+                    "people",
+                    "shield",
+                    "flag",
+                    "info",
+                    "loop",
+                    "chat",
+                    "list"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 11,
+                  "minLength": 1
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 15
+                }
+              },
+              "required": [
+                "icon",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 3,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "input",
+          "title": "Input"
+        },
+        {
+          "id": "process",
+          "title": "Process"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The pipeline splits documents into passages, retrieves candidates, and reranks them."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "contrast--scene--definition": {
+      "id": "contrast--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/contrast.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "icon": {
+                "type": "string",
+                "enum": [
+                  "doc",
+                  "quote",
+                  "checklist",
+                  "check",
+                  "cross",
+                  "gate",
+                  "agent",
+                  "scenario",
+                  "witness",
+                  "verdict",
+                  "bars",
+                  "funnel",
+                  "clock",
+                  "warning",
+                  "question",
+                  "bulb",
+                  "link",
+                  "layers",
+                  "target",
+                  "search",
+                  "book",
+                  "spark",
+                  "play",
+                  "arrow",
+                  "split",
+                  "flip",
+                  "grid",
+                  "code",
+                  "data",
+                  "people",
+                  "shield",
+                  "flag",
+                  "info",
+                  "loop",
+                  "chat",
+                  "list"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 13,
+                "minLength": 1
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 17
+              }
+            },
+            "required": [
+              "icon",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "before": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 26,
+                "minLength": 1
+              },
+              "output": {
+                "type": "string",
+                "maxLength": 31,
+                "minLength": 1
+              }
+            },
+            "required": [
+              "label",
+              "output"
+            ],
+            "additionalProperties": false
+          },
+          "after": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 26,
+                "minLength": 1
+              },
+              "output": {
+                "type": "string",
+                "maxLength": 31,
+                "minLength": 1
+              }
+            },
+            "required": [
+              "label",
+              "output"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "input",
+          "before",
+          "after"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "baseline",
+          "title": "Baseline"
+        },
+        {
+          "id": "alternative",
+          "title": "Alternative"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "One query leads to two different search results."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "spotlight--scene--definition": {
+      "id": "spotlight--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/spotlight.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "prefix": {
+            "type": "string",
+            "maxLength": 36
+          },
+          "focus": {
+            "type": "string",
+            "maxLength": 35,
+            "minLength": 1
+          },
+          "suffix": {
+            "type": "string",
+            "maxLength": 31
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 54,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "prefix",
+          "focus",
+          "suffix"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "passage",
+          "title": "Passage"
+        },
+        {
+          "id": "focus",
+          "title": "Highlight"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The shared inference budget is highlighted in a sample sentence."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "benchmark--scene--definition": {
+      "id": "benchmark--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/benchmark.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "deltaUnit": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "max": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 18,
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "unit",
+          "deltaUnit",
+          "decimals",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "baseline",
+          "title": "Baseline"
+        },
+        {
+          "id": "comparison",
+          "title": "Difference"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Method B scores 76.6%, up 12.4 percentage points from the 64.2% baseline."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "trend--scene--definition": {
+      "id": "trend--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/trend.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "baseline": {
+            "type": "string",
+            "maxLength": 18,
+            "minLength": 1
+          },
+          "comparison": {
+            "type": "string",
+            "maxLength": 18,
+            "minLength": 1
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 8,
+                  "minLength": 1
+                },
+                "base": {
+                  "type": "number"
+                },
+                "test": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "base",
+                "test"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 8
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "baseline",
+          "comparison",
+          "points",
+          "unit",
+          "decimals"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "baseline",
+          "title": "Baseline"
+        },
+        {
+          "id": "comparison",
+          "title": "Comparison"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Two lines trace validation accuracy over five epochs, ending at 66% and 84%."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "ratio--scene--definition": {
+      "id": "ratio--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/ratio.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 18,
+            "minLength": 1
+          },
+          "remainder": {
+            "type": "string",
+            "maxLength": 18,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "percent",
+          "label",
+          "remainder"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "grid",
+          "title": "Grid"
+        },
+        {
+          "id": "share",
+          "title": "Share"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Seventy-two of the hundred squares light up, leaving 28 for retries."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "composition--scene--definition": {
+      "id": "composition--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/composition.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "totalLabel": {
+            "type": "string",
+            "maxLength": 14,
+            "minLength": 1
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "minLength": 1
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999999
+                }
+              },
+              "required": [
+                "label",
+                "count"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "totalLabel",
+          "groups"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "total",
+          "title": "Total"
+        },
+        {
+          "id": "groups",
+          "title": "Groups"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The ring divides 1,200 samples into four groups and shows the count and percentage for each."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "ablation--scene--definition": {
+      "id": "ablation--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/ablation.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "fullLabel": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 1
+          },
+          "full": {
+            "type": "number"
+          },
+          "metric": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "deltaUnit": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 8,
+                  "minLength": 1
+                },
+                "without": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "without"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "fullLabel",
+          "full",
+          "metric",
+          "modules"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "full",
+          "title": "Full model"
+        },
+        {
+          "id": "remove",
+          "title": "Remove one module"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The full model reaches 84.2%. Removing search reduces the score by 6.4 percentage points."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "funnel--scene--definition": {
+      "id": "funnel--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/funnel.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "keptLabel": {
+            "type": "string",
+            "maxLength": 13,
+            "minLength": 1
+          },
+          "removedLabel": {
+            "type": "string",
+            "maxLength": 13,
+            "minLength": 1
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 15,
+                  "minLength": 1
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 99999999
+                }
+              },
+              "required": [
+                "label",
+                "count"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 3,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "keptLabel",
+          "removedLabel",
+          "stages"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "pool",
+          "title": "Pool"
+        },
+        {
+          "id": "filter",
+          "title": "Filters"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The pool narrows from 12,000 samples to 4,500 after three filters."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "hero--scene--definition": {
+      "id": "hero--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/hero.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 29,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]{1,14}(?:\\n[^\\r\\n]{1,14})?$"
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 18,
+            "minLength": 1
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "doc",
+              "quote",
+              "checklist",
+              "check",
+              "cross",
+              "gate",
+              "agent",
+              "scenario",
+              "witness",
+              "verdict",
+              "bars",
+              "funnel",
+              "clock",
+              "warning",
+              "question",
+              "bulb",
+              "link",
+              "layers",
+              "target",
+              "search",
+              "book",
+              "spark",
+              "play",
+              "arrow",
+              "split",
+              "flip",
+              "grid",
+              "code",
+              "data",
+              "people",
+              "shield",
+              "flag",
+              "info",
+              "loop",
+              "chat",
+              "list"
+            ]
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 12,
+              "minLength": 1
+            },
+            "minItems": 2,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "icon",
+          "keywords"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "topic",
+          "title": "Topic"
+        },
+        {
+          "id": "keywords",
+          "title": "Keywords"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A stack of layers connects foundations, components, and scenes."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "boundary--scene--definition": {
+      "id": "boundary--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/boundary.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 18,
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 26,
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "label",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 18,
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 26,
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "label",
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "scope",
+          "limits"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "scope",
+          "title": "Scope"
+        },
+        {
+          "id": "limits",
+          "title": "Limits"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "One column lists the evaluated settings and the other lists open questions."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "timeline--scene--definition": {
+      "id": "timeline--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/timeline.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "time": {
+                  "type": "string",
+                  "maxLength": 11,
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 12,
+                  "minLength": 1
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 16
+                }
+              },
+              "required": [
+                "time",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 3,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "origin",
+          "title": "Start"
+        },
+        {
+          "id": "milestones",
+          "title": "Milestones"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Four milestones connect the first hypothesis to the release of reproducible scripts."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "contributions--scene--definition": {
+      "id": "contributions--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/contributions.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "icon": {
+                  "type": "string",
+                  "enum": [
+                    "doc",
+                    "quote",
+                    "checklist",
+                    "check",
+                    "cross",
+                    "gate",
+                    "agent",
+                    "scenario",
+                    "witness",
+                    "verdict",
+                    "bars",
+                    "funnel",
+                    "clock",
+                    "warning",
+                    "question",
+                    "bulb",
+                    "link",
+                    "layers",
+                    "target",
+                    "search",
+                    "book",
+                    "spark",
+                    "play",
+                    "arrow",
+                    "split",
+                    "flip",
+                    "grid",
+                    "code",
+                    "data",
+                    "people",
+                    "shield",
+                    "flag",
+                    "info",
+                    "loop",
+                    "chat",
+                    "list"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 15,
+                  "minLength": 1
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 36,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "icon",
+                "label",
+                "detail"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "lead",
+          "title": "Lead contribution"
+        },
+        {
+          "id": "list",
+          "title": "Supporting contributions"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A list connects the dataset, encoder, and evaluation kit to the resources each provides."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "tradeoff--scene--definition": {
+      "id": "tradeoff--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/tradeoff.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 8,
+                  "minLength": 1
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 8
+          },
+          "xLabel": {
+            "type": "string",
+            "maxLength": 22,
+            "minLength": 1
+          },
+          "yLabel": {
+            "type": "string",
+            "maxLength": 22,
+            "minLength": 1
+          },
+          "focus": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "points",
+          "xLabel",
+          "yLabel",
+          "focus"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "points",
+          "title": "Options"
+        },
+        {
+          "id": "focus",
+          "title": "Selection"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The highlighted point C has a latency of 38 milliseconds and 84% accuracy."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "heatmap--scene--definition": {
+      "id": "heatmap--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/heatmap.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 9,
+              "minLength": 1
+            },
+            "minItems": 2,
+            "maxItems": 6
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 13,
+                  "minLength": 1
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 6
+                }
+              },
+              "required": [
+                "label",
+                "values"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 5
+          },
+          "focusRow": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "focusColumn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 11
+          },
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "columns",
+          "rows",
+          "focusRow",
+          "focusColumn",
+          "unit",
+          "decimals"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "matrix",
+          "title": "Matrix"
+        },
+        {
+          "id": "focus",
+          "title": "Cell"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A grid of three models and four tasks highlights the 91% score for Model B on Task B."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "formula--scene--definition": {
+      "id": "formula--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/formula.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "maxLength": 5,
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 13,
+                  "minLength": 1
+                },
+                "operator": {
+                  "type": "string",
+                  "maxLength": 1
+                }
+              },
+              "required": [
+                "symbol",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "expression",
+          "title": "Expression"
+        },
+        {
+          "id": "terms",
+          "title": "Terms"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The loss is the task loss plus a weighted penalty. Braces identify each term."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "diff--scene--definition": {
+      "id": "diff--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/diff.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "above": {
+            "type": "string",
+            "maxLength": 62
+          },
+          "before": {
+            "type": "string",
+            "maxLength": 62,
+            "minLength": 1
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 62,
+            "minLength": 1
+          },
+          "below": {
+            "type": "string",
+            "maxLength": 62
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "above",
+          "before",
+          "after",
+          "below"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "original",
+          "title": "Original"
+        },
+        {
+          "id": "revision",
+          "title": "Revision"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A single line changes from argmax to topk while the surrounding code stays fixed."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "citation--scene--definition": {
+      "id": "citation--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/citation.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "authors": {
+            "type": "string",
+            "maxLength": 42,
+            "minLength": 1
+          },
+          "venue": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 1
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 8,
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 39,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "authors",
+          "venue",
+          "resources"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "identity",
+          "title": "Reference"
+        },
+        {
+          "id": "resources",
+          "title": "Resources"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The venue and author names appear beside short addresses for a paper, its code, and its data."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "figure--scene--definition": {
+      "id": "figure--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/figure.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "region": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "w": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "h": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "additionalProperties": false
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 35,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "region",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "overview",
+          "title": "Overview"
+        },
+        {
+          "id": "detail",
+          "title": "Detail"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A zoomed view shows the hub that connects three clusters."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "motion--scene--definition": {
+      "id": "motion--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/motion.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "ink",
+              "muted",
+              "ok",
+              "warn",
+              "danger",
+              "ours",
+              "held"
+            ]
+          },
+          "first": {
+            "type": "string",
+            "maxLength": 11,
+            "minLength": 1
+          },
+          "second": {
+            "type": "string",
+            "maxLength": 11,
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 11,
+            "minLength": 1
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "first",
+          "second",
+          "label",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "setup",
+          "title": "Initial state"
+        },
+        {
+          "id": "changes",
+          "title": "Changes"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          3200,
+          3200
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A label exits, a second changes, and a key term grows. A connector, bar, and count follow."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {},
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}

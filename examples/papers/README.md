@@ -14,3 +14,5 @@ pnpm build            # 导出网站到 dist/web/
 每篇论文放在独立的 `papers/<论文名>/` 子目录，以 `index.pmd` 为入口；`kit/`、`site/` 与 `tools/` 由整个系列共用。
 
 CI 检查并构建这个工作区。推送到 `main` 后，Pages 工作流将网站发布到示例站的 `/papers/` 路径；新增论文只需增加一份 `papers/<论文名>/index.pmd`，工作区会自动收录。
+
+[Paper Visual Kit](materials/README.md) provides reusable English scenes, a component catalogue, and the `pnpm material` command.

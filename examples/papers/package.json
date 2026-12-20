@@ -5,6 +5,7 @@
   "description": "三分钟读完一篇论文（翰林院传达室）：每篇论文一份文稿与一段三分钟左右的配音动画",
   "scripts": {
     "serve": "presmium serve .",
+    "material": "node tools/material.mjs",
     "check": "node tools/check.mjs",
     "build": "presmium build .",
     "voiceover": "presmium voiceover",
