@@ -65,7 +65,7 @@
     },
     "p-book-reader-questions": {
       "id": "p-book-reader-questions",
-      "title": "Story / Turn a paper into five questions",
+      "title": "Story / Start where the reader is",
       "level": 2,
       "children": [
         "book-reader-questions--scene"
@@ -314,7 +314,7 @@
     },
     "p-book-brief-review": {
       "id": "p-book-brief-review",
-      "title": "Review / Give the agent a checkable brief",
+      "title": "Review / Can the reader explain the problem?",
       "level": 2,
       "children": [
         "book-brief-review--scene"
@@ -397,8 +397,8 @@
         "scene": "story",
         "variant": "guide-motivation",
         "title": "Why slide agents need worked examples",
-        "intro": "An agent can read the skill and still miss a rule. This guide shows what to look for.",
-        "alt": "Earlier drafts of this guide used an oversized page icon and repeated the same split layout and fade. The revised guide pairs each skill rule with a worked example and a visible check.",
+        "intro": "An agent can read the design rules and still skip the problem a paper solves.",
+        "alt": "An example draft introduces a ResNet shortcut before explaining the problem. For plain ImageNet models, top-1 error rose from 27.94% at 18 layers to 28.54% at 34. The guide starts with this puzzle and returns to it at review.",
         "arrangement": "stack",
         "chapter": "Story"
       }
@@ -410,9 +410,9 @@
       "parameters": {
         "scene": "story",
         "variant": "reader-questions",
-        "title": "Turn a paper into five questions",
-        "intro": "Start with the task. Reveal one answer per click. Vaswani et al. (2017).",
-        "alt": "Attention Is All You Need motivates self-attention, then reports 28.4 BLEU on WMT 2014 English-to-German. The score alone cannot settle generalization to another domain.",
+        "title": "Start where the reader is",
+        "intro": "Start with the first step your reader cannot infer. Example from Vaswani et al. (2017).",
+        "alt": "A newcomer asks why each word must wait. An expert asks about parallel training. The same problem, prior work, method, evidence and limits connect both questions in Attention Is All You Need.",
         "arrangement": "chapter",
         "chapter": "Story"
       }
@@ -425,7 +425,7 @@
         "scene": "language",
         "variant": "draw-icon",
         "title": "Make the icon readable at its final size",
-        "intro": "Draw custom symbols for your paper. Here the source and the skill must look distinct.",
+        "intro": "Which details distinguish the paper from the skill when both icons sit beside a label?",
         "alt": "A paper becomes a folded page on a 64-unit grid. At label size the folded page is still distinct from the skill checklist.",
         "arrangement": "pair",
         "chapter": "Symbols"
@@ -439,7 +439,7 @@
         "scene": "layout",
         "variant": "canvas",
         "title": "Align the evidence and save caption space",
-        "intro": "A 200 ms delay before a 440 ms move pushes this example over the limit.",
+        "intro": "Use spacing to group related items. Keep the bottom 12% clear for captions.",
         "alt": "A sample slide compares a delayed 640 ms draft and a 440 ms revision. Guides mark margins, alignment and the bottom 12% for captions.",
         "arrangement": "chapter",
         "chapter": "Layout"
@@ -453,7 +453,7 @@
         "scene": "layout",
         "variant": "layouts",
         "title": "Choose a layout for the question",
-        "intro": "To compare options, add one pair at a time. Keep earlier pairs visible.",
+        "intro": "Size each figure so the smallest useful detail and its explanation are both legible.",
         "alt": "Six wireframes connect a single idea, a detail, comparison, sequence, layers and overview to six design questions.",
         "arrangement": "center",
         "chapter": "Layout"
@@ -467,7 +467,7 @@
         "scene": "typography",
         "variant": "type-roles",
         "title": "Set type and color by role",
-        "intro": "Give each level a purpose. Sizes in the kit scale with the width of the slide.",
+        "intro": "Use weight and spacing to group text. The sizes below are percentages of slide width.",
         "alt": "A slide explains one action per click in a headline, body sentence, code and quotation. Four typefaces and their relative sizes identify the roles.",
         "arrangement": "stack",
         "chapter": "Type and color"
@@ -481,7 +481,7 @@
         "scene": "attention",
         "variant": "attention-tile",
         "title": "FlashAttention · Follow one block",
-        "intro": "Show the path, zoom in on each step, then restore the full view. Dao et al. (2022).",
+        "intro": "Moving scores costs time. Follow one block to see how tiling helps. Dao et al. (2022).",
         "alt": "A three-stage FlashAttention diagram expands the load, score and output stages in turn. The same blocks return to their original sizes to show why the full score matrix stays out of main memory.",
         "arrangement": "pair",
         "chapter": "Method"
@@ -495,7 +495,7 @@
         "scene": "research",
         "variant": "depth",
         "title": "ResNet · Read one table four ways",
-        "intro": "Keep the table in view. Change the chart when the question changes. He et al., Table 2.",
+        "intro": "Do more layers help? Compare plain networks with ResNet, which adds shortcuts.",
         "alt": "On ImageNet validation with ten-crop testing, top-1 error differs by 0.06 percentage points at 18 layers and 3.51 at 34. The selected rows and columns drive two ECharts comparisons, a D3 line chart and a paired-dot plot.",
         "arrangement": "stack",
         "chapter": "Evidence"
@@ -523,7 +523,7 @@
         "scene": "animation",
         "variant": "ray-pixel",
         "title": "NeRF · Follow a ray to one pixel",
-        "intro": "Build in order. Each sample helps explain the final pixel. Mildenhall et al. (2020).",
+        "intro": "How can a model predict a pixel from a new camera position? Mildenhall et al. (2020).",
         "alt": "A camera ray passes through three sample positions. Color and density determine the contributions that converge at the selected pixel in a schematic image.",
         "arrangement": "center",
         "chapter": "Motion"
@@ -550,9 +550,9 @@
       "parameters": {
         "scene": "review",
         "variant": "brief-review",
-        "title": "Give the agent a checkable brief",
-        "intro": "Build the brief in steps. Pair each instruction with a check you can run on the draft.",
-        "alt": "A sample instruction requests the thirty-four-layer comparison from Table 2. Review the source, density, single-click action and rewind.",
+        "title": "Can the reader explain the problem?",
+        "intro": "Give the agent a brief. Can a new lab member check its claims without a speaker?",
+        "alt": "A new lab member checks the agent’s story against the ImageNet table. The plain column reveals the puzzle. Two comparisons at equal depth show how the benefit of shortcuts changes.",
         "arrangement": "pair",
         "chapter": "Review"
       }
@@ -565,8 +565,8 @@
         "scene": "shortcut",
         "variant": "residual-shortcut",
         "title": "ResNet · Animate the shortcut",
-        "intro": "Adapt a path from the animation gallery to the residual block in He et al., Fig. 2.",
-        "alt": "Three gallery examples cover tracing a path, plotting a line and exploring a 3D cluster. The GSAP path becomes the identity shortcut from x to addition in a residual block. Replay checks the sum before activation.",
+        "intro": "What changes when a signal can bypass some layers? Trace the path in He et al., Fig. 2.",
+        "alt": "Three gallery examples cover tracing a path, plotting a line and exploring a 3D cluster. A GSAP stroke carries x around the residual branch. If F(x) is zero, the sum preserves x before activation.",
         "arrangement": "stack",
         "chapter": "Motion"
       }
@@ -579,7 +579,7 @@
         "scene": "point-views",
         "variant": "point-views",
         "title": "What does a flat plot hide?",
-        "intro": "Keep the same points. Change the view to test whether two groups really overlap.",
+        "intro": "Two groups look like one. Keep the points fixed and change the viewing angle.",
         "alt": "Illustrative point groups A and B share x and y. D3 shows their projections. A Three.js orbit reveals their centers are four units apart in depth.",
         "arrangement": "pair",
         "chapter": "Motion"
@@ -587,66 +587,6 @@
     }
   },
   "steps": {
-    "book-reader-questions--step-0": {
-      "id": "book-reader-questions--step-0",
-      "sectionId": "p-book-reader-questions",
-      "title": "Find the bottleneck",
-      "visuals": [
-        {
-          "blockId": "book-reader-questions--scene",
-          "visible": true,
-          "state": "find-the-bottleneck"
-        }
-      ],
-      "narrationIds": [
-        "book-reader-questions--step-0--n0"
-      ]
-    },
-    "book-reader-questions--step-1": {
-      "id": "book-reader-questions--step-1",
-      "sectionId": "p-book-reader-questions",
-      "title": "Name the changed operation",
-      "visuals": [
-        {
-          "blockId": "book-reader-questions--scene",
-          "visible": true,
-          "state": "name-the-changed-operation"
-        }
-      ],
-      "narrationIds": [
-        "book-reader-questions--step-1--n0"
-      ]
-    },
-    "book-reader-questions--step-2": {
-      "id": "book-reader-questions--step-2",
-      "sectionId": "p-book-reader-questions",
-      "title": "Locate the test",
-      "visuals": [
-        {
-          "blockId": "book-reader-questions--scene",
-          "visible": true,
-          "state": "locate-the-test"
-        }
-      ],
-      "narrationIds": [
-        "book-reader-questions--step-2--n0"
-      ]
-    },
-    "book-reader-questions--step-3": {
-      "id": "book-reader-questions--step-3",
-      "sectionId": "p-book-reader-questions",
-      "title": "State a limit",
-      "visuals": [
-        {
-          "blockId": "book-reader-questions--scene",
-          "visible": true,
-          "state": "state-a-limit"
-        }
-      ],
-      "narrationIds": [
-        "book-reader-questions--step-3--n0"
-      ]
-    },
     "book-draw-icon--step-0": {
       "id": "book-draw-icon--step-0",
       "sectionId": "p-book-draw-icon",
@@ -690,126 +630,6 @@
       ],
       "narrationIds": [
         "book-draw-icon--step-2--n0"
-      ]
-    },
-    "book-type-roles--step-0": {
-      "id": "book-type-roles--step-0",
-      "sectionId": "p-book-type-roles",
-      "title": "Establish a hierarchy",
-      "visuals": [
-        {
-          "blockId": "book-type-roles--scene",
-          "visible": true,
-          "state": "establish-a-hierarchy"
-        }
-      ],
-      "narrationIds": [
-        "book-type-roles--step-0--n0"
-      ]
-    },
-    "book-type-roles--step-1": {
-      "id": "book-type-roles--step-1",
-      "sectionId": "p-book-type-roles",
-      "title": "Highlight the changing value",
-      "visuals": [
-        {
-          "blockId": "book-type-roles--scene",
-          "visible": true,
-          "state": "highlight-the-changing-value"
-        }
-      ],
-      "narrationIds": [
-        "book-type-roles--step-1--n0"
-      ]
-    },
-    "book-type-roles--step-2": {
-      "id": "book-type-roles--step-2",
-      "sectionId": "p-book-type-roles",
-      "title": "Choose a family for each role",
-      "visuals": [
-        {
-          "blockId": "book-type-roles--scene",
-          "visible": true,
-          "state": "choose-a-family-for-each-role"
-        }
-      ],
-      "narrationIds": [
-        "book-type-roles--step-2--n0"
-      ]
-    },
-    "book-type-roles--step-3": {
-      "id": "book-type-roles--step-3",
-      "sectionId": "p-book-type-roles",
-      "title": "Remove visual noise",
-      "visuals": [
-        {
-          "blockId": "book-type-roles--scene",
-          "visible": true,
-          "state": "remove-visual-noise"
-        }
-      ],
-      "narrationIds": [
-        "book-type-roles--step-3--n0"
-      ]
-    },
-    "book-ray-pixel--step-0": {
-      "id": "book-ray-pixel--step-0",
-      "sectionId": "p-book-ray-pixel",
-      "title": "Trace the camera ray",
-      "visuals": [
-        {
-          "blockId": "book-ray-pixel--scene",
-          "visible": true,
-          "state": "trace-the-camera-ray"
-        }
-      ],
-      "narrationIds": [
-        "book-ray-pixel--step-0--n0"
-      ]
-    },
-    "book-ray-pixel--step-1": {
-      "id": "book-ray-pixel--step-1",
-      "sectionId": "p-book-ray-pixel",
-      "title": "Sample the field",
-      "visuals": [
-        {
-          "blockId": "book-ray-pixel--scene",
-          "visible": true,
-          "state": "sample-the-field"
-        }
-      ],
-      "narrationIds": [
-        "book-ray-pixel--step-1--n0"
-      ]
-    },
-    "book-ray-pixel--step-2": {
-      "id": "book-ray-pixel--step-2",
-      "sectionId": "p-book-ray-pixel",
-      "title": "Weight the colors",
-      "visuals": [
-        {
-          "blockId": "book-ray-pixel--scene",
-          "visible": true,
-          "state": "weight-the-colors"
-        }
-      ],
-      "narrationIds": [
-        "book-ray-pixel--step-2--n0"
-      ]
-    },
-    "book-ray-pixel--step-3": {
-      "id": "book-ray-pixel--step-3",
-      "sectionId": "p-book-ray-pixel",
-      "title": "Collect one pixel",
-      "visuals": [
-        {
-          "blockId": "book-ray-pixel--scene",
-          "visible": true,
-          "state": "collect-one-pixel"
-        }
-      ],
-      "narrationIds": [
-        "book-ray-pixel--step-3--n0"
       ]
     },
     "book-rhythm--step-0": {
@@ -872,66 +692,6 @@
         "book-rhythm--step-3--n0"
       ]
     },
-    "book-brief-review--step-0": {
-      "id": "book-brief-review--step-0",
-      "sectionId": "p-book-brief-review",
-      "title": "Verify the source",
-      "visuals": [
-        {
-          "blockId": "book-brief-review--scene",
-          "visible": true,
-          "state": "verify-the-source"
-        }
-      ],
-      "narrationIds": [
-        "book-brief-review--step-0--n0"
-      ]
-    },
-    "book-brief-review--step-1": {
-      "id": "book-brief-review--step-1",
-      "sectionId": "p-book-brief-review",
-      "title": "Check the first and last frames",
-      "visuals": [
-        {
-          "blockId": "book-brief-review--scene",
-          "visible": true,
-          "state": "check-the-first-and-last-frames"
-        }
-      ],
-      "narrationIds": [
-        "book-brief-review--step-1--n0"
-      ]
-    },
-    "book-brief-review--step-2": {
-      "id": "book-brief-review--step-2",
-      "sectionId": "p-book-brief-review",
-      "title": "Check every action",
-      "visuals": [
-        {
-          "blockId": "book-brief-review--scene",
-          "visible": true,
-          "state": "check-every-action"
-        }
-      ],
-      "narrationIds": [
-        "book-brief-review--step-2--n0"
-      ]
-    },
-    "book-brief-review--step-3": {
-      "id": "book-brief-review--step-3",
-      "sectionId": "p-book-brief-review",
-      "title": "Try the reverse path",
-      "visuals": [
-        {
-          "blockId": "book-brief-review--scene",
-          "visible": true,
-          "state": "try-the-reverse-path"
-        }
-      ],
-      "narrationIds": [
-        "book-brief-review--step-3--n0"
-      ]
-    },
     "book-layouts--step-0": {
       "id": "book-layouts--step-0",
       "sectionId": "p-book-layouts",
@@ -975,141 +735,6 @@
       ],
       "narrationIds": [
         "book-layouts--step-2--n0"
-      ]
-    },
-    "book-attention-tile--step-0": {
-      "id": "book-attention-tile--step-0",
-      "sectionId": "p-book-attention-tile",
-      "title": "Show the complete path",
-      "visuals": [
-        {
-          "blockId": "book-attention-tile--scene",
-          "visible": true,
-          "state": "show-the-complete-path"
-        }
-      ],
-      "narrationIds": [
-        "book-attention-tile--step-0--n0"
-      ]
-    },
-    "book-attention-tile--step-1": {
-      "id": "book-attention-tile--step-1",
-      "sectionId": "p-book-attention-tile",
-      "title": "Load one block",
-      "visuals": [
-        {
-          "blockId": "book-attention-tile--scene",
-          "visible": true,
-          "state": "load-one-block"
-        }
-      ],
-      "narrationIds": [
-        "book-attention-tile--step-1--n0"
-      ]
-    },
-    "book-attention-tile--step-2": {
-      "id": "book-attention-tile--step-2",
-      "sectionId": "p-book-attention-tile",
-      "title": "Compute local scores",
-      "visuals": [
-        {
-          "blockId": "book-attention-tile--scene",
-          "visible": true,
-          "state": "compute-local-scores"
-        }
-      ],
-      "narrationIds": [
-        "book-attention-tile--step-2--n0"
-      ]
-    },
-    "book-attention-tile--step-3": {
-      "id": "book-attention-tile--step-3",
-      "sectionId": "p-book-attention-tile",
-      "title": "Update the output",
-      "visuals": [
-        {
-          "blockId": "book-attention-tile--scene",
-          "visible": true,
-          "state": "update-the-output"
-        }
-      ],
-      "narrationIds": [
-        "book-attention-tile--step-3--n0"
-      ]
-    },
-    "book-attention-tile--step-4": {
-      "id": "book-attention-tile--step-4",
-      "sectionId": "p-book-attention-tile",
-      "title": "Reassemble the diagram",
-      "visuals": [
-        {
-          "blockId": "book-attention-tile--scene",
-          "visible": true,
-          "state": "reassemble-the-diagram"
-        }
-      ],
-      "narrationIds": [
-        "book-attention-tile--step-4--n0"
-      ]
-    },
-    "book-canvas--step-0": {
-      "id": "book-canvas--step-0",
-      "sectionId": "p-book-canvas",
-      "title": "Mark the margins",
-      "visuals": [
-        {
-          "blockId": "book-canvas--scene",
-          "visible": true,
-          "state": "mark-the-margins"
-        }
-      ],
-      "narrationIds": [
-        "book-canvas--step-0--n0"
-      ]
-    },
-    "book-canvas--step-1": {
-      "id": "book-canvas--step-1",
-      "sectionId": "p-book-canvas",
-      "title": "Align the rows",
-      "visuals": [
-        {
-          "blockId": "book-canvas--scene",
-          "visible": true,
-          "state": "align-the-rows"
-        }
-      ],
-      "narrationIds": [
-        "book-canvas--step-1--n0"
-      ]
-    },
-    "book-canvas--step-2": {
-      "id": "book-canvas--step-2",
-      "sectionId": "p-book-canvas",
-      "title": "Focus on the change",
-      "visuals": [
-        {
-          "blockId": "book-canvas--scene",
-          "visible": true,
-          "state": "focus-on-the-change"
-        }
-      ],
-      "narrationIds": [
-        "book-canvas--step-2--n0"
-      ]
-    },
-    "book-canvas--step-3": {
-      "id": "book-canvas--step-3",
-      "sectionId": "p-book-canvas",
-      "title": "Check the caption area",
-      "visuals": [
-        {
-          "blockId": "book-canvas--scene",
-          "visible": true,
-          "state": "check-the-caption-area"
-        }
-      ],
-      "narrationIds": [
-        "book-canvas--step-3--n0"
       ]
     },
     "book-motion-choice--step-0": {
@@ -1232,111 +857,6 @@
         "book-residual-shortcut--step-3--n0"
       ]
     },
-    "book-guide-motivation--step-0": {
-      "id": "book-guide-motivation--step-0",
-      "sectionId": "p-book-guide-motivation",
-      "title": "Inspect our first draft",
-      "visuals": [
-        {
-          "blockId": "book-guide-motivation--scene",
-          "visible": true,
-          "state": "inspect-our-first-draft"
-        }
-      ],
-      "narrationIds": [
-        "book-guide-motivation--step-0--n0"
-      ]
-    },
-    "book-guide-motivation--step-1": {
-      "id": "book-guide-motivation--step-1",
-      "sectionId": "p-book-guide-motivation",
-      "title": "Look across pages",
-      "visuals": [
-        {
-          "blockId": "book-guide-motivation--scene",
-          "visible": true,
-          "state": "look-across-pages"
-        }
-      ],
-      "narrationIds": [
-        "book-guide-motivation--step-1--n0"
-      ]
-    },
-    "book-guide-motivation--step-2": {
-      "id": "book-guide-motivation--step-2",
-      "sectionId": "p-book-guide-motivation",
-      "title": "Give the agent a check",
-      "visuals": [
-        {
-          "blockId": "book-guide-motivation--scene",
-          "visible": true,
-          "state": "give-the-agent-a-check"
-        }
-      ],
-      "narrationIds": [
-        "book-guide-motivation--step-2--n0"
-      ]
-    },
-    "book-depth--step-0": {
-      "id": "book-depth--step-0",
-      "sectionId": "p-book-depth",
-      "title": "Compare 18 layers",
-      "visuals": [
-        {
-          "blockId": "book-depth--scene",
-          "visible": true,
-          "state": "compare-18-layers"
-        }
-      ],
-      "narrationIds": [
-        "book-depth--step-0--n0"
-      ]
-    },
-    "book-depth--step-1": {
-      "id": "book-depth--step-1",
-      "sectionId": "p-book-depth",
-      "title": "Compare 34 layers",
-      "visuals": [
-        {
-          "blockId": "book-depth--scene",
-          "visible": true,
-          "state": "compare-34-layers"
-        }
-      ],
-      "narrationIds": [
-        "book-depth--step-1--n0"
-      ]
-    },
-    "book-depth--step-2": {
-      "id": "book-depth--step-2",
-      "sectionId": "p-book-depth",
-      "title": "Trace each model across depths",
-      "visuals": [
-        {
-          "blockId": "book-depth--scene",
-          "visible": true,
-          "state": "trace-each-model-across-depths"
-        }
-      ],
-      "narrationIds": [
-        "book-depth--step-2--n0"
-      ]
-    },
-    "book-depth--step-3": {
-      "id": "book-depth--step-3",
-      "sectionId": "p-book-depth",
-      "title": "Compare the gaps",
-      "visuals": [
-        {
-          "blockId": "book-depth--scene",
-          "visible": true,
-          "state": "compare-the-gaps"
-        }
-      ],
-      "narrationIds": [
-        "book-depth--step-3--n0"
-      ]
-    },
     "book-point-views--step-0": {
       "id": "book-point-views--step-0",
       "sectionId": "p-book-point-views",
@@ -1396,45 +916,489 @@
       "narrationIds": [
         "book-point-views--step-3--n0"
       ]
+    },
+    "book-guide-motivation--step-0": {
+      "id": "book-guide-motivation--step-0",
+      "sectionId": "p-book-guide-motivation",
+      "title": "Read the agent draft",
+      "visuals": [
+        {
+          "blockId": "book-guide-motivation--scene",
+          "visible": true,
+          "state": "read-the-agent-draft"
+        }
+      ],
+      "narrationIds": [
+        "book-guide-motivation--step-0--n0"
+      ]
+    },
+    "book-guide-motivation--step-1": {
+      "id": "book-guide-motivation--step-1",
+      "sectionId": "p-book-guide-motivation",
+      "title": "Give the reader a reason to care",
+      "visuals": [
+        {
+          "blockId": "book-guide-motivation--scene",
+          "visible": true,
+          "state": "give-the-reader-a-reason-to-care"
+        }
+      ],
+      "narrationIds": [
+        "book-guide-motivation--step-1--n0"
+      ]
+    },
+    "book-guide-motivation--step-2": {
+      "id": "book-guide-motivation--step-2",
+      "sectionId": "p-book-guide-motivation",
+      "title": "Use this guide as a worked example",
+      "visuals": [
+        {
+          "blockId": "book-guide-motivation--scene",
+          "visible": true,
+          "state": "use-this-guide-as-a-worked-example"
+        }
+      ],
+      "narrationIds": [
+        "book-guide-motivation--step-2--n0"
+      ]
+    },
+    "book-reader-questions--step-0": {
+      "id": "book-reader-questions--step-0",
+      "sectionId": "p-book-reader-questions",
+      "title": "Identify the missing context",
+      "visuals": [
+        {
+          "blockId": "book-reader-questions--scene",
+          "visible": true,
+          "state": "identify-the-missing-context"
+        }
+      ],
+      "narrationIds": [
+        "book-reader-questions--step-0--n0"
+      ]
+    },
+    "book-reader-questions--step-1": {
+      "id": "book-reader-questions--step-1",
+      "sectionId": "p-book-reader-questions",
+      "title": "Explain what can change",
+      "visuals": [
+        {
+          "blockId": "book-reader-questions--scene",
+          "visible": true,
+          "state": "explain-what-can-change"
+        }
+      ],
+      "narrationIds": [
+        "book-reader-questions--step-1--n0"
+      ]
+    },
+    "book-reader-questions--step-2": {
+      "id": "book-reader-questions--step-2",
+      "sectionId": "p-book-reader-questions",
+      "title": "Match the test to the problem",
+      "visuals": [
+        {
+          "blockId": "book-reader-questions--scene",
+          "visible": true,
+          "state": "match-the-test-to-the-problem"
+        }
+      ],
+      "narrationIds": [
+        "book-reader-questions--step-2--n0"
+      ]
+    },
+    "book-reader-questions--step-3": {
+      "id": "book-reader-questions--step-3",
+      "sectionId": "p-book-reader-questions",
+      "title": "Keep the claim within its limits",
+      "visuals": [
+        {
+          "blockId": "book-reader-questions--scene",
+          "visible": true,
+          "state": "keep-the-claim-within-its-limits"
+        }
+      ],
+      "narrationIds": [
+        "book-reader-questions--step-3--n0"
+      ]
+    },
+    "book-canvas--step-0": {
+      "id": "book-canvas--step-0",
+      "sectionId": "p-book-canvas",
+      "title": "Mark the margins",
+      "visuals": [
+        {
+          "blockId": "book-canvas--scene",
+          "visible": true,
+          "state": "mark-the-margins"
+        }
+      ],
+      "narrationIds": [
+        "book-canvas--step-0--n0"
+      ]
+    },
+    "book-canvas--step-1": {
+      "id": "book-canvas--step-1",
+      "sectionId": "p-book-canvas",
+      "title": "Align the rows",
+      "visuals": [
+        {
+          "blockId": "book-canvas--scene",
+          "visible": true,
+          "state": "align-the-rows"
+        }
+      ],
+      "narrationIds": [
+        "book-canvas--step-1--n0"
+      ]
+    },
+    "book-canvas--step-2": {
+      "id": "book-canvas--step-2",
+      "sectionId": "p-book-canvas",
+      "title": "Show the timing fix",
+      "visuals": [
+        {
+          "blockId": "book-canvas--scene",
+          "visible": true,
+          "state": "show-the-timing-fix"
+        }
+      ],
+      "narrationIds": [
+        "book-canvas--step-2--n0"
+      ]
+    },
+    "book-canvas--step-3": {
+      "id": "book-canvas--step-3",
+      "sectionId": "p-book-canvas",
+      "title": "Check the caption area",
+      "visuals": [
+        {
+          "blockId": "book-canvas--scene",
+          "visible": true,
+          "state": "check-the-caption-area"
+        }
+      ],
+      "narrationIds": [
+        "book-canvas--step-3--n0"
+      ]
+    },
+    "book-type-roles--step-0": {
+      "id": "book-type-roles--step-0",
+      "sectionId": "p-book-type-roles",
+      "title": "Establish a hierarchy",
+      "visuals": [
+        {
+          "blockId": "book-type-roles--scene",
+          "visible": true,
+          "state": "establish-a-hierarchy"
+        }
+      ],
+      "narrationIds": [
+        "book-type-roles--step-0--n0"
+      ]
+    },
+    "book-type-roles--step-1": {
+      "id": "book-type-roles--step-1",
+      "sectionId": "p-book-type-roles",
+      "title": "Highlight the changing value",
+      "visuals": [
+        {
+          "blockId": "book-type-roles--scene",
+          "visible": true,
+          "state": "highlight-the-changing-value"
+        }
+      ],
+      "narrationIds": [
+        "book-type-roles--step-1--n0"
+      ]
+    },
+    "book-type-roles--step-2": {
+      "id": "book-type-roles--step-2",
+      "sectionId": "p-book-type-roles",
+      "title": "Choose a family for each role",
+      "visuals": [
+        {
+          "blockId": "book-type-roles--scene",
+          "visible": true,
+          "state": "choose-a-family-for-each-role"
+        }
+      ],
+      "narrationIds": [
+        "book-type-roles--step-2--n0"
+      ]
+    },
+    "book-type-roles--step-3": {
+      "id": "book-type-roles--step-3",
+      "sectionId": "p-book-type-roles",
+      "title": "Use color sparingly",
+      "visuals": [
+        {
+          "blockId": "book-type-roles--scene",
+          "visible": true,
+          "state": "use-color-sparingly"
+        }
+      ],
+      "narrationIds": [
+        "book-type-roles--step-3--n0"
+      ]
+    },
+    "book-attention-tile--step-0": {
+      "id": "book-attention-tile--step-0",
+      "sectionId": "p-book-attention-tile",
+      "title": "Show the cost first",
+      "visuals": [
+        {
+          "blockId": "book-attention-tile--scene",
+          "visible": true,
+          "state": "show-the-cost-first"
+        }
+      ],
+      "narrationIds": [
+        "book-attention-tile--step-0--n0"
+      ]
+    },
+    "book-attention-tile--step-1": {
+      "id": "book-attention-tile--step-1",
+      "sectionId": "p-book-attention-tile",
+      "title": "Load one block",
+      "visuals": [
+        {
+          "blockId": "book-attention-tile--scene",
+          "visible": true,
+          "state": "load-one-block"
+        }
+      ],
+      "narrationIds": [
+        "book-attention-tile--step-1--n0"
+      ]
+    },
+    "book-attention-tile--step-2": {
+      "id": "book-attention-tile--step-2",
+      "sectionId": "p-book-attention-tile",
+      "title": "Compute local scores",
+      "visuals": [
+        {
+          "blockId": "book-attention-tile--scene",
+          "visible": true,
+          "state": "compute-local-scores"
+        }
+      ],
+      "narrationIds": [
+        "book-attention-tile--step-2--n0"
+      ]
+    },
+    "book-attention-tile--step-3": {
+      "id": "book-attention-tile--step-3",
+      "sectionId": "p-book-attention-tile",
+      "title": "Update the output",
+      "visuals": [
+        {
+          "blockId": "book-attention-tile--scene",
+          "visible": true,
+          "state": "update-the-output"
+        }
+      ],
+      "narrationIds": [
+        "book-attention-tile--step-3--n0"
+      ]
+    },
+    "book-attention-tile--step-4": {
+      "id": "book-attention-tile--step-4",
+      "sectionId": "p-book-attention-tile",
+      "title": "Reassemble the diagram",
+      "visuals": [
+        {
+          "blockId": "book-attention-tile--scene",
+          "visible": true,
+          "state": "reassemble-the-diagram"
+        }
+      ],
+      "narrationIds": [
+        "book-attention-tile--step-4--n0"
+      ]
+    },
+    "book-depth--step-0": {
+      "id": "book-depth--step-0",
+      "sectionId": "p-book-depth",
+      "title": "Start at the shallower depth",
+      "visuals": [
+        {
+          "blockId": "book-depth--scene",
+          "visible": true,
+          "state": "start-at-the-shallower-depth"
+        }
+      ],
+      "narrationIds": [
+        "book-depth--step-0--n0"
+      ]
+    },
+    "book-depth--step-1": {
+      "id": "book-depth--step-1",
+      "sectionId": "p-book-depth",
+      "title": "Change depth on a fixed scale",
+      "visuals": [
+        {
+          "blockId": "book-depth--scene",
+          "visible": true,
+          "state": "change-depth-on-a-fixed-scale"
+        }
+      ],
+      "narrationIds": [
+        "book-depth--step-1--n0"
+      ]
+    },
+    "book-depth--step-2": {
+      "id": "book-depth--step-2",
+      "sectionId": "p-book-depth",
+      "title": "Trace each model across depths",
+      "visuals": [
+        {
+          "blockId": "book-depth--scene",
+          "visible": true,
+          "state": "trace-each-model-across-depths"
+        }
+      ],
+      "narrationIds": [
+        "book-depth--step-2--n0"
+      ]
+    },
+    "book-depth--step-3": {
+      "id": "book-depth--step-3",
+      "sectionId": "p-book-depth",
+      "title": "Compare the gaps",
+      "visuals": [
+        {
+          "blockId": "book-depth--scene",
+          "visible": true,
+          "state": "compare-the-gaps"
+        }
+      ],
+      "narrationIds": [
+        "book-depth--step-3--n0"
+      ]
+    },
+    "book-ray-pixel--step-0": {
+      "id": "book-ray-pixel--step-0",
+      "sectionId": "p-book-ray-pixel",
+      "title": "Start with a missing pixel",
+      "visuals": [
+        {
+          "blockId": "book-ray-pixel--scene",
+          "visible": true,
+          "state": "start-with-a-missing-pixel"
+        }
+      ],
+      "narrationIds": [
+        "book-ray-pixel--step-0--n0"
+      ]
+    },
+    "book-ray-pixel--step-1": {
+      "id": "book-ray-pixel--step-1",
+      "sectionId": "p-book-ray-pixel",
+      "title": "Sample the field",
+      "visuals": [
+        {
+          "blockId": "book-ray-pixel--scene",
+          "visible": true,
+          "state": "sample-the-field"
+        }
+      ],
+      "narrationIds": [
+        "book-ray-pixel--step-1--n0"
+      ]
+    },
+    "book-ray-pixel--step-2": {
+      "id": "book-ray-pixel--step-2",
+      "sectionId": "p-book-ray-pixel",
+      "title": "Weight the colors",
+      "visuals": [
+        {
+          "blockId": "book-ray-pixel--scene",
+          "visible": true,
+          "state": "weight-the-colors"
+        }
+      ],
+      "narrationIds": [
+        "book-ray-pixel--step-2--n0"
+      ]
+    },
+    "book-ray-pixel--step-3": {
+      "id": "book-ray-pixel--step-3",
+      "sectionId": "p-book-ray-pixel",
+      "title": "Collect one pixel",
+      "visuals": [
+        {
+          "blockId": "book-ray-pixel--scene",
+          "visible": true,
+          "state": "collect-one-pixel"
+        }
+      ],
+      "narrationIds": [
+        "book-ray-pixel--step-3--n0"
+      ]
+    },
+    "book-brief-review--step-0": {
+      "id": "book-brief-review--step-0",
+      "sectionId": "p-book-brief-review",
+      "title": "Return to the opening puzzle",
+      "visuals": [
+        {
+          "blockId": "book-brief-review--scene",
+          "visible": true,
+          "state": "return-to-the-opening-puzzle"
+        }
+      ],
+      "narrationIds": [
+        "book-brief-review--step-0--n0"
+      ]
+    },
+    "book-brief-review--step-1": {
+      "id": "book-brief-review--step-1",
+      "sectionId": "p-book-brief-review",
+      "title": "Introduce the change",
+      "visuals": [
+        {
+          "blockId": "book-brief-review--scene",
+          "visible": true,
+          "state": "introduce-the-change"
+        }
+      ],
+      "narrationIds": [
+        "book-brief-review--step-1--n0"
+      ]
+    },
+    "book-brief-review--step-2": {
+      "id": "book-brief-review--step-2",
+      "sectionId": "p-book-brief-review",
+      "title": "Let the reader check the evidence",
+      "visuals": [
+        {
+          "blockId": "book-brief-review--scene",
+          "visible": true,
+          "state": "let-the-reader-check-the-evidence"
+        }
+      ],
+      "narrationIds": [
+        "book-brief-review--step-2--n0"
+      ]
+    },
+    "book-brief-review--step-3": {
+      "id": "book-brief-review--step-3",
+      "sectionId": "p-book-brief-review",
+      "title": "Rehearse in both directions",
+      "visuals": [
+        {
+          "blockId": "book-brief-review--scene",
+          "visible": true,
+          "state": "rehearse-in-both-directions"
+        }
+      ],
+      "narrationIds": [
+        "book-brief-review--step-3--n0"
+      ]
     }
   },
   "narrations": {
-    "book-reader-questions--step-0--n0": {
-      "id": "book-reader-questions--step-0--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Start with what a listener knows. Translation takes a sentence in one language and produces one in another. A recurrent model depends on earlier steps within a sequence. That makes training positions difficult to parallelize."
-        }
-      ]
-    },
-    "book-reader-questions--step-1--n0": {
-      "id": "book-reader-questions--step-1--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "In Attention Is All You Need, Vaswani and colleagues use self-attention to link positions directly. Show that change before drawing the rest of the Transformer."
-        }
-      ]
-    },
-    "book-reader-questions--step-2--n0": {
-      "id": "book-reader-questions--step-2--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "The authors report 28.4 BLEU on WMT 2014 English-to-German translation. BLEU measures overlap with reference translations. Name the task and metric whenever you quote the score."
-        }
-      ]
-    },
-    "book-reader-questions--step-3--n0": {
-      "id": "book-reader-questions--step-3--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "This particular score does not tell us how the system will translate a different domain. Keep a question like this at the end of the storyboard so the talk has an honest boundary."
-        }
-      ]
-    },
     "book-draw-icon--step-0--n0": {
       "id": "book-draw-icon--step-0--n0",
       "content": [
@@ -1459,78 +1423,6 @@
         {
           "type": "text",
           "text": "Set the drawing beside its real label and compare it with the design skill. The fold and checklist still distinguish the two. If the interior strokes merge, remove detail before increasing the size."
-        }
-      ]
-    },
-    "book-type-roles--step-0--n0": {
-      "id": "book-type-roles--step-0--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Start with the decision in the heading. Use a smaller sentence to explain what the reader should do. The miniature on the left shows the hierarchy. The settings at right are starting points for a full slide."
-        }
-      ]
-    },
-    "book-type-roles--step-1--n0": {
-      "id": "book-type-roles--step-1--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Mark the duration inside the code. Keep the number and its unit together. The blue accent draws attention to a detail the reader can verify."
-        }
-      ]
-    },
-    "book-type-roles--step-2--n0": {
-      "id": "book-type-roles--step-2--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "This guide uses Hanken Grotesk for titles and IBM Plex Sans for text. Use IBM Plex Mono for code and Source Serif 4 for a direct quotation. Most slides need only the first two."
-        }
-      ]
-    },
-    "book-type-roles--step-3--n0": {
-      "id": "book-type-roles--step-3--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Never place a vertical rule beside explanatory text to imitate a Markdown block quote. Use proximity, weight and clear wording. Test the result without color."
-        }
-      ]
-    },
-    "book-ray-pixel--step-0--n0": {
-      "id": "book-ray-pixel--step-0--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Pick one pixel in the new view and follow its camera ray. Keep the camera and selected pixel visible as fixed references."
-        }
-      ]
-    },
-    "book-ray-pixel--step-1--n0": {
-      "id": "book-ray-pixel--step-1--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Each query to the radiance field returns a density and a color for the viewing direction. Three positions are enough to illustrate this operation."
-        }
-      ]
-    },
-    "book-ray-pixel--step-2--n0": {
-      "id": "book-ray-pixel--step-2--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "The contribution at a sample depends on how much light reaches that position and how opaque its interval is. The colored strips illustrate different weights, without reporting measured values."
-        }
-      ]
-    },
-    "book-ray-pixel--step-3--n0": {
-      "id": "book-ray-pixel--step-3--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Bring the colored contributions into the chosen pixel. Its location stays fixed. Repeating the operation for the other rays produces the view."
         }
       ]
     },
@@ -1570,42 +1462,6 @@
         }
       ]
     },
-    "book-brief-review--step-0--n0": {
-      "id": "book-brief-review--step-0--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Ask for the number, its unit and its location in the paper. Look back at the ResNet example. You can recompute the gap from the highlighted row."
-        }
-      ]
-    },
-    "book-brief-review--step-1--n0": {
-      "id": "book-brief-review--step-1--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "The first view should already pose a useful problem. Keep related facts on one page and let each click add a decision. If an oversized figure leaves no room for the explanation, shrink it. If a table is illegible, select the relevant rows."
-        }
-      ]
-    },
-    "book-brief-review--step-2--n0": {
-      "id": "book-brief-review--step-2--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Advance once and wait. The object should settle within half a second, with no delayed second action. Keep the lower twelve percent free even as labels appear."
-        }
-      ]
-    },
-    "book-brief-review--step-3--n0": {
-      "id": "book-brief-review--step-3--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Return to the earlier state. Compare its geometry and text. Give the author or agent the failed frame and the rule that it missed. This is an inspection procedure, not a claim that examples always change an agent’s behavior."
-        }
-      ]
-    },
     "book-layouts--step-0--n0": {
       "id": "book-layouts--step-0--n0",
       "content": [
@@ -1630,87 +1486,6 @@
         {
           "type": "text",
           "text": "Match two views when the reader needs to compare cases. For a small detail, enlarge just that part and show its location in the source. Size each figure for the smallest label a reader must recognize."
-        }
-      ]
-    },
-    "book-attention-tile--step-0--n0": {
-      "id": "book-attention-tile--step-0--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Redraw the method with just the objects needed to explain its purpose. Here we want to know what crosses the memory boundary. Keep the three stages in the same order as you inspect them."
-        }
-      ]
-    },
-    "book-attention-tile--step-1--n0": {
-      "id": "book-attention-tile--step-1--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "High-bandwidth memory holds the keys and values. Copy a small block of each to on-chip SRAM. The other stages shrink to leave room for this step, so readers can still see what comes next."
-        }
-      ]
-    },
-    "book-attention-tile--step-2--n0": {
-      "id": "book-attention-tile--step-2--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Multiply a query block by the transposed key block. The drawing shows the unscaled product. Only this small score tile needs to fit beside the data on chip."
-        }
-      ]
-    },
-    "book-attention-tile--step-3--n0": {
-      "id": "book-attention-tile--step-3--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Use the scores to weight the values. Track the running maximum and normalization sum so contributions from different blocks combine correctly. The output can change as each block arrives."
-        }
-      ]
-    },
-    "book-attention-tile--step-4--n0": {
-      "id": "book-attention-tile--step-4--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Restore the same drawings to their original sizes. The complete path now answers the opening question. Computing and using one tile at a time avoids writing the full attention score matrix to main memory."
-        }
-      ]
-    },
-    "book-canvas--step-0--n0": {
-      "id": "book-canvas--step-0--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Set the title and the figure inside the same side margins. Six percent of the frame width is a useful starting point for this kit."
-        }
-      ]
-    },
-    "book-canvas--step-1--n0": {
-      "id": "book-canvas--step-1--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Bring the revision into the same columns as the draft. Align labels to the left and use a common right edge for the durations. The audience should be able to compare the two without searching."
-        }
-      ]
-    },
-    "book-canvas--step-2--n0": {
-      "id": "book-canvas--step-2--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "A 200 millisecond delay before a 440 millisecond move makes the total 640. Move the reading band to the version that starts immediately. Both durations remain visible."
-        }
-      ]
-    },
-    "book-canvas--step-3--n0": {
-      "id": "book-canvas--step-3--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Turn on the caption guide. Keep all content in the upper 88% of the frame. Leave the lower 12% clear for captions, even as labels move."
         }
       ]
     },
@@ -1782,70 +1557,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Compare the endpoints with Figure 2. The sum is F(x) plus x before the ReLU activation. Rewind to remove just the shortcut. Play it again and check the start, midpoint and end. Keep the input, the learned branch and the sum aligned throughout."
-        }
-      ]
-    },
-    "book-guide-motivation--step-0--n0": {
-      "id": "book-guide-motivation--step-0--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Ask an agent to turn a paper into slides and give it a design skill. What would count as following the skill? This guide had an oversized page symbol. Viewers could see the icon yet had no explanation of which detail mattered."
-        }
-      ]
-    },
-    "book-guide-motivation--step-1--n0": {
-      "id": "book-guide-motivation--step-1--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "A second problem appeared only when we advanced. The same split layout and fade kept returning even when the teaching task changed. A bar beside the prose added another mark with no meaning. Read adjacent pages together to spot that pattern."
-        }
-      ]
-    },
-    "book-guide-motivation--step-2--n0": {
-      "id": "book-guide-motivation--step-2--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Give the agent a worked slide and a visible check. We will plan the story, draw symbols, choose layouts and compare results. Then we will animate a method and give the agent a brief that a human can verify."
-        }
-      ]
-    },
-    "book-depth--step-0--n0": {
-      "id": "book-depth--step-0--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Find Table 2 in the ResNet paper. The left table holds top-1 error, the share of wrong first predictions. Highlight the 18-layer row. ECharts draws both bars from zero, so you can see how alike the results are."
-        }
-      ]
-    },
-    "book-depth--step-1--n0": {
-      "id": "book-depth--step-1--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Move the focus to 34 layers and keep the axis fixed. The plain model has 28.54 percent error and the residual model has 25.03 percent. Subtract the two percentages to obtain 3.51 percentage points."
-        }
-      ]
-    },
-    "book-depth--step-2--n0": {
-      "id": "book-depth--step-2--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Now read down the columns. D3 connects the two tested depths for each model. The plain network has higher error at 34 layers. The residual network has lower error. The lines only connect the two measured depths."
-        }
-      ]
-    },
-    "book-depth--step-3--n0": {
-      "id": "book-depth--step-3--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Read across both rows. The distance between the paired dots represents the difference at that depth. The 3.51 percentage point reduction belongs to the 34-layer models. The reduction at 18 layers is only 0.06 points."
+          "text": "Compare the endpoints with Figure 2. The sum is F(x) plus x before the ReLU activation. When the extra layers need to preserve their input, they can learn a zero residual. Then the sum equals x. Rewind to remove just the shortcut. Play it again and check the start, midpoint and end. Keep the input, the learned branch and the sum aligned throughout."
         }
       ]
     },
@@ -1882,6 +1594,294 @@
         {
           "type": "text",
           "text": "Return to the question about A and B. Their Z coordinates are one and five. The four-unit difference was hidden in the first projection. Always verify a spatial explanation against the numbers."
+        }
+      ]
+    },
+    "book-guide-motivation--step-0--n0": {
+      "id": "book-guide-motivation--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Suppose a new lab member knows that an image classifier can make a wrong prediction. They have never seen ResNet. An agent with a design skill might lead with a diagram and say that ResNet adds shortcuts. The reader can see the connection and still wonder what problem it solves."
+        }
+      ]
+    },
+    "book-guide-motivation--step-1--n0": {
+      "id": "book-guide-motivation--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Go back to the plain networks in Table 2 of the ResNet paper. The deeper model made more mistakes on ImageNet validation. That is the puzzle to explain before introducing the shortcut. The two stacks illustrate relative depth. The numbers are the measured error rates."
+        }
+      ]
+    },
+    "book-guide-motivation--step-2--n0": {
+      "id": "book-guide-motivation--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Give the agent a concrete example of each decision. We will plan a story for a particular reader, draw the objects and set the layout, type and color. Then we will connect a figure to its evidence, animate a method and check the draft against the original question."
+        }
+      ]
+    },
+    "book-reader-questions--step-0--n0": {
+      "id": "book-reader-questions--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "First ask who is listening. A newcomer can imagine waiting for one word before processing the next. A specialist may already know that recurrent models link neighboring positions in sequence. Start with the missing piece. Both openings lead to the training bottleneck in Attention Is All You Need."
+        }
+      ]
+    },
+    "book-reader-questions--step-1--n0": {
+      "id": "book-reader-questions--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "During training, self-attention lets the model compare positions in parallel. Once readers understand why waiting matters, they have a reason to learn the name of the method. This explanation concerns training, not the order in which a decoder generates its output."
+        }
+      ]
+    },
+    "book-reader-questions--step-2--n0": {
+      "id": "book-reader-questions--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "If the question is about training time, give a duration with its conditions. Vaswani and colleagues report 3.5 days for their big models on a machine with eight NVIDIA P100 GPUs. A translation quality score alone would leave our question unanswered."
+        }
+      ]
+    },
+    "book-reader-questions--step-3--n0": {
+      "id": "book-reader-questions--step-3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The time describes one setup. To claim a speedup, time a baseline on the same hardware with comparable data and a matching quality target. Plan the rest of your talk around the problem, relevant prior work, the change in the method, its test and the boundary of the result."
+        }
+      ]
+    },
+    "book-canvas--step-0--n0": {
+      "id": "book-canvas--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Set the title and the figure inside the same side margins. Six percent of the frame width is a useful starting point for this kit."
+        }
+      ]
+    },
+    "book-canvas--step-1--n0": {
+      "id": "book-canvas--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Bring the revision into the same columns as the draft. Align labels to the left and use a common right edge for the durations. The audience should be able to compare the two without searching."
+        }
+      ]
+    },
+    "book-canvas--step-2--n0": {
+      "id": "book-canvas--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The draft waits 200 milliseconds before a 440 millisecond move. That exceeds our half-second budget. Highlight the revision that starts immediately. Proximity and a common baseline group the label with its duration. Extra dividing lines would compete with the highlight."
+        }
+      ]
+    },
+    "book-canvas--step-3--n0": {
+      "id": "book-canvas--step-3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Turn on the caption guide. Keep all content in the upper 88% of the frame. Leave the lower 12% clear for captions, even as labels move."
+        }
+      ]
+    },
+    "book-type-roles--step-0--n0": {
+      "id": "book-type-roles--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start with the decision in the heading. Use a smaller sentence to explain what the reader should do. The miniature on the left shows the hierarchy. The settings at right are starting points for a full slide."
+        }
+      ]
+    },
+    "book-type-roles--step-1--n0": {
+      "id": "book-type-roles--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Mark the duration inside the code. Keep the number and its unit together. The blue accent draws attention to a detail the reader can verify."
+        }
+      ]
+    },
+    "book-type-roles--step-2--n0": {
+      "id": "book-type-roles--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "This guide uses Hanken Grotesk for titles and IBM Plex Sans for text. Use IBM Plex Mono for code and Source Serif 4 for a direct quotation. Most slides need only the first two."
+        }
+      ]
+    },
+    "book-type-roles--step-3--n0": {
+      "id": "book-type-roles--step-3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Color should help readers locate the decision. Leave enough space between groups that their order remains clear without separators. Keep explanations close to the example. Never use a Markdown quotation bar beside prose. Check that direct labels still work without color."
+        }
+      ]
+    },
+    "book-attention-tile--step-0--n0": {
+      "id": "book-attention-tile--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "For long inputs, attention produces many scores comparing positions. Moving those scores between main memory and the chip costs time. Use a full diagram to locate the problem. Inspect one stage per click, then restore the full path so the audience can explain the change."
+        }
+      ]
+    },
+    "book-attention-tile--step-1--n0": {
+      "id": "book-attention-tile--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "High-bandwidth memory holds the keys and values. Copy a small block of each to on-chip SRAM. The other stages shrink to leave room for this step, so readers can still see what comes next."
+        }
+      ]
+    },
+    "book-attention-tile--step-2--n0": {
+      "id": "book-attention-tile--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Multiply a query block by the transposed key block. The drawing shows the unscaled product. Only this small score tile needs to fit beside the data on chip."
+        }
+      ]
+    },
+    "book-attention-tile--step-3--n0": {
+      "id": "book-attention-tile--step-3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Softmax turns scores into weights for the values. Track the running maximum and normalization sum so contributions from different blocks combine correctly. The output can change as each block arrives."
+        }
+      ]
+    },
+    "book-attention-tile--step-4--n0": {
+      "id": "book-attention-tile--step-4--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Restore the same drawings to their original sizes. The complete path now answers the opening question. Computing and using one tile at a time avoids writing the full attention score matrix to main memory."
+        }
+      ]
+    },
+    "book-depth--step-0--n0": {
+      "id": "book-depth--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to the opening puzzle. He and colleagues compared plain and residual networks at the same depths. Each shortcut lets a signal bypass a group of layers. In Table 2, top-1 error is the share of images where the first prediction was wrong. For the 18-layer pair, the difference is tiny."
+        }
+      ]
+    },
+    "book-depth--step-1--n0": {
+      "id": "book-depth--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Move the focus to 34 layers. Keep a common zero so that the change is easy to judge. On the same ImageNet validation images, the plain model has 28.54 percent error. With shortcuts, the residual model has 25.03 percent. The gap is 3.51 percentage points."
+        }
+      ]
+    },
+    "book-depth--step-2--n0": {
+      "id": "book-depth--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now read down the columns. D3 connects the two tested depths for each model. The plain network has higher error at 34 layers. The residual network has lower error. The lines only connect the two measured depths."
+        }
+      ]
+    },
+    "book-depth--step-3--n0": {
+      "id": "book-depth--step-3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Read across both rows. The distance between the paired dots represents the difference at that depth. The 3.51 percentage point reduction belongs to the 34-layer models. The reduction at 18 layers is only 0.06 points."
+        }
+      ]
+    },
+    "book-ray-pixel--step-0--n0": {
+      "id": "book-ray-pixel--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "NeRF learns a scene from photographs. To show how it creates an image from a new viewpoint, choose one empty pixel. A ray from the camera through that pixel identifies the locations the model needs to sample. Keep that ray visible as you build the explanation."
+        }
+      ]
+    },
+    "book-ray-pixel--step-1--n0": {
+      "id": "book-ray-pixel--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Each query to the radiance field returns a density and a color for the viewing direction. Three positions are enough to illustrate this operation."
+        }
+      ]
+    },
+    "book-ray-pixel--step-2--n0": {
+      "id": "book-ray-pixel--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The contribution at a sample depends on how much light reaches that position and how opaque its interval is. The colored strips illustrate different weights, without reporting measured values."
+        }
+      ]
+    },
+    "book-ray-pixel--step-3--n0": {
+      "id": "book-ray-pixel--step-3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Bring the colored contributions into the chosen pixel. Its location stays fixed. Repeating the operation for the other rays produces the view."
+        }
+      ]
+    },
+    "book-brief-review--step-0--n0": {
+      "id": "book-brief-review--step-0--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The new lab member understands error rates. Start the brief with the question they can answer from the plain networks. Why did the deeper model do worse? If the first slide only names the shortcut, the draft still skips the motivation."
+        }
+      ]
+    },
+    "book-brief-review--step-1--n0": {
+      "id": "book-brief-review--step-1--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now show the two models at 34 layers. The shortcut carries the input around the learned branch. At the same depth, the model with shortcuts makes fewer errors. Use this comparison to explain why the proposed design deserves attention."
+        }
+      ]
+    },
+    "book-brief-review--step-2--n0": {
+      "id": "book-brief-review--step-2--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Test the same claim at 18 layers. Keep the original table in view and move the focus to the other row. The difference between 27.94 and 27.88 is just 0.06 percentage points. A reader can now tell that the size of the change depends on depth."
+        }
+      ]
+    },
+    "book-brief-review--step-3--n0": {
+      "id": "book-brief-review--step-3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Rewind one step and return to the 34-layer row. The same focus should move once and settle within half a second. Subtract 25.03 from 28.54 to check the difference of 3.51 percentage points. Can the reader explain the original problem, how the shortcut works and what these two comparisons show?"
         }
       ]
     }
@@ -1950,16 +1950,16 @@
       },
       "states": [
         {
-          "id": "inspect-our-first-draft",
-          "title": "Inspect our first draft"
+          "id": "read-the-agent-draft",
+          "title": "Read the agent draft"
         },
         {
-          "id": "look-across-pages",
-          "title": "Look across pages"
+          "id": "give-the-reader-a-reason-to-care",
+          "title": "Give the reader a reason to care"
         },
         {
-          "id": "give-the-agent-a-check",
-          "title": "Give the agent a check"
+          "id": "use-this-guide-as-a-worked-example",
+          "title": "Use this guide as a worked example"
         }
       ],
       "data": {
@@ -1978,7 +1978,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Earlier drafts of this guide used an oversized page icon and repeated the same split layout and fade. The revised guide pairs each skill rule with a worked example and a visible check."
+                  "value": "An example draft introduces a ResNet shortcut before explaining the problem. For plain ImageNet models, top-1 error rose from 27.94% at 18 layers to 28.54% at 34. The guide starts with this puzzle and returns to it at review."
                 }
               ]
             }
@@ -2049,20 +2049,20 @@
       },
       "states": [
         {
-          "id": "find-the-bottleneck",
-          "title": "Find the bottleneck"
+          "id": "identify-the-missing-context",
+          "title": "Identify the missing context"
         },
         {
-          "id": "name-the-changed-operation",
-          "title": "Name the changed operation"
+          "id": "explain-what-can-change",
+          "title": "Explain what can change"
         },
         {
-          "id": "locate-the-test",
-          "title": "Locate the test"
+          "id": "match-the-test-to-the-problem",
+          "title": "Match the test to the problem"
         },
         {
-          "id": "state-a-limit",
-          "title": "State a limit"
+          "id": "keep-the-claim-within-its-limits",
+          "title": "Keep the claim within its limits"
         }
       ],
       "data": {
@@ -2082,7 +2082,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Attention Is All You Need motivates self-attention, then reports 28.4 BLEU on WMT 2014 English-to-German. The score alone cannot settle generalization to another domain."
+                  "value": "A newcomer asks why each word must wait. An expert asks about parallel training. The same problem, prior work, method, evidence and limits connect both questions in Attention Is All You Need."
                 }
               ]
             }
@@ -2260,8 +2260,8 @@
           "title": "Align the rows"
         },
         {
-          "id": "focus-on-the-change",
-          "title": "Focus on the change"
+          "id": "show-the-timing-fix",
+          "title": "Show the timing fix"
         },
         {
           "id": "check-the-caption-area",
@@ -2467,8 +2467,8 @@
           "title": "Choose a family for each role"
         },
         {
-          "id": "remove-visual-noise",
-          "title": "Remove visual noise"
+          "id": "use-color-sparingly",
+          "title": "Use color sparingly"
         }
       ],
       "data": {
@@ -2559,8 +2559,8 @@
       },
       "states": [
         {
-          "id": "show-the-complete-path",
-          "title": "Show the complete path"
+          "id": "show-the-cost-first",
+          "title": "Show the cost first"
         },
         {
           "id": "load-one-block",
@@ -2668,12 +2668,12 @@
       },
       "states": [
         {
-          "id": "compare-18-layers",
-          "title": "Compare 18 layers"
+          "id": "start-at-the-shallower-depth",
+          "title": "Start at the shallower depth"
         },
         {
-          "id": "compare-34-layers",
-          "title": "Compare 34 layers"
+          "id": "change-depth-on-a-fixed-scale",
+          "title": "Change depth on a fixed scale"
         },
         {
           "id": "trace-each-model-across-depths",
@@ -2876,8 +2876,8 @@
       },
       "states": [
         {
-          "id": "trace-the-camera-ray",
-          "title": "Trace the camera ray"
+          "id": "start-with-a-missing-pixel",
+          "title": "Start with a missing pixel"
         },
         {
           "id": "sample-the-field",
@@ -3084,20 +3084,20 @@
       },
       "states": [
         {
-          "id": "verify-the-source",
-          "title": "Verify the source"
+          "id": "return-to-the-opening-puzzle",
+          "title": "Return to the opening puzzle"
         },
         {
-          "id": "check-the-first-and-last-frames",
-          "title": "Check the first and last frames"
+          "id": "introduce-the-change",
+          "title": "Introduce the change"
         },
         {
-          "id": "check-every-action",
-          "title": "Check every action"
+          "id": "let-the-reader-check-the-evidence",
+          "title": "Let the reader check the evidence"
         },
         {
-          "id": "try-the-reverse-path",
-          "title": "Try the reverse path"
+          "id": "rehearse-in-both-directions",
+          "title": "Rehearse in both directions"
         }
       ],
       "data": {
@@ -3117,7 +3117,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A sample instruction requests the thirty-four-layer comparison from Table 2. Review the source, density, single-click action and rewind."
+                  "value": "A new lab member checks the agent’s story against the ImageNet table. The plain column reveals the puzzle. Two comparisons at equal depth show how the benefit of shortcuts changes."
                 }
               ]
             }
@@ -6806,7 +6806,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Three gallery examples cover tracing a path, plotting a line and exploring a 3D cluster. The GSAP path becomes the identity shortcut from x to addition in a residual block. Replay checks the sum before activation."
+                  "value": "Three gallery examples cover tracing a path, plotting a line and exploring a 3D cluster. A GSAP stroke carries x around the residual branch. If F(x) is zero, the sum preserves x before activation."
                 }
               ]
             }

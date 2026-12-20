@@ -1,6 +1,6 @@
 # Designing research slides with AI agents
 
-[Open the 14-slide tutorial](index.pmd). An agent can read a design skill and still draw an oversized icon or repeat a layout. The first slide shows two mistakes from this guide’s earlier drafts. The rest of the guide teaches you to describe a decision, demonstrate the edit and check the result on screen.
+[Open the 14-slide tutorial](index.pmd). An agent can follow a design skill and still leave out the question that makes a paper worth reading. Try explaining ResNet to a new lab member who understands error rates. Would they know why the network needs a shortcut? The guide starts with that gap, shows how to plan and illustrate a talk, and ends by asking the reader to explain the result.
 
 | Slides | What you do | Worked example |
 | --- | --- | --- |
@@ -31,11 +31,14 @@ Slide 10 shows all four steps on one canvas.
 3. **Draw** the [residual block](scenes/shortcut.ts). Replace the gallery tree with the input, learned branch and addition. Borrow the path operation and assign one 440 ms click to the shortcut.
 4. **Check** the endpoints and the order of operations against the source. The inputs meet before the activation. Rewind, advance and pause halfway. The path should shorten or extend while its endpoints stay fixed.
 
-## Review both the slide and its neighbors
+## Review a draft from the reader’s seat
 
-Use the upper 88% for content. Keep the lower 12% clear for captions, including during motion. Check the smallest meaningful feature at presentation size. If labels merge, isolate the relevant region. If an oversized icon leaves no room for the example and its explanation, reduce it and show it in use.
-
-Never repeat the same layout or animation on consecutive slides. Slide 13 shows the problem and the correction together. Change the reading task while preserving the object, its name and its meaning. Do not use Markdown block quotes or vertical rules beside prose. Keep a plain sentence close to its subject.
+1. **Name the audience.** Write down what they know and the first inference they might miss. Start with the problem they can recognize. Slide 2 gives a newcomer and a specialist different openings to the same story.
+2. **Follow the argument.** What did previous work leave unresolved? Which part of the new design addresses it? What does the experiment establish, and where does the evidence stop? A training time alone cannot establish a speedup.
+3. **Read without narration.** Pause at the first frame and name the question. At each click, point to what changed and explain why. At the final frame, check that the evidence and the answer are still legible together. If one oversized symbol fills the slide, show it in use alongside the explanation.
+4. **Check the canvas.** Use the upper 88% for content and keep the lower 12% clear for captions throughout the move. Check the smallest meaningful detail at presentation size. Crop to a useful region when labels merge. Use alignment, weight and spacing for groups. Reserve lines for information such as axes, connections and alignment guides. Omit corner branding, Markdown block quotes and vertical rules beside prose.
+5. **Watch neighboring slides in sequence.** Never repeat the same layout or animation on consecutive slides. Slide 13 demonstrates the problem and the correction together. Change the reading task while preserving the object, its name and its meaning.
+6. **Replay the proof.** Go back one step and advance again. Check the same focus, numbers and labels at both stops. Ask the reader to explain the problem, the proposed change and the evidence in their own words.
 
 ## Link the chart to its source
 

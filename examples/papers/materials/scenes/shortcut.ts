@@ -3,7 +3,7 @@ import { teach } from './teach.ts'
 const ink = 'var(--c-ink)', muted = 'var(--c-muted)', blue = 'var(--c-accent)'
 const soft = 'var(--c-accent-soft)', rule = 'var(--c-line-strong)', paper = 'var(--c-surface)'
 
-export default teach((_p, { beat, txt, arrow, box, line }) => {
+export default teach((_p, { beat, txt, arrow, box }) => {
   const dot = (x:number,y:number,r:number,color=blue) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`
   const path = (d:string,color=blue,width=5) =>
@@ -47,15 +47,15 @@ export default teach((_p, { beat, txt, arrow, box, line }) => {
   const route = steps.map((s,i)=>label(8+i*257,33,s,23,ink,680) +
     (i<3 ? arrow(217+i*257,25,248+i*257,25) : '')).join('')
   return `<g class="workshop" style="--pick:1">
-    ${route}${line(5,60,995,60,rule,1.5)}
+    ${route}
     <g style="opacity:var(--pick)">${box(5,72,304,90,soft,9)}</g>
     <g class="library">${gallery}</g>
     <g transform="translate(500 406)">
       <g style="transform:scale(calc(.1 + .9 * var(--pick)));opacity:var(--pick)">
         <g transform="translate(-500 -406)">
-        ${label(7,213,'Which path carries x',25,ink,710)}
-        ${label(7,243,'unchanged to the sum?',25,ink,710)}
-        ${label(7,283,'Trace the shortcut in GSAP.',22,muted,520)}
+        ${label(7,213,'How can the input x',25,ink,710)}
+        ${label(7,243,'bypass the layers F(x)?',25,ink,710)}
+        ${label(7,283,'Trace x to the sum in GSAP.',22,muted,520)}
         ${label(7,311,'Keep both endpoints fixed.',22,muted,520)}
         ${dot(393,275,27,soft)}${txt(393,284,'x',28,blue,680)}
         ${arrow(422,275,507,275,muted)}${box(520,242,127,66,paper,6,rule)}${txt(584,284,'F(x)',27,ink,680)}
@@ -64,9 +64,8 @@ export default teach((_p, { beat, txt, arrow, box, line }) => {
           stroke="${blue}" stroke-width="6" fill="none" stroke-linecap="round"/>
         <g class="check">
           ${arrow(791,275,840,275,muted)}${txt(919,284,'F(x) + x',27,ink,690)}
-          ${line(6,339,991,339,rule,1.5)}
-          ${label(7,386,'Fig. 2',22,blue,690)}${label(82,386,'Add x before the ReLU activation.',22)}
-          ${label(513,386,'Replay',22,blue,690)}${label(605,386,'Rewind. Trace x to + in 440 ms.',22)}
+          ${label(7,366,'If the layers learn F(x) = 0, the sum preserves x.',24,blue,690)}
+          ${label(7,401,'Check Fig. 2, then rewind. Does the path reach the plus sign in 440 ms?',22,ink,560)}
         </g>
         </g>
       </g>

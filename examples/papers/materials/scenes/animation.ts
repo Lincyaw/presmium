@@ -42,7 +42,7 @@ export default teach((p, { txt, box, line, arrow, beat }) => {
           + line(525, 61, 930, 61, quiet, 4) + txt(525, 158, '440 ms', 23, blue)
           + txt(930, 158, 'Next click', 21) + txt(728, 101, 'Time to read', 22, quiet))
         + row(1, 'identity', 'Where did it go?', 'Carry the object', 'one-dot',
-          line(12, 182, 988, 182, grid, 2) + left(16, 214, 'Question', 22, quiet)
+          left(16, 214, 'Question', 22, quiet)
           + left(310, 214, 'Action', 22, quiet) + left(807, 214, 'Gallery', 22, quiet)
           + dashed(line(572, 256, 743, 256, quiet))
           + `<g style="transform-box:fill-box;transform:translateX(calc(var(--remaining) * ${-171 / 28 * 100}%))">${dot(743, 256, 14)}</g>`)
@@ -79,8 +79,7 @@ export default teach((p, { txt, box, line, arrow, beat }) => {
           const y = Math.floor(i / 6)
           return box(768 + x * 39, 51 + y * 39, 36, 36, i === 14 ? paper : image[y]![x] === 'x' ? tint : grid, 3, i === 14 ? blue : 'none')
         }).join('')
-        + line(13, 264, 987, 264, grid, 2)
-        + left(19, 307, 'What reaches the pixel?', 26, ink, 660)
+        + left(19, 307, 'Which colors reach this pixel?', 26, ink, 660)
         + group('sample', left(19, 347, 'Each sample gives a color and a density.', 22))
         + `<g class="weights" style="--remaining:0">
             ${left(19, 380, 'Visibility and opacity set its weight.', 22)}

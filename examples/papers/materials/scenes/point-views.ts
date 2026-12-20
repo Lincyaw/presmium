@@ -27,7 +27,8 @@ function table() {
   return `${text(4,31,'Illustrative cluster centers',26,ink,720)}
     <g style="opacity:calc(1 - var(--measure))">${focusFrame(column(0))}</g>
     <g style="opacity:calc(var(--orbit) - var(--measure))">${focusFrame(column(1))}</g>
-    <g style="transform:translateX(calc(100px * var(--vertical)));--progress:var(--measure)">
+    <g style="transform:translateX(calc(100px * var(--vertical)));--progress:var(--measure);
+      stroke-opacity:calc(.55 + .45 * cos((var(--vertical) + var(--measure)) * 1turn))">
       ${focusFrame(column(1),column(1,163))}
     </g>
     ${text(8,94,'Cluster',22,muted)}

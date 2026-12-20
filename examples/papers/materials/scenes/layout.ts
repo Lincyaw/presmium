@@ -18,20 +18,23 @@ export default teach(({ variant }, { beat, txt, line, box, arrow }) => {
     const row = (y: number, name: string, duration: string) =>
       symbol('slide',255,y,44) + copy(309,y+9,name,25,ink,620) + txt(556,y+9,duration,27,ink,710,'end')
     const notes = [
-      ['01','Start with the edges','Start with 6% side margins.','Align the title and the figure.'],
+      ['01','Start with the edges','Try 6% side margins.','Align the title and the figure.'],
       ['02','Give each column a job','Left-align the labels.','Right-align durations.'],
       ['03','Leave room for captions','Use the upper 88% for content.','Keep the bottom 12% clear.']
     ]
     beat(0,'.guides',{opacity:0})
     beat(1,'.align',{x:36,opacity:0})
-    beat(2,'.band',{y:-82,opacity:0.15})
+    beat(2,'.band',{'--shift':0})
     beat(3,'.caption',{opacity:0,y:18})
     return box(6,22,640,360,surface,3,edge) +
       copy(47,83,'Does each click finish within 500 ms?',30,ink,730) +
       symbol('check',113,176,73,accent) + txt(113,251,'Timing',26,ink,670) +
-      group('band',box(220,214,365,63,soft,6)) +
+      `<g class="band" style="--shift:1">
+        <g style="transform:translateY(calc(-82px + 82px * var(--shift)))">${box(220,214,365,63,soft,6)}</g>
+        <g style="opacity:var(--shift)">${txt(326,316,'Remove the 200 ms delay.',22,accent,620)}</g>
+      </g>` +
       row(163,'Draft','640 ms') + group('align',row(245,'Revision','440 ms')) +
-      group('guides',guide(45)+guide(607)+line(46,109,605,109,edge,1.5)) +
+      group('guides',guide(45)+guide(607)) +
       group('caption',box(7,339,638,42,soft,0)+txt(326,367,'Caption area',21,accent,580)) +
       notes.map(([n,title,a,b],i)=>{
         const y=61+i*126
@@ -66,7 +69,7 @@ export default teach(({ variant }, { beat, txt, line, box, arrow }) => {
           line(x-26,y+10,x+9,y,accent,2)+box(x+9,y-31,74,62,soft,4)+txt(x+46,y+7,'+2',19,accent),
       ][i]!
       const opacity = ['1','var(--second)','var(--third)'][i%3]
-      return `<g style="opacity:${opacity}">` + txt(x,y-57,name!,24,ink,720) + box(x-101,y-46,202,92,surface,4,edge) +
+      return `<g style="opacity:${opacity}">` + txt(x,y-57,name!,24,ink,720) + box(x-101,y-46,202,92,'var(--c-sunk)',8) +
         thumbnail + txt(x,y+77,why!,22,ink) + txt(x,y+106,q!,21,muted,500) + '</g>'
     }).join('')+'</g></g>'
   }
@@ -74,7 +77,7 @@ export default teach(({ variant }, { beat, txt, line, box, arrow }) => {
     const xs=[278,561,844]
     const names=['Problem','Method','Check']
     const verbs=['Measure the delay','Follow the draft','Compare durations']
-    const panel=(x:number,y:number)=>box(x-117,y-66,234,132,surface,5,edge)
+    const panel=(x:number,y:number)=>box(x-117,y-66,234,132,'var(--c-sunk)',8)
     const draft=xs.map((x,i)=>panel(x,103)+txt(x,24,names[i]!,23,ink,700)+
       symbol('agent',x-61,103,59,muted)+[83,103,123].map((y,j)=>line(x-3,y,x+84-j*9,y,edge,9)).join('')).join('')
     const revised=xs.map((x,i)=>`<g class="edit${i}" style="--done:1">` + panel(x,276)+
@@ -86,7 +89,7 @@ export default teach(({ variant }, { beat, txt, line, box, arrow }) => {
     beat(0,'.repeated',{opacity:0.2})
     xs.forEach((_,i)=>beat(i+1,'.edit'+i,{'--done':0,opacity:0}))
     return copy(4,88,'Avoid',25,'var(--pm-color-danger)',710)+copy(4,122,'Same fade',21)+
-      group('repeated',draft) + line(4,190,986,190,'var(--c-line)',2)+
+      group('repeated',draft) +
       group('edit0',copy(4,271,'Use',25,accent,710)+copy(4,305,'A new task',21))+revised
   }
   throw new Error('Unknown layout lesson')

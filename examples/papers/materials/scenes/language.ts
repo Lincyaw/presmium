@@ -2,7 +2,6 @@ import { symbol } from './symbols.ts'
 import { teach } from './teach.ts'
 
 const ink = 'var(--c-ink)', muted = 'var(--c-muted)', accent = 'var(--c-accent)'
-const edge = 'var(--c-line-strong)'
 
 export default teach((p, { txt, line, box, arrow, beat }) => {
   const body = (x: number, y: number, value: string, size = 22, color = muted, weight = 500) =>
@@ -15,7 +14,7 @@ export default teach((p, { txt, line, box, arrow, beat }) => {
       line(339,62+i*24,531,62+i*24,'var(--c-line-strong)',1)).join('')
     const source = body(6,29,'1   Identify the object',25,ink,710) +
       box(6,60,267,195,'var(--c-sunk)',9) +
-      body(25,104,'Source paper',25,ink,720) + line(25,123,249,123,edge,2) +
+      body(25,104,'Source paper',25,ink,720) +
       box(24,143,63,18,accent,2) + line(25,185,241,185,muted,6) + line(25,208,185,208,muted,6) +
       group('source',body(7,297,'Keep the page silhouette.',22,ink,580) + body(7,327,'Omit the body text.'))
     const grid = body(326,29,'2   Draw on a 64-unit grid',25,ink,710) + lattice +
@@ -30,7 +29,6 @@ export default teach((p, { txt, line, box, arrow, beat }) => {
       group('detail',body(326,327,'Two strokes stand in for text.'))
     const small =
       symbol('skill',718,104,50,muted) + body(763,112,'Design skill',23,ink,620) +
-      line(686,148,989,148,'var(--c-line)',2) +
       symbol('brief',718,193,50,accent) + body(763,201,'Source paper',23,accent,620) +
       body(681,297,'Can you tell them apart?',22,ink,600) + body(681,327,'If lines merge, drop one.')
     beat(0,'.source',{opacity:0,y:15})
@@ -38,7 +36,7 @@ export default teach((p, { txt, line, box, arrow, beat }) => {
     beat(2,'.sample',{x:-24,opacity:0})
     return source + grid + arrow(283,158,319,158) +
       group('sample',body(681,29,'3   Test it in context',25,ink,710) + small + arrow(622,158,659,158) +
-      line(6,357,992,357,'var(--c-line)',2) + body(6,396,'One stroke style across the set',22,ink,650) +
+      body(6,396,'One stroke style across the set',22,ink,650) +
       (['agent','slide','check'] as const).map((kind,i)=>symbol(kind,434+i*189,385,43,accent) +
         body(470+i*189,393,['Agent','Draft','Review'][i]!,22,ink)).join(''))
   }

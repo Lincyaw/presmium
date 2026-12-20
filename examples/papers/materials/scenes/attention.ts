@@ -12,7 +12,7 @@ export default teach((_p, { txt, box, line, arrow, beat }) => {
       [soft,accent,rule,soft,paper,muted,accent][i%7],3)).join('')
   const stages = [
     ['Load a block',
-      txt(-74,-52,'HBM',22,muted) + txt(84,-52,'SRAM',22,muted) +
+      txt(-74,-52,'Main memory',20,muted) + txt(84,-52,'On chip',20,muted) +
       Array.from({length:3},(_,i)=>box(-126,-35+34*i,104,30,i===1?soft:paper,3,i===1?accent:rule)).join('') +
       txt(-74,21,'K, V',21,accent,680) + arrow(-10,14,28,14) + box(40,-35,88,98,'var(--c-sunk)',6) +
       txt(84,4,'K',23,accent,670) + txt(84,46,'V',23,accent,670)],
@@ -20,8 +20,8 @@ export default teach((_p, { txt, box, line, arrow, beat }) => {
       tile(-98,-34,'Q') + tile(-98,35,'K',true) + line(-67,-34,-43,-34,muted) +
       line(-67,35,-43,35,muted) + line(-43,-34,-43,35,muted) + arrow(-43,0,-2,0) +
       scores(62,-10) + txt(62,65,'QKᵀ',23,ink,650)],
-    ['Update the output',
-      `<g transform="translate(-89 -36) scale(.71)">${scores(0,0)}</g>` + tile(-89,35,'V',true) +
+    ['Weight the values',
+      txt(-89,-29,'Weights',20,ink,670) + tile(-89,35,'V',true) +
       line(-48,-35,-24,-35,muted) + line(-59,35,-24,35,muted) + line(-24,-35,-24,35,muted) +
       arrow(-24,0,27,0) + tile(74,0,'O',true) + txt(74,64,'Output',22,ink,610)],
   ] as const
@@ -43,26 +43,28 @@ export default teach((_p, { txt, box, line, arrow, beat }) => {
       </g>
     </g>`).join('')
   const notes = [
-    ['What moves between the two memories?',
-      'Follow a block of keys and values from main memory to the output.'],
-    ['Copy only the keys and values you need.',
+    ['Why is attention slow on long sequences?',
+      'Copying every score to main memory is costly. Follow one block instead.'],
+    ['Load keys (K) and values (V) in small blocks.',
       'A small block fits in fast on-chip memory (SRAM). The rest stays in main memory (HBM).'],
-    ['Compare the queries with this block of keys.',
-      'The query block Q and key block K produce a small tile of scores in SRAM.'],
-    ['Combine the scores with the values.',
-      'Update the running output and its normalization as each new block arrives.'],
-    ['Why does tiling save memory traffic?',
-      'Each score tile stays on chip. The full score matrix never travels to main memory.'],
+    ['Which keys match each query (Q)?',
+      'Multiply Q by the transposed keys to get a small set of scores on the chip.'],
+    ['Turn the scores into weights with softmax.',
+      'Use the weights to combine values (V). Update the output (O) with each block.'],
+    ['How does this reduce data movement?',
+      'Using each block on chip avoids writing and rereading the full score matrix.'],
   ] as const
   return `<g class="pathway" style="${stops.map(s=>'--'+s+':1').join(';')};
       --first:calc(var(--load) - var(--compute));--second:calc(var(--compute) - var(--update));
       --third:calc(var(--update) - var(--return));--active:calc(var(--load) - var(--return));opacity:var(--overview)">
     ${drawings}
+    <g style="opacity:calc(1 - var(--active))">
+      ${txt(500,272,'Q = query       K = key       V = value       O = output',21,muted,550)}
+    </g>
     <g style="opacity:calc(1 - .75 * var(--active))">
       <g style="transform:translateX(calc(180px * var(--first) - 60px * var(--active)))">${arrow(313,160,353,160)}</g>
       <g style="transform:translateX(calc(60px * var(--active) - 180px * var(--third)))">${arrow(647,160,687,160)}</g>
     </g>
-    ${line(6,283,994,283,rule,1.6)}
     <svg y="290" width="1000" height="120" overflow="hidden">
       <g style="transform:translateY(calc(-120px * (var(--load) + var(--compute) + var(--update) + var(--return))))">
         ${notes.map(([title,detail],i)=>txt(500,43+120*i,title,27,accent,720) +

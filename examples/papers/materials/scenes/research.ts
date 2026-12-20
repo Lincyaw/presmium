@@ -2,16 +2,11 @@ import { d3Scene } from '@lincyaw/addon-motion/scene'
 import { focusFrame } from '../../kit/focus.ts'
 import { dumbbell } from '../../kit/templates/dumbbell.ts'
 import { barLayers } from '../../kit/templates/echarts.ts'
+import { data, gap } from './resnet.ts'
 import { lessonFrame, type Lesson } from './teach.ts'
 
 const ink = 'var(--c-ink)', muted = 'var(--c-muted)', accent = 'var(--c-accent)'
 const rule = 'var(--c-line-strong)'
-// He et al., Table 2. Every view uses these same measurements.
-const data = [
-  {label:'18 layers', first:27.94, second:27.88},
-  {label:'34 layers', first:28.54, second:25.03},
-]
-const gap = (index:number) => (data[index]!.first - data[index]!.second).toFixed(2)
 const text = (x:number,y:number,value:string,size=22,color=ink,weight=560,anchor='start') =>
   `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${value}</text>`
 
@@ -50,11 +45,10 @@ export default d3Scene(({root,d3,parameters,durations,at}) => {
       text([16,278,426][j]!,176+63*i,s,23,ink,610,j?'end':'start')).join('')).join('')
   const el = lessonFrame(root,parameters as unknown as Lesson,`
     ${text(6,30,'ImageNet validation',25,ink,720)}
-    ${text(6,70,'Top-1 error (%)   ·   lower is better',22,muted)}
+    ${text(6,70,'Wrong first predictions (%)',22,muted)}
     <g class="active-row">${focusFrame(targets[0]!)}</g>${table}
-    <path d="M5 302H445" stroke="${rule}" stroke-width="1.5"/>
-    ${text(7,347,'He et al. (2016) · Table 2',23,ink,710)}
-    ${text(7,387,'10-crop evaluation at two depths',22,muted)}
+    ${text(7,347,'Lower error is better.',23,ink,710)}
+    ${text(7,387,'10 crops per image · He et al., Table 2',22,muted)}
     <svg x="507" width="493" height="410" overflow="hidden">
       <g class="charts">${views.map(([heading,drawing,main,detail],i)=>`
         <g transform="translate(0 ${i*410})">

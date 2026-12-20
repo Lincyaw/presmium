@@ -1,40 +1,42 @@
+import { focusFrame } from '../../kit/focus.ts'
+import { data, gap } from './resnet.ts'
 import { symbol } from './symbols.ts'
 import { teach } from './teach.ts'
 
-const ink = 'var(--c-ink)', accent = 'var(--c-accent)'
-const edge = 'var(--c-line-strong)'
+const ink = 'var(--c-ink)', muted = 'var(--c-muted)', accent = 'var(--c-accent)'
 
-export default teach(({ variant }, { txt, line, box, beat }) => {
-  const label = (x:number,y:number,title:string,size=23,color=ink,weight=550) =>
-    txt(x,y,title,size,color,weight,'start')
-  if (variant === 'brief-review') {
-    const items = [
-      ['Source','Can I locate every reported value?'],
-      ['Density','Can I read both rows beside the chart?'],
-      ['Motion','Does each click change one thing?'],
-      ['Playback','Can I rewind without a jump?'],
-    ]
-    beat(0,'.source',{opacity:0,y:15})
-    beat(1,'.density',{y:14,opacity:0})
-    beat(2,'.motion',{y:14,opacity:0})
-    beat(3,'.playback',{scale:0.9,transformOrigin:'center',opacity:0})
-    return symbol('agent',31,35,56,accent)+label(83,44,'What to give the agent',28,ink,720)+
-      symbol('check',555,35,56,accent)+label(603,44,'How to review the draft',28,ink,720)+
-      box(7,87,468,304,'var(--c-sunk)',8) +
-      label(34,130,'Explain the 34-layer result.',25,ink,700) +
-      label(34,178,'Use Table 2 from the ResNet paper.',22)+
-      '<g class="density">' + label(34,216,'Keep both rows beside the chart.',22) +
-      label(34,247,'Use the same scale for both models.',22) + '</g>' +
-      '<g class="motion">' + label(34,286,'Add one bar per click. Show the gap',22)+
-      label(34,317,'once both bars are visible.',22) + '</g>' +
-      '<g class="playback">' + label(34,369,'Rewind and check the source row.',21,accent,650) + '</g>' +
-      items.map(([name,question],i)=>{
-        const y = 108+i*80
-        return `<g class="${name!.toLowerCase()}">`+line(527,y-25,990,y-25,edge,1.3)+label(534,y+5,name!,22,accent,650)+
-          label(534,y+38,question!,22,ink,520) +
-          `<path d="M947 ${y-4}l9 9 17-19" fill="none"
-            stroke="var(--pm-color-ok)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>`
-      }).join('')
-  }
-  throw new Error('Unknown review lesson')
+export default teach((_p, { txt, box, beat }) => {
+  const label = (x:number,y:number,value:string,size=22,color=ink,weight=540) =>
+    txt(x,y,value,size,color,weight,'start')
+  const checks = [
+    ['Can they name the puzzle?', `Error rises from ${data[0]!.first}% to ${data[1]!.first}%.`],
+    ['What changes at 34 layers?', `Shortcuts bring the error down to ${data[1]!.second}%.`],
+    ['How much do shortcuts help at 18 layers?', `The gap is just ${gap(0)} percentage points.`],
+    ['Does the gap widen at 34 layers?', `${data[1]!.first} − ${data[1]!.second} = ${gap(1)} percentage points.`],
+  ] as const
+  const prompts = checks.map(([question,answer],i)=>{
+    const y = 102 + 83*i
+    beat(i,'.review',{['--stop'+i]:0})
+    return `<g style="opacity:var(--stop${i});transform:translateY(calc(13px - 13px * var(--stop${i})))">
+      ${label(546,y,question,22,ink,700)}
+      ${label(546,y+33,answer,21,muted,510)}
+    </g>`
+  }).join('')
+  // Start on the plain column, switch to a matched pair, then revisit the two depths.
+  const table = [['Depth','Plain','ResNet'], ...data.map(r=>[r.label,r.first.toFixed(2),r.second.toFixed(2)])]
+    .map((row,i)=>row.map((v,j)=>txt([25,298,471][j]!,245+56*i,v,22,i?ink:muted,615,j?'end':'start')).join('')).join('')
+  return `<g class="review" style="--stop0:1;--stop1:1;--stop2:1;--stop3:1">
+    ${symbol('agent',29,30,53,accent)}${label(77,40,'A brief for the agent',27,ink,720)}
+    ${symbol('check',568,30,51,accent)}${label(614,40,'What the reader can check',26,ink,720)}
+    ${box(4,66,498,100,'var(--c-sunk)',10)}
+    ${label(24,104,'Show when extra layers hurt accuracy.',22,ink,620)}
+    ${label(24,140,'Keep the table. Move the focus once per click.',21)}
+    ${label(9,206,'ImageNet error (%) · He et al., Table 2',21,muted,610)}
+    <g style="--progress:var(--stop1);opacity:var(--stop0);
+      stroke-opacity:calc(.55 + .45 * cos((var(--stop1) + var(--stop2) + var(--stop3)) * 1turn));
+      transform:translateY(calc(56px * (var(--stop3) - var(--stop2))))">
+      ${focusFrame({x:199,y:261,width:124,height:112},{x:5,y:321,width:491,height:54})}
+    </g>
+    ${table}${prompts}
+  </g>`
 })
