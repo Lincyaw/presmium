@@ -9,14 +9,14 @@ interface Funnel {
 }
 
 // pool → filter. The width of each solid section encodes count relative to the original pool.
-export default stage<Funnel>(({ stages, keptLabel, removedLabel }, { draw, a, tl, T, D }) => {
+export default stage<Funnel>(({ stages, keptLabel, removedLabel }, { draw, beat }) => {
   if (stages.some(({ count }, i) => i > 0 && count > stages[i - 1]!.count)) throw new RangeError('funnel counts must not increase')
   const total = stages[0]!.count
   const inset = (count: number) => total ? (1 - count / total) * 50 : 50
   const rows = stages.map(({ label, count }, i) => {
     const before = stages[Math.max(i - 1, 0)]!.count
     const outer = inset(before), inner = inset(count)
-    return `<div class="level level-${i}">
+    return `<div class="level ${i ? 'filtered' : 'pool'}">
       <span>${escape(label)}</span>
       <div class="slice">
         ${i ? `<div class="join" style="clip-path:polygon(${outer}% 0,${100 - outer}% 0,${100 - inner}% 100%,${inner}% 100%)"></div>` : ''}
@@ -42,16 +42,6 @@ export default stage<Funnel>(({ stages, keptLabel, removedLabel }, { draw, a, tl
     ${rows}
   </div>`)
 
-  a.reveal('.level-0 .band', T(0, 0.02))
-  a.enter('.level-0 b', T(0, 0.15))
-  const slot = 0.8 / (stages.length - 1)
-  stages.slice(1).forEach((_, i) => {
-    const row = `.level-${i + 1}`
-    const start = 0.02 + slot * i
-    const duration = D(1) * slot
-    tl.fromTo(`${row} .slice`, { clipPath: 'inset(-20% 0% 120% 0%)' },
-      { clipPath: 'inset(-20% 0% 0% 0%)', duration: duration * 0.65, ease: 'power2.inOut' }, T(1, start))
-    a.enter(`${row} b`, T(1, start + slot * 0.32), { duration: duration * 0.45 })
-    a.enter(`${row} .part-delta`, T(1, start + slot * 0.55), { from: 'left', duration: duration * 0.45 })
-  })
+  beat(0, '.pool', { autoAlpha: 0, yPercent: -10 })
+  beat(1, '.filtered', { autoAlpha: 0, yPercent: -10 })
 })

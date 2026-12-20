@@ -1,14 +1,14 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { ATOM_CSS, atoms, type Tone } from '../atoms.ts'
+import { ATOM_CSS, type Tone } from '../atoms.ts'
 import { icon } from '../icons.ts'
-import { clock, escape, frame, TYPE } from '../frame.ts'
+import { clicks } from './stage.ts'
+import { escape, frame, TYPE } from '../frame.ts'
 
 // A quote page: a sentence quoted from the paper, its mark and the source line.
 // Parameters: text, source, tone.
 // States: s0 — the quote mark, the text and the source enter.
 
 export default gsapScene(({ root, gsap, at, durations, parameters }) => {
-  const { T } = clock(at, durations)
   const p = (key: string) => String(parameters[key] ?? '')
   const tone = (p('tone') || 'accent') as Tone
 
@@ -26,10 +26,6 @@ export default gsapScene(({ root, gsap, at, durations, parameters }) => {
     </div>`)
 
   const tl = gsap.timeline()
-  const a = atoms(gsap, tl)
-  a.enter('.quote__m', T(0, 0.06), { from: 'scale', duration: 0.4 })
-  a.enter('.quote__t', T(0, 0.16), { from: 'below', duration: 0.5 })
-  if (p('source')) a.enter('.quote__s', T(0, 0.55), { from: 'fade' })
-  tl.set({}, {}, T(1))
+  clicks(tl, at, durations)(0, '.quote', { opacity: 0.35, yPercent: 8 })
   return tl
 })

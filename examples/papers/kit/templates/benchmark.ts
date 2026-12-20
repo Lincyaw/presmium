@@ -11,7 +11,7 @@ interface Benchmark {
 }
 
 // baseline → comparison. Rows stay in authored order. A gain can be negative.
-export default stage<Benchmark>(({ rows, max, decimals, unit, deltaUnit }, { draw, tone, T, D, tl, a }) => {
+export default stage<Benchmark>(({ rows, max, decimals, unit, deltaUnit }, { draw, tone, beat }) => {
   const first = rows[0]!
   const last = rows[rows.length - 1]!
   const ceiling = Math.max(max ?? 0, ...rows.map(row => row.value))
@@ -26,6 +26,9 @@ export default stage<Benchmark>(({ rows, max, decimals, unit, deltaUnit }, { dra
   draw(`
     .bars { display: grid; height: 74%; grid-template-columns: max-content 1fr max-content; column-gap: 2cqw;
       grid-template-rows: repeat(${rows.length}, 1fr) auto; align-items: center; }
+    .bar-row, .difference { --fill: 1; }
+    .bar-row .part-meter i { transform: scaleX(var(--fill)); }
+    .bar-row strong, .difference { opacity: var(--fill); }
     .bar-row { display: contents; font-size: ${TYPE.body}cqw; }
     .bar-row strong { justify-self: end; font-size: ${TYPE.lead}cqw; line-height: 1.2; white-space: nowrap; }
     .bar-row small { margin-left: ${unit === '%' ? 0.05 : 0.24}em; font-size: ${TYPE.label}cqw; }
@@ -40,11 +43,6 @@ export default stage<Benchmark>(({ rows, max, decimals, unit, deltaUnit }, { dra
         ${delta(first.value, last.value, deltaUnit, decimals, tone)}
       </div>`)
 
-  rows.forEach((_, i) => {
-    const step = i ? 1 : 0
-    const start = i ? 0.03 + 0.13 * (i - 1) : 0.05
-    tl.from(`.r${i} .part-meter i`, { scaleX: 0, duration: D(step) * 0.3, ease: 'power2.inOut' }, T(step, start))
-    a.enter(`.r${i} strong`, T(step, start + 0.25), { from: 'fade' })
-  })
-  a.enter('.difference', T(1, 0.64))
+  beat(0, '.r0', { '--fill': 0 })
+  beat(1, '.bar-row:not(.r0), .difference', { '--fill': 0 })
 })

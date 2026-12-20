@@ -5,7 +5,7 @@ import { stage } from './stage.ts'
 interface List { label: string, items: string[] }
 
 // scope → limits. Retain the verified conditions while exposing the open questions.
-export default stage<{ scope: List, limits: List }>(({ scope, limits }, { draw, a, T, D }) => {
+export default stage<{ scope: List, limits: List }>(({ scope, limits }, { draw, beat }) => {
   function column(group: List, key: 'scope' | 'limits') {
     const symbol = key === 'scope' ? 'check' : 'question'
     return `<div class="${key}">
@@ -25,9 +25,6 @@ export default stage<{ scope: List, limits: List }>(({ scope, limits }, { draw, 
     .condition .ic { font-size: 2.45cqw; color: var(--atom-tone); }
     .limits .ic { color: var(--c-muted); }
   `, `<div class="boundary">${column(scope, 'scope')}${column(limits, 'limits')}</div>`)
-  for (const [i, key] of ['scope', 'limits'].entries()) {
-    a.reveal(`.${key} .rule`, T(i, 0.02))
-    a.enter(`.${key} b`, T(i, 0.08), { from: 'fade' })
-    a.enter(`.${key} .condition`, T(i, 0.19), { from: 'left', stagger: D(i) * 0.12 })
-  }
+  beat(0, '.scope', { opacity: 0.3, yPercent: 6 })
+  beat(1, '.limits', { autoAlpha: 0, xPercent: -8 })
 })

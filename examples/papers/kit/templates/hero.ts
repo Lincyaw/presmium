@@ -6,14 +6,15 @@ import { stage } from './stage.ts'
 interface Hero { topic?: string, icon: IconName, keywords: string[] }
 
 // topic → keywords. Each label sits on the endpoint of its own spoke.
-export default stage<Hero>(({ title, topic, icon: name, keywords }, { draw, tone, a, T, D }) => {
+export default stage<Hero>(({ title, topic, icon: name, keywords }, { draw, tone, beat }) => {
   const spokes = keywords.map((keyword, i) => {
     const offset = keywords.length === 3 ? 0 : Math.PI / 4
     const angle = i * 2 * Math.PI / keywords.length + offset
     const x = Math.sin(angle), y = -Math.cos(angle)
     return {
-      line: `<path d="M${50 + 21 * x} ${50 + 21 * y} L${50 + 42 * x} ${50 + 42 * y}"/>`,
-      label: `<div class="keyword" style="left:${50 + 42 * x}%;top:${50 + 42 * y}%">
+      line: `<path pathLength="1" d="M${50 + 21 * x} ${50 + 21 * y} L${50 + 42 * x} ${50 + 42 * y}"/>`,
+      label: `<div class="keyword" style="left:calc(50% + ${21 * x}% * (1 + var(--reach)));
+          top:calc(50% + ${21 * y}% * (1 + var(--reach)))">
         ${chip(keyword, { tone, size: 1.85 })}</div>`,
     }
   })
@@ -30,24 +31,25 @@ export default stage<Hero>(({ title, topic, icon: name, keywords }, { draw, tone
     .topic::before { content: ''; width: 4cqw; height: 0.35cqw; background: currentColor; }
     .orbit { position: absolute; width: 55cqh; aspect-ratio: 1; right: 4cqw; top: -10cqh;
       color: var(--atom-tone); display: grid; place-items: center; }
-    .orbit > svg { width: 100%; position: absolute; inset: 0; }
+    .orbit > svg, .spokes > svg, .spokes { width: 100%; position: absolute; inset: 0; }
+    .spokes { --reach: 1; height: 100%; }
+    .spokes path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--reach)); }
     .subject { width: 42%; aspect-ratio: 1; display: grid; place-items: center; background: var(--atom-tone-soft);
       border-radius: 50%; font-size: 8cqw; }
-    .keyword { position: absolute; transform: translate(-50%, -50%); }
+    .keyword { position: absolute; transform: translate(-50%, -50%) scale(var(--reach)); opacity: var(--reach); }
   `, `${topic ? `<div class="topic">${escape(topic)}</div>` : ''}
     <div class="orbit">
       <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="0.6" aria-hidden="true">
         <circle cx="50" cy="50" r="42" stroke-dasharray="1 2" stroke-opacity="0.45"/>
-        ${spokes.map(s => s.line).join('')}
       </svg>
       <div class="subject">${icon(name)}</div>
-      ${spokes.map(s => s.label).join('')}
+      <div class="spokes">
+        <svg viewBox="0 0 100 100" stroke="currentColor" stroke-width="0.6" aria-hidden="true">
+          ${spokes.map(s => s.line).join('')}
+        </svg>
+        ${spokes.map(s => s.label).join('')}
+      </div>
     </div>`)
-  a.enter('.subject', T(0, 0.02), { from: 'scale' })
-  if (topic) a.enter('.topic', T(0, 0.04), { from: 'fade' })
-  a.enter('.stage-title, .stage-context', T(0, 0.1), { stagger: D(0) * 0.09 })
-  a.enter('.orbit > svg circle', T(0, 0.2), { from: 'fade' })
-  const stagger = D(1) * 0.5 / keywords.length
-  a.draw('.orbit > svg path', T(1, 0.03), { duration: D(1) * 0.19, stagger })
-  a.enter('.keyword .atom-chip', T(1, 0.17), { from: 'scale', stagger })
+  beat(0, '.orbit', { autoAlpha: 0, scale: 0.85 })
+  beat(1, '.spokes', { '--reach': 0 })
 })

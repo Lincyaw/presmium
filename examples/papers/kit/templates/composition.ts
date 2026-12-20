@@ -3,7 +3,7 @@ import { stage } from './stage.ts'
 
 interface Composition { totalLabel: string, groups: { label: string, count: number }[] }
 
-// Angles start at twelve o'clock. Separate paths allow the same order for the sweep and the legend.
+// Angles start at twelve o'clock. The segments follow the legend order.
 function arc(start: number, end: number) {
   function point(fraction: number) {
     const angle = fraction * Math.PI * 2
@@ -13,7 +13,7 @@ function arc(start: number, end: number) {
 }
 
 // total → groups. Counts are positive. Never round a small group away or its complement to 100%.
-export default stage<Composition>(({ totalLabel, groups }, { draw, a, T, D }) => {
+export default stage<Composition>(({ totalLabel, groups }, { draw, beat }) => {
   const total = groups.reduce((sum, group) => sum + group.count, 0)
   let cumulative = 0
   const segments = groups.map(({ label, count }, i) => {
@@ -23,23 +23,32 @@ export default stage<Composition>(({ totalLabel, groups }, { draw, a, T, D }) =>
     const pct = 100 * count / total
     const share = pct < 0.1 ? '&lt;0.1%' : pct > 99.9 ? '&gt;99.9%' : `${Number(pct.toFixed(1))}%`
     return {
-      path: `<path class="arc-${i}" stroke="${color}" d="${arc(start, cumulative / total)}"/>`,
+      path: `<path pathLength="1" stroke="${color}" d="${arc(start, cumulative / total)}"/>`,
       row: `<div class="group">
         <i style="background:${color}"></i><span>${escape(label)}</span>
-        <b class="value-${i}">${count}</b><span class="value-${i} muted">${share}</span>
+        <b>${count}</b><span class="muted">${share}</span>
       </div>`,
     }
   })
+  // Carry a short headline count into the center of the ring without replacing it.
+  const size = Math.min(4.7, 22 / String(total).length)
   draw(`
-    .composition { height: 100%; display: grid; grid-template-columns: 40% 1fr; gap: 3cqw; align-items: center; }
+    .stage { --arrival: 1; --offset: calc(1 - var(--arrival)); }
+    .stage-title, .legend, .ring svg, .total span { opacity: var(--arrival); }
+    .composition { --share: 1; height: 100%; display: grid; grid-template-columns: 40% 1fr; gap: 3cqw; align-items: center; }
     .ring { position: relative; width: 40cqh; aspect-ratio: 1; justify-self: center; display: grid; place-items: center; }
     .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .ring path { stroke-dasharray: var(--share) 1; }
     .total { text-align: center; color: var(--c-muted); font-size: 1.7cqw; }
-    .total b { display: block; color: var(--c-ink); line-height: 1.2; font-size: ${Math.min(4.7, 22 / String(total).length)}cqw; }
+    .total b { display: block; line-height: 1.2; font-family: var(--pm-font-site); font-weight: 800;
+      color: color-mix(in srgb, var(--atom-tone) calc(var(--offset) * 100%), var(--c-ink));
+      font-size: ${size}cqw; letter-spacing: -0.035em;
+      transform: translate(calc(-9.3cqw * var(--offset)), calc(-8.3cqh * var(--offset)))
+        scale(calc(1 + ${Math.min(11.7 / size - 1, 43 / (size * String(total).length) - 1)} * var(--offset))); }
     .legend { display: grid; gap: 1.9cqh; }
     .group { display: grid; grid-template-columns: 1.5cqw 1fr 9cqw 9cqw; gap: 1.1cqw; align-items: center; font-size: 2.1cqw; }
     .group i { width: 1.5cqw; height: 1.5cqw; border-radius: 50%; }
-    .group b, .group .muted { text-align: right; }
+    .group b, .group .muted { opacity: var(--share); text-align: right; }
     .group .muted { font-size: 1.85cqw; }
   `, `<div class="composition">
     <div class="ring">
@@ -47,16 +56,10 @@ export default stage<Composition>(({ totalLabel, groups }, { draw, a, T, D }) =>
         <circle cx="50" cy="50" r="42" stroke="var(--c-line)"/>
         ${segments.map(s => s.path).join('')}
       </svg>
-      <div class="total"><b>${total}</b>${escape(totalLabel)}</div>
+      <div class="total"><b>${total}</b><span>${escape(totalLabel)}</span></div>
     </div>
     <div class="legend">${segments.map(s => s.row).join('')}</div>
   </div>`)
-  a.enter('.ring', T(0, 0.02), { from: 'scale' })
-  a.enter('.group', T(0, 0.17), { from: 'left' })
-  const slot = 0.78 / groups.length
-  groups.forEach((_, i) => {
-    const start = 0.02 + slot * i
-    a.draw(`.arc-${i}`, T(1, start), { duration: D(1) * slot })
-    a.enter(`.value-${i}`, T(1, start + slot * 0.2), { from: 'fade', duration: D(1) * slot * 0.7, stagger: 0 })
-  })
+  beat(0, '.stage', { '--arrival': 0 })
+  beat(1, '.composition', { '--share': 0 })
 })

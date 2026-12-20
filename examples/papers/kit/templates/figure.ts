@@ -20,7 +20,7 @@ function exampleGraph() {
 
 // overview → detail. Supply an imported, local image and its width/height ratio in the scene wrapper.
 export function figure(src: string | null, aspect: number) {
-  return stage<{ region: Region, label: string }>(({ region, label }, { draw, a, T, D, tl }) => {
+  return stage<{ region: Region, label: string }>(({ region, label }, { draw, beat }) => {
     const { x, y, w, h } = region
     if (!(aspect > 0 && x + w <= 1 && y + h <= 1)) throw new RangeError('figure region exceeds image bounds')
     const width = Math.min(38, 18 * aspect)
@@ -29,7 +29,16 @@ export function figure(src: string | null, aspect: number) {
     // Keep the camera within the image, including at its outside edges.
     const scale = Math.max(1, zoom.scale)
     const clamp = (n: number) => Math.max((1 - scale) * 100, Math.min(0, n))
+    const dx = clamp(zoom.xPercent), dy = clamp(zoom.yPercent)
+    // At the start, invert the detail camera over the overview. The panel centers are
+    // half the stage width plus half the connector apart. Move one crop, keeping its source.
     draw(`
+      .stage-body { --travel: 1; --remaining: calc(1 - var(--travel)); }
+      .detail { transform-origin: top left; opacity: var(--travel);
+        transform: translate(calc(var(--remaining) * (${-dx / scale}% - 47cqw)), calc(var(--remaining) * ${-dy / scale}%))
+          scale(calc(1 - var(--remaining) * ${1 - 1 / scale})); }
+      .detail > *:first-child { transform: translate(${dx}%, ${dy}%) scale(${scale}); }
+      .connector, .caption { opacity: var(--travel); }
       .panels { display: grid; grid-template-columns: 1fr 6cqw 1fr; align-items: center; justify-items: center; height: 80%; }
       .crop { position: relative; width: ${width}cqw; aspect-ratio: ${aspect}; overflow: hidden;
         border-radius: 0.75cqw; background: var(--c-sunk); }
@@ -41,13 +50,8 @@ export function figure(src: string | null, aspect: number) {
     `, `<div class="panels">
       <div class="crop overview">${img}<div class="area"></div></div><div class="connector"></div>
       <div class="crop detail">${img}</div></div><b class="caption">${escape(label)}</b>`)
-    a.enter('.overview', T(0, 0.02), { from: 'fade' })
-    a.enter('.area', T(0, 0.32), { from: 'scale' })
-    a.reveal('.connector', T(1, 0.02))
-    a.enter('.detail', T(1, 0.14), { from: 'fade' })
-    tl.to('.detail > *:first-child', { scale, xPercent: clamp(zoom.xPercent), yPercent: clamp(zoom.yPercent),
-      ease: 'power3.inOut', duration: D(1) * 0.42 }, T(1, 0.18))
-    a.enter('.caption', T(1, 0.57))
+    beat(0, '.overview', { autoAlpha: 0 })
+    beat(1, '.stage-body', { '--travel': 0 })
   })
 }
 

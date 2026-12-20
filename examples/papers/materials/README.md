@@ -1,6 +1,15 @@
 # Paper Visual Kit
 
-[Open the catalogue](index.pmd) to browse 24 scenes and three reference pages for type and color, icons, and components. All examples use illustrative data. Start with the visual relationship you want a reader to see.
+[Present the kit](index.pmd) to see its own design rules in use. The 27 pages combine 24 reusable templates with three reference pages. Research data is illustrative.
+
+| Pages | What to look for |
+| --- | --- |
+| 1–8 | How type, color, icons and components form a scene |
+| 9–12 | How a question becomes a comparison, quotation and highlight |
+| 13–23 | How to choose a chart, set a scale and report a difference |
+| 24–27 | How to adapt the templates to another paper |
+
+Advance once for one 440 ms transition. The next change waits for another click. The presentation keeps captions off by default. The reading view pairs each frame with its explanation.
 
 ## Use a template
 
@@ -52,7 +61,7 @@ export { default } from '../../../kit/templates/benchmark.ts'
 | Ablation | `ablation` | Full score and 2–4 scores with one module removed at a time |
 | Scope | `boundary` | 1–4 tested conditions and 1–4 open questions |
 | References | `citation` | Authors, venue and up to three short resource addresses |
-| Motion | `motion` | Two labels, a focus term and a target count |
+| Motion | `motion` | Two endpoints, a numeric value and a short unit |
 
 For `benchmark` and `ablation`, the signed difference is measured in the original scale. Use `unit: "%"` and `deltaUnit: "pp"` for percentage points. The templates do not infer a relative percentage change.
 
@@ -75,4 +84,4 @@ Use `region.x` and `region.y` for the upper left corner and `region.w` and `regi
 
 [Icons](../kit/icons.ts) provides 36 named glyphs. [Atoms](../kit/atoms.ts) provides `chip`, `definitionChip`, `stat` and the timeline operations. [Parts](../kit/parts.ts) adds `node`, `link`, `mark`, `meter` and `delta`. Include `PART_CSS` once when using these in a custom frame. The [two-step stage](../kit/templates/stage.ts) includes it automatically.
 
-Use the first state to establish the input and the second to show the change. Place actions with `T(step, fraction)`. Keep a result visible when seeking backward by using timeline tweens and sets. [Pipeline](../kit/templates/pipeline.ts) shows how to combine nodes, links, and timing in a single template.
+Establish the input, then change one relationship while keeping a visible anchor. In a two-state template, call `beat(0, selector, from)` and `beat(1, selector, from)` once each. Each call starts at the click and lasts at most 500 ms. Use one shared progress value for a coordinated move or crossfade. Avoid delays, stagger and automatic sequences. Check both directions and the midpoint. [Pipeline](../kit/templates/pipeline.ts) shows how to combine nodes, links, and timing in a single template.

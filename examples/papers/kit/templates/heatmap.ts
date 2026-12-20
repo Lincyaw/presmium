@@ -11,7 +11,7 @@ interface Heatmap {
 }
 
 // matrix → focus. Encode on one range across rows. Every cell retains its value.
-export default stage<Heatmap>(({ columns, rows, focusRow, focusColumn, unit, decimals }, { draw, T, a, tl }) => {
+export default stage<Heatmap>(({ columns, rows, focusRow, focusColumn, unit, decimals }, { draw, beat }) => {
   if (rows.some(r => r.values.length !== columns.length)) throw new RangeError('heatmap needs a value per column in each row')
   if (!rows[focusRow] || columns[focusColumn] === undefined) throw new RangeError('heatmap.focusRow and focusColumn must index a cell')
   const values = rows.flatMap(r => r.values)
@@ -29,7 +29,7 @@ export default stage<Heatmap>(({ columns, rows, focusRow, focusColumn, unit, dec
     return `<b class="row-label ${i === focusRow ? 'pick' : ''}">${escape(row.label)}</b>${cells.join('')}`
   })
   draw(`
-    .matrix { height: 100%; display: grid; grid-template-columns: 15cqw repeat(${columns.length}, 1fr);
+    .matrix { --focus: 1; height: 100%; display: grid; grid-template-columns: 15cqw repeat(${columns.length}, 1fr);
       grid-template-rows: auto repeat(${rows.length}, 1fr); gap: 0.4cqw; align-items: stretch; }
     .matrix b, .cell { display: grid; place-items: center; text-align: center; font-size: ${TYPE.label}cqw; line-height: 1.2; }
     .matrix .row-label { justify-items: start; }
@@ -38,11 +38,10 @@ export default stage<Heatmap>(({ columns, rows, focusRow, focusColumn, unit, dec
       background: color-mix(in srgb, var(--atom-tone) var(--weight), var(--c-surface)); }
     .focus { position: relative; }
     .focus::after { content: ''; position: absolute; inset: 0; border: 0.27cqw solid var(--atom-tone);
-      border-radius: inherit; opacity: var(--outline); }
-    .pick { color: var(--atom-tone); }
+      border-radius: inherit; opacity: var(--focus); }
+    .pick { color: color-mix(in srgb, var(--atom-tone) calc(100% * var(--focus)), var(--c-ink)); }
+    .other { font-weight: calc(650 - 250 * var(--focus)); }
   `, `<div class="matrix"><div></div>${heads.join('')}${lines.join('')}</div>`)
-  a.enter('.cell', T(0, 0.04), { from: 'fade', stagger: 0.04 })
-  tl.from('.pick', { color: 'var(--c-ink)', duration: 0.35 }, T(1, 0.02))
-  tl.to('.other', { fontWeight: 400, duration: 0.38 }, T(1, 0.1))
-  tl.fromTo('.focus', { '--outline': 0 }, { '--outline': 1, duration: 0.3 }, T(1, 0.18))
+  beat(0, '.cell', { autoAlpha: 0 })
+  beat(1, '.matrix', { '--focus': 0 })
 })

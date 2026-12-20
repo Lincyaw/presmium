@@ -1,13 +1,13 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { ATOM_CSS, atoms, chip, type Tone } from '../atoms.ts'
-import { clock, escape, frame, TYPE } from '../frame.ts'
+import { ATOM_CSS, chip, type Tone } from '../atoms.ts'
+import { clicks } from './stage.ts'
+import { escape, frame, TYPE } from '../frame.ts'
 
 // A statement page: one claim in large type, an optional kicker chip above it and a source note below.
 // Parameters: kicker, text, source.
 // States: s0 — the kicker, the claim and the source enter.
 
 export default gsapScene(({ root, gsap, at, durations, parameters }) => {
-  const { T } = clock(at, durations)
   const p = (key: string) => String(parameters[key] ?? '')
   const kicker = p('kicker') ? `<div class="stmt__k">${chip(p('kicker'), { tone: (p('tone') || 'accent') as Tone })}</div>` : ''
   const source = p('source') ? `<div class="stmt__s">${escape(p('source'))}</div>` : ''
@@ -20,10 +20,6 @@ export default gsapScene(({ root, gsap, at, durations, parameters }) => {
   `, `<div class="stmt">${kicker}<div class="stmt__t">${escape(p('text'))}</div></div>${source}`)
 
   const tl = gsap.timeline()
-  const a = atoms(gsap, tl)
-  if (p('kicker')) a.enter('.stmt__k', T(0, 0.06), { from: 'fade' })
-  a.enter('.stmt__t', T(0, 0.14), { from: 'below', duration: 0.55 })
-  if (p('source')) a.enter('.stmt__s', T(0, 0.55), { from: 'fade' })
-  tl.set({}, {}, T(1))
+  clicks(tl, at, durations)(0, '.stmt', { opacity: 0.35, yPercent: 8 })
   return tl
 })

@@ -1,15 +1,15 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { ATOM_CSS, atoms, definitionChip } from '../atoms.ts'
+import { ATOM_CSS, definitionChip } from '../atoms.ts'
 import type { Tone } from '../atoms.ts'
 import type { IconName } from '../icons.ts'
-import { clock, escape, frame, TYPE } from '../frame.ts'
+import { clicks } from './stage.ts'
+import { escape, frame, TYPE } from '../frame.ts'
 
 // A definition page: one term with its icon tile and one short phrase, centred in the frame.
 // Parameters: icon (an icons.ts name), term, phrase, tone, source.
-// States: s0 — the definition enters; its phrase follows the term.
+// States: s0 — the definition moves as one unit.
 
 export default gsapScene(({ root, gsap, at, durations, parameters }) => {
-  const { T } = clock(at, durations)
   const p = (key: string) => String(parameters[key] ?? '')
   const tone = (p('tone') || 'accent') as Tone
   const source = p('source') ? `<div class="defp__s">${escape(p('source'))}</div>` : ''
@@ -28,10 +28,6 @@ export default gsapScene(({ root, gsap, at, durations, parameters }) => {
   `, `<div class="defp">${chipHtml}</div>${source}`)
 
   const tl = gsap.timeline()
-  const a = atoms(gsap, tl)
-  a.enter('.defp__chip', T(0, 0.08), { from: 'below', duration: 0.55 })
-  if (p('phrase')) a.enter('.defp__chip .atom-def__t > span', T(0, 0.5), { from: 'fade' })
-  if (p('source')) a.enter('.defp__s', T(0, 0.7), { from: 'fade' })
-  tl.set({}, {}, T(1))
+  clicks(tl, at, durations)(0, '.defp__chip', { opacity: 0.35, yPercent: 8 })
   return tl
 })

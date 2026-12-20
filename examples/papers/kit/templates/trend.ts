@@ -12,7 +12,7 @@ interface Trend {
 }
 
 // baseline → comparison. Categories are equally spaced. Both series use the same fixed domain.
-export default stage<Trend>(({ points, baseline, comparison, unit, decimals }, { draw, a, T, D }) => {
+export default stage<Trend>(({ points, baseline, comparison, unit, decimals }, { draw, beat }) => {
   const x = scale(0, points.length - 1, 14, 95)
   const { axis: y, ticks } = domain(points.flatMap(p => [p.base, p.test]), 31, 2)
   const grid = axes({ x, y, grid: true, yTicks: ticks, xTicks: points.map((p, v) => ({ v, label: escape(p.label) })) })
@@ -37,9 +37,10 @@ export default stage<Trend>(({ points, baseline, comparison, unit, decimals }, {
     </svg>`
   }
   draw(`${chartCss}
+    .base, .test { clip-path: inset(0% 0% 0% 0%); }
     .base { color: var(--c-muted); }
     .test { color: var(--atom-tone); }
   `, `<svg class="plot" viewBox="${box}">${grid}</svg>${series('base', baseline)}${series('test', comparison)}`)
-  a.reveal('.base', T(0, 0.03), { duration: D(0) * 0.64 })
-  a.reveal('.test', T(1, 0.03), { duration: D(1) * 0.64 })
+  beat(0, '.base', { clipPath: 'inset(0% 100% 0% 0%)' })
+  beat(1, '.test', { clipPath: 'inset(0% 100% 0% 0%)' })
 })

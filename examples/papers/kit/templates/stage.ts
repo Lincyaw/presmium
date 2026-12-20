@@ -1,5 +1,5 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { atoms, type Tone } from '../atoms.ts'
+import type { Tone } from '../atoms.ts'
 import { clock, escape, frame, TYPE } from '../frame.ts'
 import { PART_CSS } from '../parts.ts'
 
@@ -11,10 +11,20 @@ interface Heading {
 }
 
 type Context = Parameters<Parameters<typeof gsapScene>[0]>[0]
-type Tools = ReturnType<typeof clock> & {
-  root: HTMLElement
-  tl: ReturnType<Context['gsap']['timeline']>
-  a: ReturnType<typeof atoms>
+type Timeline = ReturnType<Context['gsap']['timeline']>
+
+// Each call registers a single transition anchored to a click. No sub-beats or stagger.
+export function clicks(tl: Timeline, at: Context['at'], durations: Context['durations']) {
+  const { T, D } = clock(at, durations)
+  return (step: 0 | 1, selector: string, from: Record<string, number | string>) => {
+    tl.from(selector, {
+      ...from, duration: Math.min(0.5, D(step)), ease: 'power2.inOut', immediateRender: true,
+    }, T(step))
+  }
+}
+
+type Tools = {
+  beat: ReturnType<typeof clicks>
   tone: Tone
   draw: (css: string, body: string) => void
 }
@@ -25,9 +35,7 @@ export function stage<P>(build: (p: P & Heading, tools: Tools) => void) {
     // The definition in the catalogue validates each block before it is rendered.
     const p = parameters as unknown as P & Heading
     const tone = p.tone ?? 'accent'
-    const time = clock(at, durations)
     const tl = gsap.timeline()
-    const a = atoms(gsap, tl)
     function draw(css: string, body: string) {
       frame(root, `${PART_CSS}
         .stage { position: absolute; inset: 0; font-variant-numeric: tabular-nums; }
@@ -45,8 +53,7 @@ export function stage<P>(build: (p: P & Heading, tools: Tools) => void) {
           ${p.source ? `<div class="stage-source">${escape(p.source)}</div>` : ''}
         </div>`)
     }
-    build(p, { ...time, root, tl, a, tone, draw })
-    tl.set({}, {}, time.T(2))
+    build(p, { beat: clicks(tl, at, durations), tone, draw })
     return tl
   })
 }

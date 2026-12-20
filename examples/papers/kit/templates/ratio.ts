@@ -5,11 +5,14 @@ import { stage } from './stage.ts'
 interface Ratio { percent: number, label: string, remainder: string }
 
 // grid → share. Each cell is one percentage point. The two readouts use the same integer as the fill.
-export default stage<Ratio>(({ percent, label, remainder }, { draw, tone, a, T, D }) => {
+export default stage<Ratio>(({ percent, label, remainder }, { draw, tone, beat }) => {
   const cells = Array.from({ length: 100 }, (_, i) =>
     `<i>${i < percent ? '<b></b>' : ''}</i>`).join('')
   draw(`
-    .ratio { display: grid; height: 100%; grid-template-columns: 43% 1fr; gap: 5cqw; align-items: center; }
+    .unknown { opacity: calc(1 - var(--share)); transform: translateY(calc(-100% * var(--share))); }
+    .answer { transform: translateY(calc(100% - 100% * var(--share))); }
+    .waffle b, .answer, .rest b { opacity: var(--share); }
+    .ratio { --share: 1; display: grid; height: 100%; grid-template-columns: 43% 1fr; gap: 5cqw; align-items: center; }
     .waffle { width: 39cqh; aspect-ratio: 1; justify-self: center; display: grid;
       grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); gap: 0.28cqw; }
     .waffle i, .key::before { border-radius: 0.36cqw; background: var(--c-line); }
@@ -17,7 +20,7 @@ export default stage<Ratio>(({ percent, label, remainder }, { draw, tone, a, T, 
     .key { display: flex; align-items: center; gap: 0.9cqw; font-size: 2.45cqw; font-weight: 650; }
     .key::before { content: ''; width: 1.55cqw; height: 1.55cqw; }
     .main::before { background: var(--atom-tone); }
-    .reading { display: grid; margin-block: 0.5cqh 1.7cqh; }
+    .reading { display: grid; overflow: hidden; margin-block: 0.5cqh 1.7cqh; }
     .reading > * { grid-area: 1 / 1; }
     .rest { color: var(--c-muted); font-size: 2.05cqw; padding-top: 1.7cqh; border-top: 0.1cqw solid var(--c-line); }
   `, `<div class="ratio">
@@ -31,11 +34,6 @@ export default stage<Ratio>(({ percent, label, remainder }, { draw, tone, a, T, 
       <div class="key rest">${escape(remainder)}<b>${100 - percent}%</b></div>
     </div>
   </div>`)
-  a.enter('.waffle i', T(0, 0.02), { from: 'fade', duration: D(0) * 0.1, stagger: D(0) * 0.004 })
-  a.enter('.key, .unknown', T(0, 0.08), { from: 'fade' })
-  if (percent) a.enter('.waffle b', T(1, 0.03), {
-    from: 'fade', duration: D(1) * 0.06, stagger: D(1) * 0.46 / percent,
-  })
-  a.replace('.unknown', '.answer', T(1, percent ? 0.45 : 0.04))
-  a.enter('.rest b', T(1, percent ? 0.61 : 0.22), { from: 'fade' })
+  beat(0, '.ratio', { autoAlpha: 0 })
+  beat(1, '.ratio', { '--share': 0 })
 })

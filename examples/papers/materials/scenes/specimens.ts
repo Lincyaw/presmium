@@ -1,6 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { atoms, chip, definitionChip, stat, type Tone } from '../../kit/atoms.ts'
-import { clock, escape, frame, TYPE } from '../../kit/frame.ts'
+import { chip, definitionChip, stat, type Tone } from '../../kit/atoms.ts'
+import { clicks } from '../../kit/templates/stage.ts'
+import { escape, frame, TYPE } from '../../kit/frame.ts'
 import { delta, link, mark, meter, node, PART_CSS } from '../../kit/parts.ts'
 
 const tones: Tone[] = ['accent', 'ink', 'muted', 'ok', 'warn', 'danger', 'ours', 'held']
@@ -8,10 +9,16 @@ const specimen = (label: string, html: string) =>
   `<div class="specimen"><div>${html}</div><span class="mono">${label}</span></div>`
 
 export default gsapScene(({ root, parameters: p, gsap, at, durations }) => {
-  const { T } = clock(at, durations)
   const swatches = tones.map(tone => `<div class="swatch atom-tone-${tone}"><i></i>${tone}</div>`).join('')
-  const sizes = Object.entries(TYPE).reverse().map(([key, size]) =>
-    `<div class="scale"><span class="mono">${key} · ${size}</span><b style="font-size:${size}cqw">${escape(String(p.sample))}</b></div>`).join('')
+  const families: Record<string, [string, string]> = {
+    hero: ['site', 'Hanken Grotesk'], body: ['sans', 'IBM Plex Sans'],
+    lead: ['serif', 'Source Serif 4'], label: ['mono', 'IBM Plex Mono'],
+  }
+  const sizes = Object.entries(TYPE).reverse().map(([key, size]) => {
+    const [font, text] = families[key] ?? ([key === 'title' ? 'site' : 'sans', String(p.sample)] as const)
+    return `<div class="scale"><span class="mono">${key} · ${size}</span>
+      <b style="font-size:${size}cqw;font-family:var(--pm-font-${font})">${escape(text)}</b></div>`
+  }).join('')
   const parts = [
     specimen('chip', chip(String(p.tag), { icon: 'flag', size: 1.9 })),
     specimen('definitionChip', definitionChip({ icon: 'target', term: String(p.term), phrase: String(p.phrase), size: 1.95 })),
@@ -26,11 +33,11 @@ export default gsapScene(({ root, parameters: p, gsap, at, durations }) => {
   frame(root, `${PART_CSS}
     .name { position: absolute; left: 5cqw; top: 7cqh; font: 780 ${TYPE.title}cqw/1.15 var(--pm-font-site); font-weight: 800; }
     .samples { position: absolute; inset: 20cqh 5cqw 24cqh; display: grid; align-items: center; }
-    .styles { grid-template-columns: 1.3fr 1fr; gap: 4cqw; }
+    .styles { grid-template-columns: 1.65fr 1fr; gap: 3cqw; }
     .scale { display: flex; align-items: center; gap: 1cqw; line-height: 1.22; padding: 0.65cqh 0; }
     .mono { font-size: 1.4cqw; color: var(--c-muted); }
-    .scale .mono { width: 14cqw; }
-    .scale:nth-child(-n+2) b { font-family: var(--pm-font-site); font-weight: 780; }
+    .scale .mono { width: 13cqw; flex: none; white-space: nowrap; }
+    .scale:nth-child(-n+2) b { font-weight: 780; letter-spacing: -0.035em; }
     .tones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2cqh 1.6cqw; }
     .swatch { background: var(--atom-tone-soft); color: var(--atom-tone); padding: 1.3cqw; border-radius: 0.8cqw;
       font-size: 1.9cqw; display: flex; align-items: center; gap: 0.7cqw; }
@@ -43,16 +50,6 @@ export default gsapScene(({ root, parameters: p, gsap, at, durations }) => {
     ${styles ? `<div class="samples styles"><div>${sizes}</div><div class="tones mono">${swatches}</div></div>`
       : `<div class="samples parts">${parts}</div>`}`)
   const tl = gsap.timeline()
-  const a = atoms(gsap, tl)
-  if (styles) {
-    a.enter('.scale', T(0, 0.03), { from: 'left' })
-    a.enter('.swatch', T(0, 0.28), { from: 'scale' })
-  } else {
-    a.enter('.specimen', T(0, 0.02))
-    a.draw('.part-link path', T(0, 0.38))
-    a.reveal('.part-mark i, .part-meter i', T(0, 0.49))
-    a.emphasize('.part-delta', T(0, 0.66))
-  }
-  tl.set({}, {}, T(1))
+  clicks(tl, at, durations)(0, '.samples', { opacity: 0.3, yPercent: 5 })
   return tl
 })

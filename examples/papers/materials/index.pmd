@@ -8,7 +8,7 @@
   "metadata": {
     "title": "Paper Visual Kit",
     "lang": "en",
-    "description": "Reusable scenes, typography, color, icons, and motion for research presentations. All example data is illustrative.",
+    "description": "A live guide to Presmium’s paper presentation system. The slides demonstrate their own typography, components and click timing. Research data is illustrative.",
     "tags": [
       "Design system",
       "Templates"
@@ -23,30 +23,30 @@
   },
   "sectionOrder": [
     "p-hero",
+    "p-contributions",
+    "p-definition",
     "p-styles",
     "p-icons",
     "p-parts",
+    "p-pipeline",
     "p-motion",
     "p-statement",
-    "p-definition",
-    "p-metric",
+    "p-contrast",
     "p-quote",
     "p-spotlight",
-    "p-contributions",
-    "p-pipeline",
-    "p-contrast",
-    "p-timeline",
-    "p-formula",
-    "p-diff",
-    "p-figure",
-    "p-ratio",
+    "p-metric",
     "p-composition",
+    "p-ratio",
     "p-funnel",
+    "p-figure",
     "p-benchmark",
+    "p-formula",
     "p-trend",
     "p-tradeoff",
     "p-heatmap",
     "p-ablation",
+    "p-timeline",
+    "p-diff",
     "p-boundary",
     "p-citation"
   ],
@@ -75,7 +75,7 @@
     },
     "p-definition": {
       "id": "p-definition",
-      "title": "Text / Definition · definition",
+      "title": "Overview / Definition · definition",
       "level": 2,
       "children": [
         "definition--scene"
@@ -207,7 +207,7 @@
     },
     "p-pipeline": {
       "id": "p-pipeline",
-      "title": "Method / Pipeline · pipeline",
+      "title": "Foundations / Pipeline · pipeline",
       "level": 2,
       "children": [
         "pipeline--scene"
@@ -230,7 +230,7 @@
     },
     "p-contrast": {
       "id": "p-contrast",
-      "title": "Method / Shared input · contrast",
+      "title": "Text / Shared input · contrast",
       "level": 2,
       "children": [
         "contrast--scene"
@@ -414,7 +414,7 @@
     },
     "p-hero": {
       "id": "p-hero",
-      "title": "Opening / Title · hero",
+      "title": "Overview / Title · hero",
       "level": 2,
       "children": [
         "hero--scene"
@@ -437,7 +437,7 @@
     },
     "p-boundary": {
       "id": "p-boundary",
-      "title": "Closing / Scope · boundary",
+      "title": "Reuse / Scope · boundary",
       "level": 2,
       "children": [
         "boundary--scene"
@@ -460,7 +460,7 @@
     },
     "p-timeline": {
       "id": "p-timeline",
-      "title": "Method / Timeline · timeline",
+      "title": "Reuse / Timeline · timeline",
       "level": 2,
       "children": [
         "timeline--scene"
@@ -483,7 +483,7 @@
     },
     "p-contributions": {
       "id": "p-contributions",
-      "title": "Opening / Contributions · contributions",
+      "title": "Overview / Contributions · contributions",
       "level": 2,
       "children": [
         "contributions--scene"
@@ -552,7 +552,7 @@
     },
     "p-formula": {
       "id": "p-formula",
-      "title": "Method / Equation · formula",
+      "title": "Results / Equation · formula",
       "level": 2,
       "children": [
         "formula--scene"
@@ -575,7 +575,7 @@
     },
     "p-diff": {
       "id": "p-diff",
-      "title": "Method / Code change · diff",
+      "title": "Reuse / Code change · diff",
       "level": 2,
       "children": [
         "diff--scene"
@@ -598,7 +598,7 @@
     },
     "p-citation": {
       "id": "p-citation",
-      "title": "Closing / References · citation",
+      "title": "Reuse / References · citation",
       "level": 2,
       "children": [
         "citation--scene"
@@ -673,8 +673,8 @@
       "definitionId": "statement--scene--definition",
       "parameters": {
         "scene": "statement",
-        "alt": "A research question in large display type.",
-        "text": "Can a model find evidence in a long report?",
+        "alt": "A single question fills the frame.",
+        "text": "What belongs on the slide?",
         "tone": "accent"
       }
     },
@@ -684,10 +684,10 @@
       "definitionId": "definition--scene--definition",
       "parameters": {
         "scene": "definition",
-        "alt": "A target icon introduces recall and its definition.",
-        "icon": "target",
-        "term": "Recall",
-        "phrase": "Share of relevant items retrieved",
+        "alt": "A scene represents one visual idea across one or more states.",
+        "icon": "layers",
+        "term": "Scene",
+        "phrase": "One visual idea with one or more states",
         "tone": "accent"
       }
     },
@@ -697,13 +697,12 @@
       "definitionId": "metric--scene--definition",
       "parameters": {
         "scene": "metric",
-        "alt": "Throughput rises from 640 to 1,280 samples per second.",
-        "value": 1280,
+        "alt": "The kit contains 24 reusable scene templates.",
+        "value": 24,
         "decimals": 0,
         "unit": "",
-        "label": "Samples processed per second",
-        "tone": "accent",
-        "from": 640
+        "label": "Reusable scene templates",
+        "tone": "accent"
       }
     },
     "quote--scene": {
@@ -712,8 +711,8 @@
       "definitionId": "quote--scene--definition",
       "parameters": {
         "scene": "quote",
-        "alt": "A question in serif type, set below a quotation mark.",
-        "text": "Does the answer change when we rephrase the question?",
+        "alt": "The test condition appears in Source Serif 4.",
+        "text": "Both methods use the same test set.",
         "tone": "accent"
       }
     },
@@ -732,11 +731,11 @@
       "definitionId": "styles--scene--definition",
       "parameters": {
         "scene": "specimens",
-        "alt": "Seven text sizes and eight semantic color roles.",
+        "alt": "The seven sizes use four typefaces. Eight named colors distinguish emphasis, status and method.",
         "tone": "accent",
-        "title": "Type scale and color roles",
+        "title": "Type hierarchy and color roles",
         "variant": "styles",
-        "sample": "Research"
+        "sample": "Evidence"
       }
     },
     "parts--scene": {
@@ -761,29 +760,29 @@
       "definitionId": "pipeline--scene--definition",
       "parameters": {
         "scene": "pipeline",
-        "alt": "The pipeline splits documents into passages, retrieves candidates, and reranks them.",
+        "alt": "A layers icon becomes a labelled node. Arrows connect the nodes into a pipeline.",
         "tone": "accent",
-        "title": "From documents to evidence",
+        "title": "From a single icon to a scene",
         "nodes": [
           {
-            "icon": "doc",
-            "label": "Documents",
-            "detail": "Raw text"
+            "icon": "layers",
+            "label": "Icon",
+            "detail": "layers"
           },
           {
             "icon": "layers",
-            "label": "Split",
-            "detail": "Passages"
+            "label": "Node",
+            "detail": "Icon + label"
           },
           {
-            "icon": "search",
-            "label": "Retrieve",
-            "detail": "Candidates"
+            "icon": "arrow",
+            "label": "Link",
+            "detail": "Direction"
           },
           {
-            "icon": "target",
-            "label": "Rerank",
-            "detail": "Evidence"
+            "icon": "split",
+            "label": "Pipeline",
+            "detail": "Nodes + links"
           }
         ]
       }
@@ -794,20 +793,20 @@
       "definitionId": "contrast--scene--definition",
       "parameters": {
         "scene": "contrast",
-        "alt": "One query leads to two different search results.",
+        "alt": "The slide shows two scores. The narration gives the test condition and the change.",
         "tone": "accent",
-        "title": "How do I cool a battery?",
+        "title": "One result, two ways to explain it",
         "input": {
-          "icon": "search",
-          "label": "Query"
+          "icon": "bars",
+          "label": "Accuracy"
         },
         "before": {
-          "label": "Keyword match",
-          "output": "Battery manufacturing"
+          "label": "On the slide",
+          "output": "64.2% → 76.6%"
         },
         "after": {
-          "label": "Semantic match",
-          "output": "Battery cooling systems"
+          "label": "In the narration",
+          "output": "Same test set, up 12.4 points"
         }
       }
     },
@@ -817,11 +816,11 @@
       "definitionId": "spotlight--scene--definition",
       "parameters": {
         "scene": "spotlight",
-        "alt": "The shared inference budget is highlighted in a sample sentence.",
+        "alt": "The sentence stays in position while the shared test condition is highlighted.",
         "tone": "accent",
-        "title": "Experimental control",
-        "prefix": "We compare all methods under ",
-        "focus": "the same inference budget",
+        "title": "Keep the comparison fair",
+        "prefix": "Both methods use ",
+        "focus": "the same test set",
         "suffix": "."
       }
     },
@@ -902,12 +901,12 @@
       "definitionId": "ratio--scene--definition",
       "parameters": {
         "scene": "ratio",
-        "alt": "Seventy-two of the hundred squares light up, leaving 28 for retries.",
+        "alt": "The main content occupies the upper 77 percent of the canvas. The lower 23 percent stays open for captions.",
         "tone": "accent",
-        "title": "First-pass success rate",
-        "percent": 72,
-        "label": "First pass",
-        "remainder": "Retry"
+        "title": "Space for captions",
+        "percent": 77,
+        "label": "Main content",
+        "remainder": "Caption area"
       }
     },
     "composition--scene": {
@@ -916,26 +915,30 @@
       "definitionId": "composition--scene--definition",
       "parameters": {
         "scene": "composition",
-        "alt": "The ring divides 1,200 samples into four groups and shows the count and percentage for each.",
+        "alt": "The kit includes seven opening and text scenes, six method scenes, eight data and results scenes, two closing scenes and one motion scene.",
         "tone": "accent",
-        "title": "Sample sources",
-        "totalLabel": "Total samples",
+        "title": "How the 24 templates fit together",
+        "totalLabel": "Templates",
         "groups": [
           {
-            "label": "Public datasets",
-            "count": 540
+            "label": "Opening and text",
+            "count": 7
           },
           {
-            "label": "Human labels",
-            "count": 300
+            "label": "Method",
+            "count": 6
           },
           {
-            "label": "Synthetic data",
-            "count": 240
+            "label": "Data and results",
+            "count": 8
           },
           {
-            "label": "User feedback",
-            "count": 120
+            "label": "Closing",
+            "count": 2
+          },
+          {
+            "label": "Motion",
+            "count": 1
           }
         ]
       }
@@ -1025,23 +1028,23 @@
       "definitionId": "boundary--scene--definition",
       "parameters": {
         "scene": "boundary",
-        "alt": "One column lists the evaluated settings and the other lists open questions.",
+        "alt": "The system keeps visual roles, scales and timing consistent. Each paper supplies its own evidence, units and sources.",
         "tone": "accent",
-        "title": "Scope",
+        "title": "What to keep and what to change",
         "scope": {
-          "label": "Evaluated",
+          "label": "Keep consistent",
           "items": [
-            "English text",
-            "Single-turn queries",
-            "Public datasets"
+            "Type and color roles",
+            "Shared chart scales",
+            "One action per click"
           ]
         },
         "limits": {
-          "label": "Still open",
+          "label": "Adapt to the paper",
           "items": [
-            "Multilingual retrieval",
-            "Multi-turn conversations",
-            "Private collections"
+            "Claims and evidence",
+            "Units and conditions",
+            "Sources and narration"
           ]
         }
       }
@@ -1052,29 +1055,29 @@
       "definitionId": "timeline--scene--definition",
       "parameters": {
         "scene": "timeline",
-        "alt": "Four milestones connect the first hypothesis to the release of reproducible scripts.",
+        "alt": "Choose a question, compose scenes, replace the sample data and review each click.",
         "tone": "accent",
-        "title": "From hypothesis to release",
+        "title": "Build a talk from the kit",
         "events": [
           {
-            "time": "Week 1",
-            "label": "Hypothesis",
-            "detail": "Pick a metric"
+            "time": "01",
+            "label": "Choose",
+            "detail": "A question"
           },
           {
-            "time": "Week 3",
-            "label": "Prototype",
-            "detail": "Test a sample"
+            "time": "02",
+            "label": "Compose",
+            "detail": "A few scenes"
           },
           {
-            "time": "Week 5",
-            "label": "Validation",
-            "detail": "Switch domains"
+            "time": "03",
+            "label": "Replace",
+            "detail": "Sample data"
           },
           {
-            "time": "Week 6",
-            "label": "Release",
-            "detail": "Share scripts"
+            "time": "04",
+            "label": "Review",
+            "detail": "Each click"
           }
         ]
       }
@@ -1085,24 +1088,24 @@
       "definitionId": "contributions--scene--definition",
       "parameters": {
         "scene": "contributions",
-        "alt": "A list connects the dataset, encoder, and evaluation kit to the resources each provides.",
+        "alt": "The shared layout uses a widescreen frame, editable content and a single action per click.",
         "tone": "accent",
-        "title": "Three research contributions",
+        "title": "What makes a slide reusable?",
         "items": [
           {
-            "icon": "data",
-            "label": "Open dataset",
-            "detail": "Annotated samples across domains"
+            "icon": "grid",
+            "label": "Layout",
+            "detail": "16:9 canvas · 6% side margins"
           },
           {
             "icon": "layers",
-            "label": "Shared encoder",
-            "detail": "One representation for both tasks"
+            "label": "Content",
+            "detail": "Editable text, data and figures"
           },
           {
-            "icon": "bars",
-            "label": "Evaluation kit",
-            "detail": "Scripts to reproduce the results"
+            "icon": "clock",
+            "label": "Motion",
+            "detail": "One action per click · ≤ 0.5 s"
           }
         ]
       }
@@ -1204,28 +1207,23 @@
       "definitionId": "formula--scene--definition",
       "parameters": {
         "scene": "formula",
-        "alt": "The loss is the task loss plus a weighted penalty. Braces identify each term.",
+        "alt": "Subtract the baseline of 64.2 percent from 76.6 percent to obtain 12.4 percentage points.",
         "tone": "accent",
-        "title": "Loss function",
+        "title": "Percentage points measure the gap",
         "terms": [
           {
-            "symbol": "L",
-            "label": "Total loss"
+            "symbol": "12.4",
+            "label": "Gap in pp"
           },
           {
             "operator": "=",
-            "symbol": "L₁",
-            "label": "Task loss"
+            "symbol": "76.6",
+            "label": "Method B (%)"
           },
           {
-            "operator": "+",
-            "symbol": "λ",
-            "label": "Weight"
-          },
-          {
-            "operator": "×",
-            "symbol": "L₂",
-            "label": "Penalty"
+            "operator": "−",
+            "symbol": "64.2",
+            "label": "Baseline (%)"
           }
         ]
       }
@@ -1236,13 +1234,13 @@
       "definitionId": "diff--scene--definition",
       "parameters": {
         "scene": "diff",
-        "alt": "A single line changes from argmax to topk while the surrounding code stays fixed.",
+        "alt": "Only the deltaUnit field changes from percent to percentage points.",
         "tone": "accent",
-        "title": "Candidate selection",
-        "above": "scores = model(inputs)",
-        "before": "ids = scores.argmax(dim=-1)",
-        "after": "ids = scores.topk(k=5).indices",
-        "below": "return ids"
+        "title": "Change the data, keep the layout",
+        "above": "\"unit\": \"%\",",
+        "before": "\"deltaUnit\": \"%\",",
+        "after": "\"deltaUnit\": \"pp\",",
+        "below": "\"decimals\": 1"
       }
     },
     "citation--scene": {
@@ -1251,23 +1249,23 @@
       "definitionId": "citation--scene--definition",
       "parameters": {
         "scene": "citation",
-        "alt": "The venue and author names appear beside short addresses for a paper, its code, and its data.",
+        "alt": "Browse the catalogue, inspect the benchmark schema and create a new talk with a cover and a comparison.",
         "tone": "accent",
-        "title": "Cross-domain retrieval",
-        "authors": "A. Author, B. Author, C. Author",
-        "venue": "Venue",
+        "title": "Start your own presentation",
+        "authors": "Paper Visual Kit",
+        "venue": "Presmium",
         "resources": [
           {
-            "name": "Paper",
-            "value": "example.org/paper"
+            "name": "Browse",
+            "value": "pnpm material"
           },
           {
-            "name": "Code",
-            "value": "example.org/code"
+            "name": "Inspect",
+            "value": "pnpm material benchmark --schema"
           },
           {
-            "name": "Data",
-            "value": "example.org/data"
+            "name": "Create",
+            "value": "pnpm material --new talk hero benchmark"
           }
         ]
       }
@@ -1296,13 +1294,13 @@
       "definitionId": "motion--scene--definition",
       "parameters": {
         "scene": "motion",
-        "alt": "A label exits, a second changes, and a key term grows. A connector, bar, and count follow.",
+        "alt": "A single 440 millisecond marker travels between fixed endpoints.",
         "tone": "accent",
-        "title": "Motion primitives",
-        "first": "Input",
-        "second": "Output",
-        "label": "Focus",
-        "value": 86
+        "title": "One click moves one object",
+        "first": "Start",
+        "second": "End",
+        "label": "ms",
+        "value": 440
       }
     }
   },
@@ -1445,7 +1443,7 @@
     "contrast--step-0": {
       "id": "contrast--step-0",
       "sectionId": "p-contrast",
-      "title": "Baseline",
+      "title": "Slide",
       "visuals": [
         {
           "blockId": "contrast--scene",
@@ -1460,7 +1458,7 @@
     "contrast--step-1": {
       "id": "contrast--step-1",
       "sectionId": "p-contrast",
-      "title": "Alternative",
+      "title": "Narration",
       "visuals": [
         {
           "blockId": "contrast--scene",
@@ -1775,7 +1773,7 @@
     "contributions--step-0": {
       "id": "contributions--step-0",
       "sectionId": "p-contributions",
-      "title": "Lead contribution",
+      "title": "Design rules",
       "visuals": [
         {
           "blockId": "contributions--scene",
@@ -1790,7 +1788,7 @@
     "contributions--step-1": {
       "id": "contributions--step-1",
       "sectionId": "p-contributions",
-      "title": "Supporting contributions",
+      "title": "Details",
       "visuals": [
         {
           "blockId": "contributions--scene",
@@ -1985,7 +1983,7 @@
     "motion--step-0": {
       "id": "motion--step-0",
       "sectionId": "p-motion",
-      "title": "Initial state",
+      "title": "Start",
       "visuals": [
         {
           "blockId": "motion--scene",
@@ -2000,7 +1998,7 @@
     "motion--step-1": {
       "id": "motion--step-1",
       "sectionId": "p-motion",
-      "title": "Changes",
+      "title": "End",
       "visuals": [
         {
           "blockId": "motion--scene",
@@ -2019,7 +2017,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Can a model find evidence in a long report?"
+          "text": "For a headline, keep the one question that the next visual will answer."
         }
       ]
     },
@@ -2028,7 +2026,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Recall measures the share of relevant items retrieved."
+          "text": "A state is what remains on screen when a movement ends. This definition needs one state. A comparison needs a baseline and a result."
         }
       ]
     },
@@ -2037,7 +2035,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Throughput doubled from 640 to 1,280 samples per second."
+          "text": "The kit has twenty-four reusable templates. A single number needs a label that tells the audience exactly what was counted."
         }
       ]
     },
@@ -2046,7 +2044,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Does the answer change when we rephrase the question?"
+          "text": "A quotation gives the speaker’s exact words space on the slide. This example uses the test condition from the comparison."
         }
       ]
     },
@@ -2055,7 +2053,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Thirty-six line icons."
+          "text": "Choose one icon for each recurring concept. Use the same shape and name whenever that concept returns. Pair it with a short label so color alone never has to carry the meaning."
         }
       ]
     },
@@ -2064,7 +2062,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Seven type sizes and eight color roles."
+          "text": "Sizes are percentages of the frame width. Use Hanken Grotesk for headings, IBM Plex Sans for labels, IBM Plex Mono for code and Source Serif 4 for quotations. Keep each color tied to the same meaning throughout a comparison."
         }
       ]
     },
@@ -2073,7 +2071,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Labels, numbers, and connectors."
+          "text": "A label and an icon make a node. A link joins two nodes. A meter shows a value, and a signed difference compares it with a baseline."
         }
       ]
     },
@@ -2082,7 +2080,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We start with raw documents."
+          "text": "The layers icon from the opening stays on the left. It gives the eye a fixed starting point."
         }
       ]
     },
@@ -2091,7 +2089,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We split them into passages, retrieve candidates, and rerank the evidence."
+          "text": "The connected nodes show the rest of the process in one movement. Each label belongs to its own node."
         }
       ]
     },
@@ -2100,7 +2098,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A keyword search returns a page about battery manufacturing."
+          "text": "The slide gives the viewer two scores to compare. These numbers and the following research examples are illustrative."
         }
       ]
     },
@@ -2109,7 +2107,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Semantic search finds cooling systems."
+          "text": "The narration explains that both methods used the same test set. The difference is 12.4 percentage points."
         }
       ]
     },
@@ -2118,7 +2116,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We compare all methods under the same inference budget."
+          "text": "A reader can follow a short statement without a second line of explanation."
         }
       ]
     },
@@ -2127,7 +2125,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The budget stays fixed."
+          "text": "Highlight just the condition that makes the comparison meaningful. The rest of the sentence stays still."
         }
       ]
     },
@@ -2136,7 +2134,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The baseline reaches 64.2 percent accuracy."
+          "text": "Use a benchmark to compare methods on the same scale. Our illustrative baseline scores 64.2 percent."
         }
       ]
     },
@@ -2145,7 +2143,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Method B gains 12.4 percentage points."
+          "text": "Method B reaches 76.6 percent. The bars share a zero origin, and the first row stays in place while the comparison appears."
         }
       ]
     },
@@ -2154,7 +2152,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The baseline reaches 66 percent after five epochs."
+          "text": "A trend answers a question about time. Follow the baseline across the five equally spaced epochs."
         }
       ]
     },
@@ -2163,7 +2161,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The curves diverge after the second epoch."
+          "text": "The second curve uses the same axes. Look for the point where the two curves start to separate."
         }
       ]
     },
@@ -2172,7 +2170,7 @@
       "content": [
         {
           "type": "text",
-          "text": "How many runs succeed on the first try?"
+          "text": "Each square represents one percent of the frame height."
         }
       ]
     },
@@ -2181,7 +2179,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Seventy-two pass on the first try. The remaining 28 need a retry."
+          "text": "Keep essential text and chart labels in the upper seventy-seven percent. That leaves room for two lines of captions."
         }
       ]
     },
@@ -2190,7 +2188,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The dataset contains 1,200 samples."
+          "text": "All twenty-four templates appear in this presentation. Three additional pages show the type scale, icons and components."
         }
       ]
     },
@@ -2199,7 +2197,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Public datasets account for 45 percent."
+          "text": "Use a composition chart when every item belongs to exactly one group. Here the five groups add up to twenty-four."
         }
       ]
     },
@@ -2208,7 +2206,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The full model reaches 84.2 percent accuracy."
+          "text": "For an ablation, start with the full model. Each comparison changes only one component."
         }
       ]
     },
@@ -2217,7 +2215,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Removing search causes the largest drop, at 6.4 percentage points."
+          "text": "The largest drop is 6.4 percentage points when search is removed. The remaining check marks show what stayed in the model."
         }
       ]
     },
@@ -2226,7 +2224,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The initial pool contains 12,000 samples."
+          "text": "A funnel starts with the full pool. Here the illustrative dataset contains twelve thousand samples."
         }
       ]
     },
@@ -2235,7 +2233,7 @@
       "content": [
         {
           "type": "text",
-          "text": "After three filters, 4,500 remain."
+          "text": "Each stage removes items from the previous stage. The final count is four thousand five hundred. Show the number removed beside the number retained."
         }
       ]
     },
@@ -2244,7 +2242,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Paper Visual Kit"
+          "text": "This is Presmium’s Paper Visual Kit. Every slide in this guide uses the same components you can use for your own talk."
         }
       ]
     },
@@ -2253,7 +2251,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Foundations, components, and scenes."
+          "text": "Start with type and color. Combine small components into scenes, then use each click to show one change."
         }
       ]
     },
@@ -2262,7 +2260,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We evaluated single-turn queries on public English datasets."
+          "text": "Reuse the typography, keep a consistent scale within each comparison, and give each click one job."
         }
       ]
     },
@@ -2271,7 +2269,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Multilingual retrieval and multi-turn conversations remain open questions."
+          "text": "Replace every illustrative value. Check the metric, the scope of the claim, the source and the accessible description against the paper."
         }
       ]
     },
@@ -2280,7 +2278,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The first week starts with a hypothesis."
+          "text": "Start with the question your audience should be able to answer. Run pnpm material in the papers workspace to see the available scenes."
         }
       ]
     },
@@ -2289,7 +2287,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A prototype, validation, and release follow."
+          "text": "Choose only the scenes that help answer the question. Replace the sample data, add sources to the reading text and review the slides in both directions."
         }
       ]
     },
@@ -2298,7 +2296,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The dataset covers several domains."
+          "text": "Most scenes place the title nine percent down the frame. Keep the bottom twenty-three percent clear for captions."
         }
       ]
     },
@@ -2307,7 +2305,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The release includes a shared encoder and evaluation scripts."
+          "text": "Each slide owns its text and data. The template handles placement and moves the parts together in half a second or less."
         }
       ]
     },
@@ -2316,7 +2314,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each point represents a different configuration."
+          "text": "A trade-off chart lets the audience weigh two measurements together. Here we compare accuracy and latency."
         }
       ]
     },
@@ -2325,7 +2323,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Configuration C reaches 84 percent accuracy at 38 milliseconds."
+          "text": "The guides connect configuration C to both axes. Its row gives the exact values of 84 percent and 38 milliseconds."
         }
       ]
     },
@@ -2334,7 +2332,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We evaluate three models on four tasks."
+          "text": "Use a heatmap to compare many pairs. The row gives the model, and the column gives the task."
         }
       ]
     },
@@ -2343,7 +2341,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Model B scores 91 percent on Task B."
+          "text": "Keep all cells in place when highlighting a result. The outline marks Model B on Task B, and the number still reads clearly without color."
         }
       ]
     },
@@ -2352,7 +2350,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The loss combines two terms."
+          "text": "The two scores come directly from the previous chart. Their difference is a subtraction."
         }
       ]
     },
@@ -2361,7 +2359,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Lambda controls the weight of the penalty."
+          "text": "Use percentage points for the absolute gap between two percentages. A relative change would use the baseline as a denominator."
         }
       ]
     },
@@ -2370,7 +2368,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The original function selects one index."
+          "text": "In the benchmark parameters, the score and the difference have separate units. Here the difference is mislabeled."
         }
       ]
     },
@@ -2379,7 +2377,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The revised function returns the five highest-ranked indices."
+          "text": "Set deltaUnit to pp. The template calculates the gap and keeps the surrounding layout intact."
         }
       ]
     },
@@ -2388,7 +2386,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Cross-domain retrieval."
+          "text": "You can reuse any of the twenty-four templates in this guide. The examples and their editable parameters live together in the same document."
         }
       ]
     },
@@ -2397,7 +2395,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Paper, code, and data."
+          "text": "Run these commands from the papers workspace. The last one creates a new talk with two scenes. Edit the title, values and narration in its index.pmd file."
         }
       ]
     },
@@ -2406,7 +2404,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Three clusters share two links."
+          "text": "Start at the scale of the whole figure. The outline marks the exact region we will inspect."
         }
       ]
     },
@@ -2415,7 +2413,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The middle hub connects the outer clusters."
+          "text": "The detail grows out of that region. The original stays in view so the bridge node can be located in the larger network."
         }
       ]
     },
@@ -2424,7 +2422,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Input and focus."
+          "text": "Watch the marker on the left. Both endpoints stay in place."
         }
       ]
     },
@@ -2433,7 +2431,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A change of state."
+          "text": "One click moves the same marker to the right in 440 milliseconds. Step back to see the original position again."
         }
       ]
     }
@@ -2503,7 +2501,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          6000
+          440
         ],
         "fallback": {
           "type": "root",
@@ -2513,7 +2511,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A research question in large display type."
+                  "value": "A single question fills the frame."
                 }
               ]
             }
@@ -2627,7 +2625,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          6000
+          440
         ],
         "fallback": {
           "type": "root",
@@ -2637,7 +2635,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A target icon introduces recall and its definition."
+                  "value": "A scene represents one visual idea across one or more states."
                 }
               ]
             }
@@ -2727,7 +2725,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          6000
+          440
         ],
         "fallback": {
           "type": "root",
@@ -2737,7 +2735,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Throughput rises from 640 to 1,280 samples per second."
+                  "value": "The kit contains 24 reusable scene templates."
                 }
               ]
             }
@@ -2805,7 +2803,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          6000
+          440
         ],
         "fallback": {
           "type": "root",
@@ -2815,7 +2813,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A question in serif type, set below a quotation mark."
+                  "value": "The test condition appears in Source Serif 4."
                 }
               ]
             }
@@ -2864,7 +2862,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          5000
+          440
         ],
         "fallback": {
           "type": "root",
@@ -2956,7 +2954,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200
+          440
         ],
         "fallback": {
           "type": "root",
@@ -2966,7 +2964,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Seven text sizes and eight semantic color roles."
+                  "value": "The seven sizes use four typefaces. Eight named colors distinguish emphasis, status and method."
                 }
               ]
             }
@@ -3065,7 +3063,7 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200
+          440
         ],
         "fallback": {
           "type": "root",
@@ -3217,8 +3215,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -3228,7 +3226,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The pipeline splits documents into passages, retrieves candidates, and reranks them."
+                  "value": "A layers icon becomes a labelled node. Arrows connect the nodes into a pipeline."
                 }
               ]
             }
@@ -3407,8 +3405,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -3418,7 +3416,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "One query leads to two different search results."
+                  "value": "The slide shows two scores. The narration gives the test condition and the change."
                 }
               ]
             }
@@ -3515,8 +3513,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -3526,7 +3524,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The shared inference budget is highlighted in a sample sentence."
+                  "value": "The sentence stays in position while the shared test condition is highlighted."
                 }
               ]
             }
@@ -3647,8 +3645,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -3785,8 +3783,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -3890,8 +3888,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -3901,7 +3899,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Seventy-two of the hundred squares light up, leaving 28 for retries."
+                  "value": "The main content occupies the upper 77 percent of the canvas. The lower 23 percent stays open for captions."
                 }
               ]
             }
@@ -4009,8 +4007,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -4020,7 +4018,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The ring divides 1,200 samples into four groups and shows the count and percentage for each."
+                  "value": "The kit includes seven opening and text scenes, six method scenes, eight data and results scenes, two closing scenes and one motion scene."
                 }
               ]
             }
@@ -4149,8 +4147,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -4274,8 +4272,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -4420,8 +4418,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -4559,8 +4557,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -4570,7 +4568,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "One column lists the evaluated settings and the other lists open questions."
+                  "value": "The system keeps visual roles, scales and timing consistent. Each paper supplies its own evidence, units and sources."
                 }
               ]
             }
@@ -4676,8 +4674,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -4687,7 +4685,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Four milestones connect the first hypothesis to the release of reproducible scripts."
+                  "value": "Choose a question, compose scenes, replace the sample data and review each click."
                 }
               ]
             }
@@ -4831,8 +4829,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -4842,7 +4840,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A list connects the dataset, encoder, and evaluation kit to the resources each provides."
+                  "value": "The shared layout uses a widescreen frame, editable content and a single action per click."
                 }
               ]
             }
@@ -4964,8 +4962,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -5114,8 +5112,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -5231,8 +5229,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -5242,7 +5240,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The loss is the task loss plus a weighted penalty. Braces identify each term."
+                  "value": "Subtract the baseline of 64.2 percent from 76.6 percent to obtain 12.4 percentage points."
                 }
               ]
             }
@@ -5345,8 +5343,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -5356,7 +5354,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A single line changes from argmax to topk while the surrounding code stays fixed."
+                  "value": "Only the deltaUnit field changes from percent to percentage points."
                 }
               ]
             }
@@ -5470,8 +5468,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -5481,7 +5479,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The venue and author names appear beside short addresses for a paper, its code, and its data."
+                  "value": "Browse the catalogue, inspect the benchmark schema and create a new talk with a cover and a comparison."
                 }
               ]
             }
@@ -5596,8 +5594,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -5707,8 +5705,8 @@
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
-          3200,
-          3200
+          440,
+          440
         ],
         "fallback": {
           "type": "root",
@@ -5718,7 +5716,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A label exits, a second changes, and a key term grows. A connector, bar, and count follow."
+                  "value": "A single 440 millisecond marker travels between fixed endpoints."
                 }
               ]
             }
@@ -5729,7 +5727,9 @@
     }
   },
   "production": {
-    "defaults": {},
+    "defaults": {
+      "captionVisible": false
+    },
     "stepOverrides": {},
     "mediaClips": []
   }

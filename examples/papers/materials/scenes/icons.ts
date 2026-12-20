@@ -1,15 +1,15 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
-import { ATOM_CSS, atoms } from '../../kit/atoms.ts'
+import { ATOM_CSS } from '../../kit/atoms.ts'
 import { ICONS, icon } from '../../kit/icons.ts'
-import { clock, escape, frame, TYPE } from '../../kit/frame.ts'
+import { clicks } from '../../kit/templates/stage.ts'
+import { escape, frame, TYPE } from '../../kit/frame.ts'
 
 // Every line icon of kit/icons.ts as a named grid, nine to a row, so an author can pick one by name.
-// One state: the heading enters, then the grid arrives cell by cell.
+// One state: the icon grid moves as one unit.
 
 const COLS = 9
 
 export default gsapScene(({ root, gsap, at, durations }) => {
-  const { T } = clock(at, durations)
   const names = Object.keys(ICONS) as (keyof typeof ICONS)[]
   const cells = names.map((name, i) =>
     `<div class="cell" style="left:${5 + (i % COLS) * 10}cqw;top:${17 + Math.floor(i / COLS) * 14}cqh">${icon(name)}<span>${escape(name)}</span></div>`).join('')
@@ -23,9 +23,6 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <div class="heading">Line icons</div>${cells}`)
 
   const tl = gsap.timeline()
-  const a = atoms(gsap, tl)
-  a.enter('.heading', T(0, 0.02), { from: 'fade' })
-  a.enter('.cell', T(0, 0.08), { from: 'scale', stagger: 0.01, duration: 0.32 })
-  tl.set({}, {}, T(1))
+  clicks(tl, at, durations)(0, '.cell', { opacity: 0.3, yPercent: 5 })
   return tl
 })
