@@ -31,8 +31,7 @@
     }
   },
   "sectionOrder": [
-    "p-film",
-    "p-notes"
+    "p-film"
   ],
   "sections": {
     "p-film": {
@@ -51,7 +50,8 @@
         "film--step-4",
         "film--step-5",
         "film--step-6",
-        "film--step-7"
+        "film--step-7",
+        "notes--step-0"
       ],
       "layout": {
         "type": "scrolly",
@@ -63,20 +63,6 @@
             "layout": "full"
           }
         }
-      }
-    },
-    "p-notes": {
-      "id": "p-notes",
-      "title": "Sources and notes",
-      "level": 2,
-      "children": [
-        "notes--text"
-      ],
-      "stepOrder": [
-        "notes--step-0"
-      ],
-      "layout": {
-        "type": "stack"
       }
     }
   },
@@ -203,14 +189,9 @@
     },
     "notes--step-0": {
       "id": "notes--step-0",
-      "sectionId": "p-notes",
+      "sectionId": "p-film",
       "title": "Sources and notes",
-      "visuals": [
-        {
-          "blockId": "notes--text",
-          "visible": true
-        }
-      ],
+      "visuals": [],
       "narrationIds": []
     },
     "film--step-cover": {
@@ -238,88 +219,6 @@
         "scene": "film",
         "alt": "A coding agent answers \"Can I merge it?\" with five cryptic lines (opaque wording, unclear relation, ambiguous reference, unspecified scope, inconsistent naming), each needing a lookup in the chat history, code search or test records. In 11,472 real sessions 10.6% of replies and 31.3% of sessions are cryptic; 68.3% of cryptic replies contain no opaque wording. Asking for more detail raises the cryptic rate from 14.29% to 19.13%; UnRiddler, which keeps the dialogue's shared state, rewrites the reply clearly and lowers the rate to 9.98% (Table 2)."
       }
-    },
-    "notes--text": {
-      "id": "notes--text",
-      "type": "text",
-      "only": [
-        "web"
-      ],
-      "content": [
-        {
-          "id": "notes--t0",
-          "type": "heading",
-          "level": 3,
-          "children": [
-            {
-              "type": "text",
-              "text": "Paper"
-            }
-          ]
-        },
-        {
-          "id": "notes--t1",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Linxi Liang, Zhiqing Zhong, Mingyu Chen, Pinjia He. Riddle Me This: When Developers Must Decipher LLM-Agent Responses. Preprint, December 4, 2026 (working draft targeting ICML 2027). The Chinese University of Hong Kong, Shenzhen."
-            }
-          ]
-        },
-        {
-          "id": "notes--t2",
-          "type": "heading",
-          "level": 3,
-          "children": [
-            {
-              "type": "text",
-              "text": "Where the numbers come from"
-            }
-          ]
-        },
-        {
-          "id": "notes--t3",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Corpus: 11,472 sessions and 76,158 replies across 11 model versions (§3.3, Table 3). 10.62% of replies and 31.34% of sessions are cryptic; the highest-rate models are Claude Opus 4.8 (59.26% of sessions) and Claude Fable 5.0 (59.20%) (§5.1, Figure 3, Table 3). 31.67% of cryptic replies involve opaque wording (C1); 68.33% do not (§5.1, Figure 4). Table 2, 300 held-out replay sessions, overall over GPT-5.6-sol, Claude Fable 5.0 and Claude Opus 4.8: Vanilla 14.29%, Detailed Prompt 19.13%, Caveman 15.29%, Humanizer 14.54%, Karpathy Skill 12.51%, ELI5 Prompt 12.18%, UnRiddler 9.98%. Per model, UnRiddler moves GPT-5.6-sol from 8.22% to 3.44%, Fable 5.0 from 17.52% to 9.96% and Opus 4.8 from 17.13% to 16.53%."
-            }
-          ]
-        },
-        {
-          "id": "notes--t4",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "The dialogue is the paper's constructed example (Figure 1). The session field is illustrative: 48 sessions of mean length 6.6 (Table 3), 34 of their 317 replies cryptic (10.7%) in 15 sessions (31.3%), about 2.25 cryptic replies per cryptic session as in Table 3 (8,086 / 3,595). The mapping of each span to a lookup source follows the developer questions of Figure 1(B)."
-            }
-          ]
-        },
-        {
-          "id": "notes--t5",
-          "type": "heading",
-          "level": 3,
-          "children": [
-            {
-              "type": "text",
-              "text": "Left out of the video"
-            }
-          ]
-        },
-        {
-          "id": "notes--t6",
-          "type": "paragraph",
-          "children": [
-            {
-              "type": "text",
-              "text": "Linear probes on Qwen3.8-27B separate clear from cryptic replies (peak ROC-AUC 0.80) and predict cryptic-reply risk before generation (0.81 in §1, 0.82 in §5.3). The detector reaches 85.25% precision and 92.22% recall on 2,487 human-verified replies (Table 1). Cryptic rates stay flat across context-length strata (§5.1)."
-            }
-          ]
-        }
-      ]
     }
   },
   "definitions": {

@@ -35,7 +35,7 @@
 
 | 路径 | 内容 |
 |---|---|
-| `kit/` | 所有论文共用：画面与类型（`frame.ts`）、图表（`chart.ts`）、论文原图的镜头与标注（`figure.ts`）、品牌（`brand.ts`）、开场（`opening.ts`）与结尾（`closing.ts`） |
+| `kit/` | 所有论文共用：画面与类型（`frame.ts`）、图表（`chart.ts`）、论文原图的镜头与标注（`figure.ts`）、品牌（`brand.ts`）、开场（`opening.ts`）、结尾（`closing.ts`）、图标（`icons.ts`）、原子组件与动效（`atoms.ts`）与场景模板（`templates/`） |
 | `papers/` | 所有论文文稿，每篇论文一个独立的 `<slug>/` 子目录 |
 | `papers/<slug>/index.pmd` | 文稿：唯一的内容来源（讲稿、步骤、场景引用、配音设置） |
 | `papers/<slug>/storyboard.md` | 分镜：简报、论点、配色、术语表、定义表、每一步的结束画面、数字来源、制作规则、评审记录 |
