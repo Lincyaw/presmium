@@ -52,7 +52,7 @@ const atom = createReactBlockSpec({
   render: ({ block }) => {
     const views = useContext(DOCUMENT_NODE_VIEWS)
     return <div className="pm-document-editor__atom" contentEditable={false}>
-      {views.renderBlock?.(block.props.entityId, block.props.kind) ?? (block.props.label || block.props.kind)}
+      {views.renderBlock?.(block.props.kind === 'figure' ? block.id : block.props.entityId, block.props.kind) ?? (block.props.label || block.props.kind)}
     </div>
   },
 })()

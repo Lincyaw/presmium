@@ -8,7 +8,7 @@
   "metadata": {
     "title": "正文内容",
     "lang": "zh-CN",
-    "description": "文字与公式、列表与表格、分栏与选项卡、提示与折叠、图表、图片与音视频。",
+    "description": "文字与公式、列表与表格、分栏与选项卡、提示与折叠、可编辑图形、图表、图片与音视频。",
     "plugins": [
       "@lincyaw/addon-content",
       "@lincyaw/addon-publish"
@@ -32,6 +32,7 @@
     "lists",
     "layout",
     "semantic",
+    "editable-figure",
     "diagrams",
     "media",
     "remote-media"
@@ -81,6 +82,22 @@
       ],
       "stepOrder": [
         "layout-step"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    },
+    "editable-figure": {
+      "id": "editable-figure",
+      "title": "逐步编辑图形",
+      "level": 1,
+      "children": [
+        "figure-intro",
+        "publication"
+      ],
+      "stepOrder": [
+        "write",
+        "publish"
       ],
       "layout": {
         "type": "stack"
@@ -882,6 +899,31 @@
         "title": "堆叠容器"
       }
     },
+    "figure-intro": {
+      "id": "figure-intro",
+      "type": "text",
+      "content": [
+        {
+          "id": "figure-intro-line",
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "在工作台选“编辑图形”，拖动第一步的“编译”，再切到第二步比较位置。"
+            }
+          ]
+        }
+      ]
+    },
+    "publication": {
+      "id": "publication",
+      "type": "component",
+      "definitionId": "built-in-figure",
+      "parameters": {
+        "name": "publication",
+        "title": "一份文稿编译为网页和幻灯片"
+      }
+    },
     "text-68": {
       "id": "text-68",
       "type": "text",
@@ -892,7 +934,7 @@
           "children": [
             {
               "type": "text",
-              "text": "图都用源码书写，改源码即改图。PlantUML 需要联网渲染。"
+              "text": "这些图表由源码生成。PlantUML 需要联网渲染。"
             }
           ]
         }
@@ -1865,6 +1907,120 @@
       ],
       "narrationIds": []
     },
+    "write": {
+      "id": "write",
+      "sectionId": "editable-figure",
+      "title": "写文稿",
+      "visuals": [
+        {
+          "blockId": "figure-intro",
+          "visible": true
+        },
+        {
+          "blockId": "publication",
+          "visible": true,
+          "parameters": {
+            "nodes": {
+              "input": {
+                "type": "rect",
+                "label": "一份文稿",
+                "x": 160,
+                "y": 216,
+                "width": 192,
+                "height": 96,
+                "color": "muted"
+              },
+              "compile": {
+                "type": "trapezoid",
+                "label": "编译",
+                "x": 480,
+                "y": 216,
+                "width": 192,
+                "height": 96,
+                "color": "accent"
+              }
+            },
+            "edges": {
+              "start": {
+                "from": "input",
+                "to": "compile"
+              }
+            }
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "publish": {
+      "id": "publish",
+      "sectionId": "editable-figure",
+      "title": "生成两种形式",
+      "visuals": [
+        {
+          "blockId": "figure-intro",
+          "visible": true
+        },
+        {
+          "blockId": "publication",
+          "visible": true,
+          "parameters": {
+            "nodes": {
+              "input": {
+                "type": "rect",
+                "label": "一份文稿",
+                "x": 160,
+                "y": 216,
+                "width": 192,
+                "height": 96,
+                "color": "muted"
+              },
+              "compile": {
+                "type": "trapezoid",
+                "label": "编译",
+                "x": 480,
+                "y": 216,
+                "width": 192,
+                "height": 96,
+                "color": "accent"
+              },
+              "web": {
+                "type": "rect",
+                "label": "网页",
+                "x": 800,
+                "y": 104,
+                "width": 192,
+                "height": 96,
+                "color": "ok"
+              },
+              "slides": {
+                "type": "rect",
+                "label": "幻灯片",
+                "x": 800,
+                "y": 328,
+                "width": 192,
+                "height": 96,
+                "color": "warn"
+              }
+            },
+            "edges": {
+              "start": {
+                "from": "input",
+                "to": "compile"
+              },
+              "page": {
+                "from": "compile",
+                "to": "web"
+              },
+              "show": {
+                "from": "compile",
+                "to": "slides"
+              }
+            }
+          }
+        }
+      ],
+      "narrationIds": []
+    },
     "diagrams-step": {
       "id": "diagrams-step",
       "sectionId": "diagrams",
@@ -2476,6 +2632,171 @@
           ]
         }
       }
+    },
+    "built-in-figure": {
+      "id": "built-in-figure",
+      "kind": "figure",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.figure",
+        "name": "PmFigure"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "required": [
+          "name",
+          "title"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "type",
+                "x",
+                "y",
+                "width",
+                "height",
+                "label"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "rect",
+                    "ellipse",
+                    "diamond",
+                    "trapezoid",
+                    "text"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 960
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 432
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 24,
+                  "maximum": 960
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 24,
+                  "maximum": 432
+                },
+                "label": {
+                  "type": "string"
+                },
+                "fontSize": {
+                  "type": "number",
+                  "minimum": 8,
+                  "maximum": 96
+                },
+                "color": {
+                  "enum": [
+                    "muted",
+                    "accent",
+                    "ok",
+                    "warn",
+                    "danger"
+                  ]
+                },
+                "border": {
+                  "enum": [
+                    "solid",
+                    "dashed",
+                    "none"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+                  "not": {
+                    "enum": [
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+                  "not": {
+                    "enum": [
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "color": {
+                  "enum": [
+                    "muted",
+                    "accent",
+                    "ok",
+                    "warn",
+                    "danger"
+                  ]
+                },
+                "dashed": {
+                  "type": "boolean"
+                },
+                "arrow": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "states": []
     }
   },
   "production": {

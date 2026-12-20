@@ -4,6 +4,7 @@ import validStructure, { schema as compiledSchema } from './document-validator.t
 import { isRecord } from './errors.ts'
 import { captionSourceFingerprint, captionTimingProblem, stepCaptionText } from './document-caption-timings.ts'
 import { validateDocumentParameters } from './parameters.ts'
+import { isFigureDefinition, readDocumentFigure } from './document-figure.ts'
 import { DOCUMENT_SCHEMA_VERSION, isDocumentPlaceAnchor } from './contracts/document.ts'
 import { documentBlockSection } from './document-places.ts'
 import type { DocumentIssue, DocumentValidation, InlineNode, RichTextNode, PresmiumDocument } from './contracts/document.ts'
@@ -147,7 +148,11 @@ export function validateDocument(value: unknown): DocumentValidation {
     } else if (block.type === 'image') {
       if (block.assetId !== undefined && reference(doc.assets, block.assetId, `${path}/assetId`, 'asset') && doc.assets[block.assetId]!.kind !== 'image') issue(`${path}/assetId`, 'asset.kind', 'An image block requires an image asset.')
     } else if (block.type === 'component') {
-      if (reference(doc.definitions, block.definitionId, `${path}/definitionId`, 'definition')) schema(doc.definitions[block.definitionId]!.parameterSchema, block.parameters, `${path}/parameters`)
+      if (reference(doc.definitions, block.definitionId, `${path}/definitionId`, 'definition')) {
+        const definition = doc.definitions[block.definitionId]!
+        schema(definition.parameterSchema, block.parameters, `${path}/parameters`)
+        if (isFigureDefinition(definition) && !readDocumentFigure(block.parameters)) issue(`${path}/parameters`, 'figure.invalid', 'Check figure geometry and make sure each edge connects two different existing objects.')
+      }
     } else if (block.type === 'code') {
       if (block.highlight && block.origin?.highlightRegions) issue(`${path}/highlight`, 'code.highlight-owner', 'Choose authored line numbers or tracked source regions, not both.')
       for (const [field, values] of [['highlight', block.highlight], ['origin/highlightRegions', block.origin?.highlightRegions]] as const) for (const step of Object.keys(values ?? {})) {
@@ -228,10 +233,12 @@ export function validateDocument(value: unknown): DocumentValidation {
       if (block.type === 'component') {
         const definition = doc.definitions[block.definitionId]
         if (definition) {
-          if (actual.parameters) schema(definition.parameterSchema, { ...block.parameters, ...actual.parameters }, `${location}/parameters`)
+          const parameters = { ...block.parameters, ...actual.parameters }
+          if (actual.parameters) schema(definition.parameterSchema, parameters, `${location}/parameters`)
+          if (isFigureDefinition(definition) && !readDocumentFigure(parameters)) issue(`${location}/parameters`, 'figure.invalid', 'Check figure geometry and make sure each edge connects two different existing objects.')
           const state = actual.state === undefined ? undefined : definition.states.find(state => state.id === actual.state)
           if (actual.state !== undefined && !state) issue(`${location}/state`, 'state.missing', 'The component definition does not declare this state.')
-          if (state?.parameterSchema) schema(state.parameterSchema, { ...block.parameters, ...actual.parameters }, `${location}/parameters`)
+          if (state?.parameterSchema) schema(state.parameterSchema, parameters, `${location}/parameters`)
         }
       } else if (visual.state !== undefined && block.type !== 'embed') issue(`${location}/state`, 'state.unsupported', 'Named animation states require a component definition.')
     }

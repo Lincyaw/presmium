@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 2,
+  "id": "image-and-text",
+  "placement": {
+    "parent": null,
+    "rank": "b0k"
+  },
+  "metadata": {
+    "title": "图像与文本",
+    "lang": "zh-CN",
+    "renderers": {
+      "slides": {},
+      "web": {}
+    }
+  },
+  "sectionOrder": [
+    "pipeline"
+  ],
+  "sections": {
+    "pipeline": {
+      "id": "pipeline",
+      "title": "图文匹配",
+      "level": 1,
+      "children": [
+        "pipeline-figure"
+      ],
+      "stepOrder": [
+        "encode-image",
+        "encode-text",
+        "compare"
+      ],
+      "layout": {
+        "type": "stack"
+      }
+    }
+  },
+  "blocks": {
+    "pipeline-figure": {
+      "id": "pipeline-figure",
+      "type": "component",
+      "definitionId": "pipeline-definition",
+      "parameters": {
+        "name": "matching",
+        "title": "图像与文本如何匹配"
+      }
+    }
+  },
+  "steps": {
+    "encode-image": {
+      "id": "encode-image",
+      "sectionId": "pipeline",
+      "title": "图像编码",
+      "visuals": [
+        {
+          "blockId": "pipeline-figure",
+          "visible": true,
+          "parameters": {
+            "nodes": {
+              "photo": {
+                "type": "rect",
+                "x": 145,
+                "y": 216,
+                "width": 156,
+                "height": 96,
+                "label": "图像",
+                "color": "accent"
+              },
+              "visual": {
+                "type": "trapezoid",
+                "x": 480,
+                "y": 216,
+                "width": 246,
+                "height": 96,
+                "label": "图像编码器",
+                "color": "accent"
+              },
+              "ivector": {
+                "type": "rect",
+                "x": 815,
+                "y": 216,
+                "width": 174,
+                "height": 96,
+                "label": "图像向量",
+                "color": "accent",
+                "border": "dashed"
+              }
+            },
+            "edges": {
+              "photo-visual": {
+                "from": "photo",
+                "to": "visual"
+              },
+              "visual-ivector": {
+                "from": "visual",
+                "to": "ivector"
+              }
+            }
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "encode-text": {
+      "id": "encode-text",
+      "sectionId": "pipeline",
+      "title": "图文编码",
+      "inherits": "encode-image",
+      "visuals": [
+        {
+          "blockId": "pipeline-figure",
+          "visible": true,
+          "parameters": {
+            "nodes": {
+              "photo": {
+                "type": "rect",
+                "x": 145,
+                "y": 110,
+                "width": 156,
+                "height": 96,
+                "label": "图像",
+                "color": "accent"
+              },
+              "visual": {
+                "type": "trapezoid",
+                "x": 480,
+                "y": 110,
+                "width": 246,
+                "height": 96,
+                "label": "图像编码器",
+                "color": "accent"
+              },
+              "ivector": {
+                "type": "rect",
+                "x": 815,
+                "y": 110,
+                "width": 174,
+                "height": 96,
+                "label": "图像向量",
+                "color": "accent",
+                "border": "dashed"
+              },
+              "words": {
+                "type": "rect",
+                "x": 145,
+                "y": 322,
+                "width": 156,
+                "height": 96,
+                "label": "文本",
+                "color": "warn"
+              },
+              "verbal": {
+                "type": "trapezoid",
+                "x": 480,
+                "y": 322,
+                "width": 246,
+                "height": 96,
+                "label": "文本编码器",
+                "color": "warn"
+              },
+              "tvector": {
+                "type": "rect",
+                "x": 815,
+                "y": 322,
+                "width": 174,
+                "height": 96,
+                "label": "文本向量",
+                "color": "warn",
+                "border": "dashed"
+              }
+            },
+            "edges": {
+              "photo-visual": {
+                "from": "photo",
+                "to": "visual"
+              },
+              "visual-ivector": {
+                "from": "visual",
+                "to": "ivector"
+              },
+              "words-verbal": {
+                "from": "words",
+                "to": "verbal"
+              },
+              "verbal-tvector": {
+                "from": "verbal",
+                "to": "tvector"
+              }
+            }
+          }
+        }
+      ],
+      "narrationIds": []
+    },
+    "compare": {
+      "id": "compare",
+      "sectionId": "pipeline",
+      "title": "相似度",
+      "inherits": "encode-text",
+      "visuals": [
+        {
+          "blockId": "pipeline-figure",
+          "visible": true,
+          "parameters": {
+            "nodes": {
+              "photo": {
+                "type": "rect",
+                "x": 99,
+                "y": 110,
+                "width": 156,
+                "height": 96,
+                "label": "图像",
+                "color": "accent"
+              },
+              "visual": {
+                "type": "trapezoid",
+                "x": 368,
+                "y": 110,
+                "width": 246,
+                "height": 96,
+                "label": "图像编码器",
+                "color": "accent"
+              },
+              "ivector": {
+                "type": "rect",
+                "x": 633,
+                "y": 110,
+                "width": 174,
+                "height": 96,
+                "label": "图像向量",
+                "color": "accent",
+                "border": "dashed"
+              },
+              "words": {
+                "type": "rect",
+                "x": 99,
+                "y": 322,
+                "width": 156,
+                "height": 96,
+                "label": "文本",
+                "color": "warn"
+              },
+              "verbal": {
+                "type": "trapezoid",
+                "x": 368,
+                "y": 322,
+                "width": 246,
+                "height": 96,
+                "label": "文本编码器",
+                "color": "warn"
+              },
+              "tvector": {
+                "type": "rect",
+                "x": 633,
+                "y": 322,
+                "width": 174,
+                "height": 96,
+                "label": "文本向量",
+                "color": "warn",
+                "border": "dashed"
+              },
+              "score": {
+                "type": "ellipse",
+                "x": 858,
+                "y": 216,
+                "width": 158,
+                "height": 120,
+                "label": "相似度",
+                "color": "ok"
+              }
+            },
+            "edges": {
+              "photo-visual": {
+                "from": "photo",
+                "to": "visual"
+              },
+              "visual-ivector": {
+                "from": "visual",
+                "to": "ivector"
+              },
+              "words-verbal": {
+                "from": "words",
+                "to": "verbal"
+              },
+              "verbal-tvector": {
+                "from": "verbal",
+                "to": "tvector"
+              },
+              "ivector-score": {
+                "from": "ivector",
+                "to": "score"
+              },
+              "tvector-score": {
+                "from": "tvector",
+                "to": "score"
+              }
+            }
+          }
+        }
+      ],
+      "narrationIds": []
+    }
+  },
+  "definitions": {
+    "pipeline-definition": {
+      "id": "pipeline-definition",
+      "kind": "figure",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "plugin",
+        "plugin": "presmium.figure",
+        "name": "PmFigure"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "required": [
+          "name",
+          "title"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "type",
+                "x",
+                "y",
+                "width",
+                "height",
+                "label"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "rect",
+                    "ellipse",
+                    "diamond",
+                    "trapezoid",
+                    "text"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 960
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 432
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 24,
+                  "maximum": 960
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 24,
+                  "maximum": 432
+                },
+                "label": {
+                  "type": "string"
+                },
+                "fontSize": {
+                  "type": "number",
+                  "minimum": 8,
+                  "maximum": 96
+                },
+                "color": {
+                  "enum": [
+                    "muted",
+                    "accent",
+                    "ok",
+                    "warn",
+                    "danger"
+                  ]
+                },
+                "border": {
+                  "enum": [
+                    "solid",
+                    "dashed",
+                    "none"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+                  "not": {
+                    "enum": [
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$",
+                  "not": {
+                    "enum": [
+                      "constructor",
+                      "prototype"
+                    ]
+                  }
+                },
+                "color": {
+                  "enum": [
+                    "muted",
+                    "accent",
+                    "ok",
+                    "warn",
+                    "danger"
+                  ]
+                },
+                "dashed": {
+                  "type": "boolean"
+                },
+                "arrow": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "states": []
+    }
+  },
+  "narrations": {},
+  "assets": {},
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "none"
+      }
+    },
+    "stepOverrides": {},
+    "mediaClips": []
+  }
+}

@@ -107,6 +107,20 @@ IRDocument ──► web · slides（同一查看器）· notebook · lecture �
 
 动画场景定义的 `data.durations` 是每个状态在时间线上的长度，场景按它编排动作。播放时每个状态占多长由动画插件的设置 `metadata.presmium["presmium.motion"].stateDuration` 决定（毫秒数，或 `"1s"`、`"800ms"` 这样的时长）：时间线仍按 `data.durations` 构建，播放时把每个状态按比例压进或放进这个长度，因此任何动作都不会被截断，场景代码也不需要改。它和其他插件设置一样沿 2.1.2 节的链继承（工作区 `defaults:`、上级文稿、文稿，再到页面的 `config`），一个值可以统一一整份文稿或整个工作区的动画节奏。讲授中有配音的步骤仍由配音长度决定（第 6 节）；阅读页的连续预览与 Studio 的本地预览按 `data.durations` 播放。值不是正的时长时，`presmium check` 报告警告，场景按 `data.durations` 播放。
 
+#### 2.10.1 可编辑图形
+
+内置图形使用普通 `component` 内容块。定义由 `figureDefinition(id)` 创建，`kind` 为 `figure`，`schemaVersion` 为 1，实现引用为 `{ type: 'plugin', plugin: 'presmium.figure', name: 'PmFigure' }`。查看器直接提供实现。块参数的 `name` 用作 SVG 导出名，`title` 用作无障碍名称。工作台在每个可见步骤的 `visuals[].parameters` 写入该图的 `nodes` 和 `edges`，键为稳定的对象标识。同一对象在不同步骤可以拥有不同的位置、文字和样式。两张表都可以为空。
+
+| 字段 | 含义 |
+|---|---|
+| `nodes[id].type` | `rect`、`ellipse`、`diamond`、`trapezoid` 或 `text` |
+| `x`、`y`、`width`、`height` | 960 × 432 画布上的中心坐标与宽高。宽高最小 24 |
+| `label`、`fontSize`、`border` | 纯文字，可换行。字号在 8 到 96 之间，默认 26，空间不足时缩小。边框可选 `solid`、`dashed`、`none` |
+| `edges[id].from`、`to` | 引用这一画面中两个不同的对象，端点随对象边界计算。可用 `arrow: false` 去掉箭头，`dashed: true` 画虚线 |
+| `color` | 对象与连线共用语义色 `accent`、`muted`、`ok`、`warn`、`danger`，随明暗主题切换 |
+
+图形的每一步可以独立绘制。查看器、Studio 画布、SVG 导出和 Notebook 共享 `figureDrawing` 计算的图形。Notebook 在 Markdown 单元格里附上最后一个可见步骤的 SVG，使用亮色设计令牌。人和 AI 直接修改同一组参数，缩放比例、选中对象与编辑历史不进入文稿。图形的步骤参数动作会保留后续继承的画面，详见[作者动作](authoring-actions.md)。
+
 ### 2.11 讲授编排
 
 `Production` 是作者时序的唯一来源：

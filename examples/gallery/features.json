@@ -47,6 +47,15 @@
       "mode": "demonstration"
     },
     {
+      "id": "editable-figure",
+      "title": "拖动对象与逐步编辑图形",
+      "document": "tutorials/content",
+      "section": "editable-figure",
+      "package": "@lincyaw/workbench",
+      "requires": [],
+      "mode": "demonstration"
+    },
+    {
       "id": "mermaid",
       "title": "Mermaid 流程图与时序图",
       "document": "tutorials/content",

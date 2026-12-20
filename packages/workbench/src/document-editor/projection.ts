@@ -1,5 +1,6 @@
-import { documentPageDefaults, DOCUMENT_PAGE_DEFAULT_TIMING, followFirstPageTitle, randomUUID } from '@lincyaw/kernel'
+import { isFigureDefinition, documentPageDefaults, DOCUMENT_PAGE_DEFAULT_TIMING, followFirstPageTitle, randomUUID } from '@lincyaw/kernel'
 import type { DocumentBlock, DocumentPageIds, NarrationNode, RichTextNode, Section, PresmiumDocument, TextBlock } from '@lincyaw/kernel'
+import { figureName, initialPicture, newFigureBlock } from './figure-insertion.ts'
 import { productInlineToNative } from './inline.ts'
 import { captureRichBaseline, createRichProjection, nativeRichTextToProduct, productRichTextToNative } from './rich-text.ts'
 import type { RichProjection } from './rich-text.ts'
@@ -55,7 +56,11 @@ function productBlock(blockId: string, context: DocumentProjection, sectionId: s
   if (block.type === 'image') return [{ id: block.id, type: 'image', props: { url: block.assetId ? document.assets[block.assetId]?.location ?? '' : '', caption: plain(block.caption ?? []), name: block.alt, textAlignment: block.alignment ?? 'left', ...block.width !== undefined ? { previewWidth: block.width } : {} } }]
   if (block.type === 'embed') return [{ id: block.id, type: 'presmiumEmbed', props: { document: block.source.document, block: block.source.block } }]
   if (block.type === 'code' && block.value !== undefined && !isDiagram(block, context.plugins)) return [{ id: block.id, type: 'codeBlock', props: { language: block.language }, content: block.value }]
-  return [{ id: block.id, type: 'presmiumAtom', props: { entityId: block.id, kind: block.type, label: block.type === 'code' ? block.title ?? block.origin?.anchor ?? block.language : document.definitions[block.definitionId]?.kind ?? block.definitionId }, ...block.type === 'component' && block.children ? { children: block.children.flatMap(child => productBlock(child, context, sectionId)) } : {} }]
+  const figure = block.type === 'component' && isFigureDefinition(document.definitions[block.definitionId])
+  const label = block.type === 'code' ? block.title ?? block.origin?.anchor ?? block.language
+    : figure ? String(block.parameters.title) : document.definitions[block.definitionId]?.kind ?? block.definitionId
+  return [{ id: block.id, type: 'presmiumAtom', props: { entityId: block.id, kind: figure ? 'figure' : block.type, label },
+    ...block.type === 'component' && block.children ? { children: block.children.flatMap(child => productBlock(child, context, sectionId)) } : {} }]
 }
 
 export function createDocumentProjection(document: PresmiumDocument, plugins: readonly string[] | undefined = document.metadata.plugins): DocumentProjection {
@@ -154,7 +159,7 @@ function isEntity(block: DocumentEditorBlock, context: DocumentProjection): bool
   if (block.type === 'presmiumContainer' || block.type === 'image' || block.type === 'presmiumEmbed') return true
   return block.type === 'codeBlock' && context.document.blocks[context.owners.get(block.id) ?? block.id]?.type !== 'text' && !context.rich.has(block.id)
 }
-function nativeChildren(native: readonly DocumentEditorBlock[], context: DocumentProjection, next: PresmiumDocument, usedListIds: Set<string>): string[] {
+function nativeChildren(native: readonly DocumentEditorBlock[], context: DocumentProjection, next: PresmiumDocument, usedListIds: Set<string>, figureCopies: Map<string, string>): string[] {
   const children: string[] = []
   let buffer: DocumentEditorBlock[] = [], owner: string | undefined
   const flush = () => {
@@ -181,7 +186,7 @@ function nativeChildren(native: readonly DocumentEditorBlock[], context: Documen
     const original = context.document.blocks[block.id] ?? (block.type === 'presmiumAtom' || block.type === 'presmiumContainer' ? context.document.blocks[block.props.entityId] : undefined)
     let product: DocumentBlock
     if (block.type === 'presmiumContainer') {
-      const children = nativeChildren(block.children, context, next, usedListIds)
+      const children = nativeChildren(block.children, context, next, usedListIds, figureCopies)
       const properties = { ...original?.type === 'container' ? original.properties : {}, ...block.props.title ? { title: block.props.title } : {} }
       if (block.props.fold !== 'none') {
         properties.defaultOpen = block.props.fold === 'open'
@@ -208,6 +213,7 @@ function nativeChildren(native: readonly DocumentEditorBlock[], context: Documen
       if (!caption) delete product.caption
     } else if (block.type === 'presmiumEmbed') product = { ...original?.type === 'embed' ? structuredClone(original) : {}, id: block.id, type: 'embed', source: { document: block.props.document, block: block.props.block } }
     else if (block.type === 'codeBlock') product = { ...original?.type === 'code' ? structuredClone(original) : {}, id: block.id, type: 'code', language: block.props.language, value: nativePlain(block) }
+    else if (!original && block.type === 'presmiumAtom' && block.props.kind === 'figure') product = newFigureBlock(next, block.id)
     else if (!original && block.type === 'presmiumAtom' && block.props.mediaAsset) {
       const asset = next.assets[block.props.mediaAsset]
       if (!asset || (asset.kind !== 'video' && asset.kind !== 'audio')) throw new Error('document-opaque-reference')
@@ -226,7 +232,11 @@ function nativeChildren(native: readonly DocumentEditorBlock[], context: Documen
       if (!original) throw new Error('document-opaque-reference')
       product = structuredClone(original)
       product.id = block.id
-      if (product.type === 'component' && (product.children || block.children.length)) product.children = nativeChildren(block.children, context, next, usedListIds)
+      if (product.type === 'component' && original.id !== block.id && isFigureDefinition(next.definitions[product.definitionId])) {
+        product.parameters.name = figureName(block.id)
+        figureCopies.set(block.id, original.id)
+      }
+      if (product.type === 'component' && (product.children || block.children.length)) product.children = nativeChildren(block.children, context, next, usedListIds, figureCopies)
     }
     next.blocks[product.id] = product
     context.owners.set(block.id, product.id)
@@ -320,9 +330,9 @@ export function nativeDocumentToProduct(blocks: readonly DocumentEditorBlock[], 
   }
   const next = structuredClone(context.document)
   next.blocks = {}; next.sections = {}; next.sectionOrder = []
-  const usedListIds = new Set<string>()
+  const usedListIds = new Set<string>(), figureCopies = new Map<string, string>()
   let section: Section | undefined, content: DocumentEditorBlock[] = []
-  const flush = () => { if (section) { section.children = nativeChildren(content, context, next, usedListIds); next.sections[section.id] = section; next.sectionOrder.push(section.id) }; content = [] }
+  const flush = () => { if (section) { section.children = nativeChildren(content, context, next, usedListIds, figureCopies); next.sections[section.id] = section; next.sectionOrder.push(section.id) }; content = [] }
   for (const block of blocks) {
     if (block.type === 'presmiumPage') {
       flush()
@@ -382,7 +392,13 @@ export function nativeDocumentToProduct(blocks: readonly DocumentEditorBlock[], 
   }
   for (const step of Object.values(next.steps)) {
     step.visuals = step.visuals.filter(visual => sectionOf.get(visual.blockId) === step.sectionId)
-    for (const [blockId, sectionId] of sectionOf) if (sectionId === step.sectionId && (previousSectionOf.get(blockId) !== sectionId || newSteps.has(step.id)) && !step.visuals.some(visual => visual.blockId === blockId)) step.visuals.push({ blockId, visible: true })
+    for (const [blockId, sectionId] of sectionOf) {
+      if (sectionId !== step.sectionId || previousSectionOf.get(blockId) === sectionId && !newSteps.has(step.id) || step.visuals.some(visual => visual.blockId === blockId)) continue
+      const block = next.blocks[blockId]!, original = figureCopies.get(blockId) ?? blockId
+      const parameters = block.type === 'component' && isFigureDefinition(next.definitions[block.definitionId])
+        ? initialPicture(latest, original, previousSectionOf.get(original), next.sections[sectionId]!.stepOrder.indexOf(step.id)) : undefined
+      step.visuals.push({ blockId, visible: true, ...parameters ? { parameters } : {} })
+    }
   }
   if (snapshot) {
     const returned = new Set(Object.keys(next.blocks).filter(id => !latest.blocks[id]))

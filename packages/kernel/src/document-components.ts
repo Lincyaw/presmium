@@ -2,6 +2,7 @@ import jsonPatch from 'fast-json-patch'
 import type { Operation } from 'fast-json-patch'
 import { validateDocument } from './document.ts'
 import { documentBlockSection } from './document-places.ts'
+import { isFigureDefinition } from './document-figure.ts'
 import { documentParameterAccess } from './parameters.ts'
 import { DOCUMENT_PARAMETER_MAX_CHANGES, DOCUMENT_PARAMETER_MAX_PATH_DEPTH } from './contracts/authoring-actions.ts'
 import type { DocumentComponentAction, DocumentComponentEffect, DocumentParameterChange } from './contracts/authoring-actions.ts'
@@ -193,6 +194,27 @@ export function createDocumentParameterChanges(before: JsonObject, after: JsonOb
   return fields
 }
 
+/** Pin only the picture fields a direct child would inherit from this edit. Its descendants then stay unchanged too. */
+function preserveChildPictures(source: PresmiumDocument, content: PresmiumDocument, block: ComponentBlock, stepId: string) {
+  const before = effectiveComponentParameters(source, block.id, stepId).parameters
+  const after = effectiveComponentParameters(content, block.id, stepId).parameters
+  const keys = ['nodes', 'edges'].filter(key => !same(before[key], after[key]))
+  if (!keys.length) return
+  for (const step of Object.values(content.steps)) {
+    if (step.inherits !== stepId) continue
+    let visual = step.visuals.find(value => value.blockId === block.id)
+    for (const key of keys) {
+      if (visual?.parameters && own(visual.parameters, key)) continue
+      if (!visual) {
+        visual = { blockId: block.id, visible: effectiveComponentParameters(source, block.id, step.id).visual?.visible ?? false }
+        step.visuals.push(visual)
+      }
+      visual.parameters ??= {}
+      visual.parameters[key] = structuredClone(before[key] ?? {})
+    }
+  }
+}
+
 /** One source-bound component edit. Definition implementations and every unrelated authored field stay shared. */
 export function applyDocumentComponentAction(source: PresmiumDocument, action: DocumentComponentAction): { content: PresmiumDocument, effect: DocumentComponentEffect } {
   const original = component(source, action.blockId), sectionId = documentComponentSection(source, original.id), content = structuredClone(source), block = component(content, original.id)
@@ -221,16 +243,20 @@ export function applyDocumentComponentAction(source: PresmiumDocument, action: D
       if (ownVisual) ownVisual.parameters = local
       else step.visuals.push({ blockId: block.id, visible: effective.visual?.visible ?? false, parameters: local })
     }
+    if (isFigureDefinition(content.definitions[block.definitionId])) preserveChildPictures(source, content, block, action.stepId)
   }
   const checked = validateDocument(content)
   if (!checked.document) return fail(422, 'component-parameters-invalid', { issueCount: checked.issues.length, issues: checked.issues.slice(0, 3).map(issue => ({ code: issue.code.slice(0, 64), path: issue.path.slice(0, 160), message: issue.message.slice(0, 160), severity: issue.severity })) })
   const beforeDefinition = source.definitions[original.definitionId]!, afterDefinition = content.definitions[block.definitionId]!, newDefinition = original.definitionId !== block.definitionId
   guardParameterMutation(original.parameters, block.parameters, componentSchemas(beforeDefinition), componentSchemas(afterDefinition), newDefinition, 'changes' in action ? action.changes : undefined, action.type === 'component.step-parameters.reset')
   const steps: string[] = [], preserved: string[] = [], materialized: string[] = [], reset: string[] = []
+  // A missing figure map and an explicit empty map draw the same picture. Pinning an empty inherited
+  // map changes the child's source, but does not make that child an affected picture.
+  const values = isFigureDefinition(afterDefinition) ? (p: JsonObject) => ({ nodes: {}, edges: {}, ...p }) : (p: JsonObject) => p
   for (const id of source.sections[sectionId]!.stepOrder) {
     const before = effectiveComponentParameters(source, block.id, id), after = effectiveComponentParameters(content, block.id, id)
     guardParameterMutation(before.parameters, after.parameters, componentSchemas(beforeDefinition, before.visual), componentSchemas(afterDefinition, after.visual), newDefinition, 'changes' in action ? action.changes : undefined, action.type === 'component.step-parameters.reset')
-    if (newDefinition || !same(before.parameters, after.parameters)) steps.push(id)
+    if (newDefinition || !same(values(before.parameters), values(after.parameters))) steps.push(id)
     if (before.ownParameters !== undefined && same(before.ownParameters, after.ownParameters)) preserved.push(id)
     else if (after.ownParameters !== undefined) materialized.push(id)
     else if (before.ownParameters !== undefined) reset.push(id)

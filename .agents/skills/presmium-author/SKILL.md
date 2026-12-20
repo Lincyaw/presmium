@@ -29,7 +29,7 @@ Terms used throughout:
 | Write a lecture, revise text, plan pages, write slide text or narration | [Writing](references/writing.md) first, then [Document format](references/document.md) |
 | Show code, reference project files or run code | [Code](references/code.md) |
 | Show something moving or explain a process | `presmium-animate` |
-| Draw an SVG figure that builds up step by step, exported as SVG files | `presmium-figure` |
+| Draw a diagram, edit a picture by step, make objects draggable in Studio or export SVG files | `presmium-figure` |
 | Make one large piece with several agents in parallel | `presmium-animate/references/team.md` |
 | Generate voiceover, choose voices, set captions, record or make the video | [Lecture production](references/lecture.md) |
 | Turn a paper link into an animation, voiceover, cover and brief introduction, then post to Xiaohongshu | `presmium-paper-to-xiaohongshu` |
@@ -88,7 +88,7 @@ Commands use `pnpm` and `presmium`; `pnpm add -g @lincyaw/presmium` includes Stu
 2. Keep IDs when changing or moving anything: comments, steps, narration and translations stay attached through them.
 3. Text is typed rich text with stable paragraph, list and table IDs, never Markdown in a string. A block has one parent; reuse a definition or an asset instead of giving one block two parents.
 4. Each page has at least one step. A step names the visible blocks, the component states and the narration IDs; a component's state names are the ones its definition declares, never guessed positions. Timing and voices belong only in `production`.
-5. Keep unknown versioned component data intact. Report an unsupported capability; never delete data to make a view editable.
+5. For editable diagrams use the built-in `PmFigure` from `presmium-figure`. Edit the same `nodes` and `edges` in the current step that Studio edits. Read the current source and keep manual changes outside the request. Keep unknown versioned component data intact. Report an unsupported capability; never delete data to make a view editable.
 6. Never hand-edit `dist/` or derived snapshot fields (numeric `at`, `span`, step maps, published URLs, playback times). A failed compile doesn't undo a valid saved edit, and a previous successful preview may be stale: check which version it shows.
 7. Voices and engines come from the workspace's speech service; never invent a voice catalogue or claim an option works without checking. Operator credentials and endpoints stay outside the document.
 8. Check the real output: visible text, captions, step navigation and audio. Report what was run and what was not.

@@ -11,6 +11,9 @@ import { DocumentEditor } from '../document-editor/DocumentEditor.tsx'
 import { DOCUMENT_EDITOR_MESSAGES } from '../document-editor/messages.ts'
 import { DocumentBlockFallback } from '../document-editor/DocumentBlockFallback.tsx'
 import { DocumentBlockPreview } from '../document-editor/DocumentBlockPreview.tsx'
+import { FigureEditorDialog } from '../document-editor/FigureEditorDialog.tsx'
+import { insertFigure } from '../document-editor/figure-insertion.ts'
+import { FIGURE_MESSAGES } from '../document-editor/figure-messages.ts'
 import { nativeEditingCursor } from '../document-editor/selection.ts'
 import { hasBlockPreview } from '../document-editor/projection.ts'
 import { revealTarget } from '../document-editor/outline.ts'
@@ -49,6 +52,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
   const locale = useWorkbenchState(state => state.locale), messages = DOCUMENT_EDITOR_MESSAGES[locale]
   const tt = useTreeMessages()
   const [library, setLibrary] = useState<{ editor: NativeDocumentEditor, anchor: string }>()
+  const [figure, setFigure] = useState<{ identity: string, blockId: string, stepId: string }>()
   const targetPicker = useMemo<{ open?: (mode: 'reference' | 'synced') => void }>(() => ({}), [])
   const navigation = useWorkbenchState(state => state.documentNavigation)
   const readOnly = useWorkbenchState(state => state.mode !== 'editing' || workbench.client.capabilities?.readOnly === true || Boolean(state.authoring?.member && !hasRole(state.authoring.member, 'editor')) || Boolean(state.authoring?.loading) || isAgentChanging(state))
@@ -59,13 +63,16 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
         const block = effective?.blocks[id]
         if (!block || !effective) return undefined
         const fallback = <DocumentBlockFallback block={block} document={effective} locale={locale} />
-        return hasBlockPreview(block, effective.metadata.plugins) ? <DocumentBlockPreview blockId={id} fallback={fallback} /> : fallback
+        return hasBlockPreview(block, effective.metadata.plugins) ? <DocumentBlockPreview blockId={id} fallback={fallback} deferRefresh={Boolean(figure && figure.identity === source?.identity)} onEditFigure={readOnly ? undefined : setFigure} /> : fallback
       },
       renderReference: (target, label, fallback, replace) => <DocumentReference replace={readOnly ? undefined : replace} document={target.document} section={target.section} block={target.block} label={label} fallback={fallback} />,
       renderEmbed: (id, embed, replace) => <SyncedBlock replace={readOnly ? undefined : replace} id={id} document={embed.document} block={embed.block} />,
       mathEditor: workbench.client.mathEditor,
       reportCopy: success => success ? workbench.tree.toast(messages.blocksCopied) : workbench.tree.toast(messages.copyBlocksFailed, 'danger'),
       slashItems: editor => readOnly ? [] : [
+        { title: FIGURE_MESSAGES[locale].name, subtext: FIGURE_MESSAGES[locale].insertHint, group: tt.documents,
+          aliases: [...FIGURE_MESSAGES[locale].aliases.split('|'), 'figure', 'diagram'], icon: <PmIcon name="overview" />,
+          onItemClick: () => insertFigure(editor, FIGURE_MESSAGES[locale].name) },
         { title: t.assetLibrary, group: tt.documents, aliases: ['assets', 'media'], icon: <PmIcon name="folder" />,
           onItemClick: () => setLibrary({ editor, anchor: editor.getTextCursorPosition().block.id }) },
         ...referenceSlashItems(editor, tt, tt.documents, workbench, mode => targetPicker.open?.(mode)),
@@ -81,7 +88,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
         copySyncedLink: link => { void navigator.clipboard.writeText(link).then(() => workbench.tree.toast(tt.linkCopied), () => workbench.tree.toast(tt.copyFailed, 'danger')) },
       } : {},
     }
-  }, [source?.content, source?.inherited, locale, workbench, workbench.client.mathEditor, workbench.tree.available, readOnly, t, tt, targetPicker])
+  }, [source?.content, source?.inherited, source?.identity, figure, locale, workbench, workbench.client.mathEditor, workbench.tree.available, readOnly, t, tt, targetPicker])
   const container = useRef<HTMLElement>(null)
   const viewportInitialization = useRef<(directory: string) => void>()
   const consumedNavigation = useRef<string>()
@@ -221,6 +228,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
   const error = source?.error === 'document-version-changed' || source?.error === 'document-identity-changed' ? messages.conflict
     : source?.error ? messages.saveFailure : undefined
   return <section ref={container} className="pmw-source-document" aria-label={t.documentEditor} aria-busy={source?.loading || undefined}>
+    {figure && figure.identity === source?.identity && <FigureEditorDialog {...figure} readOnly={readOnly} onClose={() => setFigure(undefined)} />}
     {library && library.editor === bodyEditor.current && source?.identity && source.content && !readOnly &&
       <AssetLibrary key={source.identity} identity={source.identity} directory={source.directory} content={source.content} {...library} onClose={() => setLibrary(undefined)} />}
     {source && !isTouchDevice() && (source.loading || source.content) && <DocumentViewportInitialization key={source.directory} directory={source.directory} enabled={source.loading && !source.content} handoff={viewportInitialization} />}

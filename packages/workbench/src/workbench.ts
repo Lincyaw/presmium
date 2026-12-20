@@ -135,6 +135,7 @@ export class Workbench {
   #pendingGo?: { document: string | undefined, command: Extract<PreviewCommand, { type: 'go' }> }
   readonly #diagnostics: DocumentDiagnostics
   readonly #history: DocumentHistory
+  #deferredLists?: { identity: string, history: boolean, documents: boolean }
   readonly #jobs: DocumentJobs
   readonly #voiceover: VoiceoverJobs
   readonly #askers = new Set<(request: AgentRequest) => Promise<AgentAnswer | void>>()
@@ -244,7 +245,7 @@ export class Workbench {
       const acknowledgedSourceChanged = !authoring.dirty && !authoring.loading && !authoring.error && !previous?.loading
         && previous?.identity === authoring.identity && Boolean(previous?.version && authoring.version)
         && (previous?.version !== authoring.version || previous?.fingerprint !== authoring.fingerprint)
-      if (!authoring.dirty && previous?.dirty || acknowledgedSourceChanged) { void this.#history.read(authoring.directory); void this.loadDocuments() }
+      if (!authoring.dirty && previous?.dirty || acknowledgedSourceChanged) this.#refreshDocumentLists(authoring.directory, true)
     })
     this.production = new DocumentProduction({ store, session: this.#documentSession, client: this.client,
       scope: () => this.#documentScope, document: identity => this.getDocument(identity), flush: signal => this.flushPendingEdits(signal),
@@ -716,7 +717,29 @@ export class Workbench {
     // The view switch goes with the slides: a document that lost them shows its web form.
     if (this.#state.previewRenderer === 'slides' && !hasSlides(this.#state.ir)) this.setPreviewRenderer('web')
     else if (renderers && JSON.stringify(renderers) !== JSON.stringify(this.#state.ir?.doc.config.renderers)) void this.#readPreview(dir)
-    if (event.files.length > 0) void this.#history.read(dir)
+    if (event.files.length > 0) this.#refreshDocumentLists(dir, false)
+  }
+
+  #refreshDocumentLists(directory: string, documents: boolean) {
+    const deferred = this.#deferredLists
+    if (deferred && deferred.identity === this.#state.authoring?.identity) {
+      deferred.history = true
+      deferred.documents ||= documents
+      return
+    }
+    void this.#history.read(directory)
+    if (documents) void this.loadDocuments()
+  }
+
+  /** An open canvas saves every gesture. Refresh the two lists behind its modal once, after the last receipt. */
+  deferDocumentLists(identity: string) {
+    const deferred = this.#deferredLists = { identity, history: false, documents: false }
+    return () => {
+      if (this.#deferredLists !== deferred) return
+      this.#deferredLists = undefined
+      const source = this.#state.authoring
+      if (source?.identity === identity && deferred.history) this.#refreshDocumentLists(source.directory, deferred.documents)
+    }
   }
 
   setMode(mode: WorkbenchMode): void {

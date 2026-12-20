@@ -1,0 +1,33 @@
+export const FIGURE_MESSAGES = {
+  'zh-CN': {
+    name: '图形', insertHint: '插入可以逐步编辑的图形', aliases: '图形|流程图|示意图|画图',
+    initial: ['输入', '处理', '输出'], edit: '编辑图形', scope: '仅当前步骤', zoom: '缩放画布', fit: '全图', steps: '选择步骤',
+    help: '拖动对象，拉动右下角调整大小。双击修改文字。', empty: '添加一个形状或文本开始绘图。',
+    step: (n: number, title: string) => `第 ${n} 步${title ? ' · ' + title : ''}`,
+    shapes: { rect: '矩形', ellipse: '椭圆', diamond: '菱形', trapezoid: '梯形', text: '文本' },
+    shape: '形状', object: '对象或连线', choose: '选择对象或连线', add: '添加', copy: '复制对象', remove: '删除',
+    connect: '连线', target: '选择要连接的另一个对象', cancel: '取消', line: '连线', arrow: '箭头', plain: '直线',
+    from: '起点', to: '终点', stroke: '线型', border: '边框', borders: { solid: '实线', dashed: '虚线', none: '无' },
+    label: '文字', font: '字号', color: '颜色', colors: { accent: '蓝色', muted: '灰色', ok: '绿色', warn: '橙色', danger: '红色' },
+    x: '中心 X', y: '中心 Y', width: '宽度', height: '高度', resize: '调整大小', undo: '撤消', redo: '重做', close: '关闭',
+    loading: '正在打开图形…', saving: '正在保存…', saved: '已保存', retry: '重试', discard: '放弃未保存的修改',
+    failure: '暂时无法保存图形，请保持窗口打开并重试。', unavailable: '暂时无法编辑这张图，请检查文稿后重试。',
+    changed: '文稿已在别处修改。为避免覆盖，已暂停保存。请核对修改后重新打开图形。',
+  },
+  en: {
+    name: 'Figure', insertHint: 'Insert a figure you can edit step by step', aliases: 'figure|flowchart|diagram|draw',
+    initial: ['Input', 'Process', 'Output'], edit: 'Edit Figure', scope: 'Current step only', zoom: 'Zoom Canvas', fit: 'Fit', steps: 'Choose Step',
+    help: 'Drag to move, drag the lower right corner to resize, or double-click to edit text.', empty: 'Add a shape or text to start drawing.',
+    step: (n: number, title: string) => `Step ${n}${title ? ' · ' + title : ''}`,
+    shapes: { rect: 'Rectangle', ellipse: 'Ellipse', diamond: 'Diamond', trapezoid: 'Trapezoid', text: 'Text' },
+    shape: 'Shape', object: 'Object or connection', choose: 'Select an object or connection', add: 'Add', copy: 'Duplicate Object', remove: 'Delete',
+    connect: 'Connect', target: 'Select another object to connect to', cancel: 'Cancel', line: 'Connection', arrow: 'Arrow', plain: 'Line',
+    from: 'From', to: 'To', stroke: 'Line style', border: 'Border', borders: { solid: 'Solid', dashed: 'Dashed', none: 'None' },
+    label: 'Text', font: 'Font size', color: 'Color', colors: { accent: 'Blue', muted: 'Gray', ok: 'Green', warn: 'Amber', danger: 'Red' },
+    x: 'Center X', y: 'Center Y', width: 'Width', height: 'Height', resize: 'Resize', undo: 'Undo', redo: 'Redo', close: 'Close',
+    loading: 'Opening figure…', saving: 'Saving…', saved: 'Saved', retry: 'Retry', discard: 'Discard Changes',
+    failure: 'Couldn’t save this figure. Keep this window open and try again.', unavailable: 'This figure is unavailable. Check the document and try again.',
+    changed: 'The document changed elsewhere. Saving is paused to protect those changes. Review your edits and reopen the figure.',
+  },
+}
+export type FigureMessages = typeof FIGURE_MESSAGES.en

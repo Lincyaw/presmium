@@ -124,6 +124,7 @@ MCP 公开四个工具。本文用 `edit page/title` 表示调用 `edit`，参�
 - **讲稿结构**：`removeNarration` 只移除指定步骤对讲稿块的引用；`setStepNarrations` 接收该步骤完整、有序的已有讲稿 ID 列表，未列出的引用会移除。新增块可在同一批次中先 `setNarration`，再设置列表。两者复用 Web 的 `replaceStepNarrations`，保留其他步骤仍使用的讲稿与覆盖，清理无人引用的讲稿、覆盖和 cue 时间。空列表表示该步没有讲稿。
 - **音色**：`voice.set` 的 scope 为 document、page、step 或 steps，source 为 TTS、none 或 null（移除该槽位）。默认保留下层覆盖，`replaceOverrides` 明确替换。录音来源只经 `edit audio/adopt` 设置。
 - **组件参数**：`changes` 对路径 `set` 或 `remove`，只允许 Schema 声明的可编辑字段，未修改的字段保留。步骤参数是顶层浅覆盖，改子字段会物化整个顶层值，后继继承影响由 `read authoring/impact` 分页读取。`component.definition.use` 只选择已有 Definition。
+- **图形**的工作台画布和 MCP 的 `edit component/updateStep` 共用 `component.step-parameters.patch`。例如 `{ op: 'set', path: ['nodes', 'encoder', 'x'], value: 320 }` 只改指定步骤的横坐标。修改或重置内置图形的步骤参数时，直接继承该步、且缺少相应字段的后继步骤会保留原来的 `nodes` 或 `edges`，使下游画面保持不变。MCP 的 `component` 修改动作接受 `ref.source`，传入上次读取的来源后，版本或指纹不一致会返回 409。省略时使用服务端当前来源。
 - **字幕时间**：`caption.timing.set` 需要当前 IR 与确认时长，以 `read production/get` 的 `ProductionStep.captionTiming` 为基准提交步内起止时间，只改字幕映射。`reset` 不需编译。
 - **字幕显示**：规范内容动作 `setTiming` 可将 `captionVisible` 设于文稿、页或步，默认显示，窄范围覆盖宽范围。保存不生成配音；讲稿、音频和字幕映射保留，实际播放、导出与无时码幻灯片按同一设置显示。
 - **项目**：目录动作绑定 HEAD、目录树与已识别的跨文稿引用，在 `DocumentOperations` 事务内提交；会断开已识别引用的删除被拒绝。opaque 参数与场景源码按原字节保留。retitle 委托 `DocumentEditor`，无 Git 时可用。文稿绑定令牌只能 retitle 自己。

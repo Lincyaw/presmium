@@ -25,6 +25,7 @@
   "exports": {
     ".": "./src/client/index.ts",
     "./domain": "./src/domain/index.ts",
+    "./figure": "./src/client/figure.ts",
     "./package.json": "./package.json"
   },
   "files": [

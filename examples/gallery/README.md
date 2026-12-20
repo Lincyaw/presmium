@@ -13,7 +13,7 @@
 | # | 文稿 | 学什么 |
 |---|---|---|
 | 1 | [编辑一份讲义](tutorials/editing/index.pmd) | 复制页面、改正文与讲稿、播放时机、批注与历史、放映与导出 |
-| 2 | [正文内容](tutorials/content/index.pmd) | 文字与公式、列表与表格、分栏与选项卡、提示与折叠、图表、媒体 |
+| 2 | [正文内容](tutorials/content/index.pmd) | 文字与公式、列表与表格、分栏与选项卡、提示与折叠、逐步编辑图形、图表、媒体 |
 | 3 | [步骤与动画](tutorials/steps/index.pmd) | 逐项揭示、继承上一步、动画状态、D3、交互与光标提示 |
 | 4 | [代码与运行](tutorials/code/index.pmd) | 按步高亮、代码变体、引用项目文件；浏览器、Docker、WASI、WebGPU、Jupyter |
 | 5 | [讲稿与配音](tutorials/narration/index.pmd) | 讲稿标记、播放时机、时间线、静音讲授、AI 配音、录音、导出视频 |

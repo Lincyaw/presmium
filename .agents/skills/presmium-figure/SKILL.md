@@ -1,21 +1,52 @@
 ---
 name: presmium-figure
-description: "Draw SVG figures (diagrams, schematics, charts for a paper, a slide or a post) as React components in a Presmium index.pmd document, build them up step by step like slide builds, and export each step as a standalone SVG file. Use when the person wants SVG graphics, vector figures, a diagram that grows or changes over several pictures, or 'export every step as SVG'. 画 SVG 图形、矢量图、示意图，按步骤逐步增加或修改，每一步导出一张 SVG 时使用。"
+description: "Draw and revise editable figures in Presmium Studio. Put shapes, text and connectors directly in index.pmd, build the figure up step by step and export each picture as SVG. Also use for custom React SVG figures. Use when the person wants SVG graphics, vector figures, a diagram that grows or changes over several pictures, or 'export every step as SVG'. 画图、在工作台逐步拖动和编辑图形、绘制示意图或流程图、按步骤导出 SVG 时使用。"
 ---
 
 # Step-built SVG figures
 
-A figure is a React component that returns one `<svg data-figure="name">`. The document's steps tell it which picture to draw, the way a slide build adds or changes one thing per click. `presmium-export --format svg` writes the figure at each step as its own `.svg` file: only the figure, not the page around it, with the look written on each element, so the file opens the same in a browser, Figma, Inkscape or Illustrator.
+Use the built-in **PmFigure** for diagrams people will edit in Studio. Each displayed step has its own still picture. The web page, slides and standalone SVG exports share the drawing. A notebook embeds the last visible picture as an SVG attachment. For motion between states or a timeline use `presmium-animate`. For a bespoke drawing that needs curves, image assets or a charting library, see [Custom SVG](#2-custom-svg).
 
-For moving animation (motion between states, timelines, narration) use the `presmium-animate` skill instead. A figure has no motion: each step is a still picture.
+## 1. Editable figures
 
-## 1. Plan the pictures
+Give each step a short ID and decide what it shows. In Studio, type `/figure` or `/图形`, choose **Figure** and then **Edit Figure**. Select a picture, drag an object or its lower-right handle, double-click to edit its text, or choose an object or connection from the list. Changes save to the displayed step. Undo and Redo in the canvas apply to that step.
 
-Write down the pictures in order before any code, one line each: what is added or changed in it. Give each picture a short state ID (`input`, `model`, `output`, `focus`). One figure, one idea; a second idea is a second figure.
+For a new figure in a document, read the [complete three-step example](references/editable/index.pmd). Reuse its definition including its public parameter schema, or create one with `figureDefinition(id)` from `@lincyaw/kernel`. The implementation is `{"type":"plugin","plugin":"presmium.figure","name":"PmFigure"}`. No project code or extra plugin installation is needed. Give the component block a unique export `name` and an accessible `title` in its parameters. Put the block ID in the page's children and each step in its stepOrder. Save full `nodes` and `edges` maps in each visible step's visual, for example
 
-Each picture must be drawable from its state ID alone: the component must not remember the previous step. Going back to step 2 draws exactly picture 2.
+```json
+{
+  "blockId": "pipeline-figure",
+  "visible": true,
+  "parameters": {
+    "nodes": {
+      "input": { "type": "rect", "label": "Input", "x": 240, "y": 216, "width": 180, "height": 84 },
+      "model": { "type": "trapezoid", "label": "Encoder", "x": 660, "y": 216, "width": 220, "height": 104, "color": "ok" }
+    },
+    "edges": { "encode": { "from": "input", "to": "model" } }
+  }
+}
+```
 
-## 2. Write the component
+- Use stable keys for the same objects across pictures. The 960 × 432 canvas uses centre coordinates. Keep every object inside it. The minimum width and height are 24. Shapes are `rect`, `ellipse`, `diamond`, `trapezoid` and `text`. Use line breaks in labels. Optional `fontSize` is 8–96, default 26. Set `border` to `solid`, `dashed` or `none`.
+- Choose `accent`, `muted`, `ok`, `warn` or `danger` for `color` on a node or edge. Each edge connects two distinct existing object IDs. Endpoints follow the shapes. Arrows are on by default. Set `arrow` to false for a line or `dashed` to true for dashes. Remove attached edges with a deleted object.
+- People and AI edit the **same fields**. Read the latest step and preserve manual placements, styles, other pictures and any motion code outside the requested change. Keep all data in `index.pmd`. Do not generate an extra layout file, an edit overlay, or a static fallback for this component.
+- With MCP, read the step and pass its source back with the change. For example, to change only the encoder label in the bundled example, use
+
+```js
+const step = await read({ ref: { type: "step", document, id: "encode-image" } })
+await edit({
+  ref: { type: "component", document, source: step.source },
+  action: "updateStep",
+  input: { blockId: "pipeline-figure", stepId: "encode-image",
+    changes: [{ op: "set", path: ["nodes", "visual", "label"], value: "Visual encoder" }] }
+})
+```
+
+The step action preserves later inherited pictures. On a version conflict, reread the current step and recheck the intended change. If working directly on files, resolve inherited parameters first and preserve dependent pictures. Verify the changed step and its neighbours, then follow [Look, then export](#4-look-then-export).
+
+## 2. Custom SVG
+
+A custom React component controls its own drawing. Studio can preview and export it. To make a custom diagram draggable, recreate its editable objects as a PmFigure with the author's agreement. Keep existing animations and custom implementations intact when editing their pictures or code.
 
 Put it in a project file such as `figures/Pipeline.tsx`. Read the current state with `useStepScope()` from `@lincyaw/host` and draw from it:
 
@@ -49,7 +80,7 @@ Rules:
 - Give `<marker>`, gradient and pattern IDs a prefix of the figure's name, since several figures share one page.
 - Do not give the definition a static `fallback`: the print page that the export reads shows a component's fallback instead of the component.
 
-## 3. Register it in the document
+## 3. Register a custom component in the document
 
 In `index.pmd`, add a definition, a component block that uses it, and one step per picture that sets the block's state. The complete working document is in [example/index.pmd](example/index.pmd), its component in [example/figures/Pipeline.tsx](example/figures/Pipeline.tsx):
 

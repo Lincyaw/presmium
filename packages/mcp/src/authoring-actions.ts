@@ -79,6 +79,8 @@ function semanticTools(): ToolSpec[] {
     const fields = variant.properties as Record<string, Record<string, unknown>>
     const type = String(fields.type!.const) as DocumentAuthoringAction['type']
     const properties: Record<string, unknown> = Object.fromEntries(Object.entries(fields).filter(([key]) => !['type', 'metadata', 'commentMetadata', 'content'].includes(key)))
+    // A component edit based on a picture the caller has already read must be bound to that exact document.
+    if (type.startsWith('component.')) properties.source = (root.properties as Record<string, unknown>).source
     const required = (variant.required as string[]).filter(key => !['type', 'content'].includes(key))
     const plainText = 'content' in fields
     if (plainText) { properties.text = { type: 'string', minLength: 1, maxLength: 4000 }; required.push('text') }
@@ -93,9 +95,10 @@ function semanticTools(): ToolSpec[] {
         const capability = own.capabilities(document, call.caller.member)
         if (!capability.actions.applyAction) throw Object.assign(new Error(capability.applyUnavailableReason === 'review-required' ? 'authoring-review-required' : 'authoring-permission-denied'), { status: capability.applyUnavailableReason ? 409 : 403 })
         const current = await own.read(document, call.caller.member)
-        const { document: _document, details, confirm, text, ...values } = call.args
+        const { document: _document, details, confirm, text, source: expected, ...values } = call.args
         const action = { ...values, type, ...plainText ? { content: [{ id: randomUUID(), type: 'paragraph', children: [{ type: 'text', text: String(text) }] }] } : {} } as DocumentAuthoringAction
-        const plan = await own.planAction(document, { id: randomUUID(), source: { documentId: current.content.id, version: current.version, fingerprint: current.fingerprint }, action }, call.caller.member)
+        const source = (expected as DocumentAuthoringActionRequest['source'] | undefined) ?? { documentId: current.content.id, version: current.version, fingerprint: current.fingerprint }
+        const plan = await own.planAction(document, { id: randomUUID(), source, action }, call.caller.member)
         const reference = { planId: plan.planId, digest: plan.digest, source: plan.source, ...confirm === true ? { confirmDeletion: true as const } : {} }
         await call.approve('operate', messages => messages.applyAuthoringAction, { lang: current.settings?.lang ?? current.content.metadata.lang ?? 'zh-CN', check: () => own.checkAction(document, reference, call.caller.member) })
         call.signal.throwIfAborted()

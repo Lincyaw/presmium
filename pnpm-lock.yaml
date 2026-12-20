@@ -1408,6 +1408,12 @@ importers:
 
   packages/render-notebook:
     dependencies:
+      '@lincyaw/design':
+        specifier: workspace:*
+        version: link:../design
+      hast-util-to-html:
+        specifier: 9.0.5
+        version: 9.0.5
       myst-to-md:
         specifier: ^1.0.17
         version: 1.0.17(supports-color@9.4.0)
@@ -1727,6 +1733,9 @@ importers:
       '@lincyaw/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@lincyaw/viewer':
+        specifier: workspace:*
+        version: link:../viewer
       '@mantine/core':
         specifier: 8.3.11
         version: 8.3.11(@mantine/hooks@8.3.11(react@18.3.1))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -1775,6 +1784,9 @@ importers:
       '@tiptap/pm':
         specifier: 3.32.0
         version: 3.32.0
+      '@use-gesture/react':
+        specifier: 10.3.1
+        version: 10.3.1(react@18.3.1)
       katex:
         specifier: 0.18.10
         version: 0.18.10
@@ -7903,6 +7915,14 @@ packages:
   '@upsetjs/venn.js@2.0.0':
     resolution: {integrity: sha512-WbBhLrooyePuQ1VZxrJjtLvTc4NVfpOyKx0sKqioq9bX1C1m7Jgykkn8gLrtwumBioXIqam8DLxp88Adbue6Hw==}
 
+  '@use-gesture/core@10.3.1':
+    resolution: {integrity: sha512-WcINiDt8WjqBdUXye25anHiNxPc0VOrlT8F6LLkU6cycrOGUDyY/yyFmsg3k8i5OLvv25llc0QC45GhR/C8llw==}
+
+  '@use-gesture/react@10.3.1':
+    resolution: {integrity: sha512-Yy19y6O2GJq8f7CHf7L0nxL8bf4PZCPaVOCgJrusOeFHY1LvHgYXnmnXg6N5iwAnbgbZCDjo60SiM6IPJi9C5g==}
+    peerDependencies:
+      react: '>= 16.8.0'
+
   '@vitest/expect@4.1.11':
     resolution: {integrity: sha512-VX2x5vNJXET47KAFzwERI+KRMtTTCSWTfSMKsW7JsUsXV4psq++e3DvZpuTDOpHcxytiDs6p2nhVb2tVDiiUYw==}
 
@@ -9743,6 +9763,7 @@ packages:
 
   markmap-common@0.18.9:
     resolution: {integrity: sha512-MV2HQO7IGIm3jWEJXSG8vmdpqf4WIDXcEyAEN52lrWR1qD53Zg5l81JwjXoZ2l0rY5mofKYqUFlmdM2fqTGMVg==}
+    deprecated: Replaced by @markmap/* in 1.0.0. See https://markmap.js.org/docs/migration
 
   markmap-view@0.18.12:
     resolution: {integrity: sha512-D8bzT1YwIC/8rkbwm6WzigVUrpOAGv7ioEGTi1Lj+Oo8gO5sAm6hhli27jvTgUcZ9TwBeIWZ+dSUP+AupYUGlQ==}
@@ -19277,6 +19298,13 @@ snapshots:
     optionalDependencies:
       d3-selection: 3.0.0
       d3-transition: 3.0.1(d3-selection@3.0.0)
+
+  '@use-gesture/core@10.3.1': {}
+
+  '@use-gesture/react@10.3.1(react@18.3.1)':
+    dependencies:
+      '@use-gesture/core': 10.3.1
+      react: 18.3.1
 
   '@vitest/expect@4.1.11':
     dependencies:

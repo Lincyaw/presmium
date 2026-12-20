@@ -5,6 +5,7 @@ import { deckLocale, WEB_RENDERER_PACKAGE } from '@lincyaw/kernel'
 import type { IRDocument, IRSection, PresmiumNodePlugin, RenderContext } from '@lincyaw/kernel'
 import { DEFAULT_JUPYTER_KERNEL, notebookSupport, renderNotebook } from '../domain/notebook.ts'
 import type { JupyterKernelSpec, NotebookOptions } from '../domain/notebook.ts'
+import { figureAttachment } from './figure.ts'
 import { localMedia } from './media.ts'
 
 export type { NotebookCellInput } from '../domain/notebook.ts'
@@ -43,7 +44,7 @@ async function notebookOptions(doc: IRDocument, ctx: RenderContext): Promise<Omi
   const warn = (message: string) => ctx.report({ checkId: PLUGIN_ID, severity: 'warning', message })
   const { kernel, webUrl } = ctx.config
   if (webUrl !== undefined && typeof webUrl !== 'string') warn('renderers.notebook.webUrl must be a URL; components are not linked to the web version')
-  return { jupyterKernel: jupyterKernelSpec(kernel, warn), locale: deckLocale(ctx.lang), webLink: await webLink(doc, ctx, webUrl), extensionFor: ctx.extensionFor }
+  return { figureAttachment, jupyterKernel: jupyterKernelSpec(kernel, warn), locale: deckLocale(ctx.lang), webLink: await webLink(doc, ctx, webUrl), extensionFor: ctx.extensionFor }
 }
 
 async function webLink(doc: IRDocument, ctx: RenderContext, webUrl: unknown): Promise<((section: IRSection) => string) | undefined> {

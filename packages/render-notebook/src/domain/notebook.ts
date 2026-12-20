@@ -1,6 +1,7 @@
-import { errorMessage, hasRendererExtension, isRecord, languageId, withPublishedAssets } from '@lincyaw/kernel'
+import { readDocumentFigure, errorMessage, hasRendererExtension, isRecord, languageId, withPublishedAssets } from '@lincyaw/kernel'
 import type {
   CodeNode,
+  FigureParameters,
   ComponentNode,
   IRBlock,
   IRDocument,
@@ -44,6 +45,7 @@ export interface NotebookCell {
   cell_type: 'markdown' | 'code' | 'raw'
   metadata: Record<string, unknown>
   source: string[]
+  attachments?: Record<string, Record<string, string>>
   outputs?: unknown[]
   execution_count?: number | null
 }
@@ -59,6 +61,7 @@ export interface NotebookOptions {
   jupyterKernel: JupyterKernelSpec
   locale: Locale
   webLink?: (section: IRSection) => string | undefined
+  figureAttachment?: (figure: FigureParameters) => string
   extensionFor: (node: ComponentNode) => ComponentRenderer | undefined
   media?: (url: string, source: SourcePos) => string | undefined
 }
@@ -79,8 +82,9 @@ function text(value: string): MdastNode {
 
 /** How well a notebook shows a node: a component without a notebook extension is degraded. */
 const documentLayout = (node: IRNode): boolean => node.type === 'component' && node.plugin === 'presmium.layout' && ['PmColumns', 'PmStack', 'PmTabs'].includes(node.name)
+const documentFigure = (node: IRNode): boolean => node.type === 'component' && node.plugin === 'presmium.figure' && node.name === 'PmFigure'
 export function notebookSupport(node: IRNode, extensions: BoundRendererExtension[]): Support {
-  if (documentLayout(node)) return 'full'
+  if (documentLayout(node) || documentFigure(node)) return 'full'
   return node.type === 'component' && !hasRendererExtension(node, extensions) ? 'degraded' : 'full'
 }
 
@@ -166,6 +170,18 @@ function renderSection(section: IRSection, options: NotebookOptions, out: Notebo
         renderBlock(child)
       }
       return
+    }
+    if (documentFigure(node) && options.figureAttachment) {
+      const last = block.stepStates?.findLast(state => state.visible)
+      if (block.stepStates?.length && !last) return
+      const figure = readDocumentFigure({ ...node.props, ...last?.parameters })
+      if (figure) {
+        flush()
+        const attachment = 'figure.svg'
+        const image = written({ type: 'root', children: [{ type: 'paragraph', children: [{ type: 'image', alt: figure.title, url: 'attachment:' + attachment }] }] })
+        cell('markdown', image, [block.id], { attachments: { [attachment]: { 'image/svg+xml': options.figureAttachment(figure) } } })
+        return
+      }
     }
     const render = options.extensionFor(node)
     if (render) {

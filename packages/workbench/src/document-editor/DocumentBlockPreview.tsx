@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { BlockPreviewCommand } from '@lincyaw/kernel'
-import { toBlockPreviewPlaybackCancelled, toBlockPreviewPlaybackRequest, toBlockPreviewPosition } from '@lincyaw/kernel'
-import { PmIconButton, PmIcon, PmSkeleton } from '../components.tsx'
+import { isFigureDefinition, toBlockPreviewPlaybackCancelled, toBlockPreviewPlaybackRequest, toBlockPreviewPosition } from '@lincyaw/kernel'
+import { PmButton, PmIconButton, PmIcon, PmSkeleton } from '../components.tsx'
+import { FIGURE_MESSAGES } from './figure-messages.ts'
 import { useWorkbench, useWorkbenchState } from '../context.tsx'
 import { prepareDocumentPreview } from '../document-preview.ts'
 import { DOCUMENT_EDITOR_MESSAGES } from './messages.ts'
@@ -17,7 +18,9 @@ interface Snapshot { address: string, revision: string }
 // `preparing`: the server is still building what the preview needs; it is asked again until ready.
 interface PreviewState { snapshot?: Snapshot, status: 'idle' | 'loading' | 'preparing' | 'ready' | 'failed', failure?: 'build' | 'display' }
 /** A read-only runtime is a custom native block, independent from the document's editable JSON and selection. */
-export function DocumentBlockPreview({ blockId, fallback, synced = false }: { blockId: string, fallback?: ReactNode, synced?: boolean }) {
+export function DocumentBlockPreview({ blockId, fallback, synced = false, deferRefresh, onEditFigure }: {
+  blockId: string, fallback?: ReactNode, synced?: boolean, deferRefresh?: boolean, onEditFigure?(target: { identity: string, blockId: string, stepId: string }): void
+}) {
   const workbench = useWorkbench()
   const source = useWorkbenchState(state => state.authoring)
   const directory = useWorkbenchState(state => state.document)
@@ -91,7 +94,7 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false }: { bl
     return () => observer.disconnect()
   }, [])
   useEffect(() => {
-    if (!enabled || directory === undefined || !source?.version) return
+    if (deferRefresh || !enabled || directory === undefined || !source?.version) return
     if (!source.fingerprint) { fail('build'); return }
     let current = true
     const version = source.version
@@ -102,7 +105,7 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false }: { bl
       setState({ snapshot, status: 'loading' }); setLoadedVersion(version); setLoadedProject(source.projectRevision ?? 0); setLoadedAttempt(attempt)
     }, () => { if (current) fail('build') })
     return () => { current = false }
-  }, [enabled, directory, source?.version, source?.fingerprint, source?.projectRevision, attempt, workbench, fail])
+  }, [enabled, deferRefresh, directory, source?.version, source?.fingerprint, source?.projectRevision, attempt, workbench, fail])
   const address = state.snapshot ? new URL(state.snapshot.address) : undefined
   address?.searchParams.set('presmium-block', blockId)
   address?.searchParams.set('presmium-appearance', dark ? 'dark' : 'light')
@@ -227,12 +230,16 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false }: { bl
     return () => clearTimeout(timeout)
   }, [src, enabled, exposed, pageVisible, state.status, fail])
   const old = source?.dirty || source?.saving || source?.error || source?.restored || loadedVersion !== source?.version || loadedProject !== (source?.projectRevision ?? 0)
+  const editableFigure = !synced && source?.identity && stepId && isFigureDefinition(definition) && onEditFigure
   const showHeader = !synced || state.status === 'failed' || old && state.snapshot
   return <section ref={root} className="pm-ui-block-preview" data-block-preview={blockId} data-status={state.status} data-synced={synced || undefined} contentEditable={false}>
-    {showHeader && <header className="pm-ui-block-preview__header"><span className="pm-ui-block-preview__label" role={state.status === 'failed' ? 'status' : undefined}><PmIcon name="slides" />{state.status === 'failed' ? t.previewFailure : old && state.snapshot ? t.previewPrevious : state.status === 'preparing' ? p.preparing : state.status === 'loading' ? t.previewLoading : t.previewSnapshot}</span>
+    {showHeader && <header className="pm-ui-block-preview__header">
+      {editableFigure && <PmButton small icon="edit" data-edit-figure={blockId}
+        onClick={() => { pause(); onEditFigure({ identity: source.identity!, blockId, stepId }) }}>{FIGURE_MESSAGES[locale].edit}</PmButton>}
+      {(!editableFigure || state.status === 'failed' || old && state.snapshot) && <span className="pm-ui-block-preview__label" role={state.status === 'failed' ? 'status' : undefined}><PmIcon name="slides" />{state.status === 'failed' ? t.previewFailure : old && state.snapshot ? t.previewPrevious : state.status === 'preparing' ? p.preparing : state.status === 'loading' ? t.previewLoading : t.previewSnapshot}</span>}
       <span className="pm-ui-block-preview__actions">
         {!synced && sectionId && stepId && <PlaceCommentButton blockId={blockId} sectionId={sectionId} stepId={stepId} stepIndex={section ? section.stepOrder.indexOf(stepId) + 1 : 1} onPause={pause} />}
-        {source && block?.type === 'component' && definition?.kind !== 'scene' && <PmIconButton small icon="sliders" label={COMPONENT_PROPERTY_MESSAGES[locale].properties}
+        {source && block?.type === 'component' && definition?.kind !== 'scene' && !isFigureDefinition(definition) && <PmIconButton small icon="sliders" label={COMPONENT_PROPERTY_MESSAGES[locale].properties}
           data-component-properties={blockId} disabled={!source.identity || workbench.client.capabilities?.readOnly} onClick={() => { if (source.identity && !workbench.client.capabilities?.readOnly) setProperties({ identity: source.identity, stepId }) }} />}
         {!synced && workbench.client.capabilities?.narration !== false && <PmIconButton small icon="captions" label={t.stepCaptions} aria-expanded={narrationOpen} aria-controls={narrationOpen ? narrationPanel : undefined} aria-pressed={narrationOpen} disabled={!stepId} onClick={() => {
           pause()
