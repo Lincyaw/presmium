@@ -29,6 +29,7 @@
 | [代码写成的动画](cases/animation-libraries/index.pmd) | GSAP、Anime.js、Motion、Three.js、Remotion 各一段 |
 | [产品宣传片](cases/promo/index.pmd) | 60 秒产品短片，制作说明见 [PRODUCT-SITE.md](PRODUCT-SITE.md) |
 | [论文视频](cases/riddle-paper/index.pmd) | 两分钟英文论文视频，带配音与字幕 |
+| [A4 动态论文模板](cases/a4-paper/README.md) | 单页双栏、六轮联动、13 秒重播一次，可换成 3∶4 竖屏 |
 
 ## 加一份例子
 

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 2,
+  "id": "a4-paper",
+  "placement": { "parent": null, "rank": "aAk" },
+  "metadata": {
+    "title": "A4 · How a Search Query Evolves",
+    "lang": "en",
+    "description": "An animated, single-page research note. Six rounds of query revision on a fictional library catalogue.",
+    "tags": ["范例", "A4", "论文", "动画模板"],
+    "plugins": ["@lincyaw/addon-motion", "@lincyaw/addon-lecture"],
+    "renderers": {
+      "web": {},
+      "slides": { "aspectRatio": "210/297", "canvasWidth": 1120 },
+      "lecture": { "video": { "size": [1120, 1584], "fps": 60 } }
+    }
+  },
+  "sectionOrder": ["note"],
+  "sections": {
+    "note": {
+      "id": "note",
+      "title": "How a Search Query Evolves",
+      "level": 1,
+      "children": ["paper"],
+      "stepOrder": ["run", "replay"],
+      "layout": { "type": "stack", "renderers": { "slides": { "layout": "full" } } }
+    }
+  },
+  "steps": {
+    "run": {
+      "id": "run", "sectionId": "note", "title": "Six rounds",
+      "visuals": [{ "blockId": "paper", "visible": true, "state": "run" }], "narrationIds": []
+    },
+    "replay": {
+      "id": "replay", "sectionId": "note", "title": "Replay",
+      "visuals": [{ "blockId": "paper", "visible": true, "state": "replay" }], "narrationIds": []
+    }
+  },
+  "blocks": {
+    "paper": {
+      "id": "paper",
+      "type": "component",
+      "definitionId": "sheet",
+      "parameters": {
+        "aspect": "210/297",
+        "alt": "A fictional search for otter studies. Six revisions raise the number of relevant results in the first twenty from five to seventeen.",
+        "labels": ["Abstract.", "Index Terms", "Fig.", "Table", "Algorithm", "Takeaway", "8 candidates"],
+        "runningHead": "Field notes   ·   Information retrieval",
+        "series": "SEARCH METHODS     /     NOTE 01",
+        "title": ["How a", "Search Query", "Evolves"],
+        "subtitle": "Six rounds of revision in a library catalogue",
+        "byline": "Presmium Research Notes    ·    A worked example with simulated data",
+        "abstract": [
+          "A search for otters turns up children’s books beside field studies. A curator wants recent surveys of river otters,",
+          "so she marks the relevant records in a small catalogue. She starts with a single word and inspects the first twenty results.",
+          "Each round, she tries eight edits and counts how many relevant records each query returns in those twenty places.",
+          "The best edit becomes the starting point for the next round. The same catalogue and labels apply throughout.",
+          "After six rounds, seventeen of the first twenty results are relevant. The original search found five.",
+          "A second catalogue would tell us whether the revised query also works on unfamiliar records."
+        ],
+        "keywords": "information retrieval, query reformulation, relevance judgments, precision at twenty",
+        "baseline": ["reader", "one word", "catalogue", "first 20 results", "5 relevant", "15 others", "(a)  A single search"],
+        "process": ["Misses", "Edit query", "Score", "Keep best", "New query", "Run search", "Read results", "(b)  Successive revisions"],
+        "figure": "The reader first searches for “otter”. In the loop, she uses the irrelevant results to choose edits. Each bar counts relevant records for one candidate. The black bar tracks the edit under review, then settles on the winner.",
+        "headings": ["The first search", "The revision rule", "Which edits help?", "What the score means"],
+        "body": [
+          "One word can describe many kinds of books. A reader interested in river otter populations may also find picture books, memoirs and field guides. Only five of the first twenty records in this example describe a recent survey.",
+          "The curator tests eight variations of the current query. She counts relevant records among the first twenty hits for each variation. If two edits tie, she keeps the first. She replaces the current query only when the count rises.",
+          "Adding “river” narrows the search. Later edits narrow the subject, type of record and date. The table gives the change in the winning query at each round and its gain over the previous search.",
+          "The final query retrieves more surveys in this catalogue. The curator used these labels to choose every edit, so the final count measures fit to this collection alone."
+        ],
+        "algorithm": "One round of query revision",
+        "code": [
+          "misses ← irrelevant hits in the first 20",
+          "edits  ← propose(query, misses, 8)",
+          "scores ← count relevant hits for each edit",
+          "best   ← first edit with the highest score",
+          "if score(best) > score(query) then query ← best",
+          "return first 20 hits for query"
+        ],
+        "chart": ["Relevant hits", "round", "retained", "other edits", "initial query"],
+        "chartCaption": "Each dot represents an edit. The line steps up when the winning edit improves the count. The dotted line marks the initial search.",
+        "lanes": ["Read", "Edit", "Score"],
+        "laneCaption": "Each round begins with a review of the last search. The curator then writes eight queries and scores each against the same labels.",
+        "notes": ["1   All scores and catalogue entries in this example are fictional.", "2   A hit counts once, regardless of its rank within the first twenty."],
+        "tableTitle": "How the curator scores a search",
+        "table": [
+          ["Item", "Scope", "Rule"],
+          ["Catalogue", "All rounds", "Same collection"],
+          ["Labels", "Each record", "Relevant or other"],
+          ["Score", "First 20 hits", "Count relevant records"]
+        ],
+        "resultsTitle": "Winning edits by round",
+        "columns": ["Round", "Change to the query", "Hits", "Gain"],
+        "initial": 5,
+        "scoreLimit": 20,
+        "rounds": [
+          { "label": "Add “river”",          "scores": [6, 8, 4, 7, 9, 5, 3, 7] },
+          { "label": "Add “population”",     "scores": [7, 6, 11, 9, 8, 10, 5, 8] },
+          { "label": "Require “survey”",     "scores": [9, 7, 6, 8, 12, 10, 13, 11] },
+          { "label": "Exclude fiction",      "scores": [12, 14, 8, 11, 10, 13, 9, 12] },
+          { "label": "Limit to field data",  "scores": [10, 12, 14, 13, 9, 16, 15, 11] },
+          { "label": "Limit to recent work", "scores": [15, 13, 10, 17, 12, 16, 14, 11] }
+        ],
+        "versions": ["query", "labels", "One set of relevance judgments for all six rounds"],
+        "versionCaption": "The query changes after each gain. The curator keeps the labels fixed so that each pair of scores can be compared directly.",
+        "takeaway": "Compare every query against the same labels.",
+        "footer": "Presmium    ·    Methods series"
+      }
+    }
+  },
+  "narrations": {},
+  "assets": {},
+  "definitions": {
+    "sheet": {
+      "id": "sheet",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": { "type": "file", "path": "scenes/paper.ts" },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "aspect": { "type": "string", "enum": ["210/297", "3/4"] },
+          "alt": { "type": "string" },
+          "labels": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "string" } },
+          "runningHead": { "type": "string" },
+          "series": { "type": "string" },
+          "title": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
+          "subtitle": { "type": "string" },
+          "byline": { "type": "string" },
+          "abstract": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "type": "string" } },
+          "keywords": { "type": "string" },
+          "baseline": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "string" } },
+          "process": { "type": "array", "minItems": 8, "maxItems": 8, "items": { "type": "string" } },
+          "figure": { "type": "string" },
+          "headings": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "string" } },
+          "body": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "string" } },
+          "algorithm": { "type": "string" },
+          "code": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "type": "string" } },
+          "chart": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "string" } },
+          "chartCaption": { "type": "string" },
+          "lanes": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
+          "laneCaption": { "type": "string" },
+          "notes": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
+          "tableTitle": { "type": "string" },
+          "table": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } } },
+          "resultsTitle": { "type": "string" },
+          "columns": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "string" } },
+          "scoreLimit": { "type": "number", "exclusiveMinimum": 0 },
+          "initial": { "type": "number", "minimum": 0 },
+          "rounds": {
+            "type": "array", "minItems": 6, "maxItems": 6,
+            "items": {
+              "type": "object", "required": ["label", "scores"],
+              "properties": {
+                "label": { "type": "string" },
+                "scores": { "type": "array", "minItems": 8, "maxItems": 8, "items": { "type": "number", "minimum": 0 } }
+              }
+            }
+          },
+          "versions": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
+          "versionCaption": { "type": "string" },
+          "takeaway": { "type": "string" },
+          "footer": { "type": "string" }
+        },
+        "required": ["aspect", "alt", "labels", "runningHead", "series", "title", "subtitle", "byline", "abstract", "keywords", "baseline", "process", "figure", "headings", "body", "algorithm", "code", "chart", "chartCaption", "lanes", "laneCaption", "notes", "tableTitle", "table", "resultsTitle", "columns", "initial", "scoreLimit", "rounds", "versions", "versionCaption", "takeaway", "footer"]
+      },
+      "states": [{ "id": "run" }, { "id": "replay" }],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [13000, 13000],
+        "fallback": { "type": "root", "children": [{ "type": "paragraph", "children": [{ "type": "text", "value": "Six rounds of search query revision with simulated relevance scores. The same labels are used in every round." }] }] }
+      }
+    }
+  },
+  "production": {
+    "defaults": { "voiceSource": { "type": "none" }, "narrationStart": "with-animation", "trailingPauseMs": 0 },
+    "stepOverrides": {}, "mediaClips": []
+  }
+}

@@ -828,6 +828,15 @@
       "mode": "demonstration"
     },
     {
+      "id": "animated-paper",
+      "title": "A4 竖版论文的流程、图表和表格联动",
+      "document": "cases/a4-paper",
+      "section": "note",
+      "package": "@lincyaw/addon-motion",
+      "requires": [],
+      "mode": "demonstration"
+    },
+    {
       "id": "adapter-gsap",
       "title": "GSAP 教学动画",
       "document": "cases/animation-libraries",
