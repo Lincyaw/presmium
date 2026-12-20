@@ -2364,6 +2364,7 @@
 /* The tree scrolls itself, so that a long one can draw only the rows in view. */
 .pm-ui-doc-tree {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--pm-space-px);
   max-height: 100%;
@@ -2470,6 +2471,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.pm-ui-doc-tree__count {
+  color: var(--pm-color-muted);
+  font-size: var(--pm-text-xs);
+  font-variant-numeric: tabular-nums;
+  padding-inline: var(--pm-space-1);
 }
 
 .pm-ui-doc-tree__rename {

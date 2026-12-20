@@ -39,8 +39,10 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
   // keeps its place while the conversation starts, so the home does not shift.
   const writePending = !canAskAgent && !needsModel
   const canWrite = Boolean((canAskAgent || hasAgent) && !answer?.single && workbench.client.addDocumentMaterials && workbench.tree.available && !readOnly)
-  const count = Object.keys(tree.nodes).length
-  const issues = Object.values(tree.nodes).filter(node => node.issues?.length)
+  const nodes = Object.values(tree.nodes)
+  const count = Math.max(nodes.length, answer?.documents.length ?? 0)
+  const issues = nodes.filter(node => node.issues?.some(issue => issue.code !== 'tree.duplicate-id'))
+  const duplicates = nodes.some(node => node.issues?.some(issue => issue.code === 'tree.duplicate-id'))
   const pending = answer?.migration?.documents.length ?? 0
   const shown = recent.filter(entry => tree.nodes[entry.id]).slice(0, 8)
   const { references: brokenReferences, embeds: brokenSynced } = attention ?? {}
@@ -75,10 +77,11 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
           <p className="pm-ui-card__hint">{tt.importHint}</p>
         </PmCard></li>}
       </ul>}
-      {(answer?.migration || issues.length > 0 || brokenReferences || brokenSynced) && <>
+      {(answer?.migration || duplicates || issues.length > 0 || brokenReferences || brokenSynced) && <>
         <div className="pmw-home__heading-row"><h2 className="pmw-home__heading">{tt.needsAttention}</h2></div>
         <div className="pmw-workspace-home__attention">
           <UpgradeNotice />
+          {duplicates && <PmNotice tone="warn">{tt.duplicateId}</PmNotice>}
           {issues.length > 0 && <PmNotice tone="warn" action={<PmButton small onClick={() => void workbench.tree.openPlace({ document: issues[0]!.id })}>{tt.show}</PmButton>}>{tt.treeIssues(issues.length)}</PmNotice>}
           {brokenReferences && <PmNotice tone="warn" action={<PmButton small onClick={() => void workbench.tree.openPlace(brokenReferences.first)}>{tt.show}</PmButton>}>{tt.brokenReferences(brokenReferences.places, brokenReferences.documents)}</PmNotice>}
           {brokenSynced && <PmNotice tone="warn" action={<PmButton small onClick={() => void workbench.tree.openPlace(brokenSynced.first)}>{tt.show}</PmButton>}>{tt.brokenSynced(brokenSynced.places, brokenSynced.documents)}</PmNotice>}

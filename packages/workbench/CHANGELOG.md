@@ -1,5 +1,15 @@
 # @lincyaw/workbench
 
+## 0.2.0-rc.205
+
+### Patch Changes
+
+- 4c6c3e4: Browse nested workspaces by folder in the Studio sidebar. Expand folders to see their documents, or switch back to the document tree to arrange parent and child documents.
+- Updated dependencies [4c6c3e4]
+  - @lincyaw/design@1.0.0-rc.202
+  - @lincyaw/viewer@1.0.0-rc.202
+  - @lincyaw/kernel@1.0.0-rc.202
+
 ## 0.2.0-rc.204
 
 ### Patch Changes

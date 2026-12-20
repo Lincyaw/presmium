@@ -1,5 +1,17 @@
 # @lincyaw/dsh
 
+## 0.2.0-rc.201
+
+### Patch Changes
+
+- 4c6c3e4: Browse nested workspaces by folder in the Studio sidebar. Expand folders to see their documents, or switch back to the document tree to arrange parent and child documents.
+- Updated dependencies [4c6c3e4]
+  - @lincyaw/design@1.0.0-rc.202
+  - @lincyaw/cli@1.0.0-rc.202
+  - @lincyaw/kernel@1.0.0-rc.202
+  - @lincyaw/mcp@1.0.0-rc.202
+  - @lincyaw/skills@1.0.0-rc.202
+
 ## 0.2.0-rc.200
 
 ### Patch Changes

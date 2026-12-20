@@ -16,7 +16,16 @@ const TOAST_DURATION = 4000
 const VIRTUAL_ROWS = 200
 const VIRTUAL_MARGIN = 12
 
-export interface DocTreeNode { id: string, title: string, children: readonly string[], warning?: string }
+export interface DocTreeNode {
+  id: string
+  title: string
+  children: readonly string[]
+  warning?: string
+  path?: string
+  /** Folder rows only expand. Documents without a unique tree ID can be opened by path only. */
+  kind?: 'folder' | 'unplaced'
+  count?: number
+}
 export type DocTreeDrop = 'before' | 'inside' | 'after'
 export interface DocTreeLabels {
   expand(title: string): string
@@ -94,6 +103,7 @@ export function PmDocTree(props: DocTreeProps) {
   const items = useRef(new Map<string, HTMLDivElement>())
   const typed = useRef({ text: '', at: 0 })
   const pendingFocus = useRef<string>()
+  const pendingReveal = useRef<string>()
   const current = focused && rows.some(row => row.id === focused) ? focused : selected && rows.some(row => row.id === selected) ? selected : rows[0]?.id
 
   // Windowing: above VIRTUAL_ROWS visible rows only the rows in view (and a margin) are in the DOM.
@@ -118,14 +128,28 @@ export function PmDocTree(props: DocTreeProps) {
   const from = virtual && rowHeight ? Math.max(0, Math.floor(view.top / step) - VIRTUAL_MARGIN) : 0
   const to = virtual && rowHeight ? Math.min(rows.length, Math.ceil((view.top + view.height) / step) + VIRTUAL_MARGIN) : virtual ? Math.min(rows.length, VIRTUAL_ROWS) : rows.length
 
-  // Opening the selected document reveals it: its ancestors expand.
-  useEffect(() => {
+  // Reveal the selection on navigation and view changes, without taking focus from the editor.
+  useLayoutEffect(() => {
+    pendingReveal.current = selected
     if (!selected) return
     const parents: string[] = []
     const find = (ids: readonly string[], trail: string[]): boolean => ids.some(id => id === selected ? (parents.push(...trail), true) : find(nodes[id]?.children ?? [], [...trail, id]))
     find(roots, [])
     for (const id of parents) if (!expanded.has(id)) onExpandedChange(id, true)
   }, [selected, nodes, roots])
+
+  useLayoutEffect(() => {
+    const id = pendingReveal.current
+    if (!id) return
+    const item = items.current.get(id)
+    if (item) {
+      pendingReveal.current = undefined
+      item.scrollIntoView({ block: 'nearest' })
+    } else if (virtual && rowHeight && container.current) {
+      const index = rows.findIndex(row => row.id === id)
+      if (index >= 0) container.current.scrollTop = index * rowHeight
+    }
+  }, [selected, rows, virtual, rowHeight, from, to])
 
   useEffect(() => {
     const id = pendingFocus.current
@@ -150,9 +174,13 @@ export function PmDocTree(props: DocTreeProps) {
   const handlers = useMemo<RowHandlers>(() => ({
     register: (id, element) => { if (element) items.current.set(id, element); else items.current.delete(id) },
     focused: id => setFocused(id),
-    open: id => latest.current.props.onOpen(id),
+    open: id => {
+      const p = latest.current.props
+      if (p.nodes[id]?.kind === 'folder') p.onExpandedChange(id, !p.expanded.has(id))
+      else p.onOpen(id)
+    },
     toggle: (id, open) => latest.current.props.onExpandedChange(id, open),
-    rename: id => { const p = latest.current.props; if (p.onRename && !p.disabled) p.onRenamingChange(id) },
+    rename: id => { const p = latest.current.props; if (p.onRename && !p.disabled && !p.nodes[id]?.kind) p.onRenamingChange(id) },
     finishRename: (id, value, returnFocus) => {
       const p = latest.current.props
       p.onRenamingChange(undefined)
@@ -165,7 +193,7 @@ export function PmDocTree(props: DocTreeProps) {
     menuSelect: (id, action) => latest.current.props.onMenu?.(id, action),
     contextMenu: (id, at) => {
       const p = latest.current.props
-      if (!p.menu || !p.onMenu || p.disabled || p.renaming === id) return false
+      if (p.nodes[id]?.kind || !p.menu || !p.onMenu || p.disabled || p.renaming === id) return false
       setFocused(id)
       items.current.get(id)?.focus()
       contextRow.current = id
@@ -198,9 +226,10 @@ export function PmDocTree(props: DocTreeProps) {
           else focus(row.parent ?? undefined)
           break
         case '*': for (const id of row.siblings) if (p.nodes[id]?.children.length && !p.expanded.has(id)) p.onExpandedChange(id, true); break
-        case 'Enter': p.onOpen(row.id); break
-        case 'F2': if (p.onRename && !p.disabled) p.onRenamingChange(row.id); break
-        case 'Delete': if (p.onTrash && !p.disabled) p.onTrash(row.id); break
+        case 'Enter': handlers.open(row.id); break
+        case ' ': if (node.kind === 'folder') handlers.open(row.id); else handled = false; break
+        case 'F2': handlers.rename(row.id); break
+        case 'Delete': if (!node.kind && p.onTrash && !p.disabled) p.onTrash(row.id); break
         default:
           handled = false
           if (event.key.length === 1 && event.key.trim()) {
@@ -245,7 +274,7 @@ export function PmDocTree(props: DocTreeProps) {
   }), [focus])
   function dropAt(event: DragEvent<HTMLDivElement>, row: Row): DocTreeDrop | undefined {
     const moving = latest.current.dragging
-    if (!moving || isWithin(latest.current.props.nodes, moving, row.id)) return undefined
+    if (!moving || latest.current.props.nodes[row.id]?.kind || isWithin(latest.current.props.nodes, moving, row.id)) return undefined
     const box = event.currentTarget.getBoundingClientRect()
     const y = (event.clientY - box.top) / box.height
     return y < 0.25 ? 'before' : y > 0.75 ? 'after' : 'inside'
@@ -258,8 +287,8 @@ export function PmDocTree(props: DocTreeProps) {
         const node = nodes[row.id]!
         return <TreeRow key={row.id} row={row} node={node} open={node.children.length > 0 && expanded.has(row.id)} selected={row.id === selected}
           tabStop={row.id === current} menuOpen={context?.id === row.id} drop={drop?.id === row.id ? drop.at : undefined} dragged={dragging === row.id}
-          draggable={Boolean(onMove) && !disabled && renaming !== row.id} renaming={renaming === row.id && Boolean(props.onRename)}
-          actions={!disabled && renaming !== row.id} canCreate={Boolean(props.onCreateChild)} hasMenu={Boolean(props.menu && props.onMenu)}
+          draggable={!node.kind && Boolean(onMove) && !disabled && renaming !== row.id} renaming={!node.kind && renaming === row.id && Boolean(props.onRename)}
+          actions={!node.kind && !disabled && renaming !== row.id} canCreate={Boolean(props.onCreateChild)} hasMenu={Boolean(props.menu && props.onMenu)}
           labels={props.labels} handlers={handlers} />
       })}
       {to < rows.length && <div aria-hidden="true" style={{ height: (rows.length - to) * step }} />}
@@ -307,7 +336,7 @@ const TreeRow = memo(function TreeRow({ row, node, open, selected, tabStop, menu
       aria-setsize={row.siblings.length}
       aria-posinset={row.index + 1}
       aria-expanded={node.children.length ? open : undefined}
-      aria-selected={selected}
+      aria-selected={node.kind === 'folder' ? undefined : selected}
       aria-current={selected ? 'page' : undefined}
       tabIndex={tabStop ? 0 : -1}
       data-depth={Math.min(row.depth, 8)}
@@ -332,10 +361,11 @@ const TreeRow = memo(function TreeRow({ row, node, open, selected, tabStop, menu
           <PmIcon name={open ? 'chevron-down' : 'chevron-right'} />
         </button>}
       </span>
-      <span className="pm-ui-doc-tree__icon"><PmIcon name={node.warning ? 'warning' : 'document'} /></span>
+      <span className="pm-ui-doc-tree__icon"><PmIcon name={node.kind === 'folder' ? 'folder' : node.warning ? 'warning' : 'document'} /></span>
       {renaming
         ? <TreeRename title={node.title} label={labels.renameField} onDone={(value, returnFocus) => handlers.finishRename(row.id, value, returnFocus)} />
-        : <span className="pm-ui-doc-tree__title" title={title}>{title}</span>}
+        : <span className="pm-ui-doc-tree__title" title={node.path && node.path !== title ? [title, node.path].join('\n') : title}>{title}</span>}
+      {node.count !== undefined && <span className="pm-ui-doc-tree__count">{node.count}</span>}
       {actions && <span className="pm-ui-doc-tree__actions" data-open={menuOpen || undefined}>
         {canCreate && <PmIconButton icon="plus" small tabIndex={-1} label={labels.newChild(title)} onClick={() => handlers.createChild(row.id)} />}
         {/* The menu's items are built when it opens, not for every row on every render. */}

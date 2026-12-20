@@ -1,5 +1,11 @@
 # @lincyaw/design
 
+## 1.0.0-rc.202
+
+### Patch Changes
+
+- 4c6c3e4: Browse nested workspaces by folder in the Studio sidebar. Expand folders to see their documents, or switch back to the document tree to arrange parent and child documents.
+
 ## 1.0.0-rc.201
 
 ### Patch Changes

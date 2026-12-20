@@ -4,6 +4,7 @@ import type { DocumentSearchHit, DocumentTree, TrashEntry } from '@lincyaw/kerne
 import { PmButton, PmDialog, PmDocTree, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPopover, PmSearchList, PmInput, PmSkeleton, PmToast } from '../components.tsx'
 import type { DocTreeNode, MenuItem } from '../components.tsx'
 import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { folderTree } from '../folder-tree.ts'
 import { timeAgo } from '../messages.ts'
 
 /** Typing waits this long before it searches; the previous results stay while the next arrive. */
@@ -27,11 +28,11 @@ export function useDocumentTreeView(): DocumentTreeView {
   const documents = useWorkbenchState(state => state.documents)
   const t = useTreeMessages()
   return useMemo(() => {
-    if (tree) return { ...fromTree(tree, t.treeIssue), editable: true, trash: tree.trash, loading: false, failed: false }
+    if (tree) return { ...fromTree(tree, t), editable: true, trash: tree.trash, loading: false, failed: false }
     const list = documents?.documents ?? []
     const nodes: Record<string, DocTreeNode> = {}
     const roots: string[] = []
-    for (const doc of list) nodes[doc.id ?? doc.dir] = { id: doc.id ?? doc.dir, title: doc.title, children: [] }
+    for (const doc of list) nodes[doc.id ?? doc.dir] = { id: doc.id ?? doc.dir, title: doc.title, path: doc.dir, children: [] }
     for (const doc of list) {
       const id = doc.id ?? doc.dir
       const parent = doc.parent ? nodes[doc.parent] : undefined
@@ -41,9 +42,12 @@ export function useDocumentTreeView(): DocumentTreeView {
   }, [tree, documents, failure, loading, t])
 }
 
-function fromTree(tree: DocumentTree, issue: string): { roots: string[], nodes: Record<string, DocTreeNode> } {
+function fromTree(tree: DocumentTree, t: ReturnType<typeof useTreeMessages>): { roots: string[], nodes: Record<string, DocTreeNode> } {
   const nodes: Record<string, DocTreeNode> = {}
-  for (const node of Object.values(tree.nodes)) nodes[node.id] = { id: node.id, title: node.title, children: node.children, ...node.issues?.length ? { warning: issue } : {} }
+  for (const { id, title, path, children, issues } of Object.values(tree.nodes)) {
+    const warning = issues?.some(issue => issue.code === 'tree.duplicate-id') ? t.duplicateId : issues?.length ? t.treeIssue : undefined
+    nodes[id] = { id, title, path, children, warning }
+  }
   return { roots: tree.roots, nodes }
 }
 
@@ -63,7 +67,21 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
   const busy = useWorkbenchState(state => Boolean(state.isDocumentTreeBusy))
   const readOnly = workbench.client.capabilities?.readOnly === true
   const atHome = open === undefined
-  const selected = workbench.tree.idOf(open)
+  const documents = useWorkbenchState(state => state.documents?.documents)
+  const folders = useMemo(() => folderTree(view.nodes, documents ?? []), [view.nodes, documents])
+  const [byFolder, setByFolder] = useState<boolean | undefined>(() => {
+    try {
+      const saved = localStorage.getItem('presmium.sidebar-by-folder')
+      if (saved !== null) return saved === 'true'
+    } catch { /* Storage is optional. */ }
+  })
+  const grouped = folders && (byFolder ?? folders.grouped) ? folders : undefined
+  const tree = grouped ?? view
+  const selected = grouped && open !== undefined ? grouped.byPath.get(open) : workbench.tree.idOf(open)
+  const toggleFolders = () => {
+    setByFolder(!grouped)
+    try { localStorage.setItem('presmium.sidebar-by-folder', String(!grouped)) } catch { /* In-memory only. */ }
+  }
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const [searching, setSearching] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
@@ -92,7 +110,12 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
     return () => window.removeEventListener('keydown', key)
   }, [])
 
-  const openDocument = (id: string) => { void workbench.tree.openPlace({ document: id }); onNavigate?.() }
+  const openDocument = (id: string) => {
+    const node = grouped?.nodes[id]
+    if (node?.kind === 'unplaced' && node.path !== undefined) void workbench.openDocument(node.path)
+    else void workbench.tree.openPlace({ document: id })
+    onNavigate?.()
+  }
   const menu = (id: string): MenuItem[] => [
     { id: 'favorite', label: favorites.includes(id) ? t.unfavorite : t.favorite, icon: 'favorite' },
     { id: 'side', label: t.openOnSide, icon: 'rail', disabled: open === undefined || selected === id },
@@ -110,10 +133,17 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
     }
     else if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
     else if (action === 'child') void createChild(id)
-    else if (action === 'rename' || action === 'duplicate' || action === 'move' || action === 'trash') (onDocumentAction ?? setActionDialog)({ id, action })
+    else if (action === 'rename' || action === 'duplicate' || action === 'move' || action === 'trash') {
+      if (action === 'move') setByFolder(false)
+      const show = onDocumentAction ?? setActionDialog
+      show({ id, action })
+    }
   }
   const createChild = async (parent: string | null) => {
-    if (parent) setExpanded(current => new Set(current).add(parent))
+    if (parent) {
+      setByFolder(false)
+      setExpanded(current => new Set(current).add(parent))
+    }
     await workbench.tree.create(parent)
     onNavigate?.()
   }
@@ -124,7 +154,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
         <span className="pmw-sidebar__mark" aria-hidden="true">{(title ?? '').trim().slice(0, 1) || <PmIcon name="folder" />}</span>
         <span className="pmw-sidebar__workspace">
           <span className="pmw-sidebar__name" title={title}>{title ?? ''}</span>
-          <span className="pmw-sidebar__meta">{t.documentCount(count)}</span>
+          <span className="pmw-sidebar__meta">{t.documentCount(folders?.byPath.size ?? count)}</span>
         </span>
         {onClose && closeLabel && <PmIconButton icon="close" small label={closeLabel} onClick={onClose} />}
       </header>
@@ -150,17 +180,19 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
         </li>
       </ul>
       <div className="pmw-sidebar__section">
-        <h2 className="pmw-sidebar__heading" id="pmw-sidebar-tree">{t.documents}</h2>
+        <h2 className="pmw-sidebar__heading" id="pmw-sidebar-tree">{grouped ? t.folders : t.documents}</h2>
+        {folders && <PmIconButton icon="folder" small label={t.byFolder} aria-pressed={Boolean(grouped)} onClick={toggleFolders} />}
         {editable && <PmIconButton icon="plus" small label={t.newDocument} loading={busy} onClick={() => void createChild(null)} />}
       </div>
       <div className="pmw-sidebar__tree">
         {view.loading ? <PmSkeleton shape="list" label={t.treeLoading} />
           : view.failed ? <PmNotice tone="danger" action={<PmButton small onClick={() => void workbench.loadDocuments()}>{t.retry}</PmButton>}>{t.treeFailed}</PmNotice>
-            : view.roots.length === 0 ? <MigrationOrEmpty />
+            : tree.roots.length === 0 ? <MigrationOrEmpty />
               : <PmDocTree
-                label={t.tree}
-                roots={view.roots}
-                nodes={view.nodes}
+                key={grouped ? 'folders' : 'documents'}
+                label={grouped ? t.folders : t.tree}
+                roots={tree.roots}
+                nodes={tree.nodes}
                 selected={selected}
                 expanded={expanded}
                 onExpandedChange={(id, next) => setExpanded(current => { const value = new Set(current); if (next) value.add(id); else value.delete(id); return value })}
@@ -173,7 +205,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
                   onRename: (id: string, value: string) => void workbench.tree.rename(id, value),
                   onCreateChild: (id: string) => void createChild(id),
                   onTrash: (id: string) => (onDocumentAction ?? setActionDialog)({ id, action: 'trash' }),
-                  onMove: (id: string, parent: string | null, after: string | null) => void workbench.tree.move(id, parent, after),
+                  onMove: grouped ? undefined : (id: string, parent: string | null, after: string | null) => void workbench.tree.move(id, parent, after),
                   menu, onMenu,
                 } : {}}
               />}

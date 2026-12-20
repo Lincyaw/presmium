@@ -2,13 +2,17 @@
 
 Presmium's workbench panels in React, for teachers who know no code. The panels are:
 
-- the documents of a workspace, listed by title (made from a template, renamed, copied and deleted by title);
+- workspace documents, grouped by folder or shown in their editable document tree;
 - a document shown as its readers see it (the web form or the slides, driven over Presmium's preview protocol), edited right on the page;
 - the document's comments and its version history.
 
 Under them, bound to no framework, are the client of the workspace service (`presmium serve`), the workbench's state, the mapping of an edit on the page back to the source, the preview protocol's workbench side, and the shared components of Presmium's design (`PmButton`, `PmDialog`, `PmMenu` and the others) in React. Experimental (0.x).
 
 Part of [Presmium](https://github.com/Lincyaw/presmium), which compiles canonical index.pmd teaching documents into web pages, slides, Jupyter notebooks and narrated playback.
+
+## Sidebar
+
+Open the folders in the sidebar to find documents by location. The number beside each folder includes documents in its subfolders. Hover over a document title to see its relative path. Use **Group by folder** to switch back to the document tree for drag-and-drop ordering. Changing a document’s parent affects its inherited settings and leaves its folder on disk in place.
 
 ## Usage
 
