@@ -1,13 +1,16 @@
 # Paper Visual Kit
 
-[Present the kit](index.pmd) to see its own design rules in use. The 27 pages combine 24 reusable templates with three reference pages. Research data is illustrative.
+[Open the tutorial](index.pmd) to build a slide with three nodes and two links. The first 13 pages use the same templates you can copy into a new talk. Pages 14–27 are a gallery of examples with illustrative research data.
 
-| Pages | What to look for |
-| --- | --- |
-| 1–8 | How type, color, icons and components form a scene |
-| 9–12 | How a question becomes a comparison, quotation and highlight |
-| 13–23 | How to choose a chart, set a scale and report a difference |
-| 24–27 | How to adapt the templates to another paper |
+| Pages | Lesson | What you make |
+| --- | --- | --- |
+| 1–2 | Meet the kit | A plan for a pipeline slide |
+| 3–4 | Layout | A 16:9 frame with three positions and space for captions |
+| 5–7 | Components | Three labelled nodes using `question`, `doc` and `bulb` |
+| 8 | Color | A fixed input in ink and an accented path |
+| 9–10 | Motion | One click that reveals the two remaining nodes and links |
+| 11–13 | Practice | Your own copy with the middle node renamed to Results |
+| 14–27 | Gallery | Examples of text, figures, charts and scope statements |
 
 Advance once for one 440 ms transition. The next change waits for another click. The presentation keeps captions off by default. The reading view pairs each frame with its explanation.
 
@@ -17,14 +20,16 @@ Run these commands from the papers workspace.
 
 ```sh
 pnpm material
-pnpm --silent material benchmark
-pnpm --silent material benchmark --schema
-pnpm material --new short-talk hero pipeline benchmark boundary
-pnpm exec presmium check papers/short-talk
-pnpm exec presmium dev papers/short-talk
+pnpm --silent material pipeline
+pnpm --silent material pipeline --schema
+pnpm material --new talk pipeline
+pnpm exec presmium check papers/talk
+pnpm exec presmium dev papers/talk
 ```
 
 The first command lists names and states. The next two print copyable JSON for an instance and its parameter schema. The fourth creates a **new** document under `papers/`. Repeating a name creates independent instances. The command never overwrites an existing directory or copies the catalogue narration. The new document targets web and slides. Add your own narration and production settings for video.
+
+For the exercise, change the second node’s label from `Evidence` to `Results` in `papers/talk/index.pmd`. Update its accessible description and text fallback. Advance once and check that Question stays fixed while Results and Answer appear together.
 
 Edit the instance parameters in Studio or in the new document’s `index.pmd`. Replace the title, sample values, page title, accessible `alt`, and the definition’s text fallback. Keep numerical units explicit and cite actual results in the reading text. The gallery omits branding, explanatory subtitles, and source footers by default.
 
@@ -51,7 +56,7 @@ export { default } from '../../../kit/templates/benchmark.ts'
 | Equation | `formula` | 2–4 text symbols with operators and labels, including Unicode subscripts |
 | Code change | `diff` | One changed line plus a line above and below |
 | Figure detail | `figure` | A rectangular region in image fractions |
-| Percentage | `ratio` | Whole-number percentage and complementary labels |
+| Percentage | `ratio` | Whole-number percentage and complementary labels. Omit `frame` for a 100-cell grid. Supply a heading, side margin and slot count in `frame` for a slide layout with 65–89% main content. |
 | Composition | `composition` | 2–5 mutually exclusive groups with positive counts |
 | Filtering | `funnel` | 3–5 nonincreasing counts, starting with the full pool |
 | Baseline | `benchmark` | 2–4 nonnegative scores, first row as baseline, last row as comparison |

@@ -66,7 +66,10 @@ if (values.help || !positionals.length && values.new === undefined) {
     const id = `p-${i + 1}-${name}`, blockId = id + '-scene'
     doc.definitions[definition.id] = definition
     doc.sectionOrder.push(id)
-    doc.blocks[blockId] = { ...block, id: blockId, parameters: { ...block.parameters } }
+    // Omit the tutorial chapter prefix when reusing a scene in another deck.
+    const parameters = { ...block.parameters }
+    if (parameters.title) parameters.title = parameters.title.replace(/^0[1-4] [^·]+ · /, '')
+    doc.blocks[blockId] = { ...block, id: blockId, parameters }
     const stepOrder = section.stepOrder.map((sourceId, j) => {
       const step = catalog.steps[sourceId]
       const stepId = `${id}-step-${j}`
@@ -74,7 +77,8 @@ if (values.help || !positionals.length && values.new === undefined) {
         visuals: step.visuals.map(v => ({ ...v, blockId })) }
       return stepId
     })
-    doc.sections[id] = { ...section, id, stepOrder, children: [blockId] }
+    const title = parameters.title?.replace(/\s*\n\s*/g, ' ') ?? name
+    doc.sections[id] = { ...section, id, title, stepOrder, children: [blockId] }
   }
   const dest = join(papers, slug)
   mkdirSync(dest)

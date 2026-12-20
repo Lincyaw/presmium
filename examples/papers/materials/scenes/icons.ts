@@ -9,18 +9,21 @@ import { escape, frame, TYPE } from '../../kit/frame.ts'
 
 const COLS = 9
 
-export default gsapScene(({ root, gsap, at, durations }) => {
+export default gsapScene(({ root, gsap, at, durations, parameters }) => {
   const names = Object.keys(ICONS) as (keyof typeof ICONS)[]
+  const chosen = new Set(parameters.selected as string[])
   const cells = names.map((name, i) =>
-    `<div class="cell" style="left:${5 + (i % COLS) * 10}cqw;top:${17 + Math.floor(i / COLS) * 14}cqh">${icon(name)}<span>${escape(name)}</span></div>`).join('')
+    `<div class="cell${chosen.has(name) ? ' chosen' : ''}" style="left:${5 + (i % COLS) * 10}cqw;top:${20 + Math.floor(i / COLS) * 14}cqh">${icon(name)}<span>${escape(name)}</span></div>`).join('')
 
   frame(root, `${ATOM_CSS}
-    .heading { position: absolute; left: 5cqw; top: 7cqh; font: 780 ${TYPE.title}cqw/1.15 var(--pm-font-site); font-weight: 800; white-space: nowrap; }
+    .heading { position: absolute; left: 6cqw; top: 9cqh; font: 780 ${TYPE.title}cqw/1.15 var(--pm-font-site); font-weight: 800; white-space: nowrap; }
     .cell { position: absolute; width: 9.6cqw; display: flex; flex-direction: column; align-items: center; gap: 0.35cqh; }
     .cell .ic { font-size: 4.2cqw; color: var(--pm-color-ink); }
+    .cell.chosen { background: var(--c-accent-soft); border-radius: 1cqw; }
+    .cell.chosen .ic, .cell.chosen span { color: var(--c-accent); }
     .cell span { font-size: 1.32cqw; color: var(--pm-color-muted); font-family: var(--pm-font-mono); }
   `, `
-    <div class="heading">Line icons</div>${cells}`)
+    <div class="heading">${escape(String(parameters.title))}</div>${cells}`)
 
   const tl = gsap.timeline()
   clicks(tl, at, durations)(0, '.cell', { opacity: 0.3, yPercent: 5 })

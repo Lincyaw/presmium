@@ -6,9 +6,9 @@
     "rank": "aE"
   },
   "metadata": {
-    "title": "Paper Visual Kit",
+    "title": "Paper Visual Kit · Build your first slide",
     "lang": "en",
-    "description": "A live guide to Presmium’s paper presentation system. The slides demonstrate their own typography, components and click timing. Research data is illustrative.",
+    "description": "A hands-on Presmium tutorial. Build a three-node pipeline, try it in your own talk, then explore the template gallery. Research data is illustrative.",
     "tags": [
       "Design system",
       "Templates"
@@ -24,36 +24,36 @@
   "sectionOrder": [
     "p-hero",
     "p-contributions",
-    "p-definition",
+    "p-ratio",
     "p-styles",
-    "p-icons",
     "p-parts",
-    "p-pipeline",
-    "p-motion",
-    "p-statement",
+    "p-icons",
+    "p-definition",
     "p-contrast",
-    "p-quote",
-    "p-spotlight",
+    "p-motion",
+    "p-pipeline",
+    "p-citation",
+    "p-diff",
+    "p-timeline",
     "p-metric",
     "p-composition",
-    "p-ratio",
-    "p-funnel",
+    "p-statement",
+    "p-quote",
+    "p-spotlight",
     "p-figure",
+    "p-funnel",
     "p-benchmark",
     "p-formula",
     "p-trend",
     "p-tradeoff",
     "p-heatmap",
     "p-ablation",
-    "p-timeline",
-    "p-diff",
-    "p-boundary",
-    "p-citation"
+    "p-boundary"
   ],
   "sections": {
     "p-statement": {
       "id": "p-statement",
-      "title": "Text / Statement · statement",
+      "title": "Gallery / Statement · statement",
       "level": 2,
       "children": [
         "statement--scene"
@@ -75,7 +75,7 @@
     },
     "p-definition": {
       "id": "p-definition",
-      "title": "Overview / Definition · definition",
+      "title": "02 Components / First node · definition",
       "level": 2,
       "children": [
         "definition--scene"
@@ -97,7 +97,7 @@
     },
     "p-metric": {
       "id": "p-metric",
-      "title": "Text / Key number · metric",
+      "title": "Gallery / Browse the kit · metric",
       "level": 2,
       "children": [
         "metric--scene"
@@ -119,7 +119,7 @@
     },
     "p-quote": {
       "id": "p-quote",
-      "title": "Text / Quotation · quote",
+      "title": "Gallery / Quotation · quote",
       "level": 2,
       "children": [
         "quote--scene"
@@ -141,7 +141,7 @@
     },
     "p-icons": {
       "id": "p-icons",
-      "title": "Foundations / Icons · icons",
+      "title": "02 Components / Choose icons · icons",
       "level": 2,
       "children": [
         "icons--scene"
@@ -163,7 +163,7 @@
     },
     "p-styles": {
       "id": "p-styles",
-      "title": "Foundations / Type and color · styles",
+      "title": "01 Layout / Type scale and color roles · styles",
       "level": 2,
       "children": [
         "styles--scene"
@@ -185,7 +185,7 @@
     },
     "p-parts": {
       "id": "p-parts",
-      "title": "Foundations / Components · parts",
+      "title": "02 Components / Choose components · parts",
       "level": 2,
       "children": [
         "parts--scene"
@@ -207,7 +207,7 @@
     },
     "p-pipeline": {
       "id": "p-pipeline",
-      "title": "Foundations / Pipeline · pipeline",
+      "title": "04 Motion / The finished slide · pipeline",
       "level": 2,
       "children": [
         "pipeline--scene"
@@ -230,7 +230,7 @@
     },
     "p-contrast": {
       "id": "p-contrast",
-      "title": "Text / Shared input · contrast",
+      "title": "03 Color / Assign color by role · contrast",
       "level": 2,
       "children": [
         "contrast--scene"
@@ -253,7 +253,7 @@
     },
     "p-spotlight": {
       "id": "p-spotlight",
-      "title": "Text / Highlight · spotlight",
+      "title": "Gallery / Highlight · spotlight",
       "level": 2,
       "children": [
         "spotlight--scene"
@@ -276,7 +276,7 @@
     },
     "p-benchmark": {
       "id": "p-benchmark",
-      "title": "Results / Comparison · benchmark",
+      "title": "Gallery / Comparison · benchmark",
       "level": 2,
       "children": [
         "benchmark--scene"
@@ -299,7 +299,7 @@
     },
     "p-trend": {
       "id": "p-trend",
-      "title": "Results / Trend · trend",
+      "title": "Gallery / Trend · trend",
       "level": 2,
       "children": [
         "trend--scene"
@@ -322,7 +322,7 @@
     },
     "p-ratio": {
       "id": "p-ratio",
-      "title": "Data / Percentage · ratio",
+      "title": "01 Layout / Set the frame · ratio",
       "level": 2,
       "children": [
         "ratio--scene"
@@ -345,7 +345,7 @@
     },
     "p-composition": {
       "id": "p-composition",
-      "title": "Data / Composition · composition",
+      "title": "Gallery / Choose a template · composition",
       "level": 2,
       "children": [
         "composition--scene"
@@ -368,7 +368,7 @@
     },
     "p-ablation": {
       "id": "p-ablation",
-      "title": "Results / Ablation · ablation",
+      "title": "Gallery / Ablation · ablation",
       "level": 2,
       "children": [
         "ablation--scene"
@@ -391,7 +391,7 @@
     },
     "p-funnel": {
       "id": "p-funnel",
-      "title": "Data / Filtering · funnel",
+      "title": "Gallery / Filtering · funnel",
       "level": 2,
       "children": [
         "funnel--scene"
@@ -414,7 +414,7 @@
     },
     "p-hero": {
       "id": "p-hero",
-      "title": "Overview / Title · hero",
+      "title": "Start / What you will build · hero",
       "level": 2,
       "children": [
         "hero--scene"
@@ -437,7 +437,7 @@
     },
     "p-boundary": {
       "id": "p-boundary",
-      "title": "Reuse / Scope · boundary",
+      "title": "Gallery / Scope · boundary",
       "level": 2,
       "children": [
         "boundary--scene"
@@ -460,7 +460,7 @@
     },
     "p-timeline": {
       "id": "p-timeline",
-      "title": "Reuse / Timeline · timeline",
+      "title": "Practice / Review the slide · timeline",
       "level": 2,
       "children": [
         "timeline--scene"
@@ -483,7 +483,7 @@
     },
     "p-contributions": {
       "id": "p-contributions",
-      "title": "Overview / Contributions · contributions",
+      "title": "Start / Four design decisions · contributions",
       "level": 2,
       "children": [
         "contributions--scene"
@@ -506,7 +506,7 @@
     },
     "p-tradeoff": {
       "id": "p-tradeoff",
-      "title": "Results / Trade-off · tradeoff",
+      "title": "Gallery / Trade-off · tradeoff",
       "level": 2,
       "children": [
         "tradeoff--scene"
@@ -529,7 +529,7 @@
     },
     "p-heatmap": {
       "id": "p-heatmap",
-      "title": "Results / Heatmap · heatmap",
+      "title": "Gallery / Heatmap · heatmap",
       "level": 2,
       "children": [
         "heatmap--scene"
@@ -552,7 +552,7 @@
     },
     "p-formula": {
       "id": "p-formula",
-      "title": "Results / Equation · formula",
+      "title": "Gallery / Equation · formula",
       "level": 2,
       "children": [
         "formula--scene"
@@ -575,7 +575,7 @@
     },
     "p-diff": {
       "id": "p-diff",
-      "title": "Reuse / Code change · diff",
+      "title": "Practice / Change a label · diff",
       "level": 2,
       "children": [
         "diff--scene"
@@ -598,7 +598,7 @@
     },
     "p-citation": {
       "id": "p-citation",
-      "title": "Reuse / References · citation",
+      "title": "Practice / Create a copy · citation",
       "level": 2,
       "children": [
         "citation--scene"
@@ -621,7 +621,7 @@
     },
     "p-figure": {
       "id": "p-figure",
-      "title": "Method / Figure detail · figure",
+      "title": "Gallery / Figure detail · figure",
       "level": 2,
       "children": [
         "figure--scene"
@@ -644,7 +644,7 @@
     },
     "p-motion": {
       "id": "p-motion",
-      "title": "Foundations / Motion · motion",
+      "title": "04 Motion / One change per click · motion",
       "level": 2,
       "children": [
         "motion--scene"
@@ -673,8 +673,8 @@
       "definitionId": "statement--scene--definition",
       "parameters": {
         "scene": "statement",
-        "alt": "A single question fills the frame.",
-        "text": "What belongs on the slide?",
+        "alt": "A single short question set in display type.",
+        "text": "What should the audience remember?",
         "tone": "accent"
       }
     },
@@ -684,11 +684,11 @@
       "definitionId": "definition--scene--definition",
       "parameters": {
         "scene": "definition",
-        "alt": "A scene represents one visual idea across one or more states.",
-        "icon": "layers",
-        "term": "Scene",
-        "phrase": "One visual idea with one or more states",
-        "tone": "accent"
+        "alt": "The first node uses the question icon, the label Question and the detail What changed?",
+        "icon": "question",
+        "term": "Question",
+        "phrase": "What changed?",
+        "tone": "ink"
       }
     },
     "metric--scene": {
@@ -722,7 +722,13 @@
       "definitionId": "icons--scene--definition",
       "parameters": {
         "scene": "icons",
-        "alt": "A named grid of 36 line icons, nine per row."
+        "alt": "Three names stand out in the icon library. They are question, doc and bulb.",
+        "title": "Choose question, doc and bulb",
+        "selected": [
+          "question",
+          "doc",
+          "bulb"
+        ]
       }
     },
     "styles--scene": {
@@ -731,11 +737,11 @@
       "definitionId": "styles--scene--definition",
       "parameters": {
         "scene": "specimens",
-        "alt": "The seven sizes use four typefaces. Eight named colors distinguish emphasis, status and method.",
+        "alt": "Seven text sizes are shown in their typefaces beside the eight color roles.",
         "tone": "accent",
-        "title": "Type hierarchy and color roles",
+        "title": "Choose a size for each role",
         "variant": "styles",
-        "sample": "Evidence"
+        "sample": "Question"
       }
     },
     "parts--scene": {
@@ -744,13 +750,13 @@
       "definitionId": "parts--scene--definition",
       "parameters": {
         "scene": "specimens",
-        "alt": "A chip, definition, number, node, connector, highlight, bar, and signed difference.",
+        "alt": "The component shelf highlights a node and a connecting arrow among eight reusable parts.",
         "tone": "accent",
-        "title": "Reusable components",
+        "title": "02  Components · Choose the parts",
         "variant": "parts",
-        "tag": "Samples",
-        "term": "Recall",
-        "phrase": "Share recovered",
+        "tag": "Question",
+        "term": "Node",
+        "phrase": "Icon and label",
         "unit": "pp"
       }
     },
@@ -760,29 +766,24 @@
       "definitionId": "pipeline--scene--definition",
       "parameters": {
         "scene": "pipeline",
-        "alt": "A layers icon becomes a labelled node. Arrows connect the nodes into a pipeline.",
+        "alt": "A fixed question node connects to Evidence and Answer with two arrows.",
         "tone": "accent",
-        "title": "From a single icon to a scene",
+        "title": "From question to answer",
         "nodes": [
           {
-            "icon": "layers",
-            "label": "Icon",
-            "detail": "layers"
+            "icon": "question",
+            "label": "Question",
+            "detail": "What changed?"
           },
           {
-            "icon": "layers",
-            "label": "Node",
-            "detail": "Icon + label"
+            "icon": "doc",
+            "label": "Evidence",
+            "detail": "What we saw"
           },
           {
-            "icon": "arrow",
-            "label": "Link",
-            "detail": "Direction"
-          },
-          {
-            "icon": "split",
-            "label": "Pipeline",
-            "detail": "Nodes + links"
+            "icon": "bulb",
+            "label": "Answer",
+            "detail": "What it means"
           }
         ]
       }
@@ -793,20 +794,20 @@
       "definitionId": "contrast--scene--definition",
       "parameters": {
         "scene": "contrast",
-        "alt": "The slide shows two scores. The narration gives the test condition and the change.",
+        "alt": "The input stays in ink while the new evidence and answer use the accent color.",
         "tone": "accent",
-        "title": "One result, two ways to explain it",
+        "title": "03  Color · Guide the eye",
         "input": {
-          "icon": "bars",
-          "label": "Accuracy"
+          "icon": "question",
+          "label": "Question"
         },
         "before": {
-          "label": "On the slide",
-          "output": "64.2% → 76.6%"
+          "label": "Ink  ·  fixed input",
+          "output": "Question"
         },
         "after": {
-          "label": "In the narration",
-          "output": "Same test set, up 12.4 points"
+          "label": "Accent  ·  new information",
+          "output": "Evidence → Answer"
         }
       }
     },
@@ -818,7 +819,7 @@
         "scene": "spotlight",
         "alt": "The sentence stays in position while the shared test condition is highlighted.",
         "tone": "accent",
-        "title": "Keep the comparison fair",
+        "title": "Highlight one phrase",
         "prefix": "Both methods use ",
         "focus": "the same test set",
         "suffix": "."
@@ -832,7 +833,7 @@
         "scene": "benchmark",
         "alt": "Method B scores 76.6%, up 12.4 percentage points from the 64.2% baseline.",
         "tone": "accent",
-        "title": "Test accuracy",
+        "title": "Compare against a fixed baseline",
         "unit": "%",
         "deltaUnit": "pp",
         "decimals": 1,
@@ -861,7 +862,7 @@
         "scene": "trend",
         "alt": "Two lines trace validation accuracy over five epochs, ending at 66% and 84%.",
         "tone": "accent",
-        "title": "Validation accuracy by epoch",
+        "title": "Track two series over time",
         "unit": "%",
         "decimals": 1,
         "baseline": "Baseline",
@@ -901,12 +902,17 @@
       "definitionId": "ratio--scene--definition",
       "parameters": {
         "scene": "ratio",
-        "alt": "The main content occupies the upper 77 percent of the canvas. The lower 23 percent stays open for captions.",
+        "alt": "A widescreen slide has a title, three evenly spaced slots and six percent side margins. The lower 23 percent is free for captions.",
         "tone": "accent",
-        "title": "Space for captions",
+        "title": "01  Layout · Set the frame",
         "percent": 77,
         "label": "Main content",
-        "remainder": "Caption area"
+        "remainder": "Caption area",
+        "frame": {
+          "heading": "From question to answer",
+          "margin": 6,
+          "slots": 3
+        }
       }
     },
     "composition--scene": {
@@ -917,7 +923,7 @@
         "scene": "composition",
         "alt": "The kit includes seven opening and text scenes, six method scenes, eight data and results scenes, two closing scenes and one motion scene.",
         "tone": "accent",
-        "title": "How the 24 templates fit together",
+        "title": "Choose a template by purpose",
         "totalLabel": "Templates",
         "groups": [
           {
@@ -951,7 +957,7 @@
         "scene": "ablation",
         "alt": "The full model reaches 84.2%. Removing search reduces the score by 6.4 percentage points.",
         "tone": "accent",
-        "title": "Module ablation",
+        "title": "Remove one module at a time",
         "fullLabel": "Full model",
         "full": 84.2,
         "metric": "Accuracy ↑",
@@ -982,7 +988,7 @@
         "scene": "funnel",
         "alt": "The pool narrows from 12,000 samples to 4,500 after three filters.",
         "tone": "accent",
-        "title": "Sample selection",
+        "title": "Trace what each filter removes",
         "keptLabel": "Retained",
         "removedLabel": "Removed",
         "stages": [
@@ -1011,14 +1017,15 @@
       "definitionId": "hero--scene--definition",
       "parameters": {
         "scene": "hero",
-        "alt": "A stack of layers connects foundations, components, and scenes.",
+        "alt": "A stack of layers connects the kit’s 24 templates, eight components, 36 icons and seven type sizes.",
         "tone": "accent",
-        "title": "Paper\nVisual Kit",
+        "title": "Build a\nPaper Slide",
         "icon": "layers",
         "keywords": [
-          "Foundations",
-          "Components",
-          "Scenes"
+          "24 templates",
+          "8 components",
+          "36 icons",
+          "7 type sizes"
         ]
       }
     },
@@ -1030,7 +1037,7 @@
         "scene": "boundary",
         "alt": "The system keeps visual roles, scales and timing consistent. Each paper supplies its own evidence, units and sources.",
         "tone": "accent",
-        "title": "What to keep and what to change",
+        "title": "What will you reuse?",
         "scope": {
           "label": "Keep consistent",
           "items": [
@@ -1055,29 +1062,29 @@
       "definitionId": "timeline--scene--definition",
       "parameters": {
         "scene": "timeline",
-        "alt": "Choose a question, compose scenes, replace the sample data and review each click.",
+        "alt": "Review the finished slide against the four decisions from the opening.",
         "tone": "accent",
-        "title": "Build a talk from the kit",
+        "title": "Check your slide before presenting",
         "events": [
           {
             "time": "01",
-            "label": "Choose",
-            "detail": "A question"
+            "label": "Layout",
+            "detail": "Clear margins"
           },
           {
             "time": "02",
-            "label": "Compose",
-            "detail": "A few scenes"
+            "label": "Components",
+            "detail": "3 nodes, 2 links"
           },
           {
             "time": "03",
-            "label": "Replace",
-            "detail": "Sample data"
+            "label": "Color",
+            "detail": "One focus"
           },
           {
             "time": "04",
-            "label": "Review",
-            "detail": "Each click"
+            "label": "Motion",
+            "detail": "One click"
           }
         ]
       }
@@ -1088,24 +1095,29 @@
       "definitionId": "contributions--scene--definition",
       "parameters": {
         "scene": "contributions",
-        "alt": "The shared layout uses a widescreen frame, editable content and a single action per click.",
+        "alt": "Four steps lead from an empty frame to a working pipeline slide.",
         "tone": "accent",
-        "title": "What makes a slide reusable?",
+        "title": "Build a pipeline slide in four steps",
         "items": [
           {
             "icon": "grid",
             "label": "Layout",
-            "detail": "16:9 canvas · 6% side margins"
+            "detail": "Set the frame and type scale"
           },
           {
             "icon": "layers",
-            "label": "Content",
-            "detail": "Editable text, data and figures"
+            "label": "Components",
+            "detail": "Join three nodes with two links"
           },
           {
-            "icon": "clock",
+            "icon": "target",
+            "label": "Color",
+            "detail": "Separate the input from the path"
+          },
+          {
+            "icon": "play",
             "label": "Motion",
-            "detail": "One action per click · ≤ 0.5 s"
+            "detail": "Reveal the path in one click"
           }
         ]
       }
@@ -1118,7 +1130,7 @@
         "scene": "tradeoff",
         "alt": "The highlighted point C has a latency of 38 milliseconds and 84% accuracy.",
         "tone": "accent",
-        "title": "Latency and accuracy",
+        "title": "Weigh accuracy against latency",
         "xLabel": "Latency (ms)",
         "yLabel": "Accuracy (%)",
         "points": [
@@ -1159,7 +1171,7 @@
         "scene": "heatmap",
         "alt": "A grid of three models and four tasks highlights the 91% score for Model B on Task B.",
         "tone": "accent",
-        "title": "Accuracy by task",
+        "title": "Find one result in a grid",
         "unit": "%",
         "decimals": 1,
         "columns": [
@@ -1209,7 +1221,7 @@
         "scene": "formula",
         "alt": "Subtract the baseline of 64.2 percent from 76.6 percent to obtain 12.4 percentage points.",
         "tone": "accent",
-        "title": "Percentage points measure the gap",
+        "title": "Label the terms in an equation",
         "terms": [
           {
             "symbol": "12.4",
@@ -1234,13 +1246,13 @@
       "definitionId": "diff--scene--definition",
       "parameters": {
         "scene": "diff",
-        "alt": "Only the deltaUnit field changes from percent to percentage points.",
+        "alt": "In the second node, replace Evidence with Results. The doc icon and detail remain unchanged.",
         "tone": "accent",
-        "title": "Change the data, keep the layout",
-        "above": "\"unit\": \"%\",",
-        "before": "\"deltaUnit\": \"%\",",
-        "after": "\"deltaUnit\": \"pp\",",
-        "below": "\"decimals\": 1"
+        "title": "Rename the middle node",
+        "above": "\"icon\": \"doc\",",
+        "before": "\"label\": \"Evidence\",",
+        "after": "\"label\": \"Results\",",
+        "below": "\"detail\": \"What we saw\""
       }
     },
     "citation--scene": {
@@ -1249,23 +1261,23 @@
       "definitionId": "citation--scene--definition",
       "parameters": {
         "scene": "citation",
-        "alt": "Browse the catalogue, inspect the benchmark schema and create a new talk with a cover and a comparison.",
+        "alt": "Create a talk from the pipeline template, edit its index.pmd and preview it in Presmium.",
         "tone": "accent",
-        "title": "Start your own presentation",
-        "authors": "Paper Visual Kit",
-        "venue": "Presmium",
+        "title": "Make your own copy",
+        "authors": "In the papers workspace",
+        "venue": "pipeline",
         "resources": [
           {
-            "name": "Browse",
-            "value": "pnpm material"
-          },
-          {
-            "name": "Inspect",
-            "value": "pnpm material benchmark --schema"
-          },
-          {
             "name": "Create",
-            "value": "pnpm material --new talk hero benchmark"
+            "value": "pnpm material --new talk pipeline"
+          },
+          {
+            "name": "Edit",
+            "value": "papers/talk/index.pmd"
+          },
+          {
+            "name": "Preview",
+            "value": "pnpm exec presmium dev papers/talk"
           }
         ]
       }
@@ -1278,7 +1290,7 @@
         "scene": "figure",
         "alt": "A zoomed view shows the hub that connects three clusters.",
         "tone": "accent",
-        "title": "Network structure",
+        "title": "Zoom in without losing context",
         "region": {
           "x": 0.44,
           "y": 0.38,
@@ -1294,11 +1306,11 @@
       "definitionId": "motion--scene--definition",
       "parameters": {
         "scene": "motion",
-        "alt": "A single 440 millisecond marker travels between fixed endpoints.",
+        "alt": "A marker moves between two fixed labels in a single 440 millisecond transition.",
         "tone": "accent",
-        "title": "One click moves one object",
-        "first": "Start",
-        "second": "End",
+        "title": "04  Motion · One change per click",
+        "first": "Question",
+        "second": "Answer",
         "label": "ms",
         "value": 440
       }
@@ -1443,7 +1455,7 @@
     "contrast--step-0": {
       "id": "contrast--step-0",
       "sectionId": "p-contrast",
-      "title": "Slide",
+      "title": "Input",
       "visuals": [
         {
           "blockId": "contrast--scene",
@@ -1458,7 +1470,7 @@
     "contrast--step-1": {
       "id": "contrast--step-1",
       "sectionId": "p-contrast",
-      "title": "Narration",
+      "title": "New path",
       "visuals": [
         {
           "blockId": "contrast--scene",
@@ -1563,7 +1575,7 @@
     "ratio--step-0": {
       "id": "ratio--step-0",
       "sectionId": "p-ratio",
-      "title": "Grid",
+      "title": "Frame",
       "visuals": [
         {
           "blockId": "ratio--scene",
@@ -1578,7 +1590,7 @@
     "ratio--step-1": {
       "id": "ratio--step-1",
       "sectionId": "p-ratio",
-      "title": "Share",
+      "title": "Caption area",
       "visuals": [
         {
           "blockId": "ratio--scene",
@@ -1743,7 +1755,7 @@
     "timeline--step-0": {
       "id": "timeline--step-0",
       "sectionId": "p-timeline",
-      "title": "Start",
+      "title": "Frame",
       "visuals": [
         {
           "blockId": "timeline--scene",
@@ -1758,7 +1770,7 @@
     "timeline--step-1": {
       "id": "timeline--step-1",
       "sectionId": "p-timeline",
-      "title": "Milestones",
+      "title": "Review",
       "visuals": [
         {
           "blockId": "timeline--scene",
@@ -1773,7 +1785,7 @@
     "contributions--step-0": {
       "id": "contributions--step-0",
       "sectionId": "p-contributions",
-      "title": "Design rules",
+      "title": "Four decisions",
       "visuals": [
         {
           "blockId": "contributions--scene",
@@ -1788,7 +1800,7 @@
     "contributions--step-1": {
       "id": "contributions--step-1",
       "sectionId": "p-contributions",
-      "title": "Details",
+      "title": "The pipeline exercise",
       "visuals": [
         {
           "blockId": "contributions--scene",
@@ -1923,7 +1935,7 @@
     "citation--step-0": {
       "id": "citation--step-0",
       "sectionId": "p-citation",
-      "title": "Reference",
+      "title": "Template",
       "visuals": [
         {
           "blockId": "citation--scene",
@@ -1938,7 +1950,7 @@
     "citation--step-1": {
       "id": "citation--step-1",
       "sectionId": "p-citation",
-      "title": "Resources",
+      "title": "Commands",
       "visuals": [
         {
           "blockId": "citation--scene",
@@ -1983,7 +1995,7 @@
     "motion--step-0": {
       "id": "motion--step-0",
       "sectionId": "p-motion",
-      "title": "Start",
+      "title": "Anchor",
       "visuals": [
         {
           "blockId": "motion--scene",
@@ -1998,7 +2010,7 @@
     "motion--step-1": {
       "id": "motion--step-1",
       "sectionId": "p-motion",
-      "title": "End",
+      "title": "Travel",
       "visuals": [
         {
           "blockId": "motion--scene",
@@ -2017,7 +2029,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For a headline, keep the one question that the next visual will answer."
+          "text": "Use statement for the one question or claim that should fill the frame. Let the next visual supply the answer."
         }
       ]
     },
@@ -2026,7 +2038,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A state is what remains on screen when a movement ends. This definition needs one state. A comparison needs a baseline and a result."
+          "text": "Set the icon to question, the label to Question and the detail to What changed? Use the same three fields for Evidence and Answer. The pipeline template draws the links automatically."
         }
       ]
     },
@@ -2035,7 +2047,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The kit has twenty-four reusable templates. A single number needs a label that tells the audience exactly what was counted."
+          "text": "The gallery covers the whole kit, including the templates used in the tutorial. Run pnpm material to list all twenty-four names."
         }
       ]
     },
@@ -2044,7 +2056,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A quotation gives the speaker’s exact words space on the slide. This example uses the test condition from the comparison."
+          "text": "Choose quote when the exact wording matters. Source Serif 4 distinguishes the quoted passage from a headline. This example sentence will carry over to the next slide."
         }
       ]
     },
@@ -2053,7 +2065,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose one icon for each recurring concept. Use the same shape and name whenever that concept returns. Pair it with a short label so color alone never has to carry the meaning."
+          "text": "Use the names under the icons as the values of the icon field. Choose question for the first node, doc for the evidence and bulb for the answer. The labels will make their meaning explicit."
         }
       ]
     },
@@ -2062,7 +2074,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Sizes are percentages of the frame width. Use Hanken Grotesk for headings, IBM Plex Sans for labels, IBM Plex Mono for code and Source Serif 4 for quotations. Keep each color tied to the same meaning throughout a comparison."
+          "text": "Read the scale on the left in percent of the frame width. Set headings in Hanken Grotesk, labels in IBM Plex Sans, quotations in Source Serif 4 and code in IBM Plex Mono. Our nodes need short labels that fit on one line. We will use the palette on the right after we pick the parts."
         }
       ]
     },
@@ -2071,7 +2083,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A label and an icon make a node. A link joins two nodes. A meter shows a value, and a signed difference compares it with a baseline."
+          "text": "The kit calls each small visual element a component. Find the two highlighted here. A node holds an idea. A link points to the next one. We need three nodes and two links."
         }
       ]
     },
@@ -2080,7 +2092,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The layers icon from the opening stays on the left. It gives the eye a fixed starting point."
+          "text": "Here is the slide we planned. The question sits in the first of the three positions. Look at that icon as you advance once."
         }
       ]
     },
@@ -2089,7 +2101,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The connected nodes show the rest of the process in one movement. Each label belongs to its own node."
+          "text": "The question stayed fixed. Two links and two new nodes moved into the open space together. Step back to check that the starting state is still clear."
         }
       ]
     },
@@ -2098,7 +2110,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The slide gives the viewer two scores to compare. These numbers and the following research examples are illustrative."
+          "text": "Keep the input in the default text color, called ink. It serves as the anchor for both states of our slide."
         }
       ]
     },
@@ -2107,7 +2119,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The narration explains that both methods used the same test set. The difference is 12.4 percentage points."
+          "text": "Set the pipeline tone to accent. The links and the two new icons inherit it. Keep the node labels so the path still makes sense in grayscale."
         }
       ]
     },
@@ -2116,7 +2128,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A reader can follow a short statement without a second line of explanation."
+          "text": "Use spotlight to carry a sentence into a close reading. Put the words before and after the focus in the prefix and suffix fields."
         }
       ]
     },
@@ -2125,7 +2137,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Highlight just the condition that makes the comparison meaningful. The rest of the sentence stays still."
+          "text": "Choose the same test set as the focus. The underline moves under those words while the rest of the passage stays in place."
         }
       ]
     },
@@ -2170,7 +2182,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each square represents one percent of the frame height."
+          "text": "Start with a sixteen by nine frame. Set the title nine percent from the top, leave six percent at both sides and divide the central space into three equal positions."
         }
       ]
     },
@@ -2179,7 +2191,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Keep essential text and chart labels in the upper seventy-seven percent. That leaves room for two lines of captions."
+          "text": "The lower band marks the space for captions. Keep essential labels above it. Our three empty positions are ready for components."
         }
       ]
     },
@@ -2188,7 +2200,7 @@
       "content": [
         {
           "type": "text",
-          "text": "All twenty-four templates appear in this presentation. Three additional pages show the type scale, icons and components."
+          "text": "Start with what you want the audience to do. Read a claim, follow a process, compare results or look up a source."
         }
       ]
     },
@@ -2197,7 +2209,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Use a composition chart when every item belongs to exactly one group. Here the five groups add up to twenty-four."
+          "text": "To inspect a template, run pnpm material followed by its name. Add the schema option to see the fields and their limits. The next examples show when each format helps."
         }
       ]
     },
@@ -2242,7 +2254,7 @@
       "content": [
         {
           "type": "text",
-          "text": "This is Presmium’s Paper Visual Kit. Every slide in this guide uses the same components you can use for your own talk."
+          "text": "Welcome to the Paper Visual Kit. By the end of this tutorial you will have a working slide that connects a question, its evidence and an answer."
         }
       ]
     },
@@ -2251,7 +2263,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Start with type and color. Combine small components into scenes, then use each click to show one change."
+          "text": "We will build it with the same tools that draw this page. The kit includes twenty-four templates, eight components, thirty-six icons and seven type sizes. A gallery follows the exercise."
         }
       ]
     },
@@ -2278,7 +2290,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Start with the question your audience should be able to answer. Run pnpm material in the papers workspace to see the available scenes."
+          "text": "Start with the frame. Can you read the title and all three labels without touching the caption area?"
         }
       ]
     },
@@ -2287,7 +2299,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose only the scenes that help answer the question. Replace the sample data, add sources to the reading text and review the slides in both directions."
+          "text": "Check the arrows, follow the accent and try a click in both directions. You now have a working pipeline. The rest of the deck is a gallery you can browse in any order."
         }
       ]
     },
@@ -2296,7 +2308,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Most scenes place the title nine percent down the frame. Keep the bottom twenty-three percent clear for captions."
+          "text": "A pipeline is a row of connected ideas. We will build one using four decisions. The same decisions apply to a chart or a quotation."
         }
       ]
     },
@@ -2305,7 +2317,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each slide owns its text and data. The template handles placement and moves the parts together in half a second or less."
+          "text": "First set the frame. Then assemble the parts, choose what the eye should follow and decide what happens on a click. After the walkthrough you can make your own copy."
         }
       ]
     },
@@ -2368,7 +2380,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In the benchmark parameters, the score and the difference have separate units. Here the difference is mislabeled."
+          "text": "In the second node, find the label beside the doc icon. Change just that field in your copy."
         }
       ]
     },
@@ -2377,7 +2389,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Set deltaUnit to pp. The template calculates the gap and keeps the surrounding layout intact."
+          "text": "Replace Evidence with Results and save. Check that the middle label changed while the arrows, spacing and click behavior stayed the same. Update the accessible description to match."
         }
       ]
     },
@@ -2386,7 +2398,7 @@
       "content": [
         {
           "type": "text",
-          "text": "You can reuse any of the twenty-four templates in this guide. The examples and their editable parameters live together in the same document."
+          "text": "You have just seen the actual pipeline template. Use it as the starting point for a new talk."
         }
       ]
     },
@@ -2395,7 +2407,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Run these commands from the papers workspace. The last one creates a new talk with two scenes. Edit the title, values and narration in its index.pmd file."
+          "text": "From the papers workspace, run the first command with an unused folder name. Open the file on the second line and find the nodes array. The last command opens the preview."
         }
       ]
     },
@@ -2422,7 +2434,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Watch the marker on the left. Both endpoints stay in place."
+          "text": "A state is what you see after a click finishes. Watch the marker. The endpoints give us fixed positions to compare."
         }
       ]
     },
@@ -2431,7 +2443,7 @@
       "content": [
         {
           "type": "text",
-          "text": "One click moves the same marker to the right in 440 milliseconds. Step back to see the original position again."
+          "text": "The marker travels once in 440 milliseconds. In the pipeline we will keep the question still and bring in the connected path as one group. There is no second timer."
         }
       ]
     }
@@ -2511,7 +2523,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A single question fills the frame."
+                  "value": "A single short question set in display type."
                 }
               ]
             }
@@ -2635,7 +2647,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A scene represents one visual idea across one or more states."
+                  "value": "The first node uses the question icon, the label Question and the detail What changed?"
                 }
               ]
             }
@@ -2845,10 +2857,62 @@
           "source": {
             "type": "string",
             "maxLength": 70
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "selected": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "doc",
+                "quote",
+                "checklist",
+                "check",
+                "cross",
+                "gate",
+                "agent",
+                "scenario",
+                "witness",
+                "verdict",
+                "bars",
+                "funnel",
+                "clock",
+                "warning",
+                "question",
+                "bulb",
+                "link",
+                "layers",
+                "target",
+                "search",
+                "book",
+                "spark",
+                "play",
+                "arrow",
+                "split",
+                "flip",
+                "grid",
+                "code",
+                "data",
+                "people",
+                "shield",
+                "flag",
+                "info",
+                "loop",
+                "chat",
+                "list"
+              ]
+            },
+            "maxItems": 6
           }
         },
         "required": [
-          "alt"
+          "alt",
+          "title",
+          "selected"
         ],
         "additionalProperties": false
       },
@@ -2872,7 +2936,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A named grid of 36 line icons, nine per row."
+                  "value": "Three names stand out in the icon library. They are question, doc and bulb."
                 }
               ]
             }
@@ -2964,7 +3028,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The seven sizes use four typefaces. Eight named colors distinguish emphasis, status and method."
+                  "value": "Seven text sizes are shown in their typefaces beside the eight color roles."
                 }
               ]
             }
@@ -3073,7 +3137,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A chip, definition, number, node, connector, highlight, bar, and signed difference."
+                  "value": "The component shelf highlights a node and a connecting arrow among eight reusable parts."
                 }
               ]
             }
@@ -3226,7 +3290,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A layers icon becomes a labelled node. Arrows connect the nodes into a pipeline."
+                  "value": "A fixed question node connects to Evidence and Answer with two arrows."
                 }
               ]
             }
@@ -3394,11 +3458,11 @@
       "states": [
         {
           "id": "baseline",
-          "title": "Baseline"
+          "title": "Input"
         },
         {
           "id": "alternative",
-          "title": "Alternative"
+          "title": "New path"
         }
       ],
       "data": {
@@ -3416,7 +3480,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The slide shows two scores. The narration gives the test condition and the change."
+                  "value": "The input stays in ink while the new evidence and answer use the accent color."
                 }
               ]
             }
@@ -3863,6 +3927,32 @@
             "type": "string",
             "maxLength": 18,
             "minLength": 1
+          },
+          "frame": {
+            "type": "object",
+            "properties": {
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "margin": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 5
+              }
+            },
+            "required": [
+              "heading",
+              "margin",
+              "slots"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -3877,11 +3967,11 @@
       "states": [
         {
           "id": "grid",
-          "title": "Grid"
+          "title": "Frame"
         },
         {
           "id": "share",
-          "title": "Share"
+          "title": "Caption area"
         }
       ],
       "data": {
@@ -3899,7 +3989,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The main content occupies the upper 77 percent of the canvas. The lower 23 percent stays open for captions."
+                  "value": "A widescreen slide has a title, three evenly spaced slots and six percent side margins. The lower 23 percent is free for captions."
                 }
               ]
             }
@@ -4429,7 +4519,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A stack of layers connects foundations, components, and scenes."
+                  "value": "A stack of layers connects the kit’s 24 templates, eight components, 36 icons and seven type sizes."
                 }
               ]
             }
@@ -4663,11 +4753,11 @@
       "states": [
         {
           "id": "origin",
-          "title": "Start"
+          "title": "Frame"
         },
         {
           "id": "milestones",
-          "title": "Milestones"
+          "title": "Review"
         }
       ],
       "data": {
@@ -4685,7 +4775,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Choose a question, compose scenes, replace the sample data and review each click."
+                  "value": "Review the finished slide against the four decisions from the opening."
                 }
               ]
             }
@@ -4818,11 +4908,11 @@
       "states": [
         {
           "id": "lead",
-          "title": "Lead contribution"
+          "title": "Four decisions"
         },
         {
           "id": "list",
-          "title": "Supporting contributions"
+          "title": "The pipeline exercise"
         }
       ],
       "data": {
@@ -4840,7 +4930,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The shared layout uses a widescreen frame, editable content and a single action per click."
+                  "value": "Four steps lead from an empty frame to a working pipeline slide."
                 }
               ]
             }
@@ -5354,7 +5444,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Only the deltaUnit field changes from percent to percentage points."
+                  "value": "In the second node, replace Evidence with Results. The doc icon and detail remain unchanged."
                 }
               ]
             }
@@ -5457,11 +5547,11 @@
       "states": [
         {
           "id": "identity",
-          "title": "Reference"
+          "title": "Template"
         },
         {
           "id": "resources",
-          "title": "Resources"
+          "title": "Commands"
         }
       ],
       "data": {
@@ -5479,7 +5569,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Browse the catalogue, inspect the benchmark schema and create a new talk with a cover and a comparison."
+                  "value": "Create a talk from the pipeline template, edit its index.pmd and preview it in Presmium."
                 }
               ]
             }
@@ -5694,11 +5784,11 @@
       "states": [
         {
           "id": "setup",
-          "title": "Initial state"
+          "title": "Anchor"
         },
         {
           "id": "changes",
-          "title": "Changes"
+          "title": "Travel"
         }
       ],
       "data": {
@@ -5716,7 +5806,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A single 440 millisecond marker travels between fixed endpoints."
+                  "value": "A marker moves between two fixed labels in a single 440 millisecond transition."
                 }
               ]
             }
