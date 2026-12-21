@@ -1,0 +1,2339 @@
+{
+  "schemaVersion": 2,
+  "id": "7af4c630-18fc-4ef8-8a42-404e2d9c3c77",
+  "placement": {
+    "parent": null,
+    "rank": "aG"
+  },
+  "metadata": {
+    "title": "CodeLift: Your Test Suite Is Secretly a Dense SWE Curriculum",
+    "lang": "en",
+    "plugins": [
+      "@lincyaw/addon-motion"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    },
+    "presmium": {
+      "presmium.motion": {
+        "stateDuration": 440
+      }
+    },
+    "description": "One pandas patch passes more tests but breaks block construction. CodeLift groups tests by how patches behave, then uses the same scoring rule to recover useful edits that later changes undo.",
+    "tags": [
+      "ICLR 2027",
+      "Software engineering",
+      "Reinforcement learning"
+    ]
+  },
+  "sectionOrder": [
+    "p-cover",
+    "p-opening",
+    "p-skew",
+    "p-matrix",
+    "p-ranking",
+    "p-curriculum",
+    "p-snapshot",
+    "p-signal",
+    "p-results",
+    "p-ending"
+  ],
+  "sections": {
+    "p-cover": {
+      "id": "p-cover",
+      "title": "CodeLift",
+      "level": 2,
+      "children": [
+        "cover--scene"
+      ],
+      "stepOrder": [
+        "cover--step-title"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-opening": {
+      "id": "p-opening",
+      "title": "More passing tests can hide a regression",
+      "level": 2,
+      "children": [
+        "opening--scene"
+      ],
+      "stepOrder": [
+        "opening--step-issue",
+        "opening--step-patches",
+        "opening--step-binary",
+        "opening--step-count",
+        "opening--step-repeat"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-skew": {
+      "id": "p-skew",
+      "title": "Most tests pass on most patches",
+      "level": 2,
+      "children": [
+        "skew--scene"
+      ],
+      "stepOrder": [
+        "skew--step-family",
+        "skew--step-existing",
+        "skew--step-easy",
+        "skew--step-risk"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-matrix": {
+      "id": "p-matrix",
+      "title": "CodeLift groups matching outcomes",
+      "level": 2,
+      "children": [
+        "matrix--scene"
+      ],
+      "stepOrder": [
+        "matrix--step-grid",
+        "matrix--step-rows",
+        "matrix--step-cols",
+        "matrix--step-weigh",
+        "matrix--step-score"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-ranking": {
+      "id": "p-ranking",
+      "title": "CodeLift reverses the pandas ranking",
+      "level": 2,
+      "children": [
+        "ranking--scene"
+      ],
+      "stepOrder": [
+        "ranking--step-raw",
+        "ranking--step-bundle",
+        "ranking--step-shared",
+        "ranking--step-rank"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-curriculum": {
+      "id": "p-curriculum",
+      "title": "Test weights change as agents learn",
+      "level": 2,
+      "children": [
+        "curriculum--scene"
+      ],
+      "stepOrder": [
+        "curriculum--step-match",
+        "curriculum--step-more",
+        "curriculum--step-fewer",
+        "curriculum--step-same"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-snapshot": {
+      "id": "p-snapshot",
+      "title": "Snapshot slicing rewards the first fix",
+      "level": 2,
+      "children": [
+        "snapshot--scene"
+      ],
+      "stepOrder": [
+        "snapshot--step-version",
+        "snapshot--step-test",
+        "snapshot--step-rewrite",
+        "snapshot--step-final",
+        "snapshot--step-credit"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-signal": {
+      "id": "p-signal",
+      "title": "Balancing gives more groups a signal",
+      "level": 2,
+      "children": [
+        "signal--scene"
+      ],
+      "stepOrder": [
+        "signal--step-binary",
+        "signal--step-balance",
+        "signal--step-slice",
+        "signal--step-cost"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-results": {
+      "id": "p-results",
+      "title": "CodeLift leads at every attempt budget",
+      "level": 2,
+      "children": [
+        "results--scene"
+      ],
+      "stepOrder": [
+        "results--step-one",
+        "results--step-two",
+        "results--step-four",
+        "results--step-eight",
+        "results--step-pro",
+        "results--step-single"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-ending": {
+      "id": "p-ending",
+      "title": "Snapshots help more on Verified",
+      "level": 2,
+      "children": [
+        "ending--scene"
+      ],
+      "stepOrder": [
+        "ending--step-start",
+        "ending--step-groups",
+        "ending--step-snapshots",
+        "ending--step-scope"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "cover--scene": {
+      "id": "cover--scene",
+      "type": "component",
+      "definitionId": "cover--definition",
+      "parameters": {
+        "scene": "cover",
+        "title": "CodeLift: Your Test Suite Is Secretly a Dense SWE Curriculum",
+        "authors": [
+          "Junjielong Xu¹˒²",
+          "Huachao Zhu¹",
+          "Alyssa Wu²",
+          "Zhichao Hu²",
+          "Pinjia He¹"
+        ],
+        "affiliations": [
+          "¹ School of Data Science, The Chinese University of Hong Kong, Shenzhen",
+          "² Tencent"
+        ],
+        "alt": "A balance weighs three copies of one check against two distinct checks. The two independent checks tip the scale."
+      }
+    },
+    "opening--scene": {
+      "id": "opening--scene",
+      "type": "component",
+      "definitionId": "opening--definition",
+      "parameters": {
+        "scene": "opening",
+        "align": "left",
+        "title": "More passing tests can hide a regression",
+        "alt": "Of nine pandas tests, A passes seven but breaks block construction. B passes six and keeps construction working. Only the warning check is repeated for each of three classes.",
+        "observation": {
+          "title": "Nine tests cover one pandas issue",
+          "until": "count"
+        }
+      }
+    },
+    "skew--scene": {
+      "id": "skew--scene",
+      "type": "component",
+      "definitionId": "skew--definition",
+      "parameters": {
+        "scene": "skew",
+        "align": "left",
+        "title": "Most tests pass on most patches",
+        "alt": "In R2E-Gym, 10.4% of parameterized families have at least ten tests. In 79.3% of issues, existing checks outnumber requested changes by at least ten to one. Some 84.5% of tests pass on at least nine in ten patches.",
+        "observation": {
+          "title": "A single behavior can have many tests",
+          "until": "easy"
+        }
+      }
+    },
+    "matrix--scene": {
+      "id": "matrix--scene",
+      "type": "component",
+      "definitionId": "matrix--definition",
+      "parameters": {
+        "scene": "matrix",
+        "align": "left",
+        "title": "CodeLift groups matching outcomes",
+        "alt": "Five sample patches produce four distinct rows. Six tests produce five distinct columns. The groups reject 3, 3, 0, 2 and 2 patch groups. Patch 5 earns 0.3 plus 0.2 plus 0.2 for a score of 0.7."
+      }
+    },
+    "ranking--scene": {
+      "id": "ranking--scene",
+      "type": "component",
+      "definitionId": "ranking--definition",
+      "parameters": {
+        "scene": "ranking",
+        "align": "left",
+        "title": "CodeLift reverses the pandas ranking",
+        "alt": "The eight sampled pandas patches give the warnings, namespace, block construction and shared tests weights of 0.375, 0.375, 0.250 and zero. A scores 0.375 and B scores 0.625.",
+        "observation": {
+          "title": "Patch A leads by one test",
+          "until": "rank"
+        }
+      }
+    },
+    "curriculum--scene": {
+      "id": "curriculum--scene",
+      "type": "component",
+      "definitionId": "curriculum--definition",
+      "parameters": {
+        "scene": "curriculum",
+        "align": "left",
+        "title": "Test weights change as agents learn",
+        "alt": "The authors matched 11,216 pairs of test groups across training windows. Mean weight fell from 0.460 to 0.434 for groups passed by more attempts and rose from 0.395 to 0.471 for groups passed by fewer attempts."
+      }
+    },
+    "snapshot--scene": {
+      "id": "snapshot--scene",
+      "type": "component",
+      "definitionId": "snapshot--definition",
+      "parameters": {
+        "scene": "snapshot",
+        "align": "left",
+        "title": "Snapshot slicing rewards the first fix",
+        "alt": "A NumPy edit handles major version 10 and passes all eight tests. A later rewrite breaks five. Reusing the final weights and subtracting the same peer baseline gives the early slice +0.143 and the final slice −0.524.",
+        "observation": {
+          "title": "A later edit can undo a working fix",
+          "until": "credit"
+        }
+      }
+    },
+    "signal--scene": {
+      "id": "signal--scene",
+      "type": "component",
+      "definitionId": "signal--definition",
+      "parameters": {
+        "scene": "signal",
+        "align": "left",
+        "title": "Balancing gives more groups a signal",
+        "alt": "When the same eight-attempt groups are rescored, 48.07% give a nonzero training signal under binary rewards. Balancing raises the share to 74.99%. Adding snapshots brings it to 75.02%. Snapshot tests take 4.40 seconds in one measured training step."
+      }
+    },
+    "results--scene": {
+      "id": "results--scene",
+      "type": "component",
+      "definitionId": "results--definition",
+      "parameters": {
+        "scene": "results",
+        "align": "left",
+        "title": "CodeLift leads at every attempt budget",
+        "alt": "On 500 Verified issues, CodeLift moves pass@1 from 34.63% under Binary to 38.30%. On 266 Python Pro issues, the corresponding change is from 16.54% to 20.16%. CodeLift also exceeds PR-Process at each of the four budgets."
+      }
+    },
+    "ending--scene": {
+      "id": "ending--scene",
+      "type": "component",
+      "definitionId": "ending--definition",
+      "parameters": {
+        "scene": "ending",
+        "align": "left",
+        "title": "Snapshots help more on Verified",
+        "alt": "Adding balanced scores raises pass@1 by 1.20 points on Verified and 3.34 on Pro. Adding snapshots raises it by another 2.47 and 0.28 points respectively. Both evaluations cover Python projects.",
+        "observation": {
+          "title": "Two benchmarks start at different scores",
+          "until": "snapshots"
+        }
+      }
+    }
+  },
+  "steps": {
+    "cover--step-title": {
+      "id": "cover--step-title",
+      "sectionId": "p-cover",
+      "title": "CodeLift",
+      "visuals": [
+        {
+          "blockId": "cover--scene",
+          "visible": true,
+          "state": "title"
+        }
+      ],
+      "narrationIds": [
+        "cover--step-title--n0"
+      ]
+    },
+    "opening--step-issue": {
+      "id": "opening--step-issue",
+      "sectionId": "p-opening",
+      "title": "Inspect the pandas repair",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "issue"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-issue--n0"
+      ]
+    },
+    "opening--step-patches": {
+      "id": "opening--step-patches",
+      "sectionId": "p-opening",
+      "title": "Compare the second patch",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "patches"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-patches--n0"
+      ]
+    },
+    "opening--step-binary": {
+      "id": "opening--step-binary",
+      "sectionId": "p-opening",
+      "title": "Require a complete solution",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "binary"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-binary--n0"
+      ]
+    },
+    "opening--step-count": {
+      "id": "opening--step-count",
+      "sectionId": "p-opening",
+      "title": "Count every passing test",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "count"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-count--n0"
+      ]
+    },
+    "opening--step-repeat": {
+      "id": "opening--step-repeat",
+      "sectionId": "p-opening",
+      "title": "Locate the repeated behavior",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "repeat"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-repeat--n0"
+      ]
+    },
+    "skew--step-family": {
+      "id": "skew--step-family",
+      "sectionId": "p-skew",
+      "title": "Measure repetition",
+      "visuals": [
+        {
+          "blockId": "skew--scene",
+          "visible": true,
+          "state": "family"
+        }
+      ],
+      "narrationIds": [
+        "skew--step-family--n0"
+      ]
+    },
+    "skew--step-existing": {
+      "id": "skew--step-existing",
+      "sectionId": "p-skew",
+      "title": "Compare old and new behavior",
+      "visuals": [
+        {
+          "blockId": "skew--scene",
+          "visible": true,
+          "state": "existing"
+        }
+      ],
+      "narrationIds": [
+        "skew--step-existing--n0"
+      ]
+    },
+    "skew--step-easy": {
+      "id": "skew--step-easy",
+      "sectionId": "p-skew",
+      "title": "Measure test difficulty",
+      "visuals": [
+        {
+          "blockId": "skew--scene",
+          "visible": true,
+          "state": "easy"
+        }
+      ],
+      "narrationIds": [
+        "skew--step-easy--n0"
+      ]
+    },
+    "skew--step-risk": {
+      "id": "skew--step-risk",
+      "sectionId": "p-skew",
+      "title": "Compare the stakes of an edit",
+      "visuals": [
+        {
+          "blockId": "skew--scene",
+          "visible": true,
+          "state": "risk"
+        }
+      ],
+      "narrationIds": [
+        "skew--step-risk--n0"
+      ]
+    },
+    "matrix--step-grid": {
+      "id": "matrix--step-grid",
+      "sectionId": "p-matrix",
+      "title": "Read the outcome matrix",
+      "visuals": [
+        {
+          "blockId": "matrix--scene",
+          "visible": true,
+          "state": "grid"
+        }
+      ],
+      "narrationIds": [
+        "matrix--step-grid--n0"
+      ]
+    },
+    "matrix--step-rows": {
+      "id": "matrix--step-rows",
+      "sectionId": "p-matrix",
+      "title": "Merge matching patches",
+      "visuals": [
+        {
+          "blockId": "matrix--scene",
+          "visible": true,
+          "state": "rows"
+        }
+      ],
+      "narrationIds": [
+        "matrix--step-rows--n0"
+      ]
+    },
+    "matrix--step-cols": {
+      "id": "matrix--step-cols",
+      "sectionId": "p-matrix",
+      "title": "Merge matching tests",
+      "visuals": [
+        {
+          "blockId": "matrix--scene",
+          "visible": true,
+          "state": "cols"
+        }
+      ],
+      "narrationIds": [
+        "matrix--step-cols--n0"
+      ]
+    },
+    "matrix--step-weigh": {
+      "id": "matrix--step-weigh",
+      "sectionId": "p-matrix",
+      "title": "Count failures across distinct groups",
+      "visuals": [
+        {
+          "blockId": "matrix--scene",
+          "visible": true,
+          "state": "weigh"
+        }
+      ],
+      "narrationIds": [
+        "matrix--step-weigh--n0"
+      ]
+    },
+    "matrix--step-score": {
+      "id": "matrix--step-score",
+      "sectionId": "p-matrix",
+      "title": "Score the fifth patch",
+      "visuals": [
+        {
+          "blockId": "matrix--scene",
+          "visible": true,
+          "state": "score"
+        }
+      ],
+      "narrationIds": [
+        "matrix--step-score--n0"
+      ]
+    },
+    "ranking--step-raw": {
+      "id": "ranking--step-raw",
+      "sectionId": "p-ranking",
+      "title": "Return to the original nine tests",
+      "visuals": [
+        {
+          "blockId": "ranking--scene",
+          "visible": true,
+          "state": "raw"
+        }
+      ],
+      "narrationIds": [
+        "ranking--step-raw--n0"
+      ]
+    },
+    "ranking--step-bundle": {
+      "id": "ranking--step-bundle",
+      "sectionId": "p-ranking",
+      "title": "Give the warnings a single weight",
+      "visuals": [
+        {
+          "blockId": "ranking--scene",
+          "visible": true,
+          "state": "bundle"
+        }
+      ],
+      "narrationIds": [
+        "ranking--step-bundle--n0"
+      ]
+    },
+    "ranking--step-shared": {
+      "id": "ranking--step-shared",
+      "sectionId": "p-ranking",
+      "title": "Remove the shared contribution",
+      "visuals": [
+        {
+          "blockId": "ranking--scene",
+          "visible": true,
+          "state": "shared"
+        }
+      ],
+      "narrationIds": [
+        "ranking--step-shared--n0"
+      ]
+    },
+    "ranking--step-rank": {
+      "id": "ranking--step-rank",
+      "sectionId": "p-ranking",
+      "title": "Compare weighted scores",
+      "visuals": [
+        {
+          "blockId": "ranking--scene",
+          "visible": true,
+          "state": "rank"
+        }
+      ],
+      "narrationIds": [
+        "ranking--step-rank--n0"
+      ]
+    },
+    "curriculum--step-match": {
+      "id": "curriculum--step-match",
+      "sectionId": "p-curriculum",
+      "title": "Track the same tests over time",
+      "visuals": [
+        {
+          "blockId": "curriculum--scene",
+          "visible": true,
+          "state": "match"
+        }
+      ],
+      "narrationIds": [
+        "curriculum--step-match--n0"
+      ]
+    },
+    "curriculum--step-more": {
+      "id": "curriculum--step-more",
+      "sectionId": "p-curriculum",
+      "title": "Follow groups that get easier",
+      "visuals": [
+        {
+          "blockId": "curriculum--scene",
+          "visible": true,
+          "state": "more"
+        }
+      ],
+      "narrationIds": [
+        "curriculum--step-more--n0"
+      ]
+    },
+    "curriculum--step-fewer": {
+      "id": "curriculum--step-fewer",
+      "sectionId": "p-curriculum",
+      "title": "Follow groups that get harder",
+      "visuals": [
+        {
+          "blockId": "curriculum--scene",
+          "visible": true,
+          "state": "fewer"
+        }
+      ],
+      "narrationIds": [
+        "curriculum--step-fewer--n0"
+      ]
+    },
+    "curriculum--step-same": {
+      "id": "curriculum--step-same",
+      "sectionId": "p-curriculum",
+      "title": "Check for changes elsewhere",
+      "visuals": [
+        {
+          "blockId": "curriculum--scene",
+          "visible": true,
+          "state": "same"
+        }
+      ],
+      "narrationIds": [
+        "curriculum--step-same--n0"
+      ]
+    },
+    "snapshot--step-version": {
+      "id": "snapshot--step-version",
+      "sectionId": "p-snapshot",
+      "title": "Read a two-digit major version",
+      "visuals": [
+        {
+          "blockId": "snapshot--scene",
+          "visible": true,
+          "state": "version"
+        }
+      ],
+      "narrationIds": [
+        "snapshot--step-version--n0"
+      ]
+    },
+    "snapshot--step-test": {
+      "id": "snapshot--step-test",
+      "sectionId": "p-snapshot",
+      "title": "Check the working edit",
+      "visuals": [
+        {
+          "blockId": "snapshot--scene",
+          "visible": true,
+          "state": "test"
+        }
+      ],
+      "narrationIds": [
+        "snapshot--step-test--n0"
+      ]
+    },
+    "snapshot--step-rewrite": {
+      "id": "snapshot--step-rewrite",
+      "sectionId": "p-snapshot",
+      "title": "Follow the regression",
+      "visuals": [
+        {
+          "blockId": "snapshot--scene",
+          "visible": true,
+          "state": "rewrite"
+        }
+      ],
+      "narrationIds": [
+        "snapshot--step-rewrite--n0"
+      ]
+    },
+    "snapshot--step-final": {
+      "id": "snapshot--step-final",
+      "sectionId": "p-snapshot",
+      "title": "Score the submission alone",
+      "visuals": [
+        {
+          "blockId": "snapshot--scene",
+          "visible": true,
+          "state": "final"
+        }
+      ],
+      "narrationIds": [
+        "snapshot--step-final--n0"
+      ]
+    },
+    "snapshot--step-credit": {
+      "id": "snapshot--step-credit",
+      "sectionId": "p-snapshot",
+      "title": "Score the earlier slice separately",
+      "visuals": [
+        {
+          "blockId": "snapshot--scene",
+          "visible": true,
+          "state": "credit"
+        }
+      ],
+      "narrationIds": [
+        "snapshot--step-credit--n0"
+      ]
+    },
+    "signal--step-binary": {
+      "id": "signal--step-binary",
+      "sectionId": "p-signal",
+      "title": "Rescore the same attempts",
+      "visuals": [
+        {
+          "blockId": "signal--scene",
+          "visible": true,
+          "state": "binary"
+        }
+      ],
+      "narrationIds": [
+        "signal--step-binary--n0"
+      ]
+    },
+    "signal--step-balance": {
+      "id": "signal--step-balance",
+      "sectionId": "p-signal",
+      "title": "Compare distinct outcomes",
+      "visuals": [
+        {
+          "blockId": "signal--scene",
+          "visible": true,
+          "state": "balance"
+        }
+      ],
+      "narrationIds": [
+        "signal--step-balance--n0"
+      ]
+    },
+    "signal--step-slice": {
+      "id": "signal--step-slice",
+      "sectionId": "p-signal",
+      "title": "Distinguish signal from timing",
+      "visuals": [
+        {
+          "blockId": "signal--scene",
+          "visible": true,
+          "state": "slice"
+        }
+      ],
+      "narrationIds": [
+        "signal--step-slice--n0"
+      ]
+    },
+    "signal--step-cost": {
+      "id": "signal--step-cost",
+      "sectionId": "p-signal",
+      "title": "Measure the extra testing time",
+      "visuals": [
+        {
+          "blockId": "signal--scene",
+          "visible": true,
+          "state": "cost"
+        }
+      ],
+      "narrationIds": [
+        "signal--step-cost--n0"
+      ]
+    },
+    "results--step-one": {
+      "id": "results--step-one",
+      "sectionId": "p-results",
+      "title": "Read single-attempt success",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "one"
+        }
+      ],
+      "narrationIds": [
+        "results--step-one--n0"
+      ]
+    },
+    "results--step-two": {
+      "id": "results--step-two",
+      "sectionId": "p-results",
+      "title": "Allow two attempts",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "two"
+        }
+      ],
+      "narrationIds": [
+        "results--step-two--n0"
+      ]
+    },
+    "results--step-four": {
+      "id": "results--step-four",
+      "sectionId": "p-results",
+      "title": "Compare the other scoring rule",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "four"
+        }
+      ],
+      "narrationIds": [
+        "results--step-four--n0"
+      ]
+    },
+    "results--step-eight": {
+      "id": "results--step-eight",
+      "sectionId": "p-results",
+      "title": "Use all eight attempts",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "eight"
+        }
+      ],
+      "narrationIds": [
+        "results--step-eight--n0"
+      ]
+    },
+    "results--step-pro": {
+      "id": "results--step-pro",
+      "sectionId": "p-results",
+      "title": "Switch to the harder benchmark",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "pro"
+        }
+      ],
+      "narrationIds": [
+        "results--step-pro--n0"
+      ]
+    },
+    "results--step-single": {
+      "id": "results--step-single",
+      "sectionId": "p-results",
+      "title": "Compare one attempt on Pro",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "single"
+        }
+      ],
+      "narrationIds": [
+        "results--step-single--n0"
+      ]
+    },
+    "ending--step-start": {
+      "id": "ending--step-start",
+      "sectionId": "p-ending",
+      "title": "Compare the two starting points",
+      "visuals": [
+        {
+          "blockId": "ending--scene",
+          "visible": true,
+          "state": "start"
+        }
+      ],
+      "narrationIds": [
+        "ending--step-start--n0"
+      ]
+    },
+    "ending--step-groups": {
+      "id": "ending--step-groups",
+      "sectionId": "p-ending",
+      "title": "Add behavior balancing",
+      "visuals": [
+        {
+          "blockId": "ending--scene",
+          "visible": true,
+          "state": "groups"
+        }
+      ],
+      "narrationIds": [
+        "ending--step-groups--n0"
+      ]
+    },
+    "ending--step-snapshots": {
+      "id": "ending--step-snapshots",
+      "sectionId": "p-ending",
+      "title": "Add snapshot slicing",
+      "visuals": [
+        {
+          "blockId": "ending--scene",
+          "visible": true,
+          "state": "snapshots"
+        }
+      ],
+      "narrationIds": [
+        "ending--step-snapshots--n0"
+      ]
+    },
+    "ending--step-scope": {
+      "id": "ending--step-scope",
+      "sectionId": "p-ending",
+      "title": "Return to the two repairs",
+      "visuals": [
+        {
+          "blockId": "ending--scene",
+          "visible": true,
+          "state": "scope"
+        }
+      ],
+      "narrationIds": [
+        "ending--step-scope--n0"
+      ]
+    }
+  },
+  "narrations": {
+    "cover--step-title--n0": {
+      "id": "cover--step-title--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Which fixes should a coding agent learn from? CodeLift turns a repository’s tests into an evolving set of training goals."
+        }
+      ]
+    },
+    "opening--step-issue--n0": {
+      "id": "opening--step-issue--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Three internal pandas classes should warn on access and disappear from the public namespace. Patch A adds the warnings but breaks block construction."
+        }
+      ]
+    },
+    "opening--step-patches--n0": {
+      "id": "opening--step-patches--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Patch B hides the names and preserves construction. It misses all three warnings. Both patches pass four shared checks."
+        }
+      ]
+    },
+    "opening--step-binary--n0": {
+      "id": "opening--step-binary--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reinforcement learning often rewards only complete fixes. Both patches get zero, so the agent learns nothing from this comparison."
+        }
+      ]
+    },
+    "opening--step-count--n0": {
+      "id": "opening--step-count--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Would rewarding the fraction of passing tests help? A wins seven to six, even though it broke a working function."
+        }
+      ]
+    },
+    "opening--step-repeat--n0": {
+      "id": "opening--step-repeat--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Each class has its own warning test. One behavior gets three votes. The other two get just one each."
+        }
+      ]
+    },
+    "skew--step-family--n0": {
+      "id": "skew--step-family--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "How common is that imbalance? In R2E-Gym, one in ten parameterized test families repeats a check at least ten times."
+        }
+      ]
+    },
+    "skew--step-existing--n0": {
+      "id": "skew--step-existing--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "In nearly four out of five issues, at least ten tests protect existing behavior for each test of a requested change."
+        }
+      ]
+    },
+    "skew--step-easy--n0": {
+      "id": "skew--step-easy--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Most tests are easy for the agent. Over 84 percent pass on at least nine in ten sampled patches."
+        }
+      ]
+    },
+    "skew--step-risk--n0": {
+      "id": "skew--step-risk--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Among patches that change code, regressions cost 3.71 times what progress earns on average. CodeLift groups tests that agree and tracks which edit changed the outcome."
+        }
+      ]
+    },
+    "matrix--step-grid--n0": {
+      "id": "matrix--step-grid--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "CodeLift starts with several patches for one issue. In this worked example, each row records one patch’s test results."
+        }
+      ]
+    },
+    "matrix--step-rows--n0": {
+      "id": "matrix--step-rows--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Patches one and four pass exactly the same tests. For estimating difficulty, they count as one. Four patch groups remain."
+        }
+      ]
+    },
+    "matrix--step-cols--n0": {
+      "id": "matrix--step-cols--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Read down the columns. Tests three and five have identical outcomes across the patches. They share one weight."
+        }
+      ]
+    },
+    "matrix--step-weigh--n0": {
+      "id": "matrix--step-weigh--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Count the patch groups that fail each test group. The counts sum to ten. Three failures give test one a weight of 0.3."
+        }
+      ]
+    },
+    "matrix--step-score--n0": {
+      "id": "matrix--step-score--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Patch five passes four groups. Three add to its score. The group everyone passes adds zero. The total is 0.7."
+        }
+      ]
+    },
+    "ranking--step-raw--n0": {
+      "id": "ranking--step-raw--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Back in pandas, every slot represents one test. Counting green checks puts patch A ahead."
+        }
+      ]
+    },
+    "ranking--step-bundle--n0": {
+      "id": "ranking--step-bundle--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "CodeLift estimates weights from all eight sampled patches. The three warnings always agree. Behavior balancing gives them one weight of 0.375."
+        }
+      ]
+    },
+    "ranking--step-shared--n0": {
+      "id": "ranking--step-shared--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "All eight patches pass the four shared checks. Those checks cannot distinguish these patches, so their weight drops to zero."
+        }
+      ]
+    },
+    "ranking--step-rank--n0": {
+      "id": "ranking--step-rank--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "B earns 0.375 for hiding names and 0.250 for preserving construction. That beats A on training reward. Neither patch solves the entire issue."
+        }
+      ]
+    },
+    "curriculum--step-match--n0": {
+      "id": "curriculum--step-match--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Today’s easy test can matter again if a patch breaks it. We matched 11,216 pairs of groups containing the same tests across training windows."
+        }
+      ]
+    },
+    "curriculum--step-more--n0": {
+      "id": "curriculum--step-more--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "When more attempts passed, both the average failure frequency and the average weight fell."
+        }
+      ]
+    },
+    "curriculum--step-fewer--n0": {
+      "id": "curriculum--step-fewer--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "When fewer attempts passed, mean weight rose from 0.395 to 0.471. The curriculum shifts toward what remains difficult."
+        }
+      ]
+    },
+    "curriculum--step-same--n0": {
+      "id": "curriculum--step-same--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Even with the same pass count, weights can change. Difficulty counts distinct patch groups, and all the weights share one total."
+        }
+      ]
+    },
+    "snapshot--step-version--n0": {
+      "id": "snapshot--step-version--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Which edit deserves credit? NumPy’s version parser needs to handle two-digit major versions, like the ten in 10.0.1."
+        }
+      ]
+    },
+    "snapshot--step-test--n0": {
+      "id": "snapshot--step-test--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The agent allows multiple digits and runs a self-test. CodeLift saves the edits so far. The hidden suite confirms that all eight tests pass."
+        }
+      ]
+    },
+    "snapshot--step-rewrite--n0": {
+      "id": "snapshot--step-rewrite--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The agent rewrites the pattern and breaks five tests. Snapshot slicing keeps a boundary whenever the hidden test outcomes change."
+        }
+      ]
+    },
+    "snapshot--step-final--n0": {
+      "id": "snapshot--step-final--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The final score is one third. Subtract the other seven attempts’ mean score of six sevenths. Final-only credit penalizes both edits."
+        }
+      ]
+    },
+    "snapshot--step-credit--n0": {
+      "id": "snapshot--step-credit--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reuse the same test weights at the first checkpoint. Its score of one beats the peer average. The first edit earns positive credit. The rewrite keeps its penalty."
+        }
+      ]
+    },
+    "signal--step-binary--n0": {
+      "id": "signal--step-binary--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "How often can the agent learn from a comparison? Rescore groups of eight CodeLift attempts. Binary rewards produce nonzero credit in just 48 percent of groups."
+        }
+      ]
+    },
+    "signal--step-balance--n0": {
+      "id": "signal--step-balance--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Balanced scores raise that share to almost three quarters. Even when every patch fails somewhere, we can often distinguish partial repairs."
+        }
+      ]
+    },
+    "signal--step-slice--n0": {
+      "id": "signal--step-slice--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Snapshots barely change this fraction. They redistribute credit within attempts, as we saw in NumPy."
+        }
+      ]
+    },
+    "signal--step-cost--n0": {
+      "id": "signal--step-cost--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Extra snapshot tests took 4.40 seconds in a nineteen-minute training step. That figure depends on running 512 sandboxes in parallel."
+        }
+      ]
+    },
+    "results--step-one--n0": {
+      "id": "results--step-one--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We trained Qwen3-30B-A3B-Instruct-2507 on R2E-Gym. Across 500 SWE-bench Verified issues, CodeLift raises single-attempt success from 34.63 to 38.30 percent."
+        }
+      ]
+    },
+    "results--step-two--n0": {
+      "id": "results--step-two--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Pass at two measures the chance that either of two attempts solves the issue. We estimate every budget from eight attempts per issue."
+        }
+      ]
+    },
+    "results--step-four--n0": {
+      "id": "results--step-four--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "PR-Process also scores snapshots. It combines pass rates for new and existing behavior using a harmonic mean. CodeLift leads by 4.24 points here."
+        }
+      ]
+    },
+    "results--step-eight--n0": {
+      "id": "results--step-eight--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "With eight attempts, CodeLift solves 62.80 percent of Verified issues, six points above Binary."
+        }
+      ]
+    },
+    "results--step-pro--n0": {
+      "id": "results--step-pro--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Keep eight attempts and switch to 266 Python issues from Pro. These often require changes across files. The lead narrows."
+        }
+      ]
+    },
+    "results--step-single--n0": {
+      "id": "results--step-single--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "With one attempt on Pro, CodeLift gains 3.62 points over Binary and 0.80 over PR-Process. Each method had one training run."
+        }
+      ]
+    },
+    "ending--step-start--n0": {
+      "id": "ending--step-start--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Which part helped most? Start with binary rewards on each benchmark and compare the chance of success in one attempt."
+        }
+      ]
+    },
+    "ending--step-groups--n0": {
+      "id": "ending--step-groups--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "First change only the final score. On Pro, balancing accounts for 3.34 points of the 3.62 point gain."
+        }
+      ]
+    },
+    "ending--step-snapshots--n0": {
+      "id": "ending--step-snapshots--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now score intermediate edits too. That adds 2.47 points on Verified, but only 0.28 on Pro."
+        }
+      ]
+    },
+    "ending--step-scope--n0": {
+      "id": "ending--step-scope--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The experiments cover Python. Remember the two repairs. In pandas, count repeated behavior once. In NumPy, keep credit for the fix that worked before the next edit broke it."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "cover--definition": {
+      "id": "cover--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/cover.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "affiliations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "title",
+          "authors",
+          "affiliations",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "title",
+          "title": "CodeLift"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "CodeLift: Your Test Suite Is Secretly a Dense SWE Curriculum Junjielong Xu¹˒² Huachao Zhu¹ Alyssa Wu² Zhichao Hu² Pinjia He¹ ¹ School of Data Science, The Chinese University of Hong Kong, Shenzhen ² Tencent A balance weighs three copies of one check against two distinct checks. The two independent checks tip the scale."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "opening--definition": {
+      "id": "opening--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/opening.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "issue",
+          "title": "Inspect the pandas repair"
+        },
+        {
+          "id": "patches",
+          "title": "Compare the second patch"
+        },
+        {
+          "id": "binary",
+          "title": "Require a complete solution"
+        },
+        {
+          "id": "count",
+          "title": "Count every passing test"
+        },
+        {
+          "id": "repeat",
+          "title": "Locate the repeated behavior"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Of nine pandas tests, A passes seven but breaks block construction. B passes six and keeps construction working. Only the warning check is repeated for each of three classes."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "skew--definition": {
+      "id": "skew--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/skew.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "family",
+          "title": "Measure repetition"
+        },
+        {
+          "id": "existing",
+          "title": "Compare old and new behavior"
+        },
+        {
+          "id": "easy",
+          "title": "Measure test difficulty"
+        },
+        {
+          "id": "risk",
+          "title": "Compare the stakes of an edit"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "In R2E-Gym, 10.4% of parameterized families have at least ten tests. In 79.3% of issues, existing checks outnumber requested changes by at least ten to one. Some 84.5% of tests pass on at least nine in ten patches."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "matrix--definition": {
+      "id": "matrix--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/matrix.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "grid",
+          "title": "Read the outcome matrix"
+        },
+        {
+          "id": "rows",
+          "title": "Merge matching patches"
+        },
+        {
+          "id": "cols",
+          "title": "Merge matching tests"
+        },
+        {
+          "id": "weigh",
+          "title": "Count failures across distinct groups"
+        },
+        {
+          "id": "score",
+          "title": "Score the fifth patch"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Five sample patches produce four distinct rows. Six tests produce five distinct columns. The groups reject 3, 3, 0, 2 and 2 patch groups. Patch 5 earns 0.3 plus 0.2 plus 0.2 for a score of 0.7."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "ranking--definition": {
+      "id": "ranking--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/ranking.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "raw",
+          "title": "Return to the original nine tests"
+        },
+        {
+          "id": "bundle",
+          "title": "Give the warnings a single weight"
+        },
+        {
+          "id": "shared",
+          "title": "Remove the shared contribution"
+        },
+        {
+          "id": "rank",
+          "title": "Compare weighted scores"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The eight sampled pandas patches give the warnings, namespace, block construction and shared tests weights of 0.375, 0.375, 0.250 and zero. A scores 0.375 and B scores 0.625."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "curriculum--definition": {
+      "id": "curriculum--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/curriculum.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "match",
+          "title": "Track the same tests over time"
+        },
+        {
+          "id": "more",
+          "title": "Follow groups that get easier"
+        },
+        {
+          "id": "fewer",
+          "title": "Follow groups that get harder"
+        },
+        {
+          "id": "same",
+          "title": "Check for changes elsewhere"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The authors matched 11,216 pairs of test groups across training windows. Mean weight fell from 0.460 to 0.434 for groups passed by more attempts and rose from 0.395 to 0.471 for groups passed by fewer attempts."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "snapshot--definition": {
+      "id": "snapshot--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/snapshot.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "version",
+          "title": "Read a two-digit major version"
+        },
+        {
+          "id": "test",
+          "title": "Check the working edit"
+        },
+        {
+          "id": "rewrite",
+          "title": "Follow the regression"
+        },
+        {
+          "id": "final",
+          "title": "Score the submission alone"
+        },
+        {
+          "id": "credit",
+          "title": "Score the earlier slice separately"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A NumPy edit handles major version 10 and passes all eight tests. A later rewrite breaks five. Reusing the final weights and subtracting the same peer baseline gives the early slice +0.143 and the final slice −0.524."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "signal--definition": {
+      "id": "signal--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/signal.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "binary",
+          "title": "Rescore the same attempts"
+        },
+        {
+          "id": "balance",
+          "title": "Compare distinct outcomes"
+        },
+        {
+          "id": "slice",
+          "title": "Distinguish signal from timing"
+        },
+        {
+          "id": "cost",
+          "title": "Measure the extra testing time"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "When the same eight-attempt groups are rescored, 48.07% give a nonzero training signal under binary rewards. Balancing raises the share to 74.99%. Adding snapshots brings it to 75.02%. Snapshot tests take 4.40 seconds in one measured training step."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "results--definition": {
+      "id": "results--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/results.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "one",
+          "title": "Read single-attempt success"
+        },
+        {
+          "id": "two",
+          "title": "Allow two attempts"
+        },
+        {
+          "id": "four",
+          "title": "Compare the other scoring rule"
+        },
+        {
+          "id": "eight",
+          "title": "Use all eight attempts"
+        },
+        {
+          "id": "pro",
+          "title": "Switch to the harder benchmark"
+        },
+        {
+          "id": "single",
+          "title": "Compare one attempt on Pro"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "On 500 Verified issues, CodeLift moves pass@1 from 34.63% under Binary to 38.30%. On 266 Python Pro issues, the corresponding change is from 16.54% to 20.16%. CodeLift also exceeds PR-Process at each of the four budgets."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "ending--definition": {
+      "id": "ending--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/ending.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "start",
+          "title": "Compare the two starting points"
+        },
+        {
+          "id": "groups",
+          "title": "Add behavior balancing"
+        },
+        {
+          "id": "snapshots",
+          "title": "Add snapshot slicing"
+        },
+        {
+          "id": "scope",
+          "title": "Return to the two repairs"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Adding balanced scores raises pass@1 by 1.20 points on Verified and 3.34 on Pro. Adding snapshots raises it by another 2.47 and 0.28 points respectively. Both evaluations cover Python projects."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "tts",
+        "voice": {
+          "engine": "volcengine",
+          "voice": "en_female_dacey_uranus_bigtts",
+          "style": "Explain the repairs in conversational English. Leave a short pause between the two patches and read decimal scores precisely."
+        }
+      },
+      "narrationStart": "with-animation",
+      "trailingPauseMs": 0
+    },
+    "stepOverrides": {},
+    "mediaClips": [],
+    "sectionOverrides": {
+      "p-cover": {
+        "captionVisible": false
+      }
+    }
+  }
+}

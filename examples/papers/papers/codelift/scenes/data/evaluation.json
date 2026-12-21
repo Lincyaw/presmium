@@ -1,0 +1,22 @@
+{
+  "attempts": 8,
+  "signal": [48.07, 74.99, 75.02],
+  "trainingStep": { "sandboxes": 512, "snapshots": 4.40, "seconds": 1138.52 },
+  "budgets": [1, 2, 4, 8],
+  "benchmarks": [
+    {
+      "name": "Verified", "issues": 500,
+      "binary": [34.63, 43.04, 50.36, 56.80],
+      "process": [35.55, 44.11, 51.60, 58.40],
+      "codelift": [38.30, 47.53, 55.84, 62.80],
+      "balancedAtOne": 35.83
+    },
+    {
+      "name": "Pro", "issues": 266,
+      "binary": [16.54, 25.00, 34.16, 41.73],
+      "process": [19.36, 27.48, 35.79, 42.48],
+      "codelift": [20.16, 28.71, 36.84, 43.23],
+      "balancedAtOne": 19.88
+    }
+  ]
+}
