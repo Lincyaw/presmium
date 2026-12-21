@@ -80,10 +80,20 @@ export function DocumentEditor(props: DocumentEditorProps) {
   const projection = useMemo(() => createDocumentProjection(props.document, effectiveOf(props.document, props.inherited).metadata.plugins), [props.identity, props.reset])
   useEffect(() => rememberComponentConfiguration(projection, props.document), [projection, props.version])
   // The drag handle menu's Copy Synced Block Link names the document block that owns the native one.
-  const nodeViews = useMemo<DocumentNodeViews>(() => ({ ...props.nodeViews, syncedLink: nativeId => {
-    const owner = projection.owners.get(nativeId) ?? nativeId
-    return projection.document.blocks[owner] ? syncedLinkOf(projection.document.id, owner) : undefined
-  } }), [props.nodeViews, projection])
+  const nodeViews = useMemo<DocumentNodeViews>(() => ({
+    ...props.nodeViews,
+    syncedLink: nativeId => {
+      const owner = projection.owners.get(nativeId) ?? nativeId
+      return projection.document.blocks[owner] ? syncedLinkOf(projection.document.id, owner) : undefined
+    },
+    // One authored tab may project to several paragraphs or list items.
+    tabFor: (container, nativeId, active) => {
+      const block = projection.document.blocks[container]
+      // Enter splits a paragraph before the change handler registers its new native ID.
+      const owner = projection.owners.get(nativeId) ?? (active && projection.document.blocks[active]?.type === 'text' ? active : nativeId)
+      return { value: owner, label: block?.type === 'container' ? block.properties.tabTitles?.[block.children.indexOf(owner)] : undefined }
+    },
+  }), [props.nodeViews, projection])
   const comments = useMemo(() => new DocumentThreadStore(props.document, props.member, props.version, props.identity, props.commentDrafts), [props.identity, props.reset])
   useEffect(() => {
     const latest = current.current, document = latest.getDocument ? latest.getDocument() : latest.document

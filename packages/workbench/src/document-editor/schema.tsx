@@ -2,16 +2,19 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BlockNoteSchema, createBlockSpec, defaultBlockSpecs, defaultInlineContentSpecs, defaultStyleSpecs } from '@blocknote/core'
 import type { Block, BlockNoteEditor, PartialBlock, StyleConfig, StyleSpec } from '@blocknote/core'
-import { createReactBlockSpec, createReactInlineContentSpec } from '@blocknote/react'
+import { createReactBlockSpec, createReactInlineContentSpec, useBlockNoteEditor, useEditorState } from '@blocknote/react'
 import type { DefaultReactSuggestionItem } from '@blocknote/react'
 import { DOCUMENT_IMAGE_MEDIA_TYPES } from '@lincyaw/kernel'
 import type { ReferenceTarget } from '@lincyaw/kernel'
+import { PmButton, PmTabs } from '../components.tsx'
+import { chooseTab, editorTabs, tabPrefix } from './outline.ts'
 import { tableIdentityExtension } from './table-identities.ts'
 import { documentColorStyles } from './colors.ts'
 import { DOCUMENT_EDITOR_MESSAGES } from './messages.ts'
 import { DOCUMENT_EDITOR_LOCALE, mathBlock, mathInline } from './math.tsx'
 
 export interface DocumentNodeViews {
+  tabFor?(container: string, nativeId: string, active?: string): { value: string, label?: string }
   renderBlock?(id: string, kind: string): ReactNode
   renderInline?(id: string, kind: string, label: string): ReactNode
   /** An inline reference to a document, a page or a block: the current title, its preview and the way to it. */
@@ -44,15 +47,65 @@ const page = createBlockSpec({
   },
 })()
 
+interface DisclosureEditor {
+  isEditable: boolean
+  prosemirrorState: NativeDocumentEditor['prosemirrorState']
+  onSelectionChange(callback: () => void): () => void
+}
+
+function useDisclosure(editor: DisclosureEditor, id: string, enabled: boolean, initial: boolean) {
+  const [expanded, setExpanded] = useState(initial)
+  const header = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const element = header.current
+    if (!enabled || !element) return
+    const update = (event: Event) => setExpanded((event as CustomEvent<boolean>).detail)
+    element.addEventListener('pm-fold', update)
+    return () => element.removeEventListener('pm-fold', update)
+  }, [enabled])
+  // Indenting a sibling or following a link can place the caret inside a closed group.
+  useEffect(() => {
+    if (expanded || !enabled || !editor.isEditable) return
+    return editor.onSelectionChange(() => {
+      const { $head } = editor.prosemirrorState.selection
+      for (let depth = $head.depth - 1; depth > 0; depth--) {
+        if ($head.node(depth).attrs.id === id) {
+          setExpanded(true)
+          break
+        }
+      }
+    })
+  }, [editor, id, expanded, enabled])
+  return { expanded, setExpanded, header }
+}
+
+function ContainerTabs({ id, title }: { id: string, title: string }) {
+  const editor = useBlockNoteEditor(documentEditorSchema)
+  const t = DOCUMENT_EDITOR_MESSAGES[useContext(DOCUMENT_EDITOR_LOCALE)]
+  const tabs = useEditorState({ editor, selector: ({ editor }) => editorTabs(editor.prosemirrorState, id) })
+  return <div className="pm-document-editor__tabs" contentEditable={false}>
+    {title}
+    {tabs && <PmTabs label={title || t.tabs} idPrefix={tabPrefix(id)} value={encodeURIComponent(tabs.active)}
+      tabs={tabs.choices.map(({ value, label }) => ({ value: encodeURIComponent(value), label }))}
+      onValueChange={value => chooseTab(editor, id, decodeURIComponent(value))} />}
+  </div>
+}
+
 const atom = createReactBlockSpec({
   type: 'presmiumAtom',
   propSchema: { entityId: { default: '' }, kind: { default: '' }, label: { default: '' }, mediaAsset: { default: '' } },
   content: 'none',
 }, {
-  render: ({ block }) => {
+  render: function Atom({ block, editor }) {
     const views = useContext(DOCUMENT_NODE_VIEWS)
-    return <div className="pm-document-editor__atom" contentEditable={false}>
-      {views.renderBlock?.(block.props.kind === 'figure' ? block.id : block.props.entityId, block.props.kind) ?? (block.props.label || block.props.kind)}
+    const t = DOCUMENT_EDITOR_MESSAGES[useContext(DOCUMENT_EDITOR_LOCALE)]
+    const nested = block.props.kind === 'component' && block.children.length > 0
+    const { expanded, setExpanded, header } = useDisclosure(editor, block.id, nested, false)
+    const preview = views.renderBlock?.(block.props.kind === 'figure' ? block.id : block.props.entityId, block.props.kind) ?? (block.props.label || block.props.kind)
+    return <div ref={header} className="pm-document-editor__atom" contentEditable={false} data-expanded={nested ? expanded : undefined}>
+      {nested && <PmButton variant="ghost" icon={expanded ? 'chevron-down' : 'chevron-right'} aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}>{t.componentContent}</PmButton>}
+      {nested ? <div hidden={expanded}>{preview}</div> : preview}
     </div>
   },
 })()
@@ -66,28 +119,8 @@ const container = createReactBlockSpec({
   render: function Container({ block, editor }) {
     const t = DOCUMENT_EDITOR_MESSAGES[useContext(DOCUMENT_EDITOR_LOCALE)]
     const { title, fold } = block.props
-    const [expanded, setExpanded] = useState(editor.isEditable || fold === 'open')
-    const header = useRef<HTMLDivElement>(null)
-    useEffect(() => {
-      const element = header.current
-      if (!element) return
-      const update = (event: Event) => setExpanded((event as CustomEvent<boolean>).detail)
-      element.addEventListener('pm-fold', update)
-      return () => element.removeEventListener('pm-fold', update)
-    }, [fold])
-    // Indenting a sibling or following a link can place the caret inside a closed group.
-    useEffect(() => {
-      if (expanded || fold === 'none' || !editor.isEditable) return
-      return editor.onSelectionChange(() => {
-        const { $head } = editor.prosemirrorState.selection
-        for (let depth = $head.depth - 1; depth > 0; depth--) {
-          if ($head.node(depth).attrs.id === block.id) {
-            setExpanded(true)
-            break
-          }
-        }
-      })
-    }, [editor, block.id, expanded, fold])
+    const { expanded, setExpanded, header } = useDisclosure(editor, block.id, fold !== 'none', editor.isEditable || fold === 'open')
+    if (block.props.layout === 'tabs') return <ContainerTabs id={block.id} title={title} />
     if (fold === 'none') return <div className="pm-document-editor__container-label" contentEditable={false}>{title || block.props.layout}</div>
     return <div ref={header} className="pm-ui-disclosure" contentEditable={false} data-expanded={expanded}>
       <button type="button" className="pm-ui-disclosure__toggle" aria-label={expanded ? t.collapse : t.expand}

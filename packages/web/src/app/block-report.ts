@@ -27,7 +27,8 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
     if (!enabled || !origin || window.parent === window || disposed) return
     const unavailable = root.querySelector('[data-status="failed"], [data-status="missing"], .pm-component-missing')
     const error = fatal || unavailable || componentErrors().length > 0
-    const loading = root.querySelector('.pm-client-only, [data-status="loading"]')
+    // Inactive panels stay mounted. Their scenes only start loading once the author can select the tab.
+    const loading = root.querySelector(':is(.pm-client-only, [data-status="loading"]):not([role="tabpanel"][hidden] *)')
     const revision = doc.meta[PREVIEW_REVISION], status = error ? 'failed' : loading ? 'loading' : 'ready'
     const height = Math.ceil(root.querySelector('.pm-block-preview')?.getBoundingClientRect().height ?? root.scrollHeight)
     const report = JSON.stringify([revision, status, height])
@@ -39,7 +40,7 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
   const resize = new ResizeObserver(changed)
   const mutations = new MutationObserver(changed)
   resize.observe(root)
-  mutations.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-status', 'class'] })
+  mutations.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-status', 'class', 'hidden'] })
   const stopErrors = componentErrorRevision.subscribe(changed)
   const sendPosition = () => {
     if (!enabled || !origin || disposed || fatal || !localPosition || !navigation || window.parent === window) return

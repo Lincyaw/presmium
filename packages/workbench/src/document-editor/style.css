@@ -58,6 +58,8 @@
   margin-inline-start: var(--pm-space-6);
   padding-inline-start: 0;
 }
+.pm-document-editor__tabs { flex: 1; min-width: 0; }
+.pm-document-editor .bn-block:has(> .node-presmiumAtom > .bn-block-content > .pm-document-editor__atom[data-expanded="false"]) > .bn-block-group,
 .pm-document-editor .bn-block:has(> .node-presmiumContainer > .bn-block-content > .pm-ui-disclosure[data-expanded="false"]) > .bn-block-group { display: none; }
 .pm-document-editor [data-outline-hidden] { display: none; }
 .pm-document-editor .pm-document-editor__outline {

@@ -185,6 +185,11 @@ Inline previews pin their initial stable step ID to the frame URL and restore it
 playback updates use the existing messages without changing that URL. Read the existing viewer position on the first
 render, not only subsequent subscription events. Scene scrubbers reuse the public range-control drawing.
 
+Nested components show their composed preview by default. Expand Component content to edit the source
+blocks in place. Keep tab choices in editor state, group native paragraphs by their owning block, and
+reveal the selected target's ancestors on navigation. Hidden tab panels may defer loading their scenes
+until selected and must not block interaction with the visible preview.
+
 Verify full final-page content, Enter, lists and formatting, comments, step jumps in preview, Undo right
 after typing, save failure and recovery, document switching, in light and dark, desktop and narrow.
 

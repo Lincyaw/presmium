@@ -56,7 +56,11 @@ export class WorkbenchRuntimeDiagnostics {
     if (this.#stop) return this.#stop
     this.#active = true
     const error = (event: ErrorEvent | Event) => {
-      if (event instanceof ErrorEvent) this.capture(event.error ?? event.message)
+      if (event instanceof ErrorEvent) {
+        // Expanding nested blocks can defer size notifications to the next frame, as in block previews.
+        if (!event.error && (event.message === 'ResizeObserver loop completed with undelivered notifications.' || event.message === 'ResizeObserver loop limit exceeded')) return
+        this.capture(event.error ?? event.message)
+      }
       else if (event.target instanceof HTMLScriptElement || event.target instanceof HTMLLinkElement) {
         const source = event.target instanceof HTMLScriptElement ? event.target.src : event.target.href
         this.capture(`A workbench resource could not be loaded: ${source}`)
