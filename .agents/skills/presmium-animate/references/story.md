@@ -27,9 +27,9 @@ When the person explicitly requests automatic completion or no stops, choose the
 | Opens on | the concrete case or question | the puzzle or the result | the result or a striking picture; brand docked by 5 s | the finished result, then the start | the encoding, then the first turning point |
 | Holds | dead still | dead still | still, or one light breathing; the camera still | still on each result | paused at turning points |
 | Rhythm | one idea per 6–15 s step | 8–10 s segments, a pattern break each 60–90 s | measured (`lengths.md`, rule 8), a burst of hits | one close-up per operation, the camera follows the pointer | a constant clock, paused, never slowed |
-| Text | key words beside their part | key words, formula terms coloured | one short line at a time, or none | the interface's own text; captions when there is no voice | the chart's labels, a source line |
+| Text | key words beside their part | key words, formula terms coloured | one short line at a time, or none | the interface's own text; captions when there is no voice | axis names, units and direct labels |
 | Sound | narration, no music | narration, a quiet bed at most | music bed and designed effects | narration over a ducked bed, interface sounds | narration or none |
-| Pictures | built from the state | built from the state, the author's own data | the product's real marks and screens | the interface rebuilt from its real tokens, or screenshots | the real data, sourced on screen |
+| Pictures | built from the state | built from the state, the author's own data | the product's real marks and screens | the interface rebuilt from its real tokens, or screenshots | the verified data |
 
 Studios work the same way: script, storyboard, an animatic timed against scratch audio, then animation (Thomas and Johnston, *The Illusion of Life*, ch. 3; Catmull, *Creativity, Inc.*, ch. 5). In Presmium the animatic is cheap: a scene whose states draw their final frames, the real narration and `presmium-lecture export`.
 
@@ -50,7 +50,7 @@ The strongest pieces in the gallery have one picture that is the argument: in th
 - **Concrete before abstract.** One photon, one door, one request before the law; the formula comes last, as a label on a picture already understood (Sanderson, <https://www.3blue1brown.com/faq/>). Name a part only after the picture has shown it, and introduce at most about one new term a minute: in a study of 650 adults jargon lowered understanding even with definitions on hand (Shulman et al. 2020).
 - **Introduce, name, use.** Every concept enters through motion that shows where it comes from and what it consists of; its keyword lands beside it once the motion is done; only then do labels, numbers and the narration use it. A cold viewer of a 19-page explainer stopped at "F3 = 5" on screen before the facts had been numbered. Mark in the storyboard which concepts each step introduces and by which motion (the worksheet's Introduces column), and check the strip for any label used before its step.
 - **Two linked views are allowed**, sharing colour and clock, with one marked as the argument: code and its memory diagram, a circuit and its energy staircase, the viewer's wrong model and the right one morphing out of it.
-- **An analogy shows where it breaks**: say it on the reading page or in a footnote step (Glynn's teaching-with-analogies, step 5). "Greenhouse" glass blocks convection; CO₂ restricts radiation.
+- **An analogy shows where it breaks**: say it in the explanation or narration (Glynn's teaching-with-analogies, step 5). "Greenhouse" glass blocks convection; CO₂ restricts radiation.
 - **Real UI for tutorials, metaphor for newcomers.** Learners must find the panel in their own app, so tutorials use the full real screen, dimmed and zoomed, not cropped or redrawn (van der Meij 2000: 25% less training time, 60% better retention). A metaphor for a new category lasts one idea, then hands over to the real thing (Dropbox's "magic pocket" gives way to the real folder by about 30 s). Map a metaphor once, on one page and term by term (the user is the non-player character, the agent under test the player), then use the field's own words; several metaphor systems at once (a game's, a court's, Kubernetes') leave the viewer translating.
 
 ## 3. Choose a narrative shape
@@ -164,7 +164,7 @@ Interactive explainers let the reader drag; a lecture video can't. Script the ma
 ## 8. Be honest
 
 - **Numbers from the run, seeded**: a simulation prints the counts it actually produced (about 100 and 200 out of 300, not exactly), and the rest frame is the same on the web page, the slide and in the video.
-- **Sources in the frame**: the dataset and its year on screen, the precise values and caveats in the reading view; mark estimates 估算 and illustrative values 示意.
+- **Keep charts readable.** Give the audience the units and the comparison they need. Explain any assumptions once in the body or narration. Omit citations, corner notes and annotation strips.
 - **Where you stop is what they believe** (Hullman and Diakopoulos 2011): the last rest frame is the honest one (three rankings side by side, not only the one that assigns blame). Don't join two series with different definitions; teach a log axis aloud or don't use one (41% vs 84% read a COVID chart correctly); show uncertainty as outcomes people can count and label every band.
 - **Motion means new data**: never move a value that isn't changing (the NYT election needle).
 - **Derive no claim the source didn't make**: "40 分钟变 2 分钟" is not "快 20 倍". A screen you can't get is a labelled placeholder (ink at 72, 45, 18 and 8% alpha, a 14% hairline, text never lighter than the 72% step), never a drawn imitation. No "Introducing" as the first line; no "unlock", "seamless", "赋能", "颠覆".
@@ -227,7 +227,7 @@ The example's worksheet is in its reading view. Its data come from `gallery/stor
 | Motion that erases history | Lay time out in space; keep traces in the rest frame |
 | A clear, polished piece that changes nothing | Stage the wrong prediction first |
 | A metaphor with false physics (a rolling ball has momentum; beads leaving the battery suggest current is used up) | List what the metaphor claims besides the point, and check each |
-| A number typed into the scene | Compute it from the state that draws the picture; label illustrative values |
+| A number typed into the scene | Compute it from the state that draws the picture; introduce hypothetical inputs in the narration |
 | A feature tour, a changelog read aloud | One thing per piece; the rest as a stack ("还有 9 项") |
 | A logo sting first | The result or the problem first; brand by 5 s as a small docked mark |
 | A predict step with no time, or one that leaks the answer | A held question with options; the answer on the next step |

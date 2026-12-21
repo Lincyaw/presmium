@@ -14,7 +14,7 @@ Every piece below exists in this skill's gallery. `gallery/lengths/index.pmd` sh
 6. **Show, don't write.** Use shapes, icons, logos, product UI and numbers before words. When there must be words, show at most one short line at a time, at no more than 9 Chinese characters or 20 Latin characters a second, and keep it on screen until it can be read twice (about 0.6 s per word). A chart's own labels count as words.
 7. **Hold the payoff.** At least 1.5 s on the result of a 5-second piece, at least 2 s from 10 seconds up, and 3–8 s on the final frame of a film (the call to action or the title card), because the last frame is the one people pause on.
 8. **Size and rhythm.** The hero fills at least 40% of the frame's width or height. Secondary moves travel 50–70% as far as the main one and start 100–200 ms after it. A card is readable within 2.5 s and then holds. A film's rhythm is measured, not felt: shot lengths vary at least 4× (0.3 s hits beside 2.5 s holds; their standard deviation at least a quarter of their mean), at least a quarter of the frames are dead still with one still stretch of a second or more, and no two shots in a row end the same way (spring out, blur out, cut). Equal shots read as slides however good each one is.
-9. **Be honest with data.** Bars start at zero. Numbers come from the source, and the source is named on screen. Values made up for illustration are labelled as such.
+9. **Be honest with data.** Bars start at zero. Verify each number. Introduce hypothetical values in the example or narration.
 
 ### Durations and eases
 
@@ -102,7 +102,7 @@ These five are the vocabulary, and their GSAP functions in `kit/atoms.ts` build 
 | Logo sting | `5s/logo-sting` (Anime.js) | product | 0.2 s breath; the mark draws in reading order; the mark makes room as the letters rise; 1.8 s rest with a 1.5% drift. About 3.5 s of motion and 1.5 s of rest |
 | Product hero loop | `5s/turntable` (Three.js) | product | a tablet swings and bobs while satellites orbit; every pose is periodic in `ms / total`, so it loops without a seam |
 | One click | `5s/feature-click` (GSAP atoms) | product | the window rises and the pointer arrives as the first beat ends; the press and a progress bar; the result replaces the bar, the preview updates, the pointer steps aside |
-| Key result | `5s/key-result` (Motion) | paper | the metric and rows; the baseline grows first; ours grows past it; the gain in one chip and the source; hold |
+| Key result | `5s/key-result` (Motion) | paper | the metric and rows; the baseline grows first; ours grows past it; the gain in one chip; hold |
 | Project-page loop | `5s/attention` (D3) | paper | one word lights; arcs to all words at once; arcs thicken by weight, the target lights; everything returns to frame 0 |
 | Kinetic type | `5s/kinetic` (Remotion) | motion design | a line springs in letter by letter; items land on an even beat (state length ÷ item count); the line punches |
 
@@ -179,7 +179,7 @@ Not a slower 30-second film. Keep the skeleton (hook, brand, problem, answer, ca
 - The result of every beat rests at least 0.5 s; the final frame rests at least 3 s.
 - The total length matches its tier exactly (sum the state durations).
 - A loop's last frame equals its first.
-- Every number is sourced on screen or labelled illustrative.
+- Check every value, unit and baseline. Remove source lines and small editorial notes from every frame.
 
 ## Sources
 

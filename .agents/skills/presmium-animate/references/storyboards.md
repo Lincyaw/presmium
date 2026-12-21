@@ -40,7 +40,7 @@ Public health, for adults who think a vaccine protects only the person who has i
 | 43–52 s | final infected against share immune, falling to about 0 near 67% | each run drops its point; the curve draws through | there is a threshold | 传给三个人的病，大约三分之二的人免疫就够。 | generalise after the concrete |
 | 52–60 s | the 70% network; "免疫的人替别人挡住了火" | a breath | the thesis | — | hold 5 s |
 
-Pitfalls: one spark and one seed for every run, or "same spark" is a lie; shields differ from dots in shape, not only colour; the reset must read as a rewind, or the shields seem to cure; put a real disease's R and its source on screen.
+Pitfalls: one spark and one seed for every run, or "same spark" is a lie; shields differ from dots in shape, not only colour; the reset must read as a rewind, or the shields seem to cure; verify the value of R for the disease and setting.
 
 ### The worksheet filled: a cache, 30 s
 
@@ -70,7 +70,7 @@ The general public from 12 up, who know sunlight splits into colours. **Thesis**
 | 36–50 s | the sun on the horizon, a long beam, a red tally | the beam lengthens; blue peels off along it | same cause, longer path | 傍晚，阳光要斜穿几十倍厚的空气，蓝光一路被弹走，剩下的就是红和橙。 | transfer; air mass ≈ 38 at the horizon |
 | 50–60 s | noon and sunset side by side, "同一个原因" | the two slide together | one mechanism | 蓝天和红色的夕阳是同一件事：越短的光，越容易被空气弹开。 | hold 5 s |
 
-Pitfalls: violet is scattered even more; the sky isn't violet because sunlight has less of it and eyes are less sensitive; never say violet isn't scattered (<https://math.ucr.edu/home/baez/physics/General/BlueSky/blue_sky.html>). Molecules are neither mirrors nor dust; clouds are white (large droplets scatter all colours). The ratio depends on the wavelengths chosen; name them in a footnote. Count dots; no percentage a dot didn't produce.
+Pitfalls: violet is scattered even more; the sky isn't violet because sunlight has less of it and eyes are less sensitive; never say violet isn't scattered (<https://math.ucr.edu/home/baez/physics/General/BlueSky/blue_sky.html>). Molecules are neither mirrors nor dust; clouds are white (large droplets scatter all colours). The ratio depends on the wavelengths chosen; name the wavelengths beside the rays. Count dots; no percentage a dot didn't produce.
 
 ### How an mRNA vaccine works, 5 min
 
@@ -89,7 +89,7 @@ Adults, some hesitant, who know "a vaccine is a weakened virus" and have heard "
 | 4:00–4:35 | one bead recoloured; the alarm dark; 2005 → 2023 | an alarm flashes on the plain strand; a letter swaps | why it took decades | 难点在于，外来的mRNA会拉响身体的警报，引发炎症。2005年，卡里科和魏斯曼换掉其中一种字母，警报不再响。这篇论文曾被《自然》和《科学》拒稿，2023年获诺贝尔奖。 | both scientists in every frame |
 | 4:35–5:00 | the closed nucleus; message (days) → spike (weeks) → memory; "读完即毁" | a breath | the fact again | 一条读完就销毁的信息，教会身体认出病毒。DNA始终没被碰过。 | end on the fact |
 
-Pitfalls: the title and thumbnail carry the fact, never the myth; keep to the sourced claim ("mRNA never enters the nucleus", CDC, <https://stacks.cdc.gov/view/cdc/111218>), not "information never flows from RNA to DNA" (retroviruses do); the blueprint analogy breaks (a blueprint isn't destroyed); draw the spike detached from any virus body; efficacy numbers only with their source and date; no "completely safe".
+Pitfalls: the title and thumbnail carry the fact, never the myth; keep to the sourced claim ("mRNA never enters the nucleus", CDC, <https://stacks.cdc.gov/view/cdc/111218>), not "information never flows from RNA to DNA" (retroviruses do); the blueprint analogy breaks (a blueprint isn't destroyed); draw the spike detached from any virus body; verify the date and conditions behind efficacy estimates; no "completely safe".
 
 ### The Monty Hall problem, 60 s
 
@@ -392,7 +392,7 @@ An energy lecture. **Thesis**: 看完后，观众明白英国煤电占比在 35 
 
 | Time | Rest frame | What moves | Understands | Narration | Why |
 |---|---|---|---|---|---|
-| 0–4 s | empty axes 0–70%, 煤电占比, the source | the axes draw | what is measured, from zero | 这是英国发电量中，煤电所占的比例。 | establishing shot |
+| 0–4 s | empty axes 0–70%, 煤电占比 | the axes draw | what is measured, from zero | 这是英国发电量中，煤电所占的比例。 | establishing shot |
 | 4–11 s | the line 1990 → 2012, at 39% | drawn at a constant rate | it was already falling | 1990 年，三度电两度靠煤。九十年代改烧天然气，先降一截。 | an honest window |
 | 11–17 s | the line to 2015; a marker at April 2015, 碳价翻倍 | the marker lands first, then the line | the event | 2015 年 4 月，碳价附加税翻倍，涨到每吨 18 英镑。 | cause before effect |
 | 17–24 s | the line to 2024, near vertical in 2015–16 | the same pace | the steepest fall follows the event | 一年后跌到一成以下。风电增长、电厂关停、用电减少，一起推动。 | name the co-causes |
@@ -406,7 +406,7 @@ A climate or economics course; the audience "knows China is the biggest polluter
 
 | Time | Rest frame | What moves | Understands | Narration |
 |---|---|---|---|---|
-| 0–6 s | six grey bars, 1990, the source | bars grow, staggered | one bar = one country, one year | 每根条是一个国家一年排放的二氧化碳。这是 1990 年。 |
+| 0–6 s | six grey bars, 1990 | bars grow, staggered | one bar = one country, one year | 每根条是一个国家一年排放的二氧化碳。这是 1990 年。 |
 | 6–11 s | China in the accent | it pulses | the mover: third, half the US | 看这一根：中国，排第三，只有美国的一半。 |
 | 11–23 s | 2006, China just above the US, held 2.4 s | years at 0.6 s each; ranks swap in 0.5 s | the pass, and why | —… 2006 年，中国超过了美国。 |
 | 23–36 s | 2024: China 122.9, US 49.0 | the same rate | the gap is China's growth | 到 2024 年，中国一年排 123 亿吨，是美国的两倍半；美国在缓慢下降。 |
@@ -422,12 +422,12 @@ Development economics or a public lecture on poverty. **Thesis**: 看完后，�
 
 | Time | Rest frame | What moves | Understands | Narration |
 |---|---|---|---|---|
-| 0–10 s | a log axis with $1, $10, $100 and ×10 brackets; the source | ticks appear, brackets draw | each step is ×10 | 横轴是每人每天的收入，已按各地物价调整。每往右一格，收入多十倍。 |
+| 0–10 s | a log axis with $1, $10, $100 and ×10 brackets | ticks appear, brackets draw | each step is ×10 | 横轴是每人每天的收入，已按各地物价调整。每往右一格，收入多十倍。 |
 | 10–18 s | the 1990 mountain | it rises | height is people | 这座山是 1990 年的世界：越高，表示这个收入上的人越多。 |
 | 18–28 s | the $3 line, the shaded area, 43% | the line, then the area, then the counter | the poverty line and its share | 这条线是每天 3 美元，世界银行的极端贫困线。1990 年，线左边有 43% 的人。 |
 | 28–40 s | the 2015 mountain, 13% | the curve morphs at a constant rate; area and counter on one clock | fast progress | 二十五年里，整座山往右移。线左边降到 13%，少了约 13 亿人。 |
 | 40–52 s | the strip, flat after 2015; 2025 marked 估算 | the strip draws on the morph's clock | the stall | 可是 2015 年以后，这一截几乎不再变小。2025 年还有约 10%，八亿多人。 |
-| 52–60 s | the mountain, the strip and the source; "山右移了，左尾停住了" | a breath | both facts | — |
+| 52–60 s | the mountain and the strip; "山右移了，左尾停住了" | a breath | both facts | — |
 
 Pitfalls: teach the log axis or don't use it; plot density per log unit so area is people; take the curve and the line from one PPP release; mark nowcasts.
 
@@ -437,7 +437,7 @@ Geography or demography, for an audience that pictures population by land area. 
 
 | Time | Rest frame | What moves | Understands | Narration |
 |---|---|---|---|---|
-| 0–5 s | grey land, the source | the outline draws | an honest base map | 这是世界地图，各地面积按真实比例。 |
+| 0–5 s | grey land | the outline draws | an honest base map | 这是世界地图，各地面积按真实比例。 |
 | 5–12 s | land faded, about 740 dots; ● = 1000 万人 | dots rise by region | people, not land | 每个点代表一千万人。人挤在哪里，一眼可见。 |
 | 12–18 s | the circle and its centre | the pin lands, then the stroke draws | the region | 画一个圆：圆心在缅甸东部，靠近云南，半径约 3300 公里。 |
 | 18–25 s | dots inside in the accent; counters 圈内 / 圈外 | a recolour wave from the centre drives the counters | inside > outside | 圈里的人，比圈外全世界加起来还多。 |
@@ -460,7 +460,7 @@ Public-health history, for an audience that assumes eradication meant vaccinatin
 | 1:50–2:20 | the map in 1977, only the Horn of Africa left | countries grey at a constant pace | the method cleared the world region by region | 南美洲 1971 年清零。……亚洲的最后一例，1975 年在孟加拉。……最后只剩非洲之角。 |
 | 2:20–2:36 | Merka with one dot, "1977.10.26" | the dot lands | the last natural case | 1977 年 10 月，索马里梅尔卡的一名医院厨师，成了最后一个自然感染的病人。 |
 | 2:36–2:50 | the map grey; "两年无病例", then a 1980.5 marker | the bracket, then the marker | evidence, then the declaration | 又找了两年，确认再没有病例。1980 年 5 月，世界卫生大会宣布：天花被消灭了。 |
-| 2:50–3:00 | the empty map, the timeline, the 300 dots, the sources; "人类消灭的第一种传染病" | a breath | the arc in one still | 这是人类消灭的第一种传染病。 |
+| 2:50–3:00 | the empty map, the timeline, the 300 dots; "人类消灭的第一种传染病" | a breath | the arc in one still | 这是人类消灭的第一种传染病。 |
 
 Pitfalls: 1967 borders (Bangladesh was East Pakistan) or "按今天的国界"; say which count (31 endemic, or more than 50 reporting any case); a uniform 1796–1980 axis squashes the decade that matters, so the break is visible; don't invent per-year dates the source doesn't give; "最后一个自然感染的病人" (a 1978 laboratory infection killed one more); no single hero.
 
@@ -470,11 +470,11 @@ A climate-policy class, for an audience that hears "scientists aren't sure" and 
 
 | Time | Rest frame | What moves | Understands | Narration |
 |---|---|---|---|---|
-| 0:00–0:12 | axes 1850–2100, 比 1850–1900 年高出, the sources | the axes draw | what is measured | 纵轴是全球气温比工业化前高了多少度。 |
+| 0:00–0:12 | axes 1850–2100, 比 1850–1900 年高出 | the axes draw | what is measured | 纵轴是全球气温比工业化前高了多少度。 |
 | 0:12–0:32 | the observed line to 2024; a 1.55 dot with its whisker | the line draws at a constant pace | where we are | 这是实测。2024 年，比工业化前高了约 1.55 度，很可能是第一个整年超过 1.5 度的年份。但《巴黎协定》看的是二十年平均。 |
 | 0:32–0:44 | a dashed line at 2025, "右边是预估" | it drops | observation becomes projection | 从这条线往右，是预估，不是测量。 |
 | 0:44–1:04 | the SSP2-4.5 band, 2.7°（2.1–3.5） | it grows from the 2025 dot | one path and its range | 先看一条中间的排放路径：到本世纪末，大约升高 2.7 度，很可能在 2.1 到 3.5 度之间。 |
-| 1:04–1:24 | ten thin lines, nine inside; 示意; "10 种可能，至少 9 种在带内" | the lines draw, the band settles behind | what the band means | 这条带子不是气温的"粗细"。意思是：十种可能的未来里，至少九种落在这里面。 |
+| 1:04–1:24 | ten thin lines, nine inside; "10 种可能，至少 9 种在带内" | the lines draw, the band settles behind | what the band means | 这条带子不是气温的"粗细"。意思是：十种可能的未来里，至少九种落在这里面。 |
 | 1:24–1:48 | the low band 1.8° and the high band 4.4°, labelled directly | low, then high | the spread of choices | 排放很快降下来的路，大约 1.8 度；排放一直猛增的路，大约 4.4 度。 |
 | 1:48–2:08 | slices at 2021–2040 (重叠) and 2081–2100 (分开) | brackets draw | near term the same, the end differs | 未来二十年，几条路几乎叠在一起；到本世纪末，低的和高的完全分开了。 |
 | 2:08–2:30 | band width 1.4° (科学的不确定) and the distance between centres 2.6° (我们的选择) | the brackets draw | science and choice, measured | 一条带子的宽度，是科学还没弄清的；带子之间的距离，是我们自己的选择。 |
@@ -553,7 +553,7 @@ Pitfalls: crop or redraw the UI and the viewer can't find the panel; one smooth 
 
 ### A vector database in 100 seconds
 
-Developers who have heard the term. **Thesis**: 看完后，观众明白向量数据库按意思而且很快地找东西，因为他们看到歌曲变成地图上的点、相似的挨在一起，查询变成一个点、离它最近的就是答案，而索引只查 300 个点而不是 10000 个。**Picture**: a 2-D embedding map with clusters, labelled 二维示意. **Shape**: X in 100 seconds, the twist being speed, not storage.
+Developers who have heard the term. **Thesis**: 看完后，观众明白向量数据库按意思而且很快地找东西，因为他们看到歌曲变成地图上的点、相似的挨在一起，查询变成一个点、离它最近的就是答案，而索引只查 300 个点而不是 10000 个。**Picture**: a 2-D embedding map with clusters, introduced as a two-dimensional example. **Shape**: X in 100 seconds, the twist being speed, not storage.
 
 | Time | Rest frame | What moves | Understands | Narration |
 |---|---|---|---|---|
@@ -567,7 +567,7 @@ Developers who have heard the term. **Thesis**: 看完后，观众明白向量�
 | 84–93 s | the three songs as context in a chat | they fly into a model; the reply types | why it's everywhere | 给大模型配上自己的资料库，靠的就是它。 |
 | 93–100 s | a three-line code card, held | typed | how to start | 加几条数据，查一句话，自己试试。 |
 
-Pitfalls: a flat map, not a spinning 3-D cloud; label the counts illustrative or use a sourced benchmark; show the missed neighbour.
+Pitfalls: a flat map, not a spinning 3-D cloud; explain the example counts in the narration or use a measured benchmark; show the missed neighbour.
 
 ### The life of one request, 150 s
 

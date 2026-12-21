@@ -49,6 +49,8 @@ When offered, use `edit({ref:{type:"document",source},action:"previewSplit",inpu
 
 Each page has one idea and two versions. The reading version is written like a book: formal written language, Chinese in Chinese word order and English in English word order, every sentence carrying information. The presentation version shows a claim as its heading, keywords and pictures, and moves with steps; its explanation is the narration, a separate spoken script rather than the reading text read aloud. Both use one name per concept throughout, and formal words of the audience's field (its own terms, not calques) in titles, labels and narration; a concept is shown before it is named and used, and its first mention defines it. Neither version defends against a reading nobody would make. Shared figures, animations and code are written once; reading paragraphs are limited to `["web", "notebook"]` (or `["web"]` when the document doesn't build a notebook), slide keywords to `["slides", "lecture"]`. [Writing](references/writing.md) has the rules and the review.
 
+Keep slides free of source lines, footnotes and small editorial labels. Put essential conditions in the explanation or narration. Check each slide at presentation size using the [slide writing rules](references/writing.md).
+
 ## Work through the tools
 
 Connect with `presmium mcp <absolute-workspace-or-document-path>`. The native client, CLI and Studio expose four tools. In the reference guides, **verb type/action** means call `verb` with `ref: {type}`, `action`, and the action's fields in `input`.
