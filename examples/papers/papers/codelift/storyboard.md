@@ -17,6 +17,7 @@ The audience understands a failing unit test. They may never have trained a codi
 | Object | Meaning | Encoding and position | Initial state | Evidence |
 |---|---|---|---|---|
 | suite | Distinct tests and patches | Green checks, red crosses, dark row labels, amber focus | Nine tests for each of A and B | Appendix examples and case-balancing |
+| task | The agent edits a repository and submits a patch for an issue | Keep the issue, edits, patch and tests aligned. Trace the feedback path back to the edits. | The repair objective is visible before the reward rule | Learning from Repository Tests, SWE Agentic RL and the introduction |
 | distributions | Skew in repository suites | Three compact gauges with denominators | Parameterized families | Miscalibration plot and analysis of changed patches |
 | matrix | Rows are final patches, columns are tests | Identical checks maintain their positions until merged | Five by six matrix | Worked matrix in the overview, example in the appendix |
 | votes | Weight assigned to each pandas behavior | Horizontal strips retain A above B | Equal weight per test | Eight-patch group, case-balancing |
@@ -36,20 +37,23 @@ Patch means the edits an agent would submit. A rollout is one attempt at an issu
 |---|---|---|---|
 | 1 | suite | A balance weighs three copies of one check against two independent checks | Carry the checks to pandas |
 | 2 | suite | Establish behaviors, compare A and B, tie on binary, count every test, isolate warnings | A wins the count while breaking construction |
-| 3 | distributions | Measure family size, existing functionality and easy tests, then compare loss with gain | Explain why counting can favor caution |
-| 4 | matrix | Read the matrix, merge identical rows, merge identical columns, count rejections, weight P5 | Read the score from the surviving columns |
-| 5 | votes | Replay raw totals, coalesce warnings, remove shared credit, compare weighted bars | B leads even though neither passes all tests |
-| 6 | shifts | Follow groups across windows, reveal opposite slopes, check unchanged pass counts | Today's group weights come from the current peers |
-| 7 | trace | Test the first change, follow the rewrite, compare final-only credit, restore checkpoint credit | Keep the final judgment and recover the earlier fix |
-| 8 | density | Establish a rollout group, rescore it three ways, isolate cost | Distinguish training signal from evaluation success |
-| 9 | budgets | Read one attempt, raise the budget, switch benchmarks, then return to one attempt | The gains persist across all four budgets |
-| 10 | increments | Follow each benchmark from binary to balancing to slicing, bring back the two examples | Close with scope and the two design decisions |
+| 3 | task | Generalize the pandas issue to any repository repair. Reveal the binary criterion, then trace the training signal from tests back to edits. | Full success is still the target. Explain what credit is missing for incomplete attempts. |
+| 4 | distributions | Measure family size, existing functionality and easy tests, then compare loss with gain | Explain why counting can favor caution |
+| 5 | matrix | Read the matrix, merge identical rows, merge identical columns, count rejections, weight P5 | Read the score from the surviving columns |
+| 6 | votes | Replay raw totals, coalesce warnings, remove shared credit, compare weighted bars | B leads even though neither passes all tests |
+| 7 | shifts | Follow groups across windows, reveal opposite slopes, check unchanged pass counts | Today's group weights come from the current peers |
+| 8 | trace | Test the first change, follow the rewrite, compare final-only credit, restore checkpoint credit | Keep the final judgment and recover the earlier fix |
+| 9 | density | Establish a rollout group, rescore it three ways, isolate cost | Distinguish training signal from evaluation success |
+| 10 | budgets | Read one attempt, raise the budget, switch benchmarks, then return to one attempt | The gains persist across all four budgets |
+| 11 | increments | Follow each benchmark from binary to balancing to slicing, bring back the two examples | Close with scope and the two design decisions |
 
 ## F. Timing and verification
 
 All steps use one reversible 440 ms transition. Shared objects interpolate on the same clock. The page header and scene stay above the bottom 12%. The lower 10% belongs to live captions. Check each rest frame, intermediate operations, backward arrivals, light and dark colors, arithmetic, and a cold read.
 
 ## G. Reading the examples
+
+After the opening, the problem slide defines a task independent of pandas. The agent receives an issue and a repository. It submits a patch. Maximize the probability of passing all required tests. When every sampled patch fails, the binary reward cannot distinguish progress. The paper tackles both patch scoring and assignment of credit to intermediate edits. The next slide checks whether equal weighting can supply that signal.
 
 The pandas example asks which of two incomplete patches deserves more credit. Both fail the full suite. Keep the eight-patch context visible so the audience knows where the weights come from. The five-row matrix teaches the calculation on a separate, smaller example. Place matching rows and columns next to each other before they merge so no label crosses an unrelated result.
 

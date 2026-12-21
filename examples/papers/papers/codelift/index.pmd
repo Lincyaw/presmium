@@ -30,6 +30,7 @@
   "sectionOrder": [
     "p-cover",
     "p-opening",
+    "p-problem",
     "p-skew",
     "p-matrix",
     "p-ranking",
@@ -291,6 +292,30 @@
           }
         }
       }
+    },
+    "p-problem": {
+      "id": "p-problem",
+      "title": "Training needs a reward for partial progress",
+      "level": 2,
+      "children": [
+        "problem--scene"
+      ],
+      "stepOrder": [
+        "problem--step-task",
+        "problem--step-success",
+        "problem--step-credit"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
     }
   },
   "blocks": {
@@ -432,6 +457,30 @@
           "title": "Two benchmarks start at different scores",
           "until": "snapshots"
         }
+      }
+    },
+    "problem--scene": {
+      "id": "problem--scene",
+      "type": "component",
+      "definitionId": "problem--definition",
+      "parameters": {
+        "scene": "problem",
+        "align": "left",
+        "title": "Training needs a reward for partial progress",
+        "alt": "A coding agent receives a repository and an issue, edits the code and submits a patch. Success requires passing every hidden test. During training the agent also needs credit for useful edits within incomplete attempts.",
+        "goal": "Train a coding agent to maximize the chance of passing every required test.",
+        "stages": [
+          "Repository and issue",
+          "Agent edits",
+          "Final patch",
+          "Hidden tests"
+        ],
+        "criterion": "Binary reward",
+        "passed": "All tests pass",
+        "failed": "Any test fails",
+        "feedback": "Credit during training",
+        "patchCredit": "Rank incomplete patches by progress.",
+        "editCredit": "Credit useful edits even after a regression."
       }
     }
   },
@@ -1065,6 +1114,51 @@
       "narrationIds": [
         "ending--step-scope--n0"
       ]
+    },
+    "problem--step-task": {
+      "id": "problem--step-task",
+      "sectionId": "p-problem",
+      "title": "Define the repair task",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "task"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-task--n0"
+      ]
+    },
+    "problem--step-success": {
+      "id": "problem--step-success",
+      "sectionId": "p-problem",
+      "title": "Define success on an issue",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "success"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-success--n0"
+      ]
+    },
+    "problem--step-credit": {
+      "id": "problem--step-credit",
+      "sectionId": "p-problem",
+      "title": "Identify the missing training signal",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "credit"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-credit--n0"
+      ]
     }
   },
   "narrations": {
@@ -1127,7 +1221,7 @@
       "content": [
         {
           "type": "text",
-          "text": "How common is that imbalance? In R2E-Gym, one in ten parameterized test families repeats a check at least ten times."
+          "text": "A natural first attempt is to reward the fraction of tests passed. How often does that count one behavior many times? In R2E-Gym, one in ten parameterized families contains at least ten tests."
         }
       ]
     },
@@ -1443,6 +1537,33 @@
         {
           "type": "text",
           "text": "The experiments cover Python. Remember the two repairs. In pandas, count repeated behavior once. In NumPy, keep credit for the fix that worked before the next edit broke it."
+        }
+      ]
+    },
+    "problem--step-task--n0": {
+      "id": "problem--step-task--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The pandas example illustrates a general task. Given an issue and a repository, the agent edits code and submits a patch. We want to maximize the probability that it passes every required hidden test."
+        }
+      ]
+    },
+    "problem--step-success--n0": {
+      "id": "problem--step-success--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A complete fix earns one. Even a single failure gives zero. When every attempt fails, the binary reward gives the agent no way to tell which patch came closer."
+        }
+      ]
+    },
+    "problem--step-credit--n0": {
+      "id": "problem--step-credit--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The research problem is how to use test outcomes to train the agent. We need to compare incomplete patches and give credit to individual edits that helped, even if a later edit undid the fix."
         }
       ]
     }
@@ -2306,6 +2427,115 @@
                 {
                   "type": "text",
                   "value": "Adding balanced scores raises pass@1 by 1.20 points on Verified and 3.34 on Pro. Adding snapshots raises it by another 2.47 and 0.28 points respectively. Both evaluations cover Python projects."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "problem--definition": {
+      "id": "problem--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/problem.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "criterion": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "string"
+          },
+          "failed": {
+            "type": "string"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "patchCredit": {
+            "type": "string"
+          },
+          "editCredit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt",
+          "goal",
+          "stages",
+          "criterion",
+          "passed",
+          "failed",
+          "feedback",
+          "patchCredit",
+          "editCredit"
+        ]
+      },
+      "states": [
+        {
+          "id": "task",
+          "title": "Define the repair task"
+        },
+        {
+          "id": "success",
+          "title": "Define success on an issue"
+        },
+        {
+          "id": "credit",
+          "title": "Identify the missing training signal"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A coding agent receives a repository and an issue, edits the code and submits a patch. Success requires passing every hidden test. During training the agent also needs credit for useful edits within incomplete attempts."
                 }
               ]
             }
