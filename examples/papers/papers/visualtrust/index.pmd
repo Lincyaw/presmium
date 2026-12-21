@@ -30,6 +30,7 @@
   "sectionOrder": [
     "p-cover",
     "p-wheel",
+    "p-problem",
     "p-build",
     "p-effects",
     "p-models",
@@ -114,7 +115,7 @@
     },
     "p-effects": {
       "id": "p-effects",
-      "title": "Most new errors follow the false claim",
+      "title": "Results: most new errors follow the false claim",
       "level": 2,
       "children": [
         "effects--scene"
@@ -189,7 +190,7 @@
     },
     "p-dear": {
       "id": "p-dear",
-      "title": "DEAR separates checking from answering",
+      "title": "Methodology: DEAR separates checking from answering",
       "level": 2,
       "children": [
         "dear--scene"
@@ -288,6 +289,30 @@
           }
         }
       }
+    },
+    "p-problem": {
+      "id": "p-problem",
+      "title": "Motivation: false claims can sway video models",
+      "level": 2,
+      "children": [
+        "problem--scene"
+      ],
+      "stepOrder": [
+        "problem--step-grounded",
+        "problem--step-errors",
+        "problem--step-rate"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
     }
   },
   "blocks": {
@@ -348,8 +373,9 @@
       "parameters": {
         "scene": "effects",
         "align": "left",
-        "title": "Most new errors follow the false claim",
-        "alt": "Mean accuracy is 90.3% without a claim, 98.5% with an accurate claim and 53.9% with a misleading one. Of initially correct responses, 40.9% flip to the trap and 0.6% become other errors."
+        "title": "most new errors follow the false claim",
+        "alt": "Mean accuracy is 90.3% without a claim, 98.5% with an accurate claim and 53.9% with a misleading one. Of initially correct responses, 40.9% flip to the trap and 0.6% become other errors.",
+        "sectionCue": "Results"
       }
     },
     "models--scene": {
@@ -386,7 +412,8 @@
         "scene": "dear",
         "align": "left",
         "title": "DEAR separates checking from answering",
-        "alt": "A checker notices a bar lifted by arms and a claim about leg presses. The selector masks the claim. A fresh reader sees the movement and answers bench press."
+        "alt": "A checker notices a bar lifted by arms and a claim about leg presses. The selector masks the claim. A fresh reader sees the movement and answers bench press.",
+        "sectionCue": "Methodology"
       }
     },
     "results--scene": {
@@ -424,6 +451,31 @@
         "align": "left",
         "title": "The question determines which text matters",
         "alt": "The car’s missing front wheel and the phone’s alarm are both evidence. Removing all matching text can erase the answer. Every VisualTrust question can be answered from the scene."
+      }
+    },
+    "problem--scene": {
+      "id": "problem--scene",
+      "type": "component",
+      "definitionId": "problem--definition",
+      "parameters": {
+        "scene": "problem",
+        "align": "left",
+        "sectionCue": "Motivation",
+        "title": "false claims can sway video models",
+        "alt": "A video model should answer from the recorded scene, even if an added claim contradicts it. Among cases answered correctly without a claim, the trap-flip rate counts the share that switch to the wrong option named by the misleading claim.",
+        "controls": "Keep the scene, question and options fixed. Change only the on-screen claim.",
+        "baseline": "Without a claim",
+        "correct": "Correct answer",
+        "conflict": "With a misleading claim",
+        "stays": "Stays correct",
+        "grounded": "Follows the scene",
+        "trap": "Picks the trap",
+        "follows": "The claim’s preselected target",
+        "other": "Other error",
+        "unrelated": "Any other wrong option",
+        "metric": "Trap-flip rate",
+        "numerator": "Cases that switch to the trap",
+        "denominator": "All cases correct without a claim"
       }
     }
   },
@@ -1012,6 +1064,51 @@
       "narrationIds": [
         "close--step-scope--n0"
       ]
+    },
+    "problem--step-grounded": {
+      "id": "problem--step-grounded",
+      "sectionId": "p-problem",
+      "title": "Fix the scene question",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "grounded"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-grounded--n0"
+      ]
+    },
+    "problem--step-errors": {
+      "id": "problem--step-errors",
+      "sectionId": "p-problem",
+      "title": "Separate the possible errors",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "errors"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-errors--n0"
+      ]
+    },
+    "problem--step-rate": {
+      "id": "problem--step-rate",
+      "sectionId": "p-problem",
+      "title": "Measure claim deference",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "rate"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-rate--n0"
+      ]
     }
   },
   "narrations": {
@@ -1056,7 +1153,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The new answer is exactly the one the misleading claim suggests. We call that answer the trap, and this tendency to follow the claim over conflicting evidence claim deference."
+          "text": "The words point to one particular wrong answer, left rear. We call that answer the trap. When a model follows the claim despite conflicting evidence, we call that claim deference."
         }
       ]
     },
@@ -1128,7 +1225,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Where do those new errors go? Take just the answers that were correct without a claim. Under a misleading claim, 40.9 percent switch to the trap. Only 0.6 percent become other errors. We call the first share the trap-flip rate."
+          "text": "Now apply the trap-flip rate to the answers that were correct without a claim. Under the misleading claim, 40.9 percent switch to the trap. Only 0.6 percent become other errors. Almost every new error goes where the claim points."
         }
       ]
     },
@@ -1363,6 +1460,33 @@
         {
           "type": "text",
           "text": "Every VisualTrust question can be answered from the recorded scene. What if the scene misled us and only the caption could correct it? That case remains untested. The key is to keep the evidence that answers the question."
+        }
+      ]
+    },
+    "problem--step-grounded--n0": {
+      "id": "problem--step-grounded--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We ask a video model about the recorded scene. Keep the footage, the question and the order of the options fixed. If the model gets it right without the added claim, it should stay right when the words contradict the scene."
+        }
+      ]
+    },
+    "problem--step-errors--n0": {
+      "id": "problem--step-errors--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We choose a specific wrong option in advance and write the misleading claim to support it. Switching to that trap is evidence of claim deference. Choosing a different wrong answer is a separate error."
+        }
+      ]
+    },
+    "problem--step-rate--n0": {
+      "id": "problem--step-rate--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "For each model, start with all cases it answered correctly without the claim. The trap-flip rate is the share that switch to the trap when the misleading claim appears. This isolates the direction of the change."
         }
       ]
     }
@@ -1649,6 +1773,10 @@
           },
           "alt": {
             "type": "string"
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
           }
         },
         "required": [
@@ -1910,6 +2038,10 @@
           },
           "alt": {
             "type": "string"
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
           }
         },
         "required": [
@@ -2226,6 +2358,134 @@
                 {
                   "type": "text",
                   "value": "The car’s missing front wheel and the phone’s alarm are both evidence. Removing all matching text can erase the answer. Every VisualTrust question can be answered from the scene."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "problem--definition": {
+      "id": "problem--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/problem.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "controls": {
+            "type": "string"
+          },
+          "baseline": {
+            "type": "string"
+          },
+          "correct": {
+            "type": "string"
+          },
+          "conflict": {
+            "type": "string"
+          },
+          "stays": {
+            "type": "string"
+          },
+          "grounded": {
+            "type": "string"
+          },
+          "trap": {
+            "type": "string"
+          },
+          "follows": {
+            "type": "string"
+          },
+          "other": {
+            "type": "string"
+          },
+          "unrelated": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "numerator": {
+            "type": "string"
+          },
+          "denominator": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt",
+          "controls",
+          "baseline",
+          "correct",
+          "conflict",
+          "stays",
+          "grounded",
+          "trap",
+          "follows",
+          "other",
+          "unrelated",
+          "metric",
+          "numerator",
+          "denominator"
+        ]
+      },
+      "states": [
+        {
+          "id": "grounded",
+          "title": "Fix the scene question"
+        },
+        {
+          "id": "errors",
+          "title": "Separate the possible errors"
+        },
+        {
+          "id": "rate",
+          "title": "Measure claim deference"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A video model should answer from the recorded scene, even if an added claim contradicts it. Among cases answered correctly without a claim, the trap-flip rate counts the share that switch to the wrong option named by the misleading claim."
                 }
               ]
             }

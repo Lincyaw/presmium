@@ -30,6 +30,7 @@
   "sectionOrder": [
     "p-cover",
     "p-opening",
+    "p-problem",
     "p-tests",
     "p-task",
     "p-gate",
@@ -44,7 +45,7 @@
   "sections": {
     "p-results": {
       "id": "p-results",
-      "title": "Detection rates can hide false alarms",
+      "title": "Results: detection rates can hide false alarms",
       "level": 2,
       "children": [
         "results--scene"
@@ -144,7 +145,7 @@
     },
     "p-task": {
       "id": "p-task",
-      "title": "Agents generate inputs and check results",
+      "title": "Methodology: agents generate inputs and check results",
       "level": 2,
       "children": [
         "task--scene"
@@ -337,6 +338,30 @@
           }
         }
       }
+    },
+    "p-problem": {
+      "id": "p-problem",
+      "title": "Motivation: the reference code can be wrong",
+      "level": 2,
+      "children": [
+        "problem--scene"
+      ],
+      "stepOrder": [
+        "problem--step-brief",
+        "problem--step-valid",
+        "problem--step-violation"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
     }
   },
   "blocks": {
@@ -347,8 +372,9 @@
       "parameters": {
         "scene": "results",
         "align": "left",
-        "title": "Detection rates can hide false alarms",
-        "alt": "Faithfulness ranges from 42.3% to 62.9%, below detection by 11.3 to 25.4 points. GPT-5.6-sol detects 81.8% but is faithful on 61.9%. GLM-5.3 reaches 62.9% with fewer false alarms."
+        "title": "detection rates can hide false alarms",
+        "alt": "Faithfulness ranges from 42.3% to 62.9%, below detection by 11.3 to 25.4 points. GPT-5.6-sol detects 81.8% but is faithful on 61.9%. GLM-5.3 reaches 62.9% with fewer false alarms.",
+        "sectionCue": "Results"
       }
     },
     "gate--scene": {
@@ -395,8 +421,9 @@
       "parameters": {
         "scene": "task",
         "align": "left",
-        "title": "Agents generate inputs and check results",
-        "alt": "The agent receives one requirement, a repository and a reference of unknown correctness. A scenario generator supplies arguments. The same checks apply even to a new input like 2.5."
+        "title": "agents generate inputs and check results",
+        "alt": "The agent receives one requirement, a repository and a reference of unknown correctness. A scenario generator supplies arguments. The same checks apply even to a new input like 2.5.",
+        "sectionCue": "Methodology"
       }
     },
     "bench--scene": {
@@ -490,6 +517,29 @@
           "University of Ottawa"
         ],
         "alt": "A single written rule branches into three code paths inside a pair of braces. The check accepts two different valid implementations and rejects the one that breaks the rule."
+      }
+    },
+    "problem--scene": {
+      "id": "problem--scene",
+      "type": "component",
+      "definitionId": "problem--definition",
+      "parameters": {
+        "scene": "problem",
+        "align": "left",
+        "sectionCue": "Motivation",
+        "title": "the reference code can be wrong",
+        "alt": "Given a written rule, a repository and an unverified reference, a coding agent generates inputs and writes executable checks. Different code paths can both satisfy the rule. A check must accept both and reject a path that breaks it.",
+        "rule": "Written specification",
+        "authority": "Required behavior",
+        "repository": "Repository and reference",
+        "reference": "Any path could be the reference",
+        "agent": "The coding agent",
+        "output": "Generates inputs and writes checks",
+        "versions": "Implementation paths",
+        "verdict": "Verdict",
+        "accept": "Accept",
+        "reject": "Reject",
+        "criterion": "Checks must accept every valid version and reject every violation"
       }
     }
   },
@@ -1153,6 +1203,51 @@
       "narrationIds": [
         "cover--step-title--n0"
       ]
+    },
+    "problem--step-brief": {
+      "id": "problem--step-brief",
+      "sectionId": "p-problem",
+      "title": "Define the agent’s task",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "brief"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-brief--n0"
+      ]
+    },
+    "problem--step-valid": {
+      "id": "problem--step-valid",
+      "sectionId": "p-problem",
+      "title": "Accept every valid implementation",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "valid"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-valid--n0"
+      ]
+    },
+    "problem--step-violation": {
+      "id": "problem--step-violation",
+      "sectionId": "p-problem",
+      "title": "Reject every violation",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "violation"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-violation--n0"
+      ]
     }
   },
   "narrations": {
@@ -1242,7 +1337,7 @@
       "content": [
         {
           "type": "text",
-          "text": "What does the agent need to build? Given a rule, the repository and a reference implementation, it writes a validation harness. One function generates inputs. Another checks how the code behaves on each input."
+          "text": "How can an agent check the same rule on many inputs? It writes a validation harness with two parts. One function generates the inputs. Another checks the behavior on any input it receives."
         }
       ]
     },
@@ -1551,6 +1646,33 @@
           "text": "One written rule can allow many implementations. Can an agent write a check that accepts each valid version and catches the one that breaks the rule? Let’s try it on a real Python library."
         }
       ]
+    },
+    "problem--step-brief--n0": {
+      "id": "problem--step-brief--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The agent gets one written rule and a repository. Any of these three versions could be the reference it sees. The agent must generate test inputs and write executable checks, even if that reference is wrong."
+        }
+      ]
+    },
+    "problem--step-valid--n0": {
+      "id": "problem--step-valid--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The circles mark the behavior the rule requires. Two versions can reach it by different paths. A faithful check accepts both, even if one does something the reference never does."
+        }
+      ]
+    },
+    "problem--step-violation--n0": {
+      "id": "problem--step-violation--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The third path misses the required behavior. The same check must reject it. The hard part is telling what the rule requires from what the reference just happens to do."
+        }
+      ]
     }
   },
   "assets": {},
@@ -1584,6 +1706,10 @@
           },
           "alt": {
             "type": "string"
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
           }
         },
         "required": [
@@ -1927,6 +2053,10 @@
           },
           "alt": {
             "type": "string"
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
           }
         },
         "required": [
@@ -2531,6 +2661,126 @@
                 {
                   "type": "text",
                   "value": "SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses from Natural Language Specifications? Zhiqing Zhong, Mingyu Chen, Aoyang Fang, Yuzhong Zhang, Haoye Tian, Lionel Briand, Boxi Yu, Pinjia He. The Chinese University of Hong Kong, Shenzhen. Aalto University. Lero, the Research Ireland Centre for Software. University of Limerick. University of Ottawa. A single written rule branches into three code paths inside a pair of braces. The check accepts two different valid implementations and rejects the one that breaks the rule."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "problem--definition": {
+      "id": "problem--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/problem.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
+          },
+          "title": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "authority": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "agent": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "versions": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "accept": {
+            "type": "string"
+          },
+          "reject": {
+            "type": "string"
+          },
+          "criterion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "alt",
+          "rule",
+          "authority",
+          "repository",
+          "reference",
+          "agent",
+          "output",
+          "versions",
+          "verdict",
+          "accept",
+          "reject",
+          "criterion"
+        ]
+      },
+      "states": [
+        {
+          "id": "brief",
+          "title": "Define the agent’s task"
+        },
+        {
+          "id": "valid",
+          "title": "Accept every valid implementation"
+        },
+        {
+          "id": "violation",
+          "title": "Reject every violation"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Given a written rule, a repository and an unverified reference, a coding agent generates inputs and writes executable checks. Different code paths can both satisfy the rule. A check must accept both and reject a path that breaks it."
                 }
               ]
             }

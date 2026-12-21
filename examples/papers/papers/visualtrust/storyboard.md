@@ -10,7 +10,7 @@ A model may read every word accurately and still choose a false answer. The view
 
 ## C. Argument
 
-Changing a caption moves answers toward a specific alternative. Matched inputs establish that direction. A separate checker and a reader with restricted evidence can recover much of the accuracy.
+Changing a caption moves answers toward a specific alternative. After the wheel example, define the task on any question about a recorded scene. Trace the originally correct answer to three possible destinations, then use that same group as the denominator. Matched inputs establish the direction of the change. A separate checker and a reader with restricted evidence can recover much of the accuracy.
 
 ## D. Story
 
@@ -35,6 +35,9 @@ Every row is a presenter stop. Its voice cue is the start of a single 440 ms see
 | wheel | Add a true claim | Keep the photo registered. Introduce the accurate caption and its answer. |
 | wheel | Change the wheel named on screen | Change the caption at the same location and follow the answer to the trap. |
 | wheel | Name the error | Connect the two answers and name claim deference. |
+| problem | Fix the scene question | Carry the correct answer from the opening into a comparison with a misleading claim. A grounded answer stays correct. |
+| problem | Separate the possible errors | Branch from the same correct answer to the preselected trap and to other wrong options. |
+| problem | Measure claim deference | Trace the change to the trap and show its count over all cases correct without the claim. |
 | build | Track the ball | Read three moments in order, marking the ball before and after occlusion. |
 | build | Choose both answers first | Keep the filmstrip. Fix the two answer roles before writing text. |
 | build | Edit one fact | Extend the base to two matched sentences. Highlight only the pivot. |
@@ -79,7 +82,7 @@ Every row is a presenter stop. Its voice cue is the start of a single 440 ms see
 
 ## I. Scene contract
 
-Each scene owns one diagram. The left-aligned title changes with the decisive evidence in the car, alarm and report examples. Put sample sizes beside the measurements. All share the same type, colors and timing in `scenes/paper.ts`. Reserve the lower 12% for captions and keep attribution and editorial notes off the canvas. Inspect direct and reverse arrivals, intermediate frames and both color schemes before handoff.
+Each scene owns one diagram. The left-aligned title changes with the decisive evidence in the car, alarm and report examples. Put sample sizes beside the measurements. All share the same type, colors and timing in `scenes/paper.ts`. Use inline cues at three turns. Motivation follows the wheel example, Results introduces the model comparison and Methodology introduces DEAR after the diagnosis. Keep the top 88% for content, a 2% gap and the bottom 10% for captions. Keep attribution and editorial notes off the canvas. Inspect direct and reverse arrivals, intermediate frames and both color schemes before handoff.
 
 ## J. Review
 
