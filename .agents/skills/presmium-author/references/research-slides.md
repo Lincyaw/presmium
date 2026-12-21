@@ -4,20 +4,40 @@ Use this guide for a paper, thesis or conference talk advanced by a presenter. F
 
 Deliver an editable `index.pmd`, its scene files and assets, and a working preview. Keep the reasoning behind the design in `storyboard.md`. Only produce requested deliverables. A paper link supplied for slides does not trigger voice synthesis, an export or a publication workflow.
 
-## 1. Identify the audience and the problem
+## 1. Extract the research argument before planning slides
 
-Write down what the audience knows, the first inference they might miss, and what they should be able to explain at the end. Read the paper, including the appendix, for one case they can inspect without knowing the method. Use the brief and existing work before asking for missing information. If the author wants to discuss the plan, stop at that point. When asked to make the slides, choose and review the plan internally.
+Identify the audience, what they already know, the first inference they might miss and what they should remember. Use the brief and existing work before asking for missing information. If the author wants to discuss the plan, stop after planning. When asked to make the slides, review the plan internally.
 
-Draft the final headings as an argument. Check where the audience will learn each part.
+Read the abstract and introduction for the authors' claims. Check them against the task definition, prior work, method overview, original figures, experiments, ablations, limitations and relevant appendices. Before choosing an example, heading, template or animation, fill in the following at the start of `storyboard.md`. Use short answers in your own words and keep source locations here for verification. Decide where to place slide breaks later.
 
-- **Opening and motivation.** Show a concrete failure, observation or current practice and its consequence. In CodeLift, one patch passes more tests while breaking an existing function.
-- **Formal problem definition.** Immediately after the opening, give the research problem its own slide. Define the general task before further examples, prior work, methods or results.
-- **Background and prior evidence.** Explain what the current approach measures, what earlier work found and what remains unresolved. Keep just the context needed to appreciate the design decision.
-- **Method.** Show which object changes, which rule changes it and how to check the result. Introduce the object before giving it a technical name.
-- **Experiments.** Identify the comparison, population, metric, denominator and conditions. Let the audience inspect the evidence and how it answers the original problem. Check the actual numbers against the paper.
-- **Conclusion.** Finish with a slide that connects the problem, approach, principal finding and outlook.
+| Extract | What to record |
+|---|---|
+| Problem and stakes | Who faces the problem, what they are given, what counts as success and why the outcome matters |
+| Current practice | How the relevant baseline works, what it achieves and where it fails |
+| Challenges | For each central obstacle, its name in the paper, cause, consequence and the observation or argument that establishes it |
+| Insight and contribution | What the authors noticed and how it changes the approach. Complete “X is a … that … by …” in language the audience understands |
+| Whole approach | Input, named parts, each part's responsibility, what passes between them and the resulting output |
+| Evidence and scope | What would test each claim, what was compared, the finding under those conditions, its limits and the open question |
 
-Keep the cover, opening and problem definition distinct. Combine related reasoning steps within each subsequent argument. Give each complete argument the steps it needs. Keep the same case while tracing a mechanism. Switch cases between sections when a different one makes the next inference easier. Introduce the new context briefly. A tutorial can use its own construction as the main example and other papers for individual techniques.
+For each challenge, trace **cause → consequence → design response → supporting evidence**. A design choice can address several challenges. Record gaps in the evidence and distinguish your interpretation from the authors' claims. Preserve the paper's distinctions without inventing a taxonomy. For an empirical study, explain how the population, comparison and measurement answer the question. For a benchmark, explain what it tests, how cases are built and how performance is assessed.
+
+### Build the first half around understanding
+
+Write a short spoken summary from the answers above. It should explain why the problem matters, why it is difficult, what the authors contributed and what the evidence supports. If it depends on a particular example or a calculation, explain the general idea first. Use that summary to plan the talk top down. Budget by speaking time and the effort of following each reveal. A single slide with many calculations can consume most of a short talk.
+
+1. **Opening and problem.** After the cover, use one brief observation, case or description of current practice to establish the stakes. Follow it immediately with a [dedicated problem slide](#from-the-opening-to-the-formal-problem).
+2. **Challenges.** Give this section a visible place between the problem and the solution. Establish the relevant baseline and prior findings. Name each central obstacle on screen, show why it arises and explain what goes wrong. End with the obstacles visible together so the audience can distinguish them. A case can illustrate a failure. The paper's analysis establishes how general it is.
+3. **Insight and overview.** Explain what the diagnosis suggests doing differently. State what the contribution is in one readable sentence on screen. Show the whole approach with the named parts, their jobs and how they connect. Point each part back to the problem it addresses. Say what improvement the audience should look for in the evaluation.
+
+By the midpoint, the audience should be able to explain the work even if the talk ends there. Run the [first-half check](#5-review-as-a-first-time-viewer) on the plan and again on the rendered talk. These are reasoning steps. Combine related ones on a canvas when that helps, and avoid empty section dividers.
+
+### Choose the details that earn their time
+
+Keep a detail in the main talk if it explains a consequential design choice, makes the new idea intelligible or lets the audience judge a claim. With limited time, move calculation walkthroughs, secondary variants and implementation settings to the notes or omit them first. Protect the diagnosis, the whole approach and decisive evidence. For specialists, go deeper where the novelty depends on the details.
+
+Introduce each method example by locating it in the overview. Trace one input through the relevant part, then return to the whole and show what changed. Keep the case while tracing a dependency. Switch cases between sections when a different one makes the next inference easier. A tutorial can use its own construction as the main example.
+
+Organize experiments by the claims they test. Show the comparison, population, metric, denominator and conditions. Check the numbers against the paper. Separate evidence for the overall outcome from evidence about why a particular choice helped. Return to the original task when interpreting the result, then [close the argument](#close-the-argument).
 
 ### From the opening to the formal problem
 
@@ -25,9 +45,26 @@ Read the paper's task definition, introduction and preliminaries. Preserve the s
 
 Carry a familiar object from the opening into a general diagram. Name the subject, the given information and constraints, the desired outcome, and how success is judged. State the unresolved part the paper studies in one readable sentence. For empirical research, identify the population, the comparison and the observable outcome. Use notation only when it helps the audience. An empty section divider or a heading like “Problem Definition” leaves the task unstated.
 
-In [CodeLift's worked example](#4-reuse-the-closest-example) the two pandas patches become possible attempts at a repository issue. The goal is to maximize the probability of passing every required test. Both incomplete attempts score zero under the binary rule. The training problem is to derive credit for useful patches and individual edits from test outcomes. Keep the evaluation criterion visible while introducing the training objective. Later slides can now explain which part of the problem each mechanism addresses.
-
 Before continuing, hide the opening example. A reader should still be able to restate what the paper studies, what counts as success, and why the task remains open. Return to this definition when interpreting the experiments.
+
+### Worked plan for CodeLift
+
+**Problem.** An agent tries to repair a repository issue. Success requires passing every required test. Two incomplete patches both score zero under binary feedback. Training needs a way to reward useful progress, including useful edits within a failed attempt. The fraction of tests passed gives partial credit but counts every test equally.
+
+**Challenges.** Use the paper's three cumulative distributions on R2E-Gym in Figure 2. Read each curve with the audience, then bring the observations together under “Three imbalances distort pass-rate rewards”.
+
+| Challenge | What the curve shows | Why it matters |
+|---|---|---|
+| Multiplicity imbalance | Test families vary widely in size | Many checks of one behavior can outweigh several other behaviors |
+| Progress–regression imbalance | Tests for the requested fix are often far fewer than checks that already pass | Penalties for breaking existing behavior can outweigh the reward for progress |
+| Difficulty imbalance | Most tests pass on most sampled patches | A high score can hide failure on the hard tests |
+
+**Insight and overview.** Outcomes across sampled patches reveal which tests behave alike and which remain difficult. CodeLift is a reinforcement learning method for coding agents that turns test outcomes into adaptive rewards for patches and intermediate edits. Show the two parts together before displaying a test matrix.
+
+- **Behavior Balancing** groups tests and patches with matching outcomes and weights test groups by current difficulty. This scoring rule addresses all three imbalances.
+- **Snapshot Slicing** applies that same rule at intermediate checkpoints to credit useful edits even when a later edit undoes them. This answers the separate question of when to assign credit.
+
+**Evidence.** Among final patches that changed code, the ratio of mean regression penalty to mean progress reward fell from 3.71 with raw pass rate to 1.08 with CodeLift. This tests the balance of incentives. Use the task results to establish success on repository issues and the ablation to assess each component's contribution.
 
 ### Explain unfamiliar terms at first use
 
@@ -47,17 +84,19 @@ In VisualTrust, the missing wheel recalls the problem. The masked exercise video
 
 Add a brief academic cue at the start of a title when it helps a reader notice the shift from an opening case to the purpose of the research, from a diagnosis to the method, or from the method to its evaluation. Choose a term that describes the role of that specific slide. Use `Background` for necessary context and `Motivation` for the reason to pursue the work. Keep the cue inline with the claim, at the same baseline and size. An internal colon separates them. Keep the title free of terminal punctuation.
 
-In CodeLift, three turns use these headings.
+Possible headings at different turns in the CodeLift plan include the following.
 
 - Motivation: training needs a reward for partial progress
-- Methodology: CodeLift groups matching outcomes
-- Results: CodeLift leads at every attempt budget
+- Methodology: CodeLift rewards patches and intermediate edits
+- Results: CodeLift improves solve rates across attempt budgets
 
 The other pages use plain headings. Do not repeat a prefix down a section or add a prefix on every slide. Keep a cue fixed if the claim changes in place. Check the whole title strip in sequence. Remove any cue that adds no orientation, crowds the venue or forces smaller supporting text. The paper kit accepts an optional `sectionCue` without a colon and a separate `title` for the statement.
 
 ## 2. Design the components before the pages
 
-First inventory the paper's recurring entities, their states and the operations that connect them. Sketch an icon or small drawing for each important entity and redraw the core mechanism using those parts. Test the smallest meaningful feature at its final size. Use original evidence such as a photograph, an observed defect or a video frame when the viewer needs to inspect the actual observation.
+Once the argument is clear, inventory the paper's recurring entities, their states and the operations that connect them. Sketch an icon or small drawing for each important entity and redraw the core mechanism using those parts. Test the smallest meaningful feature at its final size. Use original evidence such as a photograph, an observed defect or a video frame when the viewer needs to inspect the actual observation.
+
+Prefer the original figure when its shape, scale, tails or comparisons carry the argument. Enlarge relevant panels or redraw faithfully from verified data, preserving axes, units, encodings and reference points. In CodeLift, three isolated percentages discard the distribution shapes that explain the challenges. Keep the curves and highlight the relevant regions.
 
 - Share the shapes, chart scales, palette, type scale, highlights and data across scenes. Keep paper-specific details in the paper's own modules. Make reusable variants accept labels, roles and values through parameters.
 - Derive a palette from the subject and figures. Give each color a stable meaning and a second cue such as shape, text or line style. Check light and dark backgrounds. A previous talk's blue accent carries no special status.
@@ -70,6 +109,8 @@ Use [the presentation writing rules](writing.md#5-the-presentation-version) and 
 
 | Reading task | Layout and action | What remains visible |
 |---|---|---|
+| Diagnose the challenges | Establish the baseline, then connect each observation to a named obstacle and its consequence. | The distinct reasons the baseline falls short |
+| Understand the contribution | Show the full diagram. Trace the input through the named parts and explain the handoff. | A one-sentence definition and the complete path to the output |
 | Understand an example | Put the drawing on the left and a short explanation at the right when useful. Move the focus to the relevant detail. | The example and why it matters |
 | Trace a process | Show the whole path, inspect each stage, then restore the whole with its result. | The input, rule, path and output |
 | Explain a design choice | Show a good and bad example together only when the contrast teaches the choice. Mark the consequence of each. | The reason for the better choice |
@@ -91,9 +132,20 @@ In the Presmium repository read `examples/papers/materials/README.md` and the re
 | VisualTrust | `visualtrust/scenes/wheel.ts`, `dear.ts` | Hold visual evidence still while changing a caption, then trace the corrective method |
 | CodeLift | `codelift/scenes/problem.ts`, `matrix.ts`, `ranking.ts`, `snapshot.ts` | Define the task, merge equivalent checks, rescore the same patches and recover an earlier fix |
 
-The examples live in the repository. In a standalone project use its own components and the bundled [gallery index](../../presmium-animate/references/gallery-index.md). Keep the paper's facts, terminology and visual choices independent of the example.
+Reuse individual scenes for their visual operations. Derive the order and coverage of the talk from the current paper. The [CodeLift plan](#worked-plan-for-codelift) illustrates how to organize the argument around those scenes. In a standalone project use its own components and the bundled [gallery index](../../presmium-animate/references/gallery-index.md).
 
 ## 5. Review as a first-time viewer
+
+**Check coverage against the paper.** Match each central challenge and contribution to its first visible explanation and to the evidence that supports it. Check the paper's overview against the talk's overview. If a named part appears only in a late ablation, or its purpose exists only in notes, repair the opening sequence before polishing individual scenes.
+
+**Check understanding by the midpoint.** Read just the planned headings through the overview and try to answer the questions below. On the rendered talk, stop at the overview before the first detailed walkthrough, or at the midpoint of speaking time if earlier. Give a fresh reader only the opening through that stop, without the paper, notes, later slides or hints about the expected answer. Ask for a 30-second explanation in their own words. Check it against these questions after they answer.
+
+- What is the task, why does it matter and what counts as success?
+- Where does the current approach fail? Can the reader distinguish the central challenges and their consequences?
+- What did the authors contribute? Can the reader define it in one sentence, explain the roles of its parts and say how they work together?
+- What evidence would show that the proposed response worked?
+
+If the reader recalls cases or calculations but misses the research contribution, revise the diagnosis and overview, shorten the detour and repeat the check. A clear conclusion cannot repair a missing introduction. Then review the full talk.
 
 1. Compare the draft with **every applicable instruction from the conversation**. Later corrections supersede earlier preferences. Record where each constraint was verified or what remains unresolved. Give collaborators the same list.
 2. Read each final frame with captions and narration off. A viewer should be able to name the problem, identify the evidence, and explain why it supports the title. Fix empty finishes, unsupported jumps and overlarge or unreadable figures. Keep short explanations close to the evidence.

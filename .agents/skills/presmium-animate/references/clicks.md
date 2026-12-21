@@ -2,6 +2,14 @@
 
 Use these rules for speaker-controlled presentations, including academic talks, tutorials and slides that also have speaker notes. The speaker controls reading time. A narrated film has a separate [timeline](timeline.md). Use [research slides](../../presmium-author/references/research-slides.md) for the paper workflow.
 
+## Plan research scenes from the argument
+
+Start with the [paper's challenges and contribution](../../presmium-author/references/research-slides.md#build-the-first-half-around-understanding). Decide what viewers should understand at each stop before browsing the gallery. Keep the evidence for the problem and the whole approach early enough to explain the paper by the midpoint.
+
+- **Challenges.** Show the baseline, then reveal each obstacle with its evidence and consequence. When a distribution matters, keep the original scales and curves. Move the focus to the relevant region and leave each finding visible for the comparison.
+- **Overview.** Start with the full path from input to outcome. Highlight each named part with its job and show what it passes on. Restore the whole path with a one-sentence definition of the contribution. A viewer should understand it without watching the detailed scenes.
+- **Detail.** Carry a part from that overview into a worked example and bring the result back to the same place. In the [CodeLift plan](../../presmium-author/references/research-slides.md#worked-plan-for-codelift), establish both parts before animating a matrix inside Behavior Balancing. If the matrix adds little for this audience, show how the score changes and move on.
+
 ## One action per click
 
 - Start from a readable state. Show the object and the context needed to interpret it. Add one meaningful block or perform one operation on each advance. Hold the completed state until the next advance.
@@ -57,6 +65,8 @@ For linked charts, compute all views from the same rows, use common units and ke
 In 3D, project points, bounds, labels and focus with the same camera and viewport. Account for display scaling once. Keep points inside the intended volume. A return to a flat view must remove every spatial mark, including any separately rendered canvas. Inspect the fallback when WebGL is unavailable.
 
 ## Review the actual slides
+
+For research talks, do the [first-half check](../../presmium-author/references/research-slides.md#5-review-as-a-first-time-viewer) before showing the reader the later walkthroughs or conclusion. Check that a long sequence of clicks has not delayed the overview past the midpoint.
 
 1. Inspect the first and final stop of every slide with captions off. The first establishes context. The last keeps the answer, evidence and enough explanation to read alone. Verify that no adjacent slides repeat the layout or the animation pattern.
 2. Check each operation at the start, midpoint and end. For a 440 ms state, use `run capture/slides` with direct arrival and `at: [0, 220, 440]` when the capture uses the same clock. If nominal and playback lengths differ, sample the actual capture clock and verify the click duration in the live viewer. Inspect joins, clipping and reading order.

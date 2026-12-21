@@ -9,7 +9,7 @@ A long piece (many pages, dozens of steps) splits cleanly between **one coordina
 Maintain one root `storyboard.md` that every agent reads before starting and after every update. Write sections A–G before dispatching pages; append section H after each review round (section 6).
 
 - **A. Brief.** Delivery mode, audience, prior knowledge, verbatim numbered author requirements (later corrections take priority) and opening structure.
-- **B. Claim.** Thesis and ordered chain of page claims; final headings alone must read as a logical abstract.
+- **B. Claim.** For research talks, the coordinator first [extracts the argument](../../presmium-author/references/research-slides.md#1-extract-the-research-argument-before-planning-slides) from the paper. Map the challenges to the insight, the roles of the parts and the evidence. Check coverage against the paper before choosing cases or assigning scenes. Then write the thesis and ordered page claims. Final headings alone must read as a logical abstract.
 - **C. Central picture & running example.** Recurring objects, visual meanings, shared coordinate/data owner and verified numbers (mark any illustrative local data once in narration/text).
 - **D. Names, colours & space.**
   - *Term table*: one canonical name per concept, banned synonyms/calques, introducing page/step and one-sentence definition (follow [Writing](../../presmium-author/references/writing.md), section 2). Separate confusable roles by name, colour and icon.
@@ -66,6 +66,8 @@ Use a **fresh agent** (new reviewer every round) that took no part in creation a
 1. Capture all resting frames with `run capture/overview` (`steps: 'all'`, `captions: false`, `images: false`, `retain: true`) and pass only the exact files listed in `capture.manifestFile` plus its `narration.md`. Never glob a mixed scratch folder.
 2. Keep timed `at` motion samples and separate `arrive: 'backward'` rest captures explicitly labelled. Verify both `capture.source` and `capture.codeBundle` match across supplied captures ([Planning and acceptance](acceptance.md#4-review-four-different-things)).
 3. Supplement these still-frame passes with the dynamic operation questions in `acceptance.md` before accepting explanatory motion.
+
+**Before pass 1 for research talks**, share only the frames through the overview or the midpoint of speaking time, whichever comes first. Withhold later frames, the full manifest and the narration. Ask the reader to explain the work in their own words in 30 seconds. The coordinator checks the answer against the [first-half questions](../../presmium-author/references/research-slides.md#5-review-as-a-first-time-viewer) without giving away the terms or number of challenges. Treat a missing central challenge, an unclear contribution or an unexplained connection between parts as P0. Then give the reader the full candidate for the reviews below.
 
 **Pass 1 — Understanding** (write in the document's language):
 ```text
