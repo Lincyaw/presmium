@@ -17,6 +17,8 @@
 
 Start with the paper’s figures. Pick out the objects a reader needs to follow, then assign each a stable color and a second cue such as a shape or label. The blue focus in this tutorial is one example. Adapt the palette to each paper and check both light and dark backgrounds.
 
+Open a paper talk with its full title, authors, affiliations and one illustration of the central question. In the [SpecGuardBench cover](../papers/specguard-bench/scenes/cover.ts), a single rule branches into three code paths. Two take different routes and pass. The third breaks the rule and fails. The next slide makes that distinction concrete with a Python example.
+
 In [SpecGuardBench](../papers/specguard-bench/index.pmd), the construction diagram inspired plum for a written rule, amber for a witness input and graphite for the reference code. Teal checks and coral crosses show whether the judgment is correct. The result table, ECharts bars and D3 marks inherit the same [scene palette](../papers/specguard-bench/scenes/paper.ts).
 
 ## Decide what each click should reveal
@@ -24,7 +26,7 @@ In [SpecGuardBench](../papers/specguard-bench/index.pmd), the construction diagr
 A first frame should already pose a question. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.
 
 - **Build a diagram in steps** when each part depends on the previous one. On slide 13 the ray establishes the path. Samples, weights and a single pixel follow on separate clicks.
-- **Keep the source visible** when the audience needs to verify a detail. Slide 8 holds the source table in place. Follow the outline to see which rows or columns produced the chart.
+- **Keep the data visible** when the audience needs to verify a detail. Slide 8 holds the source table in place. Follow the outline to see which rows or columns produced the chart.
 - **Show the whole, inspect the parts, restore the whole** when order matters. Slide 7 enlarges one stage at a time. It then returns to the same diagram to explain why the process works.
 
 Use one reversible action per click, at most 500 ms. This guide uses 440 ms. A move and its labels share one progress value. Avoid delays, staggered entrances and automatic follow-up actions. Hold until the presenter advances. Check the start, midpoint, end and backward arrival. See the [storyboard](storyboard.md) for the intended result at each stop.
@@ -88,7 +90,7 @@ The first command lists names and states. The next two print copyable JSON for a
 
 For the exercise, change the second node’s label from `Evidence` to `Results` in `papers/talk/index.pmd`. Update its accessible description and text fallback. Advance once and check that Question stays fixed while Results and Answer appear together.
 
-Edit the instance parameters in Studio or in the new document’s `index.pmd`. Replace the title, sample values, page title, accessible `alt`, and the definition’s text fallback. Keep numerical units explicit and cite actual results in the reading text. Include a source with the measurements you use.
+Edit the instance parameters in Studio or in the new document’s `index.pmd`. Replace the title, sample values, page title, accessible `alt`, and the definition’s text fallback. Keep numerical units explicit. Check the example against the measurements. Keep source lines, footnotes, section numbers and editorial labels off the slides. Explain essential conditions in the main text or narration.
 
 For an existing paper, reuse a component definition already present or copy the matching definition from the guide’s definitions. Add a component block with its own ID and parameters, then show it in the desired steps using the definition’s state IDs. Use a forwarding file in the paper’s `scenes/` directory, for example `scenes/benchmark.ts`.
 

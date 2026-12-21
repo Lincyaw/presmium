@@ -428,8 +428,7 @@
         "title": "Why slide agents need worked examples",
         "intro": "An agent can read the design rules and still skip the problem a paper solves.",
         "alt": "An example draft introduces a ResNet shortcut before explaining the problem. For plain ImageNet models, top-1 error rose from 27.94% at 18 layers to 28.54% at 34. The guide starts with this puzzle and returns to it at review.",
-        "arrangement": "stack",
-        "chapter": "Story"
+        "arrangement": "stack"
       }
     },
     "book-reader-questions--scene": {
@@ -440,10 +439,9 @@
         "scene": "story",
         "variant": "reader-questions",
         "title": "Start where the reader is",
-        "intro": "Start with the first step your reader cannot infer. Example from Vaswani et al. (2017).",
+        "intro": "Start with the first step your reader cannot infer.",
         "alt": "A newcomer asks why each word must wait. An expert asks about parallel training. The same problem, prior work, method, evidence and limits connect both questions in Attention Is All You Need.",
-        "arrangement": "chapter",
-        "chapter": "Story"
+        "arrangement": "stack"
       }
     },
     "book-draw-icon--scene": {
@@ -456,8 +454,7 @@
         "title": "Make the icon readable at its final size",
         "intro": "Which details distinguish the paper from the skill when both icons sit beside a label?",
         "alt": "A paper becomes a folded page on a 64-unit grid. At label size the folded page is still distinct from the skill checklist.",
-        "arrangement": "pair",
-        "chapter": "Symbols"
+        "arrangement": "pair"
       }
     },
     "book-canvas--scene": {
@@ -470,8 +467,7 @@
         "title": "Align the evidence and save caption space",
         "intro": "Use spacing to group related items. Keep the bottom 12% clear for captions.",
         "alt": "A sample slide compares a delayed 640 ms draft and a 440 ms revision. Guides mark margins, alignment and the bottom 12% for captions.",
-        "arrangement": "chapter",
-        "chapter": "Layout"
+        "arrangement": "stack"
       }
     },
     "book-layouts--scene": {
@@ -484,8 +480,7 @@
         "title": "Choose a layout for the question",
         "intro": "Size each figure so the smallest useful detail and its explanation are both legible.",
         "alt": "Six wireframes connect a single idea, a detail, comparison, sequence, layers and overview to six design questions.",
-        "arrangement": "center",
-        "chapter": "Layout"
+        "arrangement": "center"
       }
     },
     "book-type-roles--scene": {
@@ -498,8 +493,7 @@
         "title": "Set type and color by role",
         "intro": "Use weight and spacing to group text. The sizes below are percentages of slide width.",
         "alt": "A slide explains one action per click in a headline, body sentence, code and quotation. Four typefaces and their relative sizes identify the roles. Choose colors from the paper’s figures and label each role directly.",
-        "arrangement": "stack",
-        "chapter": "Type and color"
+        "arrangement": "stack"
       }
     },
     "book-attention-tile--scene": {
@@ -510,10 +504,9 @@
         "scene": "attention",
         "variant": "attention-tile",
         "title": "FlashAttention · Follow one block",
-        "intro": "Moving scores costs time. Follow one block to see how tiling helps. Dao et al. (2022).",
+        "intro": "Moving scores costs time. Follow one block to see how tiling helps.",
         "alt": "A three-stage FlashAttention diagram expands the load, score and output stages in turn. The same blocks return to their original sizes to show why the full score matrix stays out of main memory.",
-        "arrangement": "pair",
-        "chapter": "Method"
+        "arrangement": "pair"
       }
     },
     "book-depth--scene": {
@@ -526,8 +519,7 @@
         "title": "ResNet in ECharts and D3",
         "intro": "Do more layers help? Use bars for one depth and lines for the change across depths.",
         "alt": "On ImageNet validation with ten-crop testing, top-1 error differs by 0.06 percentage points at 18 layers and 3.51 at 34. The selected rows and columns drive two ECharts comparisons, a D3 line chart and a paired-dot plot.",
-        "arrangement": "stack",
-        "chapter": "Evidence"
+        "arrangement": "stack"
       }
     },
     "book-motion-choice--scene": {
@@ -540,8 +532,7 @@
         "title": "Choose one action for each click",
         "intro": "One click starts one action. Finish within 0.5 seconds and hold until the next click.",
         "alt": "A 440 ms move ends in a flat hold. Three gallery scenes show how to carry an object, compare a measurement and focus on a detail.",
-        "arrangement": "chapter",
-        "chapter": "Motion"
+        "arrangement": "stack"
       }
     },
     "book-ray-pixel--scene": {
@@ -552,10 +543,9 @@
         "scene": "animation",
         "variant": "ray-pixel",
         "title": "NeRF · Follow a ray to one pixel",
-        "intro": "How can a model predict a pixel from a new camera position? Mildenhall et al. (2020).",
+        "intro": "How can a model predict a pixel from a new camera position?",
         "alt": "A camera ray passes through three sample positions. Color and density determine the contributions that converge at the selected pixel in a schematic image.",
-        "arrangement": "center",
-        "chapter": "Motion"
+        "arrangement": "center"
       }
     },
     "book-rhythm--scene": {
@@ -568,8 +558,7 @@
         "title": "Vary the layout and motion between slides",
         "intro": "Never repeat the same layout or animation on consecutive slides.",
         "alt": "Three repeated icon reveals give way to a time difference, a working process and a bar comparison.",
-        "arrangement": "stack",
-        "chapter": "Layout"
+        "arrangement": "stack"
       }
     },
     "book-brief-review--scene": {
@@ -582,8 +571,7 @@
         "title": "Can the reader explain the problem?",
         "intro": "Give the agent a brief. Can a new lab member check its claims without a speaker?",
         "alt": "A new lab member checks the agent’s story against the ImageNet table. The plain column reveals the puzzle. Two comparisons at equal depth show how the benefit of shortcuts changes.",
-        "arrangement": "pair",
-        "chapter": "Review"
+        "arrangement": "pair"
       }
     },
     "book-residual-shortcut--scene": {
@@ -595,9 +583,8 @@
         "variant": "residual-shortcut",
         "title": "Choose between D3, Three.js and GSAP",
         "intro": "Which motion explains the idea? Try a trend and a camera turn, then trace a shortcut.",
-        "alt": "D3 connects the ResNet error measurements at 18 and 34 layers. A Three.js camera turn separates two overlapping groups. GSAP draws the shortcut from input to sum in He et al., Figure 2.",
-        "arrangement": "stack",
-        "chapter": "Motion"
+        "alt": "D3 connects the ResNet error measurements at 18 and 34 layers. A Three.js camera turn separates two overlapping groups. GSAP draws the shortcut from the input to the sum in a residual block.",
+        "arrangement": "stack"
       }
     },
     "book-point-views--scene": {
@@ -610,8 +597,7 @@
         "title": "From D3 to Three.js",
         "intro": "Why do two groups look like one? Turn the plot to see depth.",
         "alt": "Illustrative point groups A and B share x and y. D3 shows their projections. A Three.js orbit reveals their centers are four units apart in depth.",
-        "arrangement": "pair",
-        "chapter": "Motion"
+        "arrangement": "pair"
       }
     },
     "book-chart-choice--scene": {
@@ -622,9 +608,8 @@
         "scene": "chart-choice",
         "variant": "chart-choice",
         "title": "Choose an ECharts view for the question",
-        "intro": "Follow an image classifier from training to error analysis. The data are illustrative.",
+        "intro": "Follow a sample image classifier from training to error analysis.",
         "arrangement": "center",
-        "chapter": "Evidence",
         "alt": "A line shows learning over time. A radar chart compares test conditions. A heatmap and a Sankey diagram follow the same ten misclassified images.",
         "training": {
           "labels": [
@@ -1739,7 +1724,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Figure 2 in the ResNet paper asks us to follow the unchanged input x around the layers that learn a residual F(x). Pick the GSAP draw-svg example. Its path between fixed points can show how x reaches the addition."
+          "text": "In a residual block, follow the unchanged input x around the layers that learn a residual F(x). Pick the GSAP draw-svg example. Its path between fixed points can show how x reaches the addition."
         }
       ]
     },
@@ -1757,7 +1742,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Compare the endpoints with Figure 2. The sum is F(x) plus x before the ReLU activation. When the extra layers need to preserve their input, they can learn a zero residual. Then the sum equals x. Rewind to remove just the shortcut. Play it again and check the start, midpoint and end. Keep the input, the learned branch and the sum aligned throughout."
+          "text": "Check where the two paths meet. The sum is F(x) plus x before the ReLU activation. When the extra layers need to preserve their input, they can learn a zero residual. Then the sum equals x. Rewind to remove just the shortcut. Play it again and check the start, midpoint and end. Keep the input, the learned branch and the sum aligned throughout."
         }
       ]
     },
@@ -1811,7 +1796,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Go back to the plain networks in Table 2 of the ResNet paper. The deeper model made more mistakes on ImageNet validation. That is the puzzle to explain before introducing the shortcut. The two stacks illustrate relative depth. The numbers are the measured error rates."
+          "text": "Go back to the two plain networks. The deeper model made more mistakes on ImageNet validation. That is the puzzle to explain before introducing the shortcut. The two stacks illustrate relative depth. The numbers are the measured error rates."
         }
       ]
     },
@@ -1847,7 +1832,7 @@
       "content": [
         {
           "type": "text",
-          "text": "If the question is about training time, give a duration with its conditions. Vaswani and colleagues report 3.5 days for their big models on a machine with eight NVIDIA P100 GPUs. A translation quality score alone would leave our question unanswered."
+          "text": "If the question is about training time, give a duration with its conditions. Training the large Transformer models took 3.5 days on eight NVIDIA P100 GPUs. A translation quality score alone would leave our question unanswered."
         }
       ]
     },
@@ -1982,7 +1967,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Return to the opening puzzle. He and colleagues compared plain and residual networks at the same depths. Each shortcut lets a signal bypass a group of layers. In Table 2, top-1 error is the share of images where the first prediction was wrong. For the 18-layer pair, the difference is tiny."
+          "text": "Return to the opening puzzle. Compare plain and residual networks at the same depths. Each shortcut lets a signal bypass a group of layers. Top-1 error is the share of images where the first prediction was wrong. For the 18-layer pair, the difference is tiny."
         }
       ]
     },
@@ -2090,7 +2075,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Which direction does the error move? The two dots show ResNet on ImageNet at 18 and 34 layers, from Table 2 in He and colleagues. Adapt the D3 line-draw example to connect those measurements. The line slopes down as the error falls from 27.88 to 25.03 percent."
+          "text": "Which direction does the error move? The two dots show ResNet on ImageNet at 18 and 34 layers. Adapt the D3 line-draw example to connect those measurements. The line slopes down as the error falls from 27.88 to 25.03 percent."
         }
       ]
     },
@@ -2191,13 +2176,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -2206,8 +2187,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -2290,13 +2270,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -2305,8 +2281,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -2394,13 +2369,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -2409,8 +2380,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -2493,13 +2463,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -2508,8 +2474,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -2597,13 +2562,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -2612,8 +2573,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -2696,13 +2656,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -2711,8 +2667,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -2800,13 +2755,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -2815,8 +2766,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -2909,13 +2859,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -2924,8 +2870,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -3018,13 +2963,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -3033,8 +2974,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -3122,13 +3062,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -3137,8 +3073,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -3226,13 +3161,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -3241,8 +3172,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -3330,13 +3260,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -3345,8 +3271,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -3413,10 +3338,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -3575,10 +3496,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "kicker": {
             "type": "string",
             "maxLength": 29
@@ -3665,10 +3582,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "text": {
             "type": "string",
             "maxLength": 110,
@@ -3750,10 +3663,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -3869,10 +3778,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "term": {
             "type": "string",
@@ -4003,10 +3908,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -4188,10 +4089,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -4399,10 +4296,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -4545,10 +4438,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -4724,10 +4613,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -4849,10 +4734,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -4991,10 +4872,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -5132,10 +5009,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "value": {
             "type": "number"
           },
@@ -5242,10 +5115,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -5389,10 +5258,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -5539,10 +5404,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -5692,10 +5553,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -5850,10 +5707,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -6028,10 +5881,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -6198,10 +6047,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -6396,10 +6241,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -6564,10 +6405,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -6727,10 +6564,6 @@
             "maxLength": 260,
             "minLength": 1
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -6849,10 +6682,6 @@
             "type": "string",
             "maxLength": 260,
             "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "title": {
             "type": "string",
@@ -7019,13 +6848,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -7034,8 +6859,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -7084,7 +6908,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "D3 connects the ResNet error measurements at 18 and 34 layers. A Three.js camera turn separates two overlapping groups. GSAP draws the shortcut from input to sum in He et al., Figure 2."
+                  "value": "D3 connects the ResNet error measurements at 18 and 34 layers. A Three.js camera turn separates two overlapping groups. GSAP draws the shortcut from the input to the sum in a residual block."
                 }
               ]
             }
@@ -7134,10 +6958,6 @@
               "ours",
               "held"
             ]
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           },
           "labels": {
             "type": "array",
@@ -7274,10 +7094,6 @@
               "held"
             ]
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "columns": {
             "type": "array",
             "items": {
@@ -7339,12 +7155,12 @@
           {
             "scene": "table",
             "tone": "accent",
-            "title": "Match the models by depth",
+            "title": "ImageNet top-1 error by depth",
             "alt": "The highlighted row moves from 18 to 34 layers. At 34 layers the error rates differ by 3.51 percentage points.",
             "columns": [
               "Depth",
-              "Plain",
-              "ResNet"
+              "Plain (%)",
+              "ResNet (%)"
             ],
             "rows": [
               [
@@ -7361,8 +7177,7 @@
             "from": 0,
             "to": 1,
             "before": "The error rates nearly match.",
-            "after": "The gap widens to 3.51 percentage points.",
-            "source": "He et al., Table 2 · ImageNet validation, 10-crop top-1 error (%)"
+            "after": "The gap widens to 3.51 percentage points."
           }
         ]
       },
@@ -7442,10 +7257,6 @@
               "held"
             ]
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "rows": {
             "type": "array",
             "items": {
@@ -7507,9 +7318,8 @@
           {
             "scene": "echarts",
             "tone": "accent",
-            "title": "Compare error at 34 layers",
+            "title": "ImageNet error at 34 layers",
             "alt": "At 34 layers the selected row moves from the plain model to ResNet. The corresponding bars show 28.54% and 25.03% top-1 error.",
-            "source": "He et al., Table 2 · ImageNet validation, 10-crop top-1 error (%)",
             "rows": [
               {
                 "label": "Plain",
@@ -7606,10 +7416,6 @@
               "held"
             ]
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "rows": {
             "type": "array",
             "items": {
@@ -7672,9 +7478,8 @@
           {
             "scene": "dumbbell",
             "tone": "accent",
-            "title": "Does the gap change with depth?",
+            "title": "How does the ImageNet error gap change?",
             "alt": "The table and paired D3 dots show gaps of 0.06 and 3.51 percentage points at 18 and 34 layers.",
-            "source": "He et al., Table 2 · ImageNet validation, 10-crop top-1 error (%)",
             "rows": [
               {
                 "label": "18 layers",
@@ -7768,13 +7573,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           }
         },
         "required": [
@@ -7783,8 +7584,7 @@
           "title",
           "intro",
           "alt",
-          "arrangement",
-          "chapter"
+          "arrangement"
         ],
         "additionalProperties": false
       },
@@ -7861,10 +7661,6 @@
             "type": "string",
             "maxLength": 72
           },
-          "source": {
-            "type": "string",
-            "maxLength": 70
-          },
           "rows": {
             "type": "array",
             "items": {
@@ -7926,9 +7722,8 @@
         "examples": [
           {
             "scene": "d3",
-            "title": "D3 · How does depth affect error?",
+            "title": "How does depth affect ImageNet error?",
             "alt": "The D3 chart traces error from 18 to 34 layers. Plain networks rise by 0.60 percentage points and ResNet falls by 2.85 percentage points.",
-            "source": "He et al., Table 2 · ImageNet validation, 10-crop top-1 error (%)",
             "rows": [
               {
                 "label": "18 layers",
@@ -8170,10 +7965,6 @@
             },
             "minItems": 4,
             "maxItems": 6
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           }
         },
         "required": [
@@ -8188,7 +7979,6 @@
             "scene": "echarts-line",
             "title": "ECharts · Learning over time",
             "alt": "Validation accuracy rises from 52% to 81% over four checkpoints. The final ten epochs add three percentage points.",
-            "source": "Illustrative image classification data",
             "labels": [
               "10",
               "20",
@@ -8282,10 +8072,6 @@
             },
             "minItems": 4,
             "maxItems": 6
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           }
         },
         "required": [
@@ -8300,7 +8086,6 @@
             "scene": "echarts-radar",
             "title": "ECharts · Compare test conditions",
             "alt": "The blur spoke has the lowest accuracy at 62%. All four axes run from zero to one hundred percent.",
-            "source": "Illustrative image classification data",
             "labels": [
               "Noise",
               "Blur",
@@ -8399,10 +8184,6 @@
             },
             "minItems": 2,
             "maxItems": 4
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           }
         },
         "required": [
@@ -8417,7 +8198,6 @@
             "scene": "echarts-heatmap",
             "title": "ECharts · Find classification errors",
             "alt": "In a three-class confusion matrix, ten of fifty fox images were classified as dogs. The outline identifies the largest off-diagonal count.",
-            "source": "Illustrative image classification data",
             "labels": [
               "Cat",
               "Dog",
@@ -8526,10 +8306,6 @@
             },
             "minItems": 2,
             "maxItems": 4
-          },
-          "source": {
-            "type": "string",
-            "maxLength": 70
           }
         },
         "required": [
@@ -8544,7 +8320,6 @@
             "scene": "echarts-sankey",
             "title": "ECharts · Trace the predictions",
             "alt": "The highlighted ribbon carries the same ten fox images into the group of fifty-eight dog predictions.",
-            "source": "Illustrative image classification data",
             "labels": [
               "Cat",
               "Dog",
@@ -8644,13 +8419,9 @@
             "type": "string",
             "enum": [
               "stack",
-              "chapter",
               "pair",
               "center"
             ]
-          },
-          "chapter": {
-            "type": "string"
           },
           "training": {
             "type": "object",
@@ -8755,7 +8526,6 @@
           "intro",
           "alt",
           "arrangement",
-          "chapter",
           "training",
           "conditions",
           "classes"

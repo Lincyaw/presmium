@@ -14,7 +14,6 @@ interface Comparison {
   decimals: number
   tone?: Tone
   context?: string
-  source?: string
 }
 
 const muted = 'var(--c-muted)'
@@ -89,7 +88,6 @@ export default d3Scene(({ root, d3, at, durations, parameters }) => {
     .pairs-gap { position:absolute; top:62cqh; width:100%; display:flex; justify-content:space-around;
       text-align:center; font-size:${TYPE.lead}cqw; line-height:1.12; font-weight:680; opacity:var(--comparison); }
     .pairs-gap span { display:block; color:var(--c-muted); font-size:${TYPE.label}cqw; font-weight:550; margin-bottom:.6cqh; }
-    .pairs-source { position:absolute; bottom:0; color:var(--c-muted); font-size:${TYPE.small}cqw; }
   `, `<div class="pairs atom-tone-${p.tone ?? 'accent'}">
     <div class="pairs-heading">${escape(p.title)}</div>
     ${p.context ? `<p>${escape(p.context)}</p>` : ''}
@@ -103,7 +101,6 @@ export default d3Scene(({ root, d3, at, durations, parameters }) => {
       </div>
     </div>
     <div class="pairs-gap">${finding}</div>
-    ${p.source ? `<div class="pairs-source">${escape(p.source)}</div>` : ''}
   </div>`)
   return (ms: number) => {
     const phase = (k: number) => d3.easeCubicInOut(Math.max(0, Math.min(1, (ms - at(k)) / Math.min(500, durations[k]!))))

@@ -3,9 +3,8 @@ import { ATOM_CSS, atoms, stat } from '../atoms.ts'
 import type { Tone } from '../atoms.ts'
 import { clock, escape, frame, TYPE } from '../frame.ts'
 
-// A metric page: one large number that counts up, its label and a source note; the rest of the frame stays open for
-// a caption or a figure of the author's own.
-// Parameters: value (number), from (number, default 0), decimals, prefix, suffix, unit, label, tone, source.
+// A metric page: a single number counts up beside its label.
+// Parameters: value (number), from (number, default 0), decimals, prefix, suffix, unit, label, tone.
 // States: s0 — the number counts to its value.
 
 export default gsapScene(({ root, gsap, at, durations, parameters }) => {
@@ -25,7 +24,6 @@ export default gsapScene(({ root, gsap, at, durations, parameters }) => {
     .metric { position: absolute; left: 8cqw; top: 18cqh; height: 46cqh; display: flex; flex-direction: column; justify-content: center; gap: 1.8cqh; }
     .metric__stat { font-family: var(--pm-font-site); letter-spacing: -0.025em; }
     .metric__origin { font-size: ${TYPE.lead}cqw; color: var(--c-muted); font-weight: 650; }
-    .metric__s { position: absolute; left: 8cqw; top: 73cqh; right: 8cqw; font-size: ${TYPE.small}cqw; color: var(--pm-color-muted); white-space: nowrap; }
   `, `
     <div class="metric">${origin}${stat({
       value: Number.isFinite(value) ? number(value) : p('value'),
@@ -34,8 +32,7 @@ export default gsapScene(({ root, gsap, at, durations, parameters }) => {
       tone,
       cls: 'metric__stat',
       size: Math.min(5.2, 43 / length, 108 / Math.max(1, p('label').length)),
-    })}</div>
-    ${p('source') ? `<div class="metric__s">${escape(p('source'))}</div>` : ''}`)
+    })}</div>`)
 
   const echo = root.querySelector<HTMLElement>('.atom-stat__n')
   const tl = gsap.timeline()

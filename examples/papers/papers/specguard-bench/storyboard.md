@@ -10,7 +10,7 @@ The paper is *SpecGuardBench: Can Coding Agents Construct Reliable Validation Ha
 
 A test suite can miss a required exception. A checker that catches it can still reject code the requirement allows. SpecGuardBench asks agents to write reusable checks and exercises them on both kinds of implementation. Switching the implementation shown to the agent changes how often it succeeds, even though the requirement stays fixed.
 
-Start with the failing Astropy call. A results-first opening would require explaining two unfamiliar denominators at once. A pipeline-first opening would leave the reason for a second valid version unclear. Carry one number through the first four pages, use a histogram to show how far the task extends, then intervene separately on inputs, reference code and call budget. Return to the exception at the end.
+Open with the full title, eight authors and five affiliations. One written rule branches into three paths inside a pair of code braces. A straight path and a detour both satisfy the rule. The third diverges and fails. The closing slide returns to these three verdicts. The first example then follows the failing Astropy call. A results-first opening would require explaining two unfamiliar denominators at once. A pipeline-first opening would leave the reason for a second valid version unclear. Carry one number through the first four examples, use a histogram to show how far the task extends, then intervene separately on inputs, reference code and call budget. Return to the exception at the end.
 
 | Reference | Object and operation | Space, reading order and camera | Carry forward |
 | --- | --- | --- | --- |
@@ -21,23 +21,23 @@ Start with the failing Astropy call. A results-first opening would require expla
 
 ## C. Visual language
 
-Use the kit’s white or dark surface, Hanken Grotesk headings, IBM Plex Sans explanations and monospaced Python. Preserve the bottom 12% for subtitles. The construction figure uses a violet branch for one rule, amber for another witness and teal checks next to coral crosses. Carry those cues into the new diagrams. Plum names the rule or current focus, amber follows the input and graphite identifies the reference code. Teal marks a correct judgment and coral a violation or a mistaken judgment. Use lighter strokes on dark surfaces and a faint warm tint on the light canvas. Pair color with marks and words. Use lines only for drawn objects, routes or axes. Keep every adjacent layout and transition distinct. Each press drives exactly one reversible 440 ms change. Attached labels use the same progress, with no delayed events.
+Keep all frames free of source lines and editorial footers. Use the kit’s white or dark surface, Hanken Grotesk headings, IBM Plex Sans explanations and monospaced Python. Preserve the bottom 12% for subtitles. The construction figure uses a violet branch for one rule, amber for another witness and teal checks next to coral crosses. Carry those cues into the new diagrams. Plum names the rule or current focus, amber follows the input and graphite identifies the reference code. Teal marks a correct judgment and coral a violation or a mistaken judgment. Use lighter strokes on dark surfaces and a faint warm tint on the light canvas. Pair color with marks and words. Use lines only for drawn objects, routes or axes. Keep every adjacent layout and transition distinct. Each press drives exactly one reversible 440 ms change. Attached labels use the same progress, with no delayed events.
 
 ## D. Terms and evidence
 
 | First page | Term | What it means here |
 | --- | --- | --- |
-| 1 | Specification | A written requirement on what the code must do. S16 concerns only values outside three named categories. |
-| 2 | False alarm | Rejecting an implementation permitted by the target rule. The alternate message is an illustration. |
-| 3 | Scenario, check, validation harness | One call’s arguments, an executable judgment reusable across calls, and the generator plus the checks together. |
-| 4 | Gold, violation, valid alternative | A satisfying baseline, a version breaking the target, and different code still satisfying that target. |
-| 4 | Detection, faithfulness | Catch the violation. For faithfulness also accept every satisfying version tested on that task. |
-| 5 | Atomic specification, differential witness | A requirement that can be broken independently, and an input revealing the difference from gold. |
-| 6 | Verification logic | What property a check must observe, such as bin edges or call order. |
-| 7 | Edge coverage | Share of relevant control-flow edges executed by the scenarios. Rates in Table 1 use the full 291-task set. |
-| 8 | Persistent miss | A check still accepts the violating implementation on a compatible witness replay. |
-| 9 | Lite Set | A stratified sample of 100 tasks with at least one per feature. Compare both references on this subset. |
-| 10 | Budget | Maximum number of model calls per task. Only stopped, unfaithful runs are retried without limits. |
+| 2 | Specification | A written requirement on what the code must do. S16 concerns only values outside three named categories. |
+| 3 | False alarm | Rejecting an implementation permitted by the target rule. The alternate message is an illustration. |
+| 4 | Scenario, check, validation harness | One call’s arguments, an executable judgment reusable across calls, and the generator plus the checks together. |
+| 5 | Gold, violation, valid alternative | A satisfying baseline, a version breaking the target, and different code still satisfying that target. |
+| 5 | Detection, faithfulness | Catch the violation. For faithfulness also accept every satisfying version tested on that task. |
+| 6 | Atomic specification, differential witness | A requirement that can be broken independently, and an input revealing the difference from gold. |
+| 7 | Verification logic | What property a check must observe, such as bin edges or call order. |
+| 8 | Edge coverage | Share of relevant control-flow edges executed by the scenarios. Rates in Table 1 use the full 291-task set. |
+| 9 | Persistent miss | A check still accepts the violating implementation on a compatible witness replay. |
+| 10 | Lite Set | A stratified sample of 100 tasks with at least one per feature. Compare both references on this subset. |
+| 11 | Budget | Maximum number of model calls per task. Only stopped, unfaithful runs are retried without limits. |
 
 [Source data](scenes/data/derive.py) transcribes the reported aggregates. Use Table 1 for full-set rates and Table 2 for the paired Lite Set experiment. Use the two panels of the failure figure separately. Its first denominator is failures with a runnable harness, its second is compatible missed violations. Counts of test inputs on screen are examples. The eight named logic types cover 289 tasks and the appendix assigns two others to “other”. Omit pipeline counts that appear only in commented-out manuscript text.
 
@@ -54,7 +54,7 @@ Use the kit’s white or dark surface, Hanken Grotesk headings, IBM Plex Sans ex
 | replay | A replacement input travels to a fixed check. Bars split at the share repaired. | Failure analysis, figure source miss_anatomy.tex |
 | swap | One reference slot changes. The endpoints of eight paired marks follow. | Reference ablation, 100 tasks only |
 | retry | A finite group of stopped tasks and recovered outcomes | Appendix Step Budget, 291-task denominator |
-| return | The original exception and a second message | S16 plus a labeled teaching example, then limits from Conclusion |
+| return | The original exception and a second message | S16 plus a hypothetical example, then limits from Conclusion |
 
 ## F. Direction and handoffs
 
@@ -66,61 +66,62 @@ Each row lists the spoken cue, visible action and result. The object named first
 
 | Page and step | Cue and operation → result held |
 | --- | --- |
-| 1.0 | Rule and original tests → both versions pass. |
-| 1.1 | Send the same 0 down the two branches → TypeError versus a returned 0. |
-| 1.2 | Identify the broken rule → ask whether an agent can write the check. |
-| 2.0 | Inspect the gold exception → type and message can both be observed. |
-| 2.1 | Change only the message → a check copying it would reject a permitted outcome. |
-| 2.2 | Narrow the assertion to the type → both valid messages pass. |
-| 2.3 | Connect the decision to prior test-generation work → detection alone hides the false alarm. |
-| 3.0 | Survey inputs, agent and harness → one deliverable with two parts. |
-| 3.1 | Inspect the reference → the agent receives no correctness label. |
-| 3.2 | Inspect build_cases → concrete arguments including 0. |
-| 3.3 | Inspect check_case → the rule decides whether TypeError is required. |
-| 3.4 | Restore the whole path → another input uses the same check. |
-| 4.0 | Three implementation rows → establish which verdicts are required. |
-| 4.1 | Test the violating version → define detection. |
-| 4.2 | Inspect the alternative → a false alarm defeats faithfulness. |
-| 4.3 | Correct the check → all required decisions hold on a single task. |
-| 5.0 | Split features in 13 Python repositories → independently testable rules. |
-| 5.1 | Inject one violation → original tests still pass, witness diverges. |
-| 5.2 | Check neighboring rules → a violation for one can serve as an alternative for another. |
-| 5.3 | Keep tasks with an alternative → 291 tasks and the human audit. |
-| 6.0 | Put three integer observations into Seaborn bins → half-unit boundaries. |
-| 6.1 | Shift only the inner boundaries → a range check misses the change. |
-| 6.2 | Compare each edge to its target → the return-value check catches it. |
-| 6.3 | Locate that property among the eight types → show counts and exceptions. |
-| 7.0 | Table 1 → trace detection for GPT-5.6-sol. |
-| 7.1 | Extend the selection to faithful tasks → show the difference on the same scale. |
-| 7.2 | Follow the focus to GLM-5.3 → similar faithfulness, different false alarms. |
-| 7.3 | Draw paired endpoints for all agents → the gap spans 11.3 to 25.4 points. |
-| 7.4 | Follow Kimi K3 → high edge coverage coexists with false alarms. |
-| 8.0 | Restrict to runnable failures, then separate false alarms from misses → only misses need the input intervention. |
-| 8.1 | Replace generated inputs with compatible witnesses → hold the checks fixed. |
-| 8.2 | Split each bar by the replay verdict → six agents still miss a majority. |
-| 9.0 | Hold 100 tasks fixed → start with the gold reference. |
-| 9.1 | Swap the reference for the violation → leave the written specification fixed. |
-| 9.2 | Move endpoints → all eight faithfulness rates fall. |
-| 9.3 | Inspect the gold rejection rate → describe how faithful behavior can be lost. |
-| 10.0 | Select the stopped failures → show the four agents studied. |
-| 10.1 | Lift both limits → mark the recovered tasks. |
-| 10.2 | Restore the full denominator → compute the change in overall faithfulness. |
-| 11.0 | Revisit the same number → establish the required exception. |
-| 11.1 | Vary the message → preserve both permitted outcomes. |
-| 11.2 | Keep the actual violation → expose the limits of a finite set. |
-| 11.3 | State the practical question → which exact requirement warrants each assertion? |
+| 1.0 | Title and authors → a single rule accepts two valid implementations and rejects a violation. |
+| 2.0 | Rule and original tests → both versions pass. |
+| 2.1 | Send the same 0 down the two branches → TypeError versus a returned 0. |
+| 2.2 | Identify the broken rule → ask whether an agent can write the check. |
+| 3.0 | Inspect the gold exception → type and message can both be observed. |
+| 3.1 | Change only the message → a check copying it would reject a permitted outcome. |
+| 3.2 | Narrow the assertion to the type → both valid messages pass. |
+| 3.3 | Connect the decision to prior test-generation work → detection alone hides the false alarm. |
+| 4.0 | Survey inputs, agent and harness → one deliverable with two parts. |
+| 4.1 | Inspect the reference → the agent receives no correctness label. |
+| 4.2 | Inspect build_cases → concrete arguments including 0. |
+| 4.3 | Inspect check_case → the rule decides whether TypeError is required. |
+| 4.4 | Restore the whole path → another input uses the same check. |
+| 5.0 | Three implementation rows → establish which verdicts are required. |
+| 5.1 | Test the violating version → define detection. |
+| 5.2 | Inspect the alternative → a false alarm defeats faithfulness. |
+| 5.3 | Correct the check → all required decisions hold on a single task. |
+| 6.0 | Split features in 13 Python repositories → independently testable rules. |
+| 6.1 | Inject one violation → original tests still pass, witness diverges. |
+| 6.2 | Check neighboring rules → a violation for one can serve as an alternative for another. |
+| 6.3 | Keep tasks with an alternative → 291 tasks and the human audit. |
+| 7.0 | Put three integer observations into Seaborn bins → half-unit boundaries. |
+| 7.1 | Shift only the inner boundaries → a range check misses the change. |
+| 7.2 | Compare each edge to its target → the return-value check catches it. |
+| 7.3 | Locate that property among the eight types → show counts and exceptions. |
+| 8.0 | Table 1 → trace detection for GPT-5.6-sol. |
+| 8.1 | Extend the selection to faithful tasks → show the difference on the same scale. |
+| 8.2 | Follow the focus to GLM-5.3 → similar faithfulness, different false alarms. |
+| 8.3 | Draw paired endpoints for all agents → the gap spans 11.3 to 25.4 points. |
+| 8.4 | Follow Kimi K3 → high edge coverage coexists with false alarms. |
+| 9.0 | Restrict to runnable failures, then separate false alarms from misses → only misses need the input intervention. |
+| 9.1 | Replace generated inputs with compatible witnesses → hold the checks fixed. |
+| 9.2 | Split each bar by the replay verdict → six agents still miss a majority. |
+| 10.0 | Hold 100 tasks fixed → start with the gold reference. |
+| 10.1 | Swap the reference for the violation → leave the written specification fixed. |
+| 10.2 | Move endpoints → all eight faithfulness rates fall. |
+| 10.3 | Inspect the gold rejection rate → describe how faithful behavior can be lost. |
+| 11.0 | Select the stopped failures → show the four agents studied. |
+| 11.1 | Lift both limits → mark the recovered tasks. |
+| 11.2 | Restore the full denominator → compute the change in overall faithfulness. |
+| 12.0 | Revisit the same number → establish the required exception. |
+| 12.1 | Vary the message → preserve both permitted outcomes. |
+| 12.2 | Keep the actual violation → expose the limits of a finite set. |
+| 12.3 | State the practical question → which exact requirement warrants each assertion? |
 
 ## H. Review
 
 ### H1. What the first reading changed
 
-This section takes precedence over the initial shot plan. A reader could see all eight rates but could not reconstruct the denominator of the failure plot. The figure source restricts panel (a) to failures with runnable harnesses. Panel (b) uses compatible replays of missed violations. Keep the Astropy replay between them. The gold-reference subset on page 9 has 100 tasks. The budget check on page 10 returns to all 291.
+This section takes precedence over the initial shot plan. A reader could see all eight rates but could not reconstruct the denominator of the failure plot. The figure source restricts panel (a) to failures with runnable harnesses. Panel (b) uses compatible replays of missed violations. Keep the Astropy replay between them. The gold-reference subset on page 10 has 100 tasks. The budget check on page 11 returns to all 291.
 
 The first chart transition let moving marks align with unrelated rows. The final design keeps model labels fixed, fades the two views in place, and lowers the contrast of the focus outline while it crosses rows. The two bin boundaries still move to reveal the error, while their labels change in place. The reference swap leaves the original scores as hollow dots. The final Astropy example separates a required exception from an illustrative message change.
 
 ### H2. Acceptance checks
 
 - **Evidence.** Check the full-set ranges and retry counts with the derivation script. The largest main-experiment score of 62.9% corresponds to 183 tasks. The 66.7% after selective retries belongs to a different condition. The eight named categories plus two unclassified tasks total 291.
-- **Layout.** Inspect all 43 resting states and the dark final frames. The bottom 12% stays clear. The two messages and the histogram inputs are labeled as illustrations. The warm canvas and semantic palette adapt to the viewer’s appearance.
+- **Layout.** Inspect all 44 resting states and the dark final frames. The bottom 12% stays clear. The narration introduces the hypothetical messages and histogram inputs. The warm canvas and semantic palette adapt to the viewer’s appearance.
 - **Runtime.** Inspect direct start, midpoint and end frames. Check backward arrival separately, with a direct hold for the last frame of the last page. Replay the table, chart and witness transitions with arrow keys at desktop and narrow widths. The talk is speaker-controlled and contains English notes.
-- **Explanation.** A second reader followed the detection gap, the switch to compatible replays and the two ablations from the images and script. The failure figure explicitly labels the persistent category as checks that accept the violation. The mark on page 8 follows that definition.
+- **Explanation.** A second reader followed the detection gap, the switch to compatible replays and the two ablations from the images and script. The failure figure explicitly labels the persistent category as checks that accept the violation. The mark on page 9 follows that definition.

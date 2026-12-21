@@ -33,7 +33,7 @@ export default teach((p, { txt, arrow, box, beat }) => {
         ${label(473,142,'Why did the deeper model do worse?',26,ink,710)}
         ${label(473,192,'18 layers',22)}${network(609,170,18,6)}${txt(984,193,data[0]!.first.toFixed(2)+'%',23,ink,660,'end')}
         ${label(473,238,'34 layers',22)}${network(609,216,34,6)}${txt(984,239,data[1]!.first.toFixed(2)+'%',23,ink,660,'end')}
-        ${label(473,285,'Plain networks · ImageNet error · He et al., Table 2',21,muted)}
+        ${label(473,285,'ImageNet error for plain networks',21,muted)}
       </g>
       <g class="route">
         ${label(4,349,'Give the agent a worked example it can follow',26,ink,715)}

@@ -83,7 +83,7 @@ export default teach((p, { txt, box, line, arrow, beat }) => {
         + group('sample', left(19, 347, 'Each sample gives a color and a density.', 22))
         + `<g class="weights" style="--remaining:0">
             ${left(19, 380, 'Visibility and opacity set its weight.', 22)}
-            ${left(576, 307, 'Illustrative weights', 23, ink, 650)}
+            ${left(576, 307, 'Sample weights', 23, ink, 650)}
             ${box(577, 334, 301, 40, 'none', 4, grid)}
             <g style="transform-box:fill-box;transform-origin:left center;transform:scaleX(calc(1 - var(--remaining)))">
               ${box(577, 334, 66, 40, gold, 3) + box(643, 334, 99, 40, rose, 3) + box(742, 334, 136, 40, blue, 3)}

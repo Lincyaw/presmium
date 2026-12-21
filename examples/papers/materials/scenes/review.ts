@@ -31,7 +31,7 @@ export default teach((_p, { txt, box, beat }) => {
     ${box(4,66,498,100,'var(--c-sunk)',10)}
     ${label(24,104,'Show when extra layers hurt accuracy.',22,ink,620)}
     ${label(24,140,'Keep the table. Move the focus once per click.',21)}
-    ${label(9,206,'ImageNet error (%) · He et al., Table 2',21,muted,610)}
+    ${label(9,206,'ImageNet top-1 error (%)',21,muted,610)}
     <g style="--progress:var(--stop1);opacity:var(--stop0);
       stroke-opacity:calc(.55 + .45 * cos((var(--stop1) + var(--stop2) + var(--stop3)) * 1turn));
       transform:translateY(calc(56px * (var(--stop3) - var(--stop2))))">

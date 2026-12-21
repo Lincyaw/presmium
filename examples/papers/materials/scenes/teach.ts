@@ -3,8 +3,7 @@ import { escape, frame } from '../../kit/frame.ts'
 
 export interface Lesson {
   variant: string
-  arrangement: 'stack' | 'pair' | 'center' | 'chapter'
-  chapter?: string
+  arrangement: 'stack' | 'pair' | 'center'
   title: string
   intro: string
   alt: string
@@ -40,8 +39,6 @@ export function lessonFrame(root: HTMLElement, p: Lesson, drawing: string) {
     .heading { position: absolute; top: 3.8cqh; width: 100%; }
     .title { font: 780 ${size}cqw/1.06 var(--pm-font-site); letter-spacing: -0.033em; text-wrap: balance; }
     .intro { color: var(--c-muted); margin-top: 1.45cqh; font: 455 1.97cqw/1.23 var(--pm-font-sans); text-wrap: pretty; }
-    .chapter-name { position: absolute; top: 2.2cqh; right: 0; color: var(--c-accent);
-      font: 600 1.54cqw/1.1 var(--pm-font-mono); }
     .picture { position: absolute; left: 0; top: 21cqh; width: 100%; height: 64.7cqh;
       font-family: var(--pm-font-sans); font-variant-numeric: tabular-nums; overflow: visible; }
     .center .heading { text-align: center; }
@@ -52,7 +49,6 @@ export function lessonFrame(root: HTMLElement, p: Lesson, drawing: string) {
     <div class="heading">
       <div class="title">${escape(p.title)}</div>
       <div class="intro">${escape(p.intro)}</div>
-      ${style === 'chapter' ? `<div class="chapter-name">${escape(p.chapter ?? '')}</div>` : ''}
     </div>
     <svg class="picture" viewBox="0 0 1000 410" role="img"><title>${escape(p.alt)}</title>${drawing}</svg>
   </div>`)

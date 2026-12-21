@@ -11,7 +11,7 @@ export const paleGood = 'var(--sg-pass-soft)', paleBad = 'var(--sg-fail-soft)'
 
 // Adapt the rule, witness and verdict marks from the construction figure.
 // Keep focusFrame and the ECharts layers on the same local palette.
-function palette(dark: boolean) {
+export function palette(dark: boolean) {
   return `
     --c-ink:color-mix(in srgb, var(--pm-color-ink) 92%, var(--pm-color-syntax-key));
     --c-surface:color-mix(in srgb, var(--pm-color-surface) 89%, var(--pm-color-warn-soft));
@@ -66,7 +66,7 @@ export const swap = (x:number, y:number, progress:string, frames:string[]) =>
     fade(`max(0, 1 - max(${i} - (${progress}), (${progress}) - ${i}))`,content)
   ).join(''))
 
-interface Slide { title: string, intro: string, source: string, alt: string, align: 'left'|'center'|'split' }
+interface Slide { title: string, intro: string, alt: string, align: 'left'|'center'|'split' }
 
 // One seekable GSAP tween per step. All dependent marks read the same scalar.
 // Each stop has a separate custom property so a reverse seek also undoes later steps.
@@ -86,15 +86,13 @@ export function scene(stops: string[], draw: (p: Slide) => string) {
       .split .heading { display:grid; grid-template-columns:1.06fr 1fr; gap:4cqw; align-items:center; top:3cqh; height:15cqh; }
       .split .heading strong { font-size:3.31cqw; }
       .split .heading span { font-size:1.98cqw; margin:0; }
-      .diagram { position:absolute; width:100%; height:64.75cqh; top:19.1cqh;
+      .diagram { position:absolute; width:100%; height:66cqh; top:20cqh;
         font-variant-numeric:tabular-nums; overflow:visible; }
-      .source { position:absolute; bottom:0.2cqh; font-size:1.31cqw; font-weight:485; color:var(--c-muted); }
     `, `<div class="sg"><div class="stage ${p.align}">
         <div class="heading"><strong>${escape(p.title)}</strong><span>${escape(p.intro)}</span></div>
         <svg class="diagram" viewBox="0 0 1000 410" role="img" aria-label="${escape(p.alt)}">
           <g class="operation" style="${stops.map(s=>'--'+s+':1').join(';')}">${draw(p)}</g>
         </svg>
-        <div class="source">${escape(p.source)}</div>
       </div></div>`)
     const timeline = gsap.timeline()
     stops.forEach((key,i) => {

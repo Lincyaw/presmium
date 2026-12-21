@@ -66,16 +66,14 @@ export function chartView(kind:View, p:Profile|Counts) {
 
 export function chartScene(kind:View) {
   return gsapScene(({root,parameters,gsap,durations,at})=>{
-    const p=parameters as unknown as (Profile|Counts) & {title:string,alt:string,source?:string}
+    const p=parameters as unknown as (Profile|Counts) & {title:string,alt:string}
     frame(root,`
       .ec-stage { position:absolute; inset:5cqh 6cqw 14cqh; font-variant-numeric:tabular-nums; }
       .ec-heading { font:780 ${TYPE.title}cqw/1.08 var(--pm-font-site); letter-spacing:-.025em; }
       .ec-chart { position:absolute; width:100%; top:15cqh; }
-      .ec-source { position:absolute; bottom:0; color:var(--c-muted); font-size:${TYPE.label}cqw; }
     `,`<div class="ec-stage">
       <div class="ec-heading">${escape(p.title)}</div>
       <svg class="ec-chart" viewBox="0 0 1000 327" role="img"><title>${escape(p.alt)}</title>${chartView(kind,p)}</svg>
-      ${p.source ? `<div class="ec-source">${escape(p.source)}</div>` : ''}
     </div>`)
     const tl=gsap.timeline()
     for(const [i,selector] of ['.ec-chart','.ec-answer'].entries()) {

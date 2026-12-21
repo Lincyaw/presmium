@@ -7,7 +7,6 @@ interface Series {
   title: string
   context?: string
   alt: string
-  source?: string
   rows: Pair[]
   firstLabel: string
   secondLabel: string
@@ -51,7 +50,6 @@ export default d3Scene(({ root, d3, parameters, at, durations }) => {
     .series { position:absolute; inset:5cqh 6cqw 13cqh; font-variant-numeric:tabular-nums; }
     .series-title { font:780 ${TYPE.title}cqw/1.1 var(--pm-font-site); letter-spacing:-.025em; }
     .series-context { margin-top:1.4cqh; font-size:${TYPE.body}cqw; color:var(--c-muted); }
-    .series-source { position:absolute; bottom:0; font-size:${TYPE.small}cqw; color:var(--c-muted); }
     .series > svg { position:absolute; top:20cqh; width:100%; opacity:var(--start); }
     .series rect { stroke-opacity:calc(.55 + .45 * cos(var(--progress) * 1turn)); }
   `, `<div class="series">
@@ -72,7 +70,6 @@ export default d3Scene(({ root, d3, parameters, at, durations }) => {
       ${grid}${categories}
       <g class="plot"></g>
     </svg>
-    ${p.source ? `<div class="series-source">${escape(p.source)}</div>` : ''}
   </div>`)
   const plot = d3.select(node).select<SVGGElement>('.plot')
   const line = d3.line<[number, number]>()

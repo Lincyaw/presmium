@@ -3,16 +3,15 @@ import { ATOM_CSS, definitionChip } from '../atoms.ts'
 import type { Tone } from '../atoms.ts'
 import type { IconName } from '../icons.ts'
 import { clicks } from './stage.ts'
-import { escape, frame, TYPE } from '../frame.ts'
+import { frame } from '../frame.ts'
 
 // A definition page: one term with its icon tile and one short phrase, centred in the frame.
-// Parameters: icon (an icons.ts name), term, phrase, tone, source.
+// Parameters: icon (an icons.ts name), term, phrase, tone.
 // States: s0 — the definition moves as one unit.
 
 export default gsapScene(({ root, gsap, at, durations, parameters }) => {
   const p = (key: string) => String(parameters[key] ?? '')
   const tone = (p('tone') || 'accent') as Tone
-  const source = p('source') ? `<div class="defp__s">${escape(p('source'))}</div>` : ''
   const chipHtml = definitionChip({
     icon: (p('icon') || undefined) as IconName | undefined,
     term: p('term'),
@@ -24,8 +23,7 @@ export default gsapScene(({ root, gsap, at, durations, parameters }) => {
 
   frame(root, `${ATOM_CSS}
     .defp { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 18cqh; }
-    .defp__s { position: absolute; left: 8cqw; top: 73cqh; right: 8cqw; font-size: ${TYPE.small}cqw; color: var(--pm-color-muted); white-space: nowrap; }
-  `, `<div class="defp">${chipHtml}</div>${source}`)
+  `, `<div class="defp">${chipHtml}</div>`)
 
   const tl = gsap.timeline()
   clicks(tl, at, durations)(0, '.defp__chip', { opacity: 0.35, yPercent: 8 })

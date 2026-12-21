@@ -4,9 +4,9 @@ import { icon } from '../icons.ts'
 import { clicks } from './stage.ts'
 import { escape, frame, TYPE } from '../frame.ts'
 
-// A quote page: a sentence quoted from the paper, its mark and the source line.
-// Parameters: text, source, tone.
-// States: s0 — the quote mark, the text and the source enter.
+// A quote page: a sentence quoted from the paper, its mark.
+// Parameters: text, tone.
+// States: s0 — the quote mark and text enter.
 
 export default gsapScene(({ root, gsap, at, durations, parameters }) => {
   const p = (key: string) => String(parameters[key] ?? '')
@@ -17,12 +17,10 @@ export default gsapScene(({ root, gsap, at, durations, parameters }) => {
     .quote__m { font-size: 7cqw; color: var(--atom-tone); display: flex; align-items: center; gap: 2cqw; line-height: 1; }
     .quote__m::after { content: ''; height: 0.18cqw; width: 10cqw; background: currentColor; }
     .quote__t { font-size: ${p('text').length > 75 ? TYPE.lead : 4.1}cqw; text-wrap: balance; font-family: var(--pm-font-serif); font-weight: 600; line-height: 1.35; }
-    .quote__s { font-size: ${TYPE.label}cqw; color: var(--pm-color-muted); white-space: nowrap; }
   `, `
     <div class="quote atom-tone-${tone}">
       <div class="quote__m">${icon('quote')}</div>
       <div class="quote__t">${escape(p('text'))}</div>
-      ${p('source') ? `<div class="quote__s">${escape(p('source'))}</div>` : ''}
     </div>`)
 
   const tl = gsap.timeline()

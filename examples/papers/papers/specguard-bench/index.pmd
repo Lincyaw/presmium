@@ -28,6 +28,7 @@
     }
   },
   "sectionOrder": [
+    "p-cover",
     "p-opening",
     "p-tests",
     "p-task",
@@ -94,7 +95,7 @@
     },
     "p-opening": {
       "id": "p-opening",
-      "title": "SpecGuardBench",
+      "title": "Two versions pass the same tests",
       "level": 2,
       "children": [
         "opening--scene"
@@ -314,6 +315,28 @@
         }
       },
       "title": "Would better inputs fix the misses?"
+    },
+    "p-cover": {
+      "id": "p-cover",
+      "title": "SpecGuardBench",
+      "level": 2,
+      "children": [
+        "cover--scene"
+      ],
+      "stepOrder": [
+        "cover--step-title"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
     }
   },
   "blocks": {
@@ -325,8 +348,7 @@
         "scene": "results",
         "align": "left",
         "title": "Detection overstates success",
-        "intro": "All eight agents saw the gold reference. Each had up to 80 model calls per task.",
-        "source": "Table 1    ·    All 291 tasks    ·    Rates by model and agent configuration",
+        "intro": "Each agent saw the gold reference and had up to 80 calls per task across 291 tasks.",
         "alt": "Faithfulness ranges from 42.3% to 62.9%, below detection by 11.3 to 25.4 points. GPT-5.6-sol detects 81.8% but is faithful on 61.9%. GLM-5.3 reaches 62.9% with fewer false alarms."
       }
     },
@@ -339,7 +361,6 @@
         "align": "center",
         "title": "What counts as a faithful harness?",
         "intro": "Score the same check on several implementations of one requirement.",
-        "source": "Task formulation    ·    Illustrative verdicts for Astropy S16",
         "alt": "Detection requires rejection of the violation. Faithfulness additionally requires accepting the gold implementation and all tested alternatives that satisfy the same rule."
       }
     },
@@ -350,9 +371,8 @@
       "parameters": {
         "scene": "opening",
         "align": "center",
-        "title": "SpecGuardBench",
-        "intro": "Can coding agents turn a written requirement into a reliable check?",
-        "source": "ICLR 2027    ·    Astropy    ·    Task Interface, S16",
+        "title": "Two versions pass the same tests",
+        "intro": "Astropy must reject invalid inputs. What happens when we try a number?",
         "alt": "Both versions pass the existing tests. Astropy should raise TypeError for the number 0. The modified version returns 0 instead."
       }
     },
@@ -365,7 +385,6 @@
         "align": "left",
         "title": "How a check can reject valid code",
         "intro": "The highlighted fields determine the verdict. The rule requires only the exception type.",
-        "source": "Related Work    ·    Astropy S16    ·    Illustrative message change",
         "alt": "A test that copies an error message can reject a different valid message. A check of the exception type accepts both. SpecGuardBench tests valid alternatives in addition to the original."
       }
     },
@@ -378,7 +397,6 @@
         "align": "split",
         "title": "What does the agent build?",
         "intro": "The agent writes two functions that work together as a validation harness.",
-        "source": "Task formulation    ·    Astropy S16    ·    Codex with GPT-5.6-sol, submitted harness",
         "alt": "The agent receives one requirement, a repository and a reference of unknown correctness. A scenario generator supplies arguments. The same checks apply even to a new input like 2.5."
       }
     },
@@ -391,7 +409,6 @@
         "align": "split",
         "title": "What must the check observe?",
         "intro": "Seaborn promises half-unit bin edges for integer data. Would a range check suffice?",
-        "source": "Verification Logic, Appendix A    ·    Seaborn Histogram    ·    Illustrative inputs",
         "alt": "For integers 1 to 3 the inner bin edges must be 1.5 and 2.5. A shift of 0.1 leaves the outer limits unchanged. Return-value checks account for 143 of the 291 tasks."
       }
     },
@@ -404,7 +421,6 @@
         "align": "left",
         "title": "Where do valid alternatives come from?",
         "intro": "Two rules can govern the same code. An edit that breaks one may preserve the other.",
-        "source": "Benchmark construction    ·    FeatureBench    ·    Human audit of 50 tasks",
         "alt": "From 30 features in 13 Python repositories, the authors build 291 tasks with an alternative for each. Reviewers confirm 49 of 50 violations and 102 of 102 alternatives in an audit."
       }
     },
@@ -417,7 +433,6 @@
         "align": "split",
         "title": "Does the reference sway the agent?",
         "intro": "The Lite Set covers all 30 features in 100 tasks. Only the reference code changes.",
-        "source": "Table 2    ·    Lite Set    ·    Both reference conditions use the same 100 tasks",
         "alt": "Changing the reference from gold to the violating implementation reduces faithfulness by 19–31 percentage points. GLM-5.3 rejects gold on 12% of tasks with the changed reference, up from 0%."
       }
     },
@@ -429,8 +444,7 @@
         "scene": "budget",
         "align": "center",
         "title": "Would more model calls help?",
-        "intro": "Full set, gold reference. Retry only unfaithful runs stopped at 80 calls.",
-        "source": "Step Budget appendix    ·    All 291 tasks    ·    Four agents    ·    Retries have no time or call limit.",
+        "intro": "We retried unfaithful runs that hit 80 calls, using the same gold reference.",
         "alt": "Among four agents, the largest change after retrying capped, unfaithful runs without call or time limits is GLM-5.3’s 11 recovered tasks. Its full-set faithfulness rises from 62.9% to 66.7%."
       }
     },
@@ -443,7 +457,6 @@
         "align": "left",
         "title": "The reference can shape the checks",
         "intro": "Return to the written rule. It explains which differences matter and which to allow.",
-        "source": "SpecGuardBench    ·    ICLR 2027    ·    Main experiment at 80 calls    ·    Illustrative message change",
         "alt": "Accept either TypeError message and reject a numeric return. Even the best 80-call score of 62.9% measures a finite sample of implementations, which can miss other errors."
       }
     },
@@ -456,8 +469,34 @@
         "align": "left",
         "title": "Would better inputs fix the misses?",
         "intro": "Replay missed cases with inputs that expose the violation. Keep the checks fixed.",
-        "source": "Failure analysis    ·    Failure distribution (a) and compatible witness replays (b)",
         "alt": "False alarms account for 34–66% of failures with runnable harnesses. Replacing inputs with compatible witness scenarios leaves most replayed misses unresolved for six of the eight agents."
+      }
+    },
+    "cover--scene": {
+      "id": "cover--scene",
+      "type": "component",
+      "definitionId": "cover--definition",
+      "parameters": {
+        "scene": "cover",
+        "title": "SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses from Natural Language Specifications?",
+        "authors": [
+          "Zhiqing Zhong",
+          "Mingyu Chen",
+          "Aoyang Fang",
+          "Yuzhong Zhang",
+          "Haoye Tian",
+          "Lionel Briand",
+          "Boxi Yu",
+          "Pinjia He"
+        ],
+        "affiliations": [
+          "The Chinese University of Hong Kong, Shenzhen",
+          "Aalto University",
+          "Lero, the Research Ireland Centre for Software",
+          "University of Limerick",
+          "University of Ottawa"
+        ],
+        "alt": "A single written rule branches into three code paths inside a pair of braces. The check accepts two different valid implementations and rejects the one that breaks the rule."
       }
     }
   },
@@ -1106,6 +1145,21 @@
       "narrationIds": [
         "results--step-glm--n0"
       ]
+    },
+    "cover--step-title": {
+      "id": "cover--step-title",
+      "sectionId": "p-cover",
+      "title": "SpecGuardBench",
+      "visuals": [
+        {
+          "blockId": "cover--scene",
+          "visible": true,
+          "state": "title"
+        }
+      ],
+      "narrationIds": [
+        "cover--step-title--n0"
+      ]
     }
   },
   "narrations": {
@@ -1495,6 +1549,15 @@
           "text": "GLM-5.3 detects fewer violations and raises fewer false alarms. Its faithfulness rate of 62.9 percent is close to the first model’s and the highest observed here."
         }
       ]
+    },
+    "cover--step-title--n0": {
+      "id": "cover--step-title--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "One written rule can allow many implementations. Can an agent write a check that accepts each valid version and catches the one that breaks the rule? Let’s try it on a real Python library."
+        }
+      ]
     }
   },
   "assets": {},
@@ -1526,9 +1589,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -1538,7 +1598,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -1618,9 +1677,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -1630,7 +1686,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -1705,9 +1760,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -1717,7 +1769,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -1787,9 +1838,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -1799,7 +1847,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -1874,9 +1921,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -1886,7 +1930,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -1966,9 +2009,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -1978,7 +2018,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -2053,9 +2092,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -2065,7 +2101,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -2140,9 +2175,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -2152,7 +2184,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -2227,9 +2258,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -2239,7 +2267,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -2309,9 +2336,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -2321,7 +2345,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -2396,9 +2419,6 @@
           "intro": {
             "type": "string"
           },
-          "source": {
-            "type": "string"
-          },
           "alt": {
             "type": "string"
           }
@@ -2408,7 +2428,6 @@
           "align",
           "title",
           "intro",
-          "source",
           "alt"
         ]
       },
@@ -2443,6 +2462,78 @@
                 {
                   "type": "text",
                   "value": "False alarms account for 34–66% of failures with runnable harnesses. Replacing inputs with compatible witness scenarios leaves most replayed misses unresolved for six of the eight agents."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "cover--definition": {
+      "id": "cover--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/cover.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "affiliations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "title",
+          "authors",
+          "affiliations",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "title",
+          "title": "SpecGuardBench"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses from Natural Language Specifications? Zhiqing Zhong, Mingyu Chen, Aoyang Fang, Yuzhong Zhang, Haoye Tian, Lionel Briand, Boxi Yu, Pinjia He. The Chinese University of Hong Kong, Shenzhen. Aalto University. Lero, the Research Ireland Centre for Software. University of Limerick. University of Ottawa. A single written rule branches into three code paths inside a pair of braces. The check accepts two different valid implementations and rejects the one that breaks the rule."
                 }
               ]
             }

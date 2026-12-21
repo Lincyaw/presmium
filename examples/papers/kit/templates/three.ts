@@ -24,7 +24,7 @@ interface Group { center: Vector3, name: string, color: string }
 
 function table(groups: Group[], views: string[][]) {
   const column = (i:number, height=214) => ({ x:128+100*i, y:59, width:80, height })
-  return `${text(4,31,'Illustrative cluster centers',26,ink,720)}
+  return `${text(4,31,'Cluster centers',26,ink,720)}
     <g style="opacity:calc(1 - var(--measure))">${focusFrame(column(0))}</g>
     <g style="opacity:calc(var(--orbit) - var(--measure))">${focusFrame(column(1))}</g>
     <g style="transform:translateX(calc(100px * var(--vertical)));--progress:var(--measure);

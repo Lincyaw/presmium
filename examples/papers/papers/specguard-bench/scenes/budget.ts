@@ -22,7 +22,7 @@ export default scene(['eligible','retry','rate'], () => {
     ${box(0,340,1000,66,tint)}
     ${swap(0,340,'var(--retry) + var(--rate)',[
       mid(500,42,'Each square marks an unfaithful run stopped at 80 calls.',24),
-      mid(500,42,'Green squares mark tasks that became faithful on an unrestricted retry.',23,good),
+      mid(500,42,'Green squares show recoveries after we lifted both time and call limits.',23,good),
       mid(500,42,'Across all 291 tasks, GLM-5.3 gains the most at 3.8 percentage points.',23,accent,660)
     ])}`
 })

@@ -75,7 +75,7 @@ const workshop = teach((_p, { beat, txt, arrow, box }) => {
         <g class="check">
           ${arrow(791,275,840,275,muted)}${txt(919,284,'F(x) + x',27,ink,690)}
           ${label(7,366,'If the layers learn F(x) = 0, the sum preserves x.',24,blue,690)}
-          ${label(7,401,'Check Fig. 2, then rewind. Does the path reach the plus sign in 440 ms?',22,ink,560)}
+          ${label(7,401,'Rewind and replay. Does the path reach the plus sign in 440 ms?',22,ink,560)}
         </g>
         </g>
       </g>

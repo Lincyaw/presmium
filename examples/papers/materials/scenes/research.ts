@@ -49,7 +49,7 @@ export default d3Scene(({root,d3,parameters,durations,at}) => {
     ${text(6,70,'Wrong first predictions (%)',22,muted)}
     <g class="active-row">${focusFrame(targets[0]!)}</g>${table}
     ${text(7,347,'Lower error is better.',23,ink,710)}
-    ${text(7,387,'10 crops per image · He et al., Table 2',22,muted)}
+    ${text(7,387,'Both models use 10 crops per image.',22,muted)}
     <svg x="507" width="493" height="410" overflow="hidden">
       <g class="charts">${views.map(([heading,drawing,main,detail],i)=>`
         <g transform="translate(0 ${i*410})">
