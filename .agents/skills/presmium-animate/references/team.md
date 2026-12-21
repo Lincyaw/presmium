@@ -33,7 +33,7 @@ One file at the project's root, `storyboard.md`, that every agent reads before i
 8. Narration: one or two short paragraphs a step, about 80 汉字 at most, saying what the picture can't show.
 9. Durations: a step usually 3.5–6 s; a move the eye must follow 600–900 ms, an entrance 300–450 ms, a line drawn 400–600 ms; a result holds 1.5–2 s.
 10. Any step in any order: the picture is a function of the step and the time only ([Libraries](libraries.md)).
-11. The whole 16:9 frame is used; captions are an overlay that can be off, so no band is kept for them.
+11. Check that live captions in the bottom 10% of the slide leave essential text, figures and moving objects visible throughout each transition.
 12. Colours only from D, type sizes only from the kit's scale.
 13. The pitfalls in [Libraries](libraries.md), and every new one the coordinator forwards.
 14. Information: no sentence that defends against a reading nobody would make, no position set up only to be rejected, no list of what the piece does not show (`presmium-author/references/writing.md`, section 2). A negation stays when it states an advantage, a condition, or a position someone holds, named.

@@ -48,7 +48,7 @@ export const SLIDE_MIN_SCALE = 0.7
 export const SLIDE_CROWDED_SCALE = 0.85
 // Captures, the recording of a lecture video and its preview in the workbench (`externalControls`) are pictures nobody
 // scrolls: their crowded slides shrink whole, as printed.
-const capturing = typeof location !== 'undefined' && [CAPTURE_PARAM, VIDEO_EXPORT_PARAM].some(name => new URLSearchParams(location.search).has(name))
+export const capturing = typeof location !== 'undefined' && [CAPTURE_PARAM, VIDEO_EXPORT_PARAM].some(name => new URLSearchParams(location.search).has(name))
 
 /** The smallest scale each slide shown in the presentation needed to fit, by section id, for the document it was measured in. */
 export const slideCrowding = createStore<{ doc?: IRDocument, fits: ReadonlyMap<string, number> }>({ fits: new Map() })

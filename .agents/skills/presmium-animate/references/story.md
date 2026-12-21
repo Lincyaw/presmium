@@ -108,7 +108,7 @@ In Presmium a step rests on the final frame of its state, and that frame is also
 - **One step = one state = one idea**: one or two sentences of narration over 6–15 s in a teaching segment, less in a promo. Mayer and Chandler's lightning lesson in 16 segments of one or two sentences, each ended by a Continue button, is the model: segmenting d = 1.36, naming the parts first d = 1.00 (Mayer and Moreno 2003, <https://www.uky.edu/~gmswan3/575/9_ways_to_reduce_CL.pdf>). On the web and on slides the reader is that button; in the video the hold after a payoff stands in for it.
 - **Every rest frame makes sense alone**: a 3-second glance tells what it shows (Duarte's glance test; Disney's staging, checked in silhouette). The exception is a prediction step, whose still is an open question with options on purpose; its answer is the next step, and nothing in it gives the answer away (no updated label, no highlighted edge, no output, no blank shaped like the answer).
 - **Leave rhythm a trace.** Acceleration, a long hold or a montage are invisible in a still, so the rest frame keeps what the motion did: a pip per round, a chart point per round, the ghost of the earlier state, a trail, a time-space diagram. Prefer pictures that lay time out in space; learners scrub back to what vanished (Kim et al. 2014: 23% of interaction peaks).
-- **The whole frame.** A scene is designed for the full 16:9 frame. Captions are an overlay the presenter can switch off, so no band stays empty for them and the content is never shrunk toward the top; where captions would cover something essential, rearrange the layout. An explainer that kept the bottom 18% free had an empty strip on every slide.
+- **The whole frame.** Let backgrounds fill the frame. Live captions stay in the bottom 10% of the fitted slide. Keep evidence, axis labels and motion paths above that area when captions are available. Respect any larger margin in the template and check the longest caption in the viewer.
 - **Shapes, keywords and numbers; the explanation is spoken.** Set the limits for words on screen before drawing (one explainer: a node label at most 4 汉字, a value at most 14, at most one new line of explanation a step). A page of two columns of three-line cards was rejected: it was paragraphs in boxes.
 - **The worksheet**, filled top to bottom before code:
 
@@ -217,7 +217,7 @@ The example's worksheet is in its reading view. Its data come from `gallery/stor
 | Step cards for a method (the generic flow on one side, the example on the other) | What the method consists of, the rule each part is derived by and how it is checked; then the steps |
 | One thing with several names; one name for two roles | The term table; sweep the narration and the scenes' words for its banned synonyms |
 | Colloquial titles, labels and metric names (结论对不对, 拉不开) | Formal words of the audience's field (结论正确性, 无区分度) |
-| A band kept empty for captions | The whole frame; captions are an overlay that can be off |
+| A caption covers the last line or a chart axis | Keep evidence above the bottom 10% and check the slide with live captions on |
 | Two columns of three-line cards | Shapes, keywords and numbers; the sentences go into the narration |
 | A list of facts (and, and, and) | Find the But |
 | Narration describing what is visible | Cause, size, consequence |

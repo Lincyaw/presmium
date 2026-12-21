@@ -9,8 +9,9 @@ import { useViewer, presentationConfirmed } from '../viewer-state.ts'
 import type { Viewer } from '../viewer-state.ts'
 import { overviewOpen, useActions } from './actions.ts'
 import { button, layers, useCaptionScale, useCurrentSection, useModal, useOverlayBar } from './overlay.ts'
-import { SlideFace, SlideFit, slideCaptioned, useSlides } from './slide.ts'
+import { capturing, SlideFace, SlideFit, slideCaptioned, useSlides } from './slide.ts'
 import { captionsControl, hasStepNarration } from './remote.ts'
+import { useCaptionSettings } from './captions.ts'
 
 function moveInOverview(root: HTMLElement | null | undefined, key: string): boolean {
   const items = [...root?.querySelectorAll<HTMLElement>('.pm-overview__item') ?? []]
@@ -62,6 +63,7 @@ export function PresentView() {
     const captionVisible = stepCaptionsVisible(doc.production, section?.id ?? '', section?.stepIds?.[step])
     useEffect(() => { if (pending) { overviewOpen.set(false); presmiumService(PLAYBACK_CONTROL)?.pause() } }, [pending])
     const hasNarration = hasStepNarration(doc)
+    const settings = useCaptionSettings(doc, !capturing && !viewer.options.externalControls && !pending && (hasNarration || timedCaptions))
     // The presenter view shows the same captions control and drives this one.
     useAudienceControl(captionsControl(doc), hasNarration && !timedCaptions && !pending ? { on: captions } : undefined, command => { if (command === 'captions') setCaptions(value => !value) })
     const position = useStore(viewer.position)
@@ -122,7 +124,11 @@ export function PresentView() {
         'data-pending-confirmation': pending || undefined,
       }, [
         h('div', { class: 'pm-present__slide', inert: pending ? '' : undefined, 'aria-hidden': pending || undefined }, [
-          h(SlideFit, { shape: shape, overlay: h('div', { ref: setCaptionContainer, className: 'pm-present__captions', hidden: !captions || !captionVisible || undefined }) }, h(SlideFace, { key: current.id, section: current, step: step, captioned: !pending && (timedCaptions ? timedCaptionsShown : captions) && slideCaptioned(doc, current) })),
+          h(SlideFit, { shape, overlay: h('div', {
+            className: 'pm-present__captions', style: settings.style,
+            hidden: !settings.open && !timedCaptions && (!captions || !captionVisible),
+          }, h('div', { ref: setCaptionContainer, className: 'pm-present__caption-area', 'data-editing': settings.open || undefined })) },
+          h(SlideFace, { key: current.id, section: current, step, captioned: !pending && (timedCaptions ? timedCaptionsShown : captions) && slideCaptioned(doc, current) })),
           overview
             ? h('div', { 'class': 'pm-overview', 'role': 'dialog', 'aria-label': t.present.overview }, h('ol', { class: 'pm-overview__grid' }, sections.map(s => h('li', { key: s.id }, h('button', {
                 'type': 'button',
@@ -134,18 +140,20 @@ export function PresentView() {
             : null,
         ]),
         !pending && captions && captionVisible && !timedCaptions && narration.some(item => item.text.trim()) ? h(PmCaption, { overlay: true, label: t.present.captions, lines: narration.map(item => item.text).filter(text => text.trim()), lang: doc.meta.lang }) : null,
-        h('div', { ref: bar, class: 'pm-present__bar', hidden: viewer.options.externalControls || undefined }, [
+        h('div', { ref: bar, class: 'pm-present__bar', hidden: viewer.options.externalControls || undefined }, settings.controls,
+        h('div', { className: 'pm-present__tools', hidden: settings.open }, [
           button(t.present.prev, () => viewer.prev(), 'chevron-left', 'ArrowLeft', { className: 'pm-present__previous', disabled: pending }),
           button(t.present.next, () => viewer.next(), 'chevron-right', 'ArrowRight', { className: 'pm-present__next', disabled: pending }),
           ...pending ? [] : layers('present', 'bar'),
           hasNarration && !timedCaptions ? button(t.present.captions, () => setCaptions(value => !value), 'captions', undefined, { 'aria-pressed': captions, disabled: pending }) : null,
+          settings.button,
           button(t.present.overview, () => overviewOpen.set(!overview), 'overview', 'o', { disabled: pending, 'aria-pressed': overview, className: 'pm-present__overview' }),
           viewer.options.openPresenter ? button(t.present.presenter, () => viewer.options.openPresenter!(position), 'slides', 'p', { className: 'pm-present__presenter', disabled: pending }) : null,
           viewer.options.refreshPresentation ? button(t.present.refresh, () => viewer.options.refreshPresentation!(), 'refresh') : null,
           button(fullscreen ? t.present.exitFullscreen : t.present.fullscreen, enterFullscreen, fullscreen ? 'exit-fullscreen' : 'fullscreen', 'Shift+F', { 'aria-pressed': fullscreen, disabled: pending }),
           viewer.options.slidesOnly ? pageLink(viewer) : button(t.present.exit, () => viewer.options.exitPresentation ? viewer.options.exitPresentation() : viewer.setView(pageView), 'close', 'Escape'),
           pending ? null : h(PmApprovals, { placement: 'above' }),
-        ]),
+        ])),
         ...pending ? [] : layers('present', 'view'),
       ]), ...pending ? [] : layers('present', 'viewport')])))
 }

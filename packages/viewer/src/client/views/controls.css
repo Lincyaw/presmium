@@ -11,26 +11,38 @@
 }
 
 .pm-content-marks { display: none; }
+.pm-slide-fit__overlay {
+  container-type: size;
+}
 .pm-present__captions {
   position: absolute;
   box-sizing: border-box;
-  inset: 0;
+  inset: auto 0 0;
+  height: var(--pm-caption-slide-band);
+  overflow: clip;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: var(--pm-space-4) var(--pm-space-4) 0;
-  container-type: size;
-  --pm-caption-size: var(--pm-caption-slide-size);
   pointer-events: none;
 }
-.pm-present__captions > * {
-  margin-bottom: var(--pm-caption-slide-bottom);
+.pm-present__captions[hidden] { display: none; }
+.pm-present__caption-area {
+  display: grid;
+  place-items: center;
+  width: var(--pm-caption-width);
+  height: var(--pm-caption-height);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.pm-present__caption-area[data-editing] {
+  outline: var(--pm-size-hairline) dashed var(--pm-color-accent);
+  outline-offset: calc(-1 * var(--pm-size-hairline));
+}
+.pm-present__caption-area > * {
   pointer-events: auto;
 }
 
 .pm-present .pm-present__bar {
   position: relative;
-  flex-wrap: nowrap;
   min-width: 0;
 }
 .pm-present .pm-present__bar[hidden] { display: none; }
@@ -45,3 +57,58 @@
 
 /* Keep recovery controls in the existing bar while unconfirmed content stays unavailable. */
 .pm-present[data-pending-confirmation] .pm-present__slide { visibility: hidden; }
+
+/* Keep the player mounted while its controls give way to the three sliders. */
+.pm-present__tools:not([hidden]) { display: contents; }
+/* Give the timeline its own row before the controls squeeze its seek target away. */
+@media (max-width: 519px), (max-width: 659px) and (pointer: coarse) {
+  .pm-present__bar .pm-lecture-player {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 399px) and (pointer: coarse) {
+  .pm-present__tools:not([hidden]):not(:has(.pm-lecture-player, .pm-lecture-player__status)) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+    justify-items: center;
+  }
+}
+.pm-caption-settings {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-space-4);
+  width: 100%;
+  max-width: calc(2 * var(--pm-popover-max-width));
+  color: var(--pm-color-ink);
+  font-size: var(--pm-text-sm);
+}
+.pm-caption-settings__field {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 4ch;
+  gap: var(--pm-space-2);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pm-caption-settings__actions {
+  display: flex;
+  gap: var(--pm-space-1);
+}
+@media (max-width: 767px) {
+  .pm-caption-settings {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 var(--pm-space-3);
+  }
+  .pm-caption-settings__field {
+    grid-column: 1;
+    grid-template-columns: 11ch minmax(0, 1fr) 4ch;
+  }
+  .pm-caption-settings__actions {
+    grid-area: 1 / 2 / 4;
+    flex-direction: column;
+  }
+}
