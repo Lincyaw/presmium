@@ -43,7 +43,13 @@ export function mcpWorkspaceSession(bundled: string) {
   }
   const installation = () => {
     let installed: { version: string, bin: { presmium: string } } | undefined
-    try { installed = JSON.parse(readFileSync(join(bundled, 'package.json'), 'utf8')) } catch {}
+    // The host advertises the kernel version. An addon-only release can advance
+    // the command independently, so comparing the command's version would loop.
+    try {
+      const pkg = JSON.parse(readFileSync(join(bundled, 'package.json'), 'utf8'))
+      const kernel = pkg.dependencies?.['@lincyaw/kernel']
+      installed = { bin: pkg.bin, version: !kernel || kernel.startsWith('workspace:') ? SERVICE_VERSION : kernel }
+    } catch {}
     const version = installed && compareServiceVersion({ version: installed.version }, minimumVersion) > 0 ? installed.version : minimumVersion
     return { installed, version }
   }

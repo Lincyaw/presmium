@@ -18,8 +18,9 @@
 ## 约定
 
 - 提交与推送：每次完成一项改动，先按改动范围验证，再提交（`git commit`）并推送（`git push`）。只提交本次任务的改动，不夹带已有的无关改动。
-- 按批次发版：同一轮任务中相互关联的功能、修复和验证算一批，可以分多次提交。涉及公开包发布内容（`packages/` 下公开包的源码与文件，以及随 `@lincyaw/skills` 发布的技能）的改动按 `.changeset/README.md` 随提交记录变更。中间提交不执行版本升级或发布。整批改动完成并验证通过后，汇总累积的变更记录，统一升级版本并发布一次，版本与变更日志也须提交并推送。用户明确要求立即发版时按其要求执行。
-- 只改文档、示例、测试、脚本、CI 与其他配置或不随包发布的技能时，只提交并推送，不记变更、不发 npm 版本。以上提交、推送与发版均已持续授权，无需逐次确认。凭据、网络或发布服务导致失败时，报告已完成的步骤、阻塞原因与未完成的步骤，不把本地提交、仅推送或发布预检当作发版完成。
+- 日常改动完成后验证、提交、推送，到此结束。只有用户明确要求发版时才升级版本、上传 npm 和更新标签。提交、推送与明确要求的发版已获授权，不逐项询问。不要因一次任务结束而自动发版。
+- 公开包的发布内容有改动时，在同一提交中按 `.changeset/README.md` 记录直接受影响的包，留待发版时汇总。随包发布的技能内容只记 `@lincyaw/skills`。文稿、示例、文档、测试、脚本、CI、配置与未发布技能本身不记变更。
+- 各包独立升级。发版前先看 `pnpm release:plan`，只发布本批实际升版的公开包和因依赖不兼容必须联动的包。预检、上传、Git 标签与 npm 标签使用同一版本提交的清单。禁止全仓递归发布、按仓库缺包补发或给无关包改标签。部分失败时说明已完成与剩余步骤，从同一提交恢复。
 - 依赖优先：能用现成组件就用，通过公开接口定制；不 fork、不打补丁、不引用依赖的内部路径。
 - 不考虑许可证：选依赖与外部工具（包括 GPL 的 FFmpeg 等）只看能力与维护状况，不因许可证排除，文档与代码注释中也不以许可证为理由。
 - 查框架接口先读本地文档 `vendor/docs/`（DeepSeek Harness 与 MCP TypeScript SDK 的文档，缺失时运行 `pnpm docs:fetch`），不读框架的编译产物。
@@ -44,7 +45,7 @@
 - `pnpm demo:build`、`pnpm demo:check`、`pnpm demo:ir`：公开示例工作区在 `examples/gallery`，按类别分目录：`tutorials/` 七课教程、`cases/` 范例（傅里叶小课、两讲带讲授的课程、宣传片与论文视频）、`animation-library/` 14 份按场景整理的动画参考（索引见 `examples/gallery/README.md`）。`check`、`ir` 只针对两讲带讲授的课程（`cases/bubble-sort`、`cases/animation-libraries`）；`build` 构建整个工作区网页，再为这两讲补充幻灯片、notebook 与讲授，并为小课、宣传片与论文视频补充放映和讲授。站点在 `examples/gallery/dist/web/`，完整课程的其它形态汇入 `<讲义>/slides/`、`<讲义>/notebook/`、`<讲义>/lecture/`。讲解语音来自随讲义提交的合成缓存；改过的句子需要配置真实引擎并明确重新生成。
 - `pnpm e2e`：构建私有回归文稿后运行 Playwright。功能专用文稿放在 `e2e/fixtures/<组>/`；旧 BPE 文稿只保留在 `e2e/fixtures/regression/` 用于回归验证。Chromium 运行全部用例，冒烟另在 `PRESMIUM_E2E_BROWSERS`（默认 `firefox,webkit`）中已安装且能启动的浏览器运行。并行测试用 `PRESMIUM_E2E_SLIDES_PORT`、`PRESMIUM_E2E_WEB_PORT` 指定端口。性能用例最后运行，单独运行时加 `--no-deps`。
 - `pnpm verify`：全部
-- `pnpm changeset`（记录一次改动）、`pnpm release:check`（`pnpm -r publish --dry-run`，不实际发布）、`pnpm consumer [<目录>] [--studio]`（打包后在单仓之外用 pnpm 安装 `presmium`，得到一个消费者项目；默认包含 Studio，含其依赖约 865 MB；`--studio` 保留兼容，另将 Studio 声明为直接依赖）
+- `pnpm changeset`（记录改动）、`pnpm release:plan`（查看待发包）、`pnpm release:check`（只打包本次版本提交中的升版包，不上传）、`pnpm consumer [<目录>] [--studio]`（打包后在单仓之外用 pnpm 安装 `presmium`，得到一个消费者项目；默认包含 Studio，含其依赖约 865 MB；`--studio` 保留兼容，另将 Studio 声明为直接依赖）
 - 从源码使用命令：`pnpm add -g ./packages/presmium` 之后的全局 `presmium` 就是这份源码（`presmium new`、`studio`、`check`、`dev`、`build`、`serve`，默认包含 Studio）；命令始终使用自身安装，不自动转交项目版本，需项目版本时显式运行 `pnpm exec presmium`。面向使用者的命令只写 pnpm 与 `presmium`，不写 npm、npx 与单仓中的路径
 - 桌面版（`docs/studio.md` 11.4 节）：`pnpm --filter presmium-desktop dev` 打开未打包的应用，`pnpm --filter presmium-desktop build` 为本机平台生成安装包（Linux 需要 WebKitGTK 4.1 的开发包）；六个平台的安装包由 `.github/workflows/desktop.yml` 构建
 - 工作台（实验性，`docs/studio.md`）：`presmium studio [目录]` 启动 DeepSeek Harness 加 Presmium 的 bundle 与工作区服务，只打印一个网址；Studio 随主包安装，无需另外安装。独立安装 `@lincyaw/studio` 时仍提供 `presmium-studio`

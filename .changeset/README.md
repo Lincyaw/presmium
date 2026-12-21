@@ -1,10 +1,12 @@
 # 版本与发布
 
-Presmium 的包用 [Changesets](https://changesets.dev) 管理版本与变更记录。公开的包（`@lincyaw/*`、`presmium` 与 `create-presmium`）是一组固定版本（`config.json` 的 `fixed`），一起发布、版本相同；1.0 从 `1.0.0-rc.0` 开始，处在预发布模式（`pre.json`，标签 `rc`）。源码以 `.ts`、`.tsx` 直接发布，不预编译；各包内部的依赖写 `workspace:`，发布时换成版本：`workspace:*` 成为确切的版本，插件对 Presmium 的对等依赖 `workspace:^` 成为 `^<版本>`。
+Presmium 用 [Changesets](https://changesets.dev) 管理独立包版本。日常提交只积累变更记录，用户明确要求发布时才执行发版流程。预发布配置见 `pre.json`，当前标签为 `rc`。
+
+发布时 `workspace:*` 转为精确版本。需要一起交付的依赖保持精确版本，版本不再匹配的下游包由 Changesets 自动纳入。兼容的技能依赖和插件对等依赖用 `workspace:^`，发布时转为兼容范围。单改技能只记录 `@lincyaw/skills`，新项目也从这个包读取技能。脚手架按各依赖自己的版本生成项目，服务连接按内核版本判断兼容性。
 
 ## 哪些包发布
 
-下表列出工作区的每个包，`scripts/check-packages.mjs`（`pnpm test` 的一部分）按它检查：公开的包有 Apache-2.0 许可证（`license` 字段与包内的 `LICENSE`）、作为 npm 页面的 `README.md`、同一个版本、与根目录一致的 `engines.node`、完整的元数据（`description`、`repository`、`homepage`、`bugs`、`keywords`、`publishConfig`），`files` 只含发布所需并包含 `exports` 与 `bin` 指向的文件；插件（有 `./presmium` 入口的包）对 `@lincyaw/kernel`、`host`、`viewer`、`compiler` 的依赖是对等依赖，与应用共用一份。
+下表列出工作区的每个包，`scripts/check-packages.mjs`（`pnpm test` 的一部分）按它检查：公开的包有 Apache-2.0 许可证（`license` 字段与包内的 `LICENSE`）、作为 npm 页面的 `README.md`、独立的包版本、与根目录一致的 `engines.node`、完整的元数据（`description`、`repository`、`homepage`、`bugs`、`keywords`、`publishConfig`），`files` 只含发布所需并包含 `exports` 与 `bin` 指向的文件；插件（有 `./presmium` 入口的包）对 `@lincyaw/kernel`、`host`、`viewer`、`compiler` 的依赖是对等依赖，与应用共用一份。
 
 | 包 | 发布到 | 说明 |
 |---|---|---|
@@ -40,9 +42,9 @@ Presmium 的包用 [Changesets](https://changesets.dev) 管理版本与变更记
 | `@lincyaw/addon-assistant` | npm | 插件：AI 助手与读者问答 |
 | `@lincyaw/addon-lecture` | npm | 插件：讲授轨与导出视频 |
 | `@lincyaw/addon-speech` | npm | 插件：语音服务 |
-| `@lincyaw/dsh` | npm | DeepSeek Harness 的 bundle：工作台的宿主部分（工具、确认策略、文稿上下文、技能、路由）与客户端部分（根布局、面板、主题与品牌）；0.x、实验性，版本号不随统一版本（`docs/studio.md` 12 节）；技能由 `@lincyaw/skills` 从 `.agents/skills` 统一打包，客户端部分在打包时预编译（`build/client.mjs`，`docs/studio.md` 7.8 节） |
-| `@lincyaw/studio` | npm | `presmium studio`：组装 Presmium 的 profile，启动并监管 DeepSeek Harness（精确版本的依赖）与工作区服务，只打印一个网址；命令 `presmium-studio`（`pnpm add -g @lincyaw/studio`），随 `@lincyaw/presmium` 默认安装，不依赖它（`presmium studio` 传入自己的命令，单独的 `presmium-studio` 用 PATH 上的 `presmium`）；`presmium studio` 使用当前主包自带的版本；0.x、实验性，版本号不随统一版本 |
-| `@lincyaw/workbench` | npm | 工作台的 React 面板与工作区服务的客户端（首页、文件树、源码编辑器、问题、预览）；0.x、实验性，版本号不随统一版本，由 `@lincyaw/dsh` 的客户端部分打包使用 |
+| `@lincyaw/dsh` | npm | DeepSeek Harness 的 bundle：工作台的宿主部分（工具、确认策略、文稿上下文、技能、路由）与客户端部分（根布局、面板、主题与品牌）；0.x、实验性，独立升版（`docs/studio.md` 12 节）；技能由 `@lincyaw/skills` 从 `.agents/skills` 统一打包，客户端部分在打包时预编译（`build/client.mjs`，`docs/studio.md` 7.8 节） |
+| `@lincyaw/studio` | npm | `presmium studio`：组装 Presmium 的 profile，启动并监管 DeepSeek Harness（精确版本的依赖）与工作区服务，只打印一个网址；命令 `presmium-studio`（`pnpm add -g @lincyaw/studio`），随 `@lincyaw/presmium` 默认安装，不依赖它（`presmium studio` 传入自己的命令，单独的 `presmium-studio` 用 PATH 上的 `presmium`）；`presmium studio` 使用当前主包自带的版本；0.x、实验性，独立升版 |
+| `@lincyaw/workbench` | npm | 工作台的 React 面板与工作区服务的客户端（首页、文件树、源码编辑器、问题、预览）；0.x、实验性，独立升版，由 `@lincyaw/dsh` 的客户端部分打包使用 |
 | `@lincyaw/presmium` | npm | `pnpm add -g @lincyaw/presmium`：`presmium` 命令连同 Studio、三个渲染端与全部官方插件；文稿与工作区中找不到的插件从它的依赖中找，命令始终使用自身所属的安装，不自动转交给项目中的版本；`presmium new` 运行 `create-presmium` |
 | `create-presmium` | npm | `presmium new` 与 `pnpm create presmium`：新建讲义、工作区或插件项目（不在 `@lincyaw` 作用域中：`pnpm create presmium` 运行的就是这个名字的包；它的模板在打包时从各自的源复制，在源码仓库中直接用源） |
 | `presmium-vscode` | 否 | VS Code 扩展：按平台预打包为 `.vsix`，含语言服务、网页渲染端与完整 Studio 运行时，附加到 GitHub Release；不发布到 npm，扩展市场发布另行处理 |
@@ -68,17 +70,15 @@ pnpm changeset          # 选包与升级类型（patch、minor、major），写
 
 ## 发布流程
 
-根目录 `AGENTS.md` 已持续授权提交、推送与按批次发版，无需逐次确认。每项改动按范围验证后提交并推送。中间提交只累积变更记录，不运行以下发布步骤。同一轮任务中相关的功能和修复全部完成、整批验证通过后，若有公开包内容变更，统一执行一次以下流程。用户明确要求立即发版时按其要求执行。已有的无关改动不纳入提交或发布；工作区混有这类改动时，从本次提交建立独立工作树完成以下步骤。
+在干净的工作树中从最新主分支准备一次发版。保留已有无关改动，不把其他任务的内容带入本批。涉及桌面安装包时先确定版本提交，再按桌面发布流程处理。
 
-1. `pnpm changeset version`：按累积的变更记录升级全部公开包的版本（预发布模式中为 `1.0.0-rc.<n>`），写各包的 `CHANGELOG.md`；然后 `pnpm install` 更新锁文件，提交。
+1. 用 `pnpm release:plan` 查看待升版的包、旧版、新版与原因。核对直接改动和依赖联动。若清单为空，到此结束。范围异常时检查变更记录与依赖声明，不手工删减必要的依赖升级。
+2. 运行 `pnpm changeset version` 和 `pnpm install`，核对变化，执行 `node scripts/check-packages.mjs`。将版本、变更日志、已消费的变更记录与必要的锁文件改动单独提交。推送到主分支前先核对远端。如果有并行更新，基于最新主分支重做版本提交，不复用已占用的版本。
+3. 在该版本提交运行 `pnpm release:check`，检查实际打包清单与计划一致，再推送版本提交。预检、上传与标签脚本只读取该提交相对父提交实际升版的公开包。合并提交、无版本变化和工作树有改动时均拒绝发布。
+4. 用 `pnpm changeset publish` 上传清单中的包，按命令给出的精确标签列表推送 Git 标签。使用仓库的脚本入口。不要直接调用全仓发布命令。失败后在同一版本提交重试，已上传的版本会跳过。
+5. 用 `node scripts/release-latest.mjs` 等待本批全部版本在 npm 安装索引中可见，再设置并核对本批的 `latest` 和预发布标签。默认等待 30 分钟，`--timeout <分钟>` 可调整，`--dry-run` 只核对。脚本拒绝回退标签。核对版本提交、Git 标签和 npm 标签后才算完成。
 
-   并行维护时先合并最新主分支，再生成版本并将版本提交推送到主分支，随后再启动耗时的桌面构建，以此确定版本归属。推送被拒绝时重新合并并生成下一版本，不强制推送，也不让两个不同源码占用同一版本。桌面发布可先创建对应标签的草稿，按该不可变标签运行工作流；所有平台安装包通过验证后再公开草稿与更新清单。
-2. `pnpm release:check`：`pnpm -r publish --dry-run --no-git-checks`，按发布的样子打包每个公开的包而不上传。消费者安装测试用同样的压缩包在单仓之外的项目中安装、检查、构建与运行：日常 CI 使用 `pnpm consumer` 安装后实际检查并构建网页与幻灯片；`pnpm e2e` 中保留 `e2e/consumer.spec.ts`。`pnpm consumer [<目录>]` 单独做一个这样的项目。
-3. `pnpm changeset publish`：发布版本尚不在 npm 上的包（预发布模式中带 `rc` 标签），然后 `git push --follow-tags`。
-4. 让 `pnpm add -g @lincyaw/presmium` 与新项目装到这一版：`node scripts/release-latest.mjs`。npm 有时过几分钟才列出刚发布的版本，在那之前设置的 `latest` 指向安装不到的版本。脚本对每个公开包（`scripts/check-packages.mjs` 检查的那些）的当前版本轮询 npm，直到按安装时读取的元数据全部列出（默认最多等 30 分钟，`--timeout <分钟>`；包之间依赖确切版本，所以全部列出后才设置任何一个），再对每个包运行 `pnpm dist-tag add <包>@<版本> latest`，预发布期间同时设置 `rc`（`pre.json` 的标签），最后打印 npm 确认的 dist-tag。超时、某个标签已指向更新的版本（本地检出落后于发布，不会把标签往回移）、设置失败或未得到确认时退出码为 1，并列出是哪些包。`--dry-run` 只轮询与报告，不改任何标签。预发布期间 `latest` 也指向最新的预发布版。
-5. 正式的 1.0.0：`pnpm changeset pre exit`，再走一遍 1 至 4。
-
-确认目标包版本已出现在 npm，`rc`（预发布期间）与 `latest` 指向本次版本（第 4 步最后打印的 dist-tag），版本提交与标签已推送后，才算发版完成。发布预检不代替实际发布；失败时报告已完成步骤、阻塞原因与未完成步骤。
+正式发布前先运行 `pnpm changeset pre exit`，再核对退出预发布模式所影响的版本。范围以当次计划和版本提交为准。
 
 ## 仓库与账号
 

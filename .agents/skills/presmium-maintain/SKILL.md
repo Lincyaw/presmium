@@ -133,8 +133,6 @@ Group related features and fixes from the same task into one [release batch](ref
 Report the behavior after the change, why it sits at that boundary, what ran (passed, skipped, not run) and
 what remains unverified. Architecture advice names the concrete condition that would trigger a refactor.
 Verify, commit and push each update under the standing authorization in the root `AGENTS.md`.
-Accumulate changesets across intermediate commits. Once the whole batch is complete and verified, release
-public package changes once, unless the user explicitly requests an earlier release. Commit and push the
-release versions and changelogs too. Keep unrelated
-working-tree changes out of the commit and release. Report a failed or blocked step explicitly; a local
-commit, push or publishing dry run alone does not complete the release.
+Stop after the verified commit and push for routine changes. Keep pending changesets for a release the user
+explicitly requests. Follow the [scoped release process](references/packaging.md#changesets-and-releases)
+for that request. Report any failure and which steps remain. A dry run alone never completes a release.

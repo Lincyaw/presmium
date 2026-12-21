@@ -34,7 +34,11 @@
   "files": [
     "bin",
     "src",
-    "templates"
+    "templates/document",
+    "templates/plugin",
+    "templates/site",
+    "templates/workspace",
+    "templates/versions.json"
   ],
   "scripts": {
     "prepack": "node scripts/templates.ts",
@@ -42,7 +46,8 @@
   },
   "dependencies": {
     "jiti": "^2.7.0",
-    "@lincyaw/kernel": "workspace:*"
+    "@lincyaw/kernel": "workspace:*",
+    "@lincyaw/skills": "workspace:^"
   },
   "devDependencies": {
     "@lincyaw/cli": "workspace:*"

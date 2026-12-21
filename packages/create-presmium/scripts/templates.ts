@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { storedPath, TEMPLATE_SOURCES, templateFiles, TEMPLATES } from '../src/templates.ts'
+import { projectVersions, storedPath, TEMPLATE_SOURCES, templateFiles, TEMPLATES } from '../src/templates.ts'
 
 const root = fileURLToPath(new URL('../../..', import.meta.url))
 const temporary = fileURLToPath(new URL(`../.template-${process.pid}.tmp`, import.meta.url))
@@ -24,3 +24,6 @@ for (const [name, source] of Object.entries(TEMPLATE_SOURCES)) {
     renameSync(temporary, target)
   }
 }
+
+writeFileSync(temporary, JSON.stringify(projectVersions(), null, 2) + '\n')
+renameSync(temporary, join(TEMPLATES, 'versions.json'))

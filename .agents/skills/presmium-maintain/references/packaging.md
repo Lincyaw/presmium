@@ -19,8 +19,7 @@ Copy `packages/addon-guide/package.json`; name it `@lincyaw/addon-<name>`.
   the root. `files` lists everything `exports` and `bin` point to, never `test/`. A `README.md` is the
   package's npm page; the `allowBuilds` block in `packages/presmium/README.md` and in the templates' `pnpm-workspace.yaml`
   equals the root's.
-- **Version.** Public packages share one fixed version (`.changeset/config.json`, prerelease in
-  `.changeset/pre.json`). `@lincyaw/dsh`, `@lincyaw/workbench` and `@lincyaw/studio` are outside it.
+- **Version.** Public packages use independent versions. Keep the workbench, dsh and Studio on their own 0.x series.
 - **Dependencies.** Monorepo dependencies use `workspace:`. `@lincyaw/kernel`, `host`, `viewer` and
   `compiler` are peer dependencies `workspace:^` plus dev dependencies `workspace:*`. Run `pnpm install` and
   commit `pnpm-lock.yaml`.
@@ -40,7 +39,7 @@ syntax or Markdown fallback.
 Skills live in `.agents/skills`; `.claude/skills` links to it and `AGENTS.md` to `CLAUDE.md`. The author,
 animate, figure, develop and paper-to-Xiaohongshu workflow skills are packed into `@lincyaw/skills`, registered by Studio and exposed by
 MCP (`find({ref:{type:"skill"}})`, then `read({ref})`, or `presmium://skills`); `presmium skills install <dir>` installs missing
-ones. New projects get those listed in `packages/create-presmium/src/templates.ts`. Shipped skills are
+ones. New projects copy the selection in `packages/create-presmium/src/create.ts` through the public `skillDirectory` API. Use `workspace:^` for compatible dependencies on the skills package. Shipped skills are
 self-contained (no `docs/`, `packages/`, `scripts/` or `e2e/` references); `presmium-maintain` is not
 shipped. Update skills in the same change as the commands they describe. `scripts/check-skills.mjs` checks
 metadata, `references/` links, the document contract and that every `presmium <command> --<option>` exists.
@@ -85,17 +84,19 @@ An ordinary preview may reuse a viewer containing more plugins; a distributable 
 
 ## Changesets and releases
 
-An update that changes what a public package ships (its sources and files under `packages/`, including the skills
-`@lincyaw/skills` ships, listed in `packages/skills/package.json` `presmium.skills`) adds a changeset (`pnpm changeset`,
-one sentence for users). Commit and push each verified update. Accumulate changesets across related features
-and fixes in the same task. Run versioning and publishing once the entire batch is complete and verified,
-unless the user explicitly requests an earlier release. Docs, examples, tests, scripts, CI, configuration
-and unshipped skills alone require only a commit and push. Follow `.changeset/README.md` for package selection and
-the release procedure. `pnpm release:check` packs without uploading. After `pnpm changeset publish`,
-`node scripts/release-latest.mjs` waits until npm lists the current version of every public package, then
-sets `latest` (and `rc` in prerelease mode) and prints the dist-tags npm confirms; it never moves a tag
-back, and `--dry-run` only polls and reports. `pnpm consumer [<directory>]` installs
-`presmium` outside the monorepo, including Studio by default (about 865 MB with its dependencies); `--studio` also lists Studio as a direct dependency for compatibility. Studio uses `@lincyaw/presmium` as its peer host; the host includes Studio as a dependency, so one install provides `presmium studio` without a hard dependency cycle. A global `presmium` always runs its own installation; it does not forward to a project installation. Use `pnpm exec presmium` explicitly to run a project version. The root `AGENTS.md` grants standing authorization for commits, pushes and batch releases.
+Record changes to shipped content with `pnpm changeset` for the packages directly affected. A change to
+a bundled skill belongs to `@lincyaw/skills` alone. Documentation, examples, tests, scripts, CI, configuration
+and unshipped skills need no release record. Verify, commit and push routine updates, then stop.
+
+Only release when the user explicitly requests it. Follow `.changeset/README.md` from a clean checkout.
+Review `pnpm release:plan` before versioning. Include dependents whose pinned versions would otherwise
+be incompatible. Use a single version commit for `pnpm release:check`, `pnpm changeset publish` and
+`node scripts/release-latest.mjs`. The scripts scope packaging, uploads and tags to the public versions
+that changed in that commit. Push only its Git tags and confirm the registry tags before reporting success.
+Retry from the same commit. Keep unrelated changes out of the release.
+
+`pnpm consumer [<directory>]` installs
+`presmium` outside the monorepo, including Studio by default (about 865 MB with its dependencies); `--studio` also lists Studio as a direct dependency for compatibility. Studio uses `@lincyaw/presmium` as its peer host; the host includes Studio as a dependency, so one install provides `presmium studio` without a hard dependency cycle. A global `presmium` always runs its own installation; it does not forward to a project installation. Use `pnpm exec presmium` explicitly to run a project version. The root `AGENTS.md` authorizes commits and pushes and governs when to publish.
 Publish from a checkout containing only committed changes for the release, so unrelated working-tree edits stay out.
 
 For Studio installation changes, verify a fresh default pnpm installation outside the monorepo and start

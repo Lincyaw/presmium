@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -7,10 +7,6 @@ export const TEMPLATE_SOURCES: Record<string, string> = {
   'workspace': 'templates/workspace',
   'site': 'templates/site',
   'plugin': 'templates/plugin',
-  'skills/presmium-animate': '.agents/skills/presmium-animate',
-  'skills/presmium-author': '.agents/skills/presmium-author',
-  'skills/presmium-develop': '.agents/skills/presmium-develop',
-  'skills/presmium-figure': '.agents/skills/presmium-figure',
 }
 
 export const TEMPLATES = fileURLToPath(new URL('../templates', import.meta.url))
@@ -18,6 +14,21 @@ export const TEMPLATES = fileURLToPath(new URL('../templates', import.meta.url))
 const REPOSITORY = fileURLToPath(new URL('../../..', import.meta.url))
 // Run from the repository, templates come from their sources: the packed copies are made by prepack and may be older.
 const IN_REPOSITORY = !fileURLToPath(import.meta.url).split(sep).includes('node_modules')
+
+// Each generated dependency needs its own compatible version, independent of create-presmium.
+export function projectVersions(): Record<string, string> {
+  const packed = join(TEMPLATES, 'versions.json')
+  const source = join(REPOSITORY, 'templates/plugin/package.json')
+  if (!IN_REPOSITORY || !existsSync(source)) return JSON.parse(readFileSync(packed, 'utf8'))
+  const plugin = JSON.parse(readFileSync(source, 'utf8'))
+  const names = ['@lincyaw/presmium', ...Object.keys({ ...plugin.peerDependencies, ...plugin.devDependencies })]
+  return Object.fromEntries(names.filter(name => name.startsWith('@lincyaw/')).map(name => {
+    const file = join(REPOSITORY, 'packages', name.slice('@lincyaw/'.length), 'package.json')
+    const pkg = JSON.parse(readFileSync(file, 'utf8'))
+    if (pkg.name !== name || pkg.private) throw new Error(`Invalid template dependency ${name}`)
+    return [name, pkg.version]
+  }))
+}
 
 export function templateDir(template: string): string {
   const packed = join(TEMPLATES, template)

@@ -1,14 +1,6 @@
 #!/usr/bin/env node
-// Points the dist-tags of every public package at its current version, once installers can get that version.
-//
-// `pnpm changeset publish` uploads the packages, but the registry may list a just-published version minutes later (one
-// release saw @lincyaw/dsh appear 15 minutes late), and a `latest` set before then names a version that `pnpm add`
-// cannot install. This polls the registry, as installers read it, until the current version of every public package
-// (the list scripts/check-packages.mjs checks) is listed; since the packages depend on each other's exact versions, none
-// is tagged before all are. Then it sets `latest`, and in prerelease mode (.changeset/pre.json) also that mode's tag
-// (`rc`), with `pnpm dist-tag add`, and prints the dist-tags the registry confirms. It never moves a tag back: when a
-// tag already names a newer version, the checkout is behind the release and nothing is changed.
-//
+// Wait for the versions in this release commit and confirm their dist-tags.
+// Keep all other packages untouched. Never move a tag backwards.
 // Usage: node scripts/release-latest.mjs [--dry-run] [--timeout <minutes>] [--interval <seconds>]
 //   --dry-run              poll and report only: change no tag
 //   --timeout <minutes>    how long to wait for the versions to be listed (default 30)
@@ -16,13 +8,11 @@
 // Exits 1 when a version is not listed in time, a tag names a newer version, a tag could not be set, or the registry
 // does not confirm a tag; a dry run exits 1 for the first two, which would stop a real run.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
-import { workspaceDirs } from './lib/workspace-packages.mjs'
+import { gt } from 'semver'
+import { prereleaseTag, releasePackages, root } from './lib/release-packages.mjs'
 
-const root = new URL('..', import.meta.url).pathname
 const { values } = parseArgs({
   options: {
     'dry-run': { type: 'boolean', default: false },
@@ -38,10 +28,9 @@ if (!Number.isFinite(timeoutMs) || timeoutMs < 0 || !Number.isFinite(intervalMs)
   process.exit(2)
 }
 
-const read = file => JSON.parse(readFileSync(join(root, file), 'utf8'))
-const packages = workspaceDirs(root).map(dir => read(`${dir}/package.json`)).filter(pkg => !pkg.private).map(({ name, version }) => ({ name, version }))
-const pre = existsSync(join(root, '.changeset/pre.json')) ? read('.changeset/pre.json') : undefined
-const tags = ['latest', ...pre?.mode === 'pre' && pre.tag ? [pre.tag] : []]
+const packages = releasePackages()
+const pre = prereleaseTag()
+const tags = pre ? ['latest', pre] : ['latest']
 const registry = registryUrl()
 const path = name => name.replace('/', '%2f')
 
@@ -73,27 +62,6 @@ async function distTags({ name }) {
   return await get(`${registry}-/package/${path(name)}/dist-tags`) ?? {}
 }
 
-/** Semantic version order, prereleases included (1.0.0-rc.9 < 1.0.0-rc.10 < 1.0.0). */
-function compareVersions(a, b) {
-  const parse = (version) => {
-    const [core, ...pre] = version.split('+')[0].split('-')
-    return { core: core.split('.').map(Number), pre: pre.length ? pre.join('-').split('.') : [] }
-  }
-  const x = parse(a), y = parse(b)
-  for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return Math.sign(x.core[i] - y.core[i])
-  if (!x.pre.length || !y.pre.length) return Math.sign(y.pre.length - x.pre.length)
-  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
-    const [p, q] = [x.pre[i], y.pre[i]]
-    if (p === undefined || q === undefined) return p === undefined ? -1 : 1
-    if (p === q) continue
-    const [m, n] = [/^\d+$/.test(p), /^\d+$/.test(q)]
-    if (m && n) return Math.sign(Number(p) - Number(q))
-    if (m !== n) return m ? -1 : 1
-    return p < q ? -1 : 1
-  }
-  return 0
-}
-
 /** Runs `check` on every item, a few at a time; a failed check counts as false, with its error kept. */
 async function each(items, check) {
   const results = new Map()
@@ -114,7 +82,7 @@ async function each(items, check) {
 const id = pkg => `${pkg.name}@${pkg.version}`
 const elapsed = started => `${Math.round((Date.now() - started) / 1000)} s`
 
-console.log(`${dryRun ? 'dry run: ' : ''}${packages.length} public packages, tags ${tags.join(', ')}, registry ${registry}`)
+console.log(`${dryRun ? 'dry run: ' : ''}${packages.length} packages in this release, tags ${tags.join(', ')}, registry ${registry}`)
 
 // 1. Wait until the registry lists every current version.
 const started = Date.now()
@@ -149,7 +117,7 @@ if (unread.length > 0) {
 }
 const newer = packages.flatMap(pkg => tags.flatMap((tag) => {
   const current = before.get(pkg).value[tag]
-  return current && compareVersions(current, pkg.version) > 0 ? [`${pkg.name} ${tag}=${current} (here ${pkg.version})`] : []
+  return current && gt(current, pkg.version) ? [`${pkg.name} ${tag}=${current} (here ${pkg.version})`] : []
 }))
 if (newer.length > 0) {
   console.error(`\nrelease-latest: the registry has newer versions than this checkout; ${dryRun ? 'a real run would stop here' : 'no tag was changed'}:`)
@@ -193,4 +161,4 @@ if (dryRun) {
 if (failed.length > 0) console.error(`\nrelease-latest: pnpm dist-tag add failed for ${failed.join(', ')}`)
 if (missing.length > 0) console.error(`\nrelease-latest: the registry does not confirm the tags of ${missing.map(id).join(', ')}`)
 if (failed.length > 0 || missing.length > 0) process.exit(1)
-console.log(`\nconfirmed: ${tags.join(' and ')} of all ${packages.length} public packages point at their current versions`)
+console.log(`\nconfirmed: ${tags.join(' and ')} of all ${packages.length} packages in this release point at their current versions`)

@@ -14,12 +14,27 @@ importers:
 
   .:
     devDependencies:
+      '@changesets/assemble-release-plan':
+        specifier: 7.0.0
+        version: 7.0.0
       '@changesets/cli':
         specifier: 3.0.3
         version: 3.0.3
+      '@changesets/config':
+        specifier: 4.0.1
+        version: 4.0.1
+      '@changesets/pre':
+        specifier: 3.0.0
+        version: 3.0.0
+      '@changesets/read':
+        specifier: 1.0.1
+        version: 1.0.1
       '@lincyaw/addon-motion':
         specifier: workspace:*
         version: link:packages/addon-motion
+      '@manypkg/get-packages':
+        specifier: 3.1.0
+        version: 3.1.0
       '@playwright/test':
         specifier: 1.64.1
         version: 1.64.1
@@ -38,6 +53,9 @@ importers:
       react-dom:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
+      semver:
+        specifier: 7.8.5
+        version: 7.8.5
       sirv-cli:
         specifier: ^3.0.1
         version: 3.0.1
@@ -886,7 +904,7 @@ importers:
         specifier: workspace:*
         version: link:../server
       '@lincyaw/skills':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../skills
       '@lincyaw/workspace':
         specifier: workspace:*
@@ -1040,6 +1058,9 @@ importers:
       '@lincyaw/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@lincyaw/skills':
+        specifier: workspace:^
+        version: link:../skills
       jiti:
         specifier: ^2.7.0
         version: 2.7.0
@@ -1115,7 +1136,7 @@ importers:
         specifier: workspace:*
         version: link:../mcp
       '@lincyaw/skills':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../skills
       eventsource:
         specifier: 3.0.7
@@ -1307,7 +1328,7 @@ importers:
         specifier: workspace:*
         version: link:../kernel
       '@lincyaw/skills':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../skills
       '@modelcontextprotocol/client':
         specifier: 2.3.1

@@ -1,3 +1,4 @@
+import { skillDirectory } from '@lincyaw/skills'
 import { randomUUID } from 'node:crypto'
 import { DOCUMENT_ENTRY } from '@lincyaw/kernel/contracts/document'
 import { ranksAfter } from '@lincyaw/kernel/document-tree'
@@ -6,7 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import type { Locale, Messages } from './messages.ts'
-import { projectPath, templateDir, templateFiles } from './templates.ts'
+import { projectPath, projectVersions, templateDir, templateFiles } from './templates.ts'
 
 export type ProjectKind = 'document' | 'workspace' | 'plugin' | 'site'
 export type SiteTheme = 'course' | 'docs' | 'showcase'
@@ -72,6 +73,8 @@ export function createProject(options: ProjectOptions): void {
   assertEmpty(dir, t)
   if (!isValidPackageName(name)) throw new CreateError(t.badName(name))
   mkdirSync(dir, { recursive: true })
+  const versions = projectVersions()
+  const devDependencies = { '@lincyaw/presmium': `^${versions['@lincyaw/presmium']}` }
   const document = (to: string, documentTitle: string) => {
     copyTemplate('document/default', to, (path, text) => {
       if (path !== DOCUMENT_ENTRY) return text
@@ -88,11 +91,11 @@ export function createProject(options: ProjectOptions): void {
   if (kind === 'document') {
     document(dir, title)
     copyTemplate('workspace', dir, unchanged, path => path === '.gitignore' || path === 'pnpm-workspace.yaml')
-    writePackage(dir, { name, private: true, type: 'module', scripts: { dev: 'presmium dev', check: 'presmium check', build: 'presmium build' }, devDependencies: { '@lincyaw/presmium': `^${VERSION}` } })
+    writePackage(dir, { name, private: true, type: 'module', scripts: { dev: 'presmium dev', check: 'presmium check', build: 'presmium build' }, devDependencies })
   } else if (kind === 'workspace') {
     copyTemplate('workspace', dir, (path, text) => path === 'presmium.workspace.yaml' ? text.replace(/^title: .*$/m, () => `title: ${JSON.stringify(title)}`) : text)
     document(join(dir, FIRST_DOCUMENT), c.firstDocument)
-    writePackage(dir, { name, private: true, type: 'module', scripts: { serve: 'presmium serve', check: `presmium check ${FIRST_DOCUMENT}`, build: 'presmium build' }, devDependencies: { '@lincyaw/presmium': `^${VERSION}` } })
+    writePackage(dir, { name, private: true, type: 'module', scripts: { serve: 'presmium serve', check: `presmium check ${FIRST_DOCUMENT}`, build: 'presmium build' }, devDependencies })
   } else if (kind === 'site') {
     copyTemplate('workspace', dir, unchanged, path => path === '.gitignore' || path === 'pnpm-workspace.yaml')
     const theme = options.theme ?? 'course'
@@ -109,9 +112,12 @@ export function createProject(options: ProjectOptions): void {
       if (path === 'presmium.workspace.yaml') return text.replace(/\{\{(\w+)\}\}/g, (token, key: string) => key in strings ? JSON.stringify(strings[key]) : token)
       return text
     })
-    writePackage(dir, { name, private: true, type: 'module', scripts: { serve: 'presmium serve', check: 'presmium check intro', build: 'presmium build' }, devDependencies: { '@lincyaw/presmium': `^${VERSION}` } })
+    writePackage(dir, { name, private: true, type: 'module', scripts: { serve: 'presmium serve', check: 'presmium check intro', build: 'presmium build' }, devDependencies })
   } else {
-    copyTemplate('plugin', dir, (path, text) => text.replaceAll('{{name}}', () => name).replaceAll('{{id}}', () => pluginIdFor(name)).replaceAll('{{version}}', () => VERSION))
+    copyTemplate('plugin', dir, (_, text) => text
+      .replaceAll('{{name}}', () => name)
+      .replaceAll('{{id}}', () => pluginIdFor(name))
+      .replace(/\{\{version:([\w-]+)\}\}/g, (_, key) => versions['@lincyaw/' + key]!))
   }
   if (kind !== 'plugin') {
     writeFileSync(join(dir, 'README.md'), c.readme(kind, title))
@@ -128,7 +134,7 @@ const unchanged = (_path: string, text: string): string => text
 const TEXT = /(?:\.(?:md|tsx?|mts|jsx?|mjs|json|pmd|ya?ml|css|html|txt)|(?:^|[\\/])\.gitignore)$/
 
 function copyTemplate(template: string, to: string, edit: (path: string, text: string) => string, only: (path: string) => boolean = () => true): void {
-  const from = templateDir(template)
+  const from = template.startsWith('skills/') ? skillDirectory(template.slice(7)) : templateDir(template)
   if (!existsSync(from)) throw new Error(`${from} is missing`)
   for (const stored of templateFiles(from)) {
     const path = projectPath(stored)
@@ -144,7 +150,7 @@ function writePackage(dir: string, pkg: Record<string, unknown>): void {
 }
 
 function agentFiles(dir: string, skills: string[]): void {
-  for (const skill of skills) copyTemplate(join('skills', skill), join(dir, '.agents/skills', skill), unchanged)
+  for (const skill of skills) copyTemplate('skills/' + skill, join(dir, '.agents/skills', skill), unchanged)
   mkdirSync(join(dir, '.claude'), { recursive: true })
   try {
     symlinkSync('../.agents/skills', join(dir, '.claude/skills'), 'dir')

@@ -94,7 +94,7 @@
     "@lincyaw/design": "workspace:*",
     "@lincyaw/kernel": "workspace:*",
     "@lincyaw/mcp": "workspace:*",
-    "@lincyaw/skills": "workspace:*",
+    "@lincyaw/skills": "workspace:^",
     "eventsource": "3.0.7",
     "jiti": "^2.7.0",
     "koffi": "3.3.8",
