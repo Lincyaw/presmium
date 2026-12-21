@@ -4,6 +4,8 @@
 
 Every library here is driven the same way: the scene file builds a timeline (or a drawing function) once, and Presmium pauses it and seeks it to the time it needs. What differs is what each library draws well. The pitfalls below are the ones met while building this skill's gallery (indexed in [Gallery index](gallery-index.md)) and a 19-page explainer made by several agents, each checked by seeking the scene forward and back in a browser, in light and dark.
 
+For a manual talk, choose the operation in [Click-driven slides](clicks.md) first. Apply the single 500 ms limit to the entire click. Extract one operation from multi-beat gallery examples. Keep stagger, autonomous springs and overlapping sequences confined to timed productions.
+
 ## What a scene receives
 
 A scene file default-exports one call to a function from `@lincyaw/addon-motion/scene` (`gsapScene`, `animeScene`, `motionScene`, `d3Scene`, `threeScene`, `remotionScene`, `defineScene`). That function is given a builder, which receives one object:
@@ -25,7 +27,7 @@ Each library counts time in its own unit: GSAP and Motion in seconds (`at(k) / 1
 
 - **Colors** come from `color(name)` or `var(--pm-color-<name>)`. Names: `bg`, `surface`, `sunk`, `code`, `ink`, `muted`, `line`, `line-strong`, `accent`, `accent-soft`, `accent-line`, `on-accent`, `ok`, `ok-soft`, `warn`, `warn-soft`, `danger`, `danger-soft`, `syntax-key`, `syntax-string`, `syntax-keyword`, `pointer-fill`, `pointer-stroke`, and for light and shade `sheen` (stays light in both themes) and `shadow` (stays dark). Mix with `color-mix(in oklab, var(--pm-color-accent) 40%, transparent)`. Never type a raw hex or `rgb()` value into a scene or a shared kit: it stays the same in the dark theme and outside the design system. A piece's own colour roles (truth, wrong, the user) are names for design tokens, mapped once in its shared kit. For identities (roles, actors, series, categories) use `category-1` to `category-8`, in order, each with a `-soft` fill: text on a soft fill is `ink` and the category colour draws the edge, and past four categories label them as well; they never mean status, which stays with `ok`, `warn` and `danger`, and `accent` stays the emphasis.
 - **Light and shade by theme.** The scene is built again when the theme changes, so decide at build from `color('bg')`. A white highlight (sheen, hot core, sparkle) reads as light on the dark page but as a gap on a white card: on the light page use the accent mixed with `shadow` instead. A halo in the accent color muddies the light page and reads as light only on the dark one: make it about 0.3 strong on light and 0.5 on dark. To darken a color in both themes, mix it with `shadow`, not `ink` (which is light in dark mode).
-- **Fonts that ship:** IBM Plex Sans 400/500/600, Source Serif 4 400/600, IBM Plex Mono 400/500, Latin only. Heavier weights are synthesized by the browser; there is no variable axis, so a weight tween snaps. Chinese falls back to system fonts whose widths differ by machine: never measure text at build.
+- **Fonts.** The paper kit uses Hanken Grotesk Variable (`--pm-font-site`) for headings, IBM Plex Sans (`--pm-font-sans`, 400/500/600) for labels and prose, and IBM Plex Mono (`--pm-font-mono`, 400/500) for code. Source Serif 4 ships at 400/600. Use the project's scale. Check widths after fonts load and verify system fallback for Chinese.
 - **No SVG `id` or `url(#…)` in a scene.** Ids are page-wide: the reading page shows many scenes at once and a document can show one scene twice, so a fixed id resolves to whichever scene came first, and hiding or unmounting that scene takes the others' gradient, clip or marker with it. Use what needs no id: a CSS `clip-path: inset()` or `polygon()` on the element instead of a `<clipPath>`, an arrowhead drawn as a shape (next rule), a CSS gradient or `filter` (`blur()`, `drop-shadow()`) on an HTML element or the whole `<svg>` instead of an SVG gradient or filter. Where nothing replaces one (a gradient along a stroke, a pattern fill, a turbulence filter), make the id when the scene is built with `uid()` (`gallery/lengths/scenes/kit/fx/ids.ts`), never a fixed one. Filters and gradients on a zero-height line need `userSpaceOnUse` regions, or nothing renders.
 - **Arrowheads are shapes, not markers.** A `marker-end` arrowhead shows at the end before its line has drawn there, and a marker with a fixed id (`id="arrow"`) is shared by every scene on the reading page, so hiding or unmounting one scene takes the other scenes' arrowheads with it. Draw one arrowhead element per edge, without an id, and show it when its line arrives.
 - **Drawing a stroke with `pathLength="1"`.** A dash array of `1 1` leaves a stub at the end of a path not yet drawn, because the next dash starts exactly there: use `1 2`. A closed shape (a rounded rect) drawn this way keeps a notch at its starting corner: set `stroke-dasharray` back to `none` once it is drawn. `vector-effect: non-scaling-stroke` measures dashes in screen pixels instead of the path length, so the draw breaks into dashes: leave it off strokes that draw. GSAP's DrawSVG writes its own dash array over any in the CSS, so a dashed line drawn with it turns solid (reveal it with a clip: "GSAP" below).
@@ -47,12 +49,13 @@ Each library counts time in its own unit: GSAP and Motion in seconds (`at(k) / 1
 | HTML tokens, cells, cards, code text: appear, light up, swap, merge, reorder | **GSAP** | The most robust seeking; any CSS property, `textContent`, stagger in grids; plugins for text splitting, line drawing, morphing, paths, physics. Default when unsure |
 | SVG diagrams: edges drawn, boxes filled, a packet on a route, a curve morphing | **Anime.js** or GSAP | Anime.js has drawing, morphing, motion paths and text splitting built in, counts in milliseconds like `at(k)`; GSAP's DrawSVG/MorphSVG handle harder shapes |
 | Data that changes value: bars, counters, heatmaps, progress, springs | **Motion** | One sequence with labels and relative times; springs with `bounce`; motion values feeding text and canvas |
+| Standard bars, lines, comparable radar profiles, confusion matrices and flows | **ECharts** as a project dependency | Generate static chart layers and control the selection from the scene clock |
 | Data graphics built from data: axes, scales, layouts (tree, treemap, force, pack), geo, contours | **D3** | D3 computes the geometry; the scene interpolates it by the time |
 | Space: point clouds, surfaces, vectors, 3D curves, camera moves, many particles | **Three.js** | The only 3D option; shaders for tens of thousands of points |
 | A typeset panel like a video: title cards, captions, typewriter, kinetic type, transitions between panels | **Remotion** | React components as a function of the frame; `Sequence`/`Series` lay steps out declaratively |
 | A canvas drawn by hand, or anything else with a pure `(ms) => void` | `defineScene` | No library |
 
-One scene uses one library. A section that needs a diagram and a 3D view gets two scenes; make the second visible on its own declared step so it starts after the first (`timeline.md`, "Several blocks in one section").
+Use one clock per scene. Data geometry or a static SVG from another library can feed that clock. When switching between separate views, use explicit states and ensure inactive layers disappear on both forward and backward navigation.
 
 ## Find an effect
 
@@ -160,6 +163,15 @@ export default motionScene(({ root, motion, at, color }) => {
 - **Springs overshoot below zero** on the way back to rest: a floating layer's `z` sinks behind its card. Clamp it and keep a small positive minimum.
 - **Not for scenes:** `springValue`, `followValue`, `attachSpring` (wall clock) and `animateView` (View Transitions); `splitText` and layout animation are Motion+ only, so split text and compute layouts by hand.
 
+## ECharts
+
+Use a project's ECharts dependency for standard chart layouts. Presmium provides the scene clock. In the papers workspace inspect `kit/templates/echarts.ts` and `kit/templates/ec-view.ts`.
+
+- Import `init` and `use` from `echarts/core`. Register only the chart types, components and SVG renderer you use. For static layers use `init(null, undefined, { renderer: 'svg', ssr: true, width, height })` with explicit dimensions, set `animation: false`, call `renderToSVGString()` and dispose of the chart.
+- Keep the axes and scale fixed while comparing like values. Bind the table selection and its chart to one dataset and one progress value. The table supplies exact values. The chart makes a comparison or pattern visible.
+- Choose a line for a trend, bars for magnitudes, a heatmap for the distribution of errors or a Sankey for the path of those same errors. Use radar only for measures with comparable scales. Use D3 for custom marks or geometry and Three.js when depth resolves ambiguity.
+- Rewind across view switches. Recheck axis labels, the active selection and the underlying values.
+
 ## D3
 
 ```ts
@@ -193,6 +205,8 @@ D3 does not animate here: `transition()` and `d3.timer` run on their own clock a
 - **Not for scenes:** `transition()`, `d3.timer`, brush, zoom and drag behaviours. No map data is bundled: a globe uses `d3.geoGraticule` and generated shapes unless the document ships its own data.
 
 ## Three.js
+
+Use the same projection and viewport for the frame, labels and points. Check scale and alignment after resizing. Render only the active view. On reverse arrival, remove stale marks and hide or clear any separate canvas. Provide a readable fallback for environments without WebGL.
 
 Light a product or object with a warm key and a cool rim; keep metal roughness at 0.45 or more, or it renders as noise. One NaN pixel turns the whole frame black through bloom: clamp what a shader divides by.
 

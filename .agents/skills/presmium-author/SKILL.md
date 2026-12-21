@@ -1,15 +1,15 @@
 ---
 name: presmium-author
-description: "Write, edit, import, present and produce a Presmium teaching document or paper/talk slide deck: the sole index.pmd with its pages, blocks, steps and narration; reading (web, notebook) and presentation (slides, narrated lecture video) versions; writing style, code blocks, voiceover, captions, classroom, screenshots, importing PPTX/DOCX/Markdown or writing from source materials (PDFs/papers), site homepage/themes, export and publishing. 写讲义、根据论文/PDF做学术报告幻灯片(slides)、改文稿、导入PPT/Word/Markdown或来源材料、写正文与讲稿、配音、字幕、截图检查、放映、上课、站点主题、导出与发布时使用。"
+description: "Write, import, revise and present a Presmium index.pmd document. Use for English research talks from papers or PDFs, slide design, diagrams and explanations, reading and presentation versions, captions, notes, classroom, screenshots, voice, export and sites. 根据论文或 PDF 做学术报告幻灯片、设计封面、编排图文和逐步讲解、编辑讲义与讲稿、导入文件、放映、字幕、截图验收、配音、导出与站点发布。"
 ---
 
 # Authoring a Presmium document
 
-A **document** is a folder containing `index.pmd`: the only editable source of a teaching document. Everything readers see is derived from it by the compiler: the **reading version** (the web page, and a notebook when listed) and the **presentation version** (the slides, and the narrated **lecture** video made from the slides and the narration). Don't create `lecture.md`, `slides.md` or any second copy of the content.
+A **document** is a folder with one editable source, `index.pmd`. The compiler derives the reading version (web and optionally notebook) and presentation version (slides and optionally narrated lecture). Keep all content in that source.
 
-Web edits and author actions save this same document. Read its latest saved content before changing it. Keep titles, body, steps, narration, parameters, comments and production settings there; checks, builds and publishing read it without regenerating its content. Project scripts may create a new document or request explicit changes through the author actions, with the original source version retained when the change depends on a previous read. They must not reconstruct an existing document from separate page descriptions. Without an author service, one coordinator edits the latest document and preserves unrelated fields.
+Read the latest saved document before editing. Keep titles, blocks, steps, narration, parameters, comments and production settings there. Scripts can scaffold new documents or submit explicit versioned edits via author actions. Never regenerate an existing document from page descriptions. Without a service, one coordinator edits the latest source and preserves unrelated fields.
 
-A **workspace** has `presmium.workspace.yaml`; every `index.pmd` below it is a document, and documents nest in a document tree by their own `placement` (see [the document format](references/document.md)). Settings a document leaves out are inherited from its parent documents and the workspace's `defaults:`. The **studio** is the browser editor started by `presmium studio`.
+A **workspace** has `presmium.workspace.yaml`. Its documents form a tree by `placement` and inherit parent and workspace defaults. See [document format](references/document.md). Open the editor with `presmium studio`.
 
 Terms used throughout:
 
@@ -24,16 +24,18 @@ Terms used throughout:
 
 ## Core principle for slides
 
-Design the argument before the layout. Give each content slide one claim the audience can verify from its figure, comparison, code or example. State the claim in the heading, show the reasoning through the steps, and let the speaker ask questions and connect ideas. Read the final headings in order as a short abstract. Then mute the talk and locate the evidence for each heading.
+Start with the audience's knowledge and the problem they recognize. Give each slide one complete argument. Build its evidence in meaningful steps on the same canvas. Keep the result, comparison and a short explanation together so a reader can follow the reasoning in silence. Read the final headings as a short abstract. Save questions and transitions for the speaker.
 
-Align headings to the left edge of the content throughout the deck. Use a short, active statement on one line when possible, without terminal punctuation. Skip generic section names and rhetorical questions. Preserve official titles and verbatim questions that are themselves study material. Omit the subtitle by default. Keep one only if its absence would make the evidence hard to interpret. Put conditions next to the relevant data or in the narration. See [slide writing](references/writing.md#5-the-presentation-version).
+Align content headings left. Prefer one short active statement without terminal punctuation. Preserve official titles and quoted study questions. Omit subtitles unless the picture needs context. Put conditions beside the relevant evidence. Avoid fine print, branding, decorative dividers and quotation bars. Vary the layout and the operation on every neighboring pair. See [slide writing](references/writing.md#5-the-presentation-version).
+
+**For a paper talk, start with [Research slides](references/research-slides.md) and [Click-driven slides](../presmium-animate/references/clicks.md).** Default to English, an illustrated cover, a concrete opening and then a dedicated slide defining the research problem and success criterion. Use the paper's own visual language. Check the project's Visual Kit and worked talks when available. A click performs one reversible action, normally 440 ms and at most 500 ms. Keep content in the upper 88% and live captions in the bottom 10%. Deliver the editable talk and preview. Voice, export and publication require their own requested workflow.
 
 ## Choose the work
 
 | The author asks to | Read |
 |---|---|
 | Write a lecture, revise text, plan pages, write slide text or narration | [Writing](references/writing.md) first, then [Document format](references/document.md) |
-| Turn a paper, PDF or arXiv link into talk slides (without Xiaohongshu posting) | [Writing](references/writing.md) and [Importing existing files](references/assistance.md#importing-existing-files); paper narrative shapes & examples in [Story](../presmium-animate/references/story.md#3-choose-a-narrative-shape) and [Storyboards](../presmium-animate/references/storyboards.md#papers); cropping arXiv PDF figures & figure camera tours in [Procedural](../presmium-animate/references/procedural.md#assets-and-sources) and [Gallery index](../presmium-animate/references/gallery-index.md) |
+| Turn a paper, PDF or arXiv link into talk slides | [Research slides](references/research-slides.md), [presentation writing](references/writing.md#5-the-presentation-version), [click-driven motion](../presmium-animate/references/clicks.md) and [import](references/assistance.md#importing-existing-files). For a source image use [figure extraction](../presmium-animate/references/procedural.md#assets-and-sources). |
 | Show code, reference project files or run code | [Code](references/code.md) |
 | Show something moving, explain a process, storyboard a video/promo/paper explainer or tour a paper figure | `presmium-animate` |
 | Draw a static/step-built diagram, edit shapes in Studio (`PmFigure`) or export SVG files | `presmium-figure` |
@@ -48,17 +50,13 @@ Align headings to the left edge of the content throughout the deck. Use a short,
 | Details of every studio and MCP action: conflicts, approvals, audio and image import, transcription | [Assistance](references/assistance.md) |
 | Implement a component or service | `presmium-develop` |
 
-## Split pages into a new document
-
-In Studio use `presmium__read({ref:{type:"skill",id:"presmium-author"},input:{path:"references/document.md"}})` for bundled references. Use `read({})` for the current source, `read({ref:{type:"document"}})` for page IDs and `find({input:{nearby:true}})` for parent IDs. A directory goes in `ref.document`. Other documents marked `select-first` require a new selection for ordinary edits.
-
-When offered, use `edit({ref:{type:"document",source},action:"previewSplit",input:{sections:["page-id"],title:"New title",parent:"parent-id"}})` then the same request with action `split`. Keep at least one page. Pass `after` for a preceding sibling. Assets and supporting files are copied, hand-written parent lists are separate. Read both checks and the returned tree preview ref. A saved split with a failed check needs inspection before another write. A shell disconnect also requires inspecting affected files before retrying. For a batch edit inspect one operation with `find({describe:true,ref:{type:"document"},verb:"edit",action:"change",variant:"updateText"})`.
+For splitting an existing document use [Split pages](references/assistance.md#split-pages-into-a-new-document).
 
 ## Writing in one paragraph
 
-Each page has one idea and two versions. The reading version is written like a book: formal written language, Chinese in Chinese word order and English in English word order, every sentence carrying information. The presentation version shows a claim as its heading, keywords and pictures, and moves with steps; its explanation is the narration, a separate spoken script rather than the reading text read aloud. Both use one name per concept throughout, and formal words of the audience's field (its own terms, not calques) in titles, labels and narration; a concept is shown before it is named and used, and its first mention defines it. Neither version defends against a reading nobody would make. Shared figures, animations and code are written once; reading paragraphs are limited to `["web", "notebook"]` (or `["web"]` when the document doesn't build a notebook), slide keywords to `["slides", "lecture"]`. [Writing](references/writing.md) has the rules and the review.
+The reading version uses formal book prose. The presentation version builds a visual argument with brief, local explanations. Narration supplies context, questions and transitions in spoken language. Use one name per concept, show it before using it and define it on first use. Share figures, code and animations across versions. Limit reading paragraphs to the reading forms in use and slide text to the requested presentation forms. See [Writing](references/writing.md).
 
-Keep slides free of source lines, footnotes and small editorial labels. Put essential conditions in the explanation or narration. Check each slide at presentation size using the [slide writing rules](references/writing.md).
+Keep sources and editorial notes off the slide. Verify facts against the paper and keep provenance in working notes. Review against the latest user instructions.
 
 ## Work through the tools
 
@@ -72,7 +70,7 @@ Connect with `presmium mcp <absolute-workspace-or-document-path>`. The native cl
 
 Scripts use the same JSON. See the [screenshot commands](references/assistance.md#screenshots) to save PNGs from a running workspace.
 
-Paths in `edit document/preview.change.fileChanges`, source tools and workspace media imports are relative to the workspace root, including the document directory: with `document: "papers/re-search"`, a scene file change uses `papers/re-search/scenes/story.ts` and an image import uses `papers/re-search/figures/result.png`. Files must remain within the selected document's scope; stage external cache figures there or use a ready upload. A definition's implementation path inside `index.pmd` remains document-relative (`scenes/story.ts`).
+Workspace edits and media imports include the document directory in their paths, e.g. `papers/talk/scenes/story.ts`. Inside `index.pmd`, implementation paths are document-relative (`scenes/story.ts`). Stage external media inside the selected document or use an upload.
 
 Without an MCP host that has author actions (working on files in a project), edit `index.pmd` directly and use the command line:
 
@@ -91,7 +89,7 @@ presmium speech key status .
 presmium studio .
 ```
 
-Commands use `pnpm` and `presmium`; `pnpm add -g @lincyaw/presmium` includes Studio, renderers and official plugins. The global command uses its installed version; use `pnpm exec presmium` to choose the project version. A project made by `presmium new` works without `pnpm install`: the official plugins and renderers come from the running Presmium, so every export works at once; run `pnpm install` only for the project's own extra packages or to pin its version. `presmium studio <dir>` prints one address to open in the browser (`--verbose` adds the MCP address, its token file and the log file). `presmium script export lesson` writes the narration as one file to polish (`lesson/dist/script.md`); `presmium script import lesson` writes the edited paragraphs back. `presmium voiceover lesson` only reports what generating the voiceover would do (voice service, voice, sentences and characters without audio; a cloud service charges by the character); tell the author, and run it again with `--yes` only after they agree. It generates in the command's own process through the same execution as the studio's Video Production, so no studio or `presmium serve` needs to run; the speech key comes from the workspace's operator directory (`presmium speech key set`). With the voiceover generated, `presmium-lecture export lesson` writes the video ([Lecture production](references/lecture.md)).
+Use `pnpm` and `presmium`. The global command uses its own installation. Use `pnpm exec presmium` for the project version. `pnpm add -g @lincyaw/presmium` includes Studio, renderers and official plugins. Install a project's extra dependencies with `pnpm install`. `presmium studio <dir>` prints the URL to open. Use `presmium script export lesson` and `presmium script import lesson` to edit the narration via `lesson/dist/script.md`. For requested audio, `presmium voiceover lesson` previews usage. Confirm authorization for any charges before using `--yes`. See [Lecture production](references/lecture.md) for engines and video export.
 
 ## Rules for the source
 
@@ -102,4 +100,4 @@ Commands use `pnpm` and `presmium`; `pnpm add -g @lincyaw/presmium` includes Stu
 5. For editable diagrams use the built-in `PmFigure` from `presmium-figure`. Edit the same `nodes` and `edges` in the current step that Studio edits. Read the current source and keep manual changes outside the request. Keep unknown versioned component data intact. Report an unsupported capability; never delete data to make a view editable.
 6. Never hand-edit `dist/` or derived snapshot fields (numeric `at`, `span`, step maps, published URLs, playback times). A failed compile doesn't undo a valid saved edit, and a previous successful preview may be stale: check which version it shows.
 7. Voices and engines come from the workspace's speech service; never invent a voice catalogue or claim an option works without checking. Operator credentials and endpoints stay outside the document.
-8. Check the real output: visible text, captions, step navigation and audio. Report what was run and what was not.
+8. Check visible text, captions and step navigation in the real preview. Verify audio for narrated productions. Report what was and was not run.

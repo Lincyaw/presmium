@@ -5,15 +5,17 @@ authored at its own pace (`data.durations` in its definition, the states' length
 plugin plays every state into the length the settings give, mapping the timeline proportionally, so no beat is
 cut and no scene changes. `presmium-animate` section 6 points here.
 
+For manual decks read [Click-driven slides](clicks.md). One press advances one operation over a single interval, normally 440 ms and at most 500 ms. Keep any notes independent of the click. Check both the effective duration and the source timeline for delayed actions.
+
 ## The setting
 
 ```json
 "metadata": {
-  "presmium": { "presmium.motion": { "stateDuration": "1s" } }
+  "presmium": { "presmium.motion": { "stateDuration": 440 } }
 }
 ```
 
-`stateDuration` is a number of milliseconds or a duration string (`"1s"`, `"800ms"`). It is a plugin setting,
+`stateDuration` is a number of milliseconds or a duration string (`440`, `"440ms"`). It is a plugin setting,
 so it follows the document tree like every `metadata.presmium` entry (`docs/ir.md` 2.1.2): put it in the
 workspace's `defaults:` to pace every deck, in a parent document for a group of talks, in one document, or in one
 page's `config` for a page that needs a different pace. The nearest value wins.
@@ -23,7 +25,7 @@ page's `config` for a page that needs a different pace. The nearest value wins.
 defaults:
   presmium:
     presmium.motion:
-      stateDuration: 1s
+      stateDuration: 440ms
 ```
 
 | Where the scene plays | Length of a state |
@@ -40,7 +42,7 @@ A value that is not a positive duration is reported by `presmium check` as a war
 The setting can only compress what the timeline holds, so the timeline must hold each state's motion inside
 that state:
 
-1. **Place every beat as a fraction of its state.** Write `T(state, sec)`, which maps an authored second into
+1. **Keep one operation on a click.** Use the full fraction of its state. For a timed film with several beats, use `T(state, sec)` to map an authored second into
    the state's window (`at(k) / 1000 + sec * durations[k] / NOMINAL[state]`). Never `T(state, sec) + 0.6`: that
    offset is a real second, and it ends up in the next state whenever the state is shorter than its nominal.
    Relative beats keep the state: `const at0 = (sec) => T(state, base + sec)`.

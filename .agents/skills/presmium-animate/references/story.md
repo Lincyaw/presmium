@@ -1,5 +1,7 @@
 # From thesis to storyboard
 
+Use this guide for **timed video pieces** (explainers, paper videos, promos, product demos and data stories). For speaker-controlled presentations follow [Click-driven slides](clicks.md) and, for academic talks, [Research slides](../../presmium-author/references/research-slides.md).
+
 How to decide what an animation says before deciding how it moves: the sentence it proves, the picture that proves it, the order of the beats, the narration over them and the review that shows whether a stranger got it. `lengths.md` (this folder) covers the motion itself and what each second of a 1- to 60-second piece shows; `scenarios.md` covers which picture suits which teaching topic; `storyboards.md` holds 34 filled-in storyboards for popular science, papers, courses, data stories and products; `procedural.md` covers motion computed from mathematics (inverse kinematics, physics, curves, fields) and how to keep it seekable; `team.md` covers making one piece with several agents (the storyboard they share, file ownership, concurrent edits, review rounds and the cold-read prompt). The worked example is the gallery document `gallery/story/index.pmd`: a narrated two-minute flow-matching explainer whose steps are its storyboard and whose numbers come from a real training run.
 
 ## The process

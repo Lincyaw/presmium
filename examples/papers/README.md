@@ -1,6 +1,8 @@
-# 三分钟读完一篇论文
+# 论文演示稿与系列视频
 
-翰林院传达室的论文讲解：每篇论文一份 Presmium 文稿，配一段三分钟左右（一般不超过六分钟）的配音动画，同时是网页和幻灯片。
+手动放映的英文论文报告从 [Visual Kit](materials/README.md) 和 [论文演示稿规范](CLAUDE.md#论文演示稿) 开始。参考 [SpecGuardBench](papers/specguard-bench/index.pmd)、[VisualTrust](papers/visualtrust/index.pmd) 和 [CodeLift](papers/codelift/index.pmd)。
+
+“翰林院传达室”的三分钟配音视频另用[系列视频制作流程](CLAUDE.md#系列视频制作流水线)。
 
 ```sh
 pnpm install          # 在仓库根目录

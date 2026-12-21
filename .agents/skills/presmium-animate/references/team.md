@@ -1,5 +1,7 @@
 # Making one piece with several agents
 
+Agree on the delivery mode before assigning pages. For presenter-controlled talks give every contributor [Click-driven slides](clicks.md) and, for academic talks, [Research slides](../../presmium-author/references/research-slides.md). Use the shared storyboard to record the latest instructions, the work each page must do and its neighbors. Compare layout and operation across assignment boundaries. The film examples below apply only to timed productions.
+
 A long explainer (many pages, a hundred steps) can be made by a coordinator and several agents working in parallel, one or a few pages each. This reference comes from a 19-page teaching explainer of about 110 steps, made by nine agents and reviewed in two rounds. Its first version was split well, but without shared names or rules for the register: most of the second round went into making nine agents' words agree, and a cold viewer ranked the drifting names as the top obstacle. The storyboard outline below puts those rules into the first version.
 
 The coordinator writes the storyboard and the shared modules, dispatches the pages, settles inconsistencies between pages and runs the reviews. Each agent makes, checks and reports on its own pages. The author decides the claim and anything about the subject itself.
@@ -8,11 +10,11 @@ The coordinator writes the storyboard and the shared modules, dispatches the pag
 
 One file at the project's root, `storyboard.md`, that every agent reads before it starts and again whenever it changes. Write sections A to G before any page is assigned; section H grows after each review (section 6). [Story](story.md) is the process behind the brief, the claim, the picture and the step tables; this is what the file must hold so that many agents make one piece.
 
-**A. Brief.** The kind of piece; the audience and what they already know; what they understand before and after, as a numbered list the piece has to deliver; the author's requirements, verbatim and numbered, so agents can cite them. For a method, the opening order: one concrete case of a person doing the task, what makes it hard, the model and the one question it must answer, then the method (`presmium-author/references/writing.md`, section 2).
+**A. Brief.** Specify the delivery mode and what the audience already knows, the initial problem, what changes their understanding and what they should be able to explain. Consolidate the author's applicable instructions, giving later corrections priority. For a research talk start with the cover, a motivating example or observation, a separate problem definition slide with the objective and success criterion, background and prior work, the design, evidence and scope.
 
-**B. Claim.** The thesis sentence and its ABT; the question the whole piece answers and the pages that answer each part of it. The narration of each of those pages points back to the question once.
+**B. Claim.** Write the thesis and the chain of claims and evidence that establishes it. Read the final headings in order to check its logic.
 
-**C. The central picture and the example.** One picture for the whole piece, at the same place and drawn the same way on every page that shows it, by a shared module (section 2): what each element is, how it changes, where each part sits, and where a part may be enlarged and returned to its place (the same object, never a copy faded in). One running example, all its data in that module: the fixed texts (a ticket, a quote) and every number. No agent invents data; a page that needs something the module lacks defines it in its own scene and labels it 示意 (illustrative).
+**C. Objects and examples.** Define the recurring components, their visual meanings, data and shared owner. Keep the same objects as a mechanism unfolds. Use another example where it better explains a different section. Verify all data, recording sources in the storyboard. Introduce an assumed example once in the ordinary explanation or narration.
 
 **D. Names, colours and space.**
 
@@ -23,17 +25,17 @@ One file at the project's root, `storyboard.md`, that every agent reads before i
 
 **E. Common rules**, short and numbered so reports can cite them:
 
-1. Read first: this skill's `SKILL.md`, `lengths.md`, `story.md` (sections 4–6) and `libraries.md`; `presmium-author/references/writing.md`; one or two gallery pieces close to the page.
+1. Read the brief, [presentation writing](../../presmium-author/references/writing.md#5-the-presentation-version), [libraries](libraries.md) and the nearest real example. Use [clicks](clicks.md) for manual talks or [lengths](lengths.md) for films.
 2. One idea per step; its rest frame reads alone in 3 seconds.
-3. One thing moves at a time, the cause before the effect; an object that changes place or form moves or morphs, never fades out for a copy.
-4. On screen only shapes, labels, keywords and numbers, with limits in characters (the explainer: a node label at most 4 汉字, a value at most 14, at most one new line of explanation a step). No narration sentence printed on screen.
-5. Introduce, then name, then use: a concept first appears through motion that shows where it comes from and what it consists of; its name lands beside it after the motion; only then do labels, numbers and narration use it.
+3. Give the eye one change to follow. Preserve shared objects. Bind related labels and linked views to the same progress value. Fade new or departing information gently.
+4. Keep the explanation needed to infer the result beside the evidence. Omit source lines, branding, small editorial notes, quotation bars, decorative rules and transcripts. Read the final frame in silence.
+5. Introduce the object and its name together before referring to it elsewhere. Keep names and positions stable.
 6. The method before its steps: what the method consists of, the rule each part is derived by and how it is checked, then the steps.
 7. The names and register of D, in every label and every line of narration.
-8. Narration: one or two short paragraphs a step, about 80 汉字 at most, saying what the picture can't show.
-9. Durations: a step usually 3.5–6 s; a move the eye must follow 600–900 ms, an entrance 300–450 ms, a line drawn 400–600 ms; a result holds 1.5–2 s.
+8. Narration supplies questions, transitions and details. A reader should still understand the slide without it. After the opening, verify that a new viewer can state the paper's general problem without repeating the example.
+9. For manual slides use one reversible action per click, normally 440 ms and at most 500 ms. No staggered entrances or automatic sequences. The presenter controls reading time. For video follow the approved beat plan and audio.
 10. Any step in any order: the picture is a function of the step and the time only ([Libraries](libraries.md)).
-11. Check that live captions in the bottom 10% of the slide leave essential text, figures and moving objects visible throughout each transition.
+11. Keep evidence and motion within the upper 88% of the slide, a 2% gap, and live captions in the bottom 10%. Check the longest caption.
 12. Colours only from D, type sizes only from the kit's scale.
 13. The pitfalls in [Libraries](libraries.md), and every new one the coordinator forwards.
 14. Information: no sentence that defends against a reading nobody would make, no position set up only to be rejected, no list of what the piece does not show (`presmium-author/references/writing.md`, section 2). A negation stays when it states an advantage, a condition, or a position someone holds, named.
@@ -41,18 +43,18 @@ One file at the project's root, `storyboard.md`, that every agent reads before i
 
 **F. Files and workflow**: who owns which file (section 2), how the document is changed (section 3), the checks, the captures and the report (section 4).
 
-**G. Pages.** The page order, grouped into parts, with a page that maps out the parts before the first one. Per page: its key (also the scene file's name), a title that states the page's claim (with a length limit), the earlier claims it rests on, the concepts it introduces with their definitions from D, and a step table:
+**G. Pages.** Plan a page for each argument. Include an overview where it helps the audience navigate. For each page give the scene key, left-aligned statement heading, earlier claims it relies on, terms it introduces, layout, main operation and final evidence. Change both layout and animation pattern between neighbors. Record each step in the following table.
 
 | Step | Rest frame and motion | Introduces (each new concept, and the motion that brings it in) | Narration points |
 |---|---|---|---|
 
-The owner designs the drawing and the motion, not what each step says or the order: a step may be split into two, never merged with another or moved.
+The owner designs the drawing and motion. Coordinate splits, merges and changes of order in the shared storyboard. Keep dependent steps on one canvas when possible.
 
 **H. Conventions after review**, appended by the coordinator (section 6).
 
 ## 2. Shared modules and ownership
 
-Pages read as one piece because they draw the same central picture, and that holds only when it is the same code. Before dispatching, the coordinator writes:
+Share the implementation of recurring objects. A talk can use several distinct pictures. Before assigning work, the coordinator prepares the modules needed for this piece.
 
 - `scenes/kit.ts`: the frame (16:9, sized in `cqw` and `cqh`, its CSS scoped to the scene), the type scale, the colour roles of D mapped to design tokens, and small helpers used everywhere (a chip naming a role in its colour);
 - `scenes/<picture>.ts`: the central picture's geometry, functions that draw it whole or in parts, selector functions for animating its parts, coordinate functions (the centre of a slot, the edge of a node), and the example data of C.
@@ -84,11 +86,11 @@ An agent goes through these after every change, on its own pages only:
 
 ## 5. The coordinator during production
 
-- Dispatch each agent with the storyboard's path, its pages and files, and the reading list of E.1.
+- Dispatch each agent with the storyboard, its assigned files, the shared rules, the appropriate delivery guide from E.1, and the preceding and following pages. At integration check every instruction against the actual result, including page boundaries.
 - Read every report and look at its pictures. Settle a difference between pages (one part drawn two ways, one thing named two ways) at once: decide, write it into the storyboard, tell the agents concerned.
 - Forward a pitfall one agent hit to every agent still working, at once; finding it nine times costs more.
 - After each batch of reports, read the narration of the whole document in order for terms that one page uses before another page defines them: such a term belongs to neither agent alone. Settle it in the term table and tell both.
-- When every page is done, run the independent cold read and low-cost timed-operation review (section 7 and `acceptance.md`). Close their findings, freeze the document and referenced resources, then run the full narrated export and inspect its actual media. Review and final export do not run in parallel; an explicitly labelled rough preview during exploration is the exception. Automatic workflows perform these reviews internally without adding a routine user approval gate.
+- Run the independent cold read and low-cost timed review (section 7 and `acceptance.md`). Resolve findings before delivery. For a manual talk check the editable source and live preview. Only for a requested narrated export, freeze the source and assets after review, then render and inspect the actual media.
 
 ## 6. Review rounds
 

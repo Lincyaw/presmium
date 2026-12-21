@@ -4,6 +4,8 @@
 
 Each entry: what the viewer should see change, step by step, and how to build it. Every gallery scene is indexed in [Gallery index](gallery-index.md) (`gallery/<group>/scenes/<name>.ts`, including all 82 reusable `catalog/` templates). Scenes require `@lincyaw/addon-motion` in document `metadata.plugins` and a definition in `definitions` (see `SKILL.md` section 6 and `presmium-author/references/document.md`). The tables below describe visual outcomes, not an extra authoring syntax.
 
+For speaker-controlled presentations use [one action per click](clicks.md). A sequence in the gallery may need several clicks. Apply only the motion that explains the current change. The durations in the promotion section are for films.
+
 ## 1. Pacing and attention (usually no scene)
 
 | Scenario | Do | Notes |
@@ -41,7 +43,7 @@ Run the algorithm in plain JS while building the scene, record its events (compa
 | Graph traversal, shortest path | Visit node (fill), traverse edge (draw), frontier per level | GSAP DrawSVG or Anime `createDrawable` on overlay edges | gsap `draw-svg`; anime `graph-bfs`; d3 `force-path` |
 | Trees: insert, grow, recursion trees | Node pops in, edge draws to parent, level by level | Motion springs; D3 `hierarchy` + tree layout for positions | motion `spring-tree`; d3 `tree-morph` |
 | Merge / split / combine items (BPE, union-find, Huffman) | Two items highlight → collapse into one → new item appears elsewhere | GSAP collapse + `set` text | gsap `merge` |
-| Grids and tables: DP, convolution, flood fill | Cells fill in order, a wave from a cell | Stagger with `grid`/`from`, or delays by distance | gsap `stagger-grid`; anime `grid-ripple`; motion `ripple` |
+| Grids and tables | One row, column or frontier per click | Move a shared highlight. Use a timed wave only in a film. | gsap `stagger-grid`; anime `grid-ripple`; motion `ripple` |
 | Search with candidates (beam search, top-k) | Candidates scored, losers leave, winners move to slots | GSAP `Flip.fit` vars; Remotion reverse spring | gsap `flip-fit`; remotion `beam-prune` |
 | Clustering, iterative refinement | Points recolor, centroids move, repeat | Seeded data; one round per step | gsap `seeded`; anime `kmeans-seeded`; d3 `voronoi-lloyd` |
 | Spatial structures (quadtree, Voronoi, nearest neighbour) | Structure rebuilt as points arrive; a probe queries | D3 recomputed per frame | d3 `quadtree-find`, `voronoi-lloyd` |
@@ -63,6 +65,8 @@ Run the algorithm in plain JS while building the scene, record its events (compa
 | **Formulas and derivations** | **Typeset in the page**, not in a scene: typed math blocks with explicit step visibility, one line of the derivation per step, with a structured ink cue on the changing term. A scene cannot typeset LaTeX yet; plain-text formulas (`σ(x) = 1 / (1 + e⁻ˣ)`) work as labels. Morphing one formula into the next (Manim's `TransformMatchingTex`) and handwriting a formula are not available | gsap `morph-svg` labels show the plain-text style |
 
 ## 5. Data and statistics
+
+When the reader needs exact figures, keep a highlighted table visible and show the corresponding chart beside it. See [ECharts](libraries.md#echarts) for standard views, [D3](libraries.md#d3) for custom marks and [click-driven slides](clicks.md) for linked selections.
 
 | Scenario | Build | Gallery |
 |---|---|---|

@@ -1,10 +1,10 @@
 # Animation by length: 1, 5, 10, 30 and 60 seconds
 
-Animations come in five lengths. The shorter the piece, the more atomic it is: a 1-second atom is one move, a 5-second piece one message, a 10-second piece one claim with its evidence. The longer pieces are films made of the shorter ones: a 30-second spot or paper teaser, a 60-second promo or paper video. This page says what each second of each length shows, how to keep the motion logical, and how to build and export such pieces in Presmium.
+This is the timed-film guide. Its rhythm, duration ranges, stagger and sound design apply only to edited playback. For a presenter-controlled deck follow [Click-driven slides](clicks.md). Extract the operation from a film example and give it one shared progress value per click.
 
 Every piece below exists in this skill's gallery. `gallery/lengths/index.pmd` shows each animation once, one section per piece, with its beat sheet (what happens in which second, and why) in the reading view; its 30- and 60-second tiers list the films shot by shot, naming the piece each shot comes from. `gallery/films/index.pmd` is the four films themselves, for presenting and video export. The scenes are `gallery/lengths/scenes/<length>/<name>.ts`; the 1-second atoms are also GSAP functions in `gallery/lengths/scenes/kit/atoms.ts`, and the longer GSAP pieces are built by calling them. Copy the `kit/` folder along with any scene that imports it.
 
-## Rules for every length
+## Rules for timed films
 
 1. **Setup, change, result, hold.** Every piece and every beat inside it has the same order: show what is there, change one thing, show the result, and hold the result still long enough to be read.
 2. **One focus at a time.** At any moment, one thing moves and everything else rests. Choreography with several simultaneous motions loses the eye.
@@ -13,7 +13,7 @@ Every piece below exists in this skill's gallery. `gallery/lengths/index.pmd` sh
 5. **One spatial convention per piece.** For example: left is before, cheaper or the baseline; right is after or ours; up is better. Never swap it between shots.
 6. **Show, don't write.** Use shapes, icons, logos, product UI and numbers before words. When there must be words, show at most one short line at a time, at no more than 9 Chinese characters or 20 Latin characters a second, and keep it on screen until it can be read twice (about 0.6 s per word). A chart's own labels count as words.
 7. **Hold the payoff.** At least 1.5 s on the result of a 5-second piece, at least 2 s from 10 seconds up, and 3–8 s on the final frame of a film (the call to action or the title card), because the last frame is the one people pause on.
-8. **Size and rhythm.** The hero fills at least 40% of the frame's width or height. Secondary moves travel 50–70% as far as the main one and start 100–200 ms after it. A card is readable within 2.5 s and then holds. A film's rhythm is measured, not felt: shot lengths vary at least 4× (0.3 s hits beside 2.5 s holds; their standard deviation at least a quarter of their mean), at least a quarter of the frames are dead still with one still stretch of a second or more, and no two shots in a row end the same way (spring out, blur out, cut). Equal shots read as slides however good each one is.
+8. **Size and rhythm.** Decide size by what the viewer needs to read. Test the smallest important detail in the intended frame. A film's rhythm is measured, not felt: shot lengths vary at least 4× (0.3 s hits beside 2.5 s holds; their standard deviation at least a quarter of their mean), at least a quarter of the frames are dead still with one still stretch of a second or more, and no two shots in a row end the same way (spring out, blur out, cut). Equal shots read as slides however good each one is.
 9. **Be honest with data.** Bars start at zero. Verify each number. Introduce hypothetical values in the example or narration.
 
 ### Durations and eases

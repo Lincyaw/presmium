@@ -1,0 +1,54 @@
+# Click-driven slides
+
+Use these rules for speaker-controlled presentations, including academic talks, tutorials and slides that also have speaker notes. The speaker controls reading time. A narrated film has a separate [timeline](timeline.md). Use [research slides](../../presmium-author/references/research-slides.md) for the paper workflow.
+
+## One action per click
+
+- Start from a readable state. Show the object and the context needed to interpret it. Add one meaningful block or perform one operation on each advance. Hold the completed state until the next advance.
+- **Default to 440 ms and never exceed 500 ms per click.** Set `metadata.presmium["presmium.motion"].stateDuration` to `440` for a new deck. Check inherited and page-level values in [timing](timing.md). Use the same nominal duration for new click scenes so their preview matches. Stationary frames need no filler animation.
+- Drive every part of that operation with one progress value over the full interval. A table outline, the chart for that selection and its label may update together. Do not stagger, delay entrances, queue a follow-up, subdivide into time windows or let an independent renderer run after the stop. If the viewer must follow a second operation, give it a separate click on the same page.
+- Preserve the identity of every shared object. Interpolate its position, size, shape or color. Use a gentle fade for genuinely entering or leaving information. A full-frame dissolve loses the path. Keep text legible and anchor labels to their objects. If labels would collide, change the route or switch their text at a single threshold.
+- Derive the drawing from the selected step and its time. Seeking must restore the title, focus, chart, labels, data and camera without running previous steps. Clear inactive canvas layers and dispose of resources when the scene unmounts.
+
+## Pick an operation before a library
+
+1. **Browse** the [gallery](gallery-index.md) and the project's reusable examples. Read the nearest scene and identify the object, what it does and the result a viewer can check.
+2. **Choose** the simplest operation that explains this specific relationship. Use the [library guide](libraries.md#pick-by-the-picture) and the available project dependencies.
+3. **Draw** the subject's objects and bind their parameters to the actual data. Reuse the operation. Remove the example's timing sequences, branding, credits, source labels and explanatory footers. Map each action to a named state.
+4. **Check** the change against the source and replay it in both directions. If the result is readable only with the script, add a short explanation next to the relevant object.
+
+| What the audience needs to track | Operation | Implementation |
+|---|---|---|
+| From an example to a research task | On the next slide generalize the familiar objects, expose the success criterion and show where training or evaluation falls short | CodeLift's issue, agent, patch and tests form a path. The feedback arrow returns to the edits. |
+| One part in a process | Show the whole, focus successive parts, return to the whole with the result | GSAP or Anime.js moves the same focus frame along the path |
+| A change in a value or threshold | Interpolate the value and its marker at the same rate | Motion or a single scene progress value |
+| An exact result and its interpretation | Keep the table visible and move the highlight as the chart changes | ECharts for standard views, D3 for a custom scale, trace or paired marks |
+| A group of matching rows | Place matches adjacent, then merge them locally. Keep other row identities stable | GSAP with SVG, or D3 geometry with a seekable scene |
+| A relationship hidden by projection | Project the same points in two dimensions, then turn the camera to expose depth | D3 for the flat views and Three.js for the spatial view |
+
+For instance, illustrate a residual connection by first showing the learned branch, shortcut and sum. On one click, trace the unchanged input along the shortcut. Keep both endpoints fixed. On the next click, show how it combines with the learned output. Return to the full block with both contributions visible. A new reading task on the following slide calls for a different layout and a different operation.
+
+## A shared clock in practice
+
+In a GSAP scene, build one timeline. Bind each change to its own named progress property. For a transition into state `k`, initialize the property and add one tween at that state's start. Both the table and the plot can use the same CSS variable.
+
+```ts
+timeline.fromTo(target, { '--selection': 0 }, {
+  '--selection': 1, duration: durations[k] / 1000,
+  ease: 'power2.inOut', immediateRender: true,
+}, at(k) / 1000)
+```
+
+For a drawing function use a clamped fraction of the current state. Evaluate all positions, emphasis and opacity from that fraction. Disable library autoplay, independent chart animations and continuous camera loops. Compressing a multi-beat film to 440 ms still leaves multiple beats. Extract the single operation first.
+
+For linked charts, compute all views from the same rows, use common units and keep the scale stable when comparing values. Use a highlight around the current subject and move it with the selection. When changing the metric, change its units and explanation together. Use side-by-side views only when they make a relationship easier to verify.
+
+In 3D, project points, bounds, labels and focus with the same camera and viewport. Account for display scaling once. Keep points inside the intended volume. A return to a flat view must remove every spatial mark, including any separately rendered canvas. Inspect the fallback when WebGL is unavailable.
+
+## Review the actual slides
+
+1. Inspect the first and final stop of every slide with captions off. The first establishes context. The last keeps the answer, evidence and enough explanation to read alone. Verify that no adjacent slides repeat the layout or the animation pattern.
+2. Check each operation at the start, midpoint and end. For a 440 ms state, use `run capture/slides` with direct arrival and `at: [0, 220, 440]` when the capture uses the same clock. If nominal and playback lengths differ, sample the actual capture clock and verify the click duration in the live viewer. Inspect joins, clipping and reading order.
+3. In a separate call use `arrive: "backward"` without `at`. Compare the resting state with direct arrival. Jump across nonadjacent steps and replay. Check that there are no stale marks or delayed changes. Timed forward frames alone cannot verify reverse arrival.
+4. Keep all meaningful content and motion in the upper 88%. Leave the next 2% clear and the bottom 10% for live captions. Check the longest caption at presentation size, with a narrow viewport and in both themes. [Caption settings](../../presmium-author/references/lecture.md) change the overlay within that band.
+5. Reconcile each instruction from the current conversation with the observed result. Verify facts separately from layout, playback and comprehension. A reader should identify what changed and why it mattered.

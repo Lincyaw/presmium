@@ -9,6 +9,8 @@ description: "Turn arXiv/alphaXiv/DOI paper links into narrated Presmium animati
 
 ## 入口与自主程度
 
+用户提供论文链接或文件并要求 Slides、会议报告或可编辑演示稿时，转到 [论文报告指南](../presmium-author/references/research-slides.md) 和 [单击动画指南](../presmium-animate/references/clicks.md)。除非本次同时明确要求视频或平台交付，不触发配音、导出、草稿、定时和发布。
+
 - 先读工作区 `AGENTS.md`，找到论文目录、品牌 `kit/`、配音和目标账号。仓库的论文系列在 `examples/papers/`；安装到其他项目时以该项目的配置为准，不使用作者机器的绝对路径。
 - 用户明确要求本工作流，或工作区已有“发论文链接即制作并发布”的约定时，连续完成制作与发布。自行选叙事、分镜和预演方案，质量检查仍须完成；不用每篇都让用户选三条故事线或确认联系表。用户要求预览、指定主线或暂不发布时遵从该限制。
 - 技能本身不授予发布或消费权限。按当前请求和工作区的真实授权执行；没有自动发布约定的裸论文链接只完成可审查的素材，不能据此推断任意账号的发布授权。

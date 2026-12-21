@@ -22,6 +22,12 @@ Web and agents modify the same `index.pmd`. Read the current document version, s
 
 When connected to a workspace MCP host, discover saved entities with `read document/get`, then read complete values with `read document/field`. Retain source on every continuation and use returned offsets to assemble explicit JSON-text fragments before parsing once. A changed source returns 409; restart the read rather than combining versions. The full `read document/full` remains available to SDK consumers but may exceed the agent's tool-result budget. Changes use `edit document/preview` and `edit document/apply` through the Web transaction and return saved-source verification; generic large change inputs/results are not yet bounded. Compilation is a separate result. Do not substitute mouse automation or an edited runtime snapshot for an available author action. Compiler-only stdio reports these authoring services unavailable.
 
+## Split pages into a new document
+
+In Studio use `presmium__read({ref:{type:"skill",id:"presmium-author"},input:{path:"references/document.md"}})` for bundled references. Use `read({})` for the current source, `read({ref:{type:"document"}})` for page IDs and `find({input:{nearby:true}})` for parent IDs. A directory goes in `ref.document`. Other documents marked `select-first` require a new selection for ordinary edits.
+
+When offered, use `edit({ref:{type:"document",source},action:"previewSplit",input:{sections:["page-id"],title:"New title",parent:"parent-id"}})` then the same request with action `split`. Keep at least one page. Pass `after` for a preceding sibling. Assets and supporting files are copied, hand-written parent lists are separate. Read both checks and the returned tree preview ref. A saved split with a failed check needs inspection before another write. A shell disconnect also requires inspecting affected files before retrying. For a batch edit inspect one operation with `find({describe:true,ref:{type:"document"},verb:"edit",action:"change",variant:"updateText"})`.
+
 ## Screenshots
 
 Use the native MCP tool `run` with `ref.type` set to `capture`. In a multi-document workspace, copy the desired document directory from `find({})` into `ref.document`. For one page, pass its stable ID or its 1-based number **as a string** in `input.section`. To inspect the live arguments, use `find({describe:true,ref:{type:"capture"},verb:"run",action:"slides",schema:true})`.

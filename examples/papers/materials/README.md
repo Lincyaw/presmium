@@ -21,6 +21,12 @@ Open a paper talk with its full title, authors, affiliations and one illustratio
 
 In [SpecGuardBench](../papers/specguard-bench/index.pmd), the construction diagram inspired plum for a written rule, amber for a witness input and graphite for the reference code. Teal checks and coral crosses show whether the judgment is correct. The result table, ECharts bars and D3 marks inherit the same [scene palette](../papers/specguard-bench/scenes/paper.ts).
 
+## Give the research problem its own slide
+
+After a concrete example, a short opening or a description of current practice, dedicate the next slide to the general problem. Check the paper's own formulation. Keep a familiar object, then show the inputs, constraints, target and criterion for success. Give the open research question a declarative heading. A reader should be able to explain the task without retelling the opening story.
+
+[CodeLift](../papers/codelift/scenes/problem.ts) connects the pandas example to the general training objective. An agent edits a repository to resolve an issue. A complete patch must pass all required tests. The diagram sends the test outcomes back to the edits to show where the learning signal is needed. The following slides investigate why counting passed tests can mislead training.
+
 ## Decide what each click should reveal
 
 A first frame should already pose a question. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.
@@ -45,7 +51,7 @@ Slide 11 shows all four steps on one canvas. From the opening gallery, advance o
 1. **Name the audience.** Write down what they know and the first inference they might miss. Start with the problem they can recognize. Slide 2 gives a newcomer and a specialist different openings to the same story.
 2. **Follow the argument.** What did previous work leave unresolved? Which part of the new design addresses it? What does the experiment establish, and where does the evidence stop? A training time alone cannot establish a speedup.
 3. **Read without narration.** Pause at the first frame and name the question. At each click, point to what changed and explain why. At the final frame, check that the evidence and the answer are still legible together. If one oversized symbol fills the slide, show it in use alongside the explanation.
-4. **Check the canvas.** Use the upper 88% for content and keep the lower 12% clear for captions throughout the move. Check the smallest meaningful detail at presentation size. Crop to a useful region when labels merge. Use alignment, weight and spacing for groups. Reserve lines for information such as axes, connections and alignment guides. Omit corner branding, Markdown block quotes and vertical rules beside prose.
+4. **Check the canvas.** Use the upper 88% for content, leave a 2% gap and reserve the bottom 10% for live captions throughout the move. Check the smallest meaningful detail at presentation size. Crop to a useful region when labels merge. Use alignment, weight and spacing for groups. Reserve lines for information such as axes, connections and alignment guides. Omit corner branding, Markdown block quotes and vertical rules beside prose.
 5. **Watch neighboring slides in sequence.** Never repeat the same layout or animation on consecutive slides. Slide 14 demonstrates the problem and the correction together. Change the reading task while preserving the object, its name and its meaning.
 6. **Replay the proof.** Go back one step and advance again. Check the same focus, numbers and labels at both stops. Ask the reader to explain the problem, the proposed change and the evidence in their own words.
 
@@ -154,7 +160,7 @@ Use `region.x` and `region.y` for the upper left corner and `region.w` and `regi
 
 ## Compose a scene
 
-[Frame](../kit/frame.ts) defines the type scale and clock. Headings use Hanken Grotesk, labels use IBM Plex Sans, code uses IBM Plex Mono, and quotations use Source Serif 4. Short labels keep numbers and units together. Keep the example and its explanation in the upper 88% of the frame. Reserve the bottom 12% for captions.
+[Frame](../kit/frame.ts) defines the type scale and clock. Headings use Hanken Grotesk, labels use IBM Plex Sans, code uses IBM Plex Mono, and quotations use Source Serif 4. Short labels keep numbers and units together. Keep the example and its explanation in the upper 88% of the frame. Leave a 2% gap above the bottom 10% reserved for live captions.
 
 [Icons](../kit/icons.ts) provides 36 named glyphs. [Atoms](../kit/atoms.ts) provides `chip`, `definitionChip`, `stat` and the timeline operations. [Parts](../kit/parts.ts) adds `node`, `link`, `mark`, `meter` and `delta`. Include `PART_CSS` once when using these in a custom frame. The [two-step stage](../kit/templates/stage.ts) includes it automatically.
 

@@ -1,5 +1,7 @@
 # Planning and acceptance for explanatory animation
 
+For a manual talk use [click-driven review](clicks.md#review-the-actual-slides). Apply the object, evidence, layout and seeking checks here to the slides. Each operation gets its own click, and its result stays visible until the presenter advances. Audio, montage, multi-beat timing, branding and export checks apply only to productions that request them.
+
 Read this before implementing or accepting a complete teaching explainer or paper video. It adds the object design and dynamic review that a rest-frame storyboard cannot supply. A logo sting, a deliberately static title card or a single emphasis effect does not need a worked mechanism; its surrounding explanation does.
 
 ## 1. Extract the reference before adapting it
@@ -76,7 +78,7 @@ For explanatory motion:
 
 1. Review each core explanation's full timed preview at the intended pace, including the setup, operation, result and hold. Check its complete time range rather than only an entrance and a middle frame. If continuous playback cannot be observed, report that limitation; timed frame samples and source inspection provide partial evidence, not proof that playback was watched.
 2. Sample the start, the before/during/after states of each planned operation and the settled result using native `run capture/slides` with direct arrival and `at`. Choose times from the beat plan, not the same fractions for every shot. Compare against actual narration; a correct final picture does not repair a premature answer or an unexplained transformation.
-3. Inspect both sides of every core boundary. Check that carried objects are recognizable in position, scale, colour and meaning; identify intentional cuts. Inspect the exported video around those boundaries as well as the preview.
+3. Inspect both sides of every core boundary. Check that carried objects are recognizable in position, scale, colour and meaning; identify intentional cuts. For a requested video, inspect the exported boundaries as well as the preview.
 4. Select nonadjacent steps directly and seek into their operations. Separately capture resting frames with `arrive: 'backward'` and no `at`, then compare them with direct resting frames. `run capture/slides` rejects `backward` combined with `at`; these two checks do not establish timed backward playback. Report that only if separately observed. Stable outcomes and intermediate states must come from step and time alone.
 5. Give an independent cold viewer the timed material and narration, without the source or explanatory notes. Ask: “Which object was being followed? What was done to it? What changed as a result? What comparison or rule supports that result?” Have them retell the chain and predict an appropriate next change. A viewer who repeats the captions or calls it “clear” has not demonstrated this understanding.
 
