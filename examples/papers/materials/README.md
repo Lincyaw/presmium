@@ -1,6 +1,6 @@
 # Designing research slides with AI agents
 
-[Open the 14-slide tutorial](index.pmd). An agent can follow a design skill and still leave out the question that makes a paper worth reading. Try explaining ResNet to a new lab member who understands error rates. Would they know why the network needs a shortcut? The guide starts with that gap, shows how to plan and illustrate a talk, and ends by asking the reader to explain the result.
+[Open the 15-slide tutorial](index.pmd). An agent can follow a design skill and still leave out the question that makes a paper worth reading. Try explaining ResNet to a new lab member who understands error rates. Would they know why the network needs a shortcut? The guide starts with that gap, shows how to plan and illustrate a talk, and ends by asking the reader to explain the result.
 
 | Slides | What you do | Worked example |
 | --- | --- | --- |
@@ -8,15 +8,16 @@
 | 3–5 | Draw [symbols](scenes/symbols.ts) for the paper, test them at label size and choose a layout for each reading task. | Redraw a source page, align a timing comparison and try six layouts. |
 | 6 | Give type and color consistent roles. | Add code and a quotation to a two-level text hierarchy. |
 | 7–8 | Redraw the mechanism and check a comparison against its source. | Inspect [FlashAttention](https://arxiv.org/abs/2205.14135) in three stages. Trace the D3 lines for both models in [ResNet, Table 2](https://arxiv.org/pdf/1512.03385#page=5). |
-| 9–10 | Choose motion by what the viewer needs to track. | Draw a trend with D3, orbit a point cloud in Three.js and adapt a GSAP path to the ResNet shortcut. |
-| 11–12 | Use depth when a projection hides a relationship. | Orbit a point cloud in Three.js, then follow one [NeRF](https://arxiv.org/abs/2003.08934) ray to a pixel. |
-| 13–14 | Vary the layout and give the agent a brief you can verify. | Replace three identical reveals and rehearse the corrected comparison. |
+| 9 | Match an ECharts view to the question. | Inspect learning over time, compare test conditions, then trace the same classification error through a matrix and a flow diagram. |
+| 10–11 | Choose motion by what the viewer needs to track. | Draw a trend with D3, orbit a point cloud in Three.js and adapt a GSAP path to the ResNet shortcut. |
+| 12–13 | Use depth when a projection hides a relationship. | Orbit a point cloud in Three.js, then follow one [NeRF](https://arxiv.org/abs/2003.08934) ray to a pixel. |
+| 14–15 | Vary the layout and give the agent a brief you can verify. | Replace three identical reveals and rehearse the corrected comparison. |
 
 ## Decide what each click should reveal
 
 A first frame should already pose a question. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.
 
-- **Build a diagram in steps** when each part depends on the previous one. On slide 12 the ray establishes the path. Samples, weights and a single pixel follow on separate clicks.
+- **Build a diagram in steps** when each part depends on the previous one. On slide 13 the ray establishes the path. Samples, weights and a single pixel follow on separate clicks.
 - **Keep the source visible** when the audience needs to verify a detail. Slide 8 holds the source table in place. Follow the outline to see which rows or columns produced the chart.
 - **Show the whole, inspect the parts, restore the whole** when order matters. Slide 7 enlarges one stage at a time. It then returns to the same diagram to explain why the process works.
 
@@ -24,7 +25,7 @@ Use one reversible action per click, at most 500 ms. This guide uses 440 ms. A m
 
 ## Adapt a gallery scene to a paper
 
-Slide 10 shows all four steps on one canvas. From the opening gallery, advance once to draw the D3 line and once more to rotate the Three.js camera. The next three clicks select GSAP, trace the ResNet shortcut and check the sum.
+Slide 11 shows all four steps on one canvas. From the opening gallery, advance once to draw the D3 line and once more to rotate the Three.js camera. The next three clicks select GSAP, trace the ResNet shortcut and check the sum.
 
 1. **Browse** the [animation gallery](../../../.agents/skills/presmium-animate/gallery). Inspect the operation in [GSAP draw-svg](../../../.agents/skills/presmium-animate/gallery/gsap/scenes/draw-svg.ts), [D3 line-draw](../../../.agents/skills/presmium-animate/gallery/d3/scenes/line-draw.ts) and [Three.js clusters](../../../.agents/skills/presmium-animate/gallery/three/scenes/clusters.ts).
 2. **Choose** by the question. [ResNet, Figure 2](https://arxiv.org/pdf/1512.03385#page=2) shows an identity shortcut. An edge trace lets viewers follow the unchanged input from its source to the sum.
@@ -37,24 +38,28 @@ Slide 10 shows all four steps on one canvas. From the opening gallery, advance o
 2. **Follow the argument.** What did previous work leave unresolved? Which part of the new design addresses it? What does the experiment establish, and where does the evidence stop? A training time alone cannot establish a speedup.
 3. **Read without narration.** Pause at the first frame and name the question. At each click, point to what changed and explain why. At the final frame, check that the evidence and the answer are still legible together. If one oversized symbol fills the slide, show it in use alongside the explanation.
 4. **Check the canvas.** Use the upper 88% for content and keep the lower 12% clear for captions throughout the move. Check the smallest meaningful detail at presentation size. Crop to a useful region when labels merge. Use alignment, weight and spacing for groups. Reserve lines for information such as axes, connections and alignment guides. Omit corner branding, Markdown block quotes and vertical rules beside prose.
-5. **Watch neighboring slides in sequence.** Never repeat the same layout or animation on consecutive slides. Slide 13 demonstrates the problem and the correction together. Change the reading task while preserving the object, its name and its meaning.
+5. **Watch neighboring slides in sequence.** Never repeat the same layout or animation on consecutive slides. Slide 14 demonstrates the problem and the correction together. Change the reading task while preserving the object, its name and its meaning.
 6. **Replay the proof.** Go back one step and advance again. Check the same focus, numbers and labels at both stops. Ask the reader to explain the problem, the proposed change and the evidence in their own words.
 
 ## Link the chart to its source
 
 [Slide 8](scenes/research.ts) uses the same measurements in four views. First select the 18-layer row, then the 34-layer row. The [ECharts bars](../kit/templates/echarts.ts) use one zero-based scale. The third stop plots the four measurements. The next click connects the dots in each model column with D3 while the axes hold still. Finally, compare each row using the distance between [paired dots](../kit/templates/dumbbell.ts). A longer line between the two dots indicates a larger difference.
 
-[Slide 11](scenes/point-views.ts) uses three illustrative point groups. D3 projects their coordinates onto XY and XZ. Three.js then rotates an orthographic camera around the same 96 points. The highlighted cells show why two centers coincide in one projection and differ by four units in depth.
+[Slide 9](scenes/chart-choice.ts) follows an illustrative image classifier. Use a line for equally spaced training checkpoints and a radar chart for conditions on the same scale. The heatmap and Sankey diagram reuse one confusion matrix. Read across the Fox row to find 10 errors in 50 fox images. Follow the blue ribbon into Dog to find those same 10 images among 58 dog predictions.
+
+[Slide 12](scenes/point-views.ts) uses three illustrative point groups. D3 projects their coordinates onto XY and XZ. Three.js then rotates an orthographic camera around the same 96 points. The highlighted cells show why two centers coincide in one projection and differ by four units in depth.
 
 Use [focusFrame](../kit/focus.ts) behind SVG content. Pass two rectangles in the same coordinate system and animate the parent’s `--progress` from 0 to 1. [highlight](../kit/templates/highlight.ts) uses this outline for a process. [table](../kit/templates/table.ts) uses it for rows. Each updates its explanation on the same click.
 
-The 30 copyable templates are stored as component definitions with JSON Schema examples in [index.pmd](index.pmd). The command below lists them without adding a catalogue to the presentation.
+The 34 copyable templates are stored as component definitions with JSON Schema examples in [index.pmd](index.pmd). The command below lists them without adding a catalogue to the presentation.
 
-## Reuse the D3 and Three.js examples
+## Reuse the ECharts, D3 and Three.js examples
+
+For `echarts-line` and `echarts-radar`, supply one percentage per label. For `echarts-heatmap` and `echarts-sankey`, use the same class order on both axes and set `counts[i][j]` to the number of items from class i predicted as class j. Each view highlights the largest off-diagonal count. Ties follow row order, then column order.
 
 [The D3 template](../kit/templates/d3.ts) starts with two points, draws both series at the same pace, then moves the table highlight to the last row. Replace the rows, series names, unit and precision. For percentages the changes are expressed in percentage points.
 
-[The Three.js template](../kit/templates/three.ts) shares slide 11’s renderer. Replace the centers of groups A, B and C to test a new projection. Try matching X and Y for A and B while varying Z. The camera and the depth measurement follow the data. Where WebGL is unavailable, SVG marks follow the same Three.js camera.
+[The Three.js template](../kit/templates/three.ts) shares slide 12’s renderer. Replace the centers of groups A, B and C to test a new projection. Try matching X and Y for A and B while varying Z. The camera and the depth measurement follow the data. Where WebGL is unavailable, SVG marks follow the same Three.js camera.
 
 ## Use a template
 
@@ -67,6 +72,7 @@ pnpm --silent material pipeline --schema
 pnpm material --new talk pipeline
 pnpm material --new results highlight table echarts dumbbell
 pnpm material --new charts d3 three
+pnpm material --new classifier echarts-line echarts-radar echarts-heatmap echarts-sankey
 pnpm exec presmium dev papers/charts --to slides
 pnpm exec presmium check papers/talk
 pnpm exec presmium dev papers/talk
@@ -98,6 +104,10 @@ export { default } from '../../../kit/templates/benchmark.ts'
 | Move focus | `highlight` | 3–4 labels, two zero-based indices, before and after explanations |
 | Inspect a table | `table` | 2–4 columns and 2–4 rows of short strings, two row indices and two explanations |
 | ECharts bars | `echarts` | 2–4 nonnegative values, labels, unit, decimal places and optional maximum |
+| ECharts line | `echarts-line` | 4–6 equally spaced epoch labels and integer accuracy percentages |
+| ECharts radar | `echarts-radar` | 4–6 test conditions and integer accuracy percentages on one scale |
+| ECharts heatmap | `echarts-heatmap` | 2–4 class labels and a square matrix of counts from 0 to 999 |
+| ECharts Sankey | `echarts-sankey` | The same matrix, read from actual to predicted class |
 | D3 line chart | `d3` | 2–4 ordered, equally spaced categories with two measurements each, series names, unit and decimals |
 | Three.js point cloud | `three` | Three centers in A, B, C order. Each x, y and z coordinate is an integer from 1 through 5. |
 | D3 paired dots | `dumbbell` | 2–4 pairs with labels, two series names, a shared unit and decimal places |

@@ -45,8 +45,32 @@ function table(groups: Group[], views: string[][]) {
     </svg>`
 }
 
-// The WebGL stage and SVG overlay use the same camera and logical plot bounds.
+// Keep the WebGL surface out of SVG foreignObject. In WebKit a composited canvas
+// there can ignore its parent transform and opacity when the view changes.
 const viewport = { x:484, y:43, width:500, height:360 }
+function cloudLayers(svg: SVGSVGElement) {
+  const { width, height } = svg.viewBox.baseVal
+  const bounds = document.createElement('div')
+  bounds.className = svg.getAttribute('class')!
+  bounds.style.containerType = 'size'
+  svg.replaceWith(bounds)
+  svg.removeAttribute('class')
+
+  // Match SVG's centered meet scaling even when the page is letterboxed.
+  const stage = document.createElement('div')
+  stage.style.cssText = `position:absolute;inset:0;margin:auto;aspect-ratio:${width}/${height};
+    width:min(100cqw, calc(100cqh * ${width / height}));height:min(100cqh, calc(100cqw * ${height / width}))`
+  bounds.append(stage)
+  const cloud = document.createElement('div')
+  cloud.style.cssText = `position:absolute;left:${viewport.x / width * 100}%;top:${viewport.y / height * 100}%;
+    width:${viewport.width / width * 100}%;height:${viewport.height / height * 100}%;pointer-events:none`
+  svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'
+  const overlay = svg.cloneNode(false) as SVGSVGElement
+  overlay.removeAttribute('role')
+  overlay.setAttribute('aria-hidden','true')
+  stage.append(svg,cloud,overlay)
+  return { cloud, overlay }
+}
 async function spheres(ctx:SceneContext, root:HTMLElement, samples:Sample[], camera:OrthographicCamera) {
   const scene = threeScene(({ THREE, renderer, color }) => {
     const world = new THREE.Scene()
@@ -113,9 +137,6 @@ export function pointViews(layout: Layout) {
           <g class="vertical-label">${middle(485,99,'Y')}</g>
         </g>
         <g class="cube" style="opacity:var(--orbit)"></g>
-        <foreignObject x="${viewport.x}" y="${viewport.y}" width="${viewport.width}" height="${viewport.height}" style="opacity:var(--orbit)">
-          <div class="cloud" style="width:100%;height:100%"></div>
-        </foreignObject>
       </g>`)
     const plot = select(el).select<SVGGElement>('.projection')
     const title = select(el).select('.view-title text')
@@ -130,7 +151,8 @@ export function pointViews(layout: Layout) {
       const v = new Vector3(random()-.5,random()-.5,random()-.5)
       return [{point:center.clone().add(v),index},{point:center.clone().sub(v),index}]
     }).flat())
-    const cloud=el.querySelector<HTMLElement>('.cloud')!
+    const {cloud,overlay}=cloudLayers(plot.node()!.ownerSVGElement!)
+    const marks=select(overlay).append('g').style('opacity','var(--start)')
     const renderer:Scene|undefined = await spheres(ctx,cloud,samples,camera)
     const cube = plot.select('.cube')
     const floor = cube.append('polygon').attr('fill','var(--c-sunk)')
@@ -142,12 +164,12 @@ export function pointViews(layout: Layout) {
       edge(new Vector3(i,0,j),new Vector3(i,6,j)),
       edge(new Vector3(i,j,0),new Vector3(i,j,6)),
     ]))
-    const dots = plot.append('g').selectAll('circle').data(samples.map(s=>({...s,depth:0}))).join('circle')
+    const dots = marks.append('g').selectAll('circle').data(samples.map(s=>({...s,depth:0}))).join('circle')
       .attr('fill',d=>tints[d.index]!)
-    const names = groups.map(({name,color})=>plot.append('g').html(
+    const names = groups.map(({name,color})=>marks.append('g').html(
       `<circle r="5" fill="${color}" stroke="${background}" stroke-width="2"/>` +
       `<g stroke="${background}" stroke-width="5" paint-order="stroke">${middle(name==='C'?47:-47,8,name,color)}</g>`))
-    const measure = plot.append('g').style('opacity','var(--measure)')
+    const measure = marks.append('g').style('opacity','var(--measure)')
     const bracket = measure.append('path').attr('fill','none').attr('stroke',ink).attr('stroke-width',2.6)
     const leader = measure.append('path').attr('fill','none').attr('stroke',muted).attr('stroke-width',1.6)
       .attr('stroke-dasharray','4 4')
@@ -180,7 +202,7 @@ export function pointViews(layout: Layout) {
       const project = (p:Vector3)=>{
         if (!orbit) return {x:x(p.x), y:y(interpolateNumber(p.y,p.z)(vertical)),depth:0}
         const q=p.clone().project(camera)
-        return {x:734+q.x*viewport.width/2,y:223-q.y*viewport.height/2,depth:q.z}
+        return {x:viewport.x+(1+q.x)*viewport.width/2,y:viewport.y+(1-q.y)*viewport.height/2,depth:q.z}
       }
       floor.attr('points',[[0,0],[6,0],[6,6],[0,6]].map(([u,v])=>{
         const p=project(new Vector3(u,v,0))
@@ -190,7 +212,9 @@ export function pointViews(layout: Layout) {
         const u=project(a), v=project(b)
         line.attr('x1',u.x).attr('y1',u.y).attr('x2',v.x).attr('y2',v.y)
       })
-      if (renderer && orbit) renderer.seek(ms)
+      cloud.hidden = !renderer || orbit === 0
+      cloud.style.opacity = String(orbit)
+      if (renderer && orbit > 0) renderer.seek(ms)
       dots.attr('opacity',renderer ? .76*(1-orbit) : .76+.22*orbit)
         .each(function(d) {
           const p=project(d.point)

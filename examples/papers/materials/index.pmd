@@ -31,6 +31,7 @@
     "p-book-type-roles",
     "p-book-attention-tile",
     "p-book-depth",
+    "p-book-chart-choice",
     "p-book-motion-choice",
     "p-book-residual-shortcut",
     "p-book-point-views",
@@ -389,6 +390,31 @@
           }
         }
       }
+    },
+    "p-book-chart-choice": {
+      "id": "p-book-chart-choice",
+      "title": "Evidence / Choose an ECharts view for the question",
+      "level": 2,
+      "children": [
+        "book-chart-choice--scene"
+      ],
+      "stepOrder": [
+        "book-chart-choice--line",
+        "book-chart-choice--radar",
+        "book-chart-choice--heatmap",
+        "book-chart-choice--sankey"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
     }
   },
   "blocks": {
@@ -586,6 +612,72 @@
         "alt": "Illustrative point groups A and B share x and y. D3 shows their projections. A Three.js orbit reveals their centers are four units apart in depth.",
         "arrangement": "pair",
         "chapter": "Motion"
+      }
+    },
+    "book-chart-choice--scene": {
+      "id": "book-chart-choice--scene",
+      "type": "component",
+      "definitionId": "book-chart-choice--scene--definition",
+      "parameters": {
+        "scene": "chart-choice",
+        "variant": "chart-choice",
+        "title": "Choose an ECharts view for the question",
+        "intro": "Follow an image classifier from training to error analysis. The data are illustrative.",
+        "arrangement": "center",
+        "chapter": "Evidence",
+        "alt": "A line shows learning over time. A radar chart compares test conditions. A heatmap and a Sankey diagram follow the same ten misclassified images.",
+        "training": {
+          "labels": [
+            "10",
+            "20",
+            "30",
+            "40"
+          ],
+          "values": [
+            52,
+            68,
+            78,
+            81
+          ]
+        },
+        "conditions": {
+          "labels": [
+            "Noise",
+            "Blur",
+            "Crop",
+            "Tilt"
+          ],
+          "values": [
+            86,
+            62,
+            74,
+            92
+          ]
+        },
+        "classes": {
+          "labels": [
+            "Cat",
+            "Dog",
+            "Fox"
+          ],
+          "counts": [
+            [
+              41,
+              6,
+              3
+            ],
+            [
+              4,
+              42,
+              4
+            ],
+            [
+              2,
+              10,
+              38
+            ]
+          ]
+        }
       }
     }
   },
@@ -1444,6 +1536,66 @@
       "narrationIds": [
         "book-depth--d3-points--n0"
       ]
+    },
+    "book-chart-choice--line": {
+      "id": "book-chart-choice--line",
+      "sectionId": "p-book-chart-choice",
+      "title": "Line · Track learning over time",
+      "visuals": [
+        {
+          "blockId": "book-chart-choice--scene",
+          "visible": true,
+          "state": "line"
+        }
+      ],
+      "narrationIds": [
+        "book-chart-choice--line--n0"
+      ]
+    },
+    "book-chart-choice--radar": {
+      "id": "book-chart-choice--radar",
+      "sectionId": "p-book-chart-choice",
+      "title": "Radar · Compare test conditions",
+      "visuals": [
+        {
+          "blockId": "book-chart-choice--scene",
+          "visible": true,
+          "state": "radar"
+        }
+      ],
+      "narrationIds": [
+        "book-chart-choice--radar--n0"
+      ]
+    },
+    "book-chart-choice--heatmap": {
+      "id": "book-chart-choice--heatmap",
+      "sectionId": "p-book-chart-choice",
+      "title": "Heatmap · Locate the largest error",
+      "visuals": [
+        {
+          "blockId": "book-chart-choice--scene",
+          "visible": true,
+          "state": "heatmap"
+        }
+      ],
+      "narrationIds": [
+        "book-chart-choice--heatmap--n0"
+      ]
+    },
+    "book-chart-choice--sankey": {
+      "id": "book-chart-choice--sankey",
+      "sectionId": "p-book-chart-choice",
+      "title": "Sankey · Follow the predictions",
+      "visuals": [
+        {
+          "blockId": "book-chart-choice--scene",
+          "visible": true,
+          "state": "sankey"
+        }
+      ],
+      "narrationIds": [
+        "book-chart-choice--sankey--n0"
+      ]
     }
   },
   "narrations": {
@@ -1957,6 +2109,42 @@
         {
           "type": "text",
           "text": "Does greater depth help both models? Change the chart to a D3 plot. Read layer count on the horizontal axis and error on the vertical axis. Each table cell supplies a point. At 18 layers, the filled dot almost covers the hollow one."
+        }
+      ]
+    },
+    "book-chart-choice--line--n0": {
+      "id": "book-chart-choice--line--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Start with a question about training. Does accuracy keep improving at the same rate? Each dot shows validation accuracy at the end of a ten-epoch interval. A line makes sense because the observations have an order. From epoch thirty to forty the gain is just three percentage points. These are illustrative classifier results."
+        }
+      ]
+    },
+    "book-chart-choice--radar--n0": {
+      "id": "book-chart-choice--radar--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now change the question. Which image change gives this classifier the most trouble? Each spoke uses the same accuracy scale. Blur reaches only sixty-two percent. A line between these conditions would suggest an order they do not have."
+        }
+      ]
+    },
+    "book-chart-choice--heatmap--n0": {
+      "id": "book-chart-choice--heatmap--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Look at one test set of a hundred and fifty images. Each row is the true class. Each column is a prediction. The diagonal counts correct predictions. Among the remaining cells, the largest count is ten in the Fox row and Dog column. That accounts for ten of the fifty fox images."
+        }
+      ]
+    },
+    "book-chart-choice--sankey--n0": {
+      "id": "book-chart-choice--sankey--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Keep the same test set and follow the highlighted ribbon into Dog. Its width represents the ten misclassified fox images. We now ask about all fifty-eight predictions of Dog, including six cats and forty-two dogs. The count stayed the same, but the question changed which total we use."
         }
       ]
     }
@@ -3320,12 +3508,12 @@
         "examples": [
           {
             "scene": "hero",
-            "alt": "A stack of layers connects the kit’s 30 templates, eight components, 36 icons and seven type sizes.",
+            "alt": "A stack of layers connects the kit’s 34 templates, eight components, 36 icons and seven type sizes.",
             "tone": "accent",
             "title": "Paper\nVisual Kit",
             "icon": "layers",
             "keywords": [
-              "30 templates",
+              "34 templates",
               "8 components",
               "36 icons",
               "7 type sizes"
@@ -3358,7 +3546,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A stack of layers connects the kit’s 30 templates, eight components, 36 icons and seven type sizes."
+                  "value": "A stack of layers connects the kit’s 34 templates, eight components, 36 icons and seven type sizes."
                 }
               ]
             }
@@ -4997,8 +5185,8 @@
         "examples": [
           {
             "scene": "metric",
-            "alt": "The kit contains 30 reusable scene templates.",
-            "value": 30,
+            "alt": "The kit contains 34 reusable scene templates.",
+            "value": 34,
             "decimals": 0,
             "unit": "",
             "label": "Reusable scene templates",
@@ -5026,7 +5214,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The kit contains 30 reusable scene templates."
+                  "value": "The kit contains 34 reusable scene templates."
                 }
               ]
             }
@@ -5269,9 +5457,9 @@
         "examples": [
           {
             "scene": "composition",
-            "alt": "Of 14 slides, two plan the story, four teach visual design, two show methods and evidence, five teach motion and one reviews the draft.",
+            "alt": "Of 15 slides, two plan the story, four teach visual design, three show methods and evidence, five teach motion and one reviews the draft.",
             "tone": "accent",
-            "title": "How this guide uses 14 slides",
+            "title": "How this guide uses 15 slides",
             "totalLabel": "Slides",
             "groups": [
               {
@@ -5284,7 +5472,7 @@
               },
               {
                 "label": "Method and evidence",
-                "count": 2
+                "count": 3
               },
               {
                 "label": "Motion and rhythm",
@@ -5323,7 +5511,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Of 14 slides, two plan the story, four teach visual design, two show methods and evidence, five teach motion and one reviews the draft."
+                  "value": "Of 15 slides, two plan the story, four teach visual design, three show methods and evidence, five teach motion and one reviews the draft."
                 }
               ]
             }
@@ -7930,6 +8118,686 @@
                 {
                   "type": "text",
                   "value": "Groups A and B overlap in XY. Rotate the Three.js camera to see their four-unit separation in Z."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "echarts-line--scene--definition": {
+      "id": "echarts-line--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/echarts-line.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 6
+            },
+            "minItems": 4,
+            "maxItems": 6
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "minItems": 4,
+            "maxItems": 6
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          }
+        },
+        "required": [
+          "title",
+          "alt",
+          "labels",
+          "values"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "scene": "echarts-line",
+            "title": "ECharts · Learning over time",
+            "alt": "Validation accuracy rises from 52% to 81% over four checkpoints. The final ten epochs add three percentage points.",
+            "source": "Illustrative image classification data",
+            "labels": [
+              "10",
+              "20",
+              "30",
+              "40"
+            ],
+            "values": [
+              52,
+              68,
+              78,
+              81
+            ]
+          }
+        ]
+      },
+      "states": [
+        {
+          "id": "inspect",
+          "title": "Read the chart"
+        },
+        {
+          "id": "explain",
+          "title": "Check the answer"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Validation accuracy rises from 52% to 81% over four checkpoints. The final ten epochs add three percentage points."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "echarts-radar--scene--definition": {
+      "id": "echarts-radar--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/echarts-radar.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            },
+            "minItems": 4,
+            "maxItems": 6
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "minItems": 4,
+            "maxItems": 6
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          }
+        },
+        "required": [
+          "title",
+          "alt",
+          "labels",
+          "values"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "scene": "echarts-radar",
+            "title": "ECharts · Compare test conditions",
+            "alt": "The blur spoke has the lowest accuracy at 62%. All four axes run from zero to one hundred percent.",
+            "source": "Illustrative image classification data",
+            "labels": [
+              "Noise",
+              "Blur",
+              "Crop",
+              "Tilt"
+            ],
+            "values": [
+              86,
+              62,
+              74,
+              92
+            ]
+          }
+        ]
+      },
+      "states": [
+        {
+          "id": "inspect",
+          "title": "Read the chart"
+        },
+        {
+          "id": "explain",
+          "title": "Check the answer"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The blur spoke has the lowest accuracy at 62%. All four axes run from zero to one hundred percent."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "echarts-heatmap--scene--definition": {
+      "id": "echarts-heatmap--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/echarts-heatmap.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 7
+            },
+            "minItems": 2,
+            "maxItems": 4
+          },
+          "counts": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "minItems": 2,
+              "maxItems": 4
+            },
+            "minItems": 2,
+            "maxItems": 4
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          }
+        },
+        "required": [
+          "title",
+          "alt",
+          "labels",
+          "counts"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "scene": "echarts-heatmap",
+            "title": "ECharts · Find classification errors",
+            "alt": "In a three-class confusion matrix, ten of fifty fox images were classified as dogs. The outline identifies the largest off-diagonal count.",
+            "source": "Illustrative image classification data",
+            "labels": [
+              "Cat",
+              "Dog",
+              "Fox"
+            ],
+            "counts": [
+              [
+                41,
+                6,
+                3
+              ],
+              [
+                4,
+                42,
+                4
+              ],
+              [
+                2,
+                10,
+                38
+              ]
+            ]
+          }
+        ]
+      },
+      "states": [
+        {
+          "id": "inspect",
+          "title": "Read the chart"
+        },
+        {
+          "id": "explain",
+          "title": "Check the answer"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "In a three-class confusion matrix, ten of fifty fox images were classified as dogs. The outline identifies the largest off-diagonal count."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "echarts-sankey--scene--definition": {
+      "id": "echarts-sankey--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/echarts-sankey.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 7
+            },
+            "minItems": 2,
+            "maxItems": 4
+          },
+          "counts": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "minItems": 2,
+              "maxItems": 4
+            },
+            "minItems": 2,
+            "maxItems": 4
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          }
+        },
+        "required": [
+          "title",
+          "alt",
+          "labels",
+          "counts"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "scene": "echarts-sankey",
+            "title": "ECharts · Trace the predictions",
+            "alt": "The highlighted ribbon carries the same ten fox images into the group of fifty-eight dog predictions.",
+            "source": "Illustrative image classification data",
+            "labels": [
+              "Cat",
+              "Dog",
+              "Fox"
+            ],
+            "counts": [
+              [
+                41,
+                6,
+                3
+              ],
+              [
+                4,
+                42,
+                4
+              ],
+              [
+                2,
+                10,
+                38
+              ]
+            ]
+          }
+        ]
+      },
+      "states": [
+        {
+          "id": "inspect",
+          "title": "Read the chart"
+        },
+        {
+          "id": "explain",
+          "title": "Check the answer"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The highlighted ribbon carries the same ten fox images into the group of fifty-eight dog predictions."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "book-chart-choice--scene--definition": {
+      "id": "book-chart-choice--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/chart-choice.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "chart-choice"
+            ],
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "intro": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "arrangement": {
+            "type": "string",
+            "enum": [
+              "stack",
+              "chapter",
+              "pair",
+              "center"
+            ]
+          },
+          "chapter": {
+            "type": "string"
+          },
+          "training": {
+            "type": "object",
+            "properties": {
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 6
+                },
+                "minItems": 4,
+                "maxItems": 6
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "minItems": 4,
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "labels",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "conditions": {
+            "type": "object",
+            "properties": {
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10
+                },
+                "minItems": 4,
+                "maxItems": 6
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "minItems": 4,
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "labels",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "classes": {
+            "type": "object",
+            "properties": {
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 7
+                },
+                "minItems": 2,
+                "maxItems": 4
+              },
+              "counts": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  },
+                  "minItems": 2,
+                  "maxItems": 4
+                },
+                "minItems": 2,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "labels",
+              "counts"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "scene",
+          "variant",
+          "title",
+          "intro",
+          "alt",
+          "arrangement",
+          "chapter",
+          "training",
+          "conditions",
+          "classes"
+        ],
+        "additionalProperties": false
+      },
+      "states": [
+        {
+          "id": "line",
+          "title": "Line · Track learning over time"
+        },
+        {
+          "id": "radar",
+          "title": "Radar · Compare test conditions"
+        },
+        {
+          "id": "heatmap",
+          "title": "Heatmap · Locate the largest error"
+        },
+        {
+          "id": "sankey",
+          "title": "Sankey · Follow the predictions"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A line shows learning over time. A radar chart compares test conditions. A heatmap and a Sankey diagram follow the same ten misclassified images."
                 }
               ]
             }
