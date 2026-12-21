@@ -1,6 +1,6 @@
 import { focusFrame } from '../../../kit/focus.ts'
 import { accent, at, bad, bg, gold, ink, mid, move, muted, path, scene, show, swap, tint, txt, warm } from './paper.ts'
-import { count, requirement, reward, suite } from './pandas.ts'
+import { binary, fraction, requirement, reward, suite } from './pandas.ts'
 
 // Keep equal test slots, with room between behaviors for the focus outline.
 const slot=72, left=147, seam=6, gap=24
@@ -9,7 +9,7 @@ const span=suite.reduce((sum,r)=>sum+groupWidth(r.count),0)+gap*(suite.length-1)
 // Only the visible strips count towards the final proportions.
 const weightedSpan=span-gap*(suite.filter(r=>r.weight>0).length-1)
 const names=['Warnings','Names','Blocks','Shared']
-export default scene(['raw','bundle','rank'],()=>{
+export default scene(['raw','bundle','rank','compare'],()=>{
   let start=left, finish=left
   const strips=suite.map(({a,b,count:n,weight},i)=>{
     const w=groupWidth(n), next=weight*weightedSpan
@@ -44,7 +44,7 @@ export default scene(['raw','bundle','rank'],()=>{
     const y=156+i*96
     return txt(0,y+9,'Patch '+key.toUpperCase(),26,ink,680)
       +swap(929,y+11,'var(--bundle) + var(--rank)',[
-        mid(0,0,count(key)+' / 9',32,i?ink:accent,720),'',mid(0,0,reward(key).toFixed(3),33,i?accent:ink,740)])
+        mid(0,0,fraction(key),32,i?ink:accent,720),'',mid(0,0,reward(key).toFixed(3),33,i?accent:ink,740)])
   }).join('')
   const notes=[
     'A wins the raw count because each warning earns a separate pass.',
@@ -58,10 +58,18 @@ export default scene(['raw','bundle','rank'],()=>{
   const outline=focusFrame(bounds(groupWidth(warning.count)),bounds(warning.weight*weightedSpan))
   const warnings=show('1 - var(--rank)',
     `<g style="--atom-tone:${gold};--atom-tone-soft:${warm};--progress:var(--rank)">${outline}</g>`)
+  const rules=['Binary','Pass rate','CodeLift'].map((rule,i)=>{
+    const scores=(['a','b'] as const).map((key,j)=>{
+      const best=i===1&&j===0||i===2&&j===1
+      const value=[binary(key),fraction(key),reward(key).toFixed(3)][i]!
+      return mid(j?74:-74,39,key.toUpperCase()+'  '+value,22,best?accent:ink,best?740:560)
+    }).join('')
+    return at(160+i*340,338,mid(0,0,rule,22,muted,660)+scores+mid(0,39,['=','>','<'][i]!,22,muted,650))
+  }).join('')
   return warnings+origin+strips+totals+swap(920,82,'var(--bundle) + var(--rank)',
     [mid(0,0,'Passes',23), '',mid(0,0,'Reward',23)])
-    +swap(500,332,'var(--bundle) + var(--rank)',[
+    +swap(0,0,'var(--compare)',[swap(500,332,'var(--bundle) + var(--rank)',[
       '',mid(0,0,'One weight per distinct pattern of test outcomes across the eight attempts.',22,accent,660),
       mid(0,0,'A test group earns more weight when more distinct patch groups fail it.',22,accent,670)])
-    +swap(500,387,'var(--bundle) + var(--rank)',notes.map(s=>mid(0,0,s,22,ink,600)))
+    +swap(500,387,'var(--bundle) + var(--rank)',notes.map(s=>mid(0,0,s,22,ink,600))),rules])
 })

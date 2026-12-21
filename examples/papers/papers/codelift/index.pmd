@@ -65,15 +65,15 @@
     },
     "p-opening": {
       "id": "p-opening",
-      "title": "More passing tests can hide a regression",
+      "title": "Binary rewards give both patches zero",
       "level": 2,
       "children": [
         "opening--scene"
       ],
       "stepOrder": [
         "opening--step-patches",
-        "opening--step-count",
-        "opening--step-repeat"
+        "opening--step-rule",
+        "opening--step-tie"
       ],
       "layout": {
         "type": "scrolly",
@@ -97,7 +97,8 @@
       "stepOrder": [
         "skew--step-family",
         "skew--step-existing",
-        "skew--step-easy"
+        "skew--step-easy",
+        "skew--step-all"
       ],
       "layout": {
         "type": "scrolly",
@@ -121,7 +122,8 @@
       "stepOrder": [
         "ranking--step-raw",
         "ranking--step-bundle",
-        "ranking--step-rank"
+        "ranking--step-rank",
+        "ranking--step-compare"
       ],
       "layout": {
         "type": "scrolly",
@@ -243,8 +245,9 @@
       ],
       "stepOrder": [
         "problem--step-task",
-        "problem--step-success",
-        "problem--step-credit"
+        "problem--step-credit",
+        "problem--step-rate",
+        "problem--step-regression"
       ],
       "layout": {
         "type": "scrolly",
@@ -339,12 +342,17 @@
       "parameters": {
         "scene": "opening",
         "align": "left",
-        "title": "More passing tests can hide a regression",
-        "alt": "Of nine pandas tests, A passes seven but breaks block construction. B passes six and keeps construction working. Only the warning check is repeated for each of three classes.",
+        "title": "Binary rewards give both patches zero",
+        "alt": "Two pandas repairs solve different parts of one issue. A adds warnings. B hides internal names and preserves block construction. Each fails at least one test, so both receive zero under the pass-all rule.",
         "observation": {
-          "title": "Two patches address the same pandas issue",
-          "until": "count"
-        }
+          "title": "Two patches tackle the same pandas issue",
+          "until": "tie"
+        },
+        "notes": [
+          "A adds warnings. B hides internal names and keeps the constructor working.",
+          "A complete repair must pass every hidden test.",
+          "The agent gets the same reward for two different partial fixes."
+        ]
       }
     },
     "skew--scene": {
@@ -355,7 +363,7 @@
         "scene": "skew",
         "align": "left",
         "title": "three imbalances distort pass-rate rewards",
-        "alt": "R2E-Gym cumulative distributions show three imbalances. Large test families multiply some behaviors. Existing checks often outnumber tests for the fix. Easy tests account for most of the suite.",
+        "alt": "In pandas, three warning tests repeat, a fix breaks the constructor and four checks always pass. R2E-Gym curves show the distributions of family size, fix tests per existing check and pass frequency.",
         "panels": [
           {
             "name": "Multiplicity imbalance",
@@ -382,7 +390,7 @@
           {
             "name": "Difficulty imbalance",
             "population": "Cumulative tests (%)",
-            "axis": "Attempts passing each test (%)",
+            "axis": "Pass frequency per test (%)",
             "share": "84.5%",
             "threshold": "pass ≥90% of attempts",
             "effect": [
@@ -392,11 +400,26 @@
           }
         ],
         "notes": [
-          "In R2E-Gym, a family runs the same test with different inputs.",
-          "Fix tests fail before the edit. Existing checks already pass.",
-          "Repeated, already passing or easy tests can dominate the reward."
+          "In R2E-Gym, some test families run the same check with thousands of inputs.",
+          "The pattern usually reverses in R2E-Gym, where existing checks far outnumber fix tests.",
+          "Most tests in R2E-Gym pass so often that they tell us little about which patch is better.",
+          "Repetition, regression risk and difficulty all affect what a pass rate rewards."
         ],
-        "sectionCue": "Challenges"
+        "sectionCue": "Challenges",
+        "observations": [
+          [
+            "Three classes trigger the same warning.",
+            "Each passing test adds one vote."
+          ],
+          [
+            "Adding warnings earns A three passes.",
+            "Breaking the constructor costs it one."
+          ],
+          [
+            "A and B are two of eight sampled patches.",
+            "All eight pass the same four checks."
+          ]
+        ]
       }
     },
     "ranking--scene": {
@@ -407,7 +430,7 @@
         "scene": "ranking",
         "align": "left",
         "title": "Behavior Balancing puts patch B ahead",
-        "alt": "The eight sampled pandas patches give the warnings, namespace, block construction and shared tests weights of 0.375, 0.375, 0.250 and zero. A scores 0.375 and B scores 0.625.",
+        "alt": "Binary rewards tie A and B at zero. Pass rates favor A by seven tests to six. Using all eight sampled patches, CodeLift weights warnings at 0.375, namespace at 0.375 and construction at 0.250. B now leads 0.625 to 0.375.",
         "observation": {
           "title": "Patch A leads by one test in pandas",
           "until": "rank"
@@ -511,21 +534,24 @@
         "scene": "problem",
         "align": "left",
         "title": "training needs a reward for partial progress",
-        "alt": "A coding agent receives a repository and an issue, edits the code and submits a patch. Success requires passing every hidden test. During training the agent also needs credit for useful edits within incomplete attempts.",
-        "goal": "Train a coding agent to maximize the chance of passing every required test.",
+        "alt": "An agent must fix a repository issue and pass every hidden test. Training needs feedback on patches and edits. Counting passes breaks the tie at seven versus six but favors the patch that breaks block construction.",
+        "goal": "Train a coding agent to fix an issue while preserving existing behavior.",
         "stages": [
           "Repository and issue",
           "Agent edits",
           "Final patch",
           "Hidden tests"
         ],
-        "criterion": "Binary reward",
-        "passed": "All tests pass",
-        "failed": "Any test fails",
         "feedback": "Training needs two kinds of feedback",
-        "patchCredit": "Compare incomplete patches.",
-        "editCredit": "Credit helpful edits even if later edits fail.",
-        "sectionCue": "Motivation"
+        "patchCredit": "Distinguish partial repairs.",
+        "editCredit": "Reward useful edits within a repair.",
+        "sectionCue": "Motivation",
+        "notes": [
+          "A complete repair passes every hidden test.",
+          "Binary rewards give both partial repairs zero.",
+          "The fraction of tests passed breaks the tie between A and B.",
+          "A passes more tests, yet it breaks the block constructor that B preserves."
+        ]
       }
     },
     "method--scene": {
@@ -559,11 +585,11 @@
         ],
         "notes": [
           "CodeLift uses the same tests to compare patches and to credit individual edits.",
-          "Each row is a patch. Tests that agree across all patches share a weight.",
-          "A test group gets more weight when more distinct patch groups fail it.",
+          "Matching test columns share a weight. Tests that every patch passes get zero.",
+          "Count matching patches once. Give more weight to tests that more patch groups fail.",
           "A slice groups edits up to a checkpoint where hidden test outcomes change.",
-          "Compare each snapshot with the mean final score of the other attempts.",
-          "New test outcomes update the weights for both final patches and earlier edits."
+          "Subtract the other attempts’ mean final score (dashed line) from each snapshot score.",
+          "As the agent improves, both paths give less weight to checks it passes reliably."
         ]
       }
     },
@@ -610,21 +636,6 @@
         "problem--step-task--n0"
       ]
     },
-    "problem--step-success": {
-      "id": "problem--step-success",
-      "sectionId": "p-problem",
-      "title": "Define success on an issue",
-      "visuals": [
-        {
-          "blockId": "problem--scene",
-          "visible": true,
-          "state": "success"
-        }
-      ],
-      "narrationIds": [
-        "problem--step-success--n0"
-      ]
-    },
     "problem--step-credit": {
       "id": "problem--step-credit",
       "sectionId": "p-problem",
@@ -643,7 +654,7 @@
     "opening--step-patches": {
       "id": "opening--step-patches",
       "sectionId": "p-opening",
-      "title": "Compare two repairs",
+      "title": "Two partial repairs",
       "visuals": [
         {
           "blockId": "opening--scene",
@@ -653,36 +664,6 @@
       ],
       "narrationIds": [
         "opening--step-patches--n0"
-      ]
-    },
-    "opening--step-count": {
-      "id": "opening--step-count",
-      "sectionId": "p-opening",
-      "title": "Count the passing tests",
-      "visuals": [
-        {
-          "blockId": "opening--scene",
-          "visible": true,
-          "state": "count"
-        }
-      ],
-      "narrationIds": [
-        "opening--step-count--n0"
-      ]
-    },
-    "opening--step-repeat": {
-      "id": "opening--step-repeat",
-      "sectionId": "p-opening",
-      "title": "Spot the repeated behavior",
-      "visuals": [
-        {
-          "blockId": "opening--scene",
-          "visible": true,
-          "state": "repeat"
-        }
-      ],
-      "narrationIds": [
-        "opening--step-repeat--n0"
       ]
     },
     "skew--step-family": {
@@ -1134,6 +1115,96 @@
       "narrationIds": [
         "method--step-together--n0"
       ]
+    },
+    "opening--step-rule": {
+      "id": "opening--step-rule",
+      "sectionId": "p-opening",
+      "title": "Apply the pass-all rule",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "rule"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-rule--n0"
+      ]
+    },
+    "opening--step-tie": {
+      "id": "opening--step-tie",
+      "sectionId": "p-opening",
+      "title": "Both incomplete patches score zero",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "tie"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-tie--n0"
+      ]
+    },
+    "problem--step-rate": {
+      "id": "problem--step-rate",
+      "sectionId": "p-problem",
+      "title": "Give partial credit for passing tests",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "rate"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-rate--n0"
+      ]
+    },
+    "problem--step-regression": {
+      "id": "problem--step-regression",
+      "sectionId": "p-problem",
+      "title": "Check what the higher score rewards",
+      "visuals": [
+        {
+          "blockId": "problem--scene",
+          "visible": true,
+          "state": "regression"
+        }
+      ],
+      "narrationIds": [
+        "problem--step-regression--n0"
+      ]
+    },
+    "skew--step-all": {
+      "id": "skew--step-all",
+      "sectionId": "p-skew",
+      "title": "Compare the three distributions",
+      "visuals": [
+        {
+          "blockId": "skew--scene",
+          "visible": true,
+          "state": "all"
+        }
+      ],
+      "narrationIds": [
+        "skew--step-all--n0"
+      ]
+    },
+    "ranking--step-compare": {
+      "id": "ranking--step-compare",
+      "sectionId": "p-ranking",
+      "title": "Compare all three scoring rules",
+      "visuals": [
+        {
+          "blockId": "ranking--scene",
+          "visible": true,
+          "state": "compare"
+        }
+      ],
+      "narrationIds": [
+        "ranking--step-compare--n0"
+      ]
     }
   },
   "narrations": {
@@ -1151,16 +1222,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Given a repository and an issue, a coding agent edits the code and submits a patch. A full repair must pass every hidden test."
-        }
-      ]
-    },
-    "problem--step-success--n0": {
-      "id": "problem--step-success--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Binary rewards give one for a complete fix and zero otherwise. If all patches fail, we cannot tell which came closest."
+          "text": "An agent edits a repository to fix an issue. A complete repair must pass every hidden test, including checks for existing behavior."
         }
       ]
     },
@@ -1169,7 +1231,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Training needs to compare incomplete patches and credit useful edits, even if a later edit undoes them."
+          "text": "During training, we need to compare partial patches and credit useful edits. Binary rewards leave the two pandas patches tied."
         }
       ]
     },
@@ -1178,25 +1240,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Patch A adds warnings in pandas but breaks block construction. Patch B hides the internal names and keeps construction working."
-        }
-      ]
-    },
-    "opening--step-count--n0": {
-      "id": "opening--step-count--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Rewarding the fraction of tests passed puts A ahead, seven to six. Yet it breaks a function that used to work."
-        }
-      ]
-    },
-    "opening--step-repeat--n0": {
-      "id": "opening--step-repeat--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Three classes have separate tests for the same warning. That behavior gets three votes. Block construction gets one."
+          "text": "Here are two of eight attempts to fix pandas. Access to three internal classes should trigger warnings and their names should be hidden."
         }
       ]
     },
@@ -1205,7 +1249,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each curve shows the share at or below a threshold. In R2E-Gym, one in ten families runs at least ten versions of one check."
+          "text": "One warning behavior gets three votes. Across R2E-Gym, some families run the same test with ten or more inputs."
         }
       ]
     },
@@ -1214,7 +1258,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Fix tests initially fail. In 79.3% of issues, at least ten checks already pass for each test of the requested fix."
+          "text": "Fix tests start out failing. In 79.3% of R2E-Gym issues, at least ten checks already pass for each test of the requested fix."
         }
       ]
     },
@@ -1223,7 +1267,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Most tests pass on at least nine in ten patches sampled from the agent. Easy checks can hide failure on harder ones."
+          "text": "All eight pandas patches pass the four shared checks. In R2E-Gym, 84.5% of tests pass on at least nine out of ten attempts."
         }
       ]
     },
@@ -1430,7 +1474,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each row is one patch. The two highlighted tests agree on every patch, so they share one weight. Matching rows also count once."
+          "text": "Each row is one patch. The two highlighted tests agree on every patch. Since all five patches pass both tests, their weight is zero."
         }
       ]
     },
@@ -1439,7 +1483,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Tests that more distinct patch groups fail get more weight. Each patch earns the weights of the groups it passes."
+          "text": "The first and fourth patches match. Count them once when measuring difficulty. Each patch earns the weights of the groups it passes."
         }
       ]
     },
@@ -1467,6 +1511,60 @@
         {
           "type": "text",
           "text": "Balancing adapts the scoring rule as the agent learns. Slicing carries that rule back to earlier edits, even if a later edit fails."
+        }
+      ]
+    },
+    "opening--step-rule--n0": {
+      "id": "opening--step-rule--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A adds the warnings. B hides the names and preserves the constructor. A binary reward gives one only if every test passes."
+        }
+      ]
+    },
+    "opening--step-tie--n0": {
+      "id": "opening--step-tie--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Both patches get zero. When all attempts fail, the agent has no reward difference to learn from."
+        }
+      ]
+    },
+    "problem--step-rate--n0": {
+      "id": "problem--step-rate--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A natural alternative is the pass rate. A passes seven of nine tests and B passes six. Now training can distinguish them."
+        }
+      ]
+    },
+    "problem--step-regression--n0": {
+      "id": "problem--step-regression--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A leads by one test, yet it breaks the constructor. B preserves that function. We need to look at what each test measures."
+        }
+      ]
+    },
+    "skew--step-all--n0": {
+      "id": "skew--step-all--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Pass rates count repeated checks, existing behavior and easy tests equally. The outcomes across patches tell us which tests differ."
+        }
+      ]
+    },
+    "ranking--step-compare--n0": {
+      "id": "ranking--step-compare--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The same repairs first tied, then A led by one test. CodeLift favors B for two distinct behaviors. Neither patch is a complete fix."
         }
       ]
     }
@@ -1582,6 +1680,14 @@
               "title",
               "until"
             ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 3,
+            "maxItems": 3
           }
         },
         "required": [
@@ -1589,21 +1695,22 @@
           "align",
           "title",
           "alt",
-          "observation"
+          "observation",
+          "notes"
         ]
       },
       "states": [
         {
           "id": "patches",
-          "title": "Compare two repairs"
+          "title": "Two partial repairs"
         },
         {
-          "id": "count",
-          "title": "Count the passing tests"
+          "id": "rule",
+          "title": "Apply the pass-all rule"
         },
         {
-          "id": "repeat",
-          "title": "Spot the repeated behavior"
+          "id": "tie",
+          "title": "Both incomplete patches score zero"
         }
       ],
       "data": {
@@ -1622,7 +1729,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Of nine pandas tests, A passes seven but breaks block construction. B passes six and keeps construction working. Only the warning check is repeated for each of three classes."
+                  "value": "Two pandas repairs solve different parts of one issue. A adds warnings. B hides internal names and preserves block construction. Each fails at least one test, so both receive zero under the pass-all rule."
                 }
               ]
             }
@@ -1700,11 +1807,24 @@
             "items": {
               "type": "string"
             },
-            "minItems": 3,
-            "maxItems": 3
+            "minItems": 4,
+            "maxItems": 4
           },
           "sectionCue": {
             "type": "string"
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 3
           }
         },
         "required": [
@@ -1713,7 +1833,8 @@
           "title",
           "alt",
           "panels",
-          "notes"
+          "notes",
+          "observations"
         ]
       },
       "states": [
@@ -1728,12 +1849,17 @@
         {
           "id": "easy",
           "title": "Difficulty imbalance"
+        },
+        {
+          "id": "all",
+          "title": "Compare the three distributions"
         }
       ],
       "data": {
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          440,
           440,
           440,
           440
@@ -1746,7 +1872,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "R2E-Gym cumulative distributions show three imbalances. Large test families multiply some behaviors. Existing checks often outnumber tests for the fix. Easy tests account for most of the suite."
+                  "value": "In pandas, three warning tests repeat, a fix breaks the constructor and four checks always pass. R2E-Gym curves show the distributions of family size, fix tests per existing check and pass frequency."
                 }
               ]
             }
@@ -1814,12 +1940,17 @@
         {
           "id": "rank",
           "title": "Compare the balanced rewards"
+        },
+        {
+          "id": "compare",
+          "title": "Compare all three scoring rules"
         }
       ],
       "data": {
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          440,
           440,
           440,
           440
@@ -1832,7 +1963,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The eight sampled pandas patches give the warnings, namespace, block construction and shared tests weights of 0.375, 0.375, 0.250 and zero. A scores 0.375 and B scores 0.625."
+                  "value": "Binary rewards tie A and B at zero. Pass rates favor A by seven tests to six. Using all eight sampled patches, CodeLift weights warnings at 0.375, namespace at 0.375 and construction at 0.250. B now leads 0.625 to 0.375."
                 }
               ]
             }
@@ -2256,15 +2387,6 @@
             "minItems": 4,
             "maxItems": 4
           },
-          "criterion": {
-            "type": "string"
-          },
-          "passed": {
-            "type": "string"
-          },
-          "failed": {
-            "type": "string"
-          },
           "feedback": {
             "type": "string"
           },
@@ -2277,6 +2399,14 @@
           "sectionCue": {
             "type": "string",
             "title": "Section cue"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 4,
+            "maxItems": 4
           }
         },
         "required": [
@@ -2286,12 +2416,10 @@
           "alt",
           "goal",
           "stages",
-          "criterion",
-          "passed",
-          "failed",
           "feedback",
           "patchCredit",
-          "editCredit"
+          "editCredit",
+          "notes"
         ]
       },
       "states": [
@@ -2300,18 +2428,23 @@
           "title": "Define the repair task"
         },
         {
-          "id": "success",
-          "title": "Define success on an issue"
-        },
-        {
           "id": "credit",
           "title": "Identify the missing training signal"
+        },
+        {
+          "id": "rate",
+          "title": "Give partial credit for passing tests"
+        },
+        {
+          "id": "regression",
+          "title": "Check what the higher score rewards"
         }
       ],
       "data": {
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          440,
           440,
           440,
           440
@@ -2324,7 +2457,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A coding agent receives a repository and an issue, edits the code and submits a patch. Success requires passing every hidden test. During training the agent also needs credit for useful edits within incomplete attempts."
+                  "value": "An agent must fix a repository issue and pass every hidden test. Training needs feedback on patches and edits. Counting passes breaks the tie at seven versus six but favors the patch that breaks block construction."
                 }
               ]
             }

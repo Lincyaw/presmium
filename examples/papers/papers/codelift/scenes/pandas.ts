@@ -1,11 +1,11 @@
-import { accent, at, bad, box, fade, focus, gold, ink, mark, mid, move, muted, path, show, swap, tint, txt, warm } from './paper.ts'
+import { at, gold, ink, mark, mid, muted, path, txt } from './paper.ts'
 
-// The same nine tests and their weights drive the two readings of this repair.
+// The same nine tests and their weights drive all three readings of this repair.
 export const suite = [
   { label: 'Warn on access', count: 3, a: true, b: false, weight: .375 },
   { label: 'Hide internal names', count: 1, a: false, b: true, weight: .375 },
-  { label: 'Keep make_block working', count: 1, a: false, b: true, weight: .25 },
-  { label: 'Pass the shared checks', count: 4, a: true, b: true, weight: 0 },
+  { label: 'Build blocks', count: 1, a: false, b: true, weight: .25 },
+  { label: 'Shared checks', count: 4, a: true, b: true, weight: 0 },
 ]
 
 export function requirement(i:number, x:number, y:number) {
@@ -21,32 +21,21 @@ export function requirement(i:number, x:number, y:number) {
 export const count = (key:'a'|'b') => suite.reduce((n,r)=>n+(r[key]?r.count:0),0)
 export const reward = (key:'a'|'b') => suite.reduce((n,r)=>n+(r[key]?r.weight:0),0)
 
-export function comparison(){
-  const row = (i:number) => 94 + 68*i
-  const frame = show('var(--patches)',move('0px','-136px * var(--repeat)',
-    `<g style="--atom-tone:${gold};--atom-tone-soft:${warm}">${focus(0,201,690,58)}</g>`))
-  const bodies = suite.map(({label,count:n,a,b},i)=>{
-    const marks = (x:number,pass:boolean) => Array.from({length:n},(_,j)=>mark(x+(j-(n-1)/2)*40,row(i),pass,34)).join('')
-    return requirement(i,29,row(i))+txt(63,row(i)+8,label,22,ink,590)
-      +marks(407,a)+show('var(--patches)',move('40px * (1 - var(--patches))','0px',marks(590,b)))
-  }).join('')
-  const summary = (['a','b'] as const).map((key,i)=>{
-    const y = 135+i*105
-    return txt(743,y,key.toUpperCase(),26,ink,720)
-      +txt(976,y,count(key)+' / 9',31,i?ink:accent,725,'end')
-      +box(743,y+18,232,14,tint,6)
-      +`<rect x="743" y="${y+18}" height="14" rx="6" fill="${i?muted:accent}" style="width:calc(${232*count(key)/9}px * var(--count))"/>`
-  }).join('')
-  const reason = [
-    'A adds the warnings but breaks block construction. B keeps it working.',
-    'Counting passes favors A even though it breaks an existing function.',
-    'One warning behavior gets three votes. Block construction gets one.',
-  ]
-  return txt(9,31,'pandas requirements',24,ink,720)+mid(407,31,'Patch A',24,ink,710)
-    +mid(590,31,'Patch B',24,ink,710)+frame+bodies
-    +fade('1 - var(--count)',at(853,164,requirement(2,0,0)
-      +mid(0,64,'Block construction',23,ink,640)
-      +mid(0,107,'B preserves it',27,accent,700)))
-    +fade('var(--count)',mid(858,31,'Tests passed',24)+summary)
-    +swap(500,387,'var(--count) + var(--repeat)',reason.map(s=>mid(0,0,s,23,accent,630)))
+export const testCount = suite.reduce((n,r)=>n+r.count,0)
+export const binary = (key:'a'|'b') => Number(count(key)===testCount)
+export const fraction = (key:'a'|'b') => count(key)+' / '+testCount
+
+// Keep the rows, icons and outcomes identical when the task changes from
+// verifying both patches to diagnosing a failure of the scoring rule.
+export const rowY = (i:number) => 88 + i*62
+export function comparison(highlight='') {
+  const result = (x:number,i:number,key:'a'|'b') => {
+    const r=suite[i]!
+    return Array.from({length:r.count},(_,j)=>mark(x+(j-(r.count-1)/2)*34,rowY(i),r[key],29)).join('')
+  }
+  return txt(6,31,'pandas requirements',21.5,ink,710)
+    +mid(327,31,'Patch A',22,ink,710)+mid(491,31,'Patch B',22,ink,710)
+    +highlight+suite.map(({label},i)=>
+      requirement(i,23,rowY(i))+txt(55,rowY(i)+7,label,19.5,ink,600)
+      +result(327,i,'a')+result(491,i,'b')).join('')
 }

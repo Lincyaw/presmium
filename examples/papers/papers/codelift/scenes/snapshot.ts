@@ -60,9 +60,10 @@ export default scene(['test','rewrite','credit'], () =>
   version() + route() + scores()
   + show(final,txt(0,287,'Training credit',22,muted,650))
   + advantage(check,true) + advantage(submit,false)
-  + fade(test,swap(500,340,`${rewrite}`,[
+  + fade(test,swap(500,340,`${rewrite} + ${credit}`,[
     'Each slice ends when the hidden test outcomes change.',
-    'Training credit equals the score minus the other seven attempts’ mean of 0.857.',
+    'Both edits receive the final score minus the other seven attempts’ mean of 0.857.',
+    'Each edit now receives its snapshot score minus the same peer mean of 0.857.',
   ].map(s=>mid(0,0,s,22,ink,590))))
   + fade(test,swap(500,391,`${final} + ${credit}`,[
     mid(0,0,'Snapshot Slicing scores each checkpoint with the final patch weights.',23,accent,660),

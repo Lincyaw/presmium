@@ -11,11 +11,13 @@ const weights = failures.map(n=>n/total)
 const scores = rows.map(row=>unique.reduce((sum,c,i)=>sum+(row[columns.indexOf(c)]==='1'?weights[i]!:0),0))
 const weightsColor = [gold,muted,ink,'var(--pm-color-category-5)',accent]
 
-export function outcomes(t:string) {
+export function outcomes(t:string,groupRows='0') {
   return rows.map((row,i)=>at(-56,-40+20*i,
     Array.from(row,(flag,j)=>at(j*22,0,box(-9.5,-8.5,19,17,flag==='1'?accent:tint,2)
       +(flag==='1'?path('M-5 0l3 3 7-7',bg,2.1):''))).join(''))).join('')
-    +show(t,[2,4].map(j=>`<rect x="${-67+j*22}" y="-51" width="22" height="102"
+    +show(t+' - '+groupRows,[2,4].map(j=>`<rect x="${-67+j*22}" y="-51" width="22" height="102"
+      stroke="${gold}" fill="none" stroke-width="2.5" stroke-dasharray="5 2"/>`).join(''))
+    +show(groupRows,[0,3].map(i=>`<rect x="-68" y="${-50+i*20}" width="134" height="20"
       stroke="${gold}" fill="none" stroke-width="2.5" stroke-dasharray="5 2"/>`).join(''))
 }
 
@@ -38,16 +40,22 @@ export function checkpoints(t:string) {
     +show(t,path('M-81 19v8h27v-8M-47 19v8h74v-8M34 19v8h47v-8',accent,2.5))
 }
 
-export function snapshotScores(t:string) {
+// Use one schematic scale for the score, the reference line and the difference.
+const snapshots=[.5,.8,scores.at(-1)!], scale=90
+const peers=scores.slice(0,-1)
+const peerMean=peers.reduce((sum,v)=>sum+v,0)/peers.length
+export function snapshotScores(t:string,reference:string) {
   return path('M-76 38H76',muted,2)
-    +[.5,.8,.7].map((v,i)=>at((i-1)*51,37,
-      `<g style="transform:scaleY(calc(1 + (${v/.7} - 1) * ${t}))">`
-      +box(-15,-65,30,65,i===2?accent:gold,3)+'</g>')).join('')
+    +snapshots.map((v,i)=>at((i-1)*51,37,
+      `<g style="transform:scaleY(calc(1 + (${v/snapshots[2]!} - 1) * ${t}))">`
+      +box(-15,-snapshots[2]!*scale,30,snapshots[2]!*scale,i===2?accent:gold,3)+'</g>')).join('')
+    +show(reference,`<path d="M-80 ${37-peerMean*scale}h160" stroke="${bg}" stroke-width="5"/>
+      <path d="M-80 ${37-peerMean*scale}h160" stroke="${ink}" stroke-width="2.6" stroke-dasharray="6 4"/>`)
 }
 
 export function credits(t:string) {
   return path('M-90 34H90',muted,2)
-    +[.25,.55,.45].map((v,i)=>at(-82+57*i,34,
-      `<g style="transform:translateY(calc(-45px + ${45-v*100}px * ${t}))">`
+    +snapshots.map((v,i)=>at(-82+57*i,34,
+      `<g style="transform:translateY(calc(-45px + ${45-(v-peerMean)*scale}px * ${t}))">`
       +path('M0 0h46',accent,8)+circle(23,0,4,soft)+'</g>')).join('')
 }
