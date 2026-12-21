@@ -146,8 +146,8 @@
   "assets": {
     "music": {
       "id": "music", "kind": "audio", "location": "audio/chill.ogg",
-      "title": "Chill · Kevin MacLeod (incompetech.com) · CC BY 4.0 · 24 s edit",
-      "fingerprint": "sha256:861b06420a43a9d06bcabbdfa9f919bfed39e1c9b7cc7d521a81d9123e01ac76",
+      "title": "Chill · Kevin MacLeod (incompetech.com) · CC BY 4.0 · 96 s edit",
+      "fingerprint": "sha256:921f2b9295dc146a8e6ef0e2e82f214e5bf294cdd460900e3270e2df711ea755",
       "mediaType": "audio/ogg"
     }
   },
@@ -221,7 +221,7 @@
       "data": {
         "plugin": "presmium.motion",
         "name": "PmScene",
-        "durations": [12000, 12000],
+        "durations": [48000, 48000],
         "fallback": { "type": "root", "children": [{ "type": "paragraph", "children": [{ "type": "text", "value": "Six rounds of search query revision with simulated relevance scores. The same labels are used in every round." }] }] }
       }
     }
@@ -232,12 +232,12 @@
     "mediaClips": [
       {
         "id": "music-run", "assetId": "music",
-        "sourceRange": { "startMs": 0, "endMs": 12000 },
+        "sourceRange": { "startMs": 0, "endMs": 48000 },
         "attachment": { "stepId": "run", "offsetMs": 0 }, "volume": 1
       },
       {
         "id": "music-replay", "assetId": "music",
-        "sourceRange": { "startMs": 12000, "endMs": 24000 },
+        "sourceRange": { "startMs": 48000, "endMs": 96000 },
         "attachment": { "stepId": "replay", "offsetMs": 0 }, "volume": 1
       }
     ]

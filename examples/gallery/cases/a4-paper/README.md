@@ -30,18 +30,23 @@
 
 ## 动画节拍
 
-四种版式共用 120 BPM 的四拍节奏，每拍 0.5 秒（60 fps 下为 30 帧）。每轮检索占一小节，共 2 秒。六轮用时 12 秒，重播从第 12 秒开始，全片 24 秒。
+四种版式共用 120 BPM 的四拍节奏，每拍 0.5 秒（60 fps 下为 30 帧）。每轮检索占四小节，共 8 秒。六轮用时 48 秒，重播从第 48 秒开始，全片 96 秒。
 
-| 每轮起点后的时间 | 画面 |
-|---|---|
-| 0 秒 | 读上轮结果，开始划出本轮摘要，曲线水平向右延伸 |
-| 0.5 秒 | 改写检索式，八个候选的分数柱同时升起 |
-| 1 秒 | 标出得分最高的候选，曲线上升 |
-| 1.5 秒 | 曲线到达新分数，结果表、版本和新检索式同步更新 |
+右侧流程图沿箭头一次只高亮一个框。改写检索式占四拍，其余操作各占两拍。
 
-每个小节的第四拍切换版本。首遍的切换落在 1.5、3.5、5.5、7.5、9.5 和 11.5 秒。拍间连续运动，直接定位到任一时刻时，[场景](scenes/paper.ts)按时间重绘。
+| 每轮时间 | 高亮框 | 画面 |
+|---|---|---|
+| 0–1 秒 | Misses | 检查上轮不相关的结果，开始划出本轮摘要，曲线水平延伸 |
+| 1–3 秒 | Edit query | 圆点依次走过候选区两侧的箭头 |
+| 3–4 秒 | Score | 八个候选的分数柱升起 |
+| 4–5 秒 | Keep best | 加粗最优候选的边框，曲线上升 |
+| 5–6 秒 | New query | 曲线到达新分数，结果表和版本同步更新 |
+| 6–7 秒 | Run search | 用新检索式搜索 |
+| 7–8 秒 | Read results | 查看结果，准备下一轮 |
 
-讲授和视频使用 Kevin MacLeod 的 [Chill](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100375)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。[配乐](audio/chill.ogg)截取原曲第 4.015 至 28.015 秒，调整了音量并加了淡入淡出。两个步骤连续使用这段音乐，重播开始时贝斯进入。
+首遍的版本切换落在第 5、13、21、29、37 和 45 秒。拍间连续运动，直接定位到任一时刻时，[场景](scenes/paper.ts)按时间重绘。
+
+讲授和视频使用 Kevin MacLeod 的 [Chill](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100375)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。[配乐](audio/chill.ogg)截取原曲第 0.015 至 96.015 秒，调整了音量并加了淡入淡出。重播时音乐接着上一遍播放。
 
 ## 换成另一篇
 
@@ -82,4 +87,4 @@ presmium-lecture timing .
 presmium-lecture export . --out dist/paper.mp4
 ```
 
-`definitions.sheet.data.durations` 中的两个值分别控制第一遍和重播的毫秒数，默认各 12000。每遍有 24 拍，调整时长会等比例改变拍速。更换配乐时，在工作台的“视频制作”中按步骤裁切音频，把第一拍对齐视频起点。只需一遍时，从 `sections.note.stepOrder` 和 `steps` 中移除 `replay` 步骤，同时从 `production.mediaClips` 移除 `music-replay`。
+`definitions.sheet.data.durations` 中的两个值分别控制第一遍和重播的毫秒数，默认各 48000。每遍有 96 拍，调整时长会等比例改变拍速。更换配乐时，在工作台的“视频制作”中按步骤裁切音频，把第一拍对齐视频起点。只需一遍时，从 `sections.note.stepOrder` 和 `steps` 中移除 `replay` 步骤，同时从 `production.mediaClips` 移除 `music-replay`。

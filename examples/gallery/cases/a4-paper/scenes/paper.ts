@@ -268,7 +268,7 @@ export default defineScene(ctx => {
     arrow('M951 368V452', 951, 452, 90), arrow('M893 471H850', 850, 471, 180),
     arrow('M717 471H672', 672, 471, 180), arrow('M536 471H448V369', 448, 369, -90),
   ]
-  const packets = routes.map(() => dot(0, 0, 3.6, { fill: accent }))
+  const packet = dot(0, 0, 3.6, { fill: accent })
   dot(549, 411, 18, { fill: paper, stroke: ink, 'stroke-width': 1.5 })
   const dial = dot(549, 411, 22, { fill: 'none', stroke: accent, 'stroke-width': 2, transform: 'rotate(-90 549 411)', pathLength: 1 })
   const round = label(549, 417, '', 17, bold)
@@ -450,58 +450,57 @@ export default defineScene(ctx => {
     if (!iclr) text(1014, 1420, p.series, 10, right, W)
   }
 
-  // Each round is one bar. A 12 s pass has 24 beats of 500 ms (30 frames at 60 fps).
-  const beats = [
-    { nodes: [0], routes: [0], line: 0, rows: 1, lane: 0 },
-    { nodes: [1], routes: [1, 2], line: 1, rows: 1, lane: 1 },
-    { nodes: [2, 3], routes: [3, 4], line: 2, rows: 2, lane: 2 },
-    { nodes: [4, 5, 6], routes: [5, 6, 7], line: 4, rows: 2, lane: 2 },
+  // One arrow every two beats. Edit query stays active on both sides of the candidate grid.
+  const cues = [
+    { node: 0, line: 0, lane: 0 }, // Misses
+    { node: 1, line: 1, lane: 1 }, // Edit query → candidates
+    { node: 1, line: 1, lane: 1 }, // Candidates → score
+    { node: 2, line: 2, lane: 2 }, // Score
+    { node: 3, line: 3, lane: 2 }, // Keep best
+    { node: 4, line: 4, lane: 2 }, // New query
+    { node: 5, line: 5, lane: 2 }, // Run search
+    { node: 6, line: 5, lane: 2 }, // Read results
   ]
   return ms => {
     // The end of the first pass and the beginning of the replay share a timestamp.
     const step = ms > at(1) || (ms === at(1) && ctx.state === 'replay') ? 1 : 0
-    const beatMs = durations[step]! / (count * beats.length)
-    const elapsed = Math.max(0, Math.min(ms - at(step), durations[step]!)) / beatMs
-    const i = Math.min(count - 1, Math.floor(elapsed / beats.length))
-    const beat = elapsed - i * beats.length
-    const phase = Math.min(beats.length - 1, Math.floor(beat))
-    const cue = beats[phase]!
-    const progressAt = (start: number, length = 1) => clamp((beat - start) / length)
+    const cueMs = durations[step]! / (count * cues.length)
+    const elapsed = Math.max(0, Math.min(ms - at(step), durations[step]!)) / cueMs
+    const i = Math.min(count - 1, Math.floor(elapsed / cues.length))
+    const time = elapsed - i * cues.length
+    const phase = Math.min(cues.length - 1, Math.floor(time))
+    const cue = cues[phase]!
+    const progressAt = (start: number, length = 1) => clamp((time - start) / length)
     const trial = trials[i]!
-    gleamAt?.(i % 2 === 1 ? progressAt(3) : 0)
+    gleamAt?.(progressAt(5))
     // The curve lands, the version changes and the winning row lights up together.
-    const selected = beat >= 3
+    const selected = time >= 5
     const current = i + Number(selected)
-    focus.forEach((show, j) => show(cue.nodes.includes(j)))
-    routes.forEach((route, j) => {
-      const packet = packets[j]!
-      const active = cue.routes.includes(j)
-      set(packet, { opacity: active ? 1 : 0 })
-      if (!active) return
-      const pos = route.getPointAtLength(route.getTotalLength() * (beat - phase))
-      set(packet, { cx: pos.x, cy: pos.y })
-    })
+    focus.forEach((show, j) => show(j === cue.node))
+    const route = routes[phase]!
+    const pos = route.getPointAtLength(route.getTotalLength() * ease(time - phase))
+    set(packet, { cx: pos.x, cy: pos.y, opacity: time === cues.length ? 0 : 1 })
     round.textContent = String(i + 1)
-    set(dial, { 'stroke-dasharray': `${beat / beats.length} 1` })
-    const candidate = beat >= 2 ? trial.winner : undefined
-    const growth = ease(progressAt(1))
+    set(dial, { 'stroke-dasharray': `${time / cues.length} 1` })
+    const candidate = time >= 4 ? trial.winner : undefined
+    const growth = ease(progressAt(3))
     cells.forEach(({ cell, id, bar }, j) => {
       const on = j === candidate
-      set(cell, { fill: on ? accent : paper })
-      set(id, { fill: on ? paper : ink })
+      set(cell, { fill: paper, stroke: on ? accent : ink, 'stroke-width': on ? 2 : 0.8 })
+      set(id, { fill: on ? accent : ink, 'font-weight': on ? 700 : 400 })
       const h = 48 * trial.scores[j]! / top * growth
       set(bar, { y: 425 - h, height: h, opacity: on ? 1 : 0.28 })
     })
     metric.textContent = candidate === undefined ? p.chart[0]! : `${p.chart[0]}  ·  ${trial.scores[candidate]}`
     underlines.forEach((lines, j) => {
-      const end = i === j ? p.abstract[j]!.length * progressAt(0, 3) : 0
+      const end = i === j ? p.abstract[j]!.length * progressAt(0, 5) : 0
       for (const { line, from, to } of lines) set(line, { pathLength: 1, 'stroke-dasharray': `${clamp((end - from) / (to - from))} 1` })
     })
-    codeLine(806 + 14 * cue.line, cue.rows)
+    codeLine(806 + 14 * cue.line)
     tableLine(885 + (current - 1) * 21, current ? 1 : 0)
     segments.forEach(({ live, point, marks, winner, horizontal }, j) => {
       const progress = j < i ? 1 : j > i ? 0 :
-        horizontal * ease(progressAt(0, 2)) + (1 - horizontal) * ease(progressAt(2))
+        horizontal * ease(progressAt(0, 4)) + (1 - horizontal) * ease(progressAt(4))
       set(live, { 'stroke-dasharray': `${progress} 1` })
       set(point, { opacity: j < current ? 1 : 0 })
       marks.forEach((mark, k) => {
@@ -523,7 +522,7 @@ export default defineScene(ctx => {
       name.textContent = `v${versions[j]}`
     })
     set(pointer, { d: `M${638 + current * 56} 1128v-24` })
-    set(sweep, { transform: `translate(${146 + elapsed / beats.length * 62} 0)` })
+    set(sweep, { transform: `translate(${146 + elapsed / cues.length * 62} 0)` })
     laneCells.forEach((row, r) => row.forEach((cell, col) =>
       set(cell, { opacity: col === i && r === cue.lane ? 1 : 0.18 })))
   }
