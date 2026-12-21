@@ -1,5 +1,12 @@
 # @lincyaw/skills
 
+## 1.0.0-rc.203
+
+### Patch Changes
+
+- c0ce120: Keep source lines, footnotes and editorial labels off slides and animation frames. Explain essential conditions in the main text or narration.
+- @lincyaw/kernel@1.0.0-rc.203
+
 ## 1.0.0-rc.202
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @lincyaw/mcp
 
+## 1.0.0-rc.203
+
+### Patch Changes
+
+- Updated dependencies [c0ce120]
+  - @lincyaw/skills@1.0.0-rc.203
+  - @lincyaw/compiler@1.0.0-rc.203
+  - @lincyaw/kernel@1.0.0-rc.203
+
 ## 1.0.0-rc.202
 
 ### Patch Changes
