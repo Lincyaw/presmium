@@ -75,14 +75,16 @@ export class DocumentHistory {
   /**
    * The server refuses a listing when a save or a commit lands while it is read (409): autosave, a rename from the
    * document tree and presenting all write while a read is in flight. The listing is read again once things settle;
-   * only a history that keeps changing is reported.
+   * only a history that keeps changing is reported. A restored entry may also be readable just
+   * before the workspace index has added it back to the history listing.
    */
   async #readSettled(dir: string, current: () => boolean, signal?: AbortSignal) {
     for (let attempt = 0; ; attempt++) {
       try {
         return await Promise.all([this.#client.readRevisions(dir, undefined, signal), this.#client.readChanges(dir, signal)])
       } catch (error) {
-        if (!(error instanceof WorkspaceServerError && error.status === 409) || attempt >= HISTORY_READ_RETRIES || !current() || signal?.aborted) throw error
+        const transient = error instanceof WorkspaceServerError && (error.status === 409 || (error.answer.error === 'history-document-not-found' && this.#store.state.authoring?.content))
+        if (!transient || attempt >= HISTORY_READ_RETRIES || !current() || signal?.aborted) throw error
         await new Promise(resolve => setTimeout(resolve, HISTORY_RETRY_DELAY_MS * (attempt + 1)))
       }
     }

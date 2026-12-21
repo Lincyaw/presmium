@@ -6,7 +6,7 @@
 |---|---|---|
 | `tutorials/` | 教程 | 按顺序动手学，每页一句提示加一个可操作的演示 |
 | `cases/` | 范例 | 完整作品：课程、宣传片、论文视频 |
-| `animation-library/` | 动画参考 | 按场景收录的动画，链接自 presmium-animate 技能 |
+| `animation-library/` | 动画参考 | 按场景收录的动画，与 presmium-animate 技能共用同一份源文件 |
 
 ## 教程
 

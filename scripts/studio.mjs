@@ -1,4 +1,4 @@
-// Repository shortcut: materialize the gallery, including linked skill examples, once for editing.
+// Repository shortcut: copy the gallery once for editing.
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { parseArgs } from 'node:util'

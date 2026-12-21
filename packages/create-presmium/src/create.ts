@@ -1,4 +1,4 @@
-import { skillDirectory } from '@lincyaw/skills'
+import { installBundledSkills } from '@lincyaw/skills'
 import { randomUUID } from 'node:crypto'
 import { DOCUMENT_ENTRY } from '@lincyaw/kernel/contracts/document'
 import { ranksAfter } from '@lincyaw/kernel/document-tree'
@@ -67,7 +67,7 @@ export function assertEmpty(dir: string, t: Messages): void {
   if (existsSync(dir) && readdirSync(dir).length > 0) throw new CreateError(t.notEmpty(dir))
 }
 
-export function createProject(options: ProjectOptions): void {
+export async function createProject(options: ProjectOptions): Promise<void> {
   const { kind, dir, title, name, t } = options
   const c = options.content ?? t
   assertEmpty(dir, t)
@@ -123,7 +123,7 @@ export function createProject(options: ProjectOptions): void {
     writeFileSync(join(dir, 'README.md'), c.readme(kind, title))
     writeFileSync(join(dir, 'AGENTS.md'), c.agentsFile(kind, title))
   }
-  agentFiles(dir, SKILLS[kind])
+  await agentFiles(dir, SKILLS[kind])
   // Claude Code reads a project's MCP servers from .mcp.json; `presmium mcp` finds the running studio or serve itself.
   if (kind !== 'plugin') writeFileSync(join(dir, '.mcp.json'), `${JSON.stringify({ mcpServers: { presmium: { command: 'presmium', args: ['mcp'] } } }, null, 2)}\n`)
   if (options.git) gitInit(dir, title)
@@ -134,7 +134,7 @@ const unchanged = (_path: string, text: string): string => text
 const TEXT = /(?:\.(?:md|tsx?|mts|jsx?|mjs|json|pmd|ya?ml|css|html|txt)|(?:^|[\\/])\.gitignore)$/
 
 function copyTemplate(template: string, to: string, edit: (path: string, text: string) => string, only: (path: string) => boolean = () => true): void {
-  const from = template.startsWith('skills/') ? skillDirectory(template.slice(7)) : templateDir(template)
+  const from = templateDir(template)
   if (!existsSync(from)) throw new Error(`${from} is missing`)
   for (const stored of templateFiles(from)) {
     const path = projectPath(stored)
@@ -149,8 +149,8 @@ function writePackage(dir: string, pkg: Record<string, unknown>): void {
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`)
 }
 
-function agentFiles(dir: string, skills: string[]): void {
-  for (const skill of skills) copyTemplate('skills/' + skill, join(dir, '.agents/skills', skill), unchanged)
+async function agentFiles(dir: string, skills: string[]): Promise<void> {
+  await installBundledSkills(dir, { names: skills })
   mkdirSync(join(dir, '.claude'), { recursive: true })
   try {
     symlinkSync('../.agents/skills', join(dir, '.claude/skills'), 'dir')

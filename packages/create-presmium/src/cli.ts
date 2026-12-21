@@ -48,7 +48,7 @@ export async function main(argv: string[]): Promise<number> {
     // The project's content is written in the title's language: a Chinese title gets Chinese pages whatever the system says.
     if (args.values.lang !== undefined && !LOCALES.includes(args.values.lang as Locale)) throw new CreateError(t.badLang(args.values.lang), true)
     const lang = (args.values.lang as Locale | undefined) ?? (/\p{Script=Han}/u.test(title) ? 'zh-CN' : systemLocale())
-    createProject({ kind: project, dir, title, name, git: args.values.git, theme: theme as SiteTheme, t, content: MESSAGES[lang], lang })
+    await createProject({ kind: project, dir, title, name, git: args.values.git, theme: theme as SiteTheme, t, content: MESSAGES[lang], lang })
     // A folder outside the current directory is named by its absolute path: a chain of ../ is hard to read.
     const shown = /^\.\.(?:[\\/]|$)/.test(folder) ? dir : folder
     const argument = /[\s'"]/.test(shown) ? JSON.stringify(shown) : shown

@@ -4,11 +4,11 @@ import { createRequire } from 'node:module'
 import { createServer, isIP } from 'node:net'
 import type { AddressInfo } from 'node:net'
 import { homedir, hostname, networkInterfaces } from 'node:os'
-import { delimiter, dirname, join, resolve } from 'node:path'
+import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { bracketIPv6, dshBin, inheritedEnv, isLauncherVariable, launchArgs, launchEnv, launchNode, launchWorkspaceServer, WEB_READY, writeProfile } from '@lincyaw/dsh/launch'
 import type { LaunchedProcess } from '@lincyaw/dsh/launch'
-import { compareServiceVersion, findWorkspaceServiceState, readServiceState, serveStateDir, SERVICE_VERSION, ServiceUpgradeError, upgradeWorkspaceService } from '@lincyaw/kernel/node'
+import { compareServiceVersion, readServiceState, serveStateDir, SERVICE_VERSION, ServiceUpgradeError, upgradeWorkspaceService } from '@lincyaw/kernel/node'
 import { STUDIO_MESSAGES, systemLocale } from './messages.ts'
 import { DEEPSEEK_VARIABLES, modelEnv } from './model-env.ts'
 import { startProxy } from './proxy.ts'
@@ -222,14 +222,20 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
     throw new Error(t.badHost(listenAddress))
   }
   const boundAddress = listenAddress ?? '127.0.0.1'
-  let existing = findWorkspaceServiceState(options.dir, env)
+  // A folder explicitly opened in Studio is its own workspace, even when an ancestor hosts MCP.
+  const directory = realpathSync(options.dir)
+  const currentService = () => {
+    const state = readServiceState(join(serveStateDir(directory, env), 'server.json'))
+    return state && { root: directory, state }
+  }
+  let existing = currentService()
   const canReuse = () => existing?.state.launcherToken && listenAddress === undefined && options.previewPort === undefined && options.previewUrl === undefined
   if (existing && !canReuse()) throw new Error(t.existingService(existing.state.url))
   try {
     while (existing && compareServiceVersion(existing.state, SERVICE_VERSION) !== 0) {
       if (compareServiceVersion(existing.state, SERVICE_VERSION) > 0) throw new ServiceUpgradeError('newer', existing.state.version)
       await upgradeWorkspaceService(existing.root, existing.state, SERVICE_VERSION, env)
-      existing = findWorkspaceServiceState(options.dir, env)
+      existing = currentService()
     }
   } catch (error) {
     if (error instanceof ServiceUpgradeError) throw new Error(t.serviceUpgrade(error.reason, error.version))
@@ -248,7 +254,7 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
   mkdirSync(home, { recursive: true, mode: 0o700 })
   // Preserve the browser origin (and its caches/return state) when the default port is held by another app.
   const portFile = options.port === undefined && listenAddress === undefined && !options.publicUrl
-    ? join(home, 'ports', `${createHash('sha256').update(realpathSync(options.dir)).digest('hex').slice(0, 32)}.json`) : undefined
+    ? join(home, 'ports', `${createHash('sha256').update(directory).digest('hex').slice(0, 32)}.json`) : undefined
   let preferredPort: number | undefined
   if (portFile) {
     try {
@@ -270,7 +276,7 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
   const bundle = bundleDir()
   const profile = installProfile(home, bundle)
   writeProfile(home, profile, 'web', bundle)
-  const credential = existing ? undefined : workspaceCredential(home, options.dir)
+  const credential = existing ? undefined : workspaceCredential(home, directory)
   const mcpToken = credential?.token
   const log = new Log(join(home, `${profile}.log`))
   let serviceToken = existing?.state.launcherToken ?? randomBytes(24).toString('base64url')
@@ -289,7 +295,7 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
     const presmium = options.presmium ?? presmiumBin(env, t.presmiumMissing)
     const server = existing ? undefined : launchWorkspaceServer({
       presmium,
-      dir: resolve(options.dir),
+      dir: directory,
       serviceToken,
       mcpToken: mcpToken!,
       port: previewPort,
@@ -311,7 +317,7 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
         await server!.process.stop()
         const deadline = Date.now() + 10_000
         while (!existing && Date.now() < deadline) {
-          existing = findWorkspaceServiceState(options.dir, env)
+          existing = currentService()
           if (!existing) await new Promise(done => setTimeout(done, 100))
         }
         if (!existing || !canReuse()) throw error

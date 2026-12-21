@@ -97,11 +97,12 @@ Keep GitHub credentials in memory and verify local reopen, download and conflict
 
 `pnpm studio [directory]` starts the workbench; open the full printed address, stop with `Ctrl+C`. Without
 a directory it prepares an independent copy of `examples/gallery` in `.presmium/gallery-workspace` on
-first run and reuses it afterwards; linked animation references become regular files. Preserve the older
+first run and reuses it afterwards. Studio reuses a service only for the selected directory.
+Discovery skips links and package outputs declared in `presmium.generated`. Preserve the older
 `.presmium/example-workspace`; never overwrite user copies to refresh examples.
 
 The gallery files documents by category: `tutorials/` (seven hands-on lessons), `cases/` (courses, the
-Fourier lesson, product film, paper video) and `animation-library/` (14 animation references). `animation-library` links to `presmium-animate/gallery`; complete product
+Fourier lesson, product film, paper video) and `animation-library/` (14 animation references). The skill’s `presmium-animate/gallery` links to this real directory. Complete product
 examples stay in the public gallery and method guidance stays in skill references.
 
 The example's narration audio is committed in `<document>/.presmium/speech/` with `speech.lock.json`;

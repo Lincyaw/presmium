@@ -1,9 +1,9 @@
-import { existsSync, readFileSync, watch } from 'node:fs'
+import { lstatSync, readFileSync, watch } from 'node:fs'
 import type { FSWatcher } from 'node:fs'
 import { readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setImmediate as yieldToEvents } from 'node:timers/promises'
-import { provideDocumentEntries } from '@lincyaw/compiler'
+import { DocumentDiscovery, provideDocumentEntries } from '@lincyaw/compiler'
 import type { ScannedDocument } from '@lincyaw/compiler'
 import { blockFirstText, blockSubtree, DOCUMENT_ENTRY, documentCitationSites, documentSearchText, documentTree, isRecord, targetExcerpt } from '@lincyaw/kernel'
 import type { AttentionCount, BlockId, DocumentCitation, DocumentId, DocumentLinks, DocumentPlacement, DocumentPreview, DocumentSearchHit, DocumentTree, EmbedSource, OutgoingLink, PlacementTree, PresmiumDocument, ReferenceTarget, SectionId, TrashEntry, TreeIssue, TreeNode, WorkspaceAttention } from '@lincyaw/kernel'
@@ -14,8 +14,6 @@ import type { WorkspaceConfig } from './config.ts'
 export const TRASH_DIR = '.trash'
 /** The record beside a trashed document: where it came from and where it sat in the tree. */
 export const TRASH_RECORD = 'trashed.json'
-/** Folders discovery never enters, as in the compiler's scan; `locales/<lang>/` holds translations. */
-const SKIPPED = new Set(['node_modules', '.git', '.presmium', 'dist', TRASH_DIR])
 /** How long file events are gathered before the index reads the files they name. */
 const SETTLE_MS = 40
 /** A walk of the whole workspace also runs this often, for what file events cannot tell (watching unavailable, new folders deep in a document). */
@@ -139,6 +137,7 @@ export class DocumentIndex {
   #derived?: Derived
   #dirty = new Set<string>()
   readonly #folders = new Set<string>()
+  #scan = new DocumentDiscovery()
   #walk = true
   #trashDirty = true
   #pending?: Promise<void>
@@ -207,7 +206,7 @@ export class DocumentIndex {
   }
 
   #watch(dir: string, onEvent: (name: string | null) => void): void {
-    if (!this.#watching || this.#watchers.has(dir)) return
+    if (this.#closed || !this.#watching || this.#watchers.has(dir)) return
     try {
       const watcher = watch(join(this.#config.root, dir), { persistent: false }, (_event, name) => onEvent(name === null ? null : String(name)))
       watcher.on('error', () => { watcher.close(); this.#watchers.delete(dir); this.#walk = true; this.#schedule() })
@@ -224,27 +223,27 @@ export class DocumentIndex {
   async #discover(): Promise<{ entries: string[], containers: string[] }> {
     const root = this.#config.root
     if (this.#config.singleDeck) return { entries: [DOCUMENT_ENTRY], containers: [] }
-    const entries: string[] = [], containers: string[] = [], seen = new Set<string>()
+    const entries: string[] = [], containers: string[] = []
+    const scan = new DocumentDiscovery()
     const walk = async (rel: string, inDocument: boolean): Promise<void> => {
       const path = rel ? join(root, rel) : root
       let names
-      try {
-        const real = await realpath(path)
-        if (seen.has(real)) return
-        seen.add(real)
-        names = await readdir(path, { withFileTypes: true })
-      } catch { return }
-      const holds = names.some(item => item.name === DOCUMENT_ENTRY && (item.isFile() || item.isSymbolicLink()))
+      try { names = await readdir(path, { withFileTypes: true }) } catch { return }
+      if (names.some(item => item.name === 'package.json' && item.isFile())) {
+        try { scan.package(rel, await readFile(join(path, 'package.json'), 'utf8')) } catch { /* Optional package metadata. */ }
+      }
+      const holds = names.some(item => item.name === DOCUMENT_ENTRY && item.isFile())
       if (holds) entries.push(rel ? `${rel}/${DOCUMENT_ENTRY}` : DOCUMENT_ENTRY)
       if (!inDocument || holds) containers.push(rel)
-      const folders = names.filter(item => !SKIPPED.has(item.name) && !item.name.startsWith('.') && item.name !== DOCUMENT_ENTRY && (item.isDirectory() || item.isSymbolicLink()))
-      for (const item of folders.sort((a, b) => a.name < b.name ? -1 : 1)) {
+      for (const item of names) {
+        if (!item.isDirectory()) continue
         const next = rel ? `${rel}/${item.name}` : item.name
-        if (item.isSymbolicLink()) { try { if (!(await stat(join(root, next))).isDirectory()) continue } catch { continue } }
-        if (item.name !== 'locales') await walk(next, inDocument || holds)
+        if (scan.includes(next)) await walk(next, inDocument || holds)
       }
     }
     await walk('', false)
+    this.#scan = scan
+    entries.sort()
     return { entries, containers }
   }
 
@@ -256,7 +255,9 @@ export class DocumentIndex {
       const read = await Promise.all(batch.map(async (path) => {
         const file = join(this.#config.root, path)
         try {
+          if (await realpath(file) !== file) return { path, state: undefined, text: undefined }
           const info = await stat(file)
+          if (!info.isFile()) return { path, state: undefined, text: undefined }
           const known = this.#files.get(path)
           if (known && known.mtimeMs === info.mtimeMs && known.size === info.size) return { path, state: known, text: undefined }
           return { path, state: { mtimeMs: info.mtimeMs, size: info.size } as FileState, text: await readFile(file, 'utf8') }
@@ -281,7 +282,7 @@ export class DocumentIndex {
     return (name) => {
       // An entry file written here: this folder's document (new or changed).
       if (name === DOCUMENT_ENTRY) this.#dirty.add(entryOf(dir))
-      else if (name === null) this.#walk = true
+      else if (name === null || name === 'package.json') this.#walk = true
       // A folder appeared or went: looked at when the index next reads (an operation of this process has usually told it already).
       else if (!document) this.#folders.add(dir ? `${dir}/${name}` : name)
       this.#schedule()
@@ -293,14 +294,11 @@ export class DocumentIndex {
     for (const folder of this.#folders) {
       // The trash folder itself appeared (or went): it is read, and watched while it exists.
       if (folder === TRASH_DIR) { this.#trashDirty = true; continue }
-      const entry = `${folder}/${DOCUMENT_ENTRY}`
-      if (existsSync(join(this.#config.root, entry))) { if (!this.#files.has(entry)) this.#dirty.add(entry) }
-      else if (existsSync(join(this.#config.root, folder))) {
-        // A new folder without a document yet: watched, so the document written into it is seen (deeper ones by the walk).
-        const name = folder.split('/').at(-1)!
-        if (!SKIPPED.has(name) && !name.startsWith('.') && name !== 'locales') this.#watch(folder, this.#folderEvents(folder, false))
-      }
-      else for (const path of this.#files.keys()) if (path.startsWith(`${folder}/`)) this.#dirty.add(path)
+      if (!this.#scan.includes(folder)) continue
+      if (lstatSync(join(this.#config.root, folder), { throwIfNoEntry: false })?.isDirectory()) {
+        if (this.#files.has(`${folder}/${DOCUMENT_ENTRY}`)) continue
+        this.#walk = true
+      } else for (const path of this.#files.keys()) if (path.startsWith(`${folder}/`)) this.#dirty.add(path)
     }
     this.#folders.clear()
   }
@@ -315,6 +313,7 @@ export class DocumentIndex {
       this.#walk = false
       const { entries, containers } = await this.#discover()
       const found = new Set(entries)
+      for (const path of this.#dirty) if (!found.has(path)) this.#dirty.delete(path)
       for (const [path, state] of [...this.#files]) if (!found.has(path)) { this.#files.delete(path); this.#stamps.delete(path); changes.push({ path, ...state.entry ? { before: state.entry } : {} }); structural = true }
       // Watched folders: those that hold documents, and those on the way to them; never a document's own subfolders.
       const wanted = new Set(containers)
@@ -346,8 +345,13 @@ export class DocumentIndex {
           this.#stamps.delete(path)
           structural = true
           this.#files.delete(path)
-          this.#watchers.get(dirOf(path))?.close()
-          this.#watchers.delete(dirOf(path))
+          // Keep watching a surviving folder while its entry is missing or being replaced.
+          // The next discovery pass retires any watchers whose directories disappeared.
+          const dir = dirOf(path)
+          if (!lstatSync(join(this.#config.root, dir), { throwIfNoEntry: false })?.isDirectory()) {
+            this.#watchers.get(dir)?.close()
+            this.#watchers.delete(dir)
+          }
         }
       })
     }

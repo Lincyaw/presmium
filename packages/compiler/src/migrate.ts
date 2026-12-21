@@ -5,11 +5,12 @@
 // workspace tree (top level, ranked in the order the old `documents:` list of `presmium.workspace.yaml` gave, then by
 // path), and removes `documents:` from that file. Settings stay explicit in each document: nothing is moved into
 // inheritance. Paths that named `lecture.json` (translations, links, the workspace file) are rewritten.
-import { existsSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { DOCUMENT_ENTRY, DOCUMENT_SCHEMA_VERSION, isRecord, ranksAfter, validateDocument } from '@lincyaw/kernel'
 import type { PresmiumDocument, WorkspaceMigrationNeed } from '@lincyaw/kernel'
 import { isMap, isScalar, isSeq, parseDocument, visit } from 'yaml'
+import { scanEntries } from './document-discovery.ts'
 import { workspaceDocuments } from './document-tree.ts'
 import { documentDigest } from './translations.ts'
 import { WORKSPACE_CONFIG } from './workspace-settings.ts'
@@ -17,7 +18,6 @@ import { WORKSPACE_CONFIG } from './workspace-settings.ts'
 /** The entry file of schema version 1. */
 export const LEGACY_DOCUMENT_ENTRY = 'lecture.json'
 
-const SKIPPED = new Set(['node_modules', '.git', '.presmium', 'dist', '.trash'])
 const LEGACY_PATH = /(^|\/)lecture\.json(?=$|[#?])/
 const legacyPath = (value: string) => value.replace(LEGACY_PATH, `$1${DOCUMENT_ENTRY}`)
 const toPosix = (path: string) => path.split(sep).join('/')
@@ -38,23 +38,7 @@ export interface MigrationPlan {
 
 /** Every file named `name` under `root`, translations included, in path order. */
 function findEntries(root: string, name: string): string[] {
-  const found: string[] = []
-  // A folder reached twice through symbolic links is migrated once, by the first path.
-  const seen = new Set<string>()
-  const walk = (dir: string, rel: string) => {
-    let names: string[]
-    try { const real = realpathSync(dir); if (seen.has(real)) return; seen.add(real); names = readdirSync(dir).sort() } catch { return }
-    for (const entry of names) {
-      if (SKIPPED.has(entry) || entry.startsWith('.')) continue
-      const path = join(dir, entry), next = rel ? `${rel}/${entry}` : entry
-      let stat
-      try { stat = statSync(path) } catch { continue }
-      if (stat.isDirectory()) walk(path, next)
-      else if (entry === name && stat.isFile()) found.push(next)
-    }
-  }
-  walk(root, '')
-  return found
+  return scanEntries(root, name, true)
 }
 
 const isTranslation = (path: string) => /(^|\/)locales\/[^/]+\/[^/]+$/.test(path)

@@ -57,17 +57,27 @@ export function skillDirectory(name: string): string {
   } catch (error) { if (error instanceof SkillError) throw error; throw new SkillError('skill-unavailable') }
 }
 
-/** Files are opened without following a final symlink; every parent must remain inside this skill. */
+// The checkout stores the editable gallery in the public example workspace. Read that fixed
+// directory directly, never the compatibility link or an arbitrary target supplied by a skill.
+const animationSkill = join(REPOSITORY_SKILLS, 'presmium-animate')
+const gallery = fileURLToPath(new URL('../../../examples/gallery/animation-library', import.meta.url))
+function sourceGallery(root: string): boolean {
+  return root === animationSkill && !PACKAGE_DIR.split(sep).includes('node_modules')
+}
+
+/** Each resource must stay within its source directory, with no linked path components. */
 export function resourceBytes(root: string, path: string): Buffer {
   resourcePath(path)
   let fd: number | undefined
   try {
-    let file = root
-    for (const part of path.split('/')) {
+    const external = sourceGallery(root) && path.startsWith('gallery/')
+    const base = external ? gallery : root
+    let file = base
+    for (const part of (external ? path.slice('gallery/'.length) : path).split('/')) {
       file = join(file, part)
       if (lstatSync(file).isSymbolicLink()) throw new SkillError('skill-path-invalid')
     }
-    if (!inside(root, realpathSync(file))) throw new SkillError('skill-path-invalid')
+    if (!inside(base, realpathSync(file))) throw new SkillError('skill-path-invalid')
     if (!lstatSync(file).isFile()) throw new SkillError('skill-file-unavailable')
     fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     const stat = fstatSync(fd)
@@ -85,6 +95,7 @@ function discoverResources(root: string, visit?: (path: string, bytes: Buffer) =
   const files: string[] = []
   const walk = (dir: string, prefix = '') => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!prefix && entry.name === 'gallery' && sourceGallery(root)) continue
       if (EXCLUDED.has(entry.name) || entry.isSymbolicLink()) continue
       const path = prefix ? `${prefix}/${entry.name}` : entry.name
       if (entry.isDirectory() && (prefix || entry.name === 'references' || entry.name === 'gallery')) walk(join(dir, entry.name), path)
@@ -95,7 +106,11 @@ function discoverResources(root: string, visit?: (path: string, bytes: Buffer) =
       }
     }
   }
-  try { walk(root); return files.sort() }
+  try {
+    walk(root)
+    if (sourceGallery(root)) walk(gallery, 'gallery')
+    return files.sort()
+  }
   catch (error) { if (error instanceof SkillError) throw error; throw new SkillError('skill-unavailable') }
 }
 

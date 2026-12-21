@@ -228,7 +228,11 @@ export class Workbench {
         ...restoredPosition ? { documentPositionFailure: undefined } : {},
         ...moved ? { position: { ...position, section: selectedStep.sectionId, step: selectedIndex, trail: [] } } : {},
         ...this.production.draftState(authoring),
-        save: authoring.error ? { kind: 'failed', message: authoring.error } : authoring.saving ? { kind: 'saving' } : !authoring.dirty && (previous?.dirty || previous?.saving) ? { kind: 'saved', at: new Date().toISOString() } : adoptedCleanVersion || this.#state.save.kind === 'failed' ? { kind: 'idle' } : this.#state.save })
+        save: authoring.error && (authoring.dirty || authoring.restored) ? { kind: 'failed', message: authoring.error }
+          : authoring.error ? { kind: 'idle' }
+          : authoring.saving ? { kind: 'saving' }
+          : !authoring.dirty && (previous?.dirty || previous?.saving) ? { kind: 'saved', at: new Date().toISOString() }
+          : adoptedCleanVersion || this.#state.save.kind === 'failed' ? { kind: 'idle' } : this.#state.save })
       // The deletion owns the token produced above; source restoration only retires its notice.
       if (removed && previous?.identity && previous.content && previous.version && previous.fingerprint
         && !previous.loading && !previous.dirty && !previous.saving && !previous.restored && !previous.composing && !previous.recovering && !previous.error
@@ -1360,7 +1364,18 @@ export class Workbench {
   }
   recordDocument(content: PresmiumDocument): void { if (!isAgentChanging(this.#state)) this.#documentSession.record(content) }
   documentComposition(composing: boolean, owner = 'body', identity?: string): void { this.#documentSession.composition(composing, owner, identity) }
-  retryDocument(): Promise<void> { return this.#documentSession.retry() }
+  async retryDocument(): Promise<void> {
+    const source = this.#state.authoring, scope = this.#documentScope
+    await this.#documentSession.retry()
+    if (source && !source.content && scope === this.#documentScope && this.#state.authoring?.content) {
+      // History and diagnostics can have failed alongside the initial document read.
+      if (this.#state.isDiagnosticsUnavailable) this.#diagnostics.retry()
+      if (!this.#state.history || this.#state.historyFailure) {
+        this.#set({ historyFailure: undefined })
+        await this.#history.read(source.directory)
+      }
+    }
+  }
   discardDocument(): Promise<void> { return this.#documentSession.discard().then(() => {}) }
   recoverDocumentDraft(value: DocumentDraftReference, identity: string): Promise<void> {
     return this.#state.authoring?.identity === identity && !isAgentChanging(this.#state) ? this.#documentSession.recoverDraft(value).then(() => {}) : Promise.resolve()

@@ -50,7 +50,7 @@ Presmium 用 [Changesets](https://changesets.dev) 管理独立包版本。日常
 | `presmium-vscode` | 否 | VS Code 扩展：按平台预打包为 `.vsix`，含语言服务、网页渲染端与完整 Studio 运行时，附加到 GitHub Release；不发布到 npm，扩展市场发布另行处理 |
 | `presmium-desktop` | 否 | 桌面版 Presmium Studio（Tauri 2）：Windows、macOS 与 Linux 的安装包，自带 Node 与完整的 `@lincyaw/presmium`，由 `.github/workflows/desktop.yml` 构建并附加到 GitHub Release；不发布到 npm |
 | `presmium-gallery` | 否 | 统一公开示例：课程、导览、小课、宣传片与技能动画参考（`examples/gallery`） |
-| `presmium-animate-gallery` | 否 | presmium-animate 技能自带的效果合集，每个动画库一讲，在这里构建以检查场景（`.agents/skills/presmium-animate/gallery`）；技能发布时不带依赖与构建产物 |
+| `presmium-animate-gallery` | 否 | presmium-animate 技能自带的效果合集，每个动画库一讲，在这里构建以检查场景（`examples/gallery/animation-library`）；技能发布时不带依赖与构建产物 |
 | `presmium-regression-fixture` | 否 | 集成测试的私有文稿与依赖（`e2e/fixtures/regression`） |
 | `presmium-docs` | 否 | 文档站（`site/`），一个 Presmium 工作区，`pnpm --filter presmium-docs build` 构建 |
 | `presmium-papers` | 否 | 三分钟读完一篇论文（`examples/papers/`），一个 Presmium 工作区：每篇论文一份文稿与一段三分钟的配音动画，制作流程见 `examples/papers/CLAUDE.md` |

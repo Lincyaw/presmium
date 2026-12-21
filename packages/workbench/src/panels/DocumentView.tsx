@@ -335,6 +335,7 @@ function NavigationPane({ embedded, onClose, onSelect, onWrite }: { embedded?: b
   const pageBusy = useWorkbenchState(state => Boolean(state.isEditingPage || state.isHistoryPreparing || state.isHistoryBusy))
   const failure = useWorkbenchState(state => state.pageEditFailure)
   const loading = useWorkbenchState(state => Boolean(state.authoring?.loading && !state.authoring.content))
+  const unavailable = useWorkbenchState(state => Boolean(state.authoring?.error && !state.authoring.content))
   const document = useWorkbenchState(state => state.document)
   const [renaming, setRenaming] = useState<{ id: string, title: string, trigger?: HTMLButtonElement }>()
   const [deleting, setDeleting] = useState<{ id: string, title: string, trigger?: HTMLButtonElement }>()
@@ -362,6 +363,7 @@ function NavigationPane({ embedded, onClose, onSelect, onWrite }: { embedded?: b
       else if (id === 'down') void workbench.editing.movePage(item.id, items[index + 2]?.id ?? null)
     }} />
   }
+  if (unavailable) return null
   return (
     <nav className="pmw-navigation" aria-label={t.navigation}>
       {embedded ? editing && <div className="pmw-rail__actions">
@@ -496,6 +498,7 @@ function SaveStatus() {
   const t = useMessages()
   const save = useWorkbenchState(state => state.save)
   const dirty = useWorkbenchState(state => Boolean(state.authoring?.dirty))
+  const loaded = useWorkbenchState(state => Boolean(state.authoring?.content && !state.authoring.error))
   const backupPending = useWorkbenchState(state => Boolean(state.authoring?.backupPending))
   const locale = useWorkbenchState(state => state.locale)
   const [, tick] = useState(0)
@@ -504,6 +507,7 @@ function SaveStatus() {
     const timer = setInterval(() => tick(n => n + 1), 30_000)
     return () => clearInterval(timer)
   }, [save, dirty])
+  if (!loaded && !dirty) return null
   const text = dirty ? backupPending ? t.documentDraftBackingUp : t.unsaved : save.kind === 'saving'
     ? t.saving
     : save.kind === 'saved' ? t.savedAt(timeAgo(save.at, locale)) : save.kind === 'idle' ? t.saved : ''
@@ -522,6 +526,7 @@ function DocumentNotices({ reviewHost, showScript }: { reviewHost?: HTMLElement 
   const save = useWorkbenchState(state => state.save)
   const sourceError = useWorkbenchState(state => state.authoring?.error)
   const timingDrafts = useWorkbenchState(state => state.hasDocumentTimingDrafts)
+  const loaded = useWorkbenchState(state => Boolean(state.authoring?.content))
   const historyFailure = useWorkbenchState(state => state.historyFailure)
   const focusFailure = useWorkbenchState(state => state.focusFailure)
   const askFailure = useWorkbenchState(state => (state.pointer ? undefined : state.askFailure))
@@ -534,10 +539,10 @@ function DocumentNotices({ reviewHost, showScript }: { reviewHost?: HTMLElement 
       {save.kind === 'locked' && <PmNotice tone="warn">{t.saveLocked}</PmNotice>}
       {timingDrafts && <PmNotice tone="warn">{t.timingDraftPending}</PmNotice>}
       {save.kind === 'failed' && !sourceError && <PmNotice tone="danger">{t.saveFailed(failureReason(t, save.message))}</PmNotice>}
-      {historyFailure && <PmNotice tone="danger">{t.historyFailed(t.historyFailureReasons[historyFailure] ?? failureReason(t, historyFailure))}</PmNotice>}
+      {loaded && historyFailure && <PmNotice tone="danger">{t.historyFailed(t.historyFailureReasons[historyFailure] ?? failureReason(t, historyFailure))}</PmNotice>}
       {focusFailure && <PmNotice tone="warn">{t.focusFailed(failureReason(t, focusFailure))}</PmNotice>}
       {askFailure && <PmNotice tone="danger">{t.askFailed(failureReason(t, askFailure))}</PmNotice>}
-      <ProblemsNotice />
+      {loaded && <ProblemsNotice />}
     </div>
   )
 }

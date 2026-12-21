@@ -225,8 +225,12 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
       resize.disconnect(); if (frame !== undefined) cancelAnimationFrame(frame)
     }
   }, [workbench, navigation, source?.identity, source?.reset, Boolean(source?.content)])
-  const error = source?.error === 'document-version-changed' || source?.error === 'document-identity-changed' ? messages.conflict
-    : source?.error ? messages.saveFailure : undefined
+  const error = !source?.content || !source.error ? undefined
+    : source.error === 'document-version-changed' || source.error === 'document-identity-changed' ? messages.conflict
+    : source.dirty || source.restored ? messages.saveFailure : messages.refreshFailed
+  const unavailable = source?.error === 'workspace-file-irregular' ? messages.linkedDocument
+    : source?.error === 'workspace-file-missing' ? messages.missingDocument
+    : source?.error === 'document-invalid' && source.issues.length ? messages.invalidDocument : messages.unavailable
   return <section ref={container} className="pmw-source-document" aria-label={t.documentEditor} aria-busy={source?.loading || undefined}>
     {figure && figure.identity === source?.identity && <FigureEditorDialog {...figure} readOnly={readOnly} onClose={() => setFigure(undefined)} />}
     {library && library.editor === bodyEditor.current && source?.identity && source.content && !readOnly &&
@@ -242,7 +246,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
     {source?.issues.length ? <div className="pmw-source-document__diagnostics"><PmNotice tone="warn"><details><summary>{messages.diagnostics(source.issues.length)}</summary><ul>{source.issues.map((issue, index) => <li key={`${issue.path}:${index}`}><code>{issue.path}</code> {issue.message}</li>)}</ul></details></PmNotice></div> : null}
     {!source?.content || !source.identity ? source?.loading
       ? <div className="pmw-source-document__sheet pmw-source-document__sheet--loading"><PmSkeleton label={messages.loading} /></div>
-      : <PmNotice tone="warn" action={<PmButton small onClick={() => void workbench.retryDocument()}>{t.retry}</PmButton>}>{messages.unavailable}</PmNotice> : <div className="pmw-source-document__sheet">
+      : <PmNotice tone="warn" action={<PmButton small onClick={() => void workbench.retryDocument()}>{t.retry}</PmButton>}>{unavailable}</PmNotice> : <div className="pmw-source-document__sheet">
       <DocumentEditor agentActivities={agentActivities} acknowledged={sourceAcknowledged()} getDocumentAcknowledged={sourceAcknowledged} onCommentDraftRestore={onCommentDraftRestore} onOpenComments={onOpenComments} commentDrafts={workbench.documentCommentDrafts(source.identity)} identity={source.identity} document={source.content} inherited={source.inherited} version={source.version} member={source.member} getDocument={() => workbench.getDocument(source.identity)}
         getDocumentVersion={() => { const current = workbench.getState().authoring; return current && current.identity === source.identity && current.reset === source.reset ? current.version : undefined }} reset={source.reset} locale={locale} readOnly={readOnly}
         uploadImage={(file, signal) => workbench.importDocumentImage(file, source.identity!, signal)}

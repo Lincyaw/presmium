@@ -1,12 +1,10 @@
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { DOCUMENT_ENTRY, documentTree, effectiveSettings, isRecord, ranksAfter, settingOrigins, withEffectiveSettings } from '@lincyaw/kernel'
 import type { DocumentDefaults, DocumentPlacement, PlacementTree, DocumentTreeNode, EffectiveDocument, PresmiumDocument, SettingOrigins } from '@lincyaw/kernel'
 import { findWorkspaceRoot } from './workspace.ts'
 import { WORKSPACE_CONFIG, workspaceSettings } from './workspace-settings.ts'
-
-/** Folders discovery never enters; `locales/<lang>/` holds translations, which are not tree nodes. */
-const SKIPPED = new Set(['node_modules', '.git', '.presmium', 'dist', '.trash'])
+import { scanEntries } from './document-discovery.ts'
 
 /** One discovered entry file and what the tree needs from it, read without validating the whole document. */
 export interface ScannedDocument extends DocumentTreeNode {
@@ -71,23 +69,7 @@ export function providedDocuments(root: string): ProvidedDocuments | undefined {
 export function discoverDocumentEntries(root: string): string[] {
   const known = providers.size ? providers.get(real(root))?.() : undefined
   if (known) return known.documents.map(document => document.path)
-  const found: string[] = []
-  // A folder reached twice through symbolic links holds its documents once, at the first path.
-  const seen = new Set<string>()
-  const walk = (dir: string, rel: string) => {
-    let names: string[]
-    try { const real = realpathSync(dir); if (seen.has(real)) return; seen.add(real); names = readdirSync(dir).sort() } catch { return }
-    for (const name of names) {
-      if (SKIPPED.has(name) || (name.startsWith('.') && name !== DOCUMENT_ENTRY)) continue
-      const path = join(dir, name), next = rel ? `${rel}/${name}` : name
-      let stat
-      try { stat = statSync(path) } catch { continue }
-      if (stat.isDirectory()) { if (name !== 'locales') walk(path, next) }
-      else if (name === DOCUMENT_ENTRY && stat.isFile()) found.push(next)
-    }
-  }
-  walk(root, '')
-  return found
+  return scanEntries(root, DOCUMENT_ENTRY)
 }
 
 const placementOf = (value: Record<string, unknown>): DocumentPlacement => {

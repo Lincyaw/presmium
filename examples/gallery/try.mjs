@@ -16,8 +16,7 @@ const copied = (source) => {
   const deck = parts.indexOf('.presmium')
   return deck === -1 || deck === parts.length - 1 || KEPT.has(parts[deck + 1])
 }
-// Skill galleries stay at their canonical source paths. The editable copy has
-// real directories, as the workspace's source writer deliberately rejects symlinks.
+// Keep the editable copy independent of the source workspace.
 cpSync(here, target, { recursive: true, dereference: true, filter: copied })
 symlinkSync(join(here, 'node_modules'), join(target, 'node_modules'), 'junction')
 // The example's tsconfig extends the repository's base by a relative path that leads nowhere from the copy (in the

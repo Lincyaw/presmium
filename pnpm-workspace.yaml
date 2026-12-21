@@ -1,7 +1,7 @@
 packages:
   - packages/*
   - examples/*
-  - .agents/skills/presmium-animate/gallery
+  - examples/gallery/animation-library
   - e2e/fixtures/regression
   - site
 allowBuilds:
