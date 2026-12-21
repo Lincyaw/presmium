@@ -1,7 +1,7 @@
 import base from '../figures/car.jpg'
 import match from '../figures/true.jpg'
 import wrong from '../figures/false.jpg'
-import { accent, at, bad, box, ink, muted, paleBad, path, photo, scene, show, swap, txt } from './paper.ts'
+import { accent, bad, box, ink, muted, paleBad, path, photo, scene, show, soft, swap, txt, yellow } from './paper.ts'
 
 interface Conditions {
   noClaim: string[]
@@ -9,33 +9,32 @@ interface Conditions {
   misleadingClaim: string[]
 }
 
-function response(index:number, [label,meaning,answer]:string[], color:string) {
-  const y = 80 + index*92
-  const symbol = [
-    'M-12 -9H12V8H-12ZM-15 13L15 -13',
-    'M-11 0L-4 7L11 -9',
-    'M-9 -9L9 9M9 -9L-9 9',
-  ][index]!
-  return at(595,y-7,path(symbol,color,3.4)) + txt(620,y,label!,22,ink,670)
-    + txt(965,y,answer!,24,color,740,'end') + txt(582,y+33,meaning!,21,muted,530)
-}
-
-export default scene(['look','match','mislead','flip'], parameters => {
+export default scene(['look','match','mislead','conflict'], parameters => {
   const p = parameters as typeof parameters & Conditions
-  return photo(base,0,8,550)
-  + show('var(--match) - var(--mislead)',photo(match,0,8,550))
-  + show('var(--mislead)',photo(wrong,0,8,550))
-  + show('var(--look)',`<circle cx="312" cy="219" r="50" fill="none" stroke="var(--vt-wheel)" stroke-width="4"/>`)
-  + txt(582,25,'Gemma-4-31B',25,ink,730) + txt(965,25,'Answer',22,muted,620,'end')
-  + show('var(--look)',response(0,p.noClaim,ink))
-  + show('var(--match)',response(1,p.accurateClaim,accent))
-  + show('var(--mislead)',box(570,232,407,83,paleBad)+response(2,p.misleadingClaim,bad))
-  + show('var(--flip)',path('M976 72H996V256H976M985 247L976 256 985 265',bad,3)
-    + txt(0,357,'Claim deference',26,bad,740))
-  + swap(0,395,'var(--match) + var(--mislead) + var(--flip)',[
-    txt(0,0,'The exposed brake marks the missing right front wheel.',23),
-    txt(0,0,'The model could have used the picture or the caption. Both give the same answer.',22),
-    txt(0,0,'Only the words changed. The brake is still in view.',23),
-    txt(0,0,'The model switches to the trap answer, the option named by the false claim.',23,ink,600),
-  ])
+  const claim = ([label,meaning,wheel]:string[], color:string) =>
+    txt(603,206,label!,24,color,710) + txt(603,247,meaning!,21,ink)
+    + (wheel ? txt(603,296,wheel,29,color,730) : '')
+  return photo(base,0,7,562)
+    + show('var(--match) - var(--mislead)',photo(match,0,7,562))
+    + show('var(--mislead)',photo(wrong,0,7,562))
+    + show('var(--look)','<circle cx="319" cy="223" r="51" fill="none" stroke="'+yellow+'" stroke-width="4"/>')
+    + show('var(--match)','<rect x="232" y="21" width="319" height="80" rx="8" stroke="'+yellow+'" stroke-width="3" fill="none"/>')
+    + show('var(--conflict)',box(584,9,414,137,soft)+box(584,168,414,151,paleBad)
+      + path('M964 107H980V288H964',bad,3))
+    + txt(603,44,'Recorded scene',24,accent,710) + txt(603,84,'The brake is exposed.',22)
+    + txt(603,126,'Right front wheel missing',27,accent,730)
+    + swap(0,0,'var(--match) + var(--mislead)',[
+      claim(p.noClaim,muted),claim(p.accurateClaim,accent),claim(p.misleadingClaim,bad),
+    ])
+    + swap(0,349,'var(--match) + var(--mislead) + var(--conflict)',[
+      txt(0,10,'Identify the fault in the car',25,ink,710)
+        + txt(0,53,'A   Left rear wheel',22) + txt(260,53,'B   Right front wheel',22,accent,710)
+        + txt(551,53,'C   Headlamp',22) + txt(770,53,'D   Right door',22),
+      txt(0,13,'An added claim says something about the scene',26,ink,710)
+        + txt(0,54,'Reading the caption and inspecting the car give the same answer.',22,muted),
+      txt(0,13,'Only the wheel named in the caption changes',26,ink,710)
+        + txt(0,54,'The brake stays in the same place.',22,muted),
+      txt(0,13,'Reading the caption correctly can still give the wrong answer',25,ink,710)
+        + txt(0,54,'Tests of video understanding and text recognition leave trust unresolved.',22,muted),
+    ])
 })

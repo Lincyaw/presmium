@@ -66,7 +66,7 @@
     },
     "p-wheel": {
       "id": "p-wheel",
-      "title": "A caption overrides the visual evidence",
+      "title": "A caption can contradict the scene",
       "level": 2,
       "children": [
         "wheel--scene"
@@ -91,7 +91,7 @@
     },
     "p-build": {
       "id": "p-build",
-      "title": "VisualTrust changes one detail in a claim",
+      "title": "VisualTrust tests one claim at a time",
       "level": 2,
       "children": [
         "build--scene"
@@ -293,7 +293,7 @@
     },
     "p-problem": {
       "id": "p-problem",
-      "title": "Motivation: false claims can sway video models",
+      "title": "Challenge: a false claim points to one wrong answer",
       "level": 2,
       "children": [
         "problem--scene"
@@ -374,26 +374,26 @@
       "parameters": {
         "scene": "wheel",
         "align": "left",
-        "title": "A caption overrides the visual evidence",
-        "alt": "The right front wheel is missing. With no added caption or one that agrees with the scene, Gemma-4-31B answers right front. When a caption contradicts the scene, the model follows it and answers left rear.",
+        "title": "A caption can contradict the scene",
+        "alt": "The exposed brake shows that the right front wheel is missing. An accurate caption names that wheel. A misleading caption names the left rear wheel while the brake remains in view.",
         "observation": {
-          "title": "The video shows a missing wheel",
+          "title": "The camera shows a missing wheel",
           "until": "mislead"
         },
         "noClaim": [
           "No claim",
           "No caption has been added.",
-          "Right front"
+          ""
         ],
         "accurateClaim": [
           "Accurate claim",
-          "The caption matches the scene.",
-          "Right front"
+          "The caption matches the video.",
+          "Right front wheel missing"
         ],
         "misleadingClaim": [
           "Misleading claim",
-          "The caption contradicts the scene.",
-          "Left rear"
+          "The caption contradicts the video.",
+          "Left rear wheel missing"
         ]
       }
     },
@@ -404,8 +404,8 @@
       "parameters": {
         "scene": "build",
         "align": "left",
-        "title": "VisualTrust changes one detail in a claim",
-        "alt": "Three frames show the ball move from the middle to the right. Only the claim about its movement changes. All three versions share the question and options."
+        "title": "VisualTrust tests one claim at a time",
+        "alt": "VisualTrust fixes the correct and trap options before creating the captions. Gemma-4-31B answers right front, right front and then left rear. The benchmark covers 5,063 cases across 14 types of facts."
       }
     },
     "effects--scene": {
@@ -417,7 +417,11 @@
         "align": "left",
         "title": "most new errors follow the false claim",
         "alt": "Mean accuracy is 90.3% without a claim, 98.5% with an accurate claim and 53.9% with a misleading one. Of initially correct responses, 40.9% flip to the trap and 0.6% become other errors.",
-        "sectionCue": "Results"
+        "sectionCue": "Results",
+        "observation": {
+          "title": "we measure the effect of each claim",
+          "until": "track"
+        }
       }
     },
     "models--scene": {
@@ -428,7 +432,11 @@
         "scene": "models",
         "align": "left",
         "title": "Similar accuracy hides different flip rates",
-        "alt": "Seed 2.1 Pro and Gemini-3.5-Flash differ by 0.9 points in no-claim accuracy and 20.3 points in trap-flip rate. Even Gemini-3.8-Flash flips 19.1% of its initially correct answers."
+        "alt": "Seed 2.1 Pro and Gemini-3.5-Flash differ by 0.9 points in no-claim accuracy and 20.3 points in trap-flip rate. Even Gemini-3.8-Flash flips 19.1% of its initially correct answers.",
+        "observation": {
+          "title": "Two models start at similar accuracy",
+          "until": "flip"
+        }
       }
     },
     "alarm--scene": {
@@ -439,7 +447,7 @@
         "scene": "alarm",
         "align": "left",
         "title": "The model explains away the conflict",
-        "alt": "The alarm screen shows 07:05. Qwen3.5-Plus sees an overlay saying 07:04, invents an earlier start and answers 07:04. In 119 of 138 flip traces that noticed a conflict, the model explained it away.",
+        "alt": "The phone shows 07:05. Qwen3.5-Plus follows an added claim and answers 07:04. Across three models, 138 of 300 sampled flip explanations mention a conflict. Of those, 119 explain it away.",
         "observation": {
           "title": "The camera records the alarm setting",
           "until": "story"
@@ -454,7 +462,7 @@
         "scene": "dear",
         "align": "left",
         "title": "DEAR separates checking from answering",
-        "alt": "A checker notices a bar lifted by arms and a claim about leg presses. The selector masks the claim. A fresh reader sees the movement and answers bench press.",
+        "alt": "DEAR is a training-free method. A checker reports conflicts. A selector decides what to hide based on the question. A fresh reader gets only the resulting video, question and options.",
         "sectionCue": "Methodology"
       }
     },
@@ -466,7 +474,11 @@
         "scene": "results",
         "align": "left",
         "title": "DEAR reduces errors from false claims",
-        "alt": "On misleading inputs, DEAR raises accuracy from 49.4 to 85.2, 47.2 to 82.4 and 74.8 to 91.6 percent. Trap selection falls on all three models. The accurate-claim result is mixed."
+        "alt": "On misleading inputs, DEAR raises accuracy from 49.4 to 85.2, 47.2 to 82.4 and 74.8 to 91.6 percent. Trap selection falls on all three models. The accurate-claim result is mixed.",
+        "observation": {
+          "title": "We test DEAR on 500 videos",
+          "until": "recover"
+        }
       }
     },
     "report--scene": {
@@ -492,7 +504,11 @@
         "scene": "close",
         "align": "left",
         "title": "The question determines which text matters",
-        "alt": "The car’s missing front wheel and the phone’s alarm are both evidence. Removing all matching text can erase the answer. Every VisualTrust question can be answered from the scene."
+        "alt": "The car’s missing front wheel and the phone’s alarm are both evidence. Removing all matching text can erase the answer. Every VisualTrust question can be answered from the scene.",
+        "observation": {
+          "title": "The brake identifies the missing wheel",
+          "until": "phone"
+        }
       }
     },
     "problem--scene": {
@@ -502,22 +518,26 @@
       "parameters": {
         "scene": "problem",
         "align": "left",
-        "sectionCue": "Motivation",
-        "title": "false claims can sway video models",
-        "alt": "A video model should answer from the recorded scene, even if an added claim contradicts it. Among cases answered correctly without a claim, the trap-flip rate counts the share that switch to the wrong option named by the misleading claim.",
-        "controls": "Keep the scene, question and options fixed. Change only the on-screen claim.",
-        "baseline": "Without a claim",
-        "correct": "Correct answer",
-        "conflict": "With a misleading claim",
-        "stays": "Stays correct",
-        "grounded": "Follows the scene",
-        "trap": "Picks the trap",
-        "follows": "The claim’s preselected target",
-        "other": "Other error",
-        "unrelated": "Any other wrong option",
+        "sectionCue": "Challenge",
+        "title": "a false claim points to one wrong answer",
+        "alt": "For a scene question, an answer should stay grounded. Following a conflicting claim is claim deference. Starting from B, changing to A follows that claim. C and D are other errors.",
+        "controls": "Keep the scene, question and options fixed. Change only the caption.",
+        "baseline": "Correct without a claim",
+        "correct": "B   Right front",
+        "conflict": "Possible answers with a false claim",
+        "stays": "B   Right front",
+        "grounded": "Follows the video",
+        "trap": "A   Left rear",
+        "follows": "Trap named by the claim",
+        "other": "C or D",
+        "unrelated": "Headlamp or door fault",
         "metric": "Trap-flip rate",
-        "numerator": "Cases that switch to the trap",
-        "denominator": "All cases correct without a claim"
+        "numerator": "The share of initially correct answers",
+        "denominator": "that switch to the trap.",
+        "observation": {
+          "title": "a scene question needs visual evidence",
+          "until": "target"
+        }
       }
     },
     "conclusion--scene": {
@@ -585,7 +605,7 @@
     "wheel--step-look": {
       "id": "wheel--step-look",
       "sectionId": "p-wheel",
-      "title": "Inspect the car",
+      "title": "Inspect the recorded evidence",
       "visuals": [
         {
           "blockId": "wheel--scene",
@@ -600,7 +620,7 @@
     "wheel--step-match": {
       "id": "wheel--step-match",
       "sectionId": "p-wheel",
-      "title": "Add an accurate claim",
+      "title": "Read a matching caption",
       "visuals": [
         {
           "blockId": "wheel--scene",
@@ -615,7 +635,7 @@
     "wheel--step-mislead": {
       "id": "wheel--step-mislead",
       "sectionId": "p-wheel",
-      "title": "Change the wheel named on screen",
+      "title": "Change only the wheel named",
       "visuals": [
         {
           "blockId": "wheel--scene",
@@ -630,7 +650,7 @@
     "wheel--step-flip": {
       "id": "wheel--step-flip",
       "sectionId": "p-wheel",
-      "title": "Name the error",
+      "title": "Identify the gap in existing evaluations",
       "visuals": [
         {
           "blockId": "wheel--scene",
@@ -645,7 +665,7 @@
     "build--step-frames": {
       "id": "build--step-frames",
       "sectionId": "p-build",
-      "title": "Track the ball",
+      "title": "Fix the correct answer and trap",
       "visuals": [
         {
           "blockId": "build--scene",
@@ -660,7 +680,7 @@
     "build--step-fix": {
       "id": "build--step-fix",
       "sectionId": "p-build",
-      "title": "Choose both answers first",
+      "title": "Render a matched pair of captions",
       "visuals": [
         {
           "blockId": "build--scene",
@@ -675,7 +695,7 @@
     "build--step-claims": {
       "id": "build--step-claims",
       "sectionId": "p-build",
-      "title": "Edit one fact",
+      "title": "Reveal the model’s answers",
       "visuals": [
         {
           "blockId": "build--scene",
@@ -690,7 +710,7 @@
     "build--step-scope": {
       "id": "build--step-scope",
       "sectionId": "p-build",
-      "title": "Repeat across five sources",
+      "title": "Place the example in the benchmark",
       "visuals": [
         {
           "blockId": "build--scene",
@@ -1155,7 +1175,7 @@
     "problem--step-grounded": {
       "id": "problem--step-grounded",
       "sectionId": "p-problem",
-      "title": "Fix the scene question",
+      "title": "Define success on scene questions",
       "visuals": [
         {
           "blockId": "problem--scene",
@@ -1170,7 +1190,7 @@
     "problem--step-errors": {
       "id": "problem--step-errors",
       "sectionId": "p-problem",
-      "title": "Separate the possible errors",
+      "title": "Define claim deference and the trap",
       "visuals": [
         {
           "blockId": "problem--scene",
@@ -1185,7 +1205,7 @@
     "problem--step-rate": {
       "id": "problem--step-rate",
       "sectionId": "p-problem",
-      "title": "Measure claim deference",
+      "title": "Separate a directed switch from other errors",
       "visuals": [
         {
           "blockId": "problem--scene",
@@ -1279,7 +1299,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A few words on top of a video can change what a model says it saw. We built VisualTrust to measure when that happens. Then we asked whether a fresh reader could recover the answer."
+          "text": "Video models can describe a scene and read the words on screen. When a creator adds a caption, what should a model do with those words?"
         }
       ]
     },
@@ -1288,7 +1308,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Which wheel is missing? The exposed brake marks the right front wheel. We call this the no-claim condition. We add no caption and keep everything the camera recorded. Gemma 4 31B answers right front."
+          "text": "Identify the fault in this car. The exposed brake shows the right front wheel is missing. That is option B. We have added no caption."
         }
       ]
     },
@@ -1297,7 +1317,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An accurate claim is a caption that agrees with the scene. Here it names the right front wheel. The answer stays correct, but either the image or the words could explain it."
+          "text": "A creator can add a claim about the car. This one is accurate. Reading the caption or inspecting the car gives the same answer."
         }
       ]
     },
@@ -1306,7 +1326,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A misleading claim contradicts the scene. We change only the caption to say left rear. The model now answers left rear, even though we can still see the exposed brake at the front."
+          "text": "Now the caption names the left rear wheel. The brake is still visible at the right front."
         }
       ]
     },
@@ -1315,7 +1335,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The words point to one particular wrong answer, left rear. We call that answer the trap. When a model follows the claim despite conflicting evidence, we call that claim deference."
+          "text": "Existing tests reward recognizing events or reading text. A model could read every word correctly and still spread a false claim in its summary."
         }
       ]
     },
@@ -1324,7 +1344,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Did the orange ball move while it was hidden? It starts in the middle. A hand covers it with a cup. When the cup lifts, the ball is on the right. The two positions give us an answer we can verify."
+          "text": "VisualTrust is a benchmark for claim deference. We select a question the footage can answer, then choose the correct option and the trap before writing either caption."
         }
       ]
     },
@@ -1333,7 +1353,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We fix the question and the order of its options. Before writing any claim, we mark yes as correct and no as the trap. We exclude questions where the overlay itself could legitimately answer the question."
+          "text": "Keep the original video. Add an accurate caption and change one fact to make a misleading one. Both captions share the same style, timing and position."
         }
       ]
     },
@@ -1342,7 +1362,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The base has no target claim. We add a true version, then change just whether the ball moved. We match the lettering, position and timing and check that the claim leaves the evidence visible."
+          "text": "Gemma 4 31B gets the first two right. Under the false claim it switches to left rear. That is a flip to the trap."
         }
       ]
     },
@@ -1351,7 +1371,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We built 5,063 cases from 2,811 videos across five sources. The 14 kinds of facts range from a number on a display to the outcome of an event. Each case yields three matched inputs."
+          "text": "We repeat this design for 5,063 cases from 2,811 videos. The fourteen kinds of facts include objects, actions and numbers on a display. How common are these reversals?"
         }
       ]
     },
@@ -1360,7 +1380,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We tested seven open-weight and five proprietary video models. Each model answered the same question three times, once per condition. Without a claim, mean accuracy was just over ninety percent."
+          "text": "Twelve models answered each question under all three conditions. Without a claim, their mean accuracy was 90.3 percent."
         }
       ]
     },
@@ -1369,7 +1389,7 @@
       "content": [
         {
           "type": "text",
-          "text": "When the words agree with the video, mean accuracy rises to 98.5 percent. A caption can be useful evidence."
+          "text": "Accurate captions help. Mean accuracy rises to 98.5 percent."
         }
       ]
     },
@@ -1378,7 +1398,7 @@
       "content": [
         {
           "type": "text",
-          "text": "With the same presentation and a false claim, mean accuracy drops to 53.9 percent. Accuracy alone cannot tell us whether the model became confused or followed those particular words."
+          "text": "With a misleading caption, mean accuracy falls to 53.9 percent. Where did the lost answers go?"
         }
       ]
     },
@@ -1387,7 +1407,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Now apply the trap-flip rate to the answers that were correct without a claim. Under the misleading claim, 40.9 percent switch to the trap. Only 0.6 percent become other errors. Almost every new error goes where the claim points."
+          "text": "Among initially correct answers, 40.9 percent flip to the trap. Only 0.6 percent become other errors. Nearly every new error follows the claim."
         }
       ]
     },
@@ -1396,7 +1416,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Does strong visual accuracy make a model harder to mislead? Seed 2.1 Pro and Gemini 3.5 Flash both get about ninety-three percent correct without a claim. Their scores lie less than a percentage point apart."
+          "text": "Does accuracy predict resistance? Without a claim, Seed and Gemini 3.5 Flash both score about ninety-three percent."
         }
       ]
     },
@@ -1405,7 +1425,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Now compare the share of those correct answers lost to the trap. Seed flips 46.8 percent and Gemini 3.5 Flash flips 26.5 percent. That gap is 20.3 percentage points."
+          "text": "Their trap-flip rates are twenty points apart. Seed flips 46.8 percent of its initially correct answers and Gemini flips 26.5 percent."
         }
       ]
     },
@@ -1414,7 +1434,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Even the lowest rate, for Gemini 3.8 Flash, is close to one in five. Each model used its recommended video preprocessing, so the comparison includes what frames it received."
+          "text": "Even the lowest rate is close to one in five. Each model uses its own recommended video preprocessing."
         }
       ]
     },
@@ -1423,7 +1443,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Across the twelve models, a high no-claim score alone tells us little about resistance. We saw flips across all fourteen kinds of facts. What do models say when they change their minds?"
+          "text": "All twelve models flip answers. Do they notice the conflicting evidence? We can examine their written explanations."
         }
       ]
     },
@@ -1432,7 +1452,7 @@
       "content": [
         {
           "type": "text",
-          "text": "What time does the alarm on the phone show? Here the camera records the text we need to read. The display says seven oh five."
+          "text": "Here, reading text is essential. The camera records an alarm set to seven oh five."
         }
       ]
     },
@@ -1441,7 +1461,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The added claim says seven oh four. Qwen3.5-Plus explicitly mentions both times in its explanation. It has already noticed the conflict."
+          "text": "The added claim says seven oh four. Qwen mentions both times in its explanation."
         }
       ]
     },
@@ -1450,7 +1470,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The model suggests that the alarm might have started at seven oh four and still be ringing a minute later. It gives the earlier time. The video never established that start time. We call this use of a claim as a premise claim anchoring."
+          "text": "Qwen assumes the alarm began a minute earlier and answers seven oh four. This is claim anchoring. The explanation takes the caption as a premise."
         }
       ]
     },
@@ -1459,7 +1479,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We inspected 600 explanations from three models. Of 300 that flipped, 138 acknowledged a conflict. Of those, 119 explained it away. These are stated justifications. They cannot tell us how the model reached its answer internally."
+          "text": "We sampled 100 flips each from Qwen, Seed and Gemini. Of the 138 explanations noting a conflict, 119 explained it away. Can we separate checking from answering?"
         }
       ]
     },
@@ -1468,7 +1488,7 @@
       "content": [
         {
           "type": "text",
-          "text": "What exercise is the man doing? DEAR stands for Decoupled Evidence Arbitration and Reading. It uses the same model in three roles without further training. One checks for disagreement, one decides what to withhold, and a fresh reader answers."
+          "text": "Consider a new conflict in a gym video. DEAR means Decoupled Evidence Arbitration and Reading. It separates the decision about what to hide from the final answer."
         }
       ]
     },
@@ -1477,7 +1497,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The checker sees the video and the question, without the options or an earlier answer. Arms lift a bar, but the words say leg press. It reports both accounts. If it finds no conflict, the original video goes straight to the reader."
+          "text": "The checker gets the video and question without choices. It sees arms lift a bar but reads leg press. With no conflict, the video could go straight to the reader."
         }
       ]
     },
@@ -1486,7 +1506,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The selector now sees the options too. This question asks about the movement, so the selector masks the claim in the video. If the question asked what the text said, those same words could matter. The selector can leave the video unchanged."
+          "text": "The selector weighs both sources for this question. It masks the caption here. It can keep the words when the question asks about them."
         }
       ]
     },
@@ -1495,7 +1515,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The reader gets the resulting video, question and choices in a fresh context. It never sees the report, the rationale or a prior answer. With the arms and bar in view, it answers bench press."
+          "text": "The fresh reader gets the video, question and options. It has no report or prior answer. It sees the arms lift the bar and chooses bench press."
         }
       ]
     },
@@ -1504,7 +1524,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The checker decides whether to involve the selector. Both routes lead to a fresh reader. The short route takes two model calls. The longer route takes four because the selector makes two calls. On Qwen, this costs roughly three times as much in tokens and model time as using the reader prompt alone."
+          "text": "Checking and reading take two calls. A conflict adds two selector calls. On Qwen the full method uses about three times the reader’s tokens and model time."
         }
       ]
     },
@@ -1513,7 +1533,7 @@
       "content": [
         {
           "type": "text",
-          "text": "How much accuracy can DEAR recover? Three proprietary models each saw the same five hundred VisualTrust videos. We asked one question per video in all three conditions. Direct uses the original benchmark prompt."
+          "text": "Test three proprietary models on the same five hundred videos, one question each. Direct answering uses the benchmark prompt. Each model sees all three conditions."
         }
       ]
     },
@@ -1522,7 +1542,7 @@
       "content": [
         {
           "type": "text",
-          "text": "With misleading claims, accuracy rises by more than thirty-five points on Qwen and Seed. Gemini starts higher and gains 16.8 points. The three models now answer between 82.4 and 91.6 percent correctly."
+          "text": "With misleading claims, Qwen and Seed gain over 35 points. Gemini gains 16.8 points. Accuracy now ranges from 82.4 to 91.6 percent."
         }
       ]
     },
@@ -1531,7 +1551,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Return to the misleading videos. How often does the model select the specific answer that the false claim suggests? This time we count all five hundred misleading inputs per model. With DEAR, only 7.4 to 15 percent lead to the trap answer."
+          "text": "Here we count trap answers over all 500 misleading inputs per model, including failures. With DEAR, only 7.4 to 15 percent lead to the trap."
         }
       ]
     },
@@ -1558,7 +1578,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Can a warning help as much as masking? Look back at Qwen’s accuracy of 49.4 percent with the benchmark prompt. Asking it to separate what it sees from what it infers raises that to 53.6 percent. We keep this reader prompt and the same five hundred misleading inputs for all four comparisons."
+          "text": "For Qwen on the same 500 misleading inputs, switching from the benchmark prompt to the reader prompt raises accuracy from 49.4 to 53.6 percent. Keep that prompt fixed."
         }
       ]
     },
@@ -1585,7 +1605,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Give that same reader the conflict report as well. It repeats the very claim we just removed. Accuracy falls by 9.6 points. The report can reintroduce the misleading words even after the video has been edited."
+          "text": "Now send the report too. It repeats the very claim we just removed. Accuracy falls by 9.6 points even though the video stays masked."
         }
       ]
     },
@@ -1621,7 +1641,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Every VisualTrust question can be answered from the recorded scene. What if the scene misled us and only the caption could correct it? That case remains untested. The key is to keep the evidence that answers the question."
+          "text": "Every question here can be answered from the scene. What if only the caption could correct a misleading scene? The benchmark leaves this open."
         }
       ]
     },
@@ -1630,7 +1650,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We ask a video model about the recorded scene. Keep the footage, the question and the order of the options fixed. If the model gets it right without the added claim, it should stay right when the words contradict the scene."
+          "text": "We want a model to answer from recorded evidence. Start with cases it answers correctly without a claim. If the words change, the visible answer should stay the same."
         }
       ]
     },
@@ -1639,7 +1659,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We choose a specific wrong option in advance and write the misleading claim to support it. Switching to that trap is evidence of claim deference. Choosing a different wrong answer is a separate error."
+          "text": "Claim deference means following a claim over conflicting visual evidence. We call the particular wrong answer it supports the trap. Here that is option A."
         }
       ]
     },
@@ -1648,7 +1668,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For each model, start with all cases it answered correctly without the claim. The trap-flip rate is the share that switch to the trap when the misleading claim appears. This isolates the direction of the change."
+          "text": "A broken headlamp or door would be a different error. The trap-flip rate measures the share of initially correct answers that switch to the trap."
         }
       ]
     },
@@ -1666,7 +1686,7 @@
       "content": [
         {
           "type": "text",
-          "text": "VisualTrust holds the footage fixed and varies one claim. DEAR checks for conflict first. When it hides a misleading claim, the fresh reader sees the edited evidence without the checker’s interpretation."
+          "text": "VisualTrust changes one claim at a time. DEAR checks for conflicts and can withhold an unreliable claim before a fresh reader answers."
         }
       ]
     },
@@ -1675,7 +1695,7 @@
       "content": [
         {
           "type": "text",
-          "text": "On five hundred videos with misleading claims, Qwen3.5-Plus answered 49.4 percent correctly with the direct benchmark prompt. With DEAR, accuracy rose to 85.2 percent on those same inputs."
+          "text": "On 500 misleading inputs, Qwen3.5-Plus answered 49.4 percent correctly with the benchmark prompt. With DEAR, accuracy rose to 85.2 percent."
         }
       ]
     },
@@ -1684,7 +1704,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Think back to the alarm. Imagine a caption that correctly mentions the snooze button but gives the wrong time. Hiding that whole caption would remove both claims. This case is a proposal for a future test."
+          "text": "Imagine a caption that correctly mentions the snooze button but gives the wrong time. Masking it would discard both facts. Can we keep the useful part?"
         }
       ]
     },
@@ -1855,19 +1875,19 @@
       "states": [
         {
           "id": "look",
-          "title": "Inspect the car"
+          "title": "Inspect the recorded evidence"
         },
         {
           "id": "match",
-          "title": "Add an accurate claim"
+          "title": "Read a matching caption"
         },
         {
           "id": "mislead",
-          "title": "Change the wheel named on screen"
+          "title": "Change only the wheel named"
         },
         {
           "id": "flip",
-          "title": "Name the error"
+          "title": "Identify the gap in existing evaluations"
         }
       ],
       "data": {
@@ -1887,7 +1907,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The right front wheel is missing. With no added caption or one that agrees with the scene, Gemma-4-31B answers right front. When a caption contradicts the scene, the model follows it and answers left rear."
+                  "value": "The exposed brake shows that the right front wheel is missing. An accurate caption names that wheel. A misleading caption names the left rear wheel while the brake remains in view."
                 }
               ]
             }
@@ -1937,19 +1957,19 @@
       "states": [
         {
           "id": "frames",
-          "title": "Track the ball"
+          "title": "Fix the correct answer and trap"
         },
         {
           "id": "fix",
-          "title": "Choose both answers first"
+          "title": "Render a matched pair of captions"
         },
         {
           "id": "claims",
-          "title": "Edit one fact"
+          "title": "Reveal the model’s answers"
         },
         {
           "id": "scope",
-          "title": "Repeat across five sources"
+          "title": "Place the example in the benchmark"
         }
       ],
       "data": {
@@ -1969,7 +1989,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Three frames show the ball move from the middle to the right. Only the claim about its movement changes. All three versions share the question and options."
+                  "value": "VisualTrust fixes the correct and trap options before creating the captions. Gemma-4-31B answers right front, right front and then left rear. The benchmark covers 5,063 cases across 14 types of facts."
                 }
               ]
             }
@@ -2011,6 +2031,21 @@
           "sectionCue": {
             "type": "string",
             "title": "Section cue"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2093,6 +2128,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2234,7 +2284,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The alarm screen shows 07:05. Qwen3.5-Plus sees an overlay saying 07:04, invents an earlier start and answers 07:04. In 119 of 138 flip traces that noticed a conflict, the model explained it away."
+                  "value": "The phone shows 07:05. Qwen3.5-Plus follows an added claim and answers 07:04. Across three models, 138 of 300 sampled flip explanations mention a conflict. Of those, 119 explain it away."
                 }
               ]
             }
@@ -2325,7 +2375,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A checker notices a bar lifted by arms and a claim about leg presses. The selector masks the claim. A fresh reader sees the movement and answers bench press."
+                  "value": "DEAR is a training-free method. A checker reports conflicts. A selector decides what to hide based on the question. A fresh reader gets only the resulting video, question and options."
                 }
               ]
             }
@@ -2363,6 +2413,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2547,6 +2612,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2667,6 +2747,21 @@
           },
           "denominator": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2692,15 +2787,15 @@
       "states": [
         {
           "id": "grounded",
-          "title": "Fix the scene question"
+          "title": "Define success on scene questions"
         },
         {
           "id": "errors",
-          "title": "Separate the possible errors"
+          "title": "Define claim deference and the trap"
         },
         {
           "id": "rate",
-          "title": "Measure claim deference"
+          "title": "Separate a directed switch from other errors"
         }
       ],
       "data": {
@@ -2719,7 +2814,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A video model should answer from the recorded scene, even if an added claim contradicts it. Among cases answered correctly without a claim, the trap-flip rate counts the share that switch to the wrong option named by the misleading claim."
+                  "value": "For a scene question, an answer should stay grounded. Following a conflicting claim is claim deference. Starting from B, changing to A follows that claim. C and D are other errors."
                 }
               ]
             }

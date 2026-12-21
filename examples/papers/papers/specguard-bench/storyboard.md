@@ -6,11 +6,29 @@ An English, speaker-controlled research talk for developers and researchers who 
 
 The paper is *SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses from Natural Language Specifications?* The paper was accepted at ICLR 2027. The supplied manuscript includes the revised eight-agent evaluation and appendices. The presenter can stop or reverse at each state. The editable narration, custom parameters and step bindings live in [index.pmd](index.pmd). The speaker advances manually using the embedded English script.
 
-## B. Argument and references
+## B. Argument before layout
 
-A test suite can miss a required exception. A checker that catches it can still reject code the requirement allows. SpecGuardBench asks agents to write reusable checks and exercises them on both kinds of implementation. Switching the implementation shown to the agent changes how often it succeeds, even though the requirement stays fixed.
+Read the abstract in order with the Introduction, Related Work on test generation and the complete task in the Task Interface appendix. The audience already uses tests. The research question is whether the agent can build the evidence for its own code.
 
-Open with the full title, eight authors and five affiliations. One written rule branches into three paths inside a pair of code braces. A straight path and a detour both satisfy the rule. The third diverges and fails. The first example follows the failing Astropy call. After the call, use the rule and the three paths on the cover to define what a coding agent must produce. Return to zero for the next examples, use a histogram to show how far the task extends, then intervene separately on inputs, reference code and call budget. Revisit the exception before the conclusion. Its four quadrants use Table 1 and the paper's discussion of finite test sets.
+| Established | Unresolved inference | Next evidence or design choice |
+| --- | --- | --- |
+| Passing a suite gives evidence about the calls it exercises. | Does the implementation satisfy the written requirement elsewhere? | Astropy S16 and the original test coverage in the appendix. |
+| A new input exposes an error. | Who finds such inputs, and what should count as correct on each one? | Ask the agent to explore scenarios and encode a reusable judgment. |
+| A property can separate a faulty version from a fixed one. | Could the property just copy something incidental about the fix? | Related Work on PBT-Bench. Try a second valid behavior. Broader exploration alone cannot resolve a bad assertion. |
+| Coverage and accepting all permitted behavior are separate concerns. | How can an evaluator observe both? | SpecGuardBench evaluates agent-written validation harnesses. Replay the checks on violating and satisfying versions and measure coverage separately. See Task Formulation and Construction. |
+| One successful harness proves feasibility on one task. | How well do agents generalize, and where do they fail? | Table 1 covers eight agents on 291 tasks. Compare detection with faithfulness. Then hold the check fixed for witness replay and vary the reference on the Lite Set. Neither experiment proves universal conformance. |
+
+### Case continuity
+
+| Known | Change and mark | Local inference | Scope and next question |
+| --- | --- | --- | --- |
+| Both versions pass | Send 0 to both branches | Returning 0 violates S16 | Appendix observations. What must an agent supply? |
+| One untested input matters | Separate the amber input from the written TypeError rule | Finding the case and judging it are different jobs | Task formulation. How can either go wrong? |
+| A check detects the bad return | Add an imagined valid message, then shrink the highlighted assertion to the exception type | Copying the wording can reject valid code | The wording change is hypothetical. It illustrates the comparison missing from a single fixed version. |
+| A rule can apply to many calls | Follow 0 from the submitted generator, then test the check on the witness 2.5 | A single check works beyond its own inputs | The appendix lists 2.5 in the witness set and omits it from the generator. No claim that the evaluator replayed this particular combination in the main experiment. |
+| The real submission passes S16 | Replay its verdicts on the task's versions | Detection can be measured separately from faithfulness | Table 1 supplies prevalence. The hypothetical message is never attributed to this submission. |
+
+Spoken throughline. An existing suite can miss behavior. The agent must find useful cases and judge them by the rule. A check can expose a defect yet reject a valid implementation. SpecGuardBench measures both kinds of decisions and measures exploration separately. The comparison across agents and the controlled replays localize failures.
 
 | Reference | Object and operation | Space, reading order and camera | Carry forward |
 | --- | --- | --- | --- |
@@ -28,11 +46,11 @@ Keep all frames free of source lines and editorial footers. Use the kit’s whit
 | First page | Term | What it means here |
 | --- | --- | --- |
 | 2 | Specification | A written requirement on what the code must do. S16 concerns only values outside three named categories. |
-| 3 | Reference implementation | Code the agent can inspect, with no guarantee that it follows the written rule. |
+| 3 | Scenario, check, reference implementation | An input, a reusable judgment and code the agent can inspect, with no guarantee that it follows the written rule. |
 | 4 | False alarm | Rejecting an implementation permitted by the target rule. The alternate message is an illustration. |
-| 5 | Scenario, check, validation harness | One call’s arguments, an executable judgment reusable across calls, and the generator plus the checks together. |
+| 5 | Validation harness | One call’s arguments, an executable judgment reusable across calls, and the generator plus the checks together. |
 | 6 | Gold, violation, valid alternative | A satisfying baseline, a version breaking the target, and different code still satisfying that target. |
-| 6 | Detection, faithfulness | Catch the violation. For faithfulness also accept every satisfying version tested on that task. |
+| 4–6 | Detection, faithfulness | Catch the violation. For faithfulness also accept every satisfying version tested on that task. |
 | 7 | Atomic specification, differential witness | A requirement that can be broken independently, and an input revealing the difference from gold. |
 | 8 | Verification logic | What property a check must observe, such as bin edges or call order. |
 | 9 | Edge coverage | Share of relevant control-flow edges executed by the scenarios. Rates in Table 1 use the full 291-task set. |
@@ -59,7 +77,7 @@ Keep all frames free of source lines and editorial footers. Use the kit’s whit
 
 ## F. Direction and handoffs
 
-Motivation introduces the uncertainty about the reference, Methodology opens the harness walkthrough, Results marks the comparison across agents and Conclusion returns to the rule. Introduce each term with the first decision it describes.
+Problem separates exploration from judgment, Challenge reveals the limits of detection, Methodology opens the benchmark overview, Results marks the comparison across agents and Conclusion returns to the rule. Introduce each term with the first decision it describes.
 
 Frame coordinates are 1000 by 410 below the left-aligned title. On the opening example the heading changes from the observation to the conclusion when zero reveals the error. Use data, variable names and the highlighted object to carry the eye through changes. Keep the first state informative, the last one readable without speech. Start an operation when the corresponding step is selected, ease on a single clock and hold its result after 440 ms. Direct selection and reverse navigation must reproduce the same frame. Use the native motion scene API, the kit frame, focus outline and chart layers. Draw bin boundaries, sample paths and the exception check for this paper.
 
@@ -73,22 +91,22 @@ Each row lists the spoken cue, visible action and result. The object named first
 | 2.0 | Rule and original tests → both versions pass. |
 | 2.1 | Send the same 0 down the two branches → TypeError versus a returned 0. |
 | 2.2 | Identify the broken rule → ask whether an agent can write the check. |
-| 3.0 | Generalize the opening rule → give the agent a repository and an unverified reference. Show the inputs and checks it must produce. |
-| 3.1 | Trace two code paths to the same required behavior → a faithful check must accept both. |
-| 3.2 | Follow the path that misses the requirement → reject the violation while preserving both valid paths. |
-| 4.0 | Inspect the gold exception → type and message can both be observed. |
-| 4.1 | Change only the message → a check copying it would reject a permitted outcome. |
-| 4.2 | Narrow the assertion to the type → both valid messages pass. |
-| 4.3 | Connect the decision to prior test-generation work → detection alone hides the false alarm. |
-| 5.0 | Survey inputs, agent and harness → one deliverable with two parts. |
-| 5.1 | Inspect the reference → the agent receives no correctness label. |
-| 5.2 | Inspect build_cases → concrete arguments including 0. |
-| 5.3 | Inspect check_case → the rule decides whether TypeError is required. |
-| 5.4 | Restore the whole path → another input uses the same check. |
-| 6.0 | Three implementation rows → establish which verdicts are required. |
-| 6.1 | Test the violating version → define detection. |
-| 6.2 | Inspect the alternative → a false alarm defeats faithfulness. |
-| 6.3 | Correct the check → all required decisions hold on a single task. |
+| 3.0 | Give the coding agent a written rule, repository and one unverified implementation. |
+| 3.1 | Follow the scenario branch to 0. Exercise code that existing calls skip. |
+| 3.2 | Follow the check branch to TypeError. Keep both jobs visible. |
+| 4.0 | Recap the missing input and the gap in exploration. |
+| 4.1 | Compare original and violating versions. Both the narrow check and a wording check can detect the bug. |
+| 4.2 | Add a hypothetical alternative. The extra requirement produces a false alarm. |
+| 4.3 | Narrow the assertion and keep both validation challenges in view. |
+| 5.0 | Define SpecGuardBench and show what one task requires, its scale and the two outputs. |
+| 5.1 | Inspect the reference. The agent receives no correctness label. |
+| 5.2 | Inspect build_cases. The actual submission generates 0. |
+| 5.3 | Feed 0 into check_case. The rule determines the required exception. |
+| 5.4 | Restore the harness and apply its check to 2.5. |
+| 6.0 | Separate the reference shown to the agent from the versions used to score it. |
+| 6.1 | Reject the violation to establish detection. |
+| 6.2 | Accept gold and valid alternatives, establishing faithfulness on this task. |
+| 6.3 | Compare detection with faithfulness on all 291 tasks and ask where valid alternatives come from. |
 | 7.0 | Split features in 13 Python repositories → independently testable rules. |
 | 7.1 | Inject one violation → original tests still pass, witness diverges. |
 | 7.2 | Check neighboring rules → a violation for one can serve as an alternative for another. |
@@ -124,6 +142,8 @@ Each row lists the spoken cue, visible action and result. The object named first
 
 ## H. Review
 
+Read decisions as correct rejections or false rejections. The same check can do both. Never label either decision with an unexplained check or cross.
+
 ### H1. What the first reading changed
 
 This section takes precedence over the initial shot plan. A reader could see all eight rates but could not reconstruct the denominator of the failure plot. The figure source restricts panel (a) to failures with runnable harnesses. Panel (b) uses compatible replays of missed violations. Keep the Astropy replay between them. The gold-reference subset on page 11 has 100 tasks. The budget check on page 12 returns to all 291.
@@ -133,6 +153,6 @@ The first chart transition let moving marks align with unrelated rows. The final
 ### H2. Acceptance checks
 
 - **Evidence.** Check the full-set ranges and retry counts with the derivation script. The largest main-experiment score of 62.9% corresponds to 183 tasks. The 66.7% after selective retries belongs to a different condition. The eight named categories plus two unclassified tasks total 291.
-- **Layout.** Inspect all 52 resting states and the dark final frames. The bottom 12% stays clear. The narration introduces the hypothetical messages and histogram inputs. The warm canvas and semantic palette adapt to the viewer’s appearance.
+- **Layout.** Inspect all resting states and the dark final frames. The bottom 12% stays clear. The narration introduces the hypothetical messages and histogram inputs. The warm canvas and semantic palette adapt to the viewer’s appearance.
 - **Runtime.** Inspect direct start, midpoint and end frames. Check backward arrival separately, with a direct hold for the last frame of the last page. Replay the table, chart and witness transitions with arrow keys at desktop and narrow widths. The talk is speaker-controlled and contains English notes.
 - **Explanation.** A second reader followed the detection gap, the switch to compatible replays and the two ablations from the images and script. The failure figure explicitly labels the persistent category as checks that accept the violation. The mark on page 10 follows that definition.

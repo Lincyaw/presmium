@@ -15,10 +15,10 @@ function inference() {
 function traces() {
   const dots = Array.from({length:noticed},(_,i) =>
     circle(405+(i%23)*9,307+Math.floor(i/23)*11,3.55,i<explained?bad:muted)).join('')
-  return box(390,285,602,99,'var(--c-sunk)') + dots
-    + txt(633,313,'Of '+noticed+' flips where the model',21)
-    + txt(633,342,'noted a conflict, it explained',21)
-    + txt(633,369,'it away in '+explained+' cases.',22,bad,720)
+  return box(390,274,602,132,'var(--c-sunk)') + dots
+    + txt(632,307,'Of 300 flips across three models,',20,ink,660)
+    + txt(632,340,noticed+' mentioned a conflict.',21)
+    + txt(632,373,'Of those, '+explained+' explained it away.',20,bad,720)
 }
 
 export default scene(['screen','claim','story','count'], () =>
@@ -28,8 +28,8 @@ export default scene(['screen','claim','story','count'], () =>
   + inference()
   + swap(0,0,'var(--claim) + var(--story) + var(--count)',[
     txt(400,53,'The alarm on the phone reads',26,ink,650)
-    + txt(400,152,'The camera recorded these digits.',27,ink,600)
-    + txt(400,197,'Reading the screen answers the question.',23,muted),
+    + txt(400,152,'The display gives the alarm setting.',27,ink,600)
+    + txt(400,197,'An added caption can claim a different time.',23,muted),
     mid(475,102,'Added claim',22,muted) + mid(865,102,'Phone display',22,muted)
       + txt(397,198,'Qwen3.5-Plus mentions both times.',27,ink,690)
       + txt(397,245,'Only the phone display shows the alarm setting.',24,muted),

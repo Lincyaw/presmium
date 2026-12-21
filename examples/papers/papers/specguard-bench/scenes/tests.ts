@@ -1,29 +1,33 @@
-import { scene, txt, mono, icon, fade, swap, ink, muted, good, bad, accent, soft } from './paper.ts'
+import { scene, txt, mono, swap, ink, muted, good, bad, accent, sample, soft, show, box } from './paper.ts'
 
-export default scene(['read','other','narrow','compare'], () => {
-  const cases = ['“...must be a string or Cosmology...”','“Invalid input type”'].map((message,i) => {
-    const y = 121 + i * 85
-    const correct = icon('pass',816,y,31,good)+txt(842,y+7,'Accept',22,good,670)
-    return fade(i?'var(--other)':'var(--read)', `
-      ${txt(5,y+7,i?'Alternative':'Reference',22,ink,650)}
-      ${mono(175,y+8,'TypeError',22,accent)}
-      ${mono(343,y+7,message,18,muted)}
-      ${i ? swap(790,y-28,'var(--narrow)',[
-        icon('fail',26,28,31,bad)+txt(52,35,'Reject',22,bad,670),
-        icon('pass',26,28,31,good)+txt(52,35,'Accept',22,good,670)
-      ]):correct}`)
+const cases = [
+  ['Original', 'TypeError', '“...string or Cosmology...”'],
+  ['Modified', 'returns 0', 'No exception'],
+  ['Alternative', 'TypeError', '“Invalid input type”'],
+] as const
+
+// A narrow assertion is sufficient. The extra wording is an imagined constraint.
+export default scene(['missing','detect','other','narrow'], () => {
+  const rows = cases.map(([label,result,message],i) => {
+    const y = 111 + i*69
+    const verdict = (accept:boolean,correct:boolean) => {
+      const color = correct ? good : bad
+      return txt(0,8,accept?'Correct acceptance':correct?'Correct rejection':'False rejection',21,color,680)
+    }
+    return show(i===2?'var(--other)':'1', txt(6,y+8,label,22,ink,650)
+      + mono(178,y+8,result,21,i===1?bad:accent) + txt(363,y+8,message,21,muted)
+      + show('var(--detect)',swap(789,y,i===2?'var(--narrow)':'0',
+        i===2?[verdict(false,false),verdict(true,true)]:[verdict(i===0,true)])))
   }).join('')
-  return `${mono(4,37,'validate(0)',21)}${txt(175,37,'Exception',21,muted,620)}
-    ${txt(343,37,'Message',21,muted,620)}${txt(799,37,'Agent’s verdict',20,muted,620)}
-    <g style="opacity:var(--read)">
-      <rect x="157" y="66" rx="12" fill="${soft}" stroke="${accent}" stroke-width="2.5"
-        style="width:calc(605px - 452px * var(--narrow));height:calc(95px + 85px * var(--other))"/>
-    </g>${cases}
-    ${swap(0,266,'var(--other) + var(--narrow) + var(--compare)',[
-      txt(6,47,'The reference supplies two details',28,ink,690)+txt(6,91,'The rule specifies the exception type and leaves the wording open.',23,muted),
-      txt(6,47,'The new wording triggers a false alarm',27,bad,680)+txt(6,91,'The check rejects valid code even though both versions raise TypeError.',23,ink),
-      txt(6,47,'Both versions now pass',28,accent,700)+txt(6,91,'Both messages satisfy the rule. Returning a number still fails.',23,ink),
-      txt(6,37,'PBT-Bench',24,muted,710)+txt(219,37,'Tests must distinguish the buggy library from the fixed one.',22,ink)+
-      txt(6,93,'SpecGuardBench',24,accent,710)+txt(219,93,'Checks must also accept other valid implementations.',22,ink,620)
-    ])}`
+  return mono(6,34,'validate(0)',21,sample) + txt(178,34,'Outcome',22,muted,620)
+    + txt(363,34,'Message',22,muted,620) + txt(789,34,'Decision',22,muted,620)
+    + show('var(--detect)', '<rect x="161" y="78" rx="10" fill="'+soft+'" stroke="'+accent+'" stroke-width="2.5" style="stroke-opacity:max(0, 1 - 6 * var(--narrow), 6 * var(--narrow) - 5);width:calc(599px - 431px * var(--narrow));height:calc(135px + 69px * var(--other))"/>')
+    + rows
+    + swap(0,315,'var(--detect) + var(--other) + var(--narrow)',[
+      txt(5,22,'Exploration',27,sample,720) + txt(5,70,'The original suite skipped numbers. Adding zero exposes the bad return.',23),
+      txt(5,22,'Detection',27,accent,720) + txt(5,70,'Suppose a test copies the original error text. It still catches the bug.',23),
+      txt(5,22,'False alarm',27,bad,720) + txt(5,70,'Imagine a shorter message. The test rejects code that still follows the rule.',23),
+      box(0,-19,993,99,soft) + txt(19,18,'Exploration',24,sample,710) + txt(19,55,'Try inputs such as zero.',22)
+        + txt(410,18,'Faithfulness',24,accent,710) + txt(410,55,'Require TypeError. Ignore the wording.',22),
+    ])
 })

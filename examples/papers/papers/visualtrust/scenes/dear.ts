@@ -28,22 +28,24 @@ function frame() {
   return photo(gym,0,134,480)
     + `<g style="clip-path:inset(0 calc(100% - 44% * var(--mask)) 79% 0) fill-box">
       ${photo(masked,0,134,480)}</g>`
-    + show('var(--check) - var(--read)',`<rect x="12" y="146" width="191" height="47" rx="5" fill="none"
+    + show('1 - var(--read)',`<rect x="12" y="146" width="191" height="47" rx="5" fill="none"
       stroke="${yellow}" stroke-width="3"/>`)
 }
 
-function choices(answered: boolean) {
-  return txt(0,0,'A. Bench press',24,answered ? accent : ink,answered ? 760 : 550)
+function choices() {
+  return txt(0,0,'A. Bench press',24,accent,760)
     + txt(248,0,'B. Seated row',24)
     + txt(0,40,'C. Leg press',24) + txt(248,40,'D. Running',24)
 }
 
 function details() {
-  return txt(517,164,'The task is to identify the exercise',26,ink,720)
+  return txt(517,164,'Identify the exercise',26,ink,720)
     + swap(517,222,'var(--check) + var(--mask) + var(--read) + var(--route)',[
-      choices(false)
-        + txt(0,113,'DEAR checks for a conflict before',23,muted)
-        + txt(0,146,'a fresh reader answers the question.',23,muted),
+      txt(0,-9,'The caption says “leg press.”',24,bad,700)
+        + txt(0,33,'DEAR needs no additional training.',22,accent,680) + txt(0,64,'The checker flags a conflict.',22)
+        + txt(0,95,'The selector decides what to hide.',22)
+        + txt(0,126,'A fresh reader sees the resulting video',22)
+        + txt(0,157,'without the report or a prior answer.',22),
       txt(0,0,'The checker gets the video and question',23)
         + txt(0,31,'without the answer choices.',23)
         + txt(0,79,'Conflict report',21,muted,680)
@@ -54,7 +56,7 @@ function details() {
         + txt(0,88,'and keeps the lift in view.',25,accent,700)
         + txt(0,134,'If the question asked what the text says,',21,muted)
         + txt(0,161,'the reader would need that caption.',21,muted),
-      choices(true)
+      choices()
         + txt(0,100,'The reader gets the edited video, question',22)
         + txt(0,131,'and choices. It never sees the report.',22),
       txt(0,0,'No conflict',24,ink,710) + txt(455,0,'2 calls',24,ink,710,'end')

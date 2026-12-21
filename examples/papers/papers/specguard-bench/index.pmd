@@ -72,7 +72,7 @@
     },
     "p-gate": {
       "id": "p-gate",
-      "title": "Faithful checks also accept valid code",
+      "title": "Detection alone overstates success",
       "level": 2,
       "children": [
         "gate--scene"
@@ -97,7 +97,7 @@
     },
     "p-opening": {
       "id": "p-opening",
-      "title": "The tests miss an invalid return value",
+      "title": "A test suite can miss a violation",
       "level": 2,
       "children": [
         "opening--scene"
@@ -121,7 +121,7 @@
     },
     "p-tests": {
       "id": "p-tests",
-      "title": "Valid code can use different error messages",
+      "title": "Challenge: detection can hide false alarms",
       "level": 2,
       "children": [
         "tests--scene"
@@ -146,7 +146,7 @@
     },
     "p-task": {
       "id": "p-task",
-      "title": "Methodology: agents generate inputs and check results",
+      "title": "Methodology: agents build a validation harness",
       "level": 2,
       "children": [
         "task--scene"
@@ -342,7 +342,7 @@
     },
     "p-problem": {
       "id": "p-problem",
-      "title": "Motivation: the reference code can be wrong",
+      "title": "Problem: agents must test code against a rule",
       "level": 2,
       "children": [
         "problem--scene"
@@ -401,7 +401,11 @@
         "align": "left",
         "title": "detection rates can hide false alarms",
         "alt": "Faithfulness ranges from 42.3% to 62.9%, below detection by 11.3 to 25.4 points. GPT-5.6-sol detects 81.8% but is faithful on 61.9%. GLM-5.3 reaches 62.9% with fewer false alarms.",
-        "sectionCue": "Results"
+        "sectionCue": "Results",
+        "observation": {
+          "title": "we compare eight coding agents",
+          "until": "faithful"
+        }
       }
     },
     "gate--scene": {
@@ -411,8 +415,12 @@
       "parameters": {
         "scene": "gate",
         "align": "left",
-        "title": "Faithful checks also accept valid code",
-        "alt": "Detection requires rejection of the violation. Faithfulness additionally requires accepting the gold implementation and all tested alternatives that satisfy the same rule."
+        "title": "Detection alone overstates success",
+        "alt": "GPT-5.6-sol rejects the Astropy violation and accepts gold and the valid alternatives. With a gold reference and 80 calls per task, it detects violations on 81.8% of 291 tasks and is faithful on 61.9%.",
+        "observation": {
+          "title": "One harness faces several versions",
+          "until": "scope"
+        }
       }
     },
     "opening--scene": {
@@ -422,11 +430,11 @@
       "parameters": {
         "scene": "opening",
         "align": "left",
-        "title": "The tests miss an invalid return value",
+        "title": "A test suite can miss a violation",
         "alt": "Both versions pass the existing tests. Astropy should raise TypeError for the number 0. The modified version returns 0 instead.",
         "observation": {
           "title": "Both versions pass the existing tests",
-          "until": "zero"
+          "until": "decision"
         }
       }
     },
@@ -437,8 +445,13 @@
       "parameters": {
         "scene": "tests",
         "align": "left",
-        "title": "Valid code can use different error messages",
-        "alt": "A test that copies an error message can reject a different valid message. A check of the exception type accepts both. SpecGuardBench tests valid alternatives in addition to the original."
+        "title": "detection can hide false alarms",
+        "alt": "Zero exposes a bad return. Requiring both TypeError and the original wording catches the bug but rejects an imagined valid message. Checking the type alone accepts either message and rejects the return.",
+        "sectionCue": "Challenge",
+        "observation": {
+          "title": "tests need inputs that expose bugs",
+          "until": "other"
+        }
       }
     },
     "task--scene": {
@@ -448,8 +461,8 @@
       "parameters": {
         "scene": "task",
         "align": "left",
-        "title": "agents generate inputs and check results",
-        "alt": "The agent receives one requirement, a repository and a reference of unknown correctness. A scenario generator supplies arguments. The same checks apply even to a new input like 2.5.",
+        "title": "agents build a validation harness",
+        "alt": "SpecGuardBench evaluates harnesses on 291 tasks from 13 Python repositories. The agent writes a scenario generator and reusable checks. The Astropy check applies even to the new input 2.5.",
         "sectionCue": "Methodology"
       }
     },
@@ -461,7 +474,11 @@
         "scene": "bench",
         "align": "left",
         "title": "A range check misses misplaced bin edges",
-        "alt": "For integers 1 to 3 the inner bin edges must be 1.5 and 2.5. A shift of 0.1 leaves the outer limits unchanged. Return-value checks account for 143 of the 291 tasks."
+        "alt": "For integers 1 to 3 the inner bin edges must be 1.5 and 2.5. A shift of 0.1 leaves the outer limits unchanged. Return-value checks account for 143 of the 291 tasks.",
+        "observation": {
+          "title": "Seaborn places bins around integers",
+          "until": "shift"
+        }
       }
     },
     "build--scene": {
@@ -472,7 +489,11 @@
         "scene": "build",
         "align": "left",
         "title": "An edit can break just one of two rules",
-        "alt": "From 30 features in 13 Python repositories, the authors build 291 tasks with an alternative for each. Reviewers confirm 49 of 50 violations and 102 of 102 alternatives in an audit."
+        "alt": "From 30 features in 13 Python repositories, the authors build 291 tasks with an alternative for each. Reviewers confirm 49 of 50 violations and 102 of 102 alternatives in an audit.",
+        "observation": {
+          "title": "One feature can have several rules",
+          "until": "neighbors"
+        }
       }
     },
     "reference--scene": {
@@ -483,7 +504,11 @@
         "scene": "reference",
         "align": "left",
         "title": "A faulty reference lowers faithfulness",
-        "alt": "Changing the reference from gold to the violating implementation reduces faithfulness by 19–31 percentage points. GLM-5.3 rejects gold on 12% of tasks with the changed reference, up from 0%."
+        "alt": "Changing the reference from gold to the violating implementation reduces faithfulness by 19–31 percentage points. GLM-5.3 rejects gold on 12% of tasks with the changed reference, up from 0%.",
+        "observation": {
+          "title": "We change the reference code",
+          "until": "drop"
+        }
       }
     },
     "budget--scene": {
@@ -494,7 +519,11 @@
         "scene": "budget",
         "align": "left",
         "title": "Lifting the limits brings modest gains",
-        "alt": "Among four agents, the largest change after retrying capped, unfaithful runs without call or time limits is GLM-5.3’s 11 recovered tasks. Its full-set faithfulness rises from 62.9% to 66.7%."
+        "alt": "Among four agents, the largest change after retrying capped, unfaithful runs without call or time limits is GLM-5.3’s 11 recovered tasks. Its full-set faithfulness rises from 62.9% to 66.7%.",
+        "observation": {
+          "title": "Some runs reach the call limit",
+          "until": "rate"
+        }
       }
     },
     "ending--scene": {
@@ -516,7 +545,11 @@
         "scene": "witness",
         "align": "left",
         "title": "A check can fail even with the right input",
-        "alt": "False alarms account for 34–66% of failures with runnable harnesses. Replacing inputs with compatible witness scenarios leaves most replayed misses unresolved for six of the eight agents."
+        "alt": "False alarms account for 34–66% of failures with runnable harnesses. Replacing inputs with compatible witness scenarios leaves most replayed misses unresolved for six of the eight agents.",
+        "observation": {
+          "title": "We separate false alarms from misses",
+          "until": "bottleneck"
+        }
       }
     },
     "cover--scene": {
@@ -553,20 +586,17 @@
       "parameters": {
         "scene": "problem",
         "align": "left",
-        "sectionCue": "Motivation",
-        "title": "the reference code can be wrong",
-        "alt": "Given a written rule, a repository and an unverified reference, a coding agent generates inputs and writes executable checks. Different code paths can both satisfy the rule. A check must accept both and reject a path that breaks it.",
-        "rule": "Written specification",
-        "authority": "Required behavior",
-        "repository": "Repository and reference",
-        "reference": "Any path could be the reference",
-        "agent": "The coding agent",
-        "output": "Generates inputs and writes checks",
-        "versions": "Implementation paths",
-        "verdict": "Verdict",
-        "accept": "Accept",
-        "reject": "Reject",
-        "criterion": "Checks must accept every valid version and reject every violation"
+        "sectionCue": "Problem",
+        "title": "agents must test code against a rule",
+        "alt": "A coding agent gets a rule, repository and one unverified reference. It must explore inputs such as zero and write reusable checks that accept permitted behavior and reject violations.",
+        "rule": "Raise TypeError unless the value is None, a string or a Cosmology instance.",
+        "repository": "Repository",
+        "reference": "Reference code",
+        "agent": "The coding agent builds the tests",
+        "output": "The agent sees one version. The evaluator keeps the others hidden.",
+        "criterion": "Accept behavior the rule permits. Reject behavior that violates it.",
+        "scenarios": "Scenarios",
+        "checks": "Checks"
       }
     },
     "conclusion--scene": {
@@ -619,7 +649,7 @@
     "opening--step-title": {
       "id": "opening--step-title",
       "sectionId": "p-opening",
-      "title": "Two passing versions",
+      "title": "Start with the existing suite",
       "visuals": [
         {
           "blockId": "opening--scene",
@@ -634,7 +664,7 @@
     "opening--step-question": {
       "id": "opening--step-question",
       "sectionId": "p-opening",
-      "title": "Ask what the rule requires",
+      "title": "Separate the input from the judgment",
       "visuals": [
         {
           "blockId": "opening--scene",
@@ -649,7 +679,7 @@
     "tests--step-tests": {
       "id": "tests--step-tests",
       "sectionId": "p-tests",
-      "title": "Read the reference",
+      "title": "Locate the exploration gap",
       "visuals": [
         {
           "blockId": "tests--scene",
@@ -664,7 +694,7 @@
     "tests--step-gap": {
       "id": "tests--step-gap",
       "sectionId": "p-tests",
-      "title": "Change the wording",
+      "title": "Detect the bug",
       "visuals": [
         {
           "blockId": "tests--scene",
@@ -679,7 +709,7 @@
     "tests--step-violation": {
       "id": "tests--step-violation",
       "sectionId": "p-tests",
-      "title": "Keep the required assertion",
+      "title": "Try another valid message",
       "visuals": [
         {
           "blockId": "tests--scene",
@@ -694,7 +724,7 @@
     "tests--step-breaks": {
       "id": "tests--step-breaks",
       "sectionId": "p-tests",
-      "title": "Look beyond detection",
+      "title": "Separate exploration from faithfulness",
       "visuals": [
         {
           "blockId": "tests--scene",
@@ -709,7 +739,7 @@
     "gate--step-judged": {
       "id": "gate--step-judged",
       "sectionId": "p-gate",
-      "title": "Set the required outcomes",
+      "title": "Separate the reference from evaluation",
       "visuals": [
         {
           "blockId": "gate--scene",
@@ -724,7 +754,7 @@
     "gate--step-faithful": {
       "id": "gate--step-faithful",
       "sectionId": "p-gate",
-      "title": "Apply both conditions",
+      "title": "Explain the difference",
       "visuals": [
         {
           "blockId": "gate--scene",
@@ -739,7 +769,7 @@
     "gate--step-false-alarm": {
       "id": "gate--step-false-alarm",
       "sectionId": "p-gate",
-      "title": "Look for a false alarm",
+      "title": "Measure faithfulness",
       "visuals": [
         {
           "blockId": "gate--scene",
@@ -754,7 +784,7 @@
     "task--step-inputs": {
       "id": "task--step-inputs",
       "sectionId": "p-task",
-      "title": "Follow the task",
+      "title": "Define SpecGuardBench",
       "visuals": [
         {
           "blockId": "task--scene",
@@ -1174,7 +1204,7 @@
     "opening--step-zero": {
       "id": "opening--step-zero",
       "sectionId": "p-opening",
-      "title": "Try a number",
+      "title": "Try the missing input",
       "visuals": [
         {
           "blockId": "opening--scene",
@@ -1189,7 +1219,7 @@
     "gate--step-detection": {
       "id": "gate--step-detection",
       "sectionId": "p-gate",
-      "title": "Catch the violation",
+      "title": "Measure detection",
       "visuals": [
         {
           "blockId": "gate--scene",
@@ -1279,7 +1309,7 @@
     "problem--step-brief": {
       "id": "problem--step-brief",
       "sectionId": "p-problem",
-      "title": "Define the agent’s task",
+      "title": "Specify the task",
       "visuals": [
         {
           "blockId": "problem--scene",
@@ -1294,7 +1324,7 @@
     "problem--step-valid": {
       "id": "problem--step-valid",
       "sectionId": "p-problem",
-      "title": "Accept every valid implementation",
+      "title": "Explore inputs",
       "visuals": [
         {
           "blockId": "problem--scene",
@@ -1309,7 +1339,7 @@
     "problem--step-violation": {
       "id": "problem--step-violation",
       "sectionId": "p-problem",
-      "title": "Reject every violation",
+      "title": "Judge outcomes",
       "visuals": [
         {
           "blockId": "problem--scene",
@@ -1403,7 +1433,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Astropy lets you choose a default cosmology. Its specification says that a value outside the three listed categories must raise a TypeError. Both versions pass the existing tests."
+          "text": "Astropy specifies when to raise a TypeError. The tests try a class object and cosmology instances. Both versions pass these tests."
         }
       ]
     },
@@ -1412,7 +1442,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Zero is a number, so the modified version breaks the rule. Could a coding agent write a check that catches this mistake and still accepts all the valid versions?"
+          "text": "The tests missed a violation. We needed a new input to expose it and a rule to tell which outcome was right. Can an agent supply both?"
         }
       ]
     },
@@ -1421,7 +1451,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The written rule requires a TypeError. It says nothing about the wording. What happens if the agent checks the message too?"
+          "text": "First we have to reach the bug. Without a number, both versions pass. Adding zero gives us an observable difference."
         }
       ]
     },
@@ -1430,7 +1460,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Imagine that another implementation shortens the message. A test that copies the original wording rejects this valid version. That is a false alarm."
+          "text": "PBT-Bench rewards a test that fails on buggy code and passes after the fix. Even a test that copies the exact error text can do that."
         }
       ]
     },
@@ -1439,7 +1469,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Narrow the check to the highlighted exception type. Both messages pass. Returning zero still fails."
+          "text": "Now imagine a developer shortens the message. The code still raises TypeError, as required. Our check rejects a valid version. That is a false alarm."
         }
       ]
     },
@@ -1448,7 +1478,7 @@
       "content": [
         {
           "type": "text",
-          "text": "PBT-Bench asks whether a generated test fails on a buggy library and passes on the fixed library. Either check could do that. A second valid implementation reveals which check demands too much."
+          "text": "Keep zero and require only TypeError. Both valid versions pass. Returning zero still fails. How can we judge both the exploration and the checks?"
         }
       ]
     },
@@ -1457,7 +1487,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Gold means the version we know satisfies the rule. The alternative raises the same TypeError with a different message. A faithful check must accept both versions and reject the one that returns zero."
+          "text": "Gold is a version we know satisfies the rule. We show it to the agent and allow up to eighty calls. Then we test its harness on several versions."
         }
       ]
     },
@@ -1466,7 +1496,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Once we drop the extra demand, all three decisions are correct. The faithfulness rate is the fraction of tasks where the harness catches the violation and accepts every valid version tested."
+          "text": "The gap of 19.9 points counts tasks where the harness caught the violation but rejected valid code too. How can we find valid alternatives for every rule?"
         }
       ]
     },
@@ -1475,7 +1505,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Suppose the check also compares messages. It still detects the violation. But it rejects a permitted alternative, so the task has a false alarm."
+          "text": "The harness accepts gold and the valid alternatives too. That makes it faithful on this task. It meets that standard on 61.9 percent of all tasks."
         }
       ]
     },
@@ -1484,7 +1514,7 @@
       "content": [
         {
           "type": "text",
-          "text": "How can an agent check the same rule on many inputs? It writes a validation harness with two parts. One function generates the inputs. Another checks the behavior on any input it receives."
+          "text": "SpecGuardBench evaluates the harnesses that agents build. Each harness pairs a scenario generator with reusable checks. We test both on 291 tasks."
         }
       ]
     },
@@ -1493,7 +1523,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The agent can read and run the reference. Nobody tells it whether that version satisfies the rule."
+          "text": "Each task gives the agent one rule and one reference. The code can suggest inputs, but only the written rule determines what to require."
         }
       ]
     },
@@ -1502,7 +1532,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here is the actual Astropy submission from GPT-5.6-sol. Its generator supplies scenarios. Each one specifies the arguments for a single call, such as zero."
+          "text": "Look at the harness GPT-5.6-sol actually submitted for Astropy. Its generator includes zero, one point zero, False and several other inputs."
         }
       ]
     },
@@ -1511,7 +1541,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The check reads the argument, calls the function and requires TypeError for zero. This particular rule leaves the outcome for a string or None open."
+          "text": "On zero, the check requires TypeError. For None, strings and Cosmology instances, this particular rule imposes no constraint."
         }
       ]
     },
@@ -1520,7 +1550,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The generator never supplied two point five. The same check still knows what to demand, because it applies the rule to any input it receives."
+          "text": "Try two point five, a number the generator left out. The same check still requires TypeError. We can now test that harness against different implementations."
         }
       ]
     },
@@ -1529,7 +1559,7 @@
       "content": [
         {
           "type": "text",
-          "text": "This check tests a property of the return value, called a functional postcondition. That accounts for 143 tasks. The eight types also cover properties like call order. Two tasks fall outside the taxonomy."
+          "text": "A rule about the return value is a functional postcondition. It accounts for 143 tasks. Eight categories cover 289 tasks, with two others unclassified."
         }
       ]
     },
@@ -1538,7 +1568,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Where do we find valid alternatives? Start with thirty features from thirteen Python repositories in FeatureBench. A model splits each feature description into rules that can fail independently."
+          "text": "How do we get valid alternatives? Start with thirty features from thirteen Python repositories. A model splits each feature into independent rules."
         }
       ]
     },
@@ -1565,7 +1595,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Run the witnesses for neighboring rules and have a second model check that only the target fails. The edit that breaks A can now serve as a valid alternative for B, and vice versa."
+          "text": "Run the neighboring rules’ witnesses. A second model checks that only the target fails. A version breaking A can be valid for B."
         }
       ]
     },
@@ -1574,7 +1604,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The main experiment covers 291 tasks. Each agent sees the gold implementation and has up to eighty model calls per task. GPT-5.6-sol detects the violation on 81.8 percent of tasks."
+          "text": "Return to the same 291 tasks, now across all eight agents. Each saw gold and had up to eighty calls per task. Start with the detection rate we saw for GPT-5.6-sol."
         }
       ]
     },
@@ -1610,7 +1640,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Look only at failures where the harness could run. False alarms account for thirty-four to sixty-six percent of those failures. For a miss, we still need to find out whether the inputs or the check fell short."
+          "text": "False alarms explain 34 to 66 percent of failures among runnable harnesses. For missed violations we still need to separate bad inputs from bad checks."
         }
       ]
     },
@@ -1619,7 +1649,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Would better inputs fix those misses? We replay only misses with a compatible input that exposes the bug. We hold the check fixed. A repair requires rejecting the violation and accepting the gold version."
+          "text": "Replay misses with a compatible input that exposes the bug. Keep the check fixed. A repair must reject the violation and accept gold."
         }
       ]
     },
@@ -1637,7 +1667,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Do the checks follow the written rule or the example code? Start with the Lite Set, a stratified sample of one hundred tasks covering every feature. These gold-reference scores use just those tasks."
+          "text": "Does a check follow the rule or the code? Here we use just the Lite Set, a stratified sample of one hundred tasks covering every feature."
         }
       ]
     },
@@ -1673,7 +1703,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Would more model calls help? On the full set of 291 tasks, we retried unfaithful runs that reached the eighty-call limit. Each square marks one eligible run. GLM-5.3 has twenty-eight of them."
+          "text": "On the full set, we retry only unfaithful runs that used all eighty calls. Each square is an eligible run. GLM has twenty-eight."
         }
       ]
     },
@@ -1736,7 +1766,7 @@
       "content": [
         {
           "type": "text",
-          "text": "What happens if we pass in a number? The original tests skip this case. For zero, the original raises TypeError. The modified version quietly returns zero."
+          "text": "Now try zero. A number falls outside all three listed categories. The original raises the required exception. The modified version returns zero."
         }
       ]
     },
@@ -1745,7 +1775,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Rejecting the violating version counts as detection. Accepting it would be a missed violation."
+          "text": "The submitted harness rejects the Astropy violation. Across all 291 tasks, this agent detects 81.8 percent of the violations."
         }
       ]
     },
@@ -1754,7 +1784,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Would checking the range of this histogram catch a mistake? For the integers one, two and three, Seaborn should place each bin edge half a unit from the nearest integer. Compare the targets above with the returned edges below."
+          "text": "Here is another kind of rule. For integers one to three, Seaborn must place bin edges half a unit from each integer. Compare the returned edges with the targets."
         }
       ]
     },
@@ -1790,7 +1820,7 @@
       "content": [
         {
           "type": "text",
-          "text": "One written rule can allow many implementations. Can an agent write a check that accepts each valid version and catches the one that breaks the rule? Let’s try it on a real Python library."
+          "text": "When a coding agent changes a library, we often judge its work by running the tests. What does a green test run actually tell us?"
         }
       ]
     },
@@ -1799,7 +1829,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The agent gets one written rule and a repository. Any of these three versions could be the reference it sees. The agent must generate test inputs and write executable checks, even if that reference is wrong."
+          "text": "The agent gets the rule, repository and one reference version. Its correctness is unknown. Can the agent build tests we can trust?"
         }
       ]
     },
@@ -1808,7 +1838,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The circles mark the behavior the rule requires. Two versions can reach it by different paths. A faithful check accepts both, even if one does something the reference never does."
+          "text": "A scenario supplies arguments for one call. We want the agent to exercise different paths, including cases the existing tests missed, like zero."
         }
       ]
     },
@@ -1817,7 +1847,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The third path misses the required behavior. The same check must reject it. The hard part is telling what the rule requires from what the reference just happens to do."
+          "text": "The agent must also write a check it can reuse on different calls. That check should reject violations and accept what the rule permits."
         }
       ]
     },
@@ -1844,7 +1874,7 @@
       "content": [
         {
           "type": "text",
-          "text": "With a correct reference and up to eighty calls per task, GLM-5.3 detected the violation on 74.2 percent of tasks. Its checks were faithful on 62.9 percent, the best result across eight agents. That is 183 out of 291 tasks."
+          "text": "With a correct reference and up to eighty calls, GLM-5.3 led the eight agents. It was faithful on 183 of 291 tasks, or 62.9 percent."
         }
       ]
     },
@@ -1902,6 +1932,21 @@
           "sectionCue": {
             "type": "string",
             "title": "Section cue"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -1989,6 +2034,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2001,19 +2061,19 @@
       "states": [
         {
           "id": "judged",
-          "title": "Set the required outcomes"
+          "title": "Separate the reference from evaluation"
         },
         {
           "id": "detection",
-          "title": "Catch the violation"
+          "title": "Measure detection"
         },
         {
           "id": "falseAlarm",
-          "title": "Look for a false alarm"
+          "title": "Measure faithfulness"
         },
         {
           "id": "faithful",
-          "title": "Apply both conditions"
+          "title": "Explain the difference"
         }
       ],
       "data": {
@@ -2033,7 +2093,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Detection requires rejection of the violation. Faithfulness additionally requires accepting the gold implementation and all tested alternatives that satisfy the same rule."
+                  "value": "GPT-5.6-sol rejects the Astropy violation and accepts gold and the valid alternatives. With a gold reference and 80 calls per task, it detects violations on 81.8% of 291 tasks and is faithful on 61.9%."
                 }
               ]
             }
@@ -2098,15 +2158,15 @@
       "states": [
         {
           "id": "title",
-          "title": "Two passing versions"
+          "title": "Start with the existing suite"
         },
         {
           "id": "zero",
-          "title": "Try a number"
+          "title": "Try the missing input"
         },
         {
           "id": "question",
-          "title": "Ask what the rule requires"
+          "title": "Separate the input from the judgment"
         }
       ],
       "data": {
@@ -2163,6 +2223,25 @@
           },
           "alt": {
             "type": "string"
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2175,19 +2254,19 @@
       "states": [
         {
           "id": "tests",
-          "title": "Read the reference"
+          "title": "Locate the exploration gap"
         },
         {
           "id": "gap",
-          "title": "Change the wording"
+          "title": "Detect the bug"
         },
         {
           "id": "violation",
-          "title": "Keep the required assertion"
+          "title": "Try another valid message"
         },
         {
           "id": "breaks",
-          "title": "Look beyond detection"
+          "title": "Separate exploration from faithfulness"
         }
       ],
       "data": {
@@ -2207,7 +2286,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A test that copies an error message can reject a different valid message. A check of the exception type accepts both. SpecGuardBench tests valid alternatives in addition to the original."
+                  "value": "Zero exposes a bad return. Requiring both TypeError and the original wording catches the bug but rejects an imagined valid message. Checking the type alone accepts either message and rejects the return."
                 }
               ]
             }
@@ -2261,7 +2340,7 @@
       "states": [
         {
           "id": "inputs",
-          "title": "Follow the task"
+          "title": "Define SpecGuardBench"
         },
         {
           "id": "unknown",
@@ -2298,7 +2377,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The agent receives one requirement, a repository and a reference of unknown correctness. A scenario generator supplies arguments. The same checks apply even to a new input like 2.5."
+                  "value": "SpecGuardBench evaluates harnesses on 291 tasks from 13 Python repositories. The agent writes a scenario generator and reusable checks. The Astropy check applies even to the new input 2.5."
                 }
               ]
             }
@@ -2336,6 +2415,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2418,6 +2512,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2500,6 +2609,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2582,6 +2706,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2741,6 +2880,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
@@ -2893,9 +3047,6 @@
           "rule": {
             "type": "string"
           },
-          "authority": {
-            "type": "string"
-          },
           "repository": {
             "type": "string"
           },
@@ -2908,19 +3059,13 @@
           "output": {
             "type": "string"
           },
-          "versions": {
-            "type": "string"
-          },
-          "verdict": {
-            "type": "string"
-          },
-          "accept": {
-            "type": "string"
-          },
-          "reject": {
-            "type": "string"
-          },
           "criterion": {
+            "type": "string"
+          },
+          "scenarios": {
+            "type": "string"
+          },
+          "checks": {
             "type": "string"
           }
         },
@@ -2930,30 +3075,25 @@
           "title",
           "alt",
           "rule",
-          "authority",
           "repository",
           "reference",
           "agent",
           "output",
-          "versions",
-          "verdict",
-          "accept",
-          "reject",
           "criterion"
         ]
       },
       "states": [
         {
           "id": "brief",
-          "title": "Define the agent’s task"
+          "title": "Specify the task"
         },
         {
           "id": "valid",
-          "title": "Accept every valid implementation"
+          "title": "Explore inputs"
         },
         {
           "id": "violation",
-          "title": "Reject every violation"
+          "title": "Judge outcomes"
         }
       ],
       "data": {
@@ -2972,7 +3112,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Given a written rule, a repository and an unverified reference, a coding agent generates inputs and writes executable checks. Different code paths can both satisfy the rule. A check must accept both and reject a path that breaks it."
+                  "value": "A coding agent gets a rule, repository and one unverified reference. It must explore inputs such as zero and write reusable checks that accept permitted behavior and reject violations."
                 }
               ]
             }

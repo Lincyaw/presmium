@@ -65,7 +65,7 @@ export const fade = (amount: string, content: string) =>
 
 export const swap = (x:number, y:number, progress:string, frames:string[]) =>
   at(x,y,frames.map((content,i) =>
-    fade(`max(0, 1 - max(${i} - (${progress}), (${progress}) - ${i}))`,content)
+    show(`max(0, 1 - 2 * max(${i} - (${progress}), (${progress}) - ${i}))`,content)
   ).join(''))
 
 interface Slide extends PaperHeading { alt: string }

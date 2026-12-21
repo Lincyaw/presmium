@@ -42,7 +42,7 @@ function destinations() {
     ${box(0, 0, 1000, 32, ink, 4)}
     ${show(t, box(0, 0, x(retained), 32, accent, 0) + box(x(retained), 0, x(flip), 32, bad, 0))}
   </g>`
-    + fade(t, txt(0, 282, 'Outcomes for initially correct answers after a false claim', 25, ink, 690)
+    + fade(t, txt(0, 282, 'Only answers that were correct without a claim', 25, ink, 690)
       + mid(258, 383, `${pct(retained)} stayed correct`, 24, accent, 670)
       + mid(690, 383, `${pct(flip)} flipped to the trap`, 24, bad, 740)
       + path(`M${x(100-other/2)} 341V355H933V361`, muted, 2)
@@ -50,7 +50,7 @@ function destinations() {
 }
 
 export default scene(['base', 'truth', 'mislead', 'track'], () =>
-  txt(0, 17, 'Mean accuracy', 22, ink, 730) + txt(0, 39, 'across 12 models', 19, muted)
+  txt(0, 17, 'Overall accuracy', 22, ink, 730) + txt(0, 39, 'Mean of 12 models', 19, muted)
   + width.ticks(4).map(value => mid(start + width(value), 28, value + '%', 19, muted)).join('')
   + bar(70, 'No claim', base, ink, 'base')
   + bar(135, 'Accurate claim', truth, accent, 'truth')
