@@ -2,6 +2,8 @@ import { escape } from './frame.ts'
 
 export interface PaperHeading {
   title: string
+  /** A short inline cue at a change of topic, supplied without punctuation. */
+  sectionCue?: string
   intro?: string
   observation?: { title: string, until: string }
   align?: 'left' | 'center' | 'split'
@@ -25,6 +27,11 @@ export const PAPER_HEADER_CSS = `
     letter-spacing:-.032em; text-wrap:balance;
   }
   .paper-header strong span { grid-area:1 / 1; }
+  .paper-header strong:has(.paper-header__cue) {
+    grid-template-columns:auto 1fr; column-gap:.22em; font-size:3.24cqw;
+  }
+  .paper-header__cue { grid-area:1 / 1; color:var(--c-accent); font-weight:inherit; }
+  .paper-header strong .paper-header__cue ~ span { grid-column:2; }
   .paper-header__observation { opacity:max(0, 1 - 2 * var(--reveal)); }
   .paper-header__claim { opacity:max(0, 2 * var(--reveal) - 1); }
   .paper-header__intro {
@@ -47,11 +54,15 @@ export function paperHeader(venue: string) {
     const { title, observation, align = 'left' } = heading
     const intro = heading.intro?.trim()
     const layout = align === 'split' && !intro ? 'left' : align
-    let headline = `<strong>${escape(title)}</strong>`
+    const cue = heading.sectionCue?.trim()
+    const prefix = cue ? `<b class="paper-header__cue">${escape(cue)}:</b> ` : ''
+    let headline = cue
+      ? `<strong>${prefix}<span>${escape(title)}</span></strong>`
+      : `<strong>${escape(title)}</strong>`
     if (observation) {
       // Reuse the evidence step's scalar, including when seeking backwards.
       if (!stops.includes(observation.until)) throw new Error(`Unknown evidence step for ${title}`)
-      headline = `<strong style="--reveal:var(--${observation.until})">
+      headline = `<strong style="--reveal:var(--${observation.until})">${prefix}
         <span class="paper-header__observation" aria-hidden="true">${escape(observation.title)}</span>
         <span class="paper-header__claim">${escape(title)}</span>
       </strong>`

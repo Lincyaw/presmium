@@ -116,7 +116,7 @@
     },
     "p-matrix": {
       "id": "p-matrix",
-      "title": "CodeLift groups matching outcomes",
+      "title": "Methodology: CodeLift groups matching outcomes",
       "level": 2,
       "children": [
         "matrix--scene"
@@ -243,7 +243,7 @@
     },
     "p-results": {
       "id": "p-results",
-      "title": "CodeLift leads at every attempt budget",
+      "title": "Results: CodeLift leads at every attempt budget",
       "level": 2,
       "children": [
         "results--scene"
@@ -295,7 +295,7 @@
     },
     "p-problem": {
       "id": "p-problem",
-      "title": "Training needs a reward for partial progress",
+      "title": "Motivation: training needs a reward for partial progress",
       "level": 2,
       "children": [
         "problem--scene"
@@ -378,7 +378,8 @@
         "scene": "matrix",
         "align": "left",
         "title": "CodeLift groups matching outcomes",
-        "alt": "Five sample patches produce four distinct rows. Six tests produce five distinct columns. The groups reject 3, 3, 0, 2 and 2 patch groups. Patch 5 earns 0.3 plus 0.2 plus 0.2 for a score of 0.7."
+        "alt": "Five sample patches produce four distinct rows. Six tests produce five distinct columns. The groups reject 3, 3, 0, 2 and 2 patch groups. Patch 5 earns 0.3 plus 0.2 plus 0.2 for a score of 0.7.",
+        "sectionCue": "Methodology"
       }
     },
     "ranking--scene": {
@@ -441,7 +442,8 @@
         "scene": "results",
         "align": "left",
         "title": "CodeLift leads at every attempt budget",
-        "alt": "On 500 Verified issues, CodeLift moves pass@1 from 34.63% under Binary to 38.30%. On 266 Python Pro issues, the corresponding change is from 16.54% to 20.16%. CodeLift also exceeds PR-Process at each of the four budgets."
+        "alt": "On 500 Verified issues, CodeLift moves pass@1 from 34.63% under Binary to 38.30%. On 266 Python Pro issues, the corresponding change is from 16.54% to 20.16%. CodeLift also exceeds PR-Process at each of the four budgets.",
+        "sectionCue": "Results"
       }
     },
     "ending--scene": {
@@ -466,7 +468,7 @@
       "parameters": {
         "scene": "problem",
         "align": "left",
-        "title": "Training needs a reward for partial progress",
+        "title": "training needs a reward for partial progress",
         "alt": "A coding agent receives a repository and an issue, edits the code and submits a patch. Success requires passing every hidden test. During training the agent also needs credit for useful edits within incomplete attempts.",
         "goal": "Train a coding agent to maximize the chance of passing every required test.",
         "stages": [
@@ -480,7 +482,8 @@
         "failed": "Any test fails",
         "feedback": "Credit during training",
         "patchCredit": "Rank incomplete patches by progress.",
-        "editCredit": "Credit useful edits even after a regression."
+        "editCredit": "Credit useful edits even after a regression.",
+        "sectionCue": "Motivation"
       }
     }
   },
@@ -1855,6 +1858,10 @@
           },
           "alt": {
             "type": "string"
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
           }
         },
         "required": [
@@ -2280,6 +2287,10 @@
           },
           "alt": {
             "type": "string"
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
           }
         },
         "required": [
@@ -2488,6 +2499,10 @@
           },
           "editCredit": {
             "type": "string"
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
           }
         },
         "required": [

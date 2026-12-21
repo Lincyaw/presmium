@@ -27,6 +27,12 @@ After a concrete example, a short opening or a description of current practice, 
 
 [CodeLift](../papers/codelift/scenes/problem.ts) connects the pandas example to the general training objective. An agent edits a repository to resolve an issue. A complete patch must pass all required tests. The diagram sends the test outcomes back to the edits to show where the learning signal is needed. The following slides investigate why counting passed tests can mislead training.
 
+## Mark a change in the argument
+
+Use an occasional inline prefix when a reader needs help recognizing a transition. CodeLift moves from a pandas example to “Motivation: training needs a reward for partial progress”. The subsequent distribution slide goes straight to its claim. Later, a method cue introduces the grouping rule and a results cue opens the benchmark comparison. Leave most titles plain.
+
+In [the shared header](../kit/paper-header.ts), pass `sectionCue: 'Motivation'` and `title: 'training needs a reward for partial progress'`. The cue stays fixed while the title changes. Check the title on one line alongside the venue. Remove the cue if the heading already makes the change clear.
+
 ## Decide what each click should reveal
 
 A first frame should already pose a question. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.

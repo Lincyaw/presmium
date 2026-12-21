@@ -47,6 +47,8 @@ Patch means the edits an agent would submit. A rollout is one attempt at an issu
 | 10 | budgets | Read one attempt, raise the budget, switch benchmarks, then return to one attempt | The gains persist across all four budgets |
 | 11 | increments | Follow each benchmark from binary to balancing to slicing, bring back the two examples | Close with scope and the two design decisions |
 
+Use inline cues only at three changes of focus. Motivation turns the pandas example into a training problem on page 3. Methodology introduces the outcome matrix on page 5. Results opens the benchmark comparison on page 10. Leave the intervening claims unprefixed.
+
 ## F. Timing and verification
 
 All steps use one reversible 440 ms transition. Shared objects interpolate on the same clock. The page header and scene stay above the bottom 12%. The lower 10% belongs to live captions. Check each rest frame, intermediate operations, backward arrivals, light and dark colors, arithmetic, and a cold read.

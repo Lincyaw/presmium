@@ -29,6 +29,18 @@ In [CodeLift's worked example](#4-reuse-the-closest-example) the two pandas patc
 
 Before continuing, hide the opening example. A reader should still be able to restate what the paper studies, what counts as success, and why the task remains open. Return to this definition when interpreting the experiments.
 
+### Use section cues sparingly
+
+Add a brief academic cue at the start of a title when it helps a reader notice the shift from an opening case to the purpose of the research, from a diagnosis to the method, or from the method to its evaluation. Choose a term that describes the role of that specific slide. Use `Background` for necessary context and `Motivation` for the reason to pursue the work. Keep the cue inline with the claim, at the same baseline and size. An internal colon separates them. Keep the title free of terminal punctuation.
+
+In CodeLift, three turns use these headings.
+
+- Motivation: training needs a reward for partial progress
+- Methodology: CodeLift groups matching outcomes
+- Results: CodeLift leads at every attempt budget
+
+The other pages use plain headings. Do not repeat a prefix down a section or add a prefix on every slide. Keep a cue fixed if the claim changes in place. Check the whole title strip in sequence. Remove any cue that adds no orientation, crowds the venue or forces smaller supporting text. The paper kit accepts an optional `sectionCue` without a colon and a separate `title` for the statement.
+
 ## 2. Design the components before the pages
 
 First inventory the paper's recurring entities, their states and the operations that connect them. Sketch an icon or small drawing for each important entity and redraw the core mechanism using those parts. Test the smallest meaningful feature at its final size. Use original evidence such as a photograph, an observed defect or a video frame when the viewer needs to inspect the actual observation.
