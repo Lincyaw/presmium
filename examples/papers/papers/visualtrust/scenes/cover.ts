@@ -1,6 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { escape, frame, isDark } from '../../../kit/frame.ts'
-import { accent, bad, bg, circle, ink, palette, path, yellow } from './paper.ts'
+import { PAPER_HEADER_CSS } from '../../../kit/paper-header.ts'
+import { accent, bad, bg, header, circle, ink, palette, path, yellow } from './paper.ts'
 
 interface Cover { title: string, authors: string[], affiliations: string[], alt: string }
 
@@ -29,6 +30,7 @@ export default gsapScene(({root,parameters,color,gsap}) => {
   const colon = title.indexOf(':') + 1
   frame(root,`
     .cover { position:absolute; inset:0; ${palette(isDark(color))} }
+    ${PAPER_HEADER_CSS}
     .front { position:absolute; inset:6cqh 6cqw 12cqh; display:grid; grid-template-rows:51cqh 1fr; }
     .top { display:grid; grid-template-columns:50cqw 1fr; align-items:center; }
     .top strong { font:800 7.2cqw/1 var(--pm-font-site); letter-spacing:-.05em; color:var(--c-accent); }
@@ -37,7 +39,7 @@ export default gsapScene(({root,parameters,color,gsap}) => {
     .people { align-self:center; }
     .authors { font:610 2.23cqw/1.38 var(--pm-font-sans); text-wrap:balance; }
     .affiliations { margin-top:3.2cqh; display:flex; gap:3cqw; color:var(--c-muted); font:500 1.89cqw/1.2 var(--pm-font-sans); }
-  `, `<div class="cover"><div class="front"><div class="top">
+  `, `<div class="cover">${header()}<div class="front"><div class="top">
     <div><strong>${escape(title.slice(0,colon))}</strong><span>${escape(title.slice(colon).trim()).replace("On-Screen","On‑Screen")}</span></div>
     ${coupe(alt)}</div>
     <div class="people"><div class="authors">${authors.map(a=>escape(a).replaceAll(' ', '&nbsp;')).join(', ')}</div>

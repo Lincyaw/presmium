@@ -1,6 +1,7 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { escape, frame, isDark } from '../../../kit/frame.ts'
-import { accent, bad, bg, good, ink, palette, sample } from './paper.ts'
+import { PAPER_HEADER_CSS } from '../../../kit/paper-header.ts'
+import { accent, bad, bg, header, good, ink, palette, sample } from './paper.ts'
 
 interface Cover {
   title: string
@@ -49,6 +50,7 @@ export default gsapScene(({root, parameters, color, gsap}) => {
   const colon = title.indexOf(':') + 1
   frame(root, `
     .cover { position:absolute; inset:0; ${palette(isDark(color))} }
+    ${PAPER_HEADER_CSS}
     .front { position:absolute; inset:7cqh 5.55cqw 12cqh; display:grid; grid-template-rows: 46cqh 1fr; gap:4cqh; }
     .top { display:grid; grid-template-columns:54cqw 1fr; align-items:center; }
     .top strong { display:block; font:800 6.3cqw/1 var(--pm-font-site); letter-spacing:-.05em; color:var(--c-accent); }
@@ -58,7 +60,7 @@ export default gsapScene(({root, parameters, color, gsap}) => {
     .authors { font:610 2.28cqw/1.38 var(--pm-font-sans); text-wrap:balance; }
     .affiliations span:nth-child(2) { grid-column:2 / -1; }
     .affiliations { margin-top:2.8cqh; display:grid; grid-template-columns:max-content max-content 1fr; gap:.7cqh 2.4cqw; color:var(--c-muted); font:480 1.87cqw/1.32 var(--pm-font-sans); }
-  `, `<div class="cover"><div class="front">
+  `, `<div class="cover">${header()}<div class="front">
     <div class="top">
       <div><strong>${escape(title.slice(0,colon))}</strong><span>${escape(title.slice(colon).trim())}</span></div>
       ${harness(alt)}

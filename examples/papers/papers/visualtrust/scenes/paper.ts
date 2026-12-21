@@ -1,8 +1,10 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { escape, frame, isDark } from '../../../kit/frame.ts'
+import { PAPER_HEADER_CSS, paperHeader, type PaperHeading } from '../../../kit/paper-header.ts'
 import { focusFrame } from '../../../kit/focus.ts'
 import data from './data/results.json'
 
+export const header = paperHeader('ICLR 2027')
 export const D = data
 export const ink = 'var(--c-ink)', muted = 'var(--c-muted)', accent = 'var(--c-accent)'
 export const soft = 'var(--c-accent-soft)', bg = 'var(--c-surface)', tint = 'var(--c-sunk)'
@@ -54,7 +56,7 @@ export const swap = (x:number, y:number, progress:string, frames:string[]) =>
     fade(`max(0, 1 - max(${i} - (${progress}), (${progress}) - ${i}))`,content)
   ).join(''))
 
-interface Slide { title: string, intro: string, alt: string, align: 'left'|'center'|'split' }
+interface Slide extends PaperHeading { alt: string }
 
 // One seekable GSAP tween per step. All dependent marks read the same scalar.
 // Each stop has a separate custom property so a reverse seek also undoes later steps.
@@ -65,19 +67,10 @@ export function scene(stops: string[], draw: (p: Slide) => string) {
     frame(root, `
       .vt { position:absolute; inset:0; ${palette(isDark(color))} }
       .stage { position:absolute; inset:0 5.55cqw 12cqh; }
-      .heading { position:absolute; top:4.4cqh; width:100%; }
-      .heading strong { display:block; font:780 3.8cqw/1.06 var(--pm-font-site);
-        letter-spacing:-.032em; text-wrap:balance; }
-      .heading span { display:block; margin-top:1.45cqh; font:475 1.94cqw/1.2 var(--pm-font-sans);
-        color:var(--c-muted); text-wrap:pretty; }
-      .center .heading { text-align:center; }
-      .split .heading { display:grid; grid-template-columns:1fr 1.06fr; gap:4cqw; align-items:center; top:3cqh; height:15cqh; }
-      .split .heading strong { font-size:3.31cqw; }
-      .split .heading span { font-size:1.82cqw; margin:0; }
+      ${PAPER_HEADER_CSS}
       .diagram { position:absolute; width:100%; height:66cqh; top:20cqh;
         font-variant-numeric:tabular-nums; overflow:visible; }
-    `, `<div class="vt"><div class="stage ${p.align}">
-        <div class="heading"><strong>${escape(p.title)}</strong><span>${escape(p.intro)}</span></div>
+    `, `<div class="vt">${header(p)}<div class="stage">
         <svg class="diagram" viewBox="0 0 1000 410" role="img" aria-label="${escape(p.alt)}">
           <g class="operation" style="${stops.map(s=>'--'+s+':1').join(';')}">${draw(p)}</g>
         </svg>
