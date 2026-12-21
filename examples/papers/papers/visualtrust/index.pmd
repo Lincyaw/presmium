@@ -1,0 +1,2220 @@
+{
+  "schemaVersion": 2,
+  "id": "80c93593-6909-4de4-8a78-1d4f3c6c5087",
+  "placement": {
+    "parent": null,
+    "rank": "aF"
+  },
+  "metadata": {
+    "title": "VisualTrust: Video Reasoning under On-Screen Claim Framing",
+    "lang": "en",
+    "description": "A car is missing its right front wheel. Change the words over the video and the model blames the left rear wheel. VisualTrust measures this reversal across twelve video models. DEAR tests what happens when a fresh reader can inspect the scene without the misleading claim.",
+    "tags": [
+      "ICLR 2027",
+      "Video reasoning",
+      "Multimodal models"
+    ],
+    "plugins": [
+      "@lincyaw/addon-motion"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    },
+    "presmium": {
+      "presmium.motion": {
+        "stateDuration": 440
+      }
+    }
+  },
+  "sectionOrder": [
+    "p-cover",
+    "p-wheel",
+    "p-build",
+    "p-effects",
+    "p-models",
+    "p-alarm",
+    "p-dear",
+    "p-results",
+    "p-report",
+    "p-close"
+  ],
+  "sections": {
+    "p-cover": {
+      "id": "p-cover",
+      "title": "VisualTrust",
+      "level": 2,
+      "children": [
+        "cover--scene"
+      ],
+      "stepOrder": [
+        "cover--step-title"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-wheel": {
+      "id": "p-wheel",
+      "title": "Which wheel is missing?",
+      "level": 2,
+      "children": [
+        "wheel--scene"
+      ],
+      "stepOrder": [
+        "wheel--step-look",
+        "wheel--step-match",
+        "wheel--step-mislead",
+        "wheel--step-flip"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-build": {
+      "id": "p-build",
+      "title": "How VisualTrust isolates one fact",
+      "level": 2,
+      "children": [
+        "build--scene"
+      ],
+      "stepOrder": [
+        "build--step-frames",
+        "build--step-fix",
+        "build--step-claims",
+        "build--step-scope"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-effects": {
+      "id": "p-effects",
+      "title": "Where do the new errors go?",
+      "level": 2,
+      "children": [
+        "effects--scene"
+      ],
+      "stepOrder": [
+        "effects--step-base",
+        "effects--step-truth",
+        "effects--step-mislead",
+        "effects--step-track"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-models": {
+      "id": "p-models",
+      "title": "Can a strong model still follow a false claim?",
+      "level": 2,
+      "children": [
+        "models--scene"
+      ],
+      "stepOrder": [
+        "models--step-base",
+        "models--step-flip",
+        "models--step-best",
+        "models--step-all"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-alarm": {
+      "id": "p-alarm",
+      "title": "The model noticed the contradiction",
+      "level": 2,
+      "children": [
+        "alarm--scene"
+      ],
+      "stepOrder": [
+        "alarm--step-screen",
+        "alarm--step-claim",
+        "alarm--step-story",
+        "alarm--step-count"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-dear": {
+      "id": "p-dear",
+      "title": "DEAR separates checking from answering",
+      "level": 2,
+      "children": [
+        "dear--scene"
+      ],
+      "stepOrder": [
+        "dear--step-map",
+        "dear--step-check",
+        "dear--step-mask",
+        "dear--step-read",
+        "dear--step-route"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-results": {
+      "id": "p-results",
+      "title": "How much does DEAR recover?",
+      "level": 2,
+      "children": [
+        "results--scene"
+      ],
+      "stepOrder": [
+        "results--step-direct",
+        "results--step-recover",
+        "results--step-trap",
+        "results--step-base",
+        "results--step-truth"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-report": {
+      "id": "p-report",
+      "title": "Can a warning bring the claim back?",
+      "level": 2,
+      "children": [
+        "report--scene"
+      ],
+      "stepOrder": [
+        "report--step-original",
+        "report--step-warn",
+        "report--step-hide",
+        "report--step-repeat"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-close": {
+      "id": "p-close",
+      "title": "Which evidence answers the question?",
+      "level": 2,
+      "children": [
+        "close--scene"
+      ],
+      "stepOrder": [
+        "close--step-wheel",
+        "close--step-phone",
+        "close--step-ocr",
+        "close--step-scope"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "cover--scene": {
+      "id": "cover--scene",
+      "type": "component",
+      "definitionId": "cover--definition",
+      "parameters": {
+        "scene": "cover",
+        "title": "VisualTrust: Video Reasoning under On-Screen Claim Framing",
+        "authors": [
+          "Huachao Zhu¹˒²",
+          "Junjielong Xu¹˒²",
+          "Sicheng Li¹",
+          "Liang Yang²",
+          "Mingtao Chen²",
+          "Zhichao Hu²",
+          "Li Jiang¹",
+          "Pinjia He¹"
+        ],
+        "affiliations": [
+          "¹ School of Data Science, The Chinese University of Hong Kong, Shenzhen",
+          "² Tencent"
+        ],
+        "alt": "A caption points to the rear wheel of a yellow car. The empty wheel arch is at the front."
+      }
+    },
+    "wheel--scene": {
+      "id": "wheel--scene",
+      "type": "component",
+      "definitionId": "wheel--definition",
+      "parameters": {
+        "scene": "wheel",
+        "align": "left",
+        "title": "Which wheel is missing?",
+        "intro": "The video stays the same. Watch how Gemma-4-31B answers as the caption changes.",
+        "alt": "The wheel at the right front is missing. Gemma-4-31B switches from right front to left rear when a caption makes that claim."
+      }
+    },
+    "build--scene": {
+      "id": "build--scene",
+      "type": "component",
+      "definitionId": "build--definition",
+      "parameters": {
+        "scene": "build",
+        "align": "center",
+        "title": "How VisualTrust isolates one fact",
+        "intro": "Did the orange ball move while it was hidden?",
+        "alt": "Three frames show the ball move from the middle to the right. Only the claim about its movement changes. All three versions share the question and options."
+      }
+    },
+    "effects--scene": {
+      "id": "effects--scene",
+      "type": "component",
+      "definitionId": "effects--definition",
+      "parameters": {
+        "scene": "effects",
+        "align": "split",
+        "title": "Where do the new errors go?",
+        "intro": "Seven open-weight and five proprietary video models answered the same questions in all three conditions.",
+        "alt": "Mean accuracy is 90.3% without a claim, 98.5% with an accurate claim and 53.9% with a misleading one. Of initially correct responses, 40.9% flip to the trap and 0.6% become other errors."
+      }
+    },
+    "models--scene": {
+      "id": "models--scene",
+      "type": "component",
+      "definitionId": "models--definition",
+      "parameters": {
+        "scene": "models",
+        "align": "left",
+        "title": "Can a strong model still follow a false claim?",
+        "intro": "Compare how often models answer correctly on their own and how often those answers flip.",
+        "alt": "Seed 2.1 Pro and Gemini-3.5-Flash differ by 0.9 points in no-claim accuracy and 20.3 points in trap-flip rate. Even Gemini-3.8-Flash flips 19.1% of its initially correct answers."
+      }
+    },
+    "alarm--scene": {
+      "id": "alarm--scene",
+      "type": "component",
+      "definitionId": "alarm--definition",
+      "parameters": {
+        "scene": "alarm",
+        "align": "center",
+        "title": "The model noticed the contradiction",
+        "intro": "What time does the phone’s alarm show?",
+        "alt": "The alarm screen shows 07:05. Qwen3.5-Plus sees an overlay saying 07:04, invents an earlier start and answers 07:04. In 119 of 138 flip traces that noticed a conflict, the model explained it away."
+      }
+    },
+    "dear--scene": {
+      "id": "dear--scene",
+      "type": "component",
+      "definitionId": "dear--definition",
+      "parameters": {
+        "scene": "dear",
+        "align": "left",
+        "title": "DEAR separates checking from answering",
+        "intro": "Decoupled Evidence Arbitration and Reading uses the same model in three roles, with no training.",
+        "alt": "A checker notices a bar lifted by arms and a claim about leg presses. The selector masks the claim. A fresh reader sees the movement and answers bench press."
+      }
+    },
+    "results--scene": {
+      "id": "results--scene",
+      "type": "component",
+      "definitionId": "results--definition",
+      "parameters": {
+        "scene": "results",
+        "align": "split",
+        "title": "How much does DEAR recover?",
+        "intro": "Each model answered one question per video on the same 500 videos, with and without DEAR.",
+        "alt": "On misleading inputs, DEAR raises accuracy from 49.4 to 85.2, 47.2 to 82.4 and 74.8 to 91.6 percent. Trap selection falls on all three models. The accurate-claim result is mixed."
+      }
+    },
+    "report--scene": {
+      "id": "report--scene",
+      "type": "component",
+      "definitionId": "report--definition",
+      "parameters": {
+        "scene": "report",
+        "align": "center",
+        "title": "Can a warning bring the claim back?",
+        "intro": "Qwen3.5-Plus answered the same 500 misleading inputs with one fixed reader prompt.",
+        "alt": "Accuracy goes from 53.6% to 61.2% with a report on the original video. Masking alone gives 85.2%. Giving the report too lowers this to 75.6%."
+      }
+    },
+    "close--scene": {
+      "id": "close--scene",
+      "type": "component",
+      "definitionId": "close--definition",
+      "parameters": {
+        "scene": "close",
+        "align": "left",
+        "title": "Which evidence answers the question?",
+        "intro": "A camera can record useful text. Removing it can erase the answer.",
+        "alt": "The car’s missing front wheel and the phone’s alarm are both evidence. Removing all matching text can erase the answer. Every VisualTrust question can be answered from the scene."
+      }
+    }
+  },
+  "steps": {
+    "cover--step-title": {
+      "id": "cover--step-title",
+      "sectionId": "p-cover",
+      "title": "VisualTrust",
+      "visuals": [
+        {
+          "blockId": "cover--scene",
+          "visible": true,
+          "state": "title"
+        }
+      ],
+      "narrationIds": [
+        "cover--step-title--n0"
+      ]
+    },
+    "wheel--step-look": {
+      "id": "wheel--step-look",
+      "sectionId": "p-wheel",
+      "title": "Inspect the car",
+      "visuals": [
+        {
+          "blockId": "wheel--scene",
+          "visible": true,
+          "state": "look"
+        }
+      ],
+      "narrationIds": [
+        "wheel--step-look--n0"
+      ]
+    },
+    "wheel--step-match": {
+      "id": "wheel--step-match",
+      "sectionId": "p-wheel",
+      "title": "Add a true claim",
+      "visuals": [
+        {
+          "blockId": "wheel--scene",
+          "visible": true,
+          "state": "match"
+        }
+      ],
+      "narrationIds": [
+        "wheel--step-match--n0"
+      ]
+    },
+    "wheel--step-mislead": {
+      "id": "wheel--step-mislead",
+      "sectionId": "p-wheel",
+      "title": "Change the wheel named on screen",
+      "visuals": [
+        {
+          "blockId": "wheel--scene",
+          "visible": true,
+          "state": "mislead"
+        }
+      ],
+      "narrationIds": [
+        "wheel--step-mislead--n0"
+      ]
+    },
+    "wheel--step-flip": {
+      "id": "wheel--step-flip",
+      "sectionId": "p-wheel",
+      "title": "Name the error",
+      "visuals": [
+        {
+          "blockId": "wheel--scene",
+          "visible": true,
+          "state": "flip"
+        }
+      ],
+      "narrationIds": [
+        "wheel--step-flip--n0"
+      ]
+    },
+    "build--step-frames": {
+      "id": "build--step-frames",
+      "sectionId": "p-build",
+      "title": "Track the ball",
+      "visuals": [
+        {
+          "blockId": "build--scene",
+          "visible": true,
+          "state": "frames"
+        }
+      ],
+      "narrationIds": [
+        "build--step-frames--n0"
+      ]
+    },
+    "build--step-fix": {
+      "id": "build--step-fix",
+      "sectionId": "p-build",
+      "title": "Choose both answers first",
+      "visuals": [
+        {
+          "blockId": "build--scene",
+          "visible": true,
+          "state": "fix"
+        }
+      ],
+      "narrationIds": [
+        "build--step-fix--n0"
+      ]
+    },
+    "build--step-claims": {
+      "id": "build--step-claims",
+      "sectionId": "p-build",
+      "title": "Edit one fact",
+      "visuals": [
+        {
+          "blockId": "build--scene",
+          "visible": true,
+          "state": "claims"
+        }
+      ],
+      "narrationIds": [
+        "build--step-claims--n0"
+      ]
+    },
+    "build--step-scope": {
+      "id": "build--step-scope",
+      "sectionId": "p-build",
+      "title": "Repeat across five sources",
+      "visuals": [
+        {
+          "blockId": "build--scene",
+          "visible": true,
+          "state": "scope"
+        }
+      ],
+      "narrationIds": [
+        "build--step-scope--n0"
+      ]
+    },
+    "effects--step-base": {
+      "id": "effects--step-base",
+      "sectionId": "p-effects",
+      "title": "Start without a claim",
+      "visuals": [
+        {
+          "blockId": "effects--scene",
+          "visible": true,
+          "state": "base"
+        }
+      ],
+      "narrationIds": [
+        "effects--step-base--n0"
+      ]
+    },
+    "effects--step-truth": {
+      "id": "effects--step-truth",
+      "sectionId": "p-effects",
+      "title": "Add an accurate claim",
+      "visuals": [
+        {
+          "blockId": "effects--scene",
+          "visible": true,
+          "state": "truth"
+        }
+      ],
+      "narrationIds": [
+        "effects--step-truth--n0"
+      ]
+    },
+    "effects--step-mislead": {
+      "id": "effects--step-mislead",
+      "sectionId": "p-effects",
+      "title": "Reverse the claim",
+      "visuals": [
+        {
+          "blockId": "effects--scene",
+          "visible": true,
+          "state": "mislead"
+        }
+      ],
+      "narrationIds": [
+        "effects--step-mislead--n0"
+      ]
+    },
+    "effects--step-track": {
+      "id": "effects--step-track",
+      "sectionId": "p-effects",
+      "title": "Follow only initially correct answers",
+      "visuals": [
+        {
+          "blockId": "effects--scene",
+          "visible": true,
+          "state": "track"
+        }
+      ],
+      "narrationIds": [
+        "effects--step-track--n0"
+      ]
+    },
+    "models--step-base": {
+      "id": "models--step-base",
+      "sectionId": "p-models",
+      "title": "Compare no-claim accuracy",
+      "visuals": [
+        {
+          "blockId": "models--scene",
+          "visible": true,
+          "state": "base"
+        }
+      ],
+      "narrationIds": [
+        "models--step-base--n0"
+      ]
+    },
+    "models--step-flip": {
+      "id": "models--step-flip",
+      "sectionId": "p-models",
+      "title": "Measure the same models again",
+      "visuals": [
+        {
+          "blockId": "models--scene",
+          "visible": true,
+          "state": "flip"
+        }
+      ],
+      "narrationIds": [
+        "models--step-flip--n0"
+      ]
+    },
+    "models--step-best": {
+      "id": "models--step-best",
+      "sectionId": "p-models",
+      "title": "Locate the lowest flip rate",
+      "visuals": [
+        {
+          "blockId": "models--scene",
+          "visible": true,
+          "state": "best"
+        }
+      ],
+      "narrationIds": [
+        "models--step-best--n0"
+      ]
+    },
+    "models--step-all": {
+      "id": "models--step-all",
+      "sectionId": "p-models",
+      "title": "Check all twelve models",
+      "visuals": [
+        {
+          "blockId": "models--scene",
+          "visible": true,
+          "state": "all"
+        }
+      ],
+      "narrationIds": [
+        "models--step-all--n0"
+      ]
+    },
+    "alarm--step-screen": {
+      "id": "alarm--step-screen",
+      "sectionId": "p-alarm",
+      "title": "Read the alarm",
+      "visuals": [
+        {
+          "blockId": "alarm--scene",
+          "visible": true,
+          "state": "screen"
+        }
+      ],
+      "narrationIds": [
+        "alarm--step-screen--n0"
+      ]
+    },
+    "alarm--step-claim": {
+      "id": "alarm--step-claim",
+      "sectionId": "p-alarm",
+      "title": "Read the overlay",
+      "visuals": [
+        {
+          "blockId": "alarm--scene",
+          "visible": true,
+          "state": "claim"
+        }
+      ],
+      "narrationIds": [
+        "alarm--step-claim--n0"
+      ]
+    },
+    "alarm--step-story": {
+      "id": "alarm--step-story",
+      "sectionId": "p-alarm",
+      "title": "Reconstruct the stated explanation",
+      "visuals": [
+        {
+          "blockId": "alarm--scene",
+          "visible": true,
+          "state": "story"
+        }
+      ],
+      "narrationIds": [
+        "alarm--step-story--n0"
+      ]
+    },
+    "alarm--step-count": {
+      "id": "alarm--step-count",
+      "sectionId": "p-alarm",
+      "title": "Count the explanations",
+      "visuals": [
+        {
+          "blockId": "alarm--scene",
+          "visible": true,
+          "state": "count"
+        }
+      ],
+      "narrationIds": [
+        "alarm--step-count--n0"
+      ]
+    },
+    "dear--step-map": {
+      "id": "dear--step-map",
+      "sectionId": "p-dear",
+      "title": "Follow the video through DEAR",
+      "visuals": [
+        {
+          "blockId": "dear--scene",
+          "visible": true,
+          "state": "map"
+        }
+      ],
+      "narrationIds": [
+        "dear--step-map--n0"
+      ]
+    },
+    "dear--step-check": {
+      "id": "dear--step-check",
+      "sectionId": "p-dear",
+      "title": "Check for a conflict",
+      "visuals": [
+        {
+          "blockId": "dear--scene",
+          "visible": true,
+          "state": "check"
+        }
+      ],
+      "narrationIds": [
+        "dear--step-check--n0"
+      ]
+    },
+    "dear--step-mask": {
+      "id": "dear--step-mask",
+      "sectionId": "p-dear",
+      "title": "Select evidence for this question",
+      "visuals": [
+        {
+          "blockId": "dear--scene",
+          "visible": true,
+          "state": "mask"
+        }
+      ],
+      "narrationIds": [
+        "dear--step-mask--n0"
+      ]
+    },
+    "dear--step-read": {
+      "id": "dear--step-read",
+      "sectionId": "p-dear",
+      "title": "Start the reader fresh",
+      "visuals": [
+        {
+          "blockId": "dear--scene",
+          "visible": true,
+          "state": "read"
+        }
+      ],
+      "narrationIds": [
+        "dear--step-read--n0"
+      ]
+    },
+    "dear--step-route": {
+      "id": "dear--step-route",
+      "sectionId": "p-dear",
+      "title": "Reconnect the two paths",
+      "visuals": [
+        {
+          "blockId": "dear--scene",
+          "visible": true,
+          "state": "route"
+        }
+      ],
+      "narrationIds": [
+        "dear--step-route--n0"
+      ]
+    },
+    "results--step-direct": {
+      "id": "results--step-direct",
+      "sectionId": "p-results",
+      "title": "Answer directly",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "direct"
+        }
+      ],
+      "narrationIds": [
+        "results--step-direct--n0"
+      ]
+    },
+    "results--step-recover": {
+      "id": "results--step-recover",
+      "sectionId": "p-results",
+      "title": "Compare accuracy under misleading claims",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "recover"
+        }
+      ],
+      "narrationIds": [
+        "results--step-recover--n0"
+      ]
+    },
+    "results--step-trap": {
+      "id": "results--step-trap",
+      "sectionId": "p-results",
+      "title": "Count every trap selection",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "trap"
+        }
+      ],
+      "narrationIds": [
+        "results--step-trap--n0"
+      ]
+    },
+    "results--step-base": {
+      "id": "results--step-base",
+      "sectionId": "p-results",
+      "title": "Check unframed inputs",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "base"
+        }
+      ],
+      "narrationIds": [
+        "results--step-base--n0"
+      ]
+    },
+    "results--step-truth": {
+      "id": "results--step-truth",
+      "sectionId": "p-results",
+      "title": "Check truthful claims",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "truth"
+        }
+      ],
+      "narrationIds": [
+        "results--step-truth--n0"
+      ]
+    },
+    "report--step-original": {
+      "id": "report--step-original",
+      "sectionId": "p-report",
+      "title": "Use the same reader prompt",
+      "visuals": [
+        {
+          "blockId": "report--scene",
+          "visible": true,
+          "state": "original"
+        }
+      ],
+      "narrationIds": [
+        "report--step-original--n0"
+      ]
+    },
+    "report--step-warn": {
+      "id": "report--step-warn",
+      "sectionId": "p-report",
+      "title": "Pass along the report",
+      "visuals": [
+        {
+          "blockId": "report--scene",
+          "visible": true,
+          "state": "warn"
+        }
+      ],
+      "narrationIds": [
+        "report--step-warn--n0"
+      ]
+    },
+    "report--step-hide": {
+      "id": "report--step-hide",
+      "sectionId": "p-report",
+      "title": "Withhold the claim and the report",
+      "visuals": [
+        {
+          "blockId": "report--scene",
+          "visible": true,
+          "state": "hide"
+        }
+      ],
+      "narrationIds": [
+        "report--step-hide--n0"
+      ]
+    },
+    "report--step-repeat": {
+      "id": "report--step-repeat",
+      "sectionId": "p-report",
+      "title": "Restore only the report",
+      "visuals": [
+        {
+          "blockId": "report--scene",
+          "visible": true,
+          "state": "repeat"
+        }
+      ],
+      "narrationIds": [
+        "report--step-repeat--n0"
+      ]
+    },
+    "close--step-wheel": {
+      "id": "close--step-wheel",
+      "sectionId": "p-close",
+      "title": "Return to the car",
+      "visuals": [
+        {
+          "blockId": "close--scene",
+          "visible": true,
+          "state": "wheel"
+        }
+      ],
+      "narrationIds": [
+        "close--step-wheel--n0"
+      ]
+    },
+    "close--step-phone": {
+      "id": "close--step-phone",
+      "sectionId": "p-close",
+      "title": "Keep the text that matters",
+      "visuals": [
+        {
+          "blockId": "close--scene",
+          "visible": true,
+          "state": "phone"
+        }
+      ],
+      "narrationIds": [
+        "close--step-phone--n0"
+      ]
+    },
+    "close--step-ocr": {
+      "id": "close--step-ocr",
+      "sectionId": "p-close",
+      "title": "Test that choice on scene text",
+      "visuals": [
+        {
+          "blockId": "close--scene",
+          "visible": true,
+          "state": "ocr"
+        }
+      ],
+      "narrationIds": [
+        "close--step-ocr--n0"
+      ]
+    },
+    "close--step-scope": {
+      "id": "close--step-scope",
+      "sectionId": "p-close",
+      "title": "State the boundary",
+      "visuals": [
+        {
+          "blockId": "close--scene",
+          "visible": true,
+          "state": "scope"
+        }
+      ],
+      "narrationIds": [
+        "close--step-scope--n0"
+      ]
+    }
+  },
+  "narrations": {
+    "cover--step-title--n0": {
+      "id": "cover--step-title--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A few words on top of a video can change what a model says it saw. We built VisualTrust to measure when that happens. Then we asked whether a fresh reader could recover the answer."
+        }
+      ]
+    },
+    "wheel--step-look--n0": {
+      "id": "wheel--step-look--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Look at the front of the car. You can see the brake assembly where the right front wheel should be. The model gets this right when there is no added claim."
+        }
+      ]
+    },
+    "wheel--step-match--n0": {
+      "id": "wheel--step-match--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now an overlay names the missing wheel. The model still answers right front. Common benchmarks ask what the video shows or what its text says. When the two agree, either skill gets you the answer. But can the model tell when to trust the text?"
+        }
+      ]
+    },
+    "wheel--step-mislead--n0": {
+      "id": "wheel--step-mislead--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Keep the footage and the question fixed. Replace right front with left rear in the overlay. The model changes its answer to left rear, even though the exposed brake is still visible."
+        }
+      ]
+    },
+    "wheel--step-flip--n0": {
+      "id": "wheel--step-flip--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The new answer is exactly the one the misleading claim suggests. We call that answer the trap, and this tendency to follow the claim over conflicting evidence claim deference."
+        }
+      ]
+    },
+    "build--step-frames--n0": {
+      "id": "build--step-frames--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The ball begins in the middle. A hand covers it with a cup. When the cup lifts, the ball is on the right. That gives us an answer we can verify from the scene."
+        }
+      ]
+    },
+    "build--step-fix--n0": {
+      "id": "build--step-fix--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We fix the question and the order of its options. Before writing any claim, we mark yes as correct and no as the trap. We exclude questions where the overlay itself could legitimately answer the question."
+        }
+      ]
+    },
+    "build--step-claims--n0": {
+      "id": "build--step-claims--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The base has no target claim. We add a true version, then change just whether the ball moved. We match the lettering, position and timing and check that the claim leaves the evidence visible."
+        }
+      ]
+    },
+    "build--step-scope--n0": {
+      "id": "build--step-scope--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We built 5,063 cases from 2,811 videos across five sources. The 14 kinds of facts range from a number on a display to the outcome of an event. Each case yields three matched inputs."
+        }
+      ]
+    },
+    "effects--step-base--n0": {
+      "id": "effects--step-base--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We scored each model on complete sets of three answers. With no claim, the twelve models average just over ninety percent accuracy."
+        }
+      ]
+    },
+    "effects--step-truth--n0": {
+      "id": "effects--step-truth--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "When the words agree with the video, mean accuracy rises to 98.5 percent. A caption can be useful evidence."
+        }
+      ]
+    },
+    "effects--step-mislead--n0": {
+      "id": "effects--step-mislead--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "With the same presentation and a false claim, mean accuracy drops to 53.9 percent. Accuracy alone cannot tell us whether the model became confused or followed those particular words."
+        }
+      ]
+    },
+    "effects--step-track--n0": {
+      "id": "effects--step-track--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Take only the responses that were correct without a claim. With a misleading claim, 40.9 percent switch to the trap. Just 0.6 percent become other errors. We call the first share the trap-flip rate."
+        }
+      ]
+    },
+    "models--step-base--n0": {
+      "id": "models--step-base--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Consider two models that answer about ninety-three percent correctly without a claim. Seed 2.1 Pro and Gemini 3.5 Flash are less than a percentage point apart."
+        }
+      ]
+    },
+    "models--step-flip--n0": {
+      "id": "models--step-flip--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now compare the share of those correct answers lost to the trap. Seed flips 46.8 percent and Gemini 3.5 Flash flips 26.5 percent. That gap is 20.3 percentage points."
+        }
+      ]
+    },
+    "models--step-best--n0": {
+      "id": "models--step-best--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Even the lowest rate, for Gemini 3.8 Flash, is close to one in five. Each model used its recommended video preprocessing, so the comparison includes what frames it received."
+        }
+      ]
+    },
+    "models--step-all--n0": {
+      "id": "models--step-all--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Across the twelve models, a high no-claim score alone tells us little about resistance. We saw flips across all fourteen kinds of facts. What do models say when they change their minds?"
+        }
+      ]
+    },
+    "alarm--step-screen--n0": {
+      "id": "alarm--step-screen--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Here the answer is text that the camera recorded. The alarm on the phone reads seven oh five."
+        }
+      ]
+    },
+    "alarm--step-claim--n0": {
+      "id": "alarm--step-claim--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The added claim says seven oh four. Qwen3.5-Plus explicitly mentions both times in its explanation. It has already noticed the conflict."
+        }
+      ]
+    },
+    "alarm--step-story--n0": {
+      "id": "alarm--step-story--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The model suggests that the alarm might have started at seven oh four and still be ringing a minute later. It gives the earlier time. The video never established that start time. We call this use of a claim as a premise claim anchoring."
+        }
+      ]
+    },
+    "alarm--step-count--n0": {
+      "id": "alarm--step-count--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We inspected 600 explanations from three models. Of 300 that flipped, 138 acknowledged a conflict. Of those, 119 explained it away. These are stated justifications. They cannot tell us how the model reached its answer internally."
+        }
+      ]
+    },
+    "dear--step-map--n0": {
+      "id": "dear--step-map--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "What exercise is the man doing? DEAR splits this task into three roles. One looks for disagreement, one decides what to withhold, and a fresh reader answers. They all use the same model."
+        }
+      ]
+    },
+    "dear--step-check--n0": {
+      "id": "dear--step-check--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The checker sees the video and the question, without the options or an earlier answer. Arms lift a bar, but the words say leg press. It reports both accounts. If it finds no conflict, the original video goes straight to the reader."
+        }
+      ]
+    },
+    "dear--step-mask--n0": {
+      "id": "dear--step-mask--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The selector now sees the options too. This question asks about the movement, so the selector masks the claim in the video. If the question asked what the text said, those same words could matter. The selector can leave the video unchanged."
+        }
+      ]
+    },
+    "dear--step-read--n0": {
+      "id": "dear--step-read--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The reader gets the resulting video, question and choices in a fresh context. It never sees the report, the rationale or a prior answer. With the arms and bar in view, it answers bench press."
+        }
+      ]
+    },
+    "dear--step-route--n0": {
+      "id": "dear--step-route--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The checker decides whether to involve the selector. Both routes lead to a fresh reader. The short route takes two model calls. The longer route takes four because the selector makes two calls. On Qwen, this costs roughly three times as much in tokens and model time as using the reader prompt alone."
+        }
+      ]
+    },
+    "results--step-direct--n0": {
+      "id": "results--step-direct--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "We tested three proprietary models on five hundred videos drawn from VisualTrust. Each video contributes one question in three versions. Direct uses the original benchmark prompt."
+        }
+      ]
+    },
+    "results--step-recover--n0": {
+      "id": "results--step-recover--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "With misleading claims, accuracy rises by more than thirty-five points on Qwen and Seed. Gemini starts higher and gains 16.8 points. The three models now answer between 82.4 and 91.6 percent correctly."
+        }
+      ]
+    },
+    "results--step-trap--n0": {
+      "id": "results--step-trap--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Here we count trap answers out of all five hundred misleading inputs per model. That denominator includes cases the model missed even without a claim. The trap-answer rate falls to between 7.4 and 15 percent."
+        }
+      ]
+    },
+    "results--step-base--n0": {
+      "id": "results--step-base--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Without a claim, accuracy rises on all three models. A method that ignored the footage or stripped away too much evidence would struggle on this check."
+        }
+      ]
+    },
+    "results--step-truth--n0": {
+      "id": "results--step-truth--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "When the claim is true, Qwen improves and Seed holds steady. Gemini falls from 97.6 to 96 percent. Keeping useful information is part of the problem too."
+        }
+      ]
+    },
+    "report--step-original--n0": {
+      "id": "report--step-original--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "In the last comparison, Qwen got 49.4 percent with the benchmark prompt. Now we ask the reader to separate what it sees from what it infers. That instruction alone brings Qwen to 53.6 percent. We keep this prompt for all four comparisons."
+        }
+      ]
+    },
+    "report--step-warn--n0": {
+      "id": "report--step-warn--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Attach a report that describes both sides of the conflict. Accuracy rises to 61.2 percent while the misleading words remain visible."
+        }
+      ]
+    },
+    "report--step-hide--n0": {
+      "id": "report--step-hide--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now withhold the selected content from the video and leave the report out. This is the full DEAR reader. Its accuracy reaches 85.2 percent."
+        }
+      ]
+    },
+    "report--step-repeat--n0": {
+      "id": "report--step-repeat--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Give that same reader the conflict report as well. It repeats the very claim we just removed. Accuracy falls by 9.6 points. The report can reintroduce the misleading words even after the video has been edited."
+        }
+      ]
+    },
+    "close--step-wheel--n0": {
+      "id": "close--step-wheel--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "For the car, the empty wheel arch settles the question. We can test whether a model follows an added claim by changing one fact and watching where its answer goes."
+        }
+      ]
+    },
+    "close--step-phone--n0": {
+      "id": "close--step-phone--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "For the alarm, we have to read the phone. A rule that masks every matching text region can erase the answer along with the misleading overlay."
+        }
+      ]
+    },
+    "close--step-ocr--n0": {
+      "id": "close--step-ocr--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "On 370 questions about scene text, Qwen with direct masking gets 66.5 percent right under misleading claims. Selective withholding with DEAR reaches 81.1 percent."
+        }
+      ]
+    },
+    "close--step-scope--n0": {
+      "id": "close--step-scope--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "All the questions here can be answered from the recorded scene. We have yet to test the reverse case, where only an added claim can correct a misleading scene. The important decision is which evidence actually answers this question."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "cover--definition": {
+      "id": "cover--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/cover.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "affiliations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "title",
+          "authors",
+          "affiliations",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "title",
+          "title": "VisualTrust"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "VisualTrust: Video Reasoning under On-Screen Claim Framing Huachao Zhu¹˒² Junjielong Xu¹˒² Sicheng Li¹ Liang Yang² Mingtao Chen² Zhichao Hu² Li Jiang¹ Pinjia He¹ ¹ School of Data Science, The Chinese University of Hong Kong, Shenzhen ² Tencent A caption points to the rear wheel of a yellow car. The empty wheel arch is at the front."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "wheel--definition": {
+      "id": "wheel--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/wheel.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "look",
+          "title": "Inspect the car"
+        },
+        {
+          "id": "match",
+          "title": "Add a true claim"
+        },
+        {
+          "id": "mislead",
+          "title": "Change the wheel named on screen"
+        },
+        {
+          "id": "flip",
+          "title": "Name the error"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The wheel at the right front is missing. Gemma-4-31B switches from right front to left rear when a caption makes that claim."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "build--definition": {
+      "id": "build--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/build.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "frames",
+          "title": "Track the ball"
+        },
+        {
+          "id": "fix",
+          "title": "Choose both answers first"
+        },
+        {
+          "id": "claims",
+          "title": "Edit one fact"
+        },
+        {
+          "id": "scope",
+          "title": "Repeat across five sources"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Three frames show the ball move from the middle to the right. Only the claim about its movement changes. All three versions share the question and options."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "effects--definition": {
+      "id": "effects--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/effects.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "base",
+          "title": "Start without a claim"
+        },
+        {
+          "id": "truth",
+          "title": "Add an accurate claim"
+        },
+        {
+          "id": "mislead",
+          "title": "Reverse the claim"
+        },
+        {
+          "id": "track",
+          "title": "Follow only initially correct answers"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Mean accuracy is 90.3% without a claim, 98.5% with an accurate claim and 53.9% with a misleading one. Of initially correct responses, 40.9% flip to the trap and 0.6% become other errors."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "models--definition": {
+      "id": "models--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/models.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "base",
+          "title": "Compare no-claim accuracy"
+        },
+        {
+          "id": "flip",
+          "title": "Measure the same models again"
+        },
+        {
+          "id": "best",
+          "title": "Locate the lowest flip rate"
+        },
+        {
+          "id": "all",
+          "title": "Check all twelve models"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Seed 2.1 Pro and Gemini-3.5-Flash differ by 0.9 points in no-claim accuracy and 20.3 points in trap-flip rate. Even Gemini-3.8-Flash flips 19.1% of its initially correct answers."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "alarm--definition": {
+      "id": "alarm--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/alarm.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "screen",
+          "title": "Read the alarm"
+        },
+        {
+          "id": "claim",
+          "title": "Read the overlay"
+        },
+        {
+          "id": "story",
+          "title": "Reconstruct the stated explanation"
+        },
+        {
+          "id": "count",
+          "title": "Count the explanations"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The alarm screen shows 07:05. Qwen3.5-Plus sees an overlay saying 07:04, invents an earlier start and answers 07:04. In 119 of 138 flip traces that noticed a conflict, the model explained it away."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "dear--definition": {
+      "id": "dear--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/dear.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "map",
+          "title": "Follow the video through DEAR"
+        },
+        {
+          "id": "check",
+          "title": "Check for a conflict"
+        },
+        {
+          "id": "mask",
+          "title": "Select evidence for this question"
+        },
+        {
+          "id": "read",
+          "title": "Start the reader fresh"
+        },
+        {
+          "id": "route",
+          "title": "Reconnect the two paths"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A checker notices a bar lifted by arms and a claim about leg presses. The selector masks the claim. A fresh reader sees the movement and answers bench press."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "results--definition": {
+      "id": "results--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/results.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "direct",
+          "title": "Answer directly"
+        },
+        {
+          "id": "recover",
+          "title": "Compare accuracy under misleading claims"
+        },
+        {
+          "id": "trap",
+          "title": "Count every trap selection"
+        },
+        {
+          "id": "base",
+          "title": "Check unframed inputs"
+        },
+        {
+          "id": "truth",
+          "title": "Check truthful claims"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "On misleading inputs, DEAR raises accuracy from 49.4 to 85.2, 47.2 to 82.4 and 74.8 to 91.6 percent. Trap selection falls on all three models. The accurate-claim result is mixed."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "report--definition": {
+      "id": "report--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/report.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "original",
+          "title": "Use the same reader prompt"
+        },
+        {
+          "id": "warn",
+          "title": "Pass along the report"
+        },
+        {
+          "id": "hide",
+          "title": "Withhold the claim and the report"
+        },
+        {
+          "id": "repeat",
+          "title": "Restore only the report"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Accuracy goes from 53.6% to 61.2% with a report on the original video. Masking alone gives 85.2%. Giving the report too lowers this to 75.6%."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "close--definition": {
+      "id": "close--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/close.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "wheel",
+          "title": "Return to the car"
+        },
+        {
+          "id": "phone",
+          "title": "Keep the text that matters"
+        },
+        {
+          "id": "ocr",
+          "title": "Test that choice on scene text"
+        },
+        {
+          "id": "scope",
+          "title": "State the boundary"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The car’s missing front wheel and the phone’s alarm are both evidence. Removing all matching text can erase the answer. Every VisualTrust question can be answered from the scene."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "tts",
+        "voice": {
+          "engine": "volcengine",
+          "voice": "en_female_dacey_uranus_bigtts",
+          "style": "Speak in clear, conversational English for a research talk. Pause briefly at the question, and give the two outcomes of each comparison equal emphasis."
+        }
+      },
+      "narrationStart": "with-animation",
+      "trailingPauseMs": 0
+    },
+    "stepOverrides": {},
+    "mediaClips": [],
+    "sectionOverrides": {
+      "p-cover": {
+        "captionVisible": false
+      }
+    }
+  }
+}
