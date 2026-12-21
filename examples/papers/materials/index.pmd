@@ -214,7 +214,7 @@
     },
     "p-book-depth": {
       "id": "p-book-depth",
-      "title": "Evidence / ResNet · Read one table four ways",
+      "title": "Evidence / ResNet in ECharts and D3",
       "level": 2,
       "children": [
         "book-depth--scene"
@@ -222,6 +222,7 @@
       "stepOrder": [
         "book-depth--step-0",
         "book-depth--step-1",
+        "book-depth--d3-points",
         "book-depth--step-2",
         "book-depth--step-3"
       ],
@@ -339,13 +340,15 @@
     },
     "p-book-residual-shortcut": {
       "id": "p-book-residual-shortcut",
-      "title": "Motion / ResNet · Animate the shortcut",
+      "title": "Motion / Choose between D3, Three.js and GSAP",
       "level": 2,
       "children": [
         "book-residual-shortcut--scene"
       ],
       "stepOrder": [
         "book-residual-shortcut--step-0",
+        "book-residual-shortcut--try-d3",
+        "book-residual-shortcut--try-three",
         "book-residual-shortcut--step-1",
         "book-residual-shortcut--step-2",
         "book-residual-shortcut--step-3"
@@ -364,7 +367,7 @@
     },
     "p-book-point-views": {
       "id": "p-book-point-views",
-      "title": "Motion / What does a flat plot hide?",
+      "title": "Motion / From D3 to Three.js",
       "level": 2,
       "children": [
         "book-point-views--scene"
@@ -494,8 +497,8 @@
       "parameters": {
         "scene": "research",
         "variant": "depth",
-        "title": "ResNet · Read one table four ways",
-        "intro": "Do more layers help? Compare plain networks with ResNet, which adds shortcuts.",
+        "title": "ResNet in ECharts and D3",
+        "intro": "Do more layers help? Use bars for one depth and lines for the change across depths.",
         "alt": "On ImageNet validation with ten-crop testing, top-1 error differs by 0.06 percentage points at 18 layers and 3.51 at 34. The selected rows and columns drive two ECharts comparisons, a D3 line chart and a paired-dot plot.",
         "arrangement": "stack",
         "chapter": "Evidence"
@@ -564,9 +567,9 @@
       "parameters": {
         "scene": "shortcut",
         "variant": "residual-shortcut",
-        "title": "ResNet · Animate the shortcut",
-        "intro": "What changes when a signal can bypass some layers? Trace the path in He et al., Fig. 2.",
-        "alt": "Three gallery examples cover tracing a path, plotting a line and exploring a 3D cluster. A GSAP stroke carries x around the residual branch. If F(x) is zero, the sum preserves x before activation.",
+        "title": "Choose between D3, Three.js and GSAP",
+        "intro": "Which motion explains the idea? Try a trend and a camera turn, then trace a shortcut.",
+        "alt": "D3 connects the ResNet error measurements at 18 and 34 layers. A Three.js camera turn separates two overlapping groups. GSAP draws the shortcut from input to sum in He et al., Figure 2.",
         "arrangement": "stack",
         "chapter": "Motion"
       }
@@ -578,8 +581,8 @@
       "parameters": {
         "scene": "point-views",
         "variant": "point-views",
-        "title": "What does a flat plot hide?",
-        "intro": "Two groups look like one. Keep the points fixed and change the viewing angle.",
+        "title": "From D3 to Three.js",
+        "intro": "Why do two groups look like one? Turn the plot to see depth.",
         "alt": "Illustrative point groups A and B share x and y. D3 shows their projections. A Three.js orbit reveals their centers are four units apart in depth.",
         "arrangement": "pair",
         "chapter": "Motion"
@@ -815,7 +818,7 @@
     "book-residual-shortcut--step-1": {
       "id": "book-residual-shortcut--step-1",
       "sectionId": "p-book-residual-shortcut",
-      "title": "Choose a path for the story",
+      "title": "GSAP · Choose a path for the story",
       "visuals": [
         {
           "blockId": "book-residual-shortcut--scene",
@@ -830,7 +833,7 @@
     "book-residual-shortcut--step-2": {
       "id": "book-residual-shortcut--step-2",
       "sectionId": "p-book-residual-shortcut",
-      "title": "Trace the identity shortcut",
+      "title": "GSAP · Trace the identity shortcut",
       "visuals": [
         {
           "blockId": "book-residual-shortcut--scene",
@@ -860,7 +863,7 @@
     "book-point-views--step-0": {
       "id": "book-point-views--step-0",
       "sectionId": "p-book-point-views",
-      "title": "Plot XY",
+      "title": "D3 · Plot X and Y",
       "visuals": [
         {
           "blockId": "book-point-views--scene",
@@ -875,7 +878,7 @@
     "book-point-views--step-1": {
       "id": "book-point-views--step-1",
       "sectionId": "p-book-point-views",
-      "title": "Plot XZ",
+      "title": "D3 · Change the axis to Z",
       "visuals": [
         {
           "blockId": "book-point-views--scene",
@@ -890,7 +893,7 @@
     "book-point-views--step-2": {
       "id": "book-point-views--step-2",
       "sectionId": "p-book-point-views",
-      "title": "Orbit",
+      "title": "Three.js · Orbit the camera",
       "visuals": [
         {
           "blockId": "book-point-views--scene",
@@ -905,7 +908,7 @@
     "book-point-views--step-3": {
       "id": "book-point-views--step-3",
       "sectionId": "p-book-point-views",
-      "title": "Measure depth",
+      "title": "Three.js · Measure depth",
       "visuals": [
         {
           "blockId": "book-point-views--scene",
@@ -1220,7 +1223,7 @@
     "book-depth--step-0": {
       "id": "book-depth--step-0",
       "sectionId": "p-book-depth",
-      "title": "Start at the shallower depth",
+      "title": "ECharts · Compare at 18 layers",
       "visuals": [
         {
           "blockId": "book-depth--scene",
@@ -1235,7 +1238,7 @@
     "book-depth--step-1": {
       "id": "book-depth--step-1",
       "sectionId": "p-book-depth",
-      "title": "Change depth on a fixed scale",
+      "title": "ECharts · Compare at 34 layers",
       "visuals": [
         {
           "blockId": "book-depth--scene",
@@ -1250,7 +1253,7 @@
     "book-depth--step-2": {
       "id": "book-depth--step-2",
       "sectionId": "p-book-depth",
-      "title": "Trace each model across depths",
+      "title": "D3 · Trace both models",
       "visuals": [
         {
           "blockId": "book-depth--scene",
@@ -1265,7 +1268,7 @@
     "book-depth--step-3": {
       "id": "book-depth--step-3",
       "sectionId": "p-book-depth",
-      "title": "Compare the gaps",
+      "title": "D3 · Compare the gaps",
       "visuals": [
         {
           "blockId": "book-depth--scene",
@@ -1395,6 +1398,51 @@
       ],
       "narrationIds": [
         "book-brief-review--step-3--n0"
+      ]
+    },
+    "book-residual-shortcut--try-d3": {
+      "id": "book-residual-shortcut--try-d3",
+      "sectionId": "p-book-residual-shortcut",
+      "title": "D3 · Draw a line between measurements",
+      "visuals": [
+        {
+          "blockId": "book-residual-shortcut--scene",
+          "visible": true,
+          "state": "try-d3"
+        }
+      ],
+      "narrationIds": [
+        "book-residual-shortcut--try-d3--n0"
+      ]
+    },
+    "book-residual-shortcut--try-three": {
+      "id": "book-residual-shortcut--try-three",
+      "sectionId": "p-book-residual-shortcut",
+      "title": "Three.js · Rotate the point cloud",
+      "visuals": [
+        {
+          "blockId": "book-residual-shortcut--scene",
+          "visible": true,
+          "state": "try-three"
+        }
+      ],
+      "narrationIds": [
+        "book-residual-shortcut--try-three--n0"
+      ]
+    },
+    "book-depth--d3-points": {
+      "id": "book-depth--d3-points",
+      "sectionId": "p-book-depth",
+      "title": "D3 · Locate the four measurements",
+      "visuals": [
+        {
+          "blockId": "book-depth--scene",
+          "visible": true,
+          "state": "d3-points"
+        }
+      ],
+      "narrationIds": [
+        "book-depth--d3-points--n0"
       ]
     }
   },
@@ -1882,6 +1930,33 @@
         {
           "type": "text",
           "text": "Rewind one step and return to the 34-layer row. The same focus should move once and settle within half a second. Subtract 25.03 from 28.54 to check the difference of 3.51 percentage points. Can the reader explain the original problem, how the shortcut works and what these two comparisons show?"
+        }
+      ]
+    },
+    "book-residual-shortcut--try-d3--n0": {
+      "id": "book-residual-shortcut--try-d3--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Which direction does the error move? The two dots show ResNet on ImageNet at 18 and 34 layers, from Table 2 in He and colleagues. Adapt the D3 line-draw example to connect those measurements. The line slopes down as the error falls from 27.88 to 25.03 percent."
+        }
+      ]
+    },
+    "book-residual-shortcut--try-three--n0": {
+      "id": "book-residual-shortcut--try-three--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Which groups are hidden in this view? In the Three.js clusters example, A and B overlap from the front. Rotate the camera, keeping every point fixed. A and B separate because their depths differ. Use a camera move when a flat view hides a relationship."
+        }
+      ]
+    },
+    "book-depth--d3-points--n0": {
+      "id": "book-depth--d3-points--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Does greater depth help both models? Change the chart to a D3 plot. Read layer count on the horizontal axis and error on the vertical axis. Each table cell supplies a point. At 18 layers, the filled dot almost covers the hollow one."
         }
       ]
     }
@@ -2669,25 +2744,30 @@
       "states": [
         {
           "id": "start-at-the-shallower-depth",
-          "title": "Start at the shallower depth"
+          "title": "ECharts · Compare at 18 layers"
         },
         {
           "id": "change-depth-on-a-fixed-scale",
-          "title": "Change depth on a fixed scale"
+          "title": "ECharts · Compare at 34 layers"
+        },
+        {
+          "id": "d3-points",
+          "title": "D3 · Locate the four measurements"
         },
         {
           "id": "trace-each-model-across-depths",
-          "title": "Trace each model across depths"
+          "title": "D3 · Trace both models"
         },
         {
           "id": "compare-the-gaps",
-          "title": "Compare the gaps"
+          "title": "D3 · Compare the gaps"
         }
       ],
       "data": {
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          440,
           440,
           440,
           440,
@@ -3240,12 +3320,12 @@
         "examples": [
           {
             "scene": "hero",
-            "alt": "A stack of layers connects the kit’s 28 templates, eight components, 36 icons and seven type sizes.",
+            "alt": "A stack of layers connects the kit’s 30 templates, eight components, 36 icons and seven type sizes.",
             "tone": "accent",
             "title": "Paper\nVisual Kit",
             "icon": "layers",
             "keywords": [
-              "28 templates",
+              "30 templates",
               "8 components",
               "36 icons",
               "7 type sizes"
@@ -3278,7 +3358,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A stack of layers connects the kit’s 28 templates, eight components, 36 icons and seven type sizes."
+                  "value": "A stack of layers connects the kit’s 30 templates, eight components, 36 icons and seven type sizes."
                 }
               ]
             }
@@ -4917,8 +4997,8 @@
         "examples": [
           {
             "scene": "metric",
-            "alt": "The kit contains 28 reusable scene templates.",
-            "value": 28,
+            "alt": "The kit contains 30 reusable scene templates.",
+            "value": 30,
             "decimals": 0,
             "unit": "",
             "label": "Reusable scene templates",
@@ -4946,7 +5026,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The kit contains 28 reusable scene templates."
+                  "value": "The kit contains 30 reusable scene templates."
                 }
               ]
             }
@@ -6777,12 +6857,20 @@
           "title": "Browse the animation gallery"
         },
         {
+          "id": "try-d3",
+          "title": "D3 · Draw a line between measurements"
+        },
+        {
+          "id": "try-three",
+          "title": "Three.js · Rotate the point cloud"
+        },
+        {
           "id": "choose-a-path-for-the-story",
-          "title": "Choose a path for the story"
+          "title": "GSAP · Choose a path for the story"
         },
         {
           "id": "trace-the-identity-shortcut",
-          "title": "Trace the identity shortcut"
+          "title": "GSAP · Trace the identity shortcut"
         },
         {
           "id": "check-the-drawing-and-replay",
@@ -6796,6 +6884,8 @@
           440,
           440,
           440,
+          440,
+          440,
           440
         ],
         "fallback": {
@@ -6806,7 +6896,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Three gallery examples cover tracing a path, plotting a line and exploring a 3D cluster. A GSAP stroke carries x around the residual branch. If F(x) is zero, the sum preserves x before activation."
+                  "value": "D3 connects the ResNet error measurements at 18 and 34 layers. A Three.js camera turn separates two overlapping groups. GSAP draws the shortcut from input to sum in He et al., Figure 2."
                 }
               ]
             }
@@ -7513,19 +7603,19 @@
       "states": [
         {
           "id": "plot-xy",
-          "title": "Plot XY"
+          "title": "D3 · Plot X and Y"
         },
         {
           "id": "plot-xz",
-          "title": "Plot XZ"
+          "title": "D3 · Change the axis to Z"
         },
         {
           "id": "orbit",
-          "title": "Orbit"
+          "title": "Three.js · Orbit the camera"
         },
         {
           "id": "measure-depth",
-          "title": "Measure depth"
+          "title": "Three.js · Measure depth"
         }
       ],
       "data": {
@@ -7546,6 +7636,300 @@
                 {
                   "type": "text",
                   "value": "Illustrative point groups A and B share x and y. D3 shows their projections. A Three.js orbit reveals their centers are four units apart in depth."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "d3--scene--definition": {
+      "id": "d3--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/d3.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 70
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10
+                },
+                "first": {
+                  "type": "number"
+                },
+                "second": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "first",
+                "second"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 4
+          },
+          "firstLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "secondLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 3
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "rows",
+          "firstLabel",
+          "secondLabel",
+          "decimals",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "scene": "d3",
+            "title": "D3 · How does depth affect error?",
+            "alt": "The D3 chart traces error from 18 to 34 layers. Plain networks rise by 0.60 percentage points and ResNet falls by 2.85 percentage points.",
+            "source": "He et al., Table 2 · ImageNet validation, 10-crop top-1 error (%)",
+            "rows": [
+              {
+                "label": "18 layers",
+                "first": 27.94,
+                "second": 27.88
+              },
+              {
+                "label": "34 layers",
+                "first": 28.54,
+                "second": 25.03
+              }
+            ],
+            "firstLabel": "Plain",
+            "secondLabel": "ResNet",
+            "unit": "%",
+            "decimals": 2,
+            "context": "Compare plain networks and ResNet at the same depth. Lower is better."
+          }
+        ]
+      },
+      "states": [
+        {
+          "id": "start",
+          "title": "Locate the first pair"
+        },
+        {
+          "id": "trace",
+          "title": "Trace both series"
+        },
+        {
+          "id": "compare",
+          "title": "Read the changes"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The D3 chart traces error from 18 to 34 layers. Plain networks rise by 0.60 percentage points and ResNet falls by 2.85 percentage points."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "three--scene--definition": {
+      "id": "three--scene--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/three.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "readOnly": true
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "centers": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "z": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "y",
+                "z"
+              ]
+            }
+          }
+        },
+        "required": [
+          "alt",
+          "title",
+          "context",
+          "centers"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "scene": "three",
+            "title": "Three.js · What does a flat plot hide?",
+            "context": "Follow three groups from a D3 scatterplot into a 3D view.",
+            "alt": "Groups A and B overlap in XY. Rotate the Three.js camera to see their four-unit separation in Z.",
+            "centers": [
+              {
+                "x": 2,
+                "y": 2,
+                "z": 1
+              },
+              {
+                "x": 2,
+                "y": 2,
+                "z": 5
+              },
+              {
+                "x": 5,
+                "y": 4,
+                "z": 3
+              }
+            ]
+          }
+        ]
+      },
+      "states": [
+        {
+          "id": "plot-xy",
+          "title": "D3 · Plot X and Y"
+        },
+        {
+          "id": "plot-xz",
+          "title": "D3 · Change the axis to Z"
+        },
+        {
+          "id": "orbit",
+          "title": "Three.js · Orbit the camera"
+        },
+        {
+          "id": "measure-depth",
+          "title": "Three.js · Measure depth"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Groups A and B overlap in XY. Rotate the Three.js camera to see their four-unit separation in Z."
                 }
               ]
             }

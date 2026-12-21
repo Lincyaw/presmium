@@ -7,8 +7,8 @@
 | 1–2 | Decide what the audience should understand. Ask about the task, motivation, prior work, method, evidence and limits. | Diagnose the draft, then turn [Attention Is All You Need](https://arxiv.org/abs/1706.03762) into five questions. |
 | 3–5 | Draw [symbols](scenes/symbols.ts) for the paper, test them at label size and choose a layout for each reading task. | Redraw a source page, align a timing comparison and try six layouts. |
 | 6 | Give type and color consistent roles. | Add code and a quotation to a two-level text hierarchy. |
-| 7–8 | Redraw the mechanism and check a comparison against its source. | Inspect [FlashAttention](https://arxiv.org/abs/2205.14135) in three stages. Compare the two 34-layer models in [ResNet, Table 2](https://arxiv.org/pdf/1512.03385#page=5). |
-| 9–10 | Choose motion by what the viewer needs to track. | Adapt a gallery path to the ResNet shortcut. |
+| 7–8 | Redraw the mechanism and check a comparison against its source. | Inspect [FlashAttention](https://arxiv.org/abs/2205.14135) in three stages. Trace the D3 lines for both models in [ResNet, Table 2](https://arxiv.org/pdf/1512.03385#page=5). |
+| 9–10 | Choose motion by what the viewer needs to track. | Draw a trend with D3, orbit a point cloud in Three.js and adapt a GSAP path to the ResNet shortcut. |
 | 11–12 | Use depth when a projection hides a relationship. | Orbit a point cloud in Three.js, then follow one [NeRF](https://arxiv.org/abs/2003.08934) ray to a pixel. |
 | 13–14 | Vary the layout and give the agent a brief you can verify. | Replace three identical reveals and rehearse the corrected comparison. |
 
@@ -24,7 +24,7 @@ Use one reversible action per click, at most 500 ms. This guide uses 440 ms. A m
 
 ## Adapt a gallery scene to a paper
 
-Slide 10 shows all four steps on one canvas.
+Slide 10 shows all four steps on one canvas. From the opening gallery, advance once to draw the D3 line and once more to rotate the Three.js camera. The next three clicks select GSAP, trace the ResNet shortcut and check the sum.
 
 1. **Browse** the [animation gallery](../../../.agents/skills/presmium-animate/gallery). Inspect the operation in [GSAP draw-svg](../../../.agents/skills/presmium-animate/gallery/gsap/scenes/draw-svg.ts), [D3 line-draw](../../../.agents/skills/presmium-animate/gallery/d3/scenes/line-draw.ts) and [Three.js clusters](../../../.agents/skills/presmium-animate/gallery/three/scenes/clusters.ts).
 2. **Choose** by the question. [ResNet, Figure 2](https://arxiv.org/pdf/1512.03385#page=2) shows an identity shortcut. An edge trace lets viewers follow the unchanged input from its source to the sum.
@@ -42,13 +42,19 @@ Slide 10 shows all four steps on one canvas.
 
 ## Link the chart to its source
 
-[Slide 8](scenes/research.ts) uses the same measurements in four views. First select the 18-layer row, then the 34-layer row. The [ECharts bars](../kit/templates/echarts.ts) use one zero-based scale. Follow the two columns with D3 lines, then compare each row using the distance between [paired dots](../kit/templates/dumbbell.ts). A longer line between the two dots indicates a larger difference.
+[Slide 8](scenes/research.ts) uses the same measurements in four views. First select the 18-layer row, then the 34-layer row. The [ECharts bars](../kit/templates/echarts.ts) use one zero-based scale. The third stop plots the four measurements. The next click connects the dots in each model column with D3 while the axes hold still. Finally, compare each row using the distance between [paired dots](../kit/templates/dumbbell.ts). A longer line between the two dots indicates a larger difference.
 
 [Slide 11](scenes/point-views.ts) uses three illustrative point groups. D3 projects their coordinates onto XY and XZ. Three.js then rotates an orthographic camera around the same 96 points. The highlighted cells show why two centers coincide in one projection and differ by four units in depth.
 
 Use [focusFrame](../kit/focus.ts) behind SVG content. Pass two rectangles in the same coordinate system and animate the parent’s `--progress` from 0 to 1. [highlight](../kit/templates/highlight.ts) uses this outline for a process. [table](../kit/templates/table.ts) uses it for rows. Each updates its explanation on the same click.
 
-The 28 copyable templates are stored as component definitions with JSON Schema examples in [index.pmd](index.pmd). The command below lists them without adding a catalogue to the presentation.
+The 30 copyable templates are stored as component definitions with JSON Schema examples in [index.pmd](index.pmd). The command below lists them without adding a catalogue to the presentation.
+
+## Reuse the D3 and Three.js examples
+
+[The D3 template](../kit/templates/d3.ts) starts with two points, draws both series at the same pace, then moves the table highlight to the last row. Replace the rows, series names, unit and precision. For percentages the changes are expressed in percentage points.
+
+[The Three.js template](../kit/templates/three.ts) shares slide 11’s renderer. Replace the centers of groups A, B and C to test a new projection. Try matching X and Y for A and B while varying Z. The camera and the depth measurement follow the data. Where WebGL is unavailable, SVG marks follow the same Three.js camera.
 
 ## Use a template
 
@@ -60,6 +66,8 @@ pnpm --silent material pipeline
 pnpm --silent material pipeline --schema
 pnpm material --new talk pipeline
 pnpm material --new results highlight table echarts dumbbell
+pnpm material --new charts d3 three
+pnpm exec presmium dev papers/charts --to slides
 pnpm exec presmium check papers/talk
 pnpm exec presmium dev papers/talk
 ```
@@ -90,6 +98,8 @@ export { default } from '../../../kit/templates/benchmark.ts'
 | Move focus | `highlight` | 3–4 labels, two zero-based indices, before and after explanations |
 | Inspect a table | `table` | 2–4 columns and 2–4 rows of short strings, two row indices and two explanations |
 | ECharts bars | `echarts` | 2–4 nonnegative values, labels, unit, decimal places and optional maximum |
+| D3 line chart | `d3` | 2–4 ordered, equally spaced categories with two measurements each, series names, unit and decimals |
+| Three.js point cloud | `three` | Three centers in A, B, C order. Each x, y and z coordinate is an integer from 1 through 5. |
 | D3 paired dots | `dumbbell` | 2–4 pairs with labels, two series names, a shared unit and decimal places |
 | Process | `pipeline` | 3–5 ordered nodes |
 | Matched example | `contrast` | One input and two labelled outputs |

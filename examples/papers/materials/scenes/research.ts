@@ -20,8 +20,8 @@ export default d3Scene(({root,d3,parameters,durations,at}) => {
     const [endX,endY]=points[1]!
     return `<path d="${d3.line()(points)}" stroke="${color}" stroke-width="5" fill="none" pathLength="1"
       stroke-dasharray="1 2" style="stroke-dashoffset:calc(1 - var(--trace))"/>
-      ${points.map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${key==='first'?10:6}" fill="${key==='first'?'var(--c-surface)':color}"
-        stroke="${color}" stroke-width="3" style="opacity:${i?'var(--trace)':'1'}"/>`).join('')}
+      ${points.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="${key==='first'?10:6}" fill="${key==='first'?'var(--c-surface)':color}"
+        stroke="${color}" stroke-width="3"/>`).join('')}
       ${text(endX+23,endY+7,name,21,color,660)}`
   }
   const slopes = [25,27,29].map(t=>`<path d="M69 ${y(t)}H317" stroke="${rule}" stroke-width="1.3"/>
@@ -37,12 +37,13 @@ export default d3Scene(({root,d3,parameters,durations,at}) => {
   ] as const
   const targets = [
     {x:2,y:139,width:442,height:57}, {x:2,y:202,width:442,height:57},
-    {x:156,y:88,width:288,height:171}, {x:2,y:139,width:442,height:120},
+    {x:2,y:139,width:442,height:120}, {x:156,y:88,width:288,height:171}, {x:2,y:139,width:442,height:120},
   ]
   const table = ['Depth','Plain','ResNet'].map((s,i)=>text([16,278,426][i]!,121,s,22,muted,620,i?'end':'start')).join('')+
     `<path d="M6 133H440" stroke="${rule}" stroke-width="1.6"/>`+
     data.map((r,i)=>[r.label,r.first.toFixed(2),r.second.toFixed(2)].map((s,j)=>
       text([16,278,426][j]!,176+63*i,s,23,ink,610,j?'end':'start')).join('')).join('')
+  const notes = (main:string,detail:string) => text(3,347,main,main.length>32?22:25,accent,720)+text(3,387,detail,22)
   const el = lessonFrame(root,parameters as unknown as Lesson,`
     ${text(6,30,'ImageNet validation',25,ink,720)}
     ${text(6,70,'Wrong first predictions (%)',22,muted)}
@@ -54,8 +55,12 @@ export default d3Scene(({root,d3,parameters,durations,at}) => {
         <g transform="translate(0 ${i*410})">
           ${text(3,30,heading,25,ink,710)}
           <g transform="translate(0 57)">${drawing}</g>
-          ${text(3,347,main,main.length>32?22:25,accent,720)}
-          ${text(3,387,detail,22)}
+          ${i===2 ? `<svg y="303" width="493" height="107" overflow="hidden">
+            <g style="transform:translateY(calc(-303px - 107px * var(--trace)))">
+              ${notes('Which model benefits from depth?', 'Each dot marks one measured error rate.')}
+              <g transform="translate(0 107)">${notes(main,detail)}</g>
+            </g>
+          </svg>` : notes(main,detail)}
         </g>`).join('')}</g>
     </svg>`)
   const outline = el.querySelector<SVGRectElement>('.active-row rect')!
@@ -63,13 +68,15 @@ export default d3Scene(({root,d3,parameters,durations,at}) => {
   const phase = (ms:number,i:number) => d3.easeCubicInOut(Math.max(0,Math.min(1,(ms-at(i))/Math.min(500,durations[i]!))))
   const positions = d3.piecewise(d3.interpolateObject,targets)
   return (ms:number) => {
-    const position = phase(ms,1)+phase(ms,2)+phase(ms,3)
-    const rect = positions(position/3)
+    // Hold the D3 axes still for the trace. Only the other steps scroll to a new chart.
+    const position = phase(ms,1)+phase(ms,2)+phase(ms,4)
+    const focus = position+phase(ms,3)
+    const rect = positions(focus/(targets.length-1))
     for(const key of ['x','y','width','height'] as const) outline.style.setProperty(key,rect[key]+'px')
-    outline.style.strokeOpacity = String(1 - .85*Math.sin(position*Math.PI)**2)
+    outline.style.strokeOpacity = String(1 - .85*Math.sin(focus*Math.PI)**2)
     outline.style.opacity = String(phase(ms,0))
     plots.setAttribute('opacity',String(phase(ms,0) * (.16 + .84 * Math.cos(Math.PI * position)**2)))
     plots.setAttribute('transform',`translate(0 ${-410*position})`)
-    el.style.setProperty('--trace',String(phase(ms,2)))
+    el.style.setProperty('--trace',String(phase(ms,3)))
   }
 })

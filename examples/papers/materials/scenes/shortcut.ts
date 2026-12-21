@@ -1,9 +1,12 @@
+import { defineScene } from '@lincyaw/addon-motion/scene'
+import { clusterPreview, errorTrace } from './gallery.ts'
+import { data } from './resnet.ts'
 import { teach } from './teach.ts'
 
 const ink = 'var(--c-ink)', muted = 'var(--c-muted)', blue = 'var(--c-accent)'
 const soft = 'var(--c-accent-soft)', rule = 'var(--c-line-strong)', paper = 'var(--c-surface)'
 
-export default teach((_p, { beat, txt, arrow, box }) => {
+const workshop = teach((_p, { beat, txt, arrow, box }) => {
   const dot = (x:number,y:number,r:number,color=blue) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`
   const path = (d:string,color=blue,width=5) =>
@@ -12,41 +15,48 @@ export default teach((_p, { beat, txt, arrow, box }) => {
     txt(x,y,text,size,color,weight,'start')
 
   // Reduce the gallery to a working key. The example names and their drawings travel together.
+  const drop = (data[0]!.second - data[1]!.second).toFixed(2)
   const examples = [
-    ['GSAP','draw-svg','Trace a connection',
-      path('M-77 41L0 -40L77 41',rule,4)+path('M0 -40L77 41')+
-      dot(-77,41,11,muted)+dot(0,-40,12)+dot(77,41,12)],
-    ['D3','line-draw','Plot a trend',
-      path('M-89 -52V54H92',rule,4)+path('M-80 32L-25 -15L24 10L78 -44')+
-      dot(-80,32,7)+dot(-25,-15,7)+dot(24,10,7)+dot(78,-44,7)],
-    ['Three.js','clusters','Explore points in 3D',
-      [[-59,20],[6,-30],[61,28]].map(([x,y],i)=>[[-19,-8],[5,-14],[23,3],[-6,14],[8,5]].map(([dx,dy],j)=>
-        dot(x!+dx!,y!+dy!,7+j,[blue,muted,rule][i])).join('')).join('')],
+    ['GSAP','draw-svg','Trace the input path',
+      path('M-96 20H92',rule,4)+path('M-96 20V-44H92V20')+
+      dot(-96,20,18,blue)+txt(-96,28,'x',24,paper,690)+dot(92,20,18,blue)+txt(92,29,'+',28,paper,690)+
+      box(-42,-6,84,52,soft,8)+txt(0,28,'F(x)',23,ink,690)],
+    ['D3','line-draw','Does depth help?',errorTrace({txt}),'trace',`Down ${drop} percentage points.`],
+    ['Three.js','clusters','Find the third group','<g class="cloud"></g>','turn','Depth separates A and B.'],
   ] as const
-  const gallery = examples.map(([library,demo,task,icon],i)=>{
+  const gallery = examples.map(([library,demo,task,icon,phase,answer],i)=>{
     const x=161+339*i
+    const caption = phase && answer
+      ? `<svg x="-163" y="134" width="326" height="49" overflow="hidden">
+          <g style="transform:translateY(calc(-49px * var(--${phase})));opacity:calc(.5 + .5 * cos(var(--${phase}) * 1turn))">
+            ${txt(163,29,task,23,ink,580)}${txt(163,78,answer,21,blue,620)}
+          </g>
+        </svg>`
+      : txt(0,163,task,23,ink,580)
     return `<g transform="translate(${x} 224)">
       <g style="transform:translateY(calc(-111px * var(--pick)));
         opacity:calc(1 - ${i ? .35 : 0} * var(--pick))">
-        <g style="transform:translateX(calc(-103px * var(--pick))) scale(calc(1 - .62 * var(--pick)))">${icon}</g>
-        <g style="transform:translate(calc(37px * var(--pick)),calc(84px * var(--pick)))">
-          ${txt(0,-86,library,28,i?ink:blue,720)}</g>
-        <g style="transform:translate(calc(37px * var(--pick)),calc(-70px * var(--pick)))" font-family="var(--pm-font-mono)">
-          ${txt(0,100,demo,22,muted,540)}</g>
-        <g style="transform:translateY(calc(-105px * var(--pick)));opacity:calc(1 - var(--pick))">${txt(0,145,task,23,ink,580)}</g>
+        <g style="transform:translateX(calc(-103px * var(--pick))) scale(calc(1 - .65 * var(--pick)))">${icon}</g>
+        <g style="transform:translate(calc(37px * var(--pick)),calc(116px * var(--pick)))">
+          ${txt(0,-118,library,28,ink,720)}</g>
+        <g style="transform:translate(calc(37px * var(--pick)),calc(-92px * var(--pick)))" font-family="var(--pm-font-mono)">
+          ${txt(0,122,demo,22,muted,540)}</g>
+        <g style="transform:translateY(calc(-105px * var(--pick)));opacity:calc(1 - var(--pick))">${caption}</g>
       </g>
     </g>`
   }).join('')
 
   // Adapt the gallery's gsap/draw-svg edge trace to the identity branch in He et al., Fig. 2.
   beat(0,'.library',{opacity:0,y:15})
-  beat(1,'.workshop',{'--pick':0})
-  beat(2,'.identity',{drawSVG:0})
-  beat(3,'.check',{opacity:0,y:18})
-  const steps = ['Browse the gallery','Choose by story','Draw the path','Check the result']
+  beat(1,'.workshop',{'--trace':0})
+  beat(2,'.workshop',{'--turn':0})
+  beat(3,'.workshop',{'--pick':0})
+  beat(4,'.identity',{drawSVG:0})
+  beat(5,'.check',{opacity:0,y:18})
+  const steps = ['Browse examples','Choose by story','Draw the path','Check the result']
   const route = steps.map((s,i)=>label(8+i*257,33,s,23,ink,680) +
     (i<3 ? arrow(217+i*257,25,248+i*257,25) : '')).join('')
-  return `<g class="workshop" style="--pick:1">
+  return `<g class="workshop" style="--pick:1;--trace:1;--turn:1">
     ${route}
     <g style="opacity:var(--pick)">${box(5,72,304,90,soft,9)}</g>
     <g class="library">${gallery}</g>
@@ -71,4 +81,17 @@ export default teach((_p, { beat, txt, arrow, box }) => {
       </g>
     </g>
   </g>`
+})
+
+export default defineScene(async ctx => {
+  const scene = await workshop.create(ctx)
+  const stage = ctx.root.querySelector<SVGGElement>('.workshop')!
+  const orbit = clusterPreview(stage.querySelector<SVGGElement>('.cloud')!)
+  return {
+    seek(ms) {
+      scene.seek(ms)
+      orbit(Number(stage.style.getPropertyValue('--turn')))
+    },
+    dispose() { scene.dispose?.() },
+  }
 })
