@@ -21,7 +21,7 @@ export default scene(['versions','detect','false','faith'], () => {
       style="y:calc(59px + 146px * var(--false) - 146px * var(--faith));width:calc(746px + 252px * var(--detect));height:calc(216px - 146px * var(--detect) + 146px * var(--faith));opacity:calc(var(--versions) * (2 * var(--false) - 1) * (2 * var(--false) - 1))"/>
     ${rows}
     ${swap(0,295,'var(--detect) + var(--false) + var(--faith)',[
-      ['Two versions satisfy the rule', 'The gold version and the alternative raise TypeError with different messages.'],
+      ['The gold version is known to satisfy the rule', 'The alternative also raises TypeError but uses different wording.'],
       ['Detection', 'The check rejects the violation. Acceptance of valid versions still needs testing.'],
       ['Detection with a false alarm', 'A message comparison catches the bug but also rejects a valid alternative.'],
       ['Faithfulness', 'The check catches the violation and accepts every valid version tested.']

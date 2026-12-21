@@ -22,6 +22,6 @@ export default scene(['rule','wording','violation','limit'], () => {
       ['Zero requires a TypeError', 'A number lies outside the three cases the rule leaves open.'],
       ['A new message is still valid', 'Checking for specific wording would add an extra requirement.'],
       ['Returning the number is a violation', 'A finite set of versions can expose an error and still miss others.'],
-      ['The rule fixes the type and leaves the wording open', 'With the gold reference, GLM-5.3 wrote faithful checks for 183 of 291 tasks (62.9%).'],
+      ['The rule fixes the type and leaves the wording open', 'Check the exception type. Allow both messages. Reject a returned number.'],
     ].map(([head,line])=>txt(0,50,head!,29,accent,730)+txt(0,99,line!,22,ink,535)))}`
 })

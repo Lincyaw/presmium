@@ -10,7 +10,7 @@ The paper is *SpecGuardBench: Can Coding Agents Construct Reliable Validation Ha
 
 A test suite can miss a required exception. A checker that catches it can still reject code the requirement allows. SpecGuardBench asks agents to write reusable checks and exercises them on both kinds of implementation. Switching the implementation shown to the agent changes how often it succeeds, even though the requirement stays fixed.
 
-Open with the full title, eight authors and five affiliations. One written rule branches into three paths inside a pair of code braces. A straight path and a detour both satisfy the rule. The third diverges and fails. The closing slide returns to these three verdicts. The first example then follows the failing Astropy call. A results-first opening would require explaining two unfamiliar denominators at once. A pipeline-first opening would leave the reason for a second valid version unclear. After the call, use the rule and the three paths on the cover to define what a coding agent must produce. Return to zero for the next examples, use a histogram to show how far the task extends, then intervene separately on inputs, reference code and call budget. Return to the exception at the end.
+Open with the full title, eight authors and five affiliations. One written rule branches into three paths inside a pair of code braces. A straight path and a detour both satisfy the rule. The third diverges and fails. The first example follows the failing Astropy call. After the call, use the rule and the three paths on the cover to define what a coding agent must produce. Return to zero for the next examples, use a histogram to show how far the task extends, then intervene separately on inputs, reference code and call budget. Revisit the exception before the conclusion. Its four quadrants use Table 1 and the paper's discussion of finite test sets.
 
 | Reference | Object and operation | Space, reading order and camera | Carry forward |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Keep all frames free of source lines and editorial footers. Use the kit’s whit
 
 ## F. Direction and handoffs
 
-Use three inline title cues. Motivation introduces the uncertainty about the reference, Methodology opens the harness walkthrough and Results marks the comparison across agents.
+Motivation introduces the uncertainty about the reference, Methodology opens the harness walkthrough, Results marks the comparison across agents and Conclusion returns to the rule. Introduce each term with the first decision it describes.
 
 Frame coordinates are 1000 by 410 below the left-aligned title. On the opening example the heading changes from the observation to the conclusion when zero reveals the error. Use data, variable names and the highlighted object to carry the eye through changes. Keep the first state informative, the last one readable without speech. Start an operation when the corresponding step is selected, ease on a single clock and hold its result after 440 ms. Direct selection and reverse navigation must reproduce the same frame. Use the native motion scene API, the kit frame, focus outline and chart layers. Draw bin boundaries, sample paths and the exception check for this paper.
 
@@ -116,6 +116,11 @@ Each row lists the spoken cue, visible action and result. The object named first
 | 13.1 | Vary the message → preserve both permitted outcomes. |
 | 13.2 | Keep the actual violation → expose the limits of a finite set. |
 | 13.3 | State the practical question → which exact requirement warrants each assertion? |
+| 14.0 | Problem → recall the two results for zero that the original tests failed to distinguish. |
+| 14.1 | Approach → shrink the zero diagram into the upper left as the valid and violating paths from the problem slide take focus. |
+| 14.2 | Result → settle the three paths at upper right. Compare GLM-5.3 detection and faithfulness under the main experiment’s correct reference and standard budget. |
+| 14.3 | Outlook → reduce the chart into the lower left. Add two untested paths to the diagram of valid variants. |
+| 14.4 | Overview → place the expanded test set at lower right. All four figures keep a short takeaway. |
 
 ## H. Review
 
@@ -128,6 +133,6 @@ The first chart transition let moving marks align with unrelated rows. The final
 ### H2. Acceptance checks
 
 - **Evidence.** Check the full-set ranges and retry counts with the derivation script. The largest main-experiment score of 62.9% corresponds to 183 tasks. The 66.7% after selective retries belongs to a different condition. The eight named categories plus two unclassified tasks total 291.
-- **Layout.** Inspect all 47 resting states and the dark final frames. The bottom 12% stays clear. The narration introduces the hypothetical messages and histogram inputs. The warm canvas and semantic palette adapt to the viewer’s appearance.
+- **Layout.** Inspect all 52 resting states and the dark final frames. The bottom 12% stays clear. The narration introduces the hypothetical messages and histogram inputs. The warm canvas and semantic palette adapt to the viewer’s appearance.
 - **Runtime.** Inspect direct start, midpoint and end frames. Check backward arrival separately, with a direct hold for the last frame of the last page. Replay the table, chart and witness transitions with arrow keys at desktop and narrow widths. The talk is speaker-controlled and contains English notes.
 - **Explanation.** A second reader followed the detection gap, the switch to compatible replays and the two ablations from the images and script. The failure figure explicitly labels the persistent category as checks that accept the violation. The mark on page 10 follows that definition.

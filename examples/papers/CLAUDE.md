@@ -8,6 +8,8 @@
 
 ## 论文演示稿
 
+陌生术语首次出现时，结合当下的图和动作就地解释。末页用前文的图串起问题、方法、结果和展望。四象限结论页可复用 [paperConclusion](kit/paper-conclusion.ts)，每幅图讲完后缩回一个象限，逐步拼成总览。静音检查术语首次出现的画面和结论停帧，读者应能区分已经验证的结果与下一步要做的实验。
+
 先读 [论文报告指南](../../.agents/skills/presmium-author/references/research-slides.md)、[单击动画指南](../../.agents/skills/presmium-animate/references/clicks.md) 和 [Visual Kit](materials/README.md)。用 `pnpm material` 选可复用模板，再查看相近成稿。SpecGuardBench 展示规则与反例，VisualTrust 展示同一画面中证据与文字如何冲突，CodeLift 展示从案例到问题定义、矩阵分组、重新计分和时间线。
 
 1. **先规划读者怎样跟上。** 列出已知背景、具体问题、动机、前期调研留下的缺口、方法设计、实验和局限。把各页最终标题连成完整论证。一页一个完整观点，相关推导留在同一页逐次展开。根据各部分的难点独立选例。用户要求讨论时先确认方案，要求直接制作时自行审查分镜。

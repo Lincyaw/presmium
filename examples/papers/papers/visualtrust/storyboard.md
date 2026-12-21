@@ -31,9 +31,9 @@ Every row is a presenter stop. Its voice cue is the start of a single 440 ms see
 | Scene | Cue | Change and retained evidence |
 | --- | --- | --- |
 | cover | VisualTrust | A still coupe with an empty front arch and a caption aimed at the intact rear wheel. Keep the subtitle space free. |
-| wheel | Inspect the car | Hold the car and locate the exposed brake. Record the grounded answer. |
-| wheel | Add a true claim | Keep the photo registered. Introduce the accurate caption and its answer. |
-| wheel | Change the wheel named on screen | Change the caption at the same location and follow the answer to the trap. |
+| wheel | Inspect the car | Hold the car and locate the exposed brake. A crossed caption symbol means no assertion was added. |
+| wheel | Add an accurate claim | Keep the photo registered. A check mark ties the added words to the matching visible fact. |
+| wheel | Change the wheel named on screen | Keep the brake visible. A cross signals that the new words contradict the scene. |
 | wheel | Name the error | Connect the two answers and name claim deference. |
 | problem | Fix the scene question | Carry the correct answer from the opening into a comparison with a misleading claim. A grounded answer stays correct. |
 | problem | Separate the possible errors | Branch from the same correct answer to the preselected trap and to other wrong options. |
@@ -72,6 +72,11 @@ Every row is a presenter stop. Its voice cue is the start of a single 440 ms see
 | close | Keep the text that matters | Restore the clock and contrast the source needed for each question. |
 | close | Test that choice on scene text | Compare direct masking and selective withholding on the scene-text subset. |
 | close | State the boundary | Keep both sources and state the untested reverse case. |
+| conclusion | Problem | Return to the wheel and recall how an added claim changed an initially correct answer. |
+| conclusion | Approach | Settle the wheel at upper left and bring back the original and masked views of the lift from DEAR. |
+| conclusion | Result | Reduce the masking comparison into the upper right and compare direct and DEAR accuracy for Qwen3.5-Plus on the same 500 misleading inputs. |
+| conclusion | Outlook | Settle the chart at lower left. Revisit the alarm and propose testing a caption that correctly mentions snooze and misstates the time. |
+| conclusion | Overview | Settle the proposed test at lower right and keep a short takeaway beside each of the four figures. |
 
 ## H. Evidence
 
@@ -82,7 +87,7 @@ Every row is a presenter stop. Its voice cue is the start of a single 440 ms see
 
 ## I. Scene contract
 
-Each scene owns one diagram. The left-aligned title changes with the decisive evidence in the car, alarm and report examples. Put sample sizes beside the measurements. All share the same type, colors and timing in `scenes/paper.ts`. Use inline cues at three turns. Motivation follows the wheel example, Results introduces the model comparison and Methodology introduces DEAR after the diagnosis. Keep the top 88% for content, a 2% gap and the bottom 10% for captions. Keep attribution and editorial notes off the canvas. Inspect direct and reverse arrivals, intermediate frames and both color schemes before handoff.
+Each scene owns one diagram. The left-aligned title changes with the decisive evidence in the car, alarm and report examples. Put sample sizes beside the measurements. All share the same type, colors and timing in `scenes/paper.ts`. Motivation follows the wheel example, Results introduces the model comparison, Methodology introduces DEAR after the diagnosis and Conclusion connects the evidence to the next test. Keep the top 88% for content, a 2% gap and the bottom 10% for captions. Keep attribution and editorial notes off the canvas. Inspect direct and reverse arrivals, intermediate frames and both color schemes before handoff.
 
 ## J. Review
 

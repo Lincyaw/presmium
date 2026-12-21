@@ -11,6 +11,16 @@ Use these rules for speaker-controlled presentations, including academic talks, 
 - If a [section cue](../../presmium-author/references/research-slides.md#use-section-cues-sparingly) marks a major transition, keep it on the title baseline while the observation becomes the claim. It requires no extra entrance or click. Leave the surrounding slides unprefixed.
 - Derive the drawing from the selected step and its time. Seeking must restore the title, focus, chart, labels, data and camera without running previous steps. Clear inactive canvas layers and dispose of resources when the scene unmounts.
 
+## Teach new terms and bring the argument back together
+
+At [first use](../../presmium-author/references/research-slides.md#explain-unfamiliar-terms-at-first-use), attach the explanation to the object being changed. For example, keep the video fixed and change the on-screen claim. As each condition appears, pair its name with a short explanation and a mark showing agreement or conflict. Drive the mark and the claim from the same progress value. Let the explanation stay readable at rest. Avoid transient popups, tiny legends and definitions available only in narration.
+
+For the [conclusion](../../presmium-author/references/research-slides.md#close-the-argument), recall the opening object, method, measured outcome and a concrete remaining test. Use the earlier diagrams, photos and data at a readable scale. Simplify the drawings for reuse so a reduced view keeps its essential mark, unit and comparison. Avoid shrinking a screenshot of an entire slide.
+
+In a two-by-two layout, plan four detailed views and a combined view. Hold each explanation until the presenter advances. On that click, move and scale the same figure into its quadrant while the next takes focus on the same clock. Keep completed figures in place. On the final click, shrink the fourth figure and leave all four with brief takeaways. In the example workspace, see `kit/paper-conclusion.ts` and the two `scenes/conclusion.ts` examples in SpecGuardBench and VisualTrust.
+
+Inspect the transfer paths and small labels, including intermediate frames. Test the first appearance of each term and the complete final frame with captions off, then seek backwards to check that each explanation leaves with its object.
+
 ## Pick an operation before a library
 
 1. **Browse** the [gallery](gallery-index.md) and the project's reusable examples. Read the nearest scene and identify the object, what it does and the result a viewer can check.

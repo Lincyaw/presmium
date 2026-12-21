@@ -15,14 +15,14 @@ function table() {
   const headings = txt(9, 32, 'Agent (291 tasks)', 19, muted, 640)
     + mid(223, 32, 'Detected', 18, muted) + mid(312, 32, 'Faithful', 18, accent)
     + mid(399, 19, 'False', 18, muted) + mid(399, 39, 'alarm', 18, muted)
-    + mid(485, 19, 'Edge', 18, muted) + mid(485, 39, 'coverage', 18, muted)
+    + show('var(--edge)',mid(485, 19, 'Edge', 18, muted) + mid(485, 39, 'coverage', 18, muted))
   const values = agents.map((a, i) => {
     const y = row(i) + 7
     return txt(9, y, a.model, 19, ink, 600)
       + mid(223, y, pct(a.detection), 19, ink)
       + mid(312, y, pct(a.faithfulness), 19, accent)
       + mid(399, y, pct(a.falseAlarm), 19, ink)
-      + mid(485, y, pct(a.edge), 19, ink)
+      + show('var(--edge)',mid(485, y, pct(a.edge), 19, ink))
   }).join('')
   const start = row(0) - 17
   const move = `${delta(sol, glm)}px * var(--glm) - ${delta(sol, glm)}px * var(--gap) + ${delta(sol, kimi)}px * var(--edge)`
@@ -72,7 +72,7 @@ export default scene(['bars', 'faithful', 'glm', 'gap', 'edge'], () => {
     `On ${pct(sol.gap)} of tasks, ${sol.model} catches the violation but also rejects valid code.`,
     `${glm.model} has the highest faithfulness (${pct(glm.faithfulness)}) and fewer false alarms (${pct(glm.falseAlarm)} vs. ${pct(sol.falseAlarm)}).`,
     `Detection exceeds faithfulness by ${summary.gapMin} to ${summary.gapMax} percentage points across the eight agents.`,
-    `${kimi.model} covers ${pct(kimi.edge)} of control-flow edges and raises false alarms on ${pct(kimi.falseAlarm)} of tasks.`,
+    `${kimi.model} exercises ${pct(kimi.edge)} of transitions between code blocks but raises false alarms on ${pct(kimi.falseAlarm)} of tasks.`,
   ]
   // Keep labels aligned with their rows both during the comparison and at rest.
   const bars = `<svg x="531" width="469" height="345" viewBox="0 0 488 345">

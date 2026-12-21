@@ -17,7 +17,7 @@ export default scene(['split','witness','neighbors','audit'], () => {
   const notes = [
     mid(500,36,'An atomic specification is one rule that can fail on its own.',26,accent,690) +
       mid(500,79,'Here two rules apply to the same code. The original version satisfies both.',22),
-    mid(500,34,'Both edits pass the original tests. A witness exposes the difference.',24,accent,680) +
+    mid(500,34,'A witness is an input that exposes a violation the tests missed.',24,accent,680) +
       mid(500,78,'For example, Astropy raises TypeError on 0. The edited version returns 0.',22),
     mid(500,34,'Run the neighboring rules’ witnesses on each edit.',25,accent,690) +
       mid(500,78,'A second model checks that the edit breaks only the targeted rule.',22),

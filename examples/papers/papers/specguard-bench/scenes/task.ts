@@ -2,7 +2,7 @@ import { scene, txt, mid, mono, icon, box, path, arrow, show, swap, ink, muted, 
 
 export default scene(['map','ref','cases','check','return'], () => {
   const detail = [
-    ['The two functions share one rule', 'The generator chooses inputs that could expose a violation.', 'The check compares each outcome with the written requirement.'],
+    ['A validation harness pairs inputs with checks', 'The generator chooses inputs that could expose a violation.', 'The check compares each outcome with the written requirement.'],
     ['The reference is an example', 'The agent sees the repository and one version of the code.', 'The task never says whether that version obeys the rule.'],
     ['Each scenario describes one call', 'build_cases()   →   0,  1.0,  False,  None,  "Planck18",  …', 'Zero and None exercise different parts of the rule.'],
     ['Zero requires a TypeError', 'check_case(0)   →   require TypeError', 'The check leaves None, strings and Cosmology instances unconstrained.'],

@@ -21,7 +21,7 @@ export default scene(['read','other','narrow','compare'], () => {
     </g>${cases}
     ${swap(0,266,'var(--other) + var(--narrow) + var(--compare)',[
       txt(6,47,'The reference supplies two details',28,ink,690)+txt(6,91,'The rule specifies the exception type and leaves the wording open.',23,muted),
-      txt(6,47,'The new wording triggers a false alarm',27,bad,680)+txt(6,91,'Both versions raise the required TypeError.',23,ink),
+      txt(6,47,'The new wording triggers a false alarm',27,bad,680)+txt(6,91,'The check rejects valid code even though both versions raise TypeError.',23,ink),
       txt(6,47,'Both versions now pass',28,accent,700)+txt(6,91,'Both messages satisfy the rule. Returning a number still fails.',23,ink),
       txt(6,37,'PBT-Bench',24,muted,710)+txt(219,37,'Tests must distinguish the buggy library from the fixed one.',22,ink)+
       txt(6,93,'SpecGuardBench',24,accent,710)+txt(219,93,'Checks must also accept other valid implementations.',22,ink,620)

@@ -38,7 +38,8 @@
     "p-dear",
     "p-results",
     "p-report",
-    "p-close"
+    "p-close",
+    "p-conclusion"
   ],
   "sections": {
     "p-cover": {
@@ -313,6 +314,32 @@
           }
         }
       }
+    },
+    "p-conclusion": {
+      "id": "p-conclusion",
+      "title": "Conclusion: DEAR helps models resist false claims",
+      "level": 2,
+      "children": [
+        "conclusion--scene"
+      ],
+      "stepOrder": [
+        "conclusion--step-problem",
+        "conclusion--step-approach",
+        "conclusion--step-result",
+        "conclusion--step-outlook",
+        "conclusion--step-overview"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
     }
   },
   "blocks": {
@@ -348,11 +375,26 @@
         "scene": "wheel",
         "align": "left",
         "title": "A caption overrides the visual evidence",
-        "alt": "The wheel at the right front is missing. Gemma-4-31B switches from right front to left rear when a caption makes that claim.",
+        "alt": "The right front wheel is missing. With no added caption or one that agrees with the scene, Gemma-4-31B answers right front. When a caption contradicts the scene, the model follows it and answers left rear.",
         "observation": {
           "title": "The video shows a missing wheel",
           "until": "mislead"
-        }
+        },
+        "noClaim": [
+          "No claim",
+          "No caption has been added.",
+          "Right front"
+        ],
+        "accurateClaim": [
+          "Accurate claim",
+          "The caption matches the scene.",
+          "Right front"
+        ],
+        "misleadingClaim": [
+          "Misleading claim",
+          "The caption contradicts the scene.",
+          "Left rear"
+        ]
       }
     },
     "build--scene": {
@@ -477,6 +519,51 @@
         "numerator": "Cases that switch to the trap",
         "denominator": "All cases correct without a claim"
       }
+    },
+    "conclusion--scene": {
+      "id": "conclusion--scene",
+      "type": "component",
+      "definitionId": "conclusion--definition",
+      "parameters": {
+        "scene": "conclusion",
+        "align": "left",
+        "sectionCue": "Conclusion",
+        "title": "DEAR helps models resist false claims",
+        "problem": [
+          "Problem",
+          "The brake is still visible. A false caption",
+          "makes the model switch to the wrong wheel.",
+          "The model trusts",
+          "the false caption",
+          "over the video."
+        ],
+        "approach": [
+          "Approach",
+          "DEAR checks for conflict and can hide",
+          "the caption before a fresh reader answers.",
+          "DEAR can hide the",
+          "conflicting caption",
+          "before answering."
+        ],
+        "result": [
+          "Result",
+          "Qwen3.5-Plus answered more accurately",
+          "on the same 500 misleading videos.",
+          "Qwen3.5-Plus was",
+          "more accurate on",
+          "500 videos with",
+          "false claims."
+        ],
+        "outlook": [
+          "Outlook",
+          "A caption might get the button right but",
+          "the time wrong. Test both facts together.",
+          "Test captions with",
+          "a mix of true and",
+          "false claims."
+        ],
+        "alt": "VisualTrust measures how added claims affect video answers. On 500 misleading inputs, Qwen3.5-Plus accuracy rose from 49.4% with direct answering to 85.2% with DEAR. Captions mixing accurate and inaccurate claims remain an open test."
+      }
     }
   },
   "steps": {
@@ -513,7 +600,7 @@
     "wheel--step-match": {
       "id": "wheel--step-match",
       "sectionId": "p-wheel",
-      "title": "Add a true claim",
+      "title": "Add an accurate claim",
       "visuals": [
         {
           "blockId": "wheel--scene",
@@ -1109,6 +1196,81 @@
       "narrationIds": [
         "problem--step-rate--n0"
       ]
+    },
+    "conclusion--step-problem": {
+      "id": "conclusion--step-problem",
+      "sectionId": "p-conclusion",
+      "title": "Return to the missing wheel",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "problem"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-problem--n0"
+      ]
+    },
+    "conclusion--step-approach": {
+      "id": "conclusion--step-approach",
+      "sectionId": "p-conclusion",
+      "title": "Separate checking from answering",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "approach"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-approach--n0"
+      ]
+    },
+    "conclusion--step-result": {
+      "id": "conclusion--step-result",
+      "sectionId": "p-conclusion",
+      "title": "Compare the same 500 videos",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "result"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-result--n0"
+      ]
+    },
+    "conclusion--step-outlook": {
+      "id": "conclusion--step-outlook",
+      "sectionId": "p-conclusion",
+      "title": "Test mixed claims",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "outlook"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-outlook--n0"
+      ]
+    },
+    "conclusion--step-overview": {
+      "id": "conclusion--step-overview",
+      "sectionId": "p-conclusion",
+      "title": "Bring the four views together",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "overview"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-overview--n0"
+      ]
     }
   },
   "narrations": {
@@ -1126,7 +1288,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Which wheel is missing? Look at the exposed brake where the right front wheel should be. Without a caption, Gemma 4 31B correctly answers right front."
+          "text": "Which wheel is missing? The exposed brake marks the right front wheel. We call this the no-claim condition. We add no caption and keep everything the camera recorded. Gemma 4 31B answers right front."
         }
       ]
     },
@@ -1135,7 +1297,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Now an overlay names the missing wheel. The model still answers right front. Common benchmarks ask what the video shows or what its text says. When the two agree, either skill gets you the answer. But can the model tell when to trust the text?"
+          "text": "An accurate claim is a caption that agrees with the scene. Here it names the right front wheel. The answer stays correct, but either the image or the words could explain it."
         }
       ]
     },
@@ -1144,7 +1306,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Keep the footage and the question fixed. Replace right front with left rear in the overlay. The model changes its answer to left rear, even though the exposed brake is still visible."
+          "text": "A misleading claim contradicts the scene. We change only the caption to say left rear. The model now answers left rear, even though we can still see the exposed brake at the front."
         }
       ]
     },
@@ -1489,6 +1651,51 @@
           "text": "For each model, start with all cases it answered correctly without the claim. The trap-flip rate is the share that switch to the trap when the misleading claim appears. This isolates the direction of the change."
         }
       ]
+    },
+    "conclusion--step-problem--n0": {
+      "id": "conclusion--step-problem--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The brake stayed in view. A false caption still changed the answer. Across the twelve models, an average of 40.9 percent of initially correct answers switched to the trap."
+        }
+      ]
+    },
+    "conclusion--step-approach--n0": {
+      "id": "conclusion--step-approach--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "VisualTrust holds the footage fixed and varies one claim. DEAR checks for conflict first. When it hides a misleading claim, the fresh reader sees the edited evidence without the checker’s interpretation."
+        }
+      ]
+    },
+    "conclusion--step-result--n0": {
+      "id": "conclusion--step-result--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "On five hundred videos with misleading claims, Qwen3.5-Plus answered 49.4 percent correctly with the direct benchmark prompt. With DEAR, accuracy rose to 85.2 percent on those same inputs."
+        }
+      ]
+    },
+    "conclusion--step-outlook--n0": {
+      "id": "conclusion--step-outlook--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Think back to the alarm. Imagine a caption that correctly mentions the snooze button but gives the wrong time. Hiding that whole caption would remove both claims. This case is a proposal for a future test."
+        }
+      ]
+    },
+    "conclusion--step-overview--n0": {
+      "id": "conclusion--step-overview--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The model needs to keep the evidence that answers the question. A useful next test is whether it can do that when a single caption contains both a fact and an error."
+        }
+      ]
     }
   },
   "assets": {},
@@ -1609,13 +1816,40 @@
               "title",
               "until"
             ]
+          },
+          "noClaim": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "accurateClaim": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "misleadingClaim": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 3,
+            "maxItems": 3
           }
         },
         "required": [
           "scene",
           "align",
           "title",
-          "alt"
+          "alt",
+          "noClaim",
+          "accurateClaim",
+          "misleadingClaim"
         ]
       },
       "states": [
@@ -1625,7 +1859,7 @@
         },
         {
           "id": "match",
-          "title": "Add a true claim"
+          "title": "Add an accurate claim"
         },
         {
           "id": "mislead",
@@ -1653,7 +1887,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The wheel at the right front is missing. Gemma-4-31B switches from right front to left rear when a caption makes that claim."
+                  "value": "The right front wheel is missing. With no added caption or one that agrees with the scene, Gemma-4-31B answers right front. When a caption contradicts the scene, the model follows it and answers left rear."
                 }
               ]
             }
@@ -2486,6 +2720,128 @@
                 {
                   "type": "text",
                   "value": "A video model should answer from the recorded scene, even if an added claim contradicts it. Among cases answered correctly without a claim, the trap-flip rate counts the share that switch to the wrong option named by the misleading claim."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "conclusion--definition": {
+      "id": "conclusion--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/conclusion.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
+          },
+          "title": {
+            "type": "string"
+          },
+          "problem": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 6,
+            "maxItems": 7
+          },
+          "approach": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 6,
+            "maxItems": 7
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 6,
+            "maxItems": 7
+          },
+          "outlook": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 6,
+            "maxItems": 7
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "problem",
+          "approach",
+          "result",
+          "outlook",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "problem",
+          "title": "Return to the missing wheel"
+        },
+        {
+          "id": "approach",
+          "title": "Separate checking from answering"
+        },
+        {
+          "id": "result",
+          "title": "Compare the same 500 videos"
+        },
+        {
+          "id": "outlook",
+          "title": "Test mixed claims"
+        },
+        {
+          "id": "overview",
+          "title": "Bring the four views together"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "VisualTrust measures how added claims affect video answers. On 500 misleading inputs, Qwen3.5-Plus accuracy rose from 49.4% with direct answering to 85.2% with DEAR. Captions mixing accurate and inaccurate claims remain an open test."
                 }
               ]
             }

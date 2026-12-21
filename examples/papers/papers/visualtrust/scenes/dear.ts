@@ -6,7 +6,7 @@ import { accent, arrow, at, bad, focus, ink, mid, muted, path, photo, scene, sho
 // route carries the original video straight from the check to the reader.
 function flow() {
   const bypass = path('M112 51V35Q112 18 129 18H304M696 18H871Q888 18 888 35V49M880 40L888 49 896 40', muted, 2.5)
-    + mid(500,25,'No conflict? Keep the original video.',21,muted)
+    + mid(500,25,'No conflict means no edits.',21,muted)
   const selected = `<g style="transform:translateX(calc(38.8% * (var(--mask) + var(--read))))">
     ${focus(2,56,220,59)}</g>`
   const checker = path('M26 84a13 13 0 1 0 26 0a13 13 0 1 0-26 0M49 94L58 103',accent,4)
@@ -42,8 +42,8 @@ function details() {
   return txt(517,164,'The task is to identify the exercise',26,ink,720)
     + swap(517,222,'var(--check) + var(--mask) + var(--read) + var(--route)',[
       choices(false)
-        + txt(0,113,'The movement and the caption give',24,muted)
-        + txt(0,146,'different answers.',24,muted),
+        + txt(0,113,'DEAR checks for a conflict before',23,muted)
+        + txt(0,146,'a fresh reader answers the question.',23,muted),
       txt(0,0,'The checker gets the video and question',23)
         + txt(0,31,'without the answer choices.',23)
         + txt(0,79,'Conflict report',21,muted,680)

@@ -27,7 +27,7 @@ export default scene(['gold','swap','drop','reject'], () => {
       box(0,0,353,77,paleBad)+icon('code',36,38,39,bad)+txt(75,47,'Violating version',23,bad,670),
     ])}
     ${swap(0,234,'var(--swap) + var(--drop) + var(--reject)',[
-      ['Gold reference','Read the share of tasks with','a faithful harness for each','agent on the Lite Set.'],
+      ['Gold reference','The Lite Set samples 100 tasks','from all 30 features. We use it','to compare two references.'],
       ['New reference','The agents see the faulty','version and write fresh','checks for the same rules.'],
       ['All eight scores fall','Faithfulness drops by 19 to','31 percentage points when','the reference breaks the rule.'],
       ['All eight lose 19–31 pts','GLM-5.3 faithfulness',glm.base+'% → '+glm.changed+'%. Gold rejection','rises from '+glm.rejectBefore+'% to '+glm.rejectAfter+'%.'],

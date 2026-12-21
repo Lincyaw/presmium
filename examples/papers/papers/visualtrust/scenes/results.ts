@@ -5,7 +5,7 @@ const models = D.comparison
 const measures = [
   { key: 'misleading', claim: 'Misleading', label: 'Accuracy', title: 'Accuracy with misleading claims' },
   { key: 'base', claim: 'No claim', label: 'Accuracy', title: 'Accuracy without a claim' },
-  { key: 'accurate', claim: 'True claim', label: 'Accuracy', title: 'Accuracy with true claims' },
+  { key: 'accurate', claim: 'Accurate', label: 'Accuracy', title: 'Accuracy with accurate claims' },
   { key: 'trap', claim: 'Misleading', label: 'Trap rate', title: 'Trap-answer rate' },
 ] as const
 const stops = ['direct', 'recover', 'base', 'truth', 'trap']
@@ -78,7 +78,7 @@ export default scene(stops, () => {
     'With the benchmark prompt, Qwen and Seed get fewer than half right.',
     'DEAR raises accuracy by more than 35 points for both Qwen and Seed.',
     'When the video has no added claim, accuracy rises for all three models.',
-    'With true claims, Qwen improves, Seed holds steady and Gemini loses 1.6 points.',
+    'With accurate claims, Qwen improves, Seed holds steady and Gemini loses 1.6 points.',
     'Trap answers fall to 7.4–15.0% of all 500 misleading inputs per model.',
   ]
   return table() + chart() + show('var(--direct)',swap(500,393,'var(--recover) + '+metric,

@@ -40,7 +40,8 @@
     "p-witness",
     "p-reference",
     "p-budget",
-    "p-ending"
+    "p-ending",
+    "p-conclusion"
   ],
   "sections": {
     "p-results": {
@@ -362,6 +363,32 @@
           }
         }
       }
+    },
+    "p-conclusion": {
+      "id": "p-conclusion",
+      "title": "Conclusion: checks must also accept valid code",
+      "level": 2,
+      "children": [
+        "conclusion--scene"
+      ],
+      "stepOrder": [
+        "conclusion--step-problem",
+        "conclusion--step-approach",
+        "conclusion--step-result",
+        "conclusion--step-outlook",
+        "conclusion--step-overview"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
     }
   },
   "blocks": {
@@ -540,6 +567,51 @@
         "accept": "Accept",
         "reject": "Reject",
         "criterion": "Checks must accept every valid version and reject every violation"
+      }
+    },
+    "conclusion--scene": {
+      "id": "conclusion--scene",
+      "type": "component",
+      "definitionId": "conclusion--definition",
+      "parameters": {
+        "scene": "conclusion",
+        "align": "left",
+        "sectionCue": "Conclusion",
+        "title": "checks must also accept valid code",
+        "problem": [
+          "Problem",
+          "Both versions pass the tests. Only one",
+          "raises the required exception for zero.",
+          "Both pass the tests.",
+          "Only one follows",
+          "the written rule."
+        ],
+        "approach": [
+          "Approach",
+          "A faithful check must reject the violation",
+          "and accept every valid version tested.",
+          "Catch the violation.",
+          "Accept every valid",
+          "alternative."
+        ],
+        "result": [
+          "Result",
+          "With a correct reference and up to 80 calls,",
+          "GLM-5.3 was faithful on 183 of 291 tasks.",
+          "With a correct",
+          "reference, GLM-5.3",
+          "passed 183 of 291",
+          "tasks."
+        ],
+        "outlook": [
+          "Outlook",
+          "Try more valid versions to uncover checks",
+          "that impose extra requirements.",
+          "More valid versions",
+          "could expose further",
+          "false alarms."
+        ],
+        "alt": "SpecGuardBench tests whether a check catches a violation and accepts valid alternatives. With a correct reference, GLM-5.3 led with faithful checks on 183 of 291 tasks. Testing more valid alternatives could reveal additional false alarms."
       }
     }
   },
@@ -1248,6 +1320,81 @@
       "narrationIds": [
         "problem--step-violation--n0"
       ]
+    },
+    "conclusion--step-problem": {
+      "id": "conclusion--step-problem",
+      "sectionId": "p-conclusion",
+      "title": "Return to the false alarm",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "problem"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-problem--n0"
+      ]
+    },
+    "conclusion--step-approach": {
+      "id": "conclusion--step-approach",
+      "sectionId": "p-conclusion",
+      "title": "Test both sides of the rule",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "approach"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-approach--n0"
+      ]
+    },
+    "conclusion--step-result": {
+      "id": "conclusion--step-result",
+      "sectionId": "p-conclusion",
+      "title": "Compare the eight agents",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "result"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-result--n0"
+      ]
+    },
+    "conclusion--step-outlook": {
+      "id": "conclusion--step-outlook",
+      "sectionId": "p-conclusion",
+      "title": "Expand the pool of valid versions",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "outlook"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-outlook--n0"
+      ]
+    },
+    "conclusion--step-overview": {
+      "id": "conclusion--step-overview",
+      "sectionId": "p-conclusion",
+      "title": "Bring the four views together",
+      "visuals": [
+        {
+          "blockId": "conclusion--scene",
+          "visible": true,
+          "state": "overview"
+        }
+      ],
+      "narrationIds": [
+        "conclusion--step-overview--n0"
+      ]
     }
   },
   "narrations": {
@@ -1310,7 +1457,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Which versions should the check accept? Both the gold implementation and the alternative raise TypeError. Only the version that returns zero violates the rule. A faithful check must get all three decisions right."
+          "text": "Gold means the version we know satisfies the rule. The alternative raises the same TypeError with a different message. A faithful check must accept both versions and reject the one that returns zero."
         }
       ]
     },
@@ -1580,7 +1727,7 @@
       "content": [
         {
           "type": "text",
-          "text": "With the gold reference and up to eighty calls, GLM-5.3 produced a faithful harness on 183 of 291 tasks. Which words in the specification justify each assertion? Here the rule requires a TypeError and leaves the wording open."
+          "text": "Which words in the specification justify each assertion? The rule requires a TypeError and leaves the wording open. That tells us exactly what the check should enforce."
         }
       ]
     },
@@ -1671,6 +1818,51 @@
         {
           "type": "text",
           "text": "The third path misses the required behavior. The same check must reject it. The hard part is telling what the rule requires from what the reference just happens to do."
+        }
+      ]
+    },
+    "conclusion--step-problem--n0": {
+      "id": "conclusion--step-problem--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Remember what happened with zero. Both implementations passed the existing tests. Only the one that raised a TypeError followed the specification."
+        }
+      ]
+    },
+    "conclusion--step-approach--n0": {
+      "id": "conclusion--step-approach--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "SpecGuardBench runs each agent’s checks against a violation, a known correct version and valid alternatives. A faithful check gets all those decisions right."
+        }
+      ]
+    },
+    "conclusion--step-result--n0": {
+      "id": "conclusion--step-result--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "With a correct reference and up to eighty calls per task, GLM-5.3 detected the violation on 74.2 percent of tasks. Its checks were faithful on 62.9 percent, the best result across eight agents. That is 183 out of 291 tasks."
+        }
+      ]
+    },
+    "conclusion--step-outlook--n0": {
+      "id": "conclusion--step-outlook--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A finite set of valid implementations can miss an unnecessary assumption. The dashed paths are other ways to satisfy the rule. Would the same check accept them too?"
+        }
+      ]
+    },
+    "conclusion--step-overview--n0": {
+      "id": "conclusion--step-overview--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The rule decides what counts as correct. The more ways we test that rule, the more chances we have to catch assumptions that do not belong in the check."
         }
       ]
     }
@@ -2781,6 +2973,128 @@
                 {
                   "type": "text",
                   "value": "Given a written rule, a repository and an unverified reference, a coding agent generates inputs and writes executable checks. Different code paths can both satisfy the rule. A check must accept both and reject a path that breaks it."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "conclusion--definition": {
+      "id": "conclusion--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/conclusion.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "left"
+            ]
+          },
+          "sectionCue": {
+            "type": "string",
+            "title": "Section cue"
+          },
+          "title": {
+            "type": "string"
+          },
+          "problem": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 6,
+            "maxItems": 7
+          },
+          "approach": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 6,
+            "maxItems": 7
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 6,
+            "maxItems": 7
+          },
+          "outlook": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 6,
+            "maxItems": 7
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "problem",
+          "approach",
+          "result",
+          "outlook",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "problem",
+          "title": "Return to the false alarm"
+        },
+        {
+          "id": "approach",
+          "title": "Test both sides of the rule"
+        },
+        {
+          "id": "result",
+          "title": "Compare the eight agents"
+        },
+        {
+          "id": "outlook",
+          "title": "Expand the pool of valid versions"
+        },
+        {
+          "id": "overview",
+          "title": "Bring the four views together"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "SpecGuardBench tests whether a check catches a violation and accepts valid alternatives. With a correct reference, GLM-5.3 led with faithful checks on 183 of 291 tasks. Testing more valid alternatives could reveal additional false alarms."
                 }
               ]
             }

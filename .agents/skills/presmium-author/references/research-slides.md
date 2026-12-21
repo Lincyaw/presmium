@@ -15,7 +15,7 @@ Draft the final headings as an argument. Check where the audience will learn eac
 - **Background and prior evidence.** Explain what the current approach measures, what earlier work found and what remains unresolved. Keep just the context needed to appreciate the design decision.
 - **Method.** Show which object changes, which rule changes it and how to check the result. Introduce the object before giving it a technical name.
 - **Experiments.** Identify the comparison, population, metric, denominator and conditions. Let the audience inspect the evidence and how it answers the original problem. Check the actual numbers against the paper.
-- **Conclusion.** Revisit the opening problem and show what the evidence supports, including relevant limits.
+- **Conclusion.** Finish with a slide that connects the problem, approach, principal finding and outlook.
 
 Keep the cover, opening and problem definition distinct. Combine related reasoning steps within each subsequent argument. Give each complete argument the steps it needs. Keep the same case while tracing a mechanism. Switch cases between sections when a different one makes the next inference easier. Introduce the new context briefly. A tutorial can use its own construction as the main example and other papers for individual techniques.
 
@@ -28,6 +28,20 @@ Carry a familiar object from the opening into a general diagram. Name the subjec
 In [CodeLift's worked example](#4-reuse-the-closest-example) the two pandas patches become possible attempts at a repository issue. The goal is to maximize the probability of passing every required test. Both incomplete attempts score zero under the binary rule. The training problem is to derive credit for useful patches and individual edits from test outcomes. Keep the evaluation criterion visible while introducing the training objective. Later slides can now explain which part of the problem each mechanism addresses.
 
 Before continuing, hide the opening example. A reader should still be able to restate what the paper studies, what counts as success, and why the task remains open. Return to this definition when interpreting the experiments.
+
+### Explain unfamiliar terms at first use
+
+Mark the terms a first-time viewer will need to interpret the next change. This includes familiar words that have a special meaning in the paper. On the first frame that uses one, show the object and explain what the term means here. Pair a short, readable phrase with a visible action or a symbol whose meaning is clear from the example. Use the same wording and mark thereafter. Keep secondary detail in the script.
+
+In VisualTrust, keep the same wheel in view. “No claim” means there is no added assertion. An “accurate claim” agrees with the scene. A “misleading claim” contradicts it. The first term still allows words recorded by the camera. Explain each condition when the viewer sees it, before displaying a chart that assumes the distinction. Check that the viewer can identify the condition with the narration off.
+
+### Close the argument
+
+Give the last slide a declarative takeaway, optionally with an inline Conclusion cue. Recall the problem in the terms of the opening, show what the authors did, state the result with its essential comparison or denominator, and connect one remaining limitation to a specific next investigation. Distinguish a proposed test from a measured finding. Use the paper's limitations or a clearly identified open question. Avoid inventing plans for the authors.
+
+For a four-part conclusion, choose a specific visual from earlier in the talk for each part. Bring back the opening case, a decisive method step and the relevant chart. For the outlook, change one condition in a familiar example and make its untested status clear. Show each visual at reading size with a brief explanation. As attention moves on, shrink that same figure into its place in the overview. Finish with all four figures and a short takeaway beside each. A row of icons above four paragraphs loses the connection to the earlier evidence.
+
+In VisualTrust, the missing wheel recalls the problem. The masked exercise video shows how DEAR changes the evidence. The paired accuracy bars give the result. The alarm returns with a proposed caption that gets one fact right and another wrong. See [click-driven conclusions](../../presmium-animate/references/clicks.md#teach-new-terms-and-bring-the-argument-back-together). Check whether someone arriving on the last frame can explain what changed, why it matters and what remains unknown.
 
 ### Use section cues sparingly
 
@@ -83,6 +97,6 @@ The examples live in the repository. In a standalone project use its own compone
 
 1. Compare the draft with **every applicable instruction from the conversation**. Later corrections supersede earlier preferences. Record where each constraint was verified or what remains unresolved. Give collaborators the same list.
 2. Read each final frame with captions and narration off. A viewer should be able to name the problem, identify the evidence, and explain why it supports the title. Fix empty finishes, unsupported jumps and overlarge or unreadable figures. Keep short explanations close to the evidence.
-3. Inspect neighboring pages in sequence. Check the cover, the dedicated problem slide immediately after the opening, left-aligned statement headings, consistent typography, distinct layouts and operations, and the absence of source strips, branding, fine print and decorative rules.
+3. Inspect neighboring pages in sequence. Check the cover, the dedicated problem slide immediately after the opening, explanations at first use and the four parts of the conclusion. Check left-aligned statement headings, consistent typography, distinct layouts and operations, and the absence of source strips, branding, fine print and decorative rules.
 4. Check the start, midpoint, end and backward arrival as specified in [motion review](../../presmium-animate/references/clicks.md#review-the-actual-slides). Verify the longest caption, both themes, and a narrow viewport. Recheck revised steps and their neighbors.
 5. Have a fresh reader explain the argument and the mechanism without coaching. Resolve incorrect inferences using the paper. Report what was actually checked, remaining limits and the editable source and preview.

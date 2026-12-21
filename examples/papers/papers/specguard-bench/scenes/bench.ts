@@ -38,9 +38,9 @@ function bins() {
 }
 
 const kinds = [
-  ['Functional postcondition',143], ['Input validation',52], ['Interaction protocol',32],
-  ['Interface signature',23], ['State postcondition',18], ['Frame condition',14],
-  ['Relational property',5], ['Call order',2], ['Other',2],
+  ['Return value',143], ['Input validation',52], ['Calls and data sources',32],
+  ['Declared interface',23], ['State after the call',18], ['State kept intact or apart',14],
+  ['Relations across runs',5], ['Call order',2], ['Other',2],
 ] as const
 
 function distribution() {
