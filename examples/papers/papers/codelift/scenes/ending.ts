@@ -1,64 +1,36 @@
-import { accent, at, bg, circle, fade, gold, ink, mark, mid, move, muted, path, scene, show, swap, txt } from './paper.ts'
+import { conclusionSteps, paperConclusion, type Conclusion } from '../../../kit/paper-conclusion.ts'
+import { accent, arrow, at, box, gold, ink, mark, mid, muted, path, scene, tint, txt } from './paper.ts'
+import { checkpoints, outcomes, weightBars, credits } from './matrix.ts'
+import { count, suite } from './pandas.ts'
 import { benchmarks } from './data/evaluation.json'
 
-const stops = ['start','groups','snapshots','scope']
-const groups = 'var(--groups)', snapshots = 'var(--snapshots)'
-const colors = [muted, gold, accent]
-const present = ['var(--start)',groups,snapshots]
-
-// Both trajectories share the same vertical gain scale. Start each new segment on
-// the preceding dot, then move the endpoint across as its predecessor makes room.
-const start = '634px - 256px * '+groups+' - 121px * '+snapshots
-const stage = (i:number) => start + (i>0 ? ' + 416px * '+groups+' - 97px * '+snapshots : '')
-  + (i>1 ? ' + 319px * '+snapshots : '')
-const rise = 13
-
-function trajectory(index:number) {
-  const data = benchmarks[index]!
-  const scores = [data.binary[0]!,data.balancedAtOne,data.codelift[0]!]
-  const level = (i:number) => 151+index*123 - rise*(scores[i]!-scores[0]!)
-  const labels = txt(1,level(0)-12,index?'Pro (Python)':'Verified',25,ink,700)
-    + txt(1,level(0)+19,data.issues+' issues',21,muted)
-  const links = [1,2].map(i=>{
-    const amount = present[i]!, width = i===1 ? '416 - 97 * '+snapshots : '319'
-    const delta = scores[i]! - scores[i-1]!
-    const dy = level(i)-level(i-1)
-    const dx = '('+width+') * '+amount
-    const line = `<path d="M0 0L319 ${dy}" stroke="${colors[i]}" stroke-width="4"
-      style="transform:scale(calc(${dx} / 319),${amount})"/>`
-    const gain = move('('+dx+') * 0.5px','0px',fade(amount,mid(0,dy/2+37,'+'+delta.toFixed(2)+' pts',22,colors[i],710)))
-    return move(stage(i-1),level(i-1)+'px',line+gain)
-  }).join('')
-  const points = scores.map((score,i) => {
-    const y = i ? level(i-1)+'px + '+(level(i)-level(i-1))+'px * '+present[i] : level(i)+'px'
-    return move(stage(i),y,show(present[i]!,circle(0,0,13,bg)+circle(0,0,10,colors[i]))
-      + fade(present[i]!,mid(0,-22,score.toFixed(2)+'%',27,colors[i],750)))
-  }).join('')
-  return labels + links + points
+function repairs() {
+  return (['a','b'] as const).map((key,i)=>at(0,64+i*119,
+    txt(0,12,key.toUpperCase(),38,ink,750)
+    +suite.flatMap(r=>Array(r.count).fill(r[key])).map((pass,j)=>mark(59+j*35,0,pass,31)).join('')
+    +txt(448,12,count(key)+'/9',35,ink,690,'end'))).join('')
+    +path('M41 94v9h106v-9',gold,5)+path('M41 152v-9h106v9',gold,5)
 }
 
-function recall() {
-  const pandas = at(12,341,
-    mark(0,-15,true,17)+mark(0,5,true,17)+mark(0,25,true,17)
-    + path('M13 -15L40 5 13 25M13 5H50',muted,2.8)+mark(66,5,true,30))
-  const numpy = at(532,341,
-    path('M0 11L31 -11 76 16',muted,3.5)+circle(0,11,5,muted)
-    +mark(31,-11,true,27)+mark(76,16,false,27))
-  return pandas + txt(119,337,'pandas',23,accent,710) + txt(119,366,'Count repeated warnings once.',22,ink,580)
-    + numpy + txt(648,337,'NumPy',23,accent,710) + txt(648,366,'Keep credit for the first fix.',22,ink,580)
-    + mid(500,406,'Both evaluations used Python repositories.',21,muted,580)
-}
+const rule = at(92,64,outcomes('1'))+arrow(181,64,258)+at(351,64,weightBars('1'))
+  +path('M351 124v20m-9 -9 9 9 9-9',gold,4)
+  +at(92,199,checkpoints('1'))+arrow(200,199,245)+at(351,199,credits('1'))
 
-export default scene(stops, () => {
-  const legend = txt(1,30,'Pass@1',23,muted,670)
-    + ['Binary','Balanced scores','With snapshots'].map((s,i) =>
-      move(stage(i),'0px',fade(present[i]!,mid(0,30,s,23,colors[i],710)))).join('')
-  const takeaways = [
-    'Start with agents trained to earn a reward only for a complete fix.',
-    'Balancing adds 3.34 points on Pro and 1.20 on Verified.',
-    'Adding snapshots raises Verified by 2.47 points and Pro by 0.28.',
-  ]
-  return legend + trajectory(0) + trajectory(1)
-    + swap(500,371,groups+' + '+snapshots+' + var(--scope)',takeaways.map(t=>mid(0,0,t,23,ink,620)))
-    + show('var(--scope)',recall())
-})
+// Show the Verified estimates on the same scale as each other, with full precision.
+const verified = benchmarks[0]!
+const comparison = [verified.binary[0]!,verified.codelift[0]!].map((score,i)=>{
+  const color = i?accent:muted
+  return at(0,48+i*121,txt(0,0,i?'CodeLift':'Binary',35,ink,670)
+    +txt(448,0,score.toFixed(2)+'%',37,color,740,'end')
+    +box(0,20,448,35,tint,5)+box(0,20,448*score/100,35,color,5))
+}).join('')
+
+function repo(label:string,known:boolean) {
+  return path('M-78 -46H-16L-1 -30H78V51H-78ZM-78 -16H78',ink,5)
+    +(known?mark(0,18,true,46):mid(0,35,'?',50,gold,740))
+    +mid(0,109,label,34,ink,640)
+}
+const transfer = at(90,107,repo('Python',true))+arrow(187,111,256,muted)+at(353,107,repo('Other',false))
+
+export default scene<{recap:Conclusion}>(conclusionSteps,p=>
+  paperConclusion(p.recap,[repairs(),rule,comparison,transfer]))

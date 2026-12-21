@@ -1,57 +1,53 @@
-import { accent, at, bad, box, focus, gold, ink, mark, mid, move, muted, scene, show, swap, txt } from './paper.ts'
+import { accent, at, bg, box, circle, gold, ink, mid, muted, path, show, soft, tint } from './paper.ts'
 
-// Rows from the paper's worked example. Preserve insertion order when collapsing equal vectors.
+// The upper and lower paths of the paper's overview share these five final patches.
 const rows = ['101010','001110','001011','101010','011111']
-// Keep duplicates adjacent throughout the fold. No row or column crosses a different pattern.
-const patchOrder = [0,3,1,2,4]
-const testOrder = [0,1,2,4,3,5]
-const groups = [...new Set(rows)]
-const columns = Array.from(rows[0]!,(_,j)=>groups.map(row=>row[j]).join(''))
+const distinct = [...new Set(rows)]
+const columns = Array.from(rows[0]!,(_,i)=>distinct.map(r=>r[i]).join(''))
 const unique = [...new Set(columns)]
-const rejects = unique.map(v=>Array.from(v).filter(c=>c==='0').length)
-const total = rejects.reduce((a,b)=>a+b)
-const weights = rejects.map(n=>n/total)
-const earned = weights.filter((_,i)=>unique[i]!.at(-1)==='1')
+const failures = unique.map(c=>c.split('0').length-1)
+const total = failures.reduce((a,b)=>a+b)
+const weights = failures.map(n=>n/total)
+const scores = rows.map(row=>unique.reduce((sum,c,i)=>sum+(row[columns.indexOf(c)]==='1'?weights[i]!:0),0))
+const weightsColor = [gold,muted,ink,'var(--pm-color-category-5)',accent]
 
-export default scene(['grid','rows','cols','weigh','score'],()=>{
-  const x = (j:number)=>127+77*j, y = (i:number)=>89+61*i
-  const labels=testOrder.map((id,j)=>{
-    const col=columns[id]!
-    const dest=unique.indexOf(col), extra=columns.indexOf(col)!==id
-    const ribbon = (id===2 || id===4) ? show('var(--rows) * (1 - var(--cols))',
-      `<rect x="-29" y="10" width="58" height="289" rx="9" fill="none" stroke="${gold}" stroke-width="2.4"/>`) : ''
-    return move(`${(dest-j)*77}px * var(--cols)`,'0px',at(x(j),0,
-      ribbon
-      +show(extra?'1 - var(--cols)':'1',j===2?swap(0,40,'var(--cols)',[mid(0,0,'T3',22),mid(0,0,'T3, T5',20,gold,690)]):mid(0,40,'T'+(id+1),22))))
-  }).join('')
-  const grid=patchOrder.map((id,i)=>{
-    const row=rows[id]!
-    const dest=groups.indexOf(row)
-    const name=i===0?swap(47,0,'var(--rows)',[mid(0,8,'P1'),mid(0,8,'P1, P4',21,ink,700)]):mid(47,8,'P'+(id+1),22)
-    const cells=testOrder.map((test,j)=>{
-      const pass=row[test], col=columns[test]!,delta=unique.indexOf(col)-j
-      return move(`${delta*77}px * var(--cols)`,'0px',
-        show(test===4?'1 - var(--cols)':'1',mark(x(j),0,pass==='1',41)))
-    }).join('')
-    const frame = (id===0||id===3)?show('1 - var(--rows)',box(0,-27,552,54,'var(--pm-color-warn-soft)',9)):''
-    return move('0px',`${(dest-i)*61}px * var(--rows)`,at(0,y(i),show(id===3?'1 - var(--rows)':'1',frame+name+cells)))
-  }).join('')
-  const math=txt(2,337,'Fails',21,muted)+txt(2,387,'Weight',21,ink,650)
-    +weights.map((v,j)=>mid(x(j),337,rejects[j]!,22,muted)
-      +mid(x(j),387,v.toFixed(1),24,v?accent:muted,700)).join('')
-  const notes=[
-    ['Patches are rows','Tests are columns','P1 and P4 have the same result','on all six tests.'],
-    ['Four distinct patch groups','One vote per pattern','T3 and T5 both pass on every','patch in this sample.'],
-    ['Five distinct test groups','One weight per pattern','Count how many patch groups','fail each test group.'],
-    ['Failures determine weight','3 + 3 + 0 + 2 + 2 = 10','T1 rejects three groups,','so its weight is 3 / 10.'],
-    ['P5 passes four groups',earned.map(v=>v.toFixed(1)).join(' + '),'Only three add to its score.','T3 and T5 have zero weight.'],
-  ]
-  return labels+show('var(--score)',focus(0,y(3)-27,485,54))+grid+show('var(--weigh)',math)
-    +show('var(--score)',unique.map((v,j)=>v.at(-1)==='1'&&weights[j]?
-      `<path d="M${x(j)} 299v12m0 37v12" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>` :'').join(''))
-    +mark(627,35,true,30)+txt(655,43,'Pass',21,accent,650)+mark(758,35,false,30)+txt(786,43,'Fail',21,bad,650)
-    +swap(611,0,'var(--rows) + var(--cols) + var(--weigh) + var(--score)',notes.map((s,i)=>
-      txt(0,125,s[0]!,26,ink,730)+txt(0,175,s[1]!,25,accent,680)
-      +(i===4?txt(0,241,'= '+earned.reduce((a,b)=>a+b).toFixed(1),44,accent,740):'')
-      +txt(0,314,s[2]!,22,muted)+txt(0,345,s[3]!,22,muted)))
-})
+export function outcomes(t:string) {
+  return rows.map((row,i)=>at(-56,-40+20*i,
+    Array.from(row,(flag,j)=>at(j*22,0,box(-9.5,-8.5,19,17,flag==='1'?accent:tint,2)
+      +(flag==='1'?path('M-5 0l3 3 7-7',bg,2.1):''))).join(''))).join('')
+    +show(t,[2,4].map(j=>`<rect x="${-67+j*22}" y="-51" width="22" height="102"
+      stroke="${gold}" fill="none" stroke-width="2.5" stroke-dasharray="5 2"/>`).join(''))
+}
+
+export function weightBars(t:string) {
+  return weights.map((v,i)=>at((i-2)*29,44,box(-10,-86,20,86,tint,3)
+    +`<g style="transform:scaleY(calc(1 + (${v*5} - 1) * ${t}))">`
+    +box(-10,-55,20,55,weightsColor[i]!,3)+'</g>')).join('')
+}
+
+export function scoreBars(t:string) {
+  return scores.map((v,i)=>at(-78,-40+20*i,box(0,-6.5,156,13,tint,3)
+    +`<g style="transform:scaleX(calc(${Number(rows[i]!.split('1').length-1)/6} * (1 - ${t}) + ${v} * ${t}))">`
+    +box(0,-6.5,156,13,i===4?accent:muted,3)+'</g>')).join('')
+}
+
+export function checkpoints(t:string) {
+  return path('M-86 0H86',muted,3)
+    +Array.from({length:7},(_,i)=>circle(-81+27*i,0,5,muted)).join('')
+    +[-54,27,81].map((x,i)=>circle(x,0,12,bg)+circle(x,0,9,i===2?accent:gold)).join('')
+    +show(t,path('M-81 19v8h27v-8M-47 19v8h74v-8M34 19v8h47v-8',accent,2.5))
+}
+
+export function snapshotScores(t:string) {
+  return path('M-76 38H76',muted,2)
+    +[.5,.8,.7].map((v,i)=>at((i-1)*51,37,
+      `<g style="transform:scaleY(calc(1 + (${v/.7} - 1) * ${t}))">`
+      +box(-15,-65,30,65,i===2?accent:gold,3)+'</g>')).join('')
+}
+
+export function credits(t:string) {
+  return path('M-90 34H90',muted,2)
+    +[.25,.55,.45].map((v,i)=>at(-82+57*i,34,
+      `<g style="transform:translateY(calc(-45px + ${45-v*100}px * ${t}))">`
+      +path('M0 0h46',accent,8)+circle(23,0,4,soft)+'</g>')).join('')
+}

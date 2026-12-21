@@ -3,23 +3,12 @@ import { accent, at, bad, bg, circle, fade, gold, ink, mark, mid, move, muted, p
 // NumPy's parser accepted the repair at the first self-test. All counts describe
 // cumulative edits. The test marks are grouped by outcome, not execution order.
 const check = 365, submit = 801
-const test = 'var(--test)', rewrite = 'var(--rewrite)', final = 'var(--final)', credit = 'var(--credit)'
+const test = 'var(--test)', rewrite = 'var(--rewrite)', final = 'var(--rewrite)', credit = 'var(--credit)'
 const baseline = 6/7, repaired = 1, rewritten = 1/3
 
 function version() {
-  // Carry the two-digit major version up into the trace as its title.
-  const digits = `<g font-family="var(--pm-font-mono)" font-weight="700" font-size="32">
-    <text x="-58" y="10" fill="${gold}">10</text><text x="-19" y="10" fill="${ink}">.0.1</text>
-    ${path('M-58 16H-21',gold,2.5)}
-  </g>`
-  return txt(0,32,'NumPy',26,ink,725)
-    + move(`191px + 309px * (1 - ${test})`,`22px + 139px * (1 - ${test})`,
-      `<g style="transform:scale(calc(1 + 2 * (1 - ${test})))">${digits}</g>`)
-    + fade(`1 - ${test}`,
-      mid(500,72,'The version parser expects one digit for the major version.',25,ink,620)
-      + mid(385,256,'Major version',22,gold,720)
-      + mid(500,347,'The parser needs to read both digits in 10.',26,ink,680))
-    + fade(test,txt(304,31,'The parser must accept a two-digit major version.',23,ink,570))
+  return txt(0,30,'NumPy',26,ink,725)+txt(119,30,'10.0.1',27,gold,720)
+    +txt(253,30,'The parser must accept a two-digit major version.',23,ink,570)
 }
 
 function route() {
@@ -67,17 +56,16 @@ function advantage(x:number, first:boolean) {
   return show(final,marker)
 }
 
-export default scene(['version','test','rewrite','final','credit'], () =>
+export default scene(['test','rewrite','credit'], () =>
   version() + route() + scores()
-  + show(final,txt(0,287,'Slice credit',22,muted,650))
+  + show(final,txt(0,287,'Training credit',22,muted,650))
   + advantage(check,true) + advantage(submit,false)
-  + fade(test,swap(500,340,`${rewrite} + ${final}`,[
-    'The first edit passes all eight hidden tests.',
-    'The rewrite breaks five prerelease and development tests.',
-    'The other seven final patches have a mean score of 6/7.',
+  + fade(test,swap(500,340,`${rewrite}`,[
+    'Each slice ends when the hidden test outcomes change.',
+    'Training credit equals the score minus the other seven attempts’ mean of 0.857.',
   ].map(s=>mid(0,0,s,22,ink,590))))
   + fade(test,swap(500,391,`${final} + ${credit}`,[
-    mid(0,0,'CodeLift uses the same test weights at both checkpoints.',23,accent,660),
-    mid(0,0,'With final-only credit, both edits get the same penalty of 1/3 − 6/7 = −0.524.',23,bad,650),
-    mid(0,0,'The first edit earns 1 − 6/7 = +0.143. The rewrite keeps its penalty.',23,accent,670),
+    mid(0,0,'Snapshot Slicing scores each checkpoint with the final patch weights.',23,accent,660),
+    mid(0,0,'Scoring only the final patch penalizes both edits.',23,bad,650),
+    mid(0,0,'The first edit earns positive credit even though the final patch fails.',23,accent,670),
   ])))

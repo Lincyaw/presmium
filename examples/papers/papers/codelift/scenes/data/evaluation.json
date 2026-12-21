@@ -1,7 +1,8 @@
 {
   "attempts": 8,
   "signal": [48.07, 74.99, 75.02],
-  "trainingStep": { "sandboxes": 512, "snapshots": 4.40, "seconds": 1138.52 },
+  "penaltyRatio": [3.71, 1.08],
+  "matchedWeights": [[0.460, 0.434], [0.395, 0.471]],
   "budgets": [1, 2, 4, 8],
   "benchmarks": [
     {

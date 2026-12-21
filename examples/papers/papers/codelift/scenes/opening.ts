@@ -1,4 +1,4 @@
 import { scene } from './paper.ts'
 import { comparison } from './pandas.ts'
 
-export default scene(['issue','patches','binary','count','repeat'], comparison)
+export default scene(['patches','count','repeat'], comparison)

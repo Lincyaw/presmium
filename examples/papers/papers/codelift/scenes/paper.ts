@@ -62,9 +62,9 @@ interface Slide extends PaperHeading { alt: string }
 
 // One seekable GSAP tween per step. All dependent marks read the same scalar.
 // Each stop has a separate custom property so a reverse seek also undoes later steps.
-export function scene(stops: string[], draw: (p: Slide) => string) {
+export function scene<P = object>(stops: string[], draw: (p: Slide & P) => string) {
   return gsapScene(({root, parameters, gsap, color, durations, at: start}) => {
-    const p = parameters as unknown as Slide
+    const p = parameters as unknown as Slide & P
     if (stops.length !== durations.length) throw new Error(`Unexpected state count for ${p.title}`)
     frame(root, `
       .cl { position:absolute; inset:0; ${palette(isDark(color))} }
