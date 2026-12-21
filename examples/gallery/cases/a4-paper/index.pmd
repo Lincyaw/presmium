@@ -94,7 +94,7 @@
         "keywords": "information retrieval, query reformulation, relevance judgments, precision at twenty",
         "baseline": ["reader", "one word", "catalogue", "first 20 results", "5 relevant", "15 others", "(a)  A single search"],
         "process": ["Misses", "Edit query", "Score", "Keep best", "New query", "Run search", "Read results", "(b)  Successive revisions"],
-        "figure": "The reader first searches for “otter”. In the loop, she uses the irrelevant results to choose edits. Each bar counts relevant records for one candidate. The highlighted bar tracks the edit under review, then settles on the winner.",
+        "figure": "The reader first searches for “otter”. In the loop, she uses the irrelevant results to choose edits. Each bar counts relevant records for one candidate. The highlighted bar marks the highest score.",
         "headings": ["The first search", "The revision rule", "Which edits help?", "What the score means"],
         "body": [
           "One word can describe many kinds of books. A reader interested in river otter populations may also find picture books, memoirs and field guides. Only five of the first twenty records in this example describe a recent survey.",
@@ -214,7 +214,7 @@
       "data": {
         "plugin": "presmium.motion",
         "name": "PmScene",
-        "durations": [13000, 13000],
+        "durations": [12000, 12000],
         "fallback": { "type": "root", "children": [{ "type": "paragraph", "children": [{ "type": "text", "value": "Six rounds of search query revision with simulated relevance scores. The same labels are used in every round." }] }] }
       }
     }

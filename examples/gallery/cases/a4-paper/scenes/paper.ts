@@ -148,8 +148,7 @@ export default defineScene(ctx => {
     text(540, 136, p.subtitle, 19, { ...center, ...italic }, 920)
     text(540, 159, p.byline, 13.4, { ...center, opacity: 0.75 }, 920)
 
-    return (time: number) => {
-      const glint = clamp((time % 2 - 1.28) / 0.38)
+    return (glint: number) => {
       set(stripe, { transform: `translate(${-32 + (widths[1]! * scale + 76) * glint} 0)` })
     }
   }
@@ -269,7 +268,7 @@ export default defineScene(ctx => {
     arrow('M951 368V452', 951, 452, 90), arrow('M893 471H850', 850, 471, 180),
     arrow('M717 471H672', 672, 471, 180), arrow('M536 471H448V369', 448, 369, -90),
   ]
-  const packet = dot(0, 0, 3.6, { fill: accent })
+  const packets = routes.map(() => dot(0, 0, 3.6, { fill: accent }))
   dot(549, 411, 18, { fill: paper, stroke: ink, 'stroke-width': 1.5 })
   const dial = dot(549, 411, 22, { fill: 'none', stroke: accent, 'stroke-width': 2, transform: 'rotate(-90 549 411)', pathLength: 1 })
   const round = label(549, 417, '', 17, bold)
@@ -341,7 +340,10 @@ export default defineScene(ctx => {
   const highlight = (x: number, h: number) => {
     const shade = rect(x, 0, W, h, { opacity: original ? 0.10 : 0.14, fill: accent })
     const edge = rect(x, 0, 3, h, { fill: accent })
-    return (y: number) => { set(shade, { y }); set(edge, { y }) }
+    return (y: number, rows = 1) => {
+      set(shade, { y, height: h * rows })
+      set(edge, { y, height: h * rows })
+    }
   }
   const codeLine = highlight(L, 14)
   p.code.forEach((v, i) => {
@@ -448,44 +450,58 @@ export default defineScene(ctx => {
     if (!iclr) text(1014, 1420, p.series, 10, right, W)
   }
 
-  const boundaries = [0, 0.125, 0.25, 0.375, 0.5, 0.64, 0.75, 0.875, 1]
+  // Each round is one bar. A 12 s pass has 24 beats of 500 ms (30 frames at 60 fps).
+  const beats = [
+    { nodes: [0], routes: [0], line: 0, rows: 1, lane: 0 },
+    { nodes: [1], routes: [1, 2], line: 1, rows: 1, lane: 1 },
+    { nodes: [2, 3], routes: [3, 4], line: 2, rows: 2, lane: 2 },
+    { nodes: [4, 5, 6], routes: [5, 6, 7], line: 4, rows: 2, lane: 2 },
+  ]
   return ms => {
     // The end of the first pass and the beginning of the replay share a timestamp.
     const step = ms > at(1) || (ms === at(1) && ctx.state === 'replay') ? 1 : 0
-    const time = clamp((ms - at(step)) / durations[step]!) * count
-    const i = Math.min(count - 1, Math.floor(time)), t = time - i
+    const beatMs = durations[step]! / (count * beats.length)
+    const elapsed = Math.max(0, Math.min(ms - at(step), durations[step]!)) / beatMs
+    const i = Math.min(count - 1, Math.floor(elapsed / beats.length))
+    const beat = elapsed - i * beats.length
+    const phase = Math.min(beats.length - 1, Math.floor(beat))
+    const cue = beats[phase]!
+    const progressAt = (start: number, length = 1) => clamp((beat - start) / length)
     const trial = trials[i]!
-    gleamAt?.(time)
-    // Select the edit at 64% of the round. All dependent views change on this same frame.
-    const selected = t >= boundaries[5]!
+    gleamAt?.(i % 2 === 1 ? progressAt(3) : 0)
+    // The curve lands, the version changes and the winning row lights up together.
+    const selected = beat >= 3
     const current = i + Number(selected)
-    const phase = Math.min(7, boundaries.findLastIndex(start => t >= start))
-    const fraction = (t - boundaries[phase]!) / (boundaries[phase + 1]! - boundaries[phase]!)
-    const active = [0, 1, 1, 2, 3, 4, 5, 6][phase]!
-    focus.forEach((show, j) => show(active === j))
-    const route = routes[phase]!
-    const pos = route.getPointAtLength(route.getTotalLength() * fraction)
-    set(packet, { cx: pos.x, cy: pos.y })
+    focus.forEach((show, j) => show(cue.nodes.includes(j)))
+    routes.forEach((route, j) => {
+      const packet = packets[j]!
+      const active = cue.routes.includes(j)
+      set(packet, { opacity: active ? 1 : 0 })
+      if (!active) return
+      const pos = route.getPointAtLength(route.getTotalLength() * (beat - phase))
+      set(packet, { cx: pos.x, cy: pos.y })
+    })
     round.textContent = String(i + 1)
-    set(dial, { 'stroke-dasharray': `${t} 1` })
-    const candidate = t < 0.5 ? Math.floor(clamp((t - 0.19) / 0.31) * 7.99) : trial.winner
+    set(dial, { 'stroke-dasharray': `${beat / beats.length} 1` })
+    const candidate = beat >= 2 ? trial.winner : undefined
+    const growth = ease(progressAt(1))
     cells.forEach(({ cell, id, bar }, j) => {
       const on = j === candidate
       set(cell, { fill: on ? accent : paper })
       set(id, { fill: on ? paper : ink })
-      const h = 48 * trial.scores[j]! / top * ease(clamp((t - 0.08 - j * 0.018) / 0.17))
+      const h = 48 * trial.scores[j]! / top * growth
       set(bar, { y: 425 - h, height: h, opacity: on ? 1 : 0.28 })
     })
-    metric.textContent = `${p.chart[0]}  ·  ${trial.scores[candidate]}`
+    metric.textContent = candidate === undefined ? p.chart[0]! : `${p.chart[0]}  ·  ${trial.scores[candidate]}`
     underlines.forEach((lines, j) => {
-      const end = i === j ? p.abstract[j]!.length * clamp(t / 0.85) : 0
+      const end = i === j ? p.abstract[j]!.length * progressAt(0, 3) : 0
       for (const { line, from, to } of lines) set(line, { pathLength: 1, 'stroke-dasharray': `${clamp((end - from) / (to - from))} 1` })
     })
-    codeLine(806 + 14 * [0, 1, 2, 2, 3, 4, 5, 0][phase]!)
-    tableLine(885 + i * 21)
+    codeLine(806 + 14 * cue.line, cue.rows)
+    tableLine(885 + (current - 1) * 21, current ? 1 : 0)
     segments.forEach(({ live, point, marks, winner, horizontal }, j) => {
       const progress = j < i ? 1 : j > i ? 0 :
-        horizontal * ease(clamp(t / 0.50)) + (1 - horizontal) * ease(clamp((t - 0.5) / (boundaries[5]! - 0.5)))
+        horizontal * ease(progressAt(0, 2)) + (1 - horizontal) * ease(progressAt(2))
       set(live, { 'stroke-dasharray': `${progress} 1` })
       set(point, { opacity: j < current ? 1 : 0 })
       marks.forEach((mark, k) => {
@@ -507,8 +523,8 @@ export default defineScene(ctx => {
       name.textContent = `v${versions[j]}`
     })
     set(pointer, { d: `M${638 + current * 56} 1128v-24` })
-    set(sweep, { transform: `translate(${146 + time * 62} 0)` })
+    set(sweep, { transform: `translate(${146 + elapsed / beats.length * 62} 0)` })
     laneCells.forEach((row, r) => row.forEach((cell, col) =>
-      set(cell, { opacity: col === i && r === Math.min(2, Math.floor(t * 3)) ? 1 : 0.18 })))
+      set(cell, { opacity: col === i && r === cue.lane ? 1 : 0.18 })))
   }
 })
