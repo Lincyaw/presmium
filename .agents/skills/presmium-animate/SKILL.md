@@ -7,7 +7,7 @@ description: "Choose, storyboard, implement and review Presmium motion in index.
 
 Read the latest brief, the document's `index.pmd` and the relevant project code first.
 
-**For presenter-controlled slides use [Click-driven slides](references/clicks.md).** One click performs one reversible action on one clock, normally 440 ms and at most 500 ms. No staggering, delays or automatic follow-up. Hold until the next click. Keep content and movement in the upper 88%, with live captions in the bottom 10%. Preserve the object's identity, keep brief explanations next to evidence and change both layout and animation pattern between neighboring pages. These rules take priority over film pacing, storyboard timings and multi-agent examples below.
+**For presenter-controlled slides use [Click-driven slides](references/clicks.md).** One click performs one reversible action on one clock, normally 440 ms and at most 500 ms. No staggering, delays or automatic follow-up. Hold until the next click. Keep content and movement in the upper 88%, with live captions in the bottom 10%. Preserve the object's identity. A change in focus can carry the whole step. Retire explanations as their purpose ends. Vary both layout and animation pattern between neighboring pages. These rules take priority over film pacing, storyboard timings and multi-agent examples below.
 
 **For a paper talk, [extract the research argument](../presmium-author/references/research-slides.md) before choosing animations.** Follow the opening with a separate slide defining the task and success criterion. Follow the paper's reasoning across clicks. Establish the need for a new comparison before showing its outcome. [Link a familiar case to the evidence](references/clicks.md#link-a-case-to-the-evidence) for each challenge it illustrates, then show the insight and the whole approach. By the midpoint, viewers should know what the contribution is and how its parts work together. Zoom in only where a detail explains a decision or a result. Explain each unfamiliar term as its object first appears. In the conclusion, revisit one earlier figure at a time. Shrink each into its place so the problem, approach, result and outlook remain visible together.
 
@@ -70,7 +70,7 @@ For presentations set `metadata.presmium["presmium.motion"].stateDuration` to `4
 
 ## 7. Voice, verify and deliver
 
-For manual slides use [motion review](references/clicks.md#review-the-actual-slides). Narration text alone never requests synthesis.
+For manual slides use [motion review](references/clicks.md#review-the-actual-slides), including the [deletion test](../presmium-author/references/writing.md#deletion-test) at every stop. Narration text alone never requests synthesis.
 
 For narrated productions, keep the script in `narrations` and reference it from each step. Bind cue targets to stable block IDs. Use `production` for timing and voices. Read [Timeline](references/timeline.md) and [Lecture production](../presmium-author/references/lecture.md) before synchronizing motion or generating speech.
 

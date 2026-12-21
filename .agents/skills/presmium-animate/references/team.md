@@ -43,7 +43,7 @@ Ownership rules:
 Run on your own pages after every edit:
 1. **Check compilation.** `run diagnostics/check` → `read diagnostics/get`. Fix `presmium.preview.code` bundle errors (file + line) first.
 2. **Reread words in order.** Verify every term is defined at first mention from table D, zero banned synonyms/calques, zero empty defensive sentences, and claims follow prior pages.
-3. **Inspect every rest frame.** `run capture/slides` (≤ 12 steps/call; use `measure` for tight boxes), plus a separate `arrive: 'backward'` capture without `at` to verify reverse navigation (and `run capture/reading` at 1280 & 390 when web view matters).
+3. **Inspect every rest frame.** Use `run capture/slides` (≤ 12 steps/call) and `measure` for tight boxes. For presenter-controlled slides run the [deletion test](../../presmium-author/references/writing.md#deletion-test) on each stop. Capture `arrive: 'backward'` separately without `at` to verify reverse navigation. Use `run capture/reading` at 1280 and 390 when web view matters.
 4. **Inspect motion.** Capture planned before/during/after moments with direct arrival and `at` (never combine `backward` and `at`). Delete any move that lacks a clear causal/explanatory reason.
 5. **Report.** For each page: step count and 1-line rest-frame descriptions, retained capture manifest + files, diagnostics result, shared-module issues, storyboard departures and open gaps.
 
@@ -101,6 +101,7 @@ Without changing files, check logic and density:
 2. Every term's first visual appearance: flag terms used before definition or never defined.
 3. Empty defensive sentences ("does not mean", "only shows"), strawman contrasts or scope disclaimers → delete or narrow the earlier claim.
 4. Word-for-word calques → the field's natural term.
+5. For presenter-controlled slides, flag explanations that duplicate visible evidence, anticipate a later step or linger after the focus changes. Identify the step and what the viewer can already infer without the line.
 Add findings as P0/P1/P2.
 ```
 

@@ -69,7 +69,7 @@ As a review exercise, cover the example. A reader should still be able to restat
 
 **Problem and alternative.** Generalize to a coding agent repairing a repository issue. Evaluation requires every hidden test to pass. Training needs to distinguish incomplete patches and credit useful edits. Bring A and B back under the same rule, then change only the rule to PassRate. The tie breaks at 7/9 versus 6/9. Once the benefit is clear, highlight the working function that A broke. The count alone can mislead.
 
-**Challenges.** Keep the pandas outcomes at left. For each focus change, show the matching R2E-Gym curve from Figure 2 at right. The appendix case describes two of eight sampled patches. The curves describe a separate population. Finish by bringing the three curves and their implications together.
+**Challenges.** Keep the pandas outcomes at left. For each focus change, show the matching R2E-Gym curve from Figure 2 at right. The appendix case describes two of eight sampled patches. The curves describe a separate population. When highlighting A's warning and constructor rows, mark the local changes `+3` and `−1` beside those rows. Keep the population and threshold on the curve. When the three curves come together, keep their names and decisive comparisons. Drop the case commentary and any summary that repeats the title.
 
 | Challenge | Highlight in pandas | What the paper establishes beyond the case |
 |---|---|---|
@@ -86,7 +86,7 @@ As a review exercise, cover the example. A reader should still be able to restat
 
 ### Explain unfamiliar terms at first use
 
-Mark the terms a first-time viewer will need to interpret the next change. This includes familiar words that have a special meaning in the paper. On the first frame that uses one, show the object and explain what the term means here. Pair a short, readable phrase with a visible action or a symbol whose meaning is clear from the example. Use the same wording and mark thereafter. Keep secondary detail in the script.
+Mark the terms a first-time viewer will need to interpret the next change. This includes familiar words that have a special meaning in the paper. On the first frame that uses one, show the object and explain what the term means here. A visible action or an unambiguous symbol can define it. Add a short phrase if needed. Reuse the name and mark thereafter. Keep secondary detail in the script.
 
 In VisualTrust, keep the same wheel in view. “No claim” means there is no added assertion. An “accurate claim” agrees with the scene. A “misleading claim” contradicts it. The first term still allows words recorded by the camera. Explain each condition when the viewer sees it, before displaying a chart that assumes the distinction. Check that the viewer can identify the condition with the narration off.
 
@@ -94,7 +94,7 @@ In VisualTrust, keep the same wheel in view. “No claim” means there is no ad
 
 Give the last slide a declarative takeaway, optionally with an inline Conclusion cue. Recall the problem in the terms of the opening, show what the authors did, state the result with its essential comparison or denominator, and connect one remaining limitation to a specific next investigation. Distinguish a proposed test from a measured finding. Use the paper's limitations or a clearly identified open question. Avoid inventing plans for the authors.
 
-For a four-part conclusion, choose a specific visual from earlier in the talk for each part. Bring back the opening case, a decisive method step and the relevant chart. For the outlook, change one condition in a familiar example and make its untested status clear. Show each visual at reading size with a brief explanation. As attention moves on, shrink that same figure into its place in the overview. Finish with all four figures and a short takeaway beside each. A row of icons above four paragraphs loses the connection to the earlier evidence.
+For a four-part conclusion, choose a specific visual from earlier in the talk for each part. Bring back the opening case, a decisive method step and the relevant chart. For the outlook, change one condition in a familiar example and make its untested status clear. Show each visual at reading size. As attention moves on, retire the detailed explanation and shrink that same figure into its place in the overview. Finish with all four figures and a short takeaway beside each. A row of icons above four paragraphs loses the connection to the earlier evidence.
 
 In VisualTrust, the missing wheel recalls the problem. The masked exercise video shows how DEAR changes the evidence. The paired accuracy bars give the result. The alarm returns with a proposed caption that gets one fact right and another wrong. See [click-driven conclusions](../../presmium-animate/references/clicks.md#teach-new-terms-and-bring-the-argument-back-together). Check whether someone arriving on the last frame can explain what changed, why it matters and what remains unknown.
 
@@ -124,7 +124,7 @@ Prefer the original figure when its shape, scale, tails or comparisons carry the
 
 ## 3. Plan each canvas
 
-Use [the presentation writing rules](writing.md#5-the-presentation-version) and [click-driven motion](../../presmium-animate/references/clicks.md). In the storyboard record the claim, visible evidence, reading order, object that persists, what each click changes, and the explanation that remains at the end. Use the final headings as a short abstract. Keep a source locator for factual checks in the storyboard.
+Use [the presentation writing rules](writing.md#5-the-presentation-version) and [click-driven motion](../../presmium-animate/references/clicks.md). In the storyboard record the claim, visible evidence, reading order, object that persists, what each click changes and what viewers can infer at the end. Keep the reasoning in the plan even when the figure alone conveys it on screen. Use the final headings as a short abstract. Keep a source locator for factual checks in the storyboard.
 
 | Reading task | Layout and action | What remains visible |
 |---|---|---|
@@ -136,7 +136,7 @@ Use [the presentation writing rules](writing.md#5-the-presentation-version) and 
 | Check a measurement | Keep the table at left. Highlight its rows or columns and update the chart at right from those same values. | The comparator, scale, units and implication |
 | Locate a failure | Follow a timeline or a sequence of edits. Keep the earlier outcome in place as the cursor moves. | The decisive event and its consequence |
 
-**Size by the reading task.** A huge isolated icon or table can consume the canvas without explaining anything. Put the icon into its mechanism or connect the table to an interpretation. If a label cannot be read, enlarge the useful region, retaining an overview for orientation. Keep evidence and explanation together at the final stop. Remove redundant pages and decorative separators.
+**Size by the reading task.** Judge density by the evidence the audience can use. Put an isolated icon into its mechanism or highlight the rows that establish a comparison. If a label cannot be read, enlarge the useful region, retaining an overview for orientation. Leave room around the evidence instead of filling gaps with commentary. Remove redundant pages and decorative separators.
 
 **Vary neighboring slides.** Never repeat the same layout or the same animation pattern on consecutive pages. Compare both the reading order and the operation. A table that turns into a chart can be followed by a timeline that traces an edit. Changing only the labels, colors or entrance direction leaves the pattern unchanged. When two pages require the same operation on the same evidence, combine them as steps. Keep header position, object identity and visual meanings stable.
 
@@ -180,7 +180,7 @@ If the plan says Binary → PassRate but the opening already ranks patches by pa
 If the reader recalls cases or calculations but misses the research contribution, revise the diagnosis and overview, shorten the detour and repeat the check. A clear conclusion cannot repair a missing introduction. Then review the full talk.
 
 1. Compare the draft with **every applicable instruction from the conversation**. Later corrections supersede earlier preferences. Record where each constraint was verified or what remains unresolved. Give collaborators the same list.
-2. Read each final frame with captions and narration off. A viewer should be able to name the problem, identify the evidence, and explain why it supports the title. Fix empty finishes, unsupported jumps and overlarge or unreadable figures. Keep short explanations close to the evidence.
+2. Run the [deletion test](writing.md#deletion-test) at every stop. Check the final frame independently with captions and narration off. A viewer should be able to identify the evidence and explain why it supports the title. Fix empty finishes, unsupported jumps and overlarge or unreadable figures.
 3. Inspect neighboring pages in sequence. Check the cover, the dedicated problem slide immediately after the opening, explanations at first use and the four parts of the conclusion. Check left-aligned statement headings, consistent typography, distinct layouts and operations, and the absence of source strips, branding, fine print and decorative rules.
 4. Check the start, midpoint, end and backward arrival as specified in [motion review](../../presmium-animate/references/clicks.md#review-the-actual-slides). Verify the longest caption, both themes, and a narrow viewport. Recheck revised steps and their neighbors.
 5. Have a fresh reader explain the argument and the mechanism without coaching. Resolve incorrect inferences using the paper. Report what was actually checked, remaining limits and the editable source and preview.

@@ -24,7 +24,9 @@ Terms used throughout:
 
 ## Core principle for slides
 
-Start with the audience's knowledge and the problem they recognize. Give each slide one complete argument. Build its evidence in meaningful steps on the same canvas. Keep the result, comparison and a short explanation together so a reader can follow the reasoning in silence. Read the final headings as a short abstract. Save questions and transitions for the speaker.
+Start with the audience's knowledge and the problem they recognize. Give each slide one complete argument. Build its evidence in meaningful steps on the same canvas. Make the final comparison understandable in silence. Read the final headings as a short abstract. Save questions and transitions for the speaker.
+
+**Give each explanation a distinct job.** Let the figure, motion or highlight show the change. A click can add no words. Add a short local explanation only for a gap the audience would otherwise miss. Before delivery run the [deletion test](references/writing.md#deletion-test) at every stop, first in silence and then with captions.
 
 Align content headings left. Prefer one short active statement without terminal punctuation. Preserve official titles and quoted study questions. At a major turn, an occasional inline cue such as `Motivation:` can help readers place the claim. Keep most titles unprefixed and leave the following pages in that section untagged. Omit subtitles unless the picture needs context. Put conditions beside the relevant evidence. Avoid fine print, branding, decorative dividers and quotation bars. Vary the layout and the operation on every neighboring pair. See [slide writing](references/writing.md#5-the-presentation-version).
 

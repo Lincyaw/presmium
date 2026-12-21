@@ -41,7 +41,7 @@ In [the shared header](../kit/paper-header.ts), pass `sectionCue: 'Motivation'` 
 
 ## Decide what each click should reveal
 
-Use the first frame to establish what the viewer needs to understand next. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.
+Use the first frame to establish what the viewer needs to understand next. A highlight or change of position can carry an entire step. Keep explanations optional when adapting a template. Add one beside the drawing only for a missing inference. When the whole diagram returns, remove the step commentary and keep enough evidence to read it without narration.
 
 - **Build a diagram in steps** when each part depends on the previous one. On slide 13 the ray establishes the path. Samples, weights and a single pixel follow on separate clicks.
 - **Keep the data visible** when the audience needs to verify a detail. Slide 8 holds the source table in place. Follow the outline to see which rows or columns produced the chart.
@@ -62,7 +62,7 @@ Slide 11 shows all four steps on one canvas. From the opening gallery, advance o
 
 1. **Name the audience.** Write down what they know and the first inference they might miss. Start with the problem they can recognize. Slide 2 gives a newcomer and a specialist different openings to the same story.
 2. **Follow the argument.** What did previous work leave unresolved? Which part of the new design addresses it? What does the experiment establish, and where does the evidence stop? A training time alone cannot establish a speedup.
-3. **Read without narration.** Pause at the first frame and name the question. At each click, point to what changed and explain why. At the final frame, check that the evidence and the answer are still legible together. If one oversized symbol fills the slide, show it in use alongside the explanation.
+3. **Run the [deletion test](../../../.agents/skills/presmium-author/references/writing.md#deletion-test).** At each stop, hide the captions and cover each explanation in turn. Remove any line the viewer can infer from the heading and picture. Check the final evidence and answer together in silence, then turn captions on to catch repetition.
 4. **Check the canvas.** Use the upper 88% for content, leave a 2% gap and reserve the bottom 10% for live captions throughout the move. Check the smallest meaningful detail at presentation size. Crop to a useful region when labels merge. Use alignment, weight and spacing for groups. Reserve lines for information such as axes, connections and alignment guides. Omit corner branding, Markdown block quotes and vertical rules beside prose.
 5. **Watch neighboring slides in sequence.** Never repeat the same layout or animation on consecutive slides. Slide 14 demonstrates the problem and the correction together. Change the reading task while preserving the object, its name and its meaning.
 6. **Replay the proof.** Go back one step and advance again. Check the same focus, numbers and labels at both stops. Ask the reader to explain the problem, the proposed change and the evidence in their own words.
