@@ -560,10 +560,10 @@
         "notes": [
           "CodeLift uses the same tests to compare patches and to credit individual edits.",
           "Each row is a patch. Tests that agree across all patches share a weight.",
-          "Harder test groups carry more weight when CodeLift scores each patch.",
+          "A test group gets more weight when more distinct patch groups fail it.",
           "A slice groups edits up to a checkpoint where hidden test outcomes change.",
-          "Each snapshot earns credit relative to the other attempts at the same issue.",
-          "The same weights guide both decisions and adapt as the agent learns."
+          "Compare each snapshot with the mean final score of the other attempts.",
+          "New test outcomes update the weights for both final patches and earlier edits."
         ]
       }
     },
