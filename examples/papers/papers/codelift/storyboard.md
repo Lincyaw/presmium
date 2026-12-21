@@ -33,15 +33,15 @@ The insight is that the test outcomes on sampled patches expose both redundancy 
 | 2 | Compare two pandas patches, count passes, then move the focus from construction to warnings. | A wins seven to six while breaking a working function. |
 | 3 | Generalize to issue → edits → patch → tests. Add binary success and return the training signal to edits. | Rank incomplete patches and credit useful edits. |
 | 4 | Start with all three curve outlines and trace one distribution at a time. Keep each threshold and its consequence beside its curve. | Name all three imbalances and why equal weights fail. |
-| 5 | Show both paths, trace the scoring rule, pass it to snapshots and return to the full diagram. | Define CodeLift and explain the two jobs without a formula. Stop here for a cold read. |
-| 6 | Return to pandas. Consolidate warnings, discount easy tests and resize the strips by weight. | Equal behavior shares one weight. B now earns more. |
+| 5 | Start with two roles and their inputs. Move one focus frame through group weights, patch scores, snapshot scores and slice credit. Remove the focus to reunite both paths. | Define CodeLift and explain the two jobs without a formula. Stop here for a cold read. |
+| 6 | Return to pandas with the three repeated warning tests highlighted. Consolidate warnings, discount easy tests and resize the strips by weight. | Equal behavior shares one weight. B now earns more. |
 | 7 | Follow the NumPy edit through a self-test and a later regression. Change credit for the earlier edit. | Checkpoint feedback preserves a useful fix. |
 | 8 | Compare incentive balance, signal density and the direction of weight changes. | The same tests can form an adaptive curriculum. |
 | 9 | Link the success table to gains. Change attempt budget, switch benchmarks, return to one attempt. | Gains over Binary and PR-Process persist on both benchmarks. |
 | 10 | Connect pass@1 measurements as the two components enter. | The larger contribution differs by benchmark. |
 | 11 | Revisit the competing patches, the two paths, Verified and an untested language. | Four visual callbacks answer the opening and define the scope. |
 
-The paper's green checks and red failures carry the same meaning throughout. Amber indicates a selection or a checkpoint. The curve hues follow the original figure. Use the shared title and venue header, paper focus frame, linked table and chart, and four-part conclusion. Each click is a single reversible 440 ms transition. Keep evidence above the caption band. The overview ends after 14 of 35 stops and about 41% of the spoken words.
+The paper's green checks and red failures carry the same meaning throughout. Amber indicates a selection or a checkpoint. The curve hues follow the original figure. Use the shared title and venue header, paper focus frame, linked table and chart, and four-part conclusion. Each click is a single reversible 440 ms transition. Keep evidence above the caption band. The overview ends after 16 of 37 stops and about 45% of the spoken words.
 
 ## Presentation and review
 
@@ -49,4 +49,4 @@ Keep the consecutive Motivation, Challenges and Methodology cues. Each introduce
 
 Use the paper’s figures as the starting point for progressive disclosure. The three polylines in scenes/data/distributions.json come directly from figures/assets/miscalibration.pdf. Their 96, 388 and 155 segments retain the original horizontal coordinates. Reflow labels in the talk’s typeface. The method overview follows the two paths in figures/assets/method_overview-slicing-bottom.pdf. The teal and gray outcome cells become green checks and empty cells. The example rows, final patch scores and checkpoint sequence retain their order. The experiments use linked views of the same table values.
 
-A fresh reader saw only the 14 opening frames. They identified the binary tie, repeated warning tests, grouping by observed outcomes, difficulty weighting and checkpoint credit. They needed clearer tail labels and a reference for slice credit. The revised chart labels each threshold, and the NumPy example compares both states with the other seven final patches. The full reading also prompted a clearer distinction between sets of attempts and matched test groups. At the default caption size each English cue fits the bottom band at both tested widths.
+A fresh reader saw the opening through the method overview before the last pacing revision. They identified the binary tie, repeated warning tests, grouping by observed outcomes, difficulty weighting and checkpoint credit. They needed clearer tail labels and a reference for slice credit. The revised chart labels each threshold, and the NumPy example compares both states with the other seven final patches. The full reading also prompted a clearer distinction between sets of attempts and matched test groups. At the default caption size each English cue fits the bottom band at both tested widths.

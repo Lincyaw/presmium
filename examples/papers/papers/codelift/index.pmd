@@ -268,7 +268,9 @@
       "stepOrder": [
         "method--step-map",
         "method--step-balance",
+        "method--step-patch",
         "method--step-slice",
+        "method--step-credit",
         "method--step-together"
       ],
       "layout": {
@@ -542,10 +544,10 @@
           "Snapshot Slicing"
         ],
         "roles": [
-          "Group matching tests.",
-          "Favor harder groups.",
-          "Score earlier edits",
-          "with the same weights."
+          "Score final patches",
+          "across attempts.",
+          "Credit useful edits",
+          "within one attempt."
         ],
         "stages": [
           "Patches × tests",
@@ -556,10 +558,12 @@
           "Credit vs peers"
         ],
         "notes": [
-          "Test outcomes reveal which checks overlap and which remain difficult.",
-          "Each row is a patch. Matching test columns share a weight. Harder groups count more.",
-          "A slice groups edits up to a checkpoint where test outcomes change.",
-          "CodeLift credits helpful edits even when a later change undoes the fix."
+          "CodeLift uses the same tests to compare patches and to credit individual edits.",
+          "Each row is a patch. Tests that agree across all patches share a weight.",
+          "Harder test groups carry more weight when CodeLift scores each patch.",
+          "A slice groups edits up to a checkpoint where hidden test outcomes change.",
+          "Each snapshot earns credit relative to the other attempts at the same issue.",
+          "The same weights guide both decisions and adapt as the agent learns."
         ]
       }
     },
@@ -724,66 +728,6 @@
       ],
       "narrationIds": [
         "skew--step-easy--n0"
-      ]
-    },
-    "method--step-map": {
-      "id": "method--step-map",
-      "sectionId": "p-method",
-      "title": "Define CodeLift and its two parts",
-      "visuals": [
-        {
-          "blockId": "method--scene",
-          "visible": true,
-          "state": "map"
-        }
-      ],
-      "narrationIds": [
-        "method--step-map--n0"
-      ]
-    },
-    "method--step-balance": {
-      "id": "method--step-balance",
-      "sectionId": "p-method",
-      "title": "Behavior Balancing creates the scoring rule",
-      "visuals": [
-        {
-          "blockId": "method--scene",
-          "visible": true,
-          "state": "balance"
-        }
-      ],
-      "narrationIds": [
-        "method--step-balance--n0"
-      ]
-    },
-    "method--step-slice": {
-      "id": "method--step-slice",
-      "sectionId": "p-method",
-      "title": "Snapshot Slicing reuses the scoring rule",
-      "visuals": [
-        {
-          "blockId": "method--scene",
-          "visible": true,
-          "state": "slice"
-        }
-      ],
-      "narrationIds": [
-        "method--step-slice--n0"
-      ]
-    },
-    "method--step-together": {
-      "id": "method--step-together",
-      "sectionId": "p-method",
-      "title": "Connect the two types of feedback",
-      "visuals": [
-        {
-          "blockId": "method--scene",
-          "visible": true,
-          "state": "together"
-        }
-      ],
-      "narrationIds": [
-        "method--step-together--n0"
       ]
     },
     "ranking--step-raw": {
@@ -1100,6 +1044,96 @@
       "narrationIds": [
         "ending--step-overview--n0"
       ]
+    },
+    "method--step-map": {
+      "id": "method--step-map",
+      "sectionId": "p-method",
+      "title": "Two kinds of feedback",
+      "visuals": [
+        {
+          "blockId": "method--scene",
+          "visible": true,
+          "state": "map"
+        }
+      ],
+      "narrationIds": [
+        "method--step-map--n0"
+      ]
+    },
+    "method--step-balance": {
+      "id": "method--step-balance",
+      "sectionId": "p-method",
+      "title": "Identify matching tests",
+      "visuals": [
+        {
+          "blockId": "method--scene",
+          "visible": true,
+          "state": "balance"
+        }
+      ],
+      "narrationIds": [
+        "method--step-balance--n0"
+      ]
+    },
+    "method--step-patch": {
+      "id": "method--step-patch",
+      "sectionId": "p-method",
+      "title": "Score final patches",
+      "visuals": [
+        {
+          "blockId": "method--scene",
+          "visible": true,
+          "state": "patch"
+        }
+      ],
+      "narrationIds": [
+        "method--step-patch--n0"
+      ]
+    },
+    "method--step-slice": {
+      "id": "method--step-slice",
+      "sectionId": "p-method",
+      "title": "Apply the same weights at checkpoints",
+      "visuals": [
+        {
+          "blockId": "method--scene",
+          "visible": true,
+          "state": "slice"
+        }
+      ],
+      "narrationIds": [
+        "method--step-slice--n0"
+      ]
+    },
+    "method--step-credit": {
+      "id": "method--step-credit",
+      "sectionId": "p-method",
+      "title": "Compare each slice with other attempts",
+      "visuals": [
+        {
+          "blockId": "method--scene",
+          "visible": true,
+          "state": "credit"
+        }
+      ],
+      "narrationIds": [
+        "method--step-credit--n0"
+      ]
+    },
+    "method--step-together": {
+      "id": "method--step-together",
+      "sectionId": "p-method",
+      "title": "Reunite the two paths",
+      "visuals": [
+        {
+          "blockId": "method--scene",
+          "visible": true,
+          "state": "together"
+        }
+      ],
+      "narrationIds": [
+        "method--step-together--n0"
+      ]
     }
   },
   "narrations": {
@@ -1190,42 +1224,6 @@
         {
           "type": "text",
           "text": "Most tests pass on at least nine in ten patches sampled from the agent. Easy checks can hide failure on harder ones."
-        }
-      ]
-    },
-    "method--step-map--n0": {
-      "id": "method--step-map--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "CodeLift trains coding agents with reinforcement learning. It scores patches across attempts and credits edits within each attempt."
-        }
-      ]
-    },
-    "method--step-balance--n0": {
-      "id": "method--step-balance--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Behavior Balancing groups matching rows and columns. A group gets more weight when more distinct patch groups fail it."
-        }
-      ]
-    },
-    "method--step-slice--n0": {
-      "id": "method--step-slice--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Snapshot Slicing saves edits at self-tests. A change in the hidden test outcomes separates one slice of actions from the next."
-        }
-      ]
-    },
-    "method--step-together--n0": {
-      "id": "method--step-together--n0",
-      "content": [
-        {
-          "type": "text",
-          "text": "Both parts use the same weights. As the agent improves, we update them to focus on what remains difficult."
         }
       ]
     },
@@ -1415,6 +1413,60 @@
         {
           "type": "text",
           "text": "Evaluation still requires a complete fix. During training, the same tests can teach an agent which partial repairs to keep."
+        }
+      ]
+    },
+    "method--step-map--n0": {
+      "id": "method--step-map--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Behavior Balancing compares final patches across attempts. Snapshot Slicing credits useful edits within a single attempt."
+        }
+      ]
+    },
+    "method--step-balance--n0": {
+      "id": "method--step-balance--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Each row is one patch. The two highlighted tests agree on every patch, so they share one weight. Matching rows also count once."
+        }
+      ]
+    },
+    "method--step-patch--n0": {
+      "id": "method--step-patch--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Tests that more distinct patch groups fail get more weight. Each patch earns the weights of the groups it passes."
+        }
+      ]
+    },
+    "method--step-slice--n0": {
+      "id": "method--step-slice--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The agent runs self-tests along the way. We score those checkpoints with the same weights and split the attempt when hidden outcomes change."
+        }
+      ]
+    },
+    "method--step-credit--n0": {
+      "id": "method--step-credit--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "For each slice, subtract the other attempts’ mean final score from its snapshot score. A helpful edit can earn positive credit."
+        }
+      ]
+    },
+    "method--step-together--n0": {
+      "id": "method--step-together--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Balancing adapts the scoring rule as the agent learns. Slicing carries that rule back to earlier edits, even if a later edit fails."
         }
       ]
     }
@@ -2339,8 +2391,8 @@
             "items": {
               "type": "string"
             },
-            "minItems": 4,
-            "maxItems": 4
+            "minItems": 6,
+            "maxItems": 6
           }
         },
         "required": [
@@ -2359,25 +2411,35 @@
       "states": [
         {
           "id": "map",
-          "title": "Define CodeLift and its two parts"
+          "title": "Two kinds of feedback"
         },
         {
           "id": "balance",
-          "title": "Behavior Balancing creates the scoring rule"
+          "title": "Identify matching tests"
+        },
+        {
+          "id": "patch",
+          "title": "Score final patches"
         },
         {
           "id": "slice",
-          "title": "Snapshot Slicing reuses the scoring rule"
+          "title": "Apply the same weights at checkpoints"
+        },
+        {
+          "id": "credit",
+          "title": "Compare each slice with other attempts"
         },
         {
           "id": "together",
-          "title": "Connect the two types of feedback"
+          "title": "Reunite the two paths"
         }
       ],
       "data": {
         "plugin": "presmium.motion",
         "name": "PmScene",
         "durations": [
+          440,
+          440,
           440,
           440,
           440,

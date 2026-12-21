@@ -1,4 +1,4 @@
-import { accent, at, bad, bg, gold, ink, mid, move, muted, path, scene, show, swap, tint, txt } from './paper.ts'
+import { accent, at, bad, bg, focus, gold, ink, mid, move, muted, path, scene, show, swap, tint, txt, warm } from './paper.ts'
 import { count, requirement, reward, suite } from './pandas.ts'
 
 // Geometry stays in the nine original test slots until the final weighting operation.
@@ -12,7 +12,7 @@ export default scene(['raw','bundle','rank'],()=>{
     const offset=(gap:number)=>gap+'px * var(--rank)'
     start+=w
     finish+=next
-    const fold=i===0?'var(--bundle)':i===3?'var(--bundle)':'0'
+    const fold=i===0||i===3?'var(--bundle)':'0'
     const row=(ok:boolean,y:number)=>{
       const tone=ok?accent:tint
       const symbol=ok?path('M-9 0L-3 7 10 -8',bg,4):path('M-6 -6L6 6M-6 6L6 -6',bad,3.5)
@@ -48,7 +48,9 @@ export default scene(['raw','bundle','rank'],()=>{
   ]
   const origin=show('var(--bundle)',txt(2,34,'Weights from',20,muted,600)
     +txt(2,63,'8 patches',23,gold,730))
-  return origin+strips+totals+swap(920,82,'var(--bundle) + var(--rank)',
+  const warnings=show('1 - var(--rank)',
+    `<g style="--atom-tone:${gold};--atom-tone-soft:${warm}">${focus(left-5,0,slot*3+10,294)}</g>`)
+  return warnings+origin+strips+totals+swap(920,82,'var(--bundle) + var(--rank)',
     [mid(0,0,'Passes',23), '',mid(0,0,'Reward',23)])
     +swap(690,200,'var(--bundle) + var(--rank)',['',mid(0,0,'Zero weight',26,muted),''])
     +swap(500,332,'var(--bundle) + var(--rank)',[
