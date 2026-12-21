@@ -39,11 +39,13 @@
 | 1 秒 | 标出得分最高的候选，曲线上升 |
 | 1.5 秒 | 曲线到达新分数，结果表、版本和新检索式同步更新 |
 
-配乐时把第一个小节的第一拍对齐视频起点。首遍的版本切换落在 1.5、3.5、5.5、7.5、9.5 和 11.5 秒。拍间连续运动，直接定位到任一时刻时，[场景](scenes/paper.ts)按时间重绘。
+每个小节的第四拍切换版本。首遍的切换落在 1.5、3.5、5.5、7.5、9.5 和 11.5 秒。拍间连续运动，直接定位到任一时刻时，[场景](scenes/paper.ts)按时间重绘。
+
+讲授和视频使用 Kevin MacLeod 的 [Chill](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100375)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。[配乐](audio/chill.ogg)截取原曲第 4.015 至 28.015 秒，调整了音量并加了淡入淡出。两个步骤连续使用这段音乐，重播开始时贝斯进入。
 
 ## 换成另一篇
 
-复制本文件夹的 `index.pmd`、`layout.ts`、`components/` 和 `scenes/` 到新目录。留在同一工作区时，给新文稿设置唯一的 `id` 和同级排序值 `placement.rank`。手动更换文稿 ID 时，把四个同步块的 `source.document` 一并改成新 ID，确保选项卡仍引用这份文稿的 `paper` 块。正文、数据和节奏都在 `index.pmd`。先改 `metadata` 中的标题、语言、描述和页面标题，再改 `blocks.paper.parameters`。
+复制本文件夹的 `index.pmd`、`layout.ts`、`components/`、`scenes/` 和 `audio/` 到新目录。留在同一工作区时，给新文稿设置唯一的 `id` 和同级排序值 `placement.rank`。手动更换文稿 ID 时，把四个同步块的 `source.document` 一并改成新 ID，确保选项卡仍引用这份文稿的 `paper` 块。正文、数据和节奏都在 `index.pmd`。先改 `metadata` 中的标题、语言、描述和页面标题，再改 `blocks.paper.parameters`。
 
 | 参数 | 如何填写 |
 |---|---|
@@ -80,4 +82,4 @@ presmium-lecture timing .
 presmium-lecture export . --out dist/paper.mp4
 ```
 
-`definitions.sheet.data.durations` 中的两个值分别控制第一遍和重播的毫秒数，默认各 12000。每遍有 24 拍，调整时长会等比例改变拍速。只需一遍时，从 `sections.note.stepOrder` 和 `steps` 中移除 `replay` 步骤。模板默认静音。需要配乐时，可在工作台的“视频制作”中导入自己的音频，把两段分别附到对应步骤。
+`definitions.sheet.data.durations` 中的两个值分别控制第一遍和重播的毫秒数，默认各 12000。每遍有 24 拍，调整时长会等比例改变拍速。更换配乐时，在工作台的“视频制作”中按步骤裁切音频，把第一拍对齐视频起点。只需一遍时，从 `sections.note.stepOrder` 和 `steps` 中移除 `replay` 步骤，同时从 `production.mediaClips` 移除 `music-replay`。

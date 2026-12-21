@@ -143,7 +143,14 @@
     }
   },
   "narrations": {},
-  "assets": {},
+  "assets": {
+    "music": {
+      "id": "music", "kind": "audio", "location": "audio/chill.ogg",
+      "title": "Chill · Kevin MacLeod (incompetech.com) · CC BY 4.0 · 24 s edit",
+      "fingerprint": "sha256:861b06420a43a9d06bcabbdfa9f919bfed39e1c9b7cc7d521a81d9123e01ac76",
+      "mediaType": "audio/ogg"
+    }
+  },
   "definitions": {
     "paper-view": {
       "id": "paper-view", "kind": "component", "schemaVersion": 1,
@@ -221,6 +228,18 @@
   },
   "production": {
     "defaults": { "voiceSource": { "type": "none" }, "narrationStart": "with-animation", "trailingPauseMs": 0 },
-    "stepOverrides": {}, "mediaClips": []
+    "stepOverrides": {},
+    "mediaClips": [
+      {
+        "id": "music-run", "assetId": "music",
+        "sourceRange": { "startMs": 0, "endMs": 12000 },
+        "attachment": { "stepId": "run", "offsetMs": 0 }, "volume": 1
+      },
+      {
+        "id": "music-replay", "assetId": "music",
+        "sourceRange": { "startMs": 12000, "endMs": 24000 },
+        "attachment": { "stepId": "replay", "offsetMs": 0 }, "volume": 1
+      }
+    ]
   }
 }
