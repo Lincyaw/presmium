@@ -27,15 +27,21 @@ After a concrete example, a short opening or a description of current practice, 
 
 [CodeLift](../papers/codelift/scenes/problem.ts) connects the pandas example to the general training objective. An agent edits a repository to resolve an issue. A complete patch must pass all required tests. The diagram sends the test outcomes back to the edits to show where the learning signal is needed. The following slides investigate why counting passed tests can mislead training.
 
+## Keep one case through a change of rule
+
+Compare the actual reveal order with the abstract. In CodeLift the same incomplete repairs first tie under binary rewards. Passing fractions separate them. Only then does the broken constructor show why a higher count can mislead. Keep the patches recognizable while the reading task changes.
+
+On the challenge slide, focus one part of the example at a time and pair it with the relevant population curve. The constructor illustrates what a regression means. The distribution across issues establishes how often existing checks outnumber tests for the requested change. Return to the same two patches to show how the proposed method changes their ranking.
+
 ## Mark a change in the argument
 
-Use an occasional inline prefix when a reader needs help recognizing a transition. CodeLift moves from a pandas example to “Motivation: training needs a reward for partial progress”. The subsequent distribution slide goes straight to its claim. Later, a method cue introduces the grouping rule and a results cue opens the benchmark comparison. Leave most titles plain.
+Use an occasional inline prefix when a reader needs help recognizing a transition. CodeLift moves from a pandas example to “Motivation: training needs a reward for partial progress”. The next two pages introduce Challenges and Methodology. These consecutive cues mark distinct turns in the argument. Leave most titles plain.
 
 In [the shared header](../kit/paper-header.ts), pass `sectionCue: 'Motivation'` and `title: 'training needs a reward for partial progress'`. The cue stays fixed while the title changes. Check the title on one line alongside the venue. Remove the cue if the heading already makes the change clear.
 
 ## Decide what each click should reveal
 
-A first frame should already pose a question. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.
+Use the first frame to establish what the viewer needs to understand next. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.
 
 - **Build a diagram in steps** when each part depends on the previous one. On slide 13 the ray establishes the path. Samples, weights and a single pixel follow on separate clicks.
 - **Keep the data visible** when the audience needs to verify a detail. Slide 8 holds the source table in place. Follow the outline to see which rows or columns produced the chart.

@@ -7,8 +7,19 @@ Use these rules for speaker-controlled presentations, including academic talks, 
 Start with the [paper's challenges and contribution](../../presmium-author/references/research-slides.md#build-the-first-half-around-understanding). Decide what viewers should understand at each stop before browsing the gallery. Keep the evidence for the problem and the whole approach early enough to explain the paper by the midpoint.
 
 - **Challenges.** Show the baseline, then reveal each obstacle with its evidence and consequence. When a distribution matters, keep the original scales and curves. Move the focus to the relevant region and leave each finding visible for the comparison.
-- **Overview.** Start with the full path from input to outcome. Highlight each named part with its job and show what it passes on. Restore the whole path with a one-sentence definition of the contribution. A viewer should understand it without watching the detailed scenes.
+- **Overview.** Start with the named parts, their jobs and enough input to orient the viewer. Extend the path one operation at a time or guide attention through an existing overview with a moving highlight. Restore the whole path with a one-sentence definition of the contribution. A viewer should understand it without watching the detailed scenes.
 - **Detail.** Carry a part from that overview into a worked example and bring the result back to the same place. In the [CodeLift plan](../../presmium-author/references/research-slides.md#worked-plan-for-codelift), establish both parts before animating a matrix inside Behavior Balancing. If the matrix adds little for this audience, show how the score changes and move on.
+
+### Link a case to the evidence
+
+When a paper explains a pattern with both an example and a population study, plan the [successive uses of the case](../../presmium-author/references/research-slides.md#plan-a-case-across-slides) before animating it.
+
+1. Keep the example recognizable across pages. Preserve identities, test outcomes and reading order as a table contracts into a comparison or a pair of rows returns from a task diagram. Change the reading task and layout at the page boundary.
+2. On a diagnostic slide, keep the case at left and give the relevant original figure or faithful redraw room at right. A click selects one observation. Move the highlight, update its named challenge, show the matching panel and state the consequence on that same clock. Keep shared objects stable and let the presenter pause.
+3. Use the example to explain the mechanism and the chart to establish its scale. Give each view its actual population, axes and units. If the samples differ, link them by the concept. A direct line to a plotted point implies a measured correspondence and requires that observation in the data.
+4. When comparison matters, use one final click to fit the panels together with their names and takeaways. Bring the original case back when the method changes its outcome. Change cases when a new inference needs different observations.
+
+For CodeLift, show the binary tie before introducing pass counts. Highlight repeated warning checks, new versus preserved behavior, then checks every attempt passes. Pair each selection with one Figure 2 distribution. See the [worked sequence and evidence limits](../../presmium-author/references/research-slides.md#worked-plan-for-codelift).
 
 ## One action per click
 
@@ -16,7 +27,7 @@ Start with the [paper's challenges and contribution](../../presmium-author/refer
 - **Default to 440 ms and never exceed 500 ms per click.** Set `metadata.presmium["presmium.motion"].stateDuration` to `440` for a new deck. Check inherited and page-level values in [timing](timing.md). Use the same nominal duration for new click scenes so their preview matches. Stationary frames need no filler animation.
 - Drive every part of that operation with one progress value over the full interval. A table outline, the chart for that selection and its label may update together. Do not stagger, delay entrances, queue a follow-up, subdivide into time windows or let an independent renderer run after the stop. If the viewer must follow a second operation, give it a separate click on the same page.
 - Preserve the identity of every shared object. Interpolate its position, size, shape or color. Use a gentle fade for genuinely entering or leaving information. A full-frame dissolve loses the path. Keep text legible and anchor labels to their objects. If labels would collide, change the route or switch their text at a single threshold.
-- If a [section cue](../../presmium-author/references/research-slides.md#use-section-cues-sparingly) marks a major transition, keep it on the title baseline while the observation becomes the claim. It requires no extra entrance or click. Leave the surrounding slides unprefixed.
+- If a [section cue](../../presmium-author/references/research-slides.md#use-section-cues-sparingly) marks a major transition, keep it on the title baseline while the observation becomes the claim. It requires no extra entrance or click. Different cues on adjacent slides can mark distinct turns in the argument.
 - Derive the drawing from the selected step and its time. Seeking must restore the title, focus, chart, labels, data and camera without running previous steps. Clear inactive canvas layers and dispose of resources when the scene unmounts.
 
 ## Teach new terms and bring the argument back together
@@ -60,16 +71,16 @@ timeline.fromTo(target, { '--selection': 0 }, {
 
 For a drawing function use a clamped fraction of the current state. Evaluate all positions, emphasis and opacity from that fraction. Disable library autoplay, independent chart animations and continuous camera loops. Compressing a multi-beat film to 440 ms still leaves multiple beats. Extract the single operation first.
 
-For linked charts, compute all views from the same rows, use common units and keep the scale stable when comparing values. Use a highlight around the current subject and move it with the selection. When changing the metric, change its units and explanation together. Use side-by-side views only when they make a relationship easier to verify.
+For multiple views of the same measurements, compute all views from the same rows, use common units and keep the scale stable when comparing values. Use a highlight around the current subject and move it with the selection. When changing the metric, change its units and explanation together. Use side-by-side views only when they make a relationship easier to verify.
 
 In 3D, project points, bounds, labels and focus with the same camera and viewport. Account for display scaling once. Keep points inside the intended volume. A return to a flat view must remove every spatial mark, including any separately rendered canvas. Inspect the fallback when WebGL is unavailable.
 
 ## Review the actual slides
 
-For research talks, do the [first-half check](../../presmium-author/references/research-slides.md#5-review-as-a-first-time-viewer) before showing the reader the later walkthroughs or conclusion. Check that a long sequence of clicks has not delayed the overview past the midpoint.
+For research talks, [check the order](../../presmium-author/references/research-slides.md#check-the-order-of-the-argument) across actual frames, then do the [first-half check](../../presmium-author/references/research-slides.md#5-review-as-a-first-time-viewer) before showing the reader the later walkthroughs or conclusion. Check that a long sequence of clicks has not delayed the overview past the midpoint.
 
 1. Inspect the first and final stop of every slide with captions off. The first establishes context. The last keeps the answer, evidence and enough explanation to read alone. Verify that no adjacent slides repeat the layout or the animation pattern.
-2. Check each operation at the start, midpoint and end. For a 440 ms state, use `run capture/slides` with direct arrival and `at: [0, 220, 440]` when the capture uses the same clock. If nominal and playback lengths differ, sample the actual capture clock and verify the click duration in the live viewer. Inspect joins, clipping and reading order.
+2. Check each operation at the start, midpoint and end. For a 440 ms state, use `run capture/slides` with direct arrival and `at: [0, 220, 440]` when the capture uses the same clock. If nominal and playback lengths differ, sample the actual capture clock and verify the click duration in the live viewer. Inspect joins, clipping and reading order. Reserve room for the highlight stroke on both sides as groups change width. Check its inner padding and clearance from adjacent marks throughout the move.
 3. In a separate call use `arrive: "backward"` without `at`. Compare the resting state with direct arrival. Jump across nonadjacent steps and replay. Check that there are no stale marks or delayed changes. Timed forward frames alone cannot verify reverse arrival.
 4. Keep all meaningful content and motion in the upper 88%. Leave the next 2% clear and the bottom 10% for live captions. Check the longest caption at presentation size, with a narrow viewport and in both themes. [Caption settings](../../presmium-author/references/lecture.md) change the overlay within that band.
 5. Reconcile each instruction from the current conversation with the observed result. Verify facts separately from layout, playback and comprehension. A reader should identify what changed and why it mattered.

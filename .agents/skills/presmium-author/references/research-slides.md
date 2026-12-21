@@ -21,11 +21,27 @@ Read the abstract and introduction for the authors' claims. Check them against t
 
 For each challenge, trace **cause → consequence → design response → supporting evidence**. A design choice can address several challenges. Record gaps in the evidence and distinguish your interpretation from the authors' claims. Preserve the paper's distinctions without inventing a taxonomy. For an empirical study, explain how the population, comparison and measurement answer the question. For a benchmark, explain what it tests, how cases are built and how performance is assessed.
 
+### Trace the argument in order
+
+Read the abstract sentence by sentence. For each turn, use the introduction to recover any missing premise. Words such as “however”, “therefore” and “a natural alternative” can mark a shift. In `storyboard.md`, write a short sequence in the authors’ terms. At each transition record what the reader knows, what remains unresolved and why the next idea follows. Keep source locations here for verification.
+
+For a methods paper this often runs from current practice through a limitation, a plausible alternative, what it improves, its remaining failure, the authors’ diagnosis and the proposed remedy. Let the paper determine which steps exist. For an empirical study the transition may instead run from an observation to competing explanations and a measurement that separates them. Preserve the dependencies when simplifying the prose or moving background earlier. A paper sentence can take several clicks and several premises may fit one slide.
+
+### Plan a case across slides
+
+Look in the main text, appendix and case studies for a concrete example that supports several successive inferences. Before laying out pages, record each use in the storyboard. One row per change is enough.
+
+| What the viewer already knows | Object and the next change | What the case establishes | Wider evidence and its scope | What still needs explaining |
+|---|---|---|---|---|
+| Two incomplete repairs both score zero | Keep the repairs and replace binary scores with pass fractions | The fractions separate the attempts | The case shows one comparison | Does the higher fraction reflect more useful work? |
+
+Keep the same data, IDs and visual meanings while the question changes. Defer later scores, labels and verdicts until their rules are understood. For each challenge, distinguish a direct observation, an illustration of a concept and a claim requiring independent evidence. Name the relevant figure, population and denominator. If the case cannot support a step, use the paper's other evidence or introduce a better case and say what new information it supplies.
+
 ### Build the first half around understanding
 
 Write a short spoken summary from the answers above. It should explain why the problem matters, why it is difficult, what the authors contributed and what the evidence supports. If it depends on a particular example or a calculation, explain the general idea first. Use that summary to plan the talk top down. Budget by speaking time and the effort of following each reveal. A single slide with many calculations can consume most of a short talk.
 
-1. **Opening and problem.** After the cover, use one brief observation, case or description of current practice to establish the stakes. Follow it immediately with a [dedicated problem slide](#from-the-opening-to-the-formal-problem).
+1. **Opening and problem.** After the cover, establish the first unresolved issue with a brief observation, case or description of current practice. Reserve a striking failure of a later alternative for the point where the audience understands why someone would try it. Follow it immediately with a [dedicated problem slide](#from-the-opening-to-the-formal-problem).
 2. **Challenges.** Give this section a visible place between the problem and the solution. Establish the relevant baseline and prior findings. Name each central obstacle on screen, show why it arises and explain what goes wrong. End with the obstacles visible together so the audience can distinguish them. A case can illustrate a failure. The paper's analysis establishes how general it is.
 3. **Insight and overview.** Explain what the diagnosis suggests doing differently. State what the contribution is in one readable sentence on screen. Show the whole approach with the named parts, their jobs and how they connect. Point each part back to the problem it addresses. Say what improvement the audience should look for in the evaluation.
 
@@ -45,24 +61,26 @@ Read the paper's task definition, introduction and preliminaries. Preserve the s
 
 Carry a familiar object from the opening into a general diagram. Name the subject, the given information and constraints, the desired outcome, and how success is judged. State the unresolved part the paper studies in one readable sentence. For empirical research, identify the population, the comparison and the observable outcome. Use notation only when it helps the audience. An empty section divider or a heading like “Problem Definition” leaves the task unstated.
 
-Before continuing, hide the opening example. A reader should still be able to restate what the paper studies, what counts as success, and why the task remains open. Return to this definition when interpreting the experiments.
+As a review exercise, cover the example. A reader should still be able to restate what the paper studies, what counts as success, and why the task remains open. Return to this definition when interpreting the experiments.
 
 ### Worked plan for CodeLift
 
-**Problem.** An agent tries to repair a repository issue. Success requires passing every required test. Two incomplete patches both score zero under binary feedback. Training needs a way to reward useful progress, including useful edits within a failed attempt. The fraction of tests passed gives partial credit but counts every test equally.
+**Opening.** In the pandas example, A adds deprecation warnings and breaks block construction. B fixes the namespace and preserves construction, but misses the warnings. Both fail at least one test. Introduce the pass-all rule, then show two zeros. Hold back the pass counts. The audience now has a reason to seek partial credit.
 
-**Challenges.** Use the paper's three cumulative distributions on R2E-Gym in Figure 2. Read each curve with the audience, then bring the observations together under “Three imbalances distort pass-rate rewards”.
+**Problem and alternative.** Generalize to a coding agent repairing a repository issue. Evaluation requires every hidden test to pass. Training needs to distinguish incomplete patches and credit useful edits. Bring A and B back under the same rule, then change only the rule to PassRate. The tie breaks at 7/9 versus 6/9. Once the benefit is clear, highlight the working function that A broke. The count alone can mislead.
 
-| Challenge | What the curve shows | Why it matters |
+**Challenges.** Keep the pandas outcomes at left. For each focus change, show the matching R2E-Gym curve from Figure 2 at right. The appendix case describes two of eight sampled patches. The curves describe a separate population. Finish by bringing the three curves and their implications together.
+
+| Challenge | Highlight in pandas | What the paper establishes beyond the case |
 |---|---|---|
-| Multiplicity imbalance | Test families vary widely in size | Many checks of one behavior can outweigh several other behaviors |
-| Progress–regression imbalance | Tests for the requested fix are often far fewer than checks that already pass | Penalties for breaking existing behavior can outweigh the reward for progress |
-| Difficulty imbalance | Most tests pass on most sampled patches | A high score can hide failure on the hard tests |
+| Multiplicity imbalance | Three tests repeat one warning behavior. Two other behaviors get one test each. | The left curve shows how unevenly tests are distributed across parameterized families. |
+| Progress–regression imbalance | Contrast adding warnings with keeping an existing constructor working. This illustrates the two roles. | The middle curve establishes the imbalance. In 79.3% of issues the ratio of initially failing tests to already passing checks is at most 0.1. The pandas rows alone cannot establish this ratio. |
+| Difficulty imbalance | Four checks pass on all eight sampled patches. They cannot distinguish these attempts. | The right curve shows that 84.5% of tests pass on at least 90% of attempts. |
 
-**Insight and overview.** Outcomes across sampled patches reveal which tests behave alike and which remain difficult. CodeLift is a reinforcement learning method for coding agents that turns test outcomes into adaptive rewards for patches and intermediate edits. Show the two parts together before displaying a test matrix.
+**Insight and overview.** Outcomes across sampled patches reveal which tests behave alike and which remain difficult. Define CodeLift as a reinforcement learning method for coding agents that turns test outcomes into adaptive rewards for patches and intermediate edits. Introduce both jobs and their inputs together, reveal each operation in turn, then restore the whole diagram.
 
-- **Behavior Balancing** groups tests and patches with matching outcomes and weights test groups by current difficulty. This scoring rule addresses all three imbalances.
-- **Snapshot Slicing** applies that same rule at intermediate checkpoints to credit useful edits even when a later edit undoes them. This answers the separate question of when to assign credit.
+- **Behavior Balancing** addresses all three weighting imbalances. Group tests and patches with matching outcomes and weight test groups by current difficulty. Return to A and B and compare the three rules in order. Their CodeLift rewards are 0.375 and 0.625 using weights from all eight patches. The ranking changes while both repairs remain incomplete.
+- **Snapshot Slicing** reuses that rule at intermediate checkpoints. Switch to the NumPy example here because its recorded edits show a successful fix followed by a regression. A pair of final patches cannot show when the fix occurred.
 
 **Evidence.** Among final patches that changed code, the ratio of mean regression penalty to mean progress reward fell from 3.71 with raw pass rate to 1.08 with CodeLift. This tests the balance of incentives. Use the task results to establish success on repository issues and the ablation to assess each component's contribution.
 
@@ -87,10 +105,11 @@ Add a brief academic cue at the start of a title when it helps a reader notice t
 Possible headings at different turns in the CodeLift plan include the following.
 
 - Motivation: training needs a reward for partial progress
+- Challenges: three imbalances distort pass-rate rewards
 - Methodology: CodeLift rewards patches and intermediate edits
 - Results: CodeLift improves solve rates across attempt budgets
 
-The other pages use plain headings. Do not repeat a prefix down a section or add a prefix on every slide. Keep a cue fixed if the claim changes in place. Check the whole title strip in sequence. Remove any cue that adds no orientation, crowds the venue or forces smaller supporting text. The paper kit accepts an optional `sectionCue` without a colon and a separate `title` for the statement.
+Distinct cues can appear on successive slides when each marks a real turn, as in Motivation → Challenges → Methodology. Use plain headings within each section and on most slides. Keep a cue fixed if the claim changes in place. Check the whole title strip in sequence. Remove any cue that adds no orientation, crowds the venue or forces smaller supporting text. The paper kit accepts an optional `sectionCue` without a colon and a separate `title` for the statement.
 
 ## 2. Design the components before the pages
 
@@ -109,8 +128,8 @@ Use [the presentation writing rules](writing.md#5-the-presentation-version) and 
 
 | Reading task | Layout and action | What remains visible |
 |---|---|---|
-| Diagnose the challenges | Establish the baseline, then connect each observation to a named obstacle and its consequence. | The distinct reasons the baseline falls short |
-| Understand the contribution | Show the full diagram. Trace the input through the named parts and explain the handoff. | A one-sentence definition and the complete path to the output |
+| Diagnose the challenges | Establish the baseline. [Link a case to each applicable finding](../../presmium-animate/references/clicks.md#link-a-case-to-the-evidence) and its consequence. | The distinct reasons the baseline falls short |
+| Understand the contribution | Orient the reader with the parts and their jobs. Reveal one operation at a time and show what passes between parts. | A one-sentence definition and the complete path to the output |
 | Understand an example | Put the drawing on the left and a short explanation at the right when useful. Move the focus to the relevant detail. | The example and why it matters |
 | Trace a process | Show the whole path, inspect each stage, then restore the whole with its result. | The input, rule, path and output |
 | Explain a design choice | Show a good and bad example together only when the contrast teaches the choice. Mark the consequence of each. | The reason for the better choice |
@@ -130,18 +149,31 @@ In the Presmium repository read `examples/papers/materials/README.md` and the re
 | Visual Kit | Slides 3–7, 8–13 and 14–15 | Icon construction, layouts, typography, linked views, camera and review |
 | SpecGuardBench | `specguard-bench/scenes/cover.ts`, `witness.ts`, `results.ts` | Turn a rule into a cover illustration, test it on concrete inputs, connect results to a comparison |
 | VisualTrust | `visualtrust/scenes/wheel.ts`, `dear.ts` | Hold visual evidence still while changing a caption, then trace the corrective method |
-| CodeLift | `codelift/scenes/problem.ts`, `matrix.ts`, `ranking.ts`, `snapshot.ts` | Define the task, merge equivalent checks, rescore the same patches and recover an earlier fix |
+| CodeLift | `codelift/scenes/pandas.ts`, `problem.ts`, `skew.ts`, `ranking.ts`, `snapshot.ts` | Keep two repairs in view across scoring rules, connect them to population curves, then switch to an edit history |
 
 Reuse individual scenes for their visual operations. Derive the order and coverage of the talk from the current paper. The [CodeLift plan](#worked-plan-for-codelift) illustrates how to organize the argument around those scenes. In a standalone project use its own components and the bundled [gallery index](../../presmium-animate/references/gallery-index.md).
 
 ## 5. Review as a first-time viewer
+
+### Check the order of the argument
+
+Run this check before assigning scenes and again on the slides with captions off. Read the final headings in order, then replay the opening one click at a time, including titles that change. Compare the first visible appearance of each idea with the [reasoning in the abstract](#trace-the-argument-in-order).
+
+- At each page boundary, what did the last frame establish and why is the next step needed? Could a reader make that connection without seeing a later slide?
+- Before a critique, has the viewer seen the rule, why someone would use it and what it improves? Move an early verdict or revealing graphic to the step that earns it.
+- For each challenge, can a viewer point to the relevant mark, distinguish the case from the broader evidence and connect the finding to a design choice? Use a separate example when the data require it.
+
+If the plan says Binary → PassRate but the opening already ranks patches by pass count, revise the opening and its transition. A later explanation of Binary cannot supply the missing premise at first viewing.
+
+### Check coverage and comprehension
 
 **Check coverage against the paper.** Match each central challenge and contribution to its first visible explanation and to the evidence that supports it. Check the paper's overview against the talk's overview. If a named part appears only in a late ablation, or its purpose exists only in notes, repair the opening sequence before polishing individual scenes.
 
 **Check understanding by the midpoint.** Read just the planned headings through the overview and try to answer the questions below. On the rendered talk, stop at the overview before the first detailed walkthrough, or at the midpoint of speaking time if earlier. Give a fresh reader only the opening through that stop, without the paper, notes, later slides or hints about the expected answer. Ask for a 30-second explanation in their own words. Check it against these questions after they answer.
 
 - What is the task, why does it matter and what counts as success?
-- Where does the current approach fail? Can the reader distinguish the central challenges and their consequences?
+- Why did each alternative become necessary? What did it improve and what still failed?
+- Can the reader distinguish the central challenges, their consequences and the evidence for each?
 - What did the authors contribute? Can the reader define it in one sentence, explain the roles of its parts and say how they work together?
 - What evidence would show that the proposed response worked?
 
