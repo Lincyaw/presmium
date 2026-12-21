@@ -2,7 +2,7 @@
 
 # Teaching scenarios and how to animate them
 
-Each entry: what the viewer should see change, step by step, and how to build it. A gallery scene is written ``<library> `<name>` ``: the file `gallery/<library>/scenes/<name>.ts` in this skill's folder (how to read, copy and run one: "The gallery" in `SKILL.md`). Scenes need the plugin `@lincyaw/addon-motion` installed (`SKILL.md`, "Setup for scenes"). Use the explicit block, step, narration and definition entities in `presmium-author/references/document.md`; the table below describes outcomes, not an extra authoring syntax.
+Each entry: what the viewer should see change, step by step, and how to build it. Every gallery scene is indexed in [Gallery index](gallery-index.md) (`gallery/<group>/scenes/<name>.ts`, including all 82 reusable `catalog/` templates). Scenes require `@lincyaw/addon-motion` in document `metadata.plugins` and a definition in `definitions` (see `SKILL.md` section 6 and `presmium-author/references/document.md`). The tables below describe visual outcomes, not an extra authoring syntax.
 
 ## 1. Pacing and attention (usually no scene)
 
@@ -27,7 +27,8 @@ Write a scene when something must **move, morph, grow or be computed** between s
 | Line-by-line execution with variables | A step-execution component definition (Python) | The learner can step it themselves in the document view |
 | Show it runs | Code execution settings; an explicit playground component definition | Output recorded at build |
 | The data structure behind the code changing (array, pointers, stack, tree) | Code block + a **GSAP** scene in the same section; narration cues a spot cue targeting the code block with lines 3–4 at the moment the scene moves | Gallery: gsap `keyframes` (binary search), `nested` (selection sort); the last section of `gallery/timeline/index.pmd` (scene `bubble` beside its code, with the cues) |
-| Typing code as if live | GSAP `text-plugin` (`preserveSpaces: true`), Remotion `typewriter` | Prefer real code blocks when learners must copy it |
+| Typing code as if live or showing terminal output | GSAP `text-plugin` (`preserveSpaces: true`), Remotion `typewriter`, catalog/data-code `code-typing`, `terminal-run` | Prefer real code blocks when learners must copy it |
+| Code diff, morphing versions or focusing lines | catalog/data-code `code-diff`, `code-morph`, `code-focus` | Parameterized scenes ready for video or slide comparisons |
 
 ## 3. Algorithms and data structures (GSAP first)
 
@@ -120,19 +121,23 @@ Run the algorithm in plain JS while building the scene, record its events (compa
 | Read along: words highlighted as they are said | remotion `word-highlight` (time each word to the narration's step) |
 | Emphasis on a key term or claim | remotion `kinetic-type`; gsap `split-text`; motion `emphasis` |
 | A quote or definition appearing | gsap `split-text`; anime `token-split` |
-| Comparing two versions of a text | motion `wipe`; remotion `wipe`; or two `{slide}` with `:at:`/`:until:` |
+| Comparing two versions of a text or correcting a claim | motion `wipe`; remotion `wipe`; catalog/text-captions `strike-replace`, `versus-cards`; or two content blocks toggled across steps |
 | Concept cards: term on the front, meaning on the back | gsap `flip-3d`; anime `flip-cards`; motion `flip` |
+| Marking up content: pen circles, callouts, spotlight, whiteboard sketch | catalog/annotate-cursor `pen-annotate`, `keyword-marks`, `callout`, `spotlight`, `speech-bubble`, `sketch-checklist`, `sketch-flow`; catalog/motion-showcase `outline-callout`, `whiteboard-sketch` |
 
-## 10. Structure of a document and video-like moments
+## 10. Structure, camera moves, transitions and product UI
 
 | Scenario | Do | Gallery |
 |---|---|---|
-| Title card, chapter opener | Remotion | remotion `spring-pop` |
-| Speaker name, caption bar | Remotion | remotion `lower-third` |
-| Panels replacing each other (step 1 → step 2 → step 3) | Remotion `Series`; or `{slide}` blocks | remotion `series-transition`, `wipe` |
+| Title card, chapter opener, kinetic headline | Remotion or catalog/text-captions | remotion `spring-pop`; catalog/text-captions `title-card`, `glyph-slam`, `slot-swap`, `weight-wave`, `scramble-reveal` |
+| Speaker name, caption bar, camera caption | Remotion or catalog/text-captions | remotion `lower-third`; catalog/text-captions `lower-third`, `captions`, `camera-caption` |
+| Panels replacing each other (wipe, slide, iris, flip, match cut) | Remotion `Series`, catalog/transitions-camera or separate blocks toggled per step | remotion `series-transition`, `wipe`; catalog/transitions-camera `slide-wipe`, `fade-through`, `grid-wipe`, `iris`, `flip`, `whip-pan`, `velocity-cut`, `match-cut`; catalog/text-captions `text-match-cut` |
+| Camera moves (push in, pull back, dolly zoom, rack focus, split compare) | Operated camera scene | catalog/transitions-camera `push-in`, `pull-back`, `dolly-zoom`, `rack-focus`, `zoom-through`, `pan-stations`, `split-compare`; catalog/carry `one-dot` |
+| Product UI, cursors, clicks, device frames, chat/AI streaming | Parameterized UI scenes | catalog/annotate-cursor `click-trail`, `text-select`, `agent-cursor`; catalog/product-ui `cursor-zoom`, `device-frame`, `device-splay`, `screen-flow`, `before-after`, `settings-toggle`, `signup-form`, `context-menu`, `drag-drop`, `notification-stack`, `chat-thread`, `ai-answer`, `onboarding-stepper`, `modal-morph`, `testimonial` |
+| Hub-and-spokes, card grids, carousels, checklists, 3D rings | Structure & showcase scenes | catalog/motion-showcase `hub-spokes`, `surround`, `card-grid`, `carousel`, `checklist`; catalog/shader-3d-bg `figure-ring`, `sample-sphere` |
 | A process in stages with a timer | Remotion `measureSpring` chain | remotion `spring-chain` |
-| Existing footage or a screen recording | `{video}` (captions, poster), `{youtube}`; a GIF with `{animation}` and `:still:` | — |
-| Static diagrams and mind maps | ```` ```mermaid ````, `{markmap}`, PlantUML; no animation needed | — |
+| Existing footage or a screen recording | Media block (video/embed with captions and poster) or image block | — |
+| Static or step-edited diagrams | Editable `PmFigure` (`presmium-figure`) or static Mermaid / custom SVG; no animation needed | — |
 
 ## 11. Promotion: products, papers and benchmarks
 
@@ -157,4 +162,4 @@ Pieces with a fixed length (1, 5, 10, 30 or 60 s), exported as video. What each 
 
 ## When nothing here fits
 
-Pick by the picture with the table in `libraries.md` (this folder), find the nearest gallery scene, and keep the rules in `SKILL.md`. Things not available today: LaTeX inside scenes and formula morphing; handwriting text along its strokes; images, audio and video inside Remotion scenes; real map data (bring your own GeoJSON in the document); interactive controls inside a scene (scenes follow the step and the narration; learners interact through `{run-panel}`, `{step-run}`, `{predict}`, `{quiz}`, `{exercise}`).
+Pick by the picture with [Libraries](libraries.md), search all 239 scenes and shared kits in [Gallery index](gallery-index.md), and keep the rules in `SKILL.md`. Things not available today: LaTeX inside scenes and formula morphing; handwriting text along its strokes; images, audio and video inside Remotion scenes; real map data (bring your own GeoJSON in the document); interactive controls inside a scene (scenes follow the step and the narration; learners interact through interactive component blocks such as code runners, step execution, predictions and quizzes—see `presmium-author/references/code.md` and `presmium-author/references/classroom.md`).

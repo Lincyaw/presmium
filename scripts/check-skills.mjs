@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 
 const emitWarning = process.emitWarning
 process.emitWarning = (warning, ...args) => {
@@ -46,6 +46,23 @@ const skillFiles = name => readdirSync(join(skillsDir, name), { recursive: true,
   .filter(f => f.endsWith('.md') && !f.split(/[\\/]/).some(part => ['node_modules', '.presmium', 'dist'].includes(part)))
   .map(f => join(skillsDir, name, f))
 
+const bundledSkillsList = JSON.parse(readFileSync(join(root, 'packages/skills/package.json'), 'utf8')).presmium?.skills ?? []
+const headingSlug = text => text.toLowerCase().trim().replace(/[`*_~]/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-').replace(/-+/g, '-')
+const headingCache = new Map()
+const headingsOf = file => {
+  let set = headingCache.get(file)
+  if (!set) {
+    set = new Set()
+    for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+      const m = /^#{1,6}\s+(.+)$/.exec(line)
+      if (m) set.add(headingSlug(m[1]))
+    }
+    headingCache.set(file, set)
+  }
+  return set
+}
+const stripFenced = text => text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '')
+
 const texts = new Map()
 for (const name of skills) {
   const file = join(skillsDir, name, 'SKILL.md')
@@ -71,12 +88,29 @@ for (const name of skills) {
   if (!NAME.test(name) || name.length > 64) fail(`${where}: the name must be kebab-case, at most 64 characters`)
   if (typeof meta.description !== 'string' || !meta.description.trim()) fail(`${where}: description is empty`)
   else if (meta.description.length > 1024) fail(`${where}: description has ${meta.description.length} characters, at most 1024`)
+  const isBundled = bundledSkillsList.includes(name)
+  const ownRoot = join(skillsDir, name)
   for (const md of skillFiles(name)) {
     const content = readFileSync(md, 'utf8')
     texts.set(md, content)
     for (const [, owner, ref] of content.matchAll(/(?<![\w-])(?:([a-z0-9]+(?:-[a-z0-9]+)*)\/)?(references\/[\w./-]+\.md)\b/g)) {
       const dir = owner && skills.includes(owner) ? owner : name
       if (!existsSync(join(skillsDir, dir, ref))) fail(`${relative(root, md)}: refers to ${dir === name ? ref : `${dir}/${ref}`}, which does not exist`)
+    }
+    for (const [, href] of stripFenced(content).matchAll(/\[[^\]]+\]\(([^)\s]+)\)/g)) {
+      if (/^(?:https?:\/\/|mailto:)/.test(href) || href.includes('<')) continue
+      const [filePart, anchor] = href.split('#')
+      const target = filePart ? resolve(dirname(md), filePart) : md
+      if (!existsSync(target)) { fail(`${relative(root, md)}: broken relative link (${href})`); continue }
+      if (anchor && target.endsWith('.md') && !headingsOf(target).has(anchor.toLowerCase())) {
+        fail(`${relative(root, md)}: broken heading anchor (${href})`)
+      }
+      if (isBundled && filePart) {
+        const insideOwn = relative(ownRoot, target).split(/[\\/]/)
+        if (insideOwn[0] !== '..' && insideOwn[0] !== '' && insideOwn[0] !== 'SKILL.md' && !['references', 'gallery'].includes(insideOwn[0])) {
+          fail(`${relative(root, md)}: links to ${relative(ownRoot, target)}, which is outside references/ and gallery/ so @lincyaw/skills will not bundle it`)
+        }
+      }
     }
   }
 }
@@ -119,6 +153,45 @@ for (const entry of readdirSync(gallery, { withFileTypes: true }).filter(entry =
       if (forwarded && !existsSync(join(dirname(scene), forwarded))) fail(`animation gallery ${entry.name}: ${definition.implementation.path} forwards to a missing ${forwarded}`)
     }
   } catch (error) { fail(`animation gallery ${entry.name}: ${error.message}`) }
+}
+
+// Every canonical animation gallery scene must appear once in presmium-animate/references/gallery-index.md (one read_skill page).
+const galleryIndexFile = join(skillsDir, 'presmium-animate/references/gallery-index.md')
+if (!existsSync(galleryIndexFile)) fail('presmium-animate/references/gallery-index.md is missing')
+else {
+  const indexText = readFileSync(galleryIndexFile, 'utf8')
+  const charCount = Array.from(indexText).length
+  if (charCount > 12000) fail(`presmium-animate/references/gallery-index.md has ${charCount} Unicode characters; keep <= 12000 so read_skill loads it in one page`)
+  const canonicalScenes = new Set()
+  const walkGallery = (dir, prefix = '') => {
+    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+      if (['node_modules', '.presmium', 'dist'].includes(ent.name)) continue
+      const rel = prefix ? `${prefix}/${ent.name}` : ent.name
+      const full = join(dir, ent.name)
+      if (ent.isDirectory()) { walkGallery(full, rel); continue }
+      if (!/\.(?:ts|tsx)$/.test(ent.name)) continue
+      if (/\/(?:lib|kit|data)\//.test(rel)) continue
+      const src = readFileSync(full, 'utf8').trim()
+      if (/export \{ default \} from /.test(src) && src.split('\n').length <= 5) continue
+      const scenesPos = rel.indexOf('/scenes/')
+      if (scenesPos < 0) continue
+      const parts = rel.split('/')
+      const group = parts[0] === 'catalog' ? `catalog/${parts[1]}` : parts[0]
+      canonicalScenes.add(`${group}:${rel.slice(scenesPos + 8).replace(/\.tsx?$/, '')}`)
+    }
+  }
+  walkGallery(gallery)
+  const indexBody = indexText.split('## 2. Find an effect')[1]?.split('\n## 3.')[0] ?? ''
+  const indexedScenes = new Set()
+  for (const m of indexBody.matchAll(/\b(gsap|anime|motion|d3|three|remotion|lengths|story|timeline|catalog\/[a-z0-9-]+)((?:,?\s*`[a-z0-9/-]+`)+)/g)) {
+    for (const n of m[2].matchAll(/`([a-z0-9/-]+)`/g)) {
+      const key = `${m[1]}:${n[1]}`
+      if (indexedScenes.has(key)) fail(`presmium-animate/references/gallery-index.md lists ${key} more than once`)
+      indexedScenes.add(key)
+    }
+  }
+  for (const key of canonicalScenes) if (!indexedScenes.has(key)) fail(`presmium-animate/references/gallery-index.md is missing canonical scene ${key}`)
+  for (const key of indexedScenes) if (!canonicalScenes.has(key)) fail(`presmium-animate/references/gallery-index.md lists non-existent scene ${key}`)
 }
 
 function cliCommands() {

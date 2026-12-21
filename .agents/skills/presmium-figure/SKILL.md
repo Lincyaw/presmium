@@ -1,6 +1,6 @@
 ---
 name: presmium-figure
-description: "Draw and revise editable figures in Presmium Studio. Put shapes, text and connectors directly in index.pmd, build the figure up step by step and export each picture as SVG. Also use for custom React SVG figures. Use when the person wants SVG graphics, vector figures, a diagram that grows or changes over several pictures, or 'export every step as SVG'. 画图、在工作台逐步拖动和编辑图形、绘制示意图或流程图、按步骤导出 SVG 时使用。"
+description: "Draw and revise editable static/step-built figures in Presmium Studio (`PmFigure`): put shapes, text and connectors directly in index.pmd, build diagrams step by step and export each picture as SVG; also covers custom React SVG figures. Not for motion timelines (use presmium-animate). Use for SVG graphics, vector diagrams, flowcharts, architecture diagrams or 'export every step as SVG'. 画图、架构图、流程图、示意图、在工作台逐步拖动编辑图形、按步骤导出 SVG 时使用。"
 ---
 
 # Step-built SVG figures
@@ -82,7 +82,7 @@ Rules:
 
 ## 3. Register a custom component in the document
 
-In `index.pmd`, add a definition, a component block that uses it, and one step per picture that sets the block's state. The complete working document is in [example/index.pmd](example/index.pmd), its component in [example/figures/Pipeline.tsx](example/figures/Pipeline.tsx):
+In `index.pmd`, add a definition, a component block that uses it, and one step per picture that sets the block's state. The complete working document is in [references/custom/index.pmd](references/custom/index.pmd), its component in [references/custom/figures/Pipeline.tsx](references/custom/figures/Pipeline.tsx):
 
 ```json
 "definitions": {

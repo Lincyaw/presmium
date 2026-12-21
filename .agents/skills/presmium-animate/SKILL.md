@@ -1,11 +1,29 @@
 ---
 name: presmium-animate
-description: "Choose and implement teaching animation in a Presmium index.pmd document: explicit step states, code walkthroughs or project-file scenes using GSAP, Anime.js, Motion, D3, Three.js or Remotion. 讲义需要动画、演示过程、选动画库、找效果、让动画对上步骤和讲解时使用。"
+description: "Choose, storyboard, implement and review animation in a Presmium index.pmd document: step states, code walkthroughs, explorable explainers, paper videos, product promos/demos, data stories, paper-figure camera tours, procedural/physics/IK/Fourier scenes and 1–60 s films using GSAP, Anime.js, Motion, D3, Three.js or Remotion; timing/stateDuration, narration sync, sound/music, multi-agent teams and dynamic cold-read review. 讲义与视频动画、分镜故事板、科普/论文视频、产品宣传片与界面演示、数据故事、论文原图镜头讲解、物理/数学程序化动画、选动画库与239个现成效果索引、变速与配音同步、配乐音效、多Agent协作与动态验收时使用。"
 ---
 
 # Teaching with animation
 
 Work top down: each layer decides the next, and its details are in the reference it names. Read the teaching document's `index.pmd` and the relevant project code before choosing anything.
+
+## Choose the reference
+
+| What you need / 触发场景 | Read |
+|---|---|
+| Find a ready effect, 239 gallery scenes, 14 scenario decks or shared `kit/`/`lib/` · 找现成动画效果、查画廊源码与工具库 | [Gallery index](references/gallery-index.md) |
+| Pick a library (GSAP, Anime.js, Motion, D3, Three.js, Remotion, `defineScene`) and avoid seeking pitfalls · 选动画库与避坑 | [Libraries](references/libraries.md) |
+| Pick a visual treatment by topic (code, algorithms, math, ML, data, product UI, camera moves, promos) · 按学科/场景选表现方式 | [Scenarios](references/scenarios.md) |
+| Plan thesis, central picture, narrative shape, script, pacing and cold-viewer review · 策划论点、叙事结构、讲稿与冷读 | [Story](references/story.md) |
+| Start from 34 filled-in storyboards (popular science, papers, courses, data, products) · 查 34 份现成分镜模板 | [Storyboards](references/storyboards.md) |
+| Plan object/operation tables, extract a reference clip's motion, run 4-part dynamic acceptance · 元素操作表、参考拆解与动态验收 | [Planning and acceptance](references/acceptance.md) |
+| Craft 1/5/10/30/60 s pieces, polish, rhythm, carry transitions, operated camera, product screens, sound & music · 时长节奏、转场镜头与配乐音效 | [Lengths](references/lengths.md) |
+| Compute motion from math (IK/FABRIK, Verlet, springs, Bézier, SDF, boids, L-systems), asset sources & PDF figure crop (`tools/figure.py`) · 物理/数学程序化动画与论文裁图 | [Procedural](references/procedural.md) |
+| Align steps, scene beats and narration voice duration · 步骤、节拍与配音时长对齐 | [Timeline](references/timeline.md) |
+| Pace a deck globally via `metadata.presmium["presmium.motion"].stateDuration` · 用 `stateDuration` 统一变速 | [Timing](references/timing.md) |
+| Coordinate multiple agents on one long explainer (shared modules, MCP transactions, 3-pass cold read) · 多 Agent 并行制作与三轮冷读 | [Team](references/team.md) |
+| Editable static/step-built SVG diagrams (no motion timeline) · 可拖拽编辑的静态/分步 SVG 图 | `presmium-figure` |
+| End-to-end paper link to narrated video, cover and Xiaohongshu draft/publish · 论文链接一键做视频并发布小红书 | `presmium-paper-to-xiaohongshu` |
 
 ## 1. Ground rules
 
@@ -42,7 +60,7 @@ A piece too large for one agent is made from one storyboard file every agent rea
 
 ## 6. Implementation
 
-Keep animation code in `scenes/<name>.ts` or another project file, using the installed `@lincyaw/addon-motion/scene` public exports (`defineScene`, `gsapScene`, `animeScene`, `motionScene`, `d3Scene`, `threeScene`, `remotionScene`); read the actual public types before choosing one. [Libraries](references/libraries.md) picks the library by the picture, lists each one's pitfalls and indexes every gallery piece under "Find an effect"; [Timeline](references/timeline.md) aligns steps and narration; [Procedural](references/procedural.md) covers motion computed from mathematics and where assets come from. Scene sources live in `gallery/<library>/scenes/` and `gallery/catalog/<deck>/scenes/` (ready pieces whose text, images and data are parameters; `catalog/paper-figure` explains a paper's own figure and ships the crop tool `tools/figure.py`). The gallery's documents show them by scenario: `algorithms`, `data`, `math-ml`, `text`, `emphasis`, `structure`, `product`, `transitions`, `paths-3d` and `craft`, each scene forwarded from its source by a one-line file; `gallery/lengths` (pieces by length and the shared `kit/`), `gallery/films`, `gallery/story` (the worked narrated example) and `gallery/timeline` are documents of their own. Inspect the closest real example instead of inventing an API. The repository’s `examples/gallery/animation-library` links to this same gallery; `pnpm studio` copies it into a workspace with regular files for editing. Keep reusable effect sources here and method guidance in `references/`; complete public courses and product examples belong in `examples/gallery/`.
+Keep animation code in `scenes/<name>.ts` or another project file, using the installed `@lincyaw/addon-motion/scene` public exports (`defineScene`, `gsapScene`, `animeScene`, `motionScene`, `d3Scene`, `threeScene`, `remotionScene`); read the actual public types before choosing one. [Gallery index](references/gallery-index.md) indexes all 239 canonical gallery scenes, the 14 scenario decks and shared `kit/`/`lib/` helpers in one page; [Libraries](references/libraries.md) picks the library by the picture and lists each one's pitfalls; [Timeline](references/timeline.md) aligns steps and narration; [Procedural](references/procedural.md) covers motion computed from mathematics and where assets come from. Scene sources live in `gallery/<library>/scenes/` and `gallery/catalog/<deck>/scenes/` (ready pieces whose text, images and data are parameters; `catalog/paper-figure` explains a paper's own figure and ships the crop tool `tools/figure.py`). The gallery's documents show them by scenario: `algorithms`, `data`, `math-ml`, `text`, `emphasis`, `structure`, `product`, `transitions`, `paths-3d` and `craft`, each scene forwarded from its source by a one-line file; `gallery/lengths` (pieces by length and the shared `kit/`), `gallery/films`, `gallery/story` (the worked narrated example) and `gallery/timeline` are documents of their own. Inspect the closest real example instead of inventing an API. The repository’s `examples/gallery/animation-library` links to this same gallery; `pnpm studio` copies it into a workspace with regular files for editing. Keep reusable effect sources here and method guidance in `references/`; complete public courses and product examples belong in `examples/gallery/`.
 
 How long a state plays is a document setting, not scene code: `metadata.presmium["presmium.motion"].stateDuration` (`"1s"`, `800`), inherited from the workspace's `defaults:` down to a page's `config`, plays every state into that length while the timeline stays at the definition's `data.durations`, so nothing is cut. A scene places each beat as a fraction of its state (`T(state, sec)`, never `T(state, sec) + 0.6`) and keeps `data.durations` at its nominal pace; [Timing](references/timing.md) has the setting, its precedence over voice and preview, and the two rules a scene owes it. Register an explicit component definition in `definitions` with a file implementation reference, parameter Schema and declared states. Insert a component block pointing to it; put its state on the corresponding section's steps. Stable state IDs describe implementation states, not the component's position in the document. Existing migrated numeric bindings retain explicit `legacyIndex`; do not rename their numbers into guessed semantic states. Use design tokens for styling, reuse the project's semantic icons and public host controls, dispose timelines, subscriptions, canvas/WebGL resources and timers, provide readable static fallback data and report unsupported rendering capabilities.
 

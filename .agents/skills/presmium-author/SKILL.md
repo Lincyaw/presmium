@@ -1,6 +1,6 @@
 ---
 name: presmium-author
-description: "Write, edit, present and produce a Presmium teaching document: the sole index.pmd with its pages, blocks, steps and narration; its reading version (web page, notebook) and presentation version (slides, narrated lecture video); writing style for both; voiceover, captions, classroom, export and publishing. Use it to write or revise a lecture, plan pages, write slide text or narration, check, preview, present, record, generate voiceover or export. 写讲义、改文稿、写正文与幻灯片文字、写讲稿、配音、字幕、放映、上课、导出、发布时使用。"
+description: "Write, edit, import, present and produce a Presmium teaching document: the sole index.pmd with its pages, blocks, steps and narration; reading (web, notebook) and presentation (slides, narrated lecture video) versions; writing style, code blocks, voiceover, captions, classroom, screenshots, importing PPTX/DOCX/Markdown or writing from source materials, site homepage/themes, export and publishing. 写讲义、改文稿、导入PPT/Word/Markdown或来源材料、写正文与幻灯片、写讲稿、配音、字幕、截图检查、放映、上课、站点主题、导出与发布时使用。"
 ---
 
 # Authoring a Presmium document
@@ -34,14 +34,16 @@ Align headings to the left edge of the content throughout the deck. Use a short,
 |---|---|
 | Write a lecture, revise text, plan pages, write slide text or narration | [Writing](references/writing.md) first, then [Document format](references/document.md) |
 | Show code, reference project files or run code | [Code](references/code.md) |
-| Show something moving or explain a process | `presmium-animate` |
-| Draw a diagram, edit a picture by step, make objects draggable in Studio or export SVG files | `presmium-figure` |
+| Show something moving, explain a process, storyboard a video/promo/paper explainer or tour a paper figure | `presmium-animate` |
+| Draw a static/step-built diagram, edit shapes in Studio (`PmFigure`) or export SVG files | `presmium-figure` |
 | Make one large piece with several agents in parallel | `presmium-animate/references/team.md` |
 | Generate voiceover, choose voices, set captions, record or make the video | [Lecture production](references/lecture.md) |
 | Turn a paper link into an animation, voiceover, cover and brief introduction, then post to Xiaohongshu | `presmium-paper-to-xiaohongshu` |
 | Build a site, slides, PDF, PowerPoint, notebook, translation or student version; prepare offline | [Publishing](references/publishing.md) |
 | Write or restyle a site's homepage (`site/home.json`), choose its theme | [Publishing, Write the homepage](references/publishing.md#write-the-homepage) |
 | Run a class with quizzes, polls and students following along | [Classroom](references/classroom.md) |
+| Import PowerPoint (`.pptx`), Word (`.docx`) or Markdown, or write from source materials (`materials/`) | [Assistance, Importing existing files](references/assistance.md#importing-existing-files) |
+| Capture slide/reading/overview screenshots (`run capture/*`) or verify layout and motion frames | [Assistance, Screenshots](references/assistance.md#screenshots) |
 | Details of every studio and MCP action: conflicts, approvals, audio and image import, transcription | [Assistance](references/assistance.md) |
 | Implement a component or service | `presmium-develop` |
 

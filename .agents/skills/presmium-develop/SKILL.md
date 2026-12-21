@@ -1,6 +1,6 @@
 ---
 name: presmium-develop
-description: "Develop and debug Presmium plugins: versioned component definitions, shared React components through @lincyaw/host, static fallbacks, browser and Node services, routes, passes, executors and renderers. Use for a plugin project created by presmium new --type plugin. 开发、调试和真实验证 Presmium 插件时使用。"
+description: "Develop and debug Presmium plugins: versioned component definitions, shared React components through @lincyaw/host, static fallbacks, browser and Node services, routes, passes, executors and renderers. Use for a plugin project created by presmium new --type plugin (not the Presmium monorepo itself, which is presmium-maintain). 开发、调试和验证 Presmium 插件、自定义组件、服务端路由、编译 pass、执行器、渲染端与静态回退时使用。"
 ---
 
 # Developing a Presmium plugin

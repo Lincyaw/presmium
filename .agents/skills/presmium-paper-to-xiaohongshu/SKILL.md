@@ -1,6 +1,6 @@
 ---
 name: presmium-paper-to-xiaohongshu
-description: "Turn paper links into narrated Presmium animations, independent covers and brief introductions, then save drafts, schedule or publish authorized Xiaohongshu posts with continuing episode numbers. Use for the configured paper-sharing workflow or an explicit paper-to-Xiaohongshu request; research-only links do not authorize posting. 论文链接制作动画、配音、封面与简介，支持批量草稿、定时与接续期数发布。"
+description: "Turn arXiv/alphaXiv/DOI paper links into narrated Presmium animations, independent 4:3 covers and brief introductions, then save drafts, schedule or publish authorized Xiaohongshu posts with continuing episode numbers. Use for the configured paper-sharing workflow or an explicit paper-to-Xiaohongshu request; research-only links do not authorize posting. 论文链接（arXiv/alphaXiv/DOI）制作配音动画、独立封面与简介，支持小红书批量草稿、定时与接续期数发布。"
 ---
 
 # 论文到小红书

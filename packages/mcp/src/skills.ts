@@ -33,7 +33,7 @@ function readSafely<T>(read: () => T): T {
 
 function catalogue(args: Record<string, unknown> = {}) {
   return readSafely(() => ({ skills: listBundledSkills().filter(skill => args.name === undefined || skill.name === args.name).map(({ name, description, files, version, hash }) => (
-    args.details ? { name, description, files, version, hash, uri: skillUri(name) } : { name, description: description.slice(0, 240), uri: skillUri(name) }
+    args.details ? { name, description, files, version, hash, uri: skillUri(name) } : { name, description, uri: skillUri(name) }
   )) }))
 }
 

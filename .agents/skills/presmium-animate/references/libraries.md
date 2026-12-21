@@ -2,7 +2,7 @@
 
 # Choosing a library and writing the moves
 
-Every library here is driven the same way: the scene file builds a timeline (or a drawing function) once, and Presmium pauses it and seeks it to the time it needs. What differs is what each library draws well. The pitfalls below are the ones met while building this skill's gallery (`gallery/<library>/`, see "The gallery" in `SKILL.md`) and a 19-page explainer made by several agents, each checked by seeking the scene forward and back in a browser, in light and dark.
+Every library here is driven the same way: the scene file builds a timeline (or a drawing function) once, and Presmium pauses it and seeks it to the time it needs. What differs is what each library draws well. The pitfalls below are the ones met while building this skill's gallery (indexed in [Gallery index](gallery-index.md)) and a 19-page explainer made by several agents, each checked by seeking the scene forward and back in a browser, in light and dark.
 
 ## What a scene receives
 
@@ -56,65 +56,7 @@ One scene uses one library. A section that needs a diagram and a 3D view gets tw
 
 ## Find an effect
 
-Each entry ``<library> `<name>` `` is the file `gallery/<library>/scenes/<name>.ts` in this skill's folder, and ``catalog/<deck> `<name>` `` is `gallery/catalog/<deck>/scenes/<name>.ts` (ready pieces with an author's parameters for text, images and data, most adapted from the HyperFrames catalog); the scenario document that shows it (`gallery/<scenario>/index.pmd`, its definition path `scenes/<library or deck>/<name>.ts`) has its declared durations and parameters. Scenes import helpers from their deck's `scenes/lib/` or `scenes/kit/` and from `gallery/lengths/scenes/kit/`: copy those along with them.
-
-| Effect | Where |
-|---|---|
-| Grid or list appearing in a wave (from the centre, by row, by distance) | gsap `stagger-grid`, anime `grid-ripple`, motion `ripple` |
-| Text rising per character, word or line | gsap `split-text`, anime `token-split`, catalog/text-captions `text-reveal` |
-| Typing code or a sentence | gsap `text-plugin`, remotion `typewriter`, catalog/data-code `code-typing`, `terminal-run` |
-| Word-by-word highlight, kinetic typography, captions | remotion `word-highlight`, `kinetic-type`, `lower-third`, catalog/text-captions `captions`, `lower-third`, `camera-caption`, catalog/motion-showcase `focus-words` |
-| Title cards and type that hits: a word slams in, letters swap like a slot, a weight wave, a scramble that resolves | catalog/text-captions `title-card`, `glyph-slam`, `slot-swap`, `weight-wave`, `scramble-reveal` |
-| Correcting a claim: striking a word and writing the right one, two options side by side | catalog/text-captions `strike-replace`, `versus-cards` |
-| A code change: diff, one version morphing into the next, focusing lines | catalog/data-code `code-diff`, `code-morph`, `code-focus` |
-| Drawing a line, curve or graph edges | gsap `draw-svg`, anime `draw-curve`, `draw-fill`, motion `draw`, remotion `path-draw`, three `lorenz` |
-| Highlighting a path in a graph (BFS) | gsap `draw-svg`, anime `graph-bfs` |
-| Moving along a path, packets on a link | gsap `motion-path`, anime `packet-path`, motion `flow`, `packet`, three `route` |
-| Morphing one shape or curve into another | gsap `morph-svg`, anime `taylor-morph`, motion `morph`, three `surfaces` |
-| Counting numbers | gsap `counter`, anime `param-counter`, motion `counter`, remotion `counter` |
-| Swapping and sorting | gsap `swap-arc`, `nested`, anime `bubble-swap`, motion `reorder`, remotion `swap` |
-| Merging two items into one | gsap `merge` |
-| Bars and charts changing value | motion `bars`, remotion `bar-chart`, gsap `css-vars`, d3 `bar-race`, `histogram` |
-| Axes that zoom, line and area charts, stacked areas and streamgraphs, pies | d3 `axis-zoom`, `line-draw`, `stack-stream`, `pie-arcs` |
-| Data joins: items entering, updating, leaving | d3 `data-join` |
-| Trees, treemaps, circle packing, sunbursts, zooming into a node | d3 `tree-morph`, `treemap-tiling`, `pack-zoom`, `sunburst-zoom` |
-| Force-directed graphs, shortest path on a graph | d3 `force-path` |
-| Voronoi, Delaunay, density contours, quadtrees, chord diagrams, globes | d3 `voronoi-lloyd`, `contour-density`, `quadtree-find`, `chord`, `globe` |
-| Heatmaps and color scales | anime `attention-heat`, motion `heatmap`, d3 `heatmap-scales` |
-| Emphasis: pulse, shake, bounce, blur focus | gsap `emphasis`, motion `emphasis`, `blur`, `pulse` |
-| Card flips and layers in depth | gsap `flip-3d`, anime `flip-cards`, motion `flip` |
-| Panels replacing each other: wipe, slide, fade | remotion `series-transition`, `wipe`, motion `wipe`, catalog/transitions-camera `slide-wipe`, `fade-through`, `grid-wipe`, `iris`, `flip` |
-| One beat growing into the next (carry): a rect that becomes the next scene, an iris from the subject, a push through a card, a hop to the next slot, a cast gathering, an elastic rail, a seal; landing squash and impacts | `gallery/lengths/scenes/kit/fx/moves.ts` (functions of time returning numbers), shown together in catalog/carry `one-dot` |
-| A keyed, operated camera: log-space zoom, follow and whip keys, a hand float, depth parallax, a far lattice, deep zoom on a screen anchor | `gallery/lengths/scenes/kit/fx/camera.ts`, catalog/carry `one-dot` |
-| Cuts with a cause: a whip pan, a cut on speed, a match cut on a shape or a word | catalog/transitions-camera `whip-pan`, `velocity-cut`, `match-cut`, catalog/text-captions `text-match-cut` |
-| Camera moves: push in, pull back to reveal, dolly zoom, rack focus, zoom through, pan across stations, split screen | catalog/transitions-camera `push-in`, `pull-back`, `dolly-zoom`, `rack-focus`, `zoom-through`, `pan-stations`, `split-compare` |
-| Marking up content: a pen underlines and circles, keywords marked, callouts, a spotlight, a speech bubble, a hand-drawn checklist or flow | catalog/annotate-cursor `pen-annotate`, `keyword-marks`, `callout`, `spotlight`, `speech-bubble`, `sketch-checklist`, `sketch-flow`, catalog/motion-showcase `outline-callout`, `whiteboard-sketch` |
-| A pointer using a product: clicks, selecting text, an agent operating a screen, a toggle, a form, a context menu, drag and drop, zooming in on each click | catalog/annotate-cursor `click-trail`, `text-select`, `agent-cursor`, catalog/product-ui `cursor-zoom`, `settings-toggle`, `signup-form`, `context-menu`, `drag-drop` |
-| A product's screenshots: in a browser, phone or tablet frame, several devices, a flow of screens, before and after | catalog/product-ui `device-frame`, `device-splay`, `screen-flow`, `before-after`, catalog/shader-3d-bg `before-after` |
-| App moments: notifications stacking, a chat, an assistant's answer streaming in, an onboarding stepper, a card opening into its detail, a quote | catalog/product-ui `notification-stack`, `chat-thread`, `ai-answer`, `onboarding-stepper`, `modal-morph`, `testimonial` |
-| One idea and its parts: a hub with spokes, items surrounding a centre, cards in a grid, a carousel, a checklist | catalog/motion-showcase `hub-spokes`, `surround`, `card-grid`, `carousel`, `checklist` |
-| A number on a gauge, a decision tree, a map of tiles, a signal on an oscilloscope, a chart that tells its point | catalog/motion-showcase `stat-gauge`, catalog/data-code `decision-tree`, `tile-map`, `oscilloscope`, `chart-story` |
-| A paper's own figure explained one region at a time: a crop of its PDF with the box of every word, a camera that frames one region (a zoom about the point that stays still, kept inside the figure, at most 2×), and a ring on words, a point with guides to the axes and a dashed line laid in the figure's own data coordinates (two tick labels give an axis) | catalog/paper-figure `figure-tour` (shown in data `pf-figure-tour`); the crop tool is its `tools/figure.py`, the word map, axes, camera, `clip` and `wipe` are in `scenes/lib/figure.ts`, and `scenes/lib/tour.ts` makes the piece for a document's own imported crop |
-| Physical motion: a pendulum settling, an exit with weight, confetti, stop-motion | catalog/motion-showcase `pendulum-settle`, `physical-exit`, `confetti`, `stop-motion` |
-| Figures or samples in 3D: a ring of chart cards, a sphere of samples | catalog/shader-3d-bg `figure-ring`, `sample-sphere` |
-| Shaders that explain: noise becoming marble, waves interfering, a paper-grain layer | catalog/shader-3d-bg `noise-to-marble`, `wave-interference`, `paper-grain` |
-| Canvas drawn from tweened values (optimisation paths) | anime `descent-canvas`, motion `canvas` |
-| Random-looking but reproducible (k-means, Monte Carlo, scatter) | gsap `seeded`, anime `kmeans-seeded`, remotion `monte-carlo` |
-| Comparing easings or springs | anime `easing-lanes`, motion `easings`, `spring-compare`, remotion `easing` |
-| Projectiles and gravity | gsap `physics`, remotion `freeze` |
-| Point clouds gathering into clusters | three `clusters`, gsap `seeded` |
-| Loss surface with gradient descent | three `descent` |
-| Vectors, projections, a matrix acting on the plane | three `projection`, `matrix`, motion `matrix` |
-| Tens of thousands of particles | three `galaxy` |
-| Lighting, materials, shadows, cross-sections | three `materials`, `shadows`, `lathe`, `hull` |
-| A camera following a path through a tube | three `route` |
-| Keyframe data played with `AnimationClip` and `AnimationMixer` (Towers of Hanoi) | three `hanoi` |
-| A progress ring drawn with `pathLength` | motion `ring` |
-| Labels and relative times inside one sequence | motion `labels` |
-| One CSS variable driving a whole layout | motion `cssvar`, gsap `css-vars` |
-| Data mapped to sizes and colors with `gsap.utils` (`mapRange`, `interpolate`, `distribute`, `wrap`) | gsap `utils` |
-| One Remotion `Sequence` per step (the basic pattern) | remotion `sequence-steps` |
-| Stop-motion (frames held with `posterize`) | remotion `posterize` |
+Every gallery scene (all 239 canonical scenes across `gallery/<library>/scenes/`, `gallery/catalog/<deck>/scenes/`, `lengths`, `story` and `timeline`), the 14 scenario decks and the shared `kit/`/`lib/` helpers are indexed in [Gallery index](gallery-index.md) by English and Chinese effect keywords. Check that single-page index first and inspect the closest real example instead of inventing an API.
 
 ## GSAP
 
@@ -205,7 +147,7 @@ export default motionScene(({ root, motion, at, color }) => {
 
 - **All changes of one value go in one sequence.** Segments for the same element and property merge into one track and seek correctly; a second `motion.animate()` on the same value stops the first.
 - **Use absolute `at: S(k)`** for each step's first segment; inside a step, labels (`{ name, at }`) and relative times (`'+0.2'`, `'<'`) are fine.
-- **Springs run longer than `visualDuration`** (bounce 0.75 at 0.5 s settles after 2.12 s); size `:durations:` to the settle time.
+- **Springs run longer than `visualDuration`** (bounce 0.75 at 0.5 s settles after 2.12 s); size `data.durations` to the settle time.
 - **Text and canvas from motion values:** make one `motion.motionValue(0)` per label, use it as a subject in the sequence, write the text in `value.on('change', …)`, and paint once at build (a motion value fires only when it changes). Separate function segments writing the same label fight under seeking.
 - **`x`/`y` replace the element's own CSS transform.** If CSS centres it with `translate(-50%, -50%)`, put `x: ['-50%', '-50%']` into the segment.
 - **`pathLength` drawing:** use `stroke-linecap: butt`, or round caps leave dots at both ends; pulses along a path with `pathOffset` need `pathSpacing: 1`.
