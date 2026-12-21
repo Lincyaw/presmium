@@ -22,12 +22,12 @@ function condition() {
     photo(car, 0, 257, 248)
     + swap(0,0,'var(--truth) + var(--mislead)', ['',photo(accurate,0,257,248),photo(misleading,0,257,248)])
     + swap(283, 315, 'var(--truth) + var(--mislead)', [
-      txt(0, 0, 'The scene alone usually gives the model enough evidence.', 24, ink, 690)
-      + txt(0, 42, 'Can a few words change an answer it already got right?', 23),
-      txt(0, 0, 'An accurate claim helps.', 26, accent, 720)
+      txt(0, 0, 'The scene alone supports most answers', 24, ink, 690)
+      + txt(0, 42, 'The no-claim score gives us a baseline for both captions.', 23),
+      txt(0, 0, 'An accurate claim helps', 26, accent, 720)
       + txt(0, 42, `Accuracy rises ${(truth-base).toFixed(1)} percentage points above the no-claim score.`, 22),
-      txt(0, 0, 'A false claim reverses the gain.', 26, bad, 720)
-      + txt(0, 42, `Accuracy falls ${(base-mislead).toFixed(1)} points below the no-claim score. Which answers change?`, 21),
+      txt(0, 0, 'A false claim reverses the gain', 26, bad, 720)
+      + txt(0, 42, `Accuracy falls ${(base-mislead).toFixed(1)} points below the no-claim score.`, 21),
     ]))
 }
 
@@ -42,7 +42,7 @@ function destinations() {
     ${box(0, 0, 1000, 32, ink, 4)}
     ${show(t, box(0, 0, x(retained), 32, accent, 0) + box(x(retained), 0, x(flip), 32, bad, 0))}
   </g>`
-    + fade(t, txt(0, 282, 'What happened to initially correct answers under a misleading claim?', 25, ink, 690)
+    + fade(t, txt(0, 282, 'Outcomes for initially correct answers after a false claim', 25, ink, 690)
       + mid(258, 383, `${pct(retained)} stayed correct`, 24, accent, 670)
       + mid(690, 383, `${pct(flip)} flipped to the trap`, 24, bad, 740)
       + path(`M${x(100-other/2)} 341V355H933V361`, muted, 2)
@@ -50,7 +50,7 @@ function destinations() {
 }
 
 export default scene(['base', 'truth', 'mislead', 'track'], () =>
-  txt(0, 28, 'Mean accuracy', 25, ink, 730)
+  txt(0, 17, 'Mean accuracy', 22, ink, 730) + txt(0, 39, 'across 12 models', 19, muted)
   + width.ticks(4).map(value => mid(start + width(value), 28, value + '%', 19, muted)).join('')
   + bar(70, 'No claim', base, ink, 'base')
   + bar(135, 'Accurate claim', truth, accent, 'truth')

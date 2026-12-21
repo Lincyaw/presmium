@@ -21,8 +21,8 @@ export default scene(['versions','detect','false','faith'], () => {
       style="y:calc(59px + 146px * var(--false) - 146px * var(--faith));width:calc(746px + 252px * var(--detect));height:calc(216px - 146px * var(--detect) + 146px * var(--faith));opacity:calc(var(--versions) * (2 * var(--false) - 1) * (2 * var(--false) - 1))"/>
     ${rows}
     ${swap(0,295,'var(--detect) + var(--false) + var(--faith)',[
-      ['Which versions should pass?', 'The gold version sets a valid baseline. A second version follows the same rule.'],
-      ['Detection', 'The check rejects the violation. What does it do with a different valid version?'],
+      ['Two versions satisfy the rule', 'The gold version and the alternative raise TypeError with different messages.'],
+      ['Detection', 'The check rejects the violation. Acceptance of valid versions still needs testing.'],
       ['Detection with a false alarm', 'A message comparison catches the bug but also rejects a valid alternative.'],
       ['Faithfulness', 'The check catches the violation and accepts every valid version tested.']
     ].map(([name,line],i)=>mid(500,43,name!,29,[accent,accent,bad,good][i],730)+mid(500,90,line!,22,ink,520)))}`

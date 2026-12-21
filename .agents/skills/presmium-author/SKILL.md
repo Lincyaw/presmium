@@ -22,6 +22,12 @@ Terms used throughout:
 | Form | What the document is built into, by renderer id: `web` (reading page), `notebook`, `slides` (presentation), `lecture` (narrated video from the slides). `metadata.renderers` lists the forms a document builds; a new document lists all four |
 | Presenter View | The presenter's window while presenting slides: current and next slide, the narration as notes |
 
+## Core principle for slides
+
+Design the argument before the layout. Give each content slide one claim the audience can verify from its figure, comparison, code or example. State the claim in the heading, show the reasoning through the steps, and let the speaker ask questions and connect ideas. Read the final headings in order as a short abstract. Then mute the talk and locate the evidence for each heading.
+
+Align headings to the left edge of the content throughout the deck. Use a short, active statement on one line when possible, without terminal punctuation. Skip generic section names and rhetorical questions. Preserve official titles and verbatim questions that are themselves study material. Omit the subtitle by default. Keep one only if its absence would make the evidence hard to interpret. Put conditions next to the relevant data or in the narration. See [slide writing](references/writing.md#5-the-presentation-version).
+
 ## Choose the work
 
 | The author asks to | Read |

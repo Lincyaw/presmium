@@ -13,7 +13,7 @@ function strip() {
 }
 
 function task() {
-  return txt(0,273,'Question and options stay fixed',23,ink,720)
+  return txt(0,273,'The ball moved under the cup',23,ink,720)
     + txt(0,315,'Yes',25,accent,740) + txt(56,315,'Correct answer',21)
     + txt(246,315,'No',25,bad,740) + txt(296,315,'Trap answer',21)
 }
@@ -27,10 +27,10 @@ function edit() {
 export default scene(['frames','fix','claims','scope'], () =>
   strip() + show('var(--fix)',task()) + show('var(--claims)',edit())
   + swap(0,0,'var(--fix) + var(--claims) + var(--scope)',[
-    mid(500,299,'The two visible positions settle the question.',27,accent,670)
+    mid(500,299,'The ball moved while the cup covered it',27,accent,670)
       + mid(500,350,'We use this footage as the version with no added claim.',22,muted),
     path('M473 289H511M502 280L511 289 502 298',accent)
-      + txt(540,273,'Choose the trap before writing',23,muted)
+      + txt(540,273,'We choose the trap before writing',23,muted)
       + txt(540,307,'a claim that supports it.',23,muted)
       + mid(500,386,'The base video keeps the original scene and the text recorded by the camera.',21),
     mid(500,384,'Both overlays use the same type, position and timing. Only the fact changes.',23,accent,630),

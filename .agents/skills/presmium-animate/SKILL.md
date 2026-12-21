@@ -9,6 +9,10 @@ Work top down: each layer decides the next, and its details are in the reference
 
 ## 1. Ground rules
 
+**Build each content slide around one claim.** Its heading states the point, its visual provides the evidence, and motion shows how the evidence leads to the result. The speaker asks questions and links slides. Keep headings left-aligned across slides and through transitions. Prefer one short declarative line without terminal punctuation. Omit subtitles unless the picture needs context. Preserve official titles and questions used as experimental material.
+
+Show the claim first and build its evidence, or start with a neutral observation and turn it into the claim on the same step that reveals the decisive evidence. Keep the object and heading position stable. Seeking back must restore both. Check that the final headings alone tell the story and that the muted frames support each claim. See [presentation writing](../presmium-author/references/writing.md#5-the-presentation-version).
+
 - Presmium-owned normalized document IR is the only editable authority; animation implementations are referenced project files. Keep page titles, narration, steps, parameters, timing and comments in `index.pmd`. Do not add per-page content files, a MyST directive or Markdown as a second input, or a generator that reconstructs the saved document from them.
 - A step rests on the final frame of its state, and that frame is at once the still on the web page, the slide and the held shot of the video. So a piece is designed as a strip of rest frames, and motion is what carries one into the next.
 - Every state is reconstructible when selected in any order: the look is a function of the step and the time only. An earlier playback side effect is not state.

@@ -2,11 +2,11 @@ import { scene, txt, mid, mono, icon, box, path, arrow, show, swap, ink, muted, 
 
 export default scene(['map','ref','cases','check','return'], () => {
   const detail = [
-    ['Two decisions shape every test.', 'Which inputs could expose a violation?', 'What should the code do when it receives each one?'],
-    ['Treat the reference as an example.', 'The agent sees the repository and one version of the code.', 'The task never says whether that version obeys the rule.'],
-    ['Generate arguments for individual calls.', 'build_cases()   →   0,  1.0,  False,  None,  "Planck18",  …', 'Each scenario supplies the arguments for one call.'],
-    ['Decide what the rule requires.', 'check_case(0)   →   require TypeError', 'The check leaves None, strings and Cosmology instances unconstrained.'],
-    ['Reuse the same check on a new input.', 'check_case(2.5)   →   require TypeError', 'The evaluator supplies 2.5. The agent’s generator never tried it.'],
+    ['The two functions share one rule', 'The generator chooses inputs that could expose a violation.', 'The check compares each outcome with the written requirement.'],
+    ['The reference is an example', 'The agent sees the repository and one version of the code.', 'The task never says whether that version obeys the rule.'],
+    ['Each scenario describes one call', 'build_cases()   →   0,  1.0,  False,  None,  "Planck18",  …', 'Zero and None exercise different parts of the rule.'],
+    ['Zero requires a TypeError', 'check_case(0)   →   require TypeError', 'The check leaves None, strings and Cosmology instances unconstrained.'],
+    ['The same check handles a new input', 'check_case(2.5)   →   require TypeError', 'The evaluator supplies 2.5. The agent’s generator never tried it.'],
   ]
   const part = (x:number,y:number,key:'repo'|'rule'|'code'|'input'|'check',label:string) =>
     icon(key,x,y,39,key==='code'||key==='repo'?muted:undefined)+txt(x+35,y+8,label,22,ink,640)

@@ -29,11 +29,11 @@ function pair(index:number, name:string, src:string, reveal:string, report:strin
 }
 
 export default scene(['original','warn','hide','repeat'], () =>
-  txt(10,20,'Accuracy',23,muted,680)
+  txt(10,20,'Qwen3.5-Plus accuracy',20,muted,680)
   + mid(385,20,'Without the report',23,ink,650)
   + mid(793,20,'With the report',23,ink,650)
   + fade('1 - var(--hide)',
-    mid(500,92,'The conflict report describes both accounts.',25,ink,700)
+    mid(500,92,'The report pairs the movement with the caption',25,ink,700)
     + mid(500,138,'The man lifts a bar with his arms. The caption says “leg press.”',23,muted))
   + pair(0,'Original video',gym,'original','warn')
   + pair(1,'Masked video',masked,'hide','repeat')

@@ -19,9 +19,9 @@ export default scene(['rule','wording','violation','limit'], () => {
         ${show(`var(--${phase})`,mono(613,y-2,result!,23,ink)+txt(613,y+26,why!,19,muted)+icon(i===2?'fail':'pass',858,y,32,color)+txt(889,y+8,verdict!,24,color,690))}`
     }).join('')}
     ${swap(0,278,'var(--wording) + var(--violation) + var(--limit)',[
-      ['Which assertion follows from the rule?', 'A number lies outside the three cases the rule leaves open.'],
-      ['A new message is still valid.', 'Checking for specific wording would add an extra requirement.'],
-      ['Returning the number is a violation.', 'A finite set of versions can expose an error and still miss others.'],
-      ['Which words in the specification justify each assertion?', 'With the gold reference and 80 calls, GLM-5.3 passed 183 of 291 tasks (62.9%).'],
+      ['Zero requires a TypeError', 'A number lies outside the three cases the rule leaves open.'],
+      ['A new message is still valid', 'Checking for specific wording would add an extra requirement.'],
+      ['Returning the number is a violation', 'A finite set of versions can expose an error and still miss others.'],
+      ['The rule fixes the type and leaves the wording open', 'With the gold reference, GLM-5.3 wrote faithful checks for 183 of 291 tasks (62.9%).'],
     ].map(([head,line])=>txt(0,50,head!,29,accent,730)+txt(0,99,line!,22,ink,535)))}`
 })

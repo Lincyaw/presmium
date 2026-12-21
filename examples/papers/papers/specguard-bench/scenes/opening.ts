@@ -25,8 +25,8 @@ export default scene(['suite','zero','decision'], () => {
       icon('input',88,47,64)+mid(88,105,'New input',21,sample)
     ])}
     ${swap(0,303,'var(--zero) + var(--decision)',[
-      mid(500,39,'Both versions pass the Astropy tests.',29,ink,700)+mid(500,78,'The original suite never tries a number here.',22,muted),
-      mid(500,39,'One extra call separates the versions.',29,ink,700)+mid(500,78,'Which outcome does the written rule require?',22,muted),
-      mid(500,39,'Returning 0 breaks the rule.',29,bad,720)+mid(500,78,'Can an agent write a check that catches this and accepts every valid version?',22,ink)
+      mid(500,39,'Astropy accepts several kinds of input',29,ink,700)+mid(500,78,'The tests exercise class objects and instances but skip numbers.',22,muted),
+      mid(500,39,'Zero exposes the difference',29,ink,700)+mid(500,78,'A number falls outside all three allowed categories.',22,muted),
+      mid(500,39,'Returning 0 breaks the rule',29,bad,720)+mid(500,78,'A reliable check must catch this error and still accept valid alternatives.',22,ink)
     ])}`
 })

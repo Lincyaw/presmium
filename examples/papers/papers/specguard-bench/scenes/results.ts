@@ -12,7 +12,7 @@ const delta = (from: typeof sol, to: typeof sol) => row(agents.indexOf(to)) - ro
 
 // The source stays in Table 1 order. The chart endpoints share the row centers.
 function table() {
-  const headings = txt(9, 32, 'Model', 19, muted, 640)
+  const headings = txt(9, 32, 'Agent (291 tasks)', 19, muted, 640)
     + mid(223, 32, 'Detected', 18, muted) + mid(312, 32, 'Faithful', 18, accent)
     + mid(399, 19, 'False', 18, muted) + mid(399, 39, 'alarm', 18, muted)
     + mid(485, 19, 'Edge', 18, muted) + mid(485, 39, 'coverage', 18, muted)
@@ -68,7 +68,7 @@ function pairs() {
 
 export default scene(['bars', 'faithful', 'glm', 'gap', 'edge'], () => {
   const notes = [
-    `${sol.model} catches the violation on ${pct(sol.detection)} of tasks. How often does it also accept valid code?`,
+    `${sol.model} catches the violation on ${pct(sol.detection)} of tasks. That score counts detections alone.`,
     `On ${pct(sol.gap)} of tasks, ${sol.model} catches the violation but also rejects valid code.`,
     `${glm.model} has the highest faithfulness (${pct(glm.faithfulness)}) and fewer false alarms (${pct(glm.falseAlarm)} vs. ${pct(sol.falseAlarm)}).`,
     `Detection exceeds faithfulness by ${summary.gapMin} to ${summary.gapMax} percentage points across the eight agents.`,

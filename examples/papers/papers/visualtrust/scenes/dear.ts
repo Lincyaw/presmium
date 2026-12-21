@@ -39,7 +39,7 @@ function choices(answered: boolean) {
 }
 
 function details() {
-  return txt(517,164,'What exercise is the man doing?',29,ink,720)
+  return txt(517,164,'The task is to identify the exercise',26,ink,720)
     + swap(517,222,'var(--check) + var(--mask) + var(--read) + var(--route)',[
       choices(false)
         + txt(0,113,'The movement and the caption give',24,muted)

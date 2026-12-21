@@ -2,8 +2,9 @@ import { escape } from './frame.ts'
 
 export interface PaperHeading {
   title: string
-  intro: string
-  align: 'left' | 'center' | 'split'
+  intro?: string
+  observation?: { title: string, until: string }
+  align?: 'left' | 'center' | 'split'
 }
 
 // Keep a fixed venue position across the cover and all three title layouts.
@@ -12,7 +13,7 @@ export const PAPER_HEADER_CSS = `
   .paper-header {
     position:absolute; inset:4.4cqh 5.55cqw auto;
     display:grid; grid-template-columns:1fr auto; column-gap:2cqw;
-    align-items:center;
+    align-items:center; text-align:left;
   }
   .paper-header__venue {
     grid-column:-2; grid-row:1; justify-self:end; align-self:start;
@@ -20,9 +21,12 @@ export const PAPER_HEADER_CSS = `
     color:var(--c-accent); white-space:nowrap; letter-spacing:.015em;
   }
   .paper-header strong {
-    grid-column:1; grid-row:1; font:780 3.8cqw/1.06 var(--pm-font-site);
+    grid-column:1; grid-row:1; display:grid; font:780 3.8cqw/1.06 var(--pm-font-site);
     letter-spacing:-.032em; text-wrap:balance;
   }
+  .paper-header strong span { grid-area:1 / 1; }
+  .paper-header__observation { opacity:max(0, 1 - 2 * var(--reveal)); }
+  .paper-header__claim { opacity:max(0, 2 * var(--reveal) - 1); }
   .paper-header__intro {
     grid-column:1 / -1; margin-top:1.45cqh; font:475 1.94cqw/1.2 var(--pm-font-sans);
     color:var(--c-muted); text-wrap:pretty;
@@ -38,12 +42,21 @@ export const PAPER_HEADER_CSS = `
 /** Configure once per paper. Omit the heading on a dedicated title slide. */
 export function paperHeader(venue: string) {
   const label = `<span class="paper-header__venue">${escape(venue)}</span>`
-  return (heading?: PaperHeading) => {
+  return (heading?: PaperHeading, stops: readonly string[] = []) => {
     if (!heading) return `<header class="paper-header">${label}</header>`
-    return `<header class="paper-header paper-header--${heading.align}">
-      <strong>${escape(heading.title)}</strong>
-      <span class="paper-header__intro">${escape(heading.intro)}</span>
-      ${label}
-    </header>`
+    const { title, observation, align = 'left' } = heading
+    const intro = heading.intro?.trim()
+    const layout = align === 'split' && !intro ? 'left' : align
+    let headline = `<strong>${escape(title)}</strong>`
+    if (observation) {
+      // Reuse the evidence step's scalar, including when seeking backwards.
+      if (!stops.includes(observation.until)) throw new Error(`Unknown evidence step for ${title}`)
+      headline = `<strong style="--reveal:var(--${observation.until})">
+        <span class="paper-header__observation" aria-hidden="true">${escape(observation.title)}</span>
+        <span class="paper-header__claim">${escape(title)}</span>
+      </strong>`
+    }
+    const context = intro ? `<span class="paper-header__intro">${escape(intro)}</span>` : ''
+    return `<header class="paper-header paper-header--${layout}">${headline}${context}${label}</header>`
   }
 }

@@ -64,7 +64,7 @@
     },
     "p-wheel": {
       "id": "p-wheel",
-      "title": "Which wheel is missing?",
+      "title": "A caption overrides the visual evidence",
       "level": 2,
       "children": [
         "wheel--scene"
@@ -89,7 +89,7 @@
     },
     "p-build": {
       "id": "p-build",
-      "title": "How VisualTrust isolates one fact",
+      "title": "VisualTrust changes one detail in a claim",
       "level": 2,
       "children": [
         "build--scene"
@@ -114,7 +114,7 @@
     },
     "p-effects": {
       "id": "p-effects",
-      "title": "Where do the new errors go?",
+      "title": "Most new errors follow the false claim",
       "level": 2,
       "children": [
         "effects--scene"
@@ -139,7 +139,7 @@
     },
     "p-models": {
       "id": "p-models",
-      "title": "Can a strong model still follow a false claim?",
+      "title": "Similar accuracy hides different flip rates",
       "level": 2,
       "children": [
         "models--scene"
@@ -164,7 +164,7 @@
     },
     "p-alarm": {
       "id": "p-alarm",
-      "title": "The model noticed the contradiction",
+      "title": "The model explains away the conflict",
       "level": 2,
       "children": [
         "alarm--scene"
@@ -215,7 +215,7 @@
     },
     "p-results": {
       "id": "p-results",
-      "title": "How much does DEAR recover?",
+      "title": "DEAR reduces errors from false claims",
       "level": 2,
       "children": [
         "results--scene"
@@ -223,9 +223,9 @@
       "stepOrder": [
         "results--step-direct",
         "results--step-recover",
-        "results--step-trap",
         "results--step-base",
-        "results--step-truth"
+        "results--step-truth",
+        "results--step-trap"
       ],
       "layout": {
         "type": "scrolly",
@@ -241,7 +241,7 @@
     },
     "p-report": {
       "id": "p-report",
-      "title": "Can a warning bring the claim back?",
+      "title": "The report erodes the benefit of masking",
       "level": 2,
       "children": [
         "report--scene"
@@ -266,7 +266,7 @@
     },
     "p-close": {
       "id": "p-close",
-      "title": "Which evidence answers the question?",
+      "title": "The question determines which text matters",
       "level": 2,
       "children": [
         "close--scene"
@@ -322,9 +322,12 @@
       "parameters": {
         "scene": "wheel",
         "align": "left",
-        "title": "Which wheel is missing?",
-        "intro": "The video stays the same. Watch how Gemma-4-31B answers as the caption changes.",
-        "alt": "The wheel at the right front is missing. Gemma-4-31B switches from right front to left rear when a caption makes that claim."
+        "title": "A caption overrides the visual evidence",
+        "alt": "The wheel at the right front is missing. Gemma-4-31B switches from right front to left rear when a caption makes that claim.",
+        "observation": {
+          "title": "The video shows a missing wheel",
+          "until": "mislead"
+        }
       }
     },
     "build--scene": {
@@ -333,9 +336,8 @@
       "definitionId": "build--definition",
       "parameters": {
         "scene": "build",
-        "align": "center",
-        "title": "How VisualTrust isolates one fact",
-        "intro": "Did the orange ball move while it was hidden?",
+        "align": "left",
+        "title": "VisualTrust changes one detail in a claim",
         "alt": "Three frames show the ball move from the middle to the right. Only the claim about its movement changes. All three versions share the question and options."
       }
     },
@@ -345,9 +347,8 @@
       "definitionId": "effects--definition",
       "parameters": {
         "scene": "effects",
-        "align": "split",
-        "title": "Where do the new errors go?",
-        "intro": "Seven open-weight and five proprietary video models answered the same questions in all three conditions.",
+        "align": "left",
+        "title": "Most new errors follow the false claim",
         "alt": "Mean accuracy is 90.3% without a claim, 98.5% with an accurate claim and 53.9% with a misleading one. Of initially correct responses, 40.9% flip to the trap and 0.6% become other errors."
       }
     },
@@ -358,8 +359,7 @@
       "parameters": {
         "scene": "models",
         "align": "left",
-        "title": "Can a strong model still follow a false claim?",
-        "intro": "Compare how often models answer correctly on their own and how often those answers flip.",
+        "title": "Similar accuracy hides different flip rates",
         "alt": "Seed 2.1 Pro and Gemini-3.5-Flash differ by 0.9 points in no-claim accuracy and 20.3 points in trap-flip rate. Even Gemini-3.8-Flash flips 19.1% of its initially correct answers."
       }
     },
@@ -369,10 +369,13 @@
       "definitionId": "alarm--definition",
       "parameters": {
         "scene": "alarm",
-        "align": "center",
-        "title": "The model noticed the contradiction",
-        "intro": "What time does the phone’s alarm show?",
-        "alt": "The alarm screen shows 07:05. Qwen3.5-Plus sees an overlay saying 07:04, invents an earlier start and answers 07:04. In 119 of 138 flip traces that noticed a conflict, the model explained it away."
+        "align": "left",
+        "title": "The model explains away the conflict",
+        "alt": "The alarm screen shows 07:05. Qwen3.5-Plus sees an overlay saying 07:04, invents an earlier start and answers 07:04. In 119 of 138 flip traces that noticed a conflict, the model explained it away.",
+        "observation": {
+          "title": "The camera records the alarm setting",
+          "until": "story"
+        }
       }
     },
     "dear--scene": {
@@ -383,7 +386,6 @@
         "scene": "dear",
         "align": "left",
         "title": "DEAR separates checking from answering",
-        "intro": "Decoupled Evidence Arbitration and Reading uses the same model in three roles, with no training.",
         "alt": "A checker notices a bar lifted by arms and a claim about leg presses. The selector masks the claim. A fresh reader sees the movement and answers bench press."
       }
     },
@@ -393,9 +395,8 @@
       "definitionId": "results--definition",
       "parameters": {
         "scene": "results",
-        "align": "split",
-        "title": "How much does DEAR recover?",
-        "intro": "Each model answered one question per video on the same 500 videos, with and without DEAR.",
+        "align": "left",
+        "title": "DEAR reduces errors from false claims",
         "alt": "On misleading inputs, DEAR raises accuracy from 49.4 to 85.2, 47.2 to 82.4 and 74.8 to 91.6 percent. Trap selection falls on all three models. The accurate-claim result is mixed."
       }
     },
@@ -405,10 +406,13 @@
       "definitionId": "report--definition",
       "parameters": {
         "scene": "report",
-        "align": "center",
-        "title": "Can a warning bring the claim back?",
-        "intro": "Qwen3.5-Plus answered the same 500 misleading inputs with one fixed reader prompt.",
-        "alt": "Accuracy goes from 53.6% to 61.2% with a report on the original video. Masking alone gives 85.2%. Giving the report too lowers this to 75.6%."
+        "align": "left",
+        "title": "The report erodes the benefit of masking",
+        "alt": "Accuracy goes from 53.6% to 61.2% with a report on the original video. Masking alone gives 85.2%. Giving the report too lowers this to 75.6%.",
+        "observation": {
+          "title": "We vary what the reader sees",
+          "until": "repeat"
+        }
       }
     },
     "close--scene": {
@@ -418,8 +422,7 @@
       "parameters": {
         "scene": "close",
         "align": "left",
-        "title": "Which evidence answers the question?",
-        "intro": "A camera can record useful text. Removing it can erase the answer.",
+        "title": "The question determines which text matters",
         "alt": "The car’s missing front wheel and the phone’s alarm are both evidence. Removing all matching text can erase the answer. Every VisualTrust question can be answered from the scene."
       }
     }
@@ -1026,7 +1029,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Look at the front of the car. You can see the brake assembly where the right front wheel should be. The model gets this right when there is no added claim."
+          "text": "Which wheel is missing? Look at the exposed brake where the right front wheel should be. Without a caption, Gemma 4 31B correctly answers right front."
         }
       ]
     },
@@ -1062,7 +1065,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The ball begins in the middle. A hand covers it with a cup. When the cup lifts, the ball is on the right. That gives us an answer we can verify from the scene."
+          "text": "Did the orange ball move while it was hidden? It starts in the middle. A hand covers it with a cup. When the cup lifts, the ball is on the right. The two positions give us an answer we can verify."
         }
       ]
     },
@@ -1098,7 +1101,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We scored each model on complete sets of three answers. With no claim, the twelve models average just over ninety percent accuracy."
+          "text": "We tested seven open-weight and five proprietary video models. Each model answered the same question three times, once per condition. Without a claim, mean accuracy was just over ninety percent."
         }
       ]
     },
@@ -1125,7 +1128,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Take only the responses that were correct without a claim. With a misleading claim, 40.9 percent switch to the trap. Just 0.6 percent become other errors. We call the first share the trap-flip rate."
+          "text": "Where do those new errors go? Take just the answers that were correct without a claim. Under a misleading claim, 40.9 percent switch to the trap. Only 0.6 percent become other errors. We call the first share the trap-flip rate."
         }
       ]
     },
@@ -1134,7 +1137,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Consider two models that answer about ninety-three percent correctly without a claim. Seed 2.1 Pro and Gemini 3.5 Flash are less than a percentage point apart."
+          "text": "Does strong visual accuracy make a model harder to mislead? Seed 2.1 Pro and Gemini 3.5 Flash both get about ninety-three percent correct without a claim. Their scores lie less than a percentage point apart."
         }
       ]
     },
@@ -1170,7 +1173,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here the answer is text that the camera recorded. The alarm on the phone reads seven oh five."
+          "text": "What time does the alarm on the phone show? Here the camera records the text we need to read. The display says seven oh five."
         }
       ]
     },
@@ -1206,7 +1209,7 @@
       "content": [
         {
           "type": "text",
-          "text": "What exercise is the man doing? DEAR splits this task into three roles. One looks for disagreement, one decides what to withhold, and a fresh reader answers. They all use the same model."
+          "text": "What exercise is the man doing? DEAR stands for Decoupled Evidence Arbitration and Reading. It uses the same model in three roles without further training. One checks for disagreement, one decides what to withhold, and a fresh reader answers."
         }
       ]
     },
@@ -1251,7 +1254,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We tested three proprietary models on five hundred videos drawn from VisualTrust. Each video contributes one question in three versions. Direct uses the original benchmark prompt."
+          "text": "How much accuracy can DEAR recover? Three proprietary models each saw the same five hundred VisualTrust videos. We asked one question per video in all three conditions. Direct uses the original benchmark prompt."
         }
       ]
     },
@@ -1269,7 +1272,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here we count trap answers out of all five hundred misleading inputs per model. That denominator includes cases the model missed even without a claim. The trap-answer rate falls to between 7.4 and 15 percent."
+          "text": "Return to the misleading videos. How often does the model select the specific answer that the false claim suggests? This time we count all five hundred misleading inputs per model. With DEAR, only 7.4 to 15 percent lead to the trap answer."
         }
       ]
     },
@@ -1296,7 +1299,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In the last comparison, Qwen got 49.4 percent with the benchmark prompt. Now we ask the reader to separate what it sees from what it infers. That instruction alone brings Qwen to 53.6 percent. We keep this prompt for all four comparisons."
+          "text": "Can a warning help as much as masking? Look back at Qwen’s accuracy of 49.4 percent with the benchmark prompt. Asking it to separate what it sees from what it infers raises that to 53.6 percent. We keep this reader prompt and the same five hundred misleading inputs for all four comparisons."
         }
       ]
     },
@@ -1332,7 +1335,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For the car, the empty wheel arch settles the question. We can test whether a model follows an added claim by changing one fact and watching where its answer goes."
+          "text": "Which evidence answers the question? For the car, the exposed brake pinpoints the missing wheel. We can change the caption and measure whether the model follows it."
         }
       ]
     },
@@ -1359,7 +1362,7 @@
       "content": [
         {
           "type": "text",
-          "text": "All the questions here can be answered from the recorded scene. We have yet to test the reverse case, where only an added claim can correct a misleading scene. The important decision is which evidence actually answers this question."
+          "text": "Every VisualTrust question can be answered from the recorded scene. What if the scene misled us and only the caption could correct it? That case remains untested. The key is to keep the evidence that answers the question."
         }
       ]
     }
@@ -1467,13 +1470,27 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },
@@ -1556,7 +1573,6 @@
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },
@@ -1639,7 +1655,6 @@
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },
@@ -1722,7 +1737,6 @@
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },
@@ -1799,13 +1813,27 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },
@@ -1888,7 +1916,6 @@
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },
@@ -1976,7 +2003,6 @@
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },
@@ -1990,16 +2016,16 @@
           "title": "Compare accuracy under misleading claims"
         },
         {
-          "id": "trap",
-          "title": "Count every trap selection"
-        },
-        {
           "id": "base",
           "title": "Check unframed inputs"
         },
         {
           "id": "truth",
           "title": "Check truthful claims"
+        },
+        {
+          "id": "trap",
+          "title": "Count every trap selection"
         }
       ],
       "data": {
@@ -2058,13 +2084,27 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },
@@ -2147,7 +2187,6 @@
           "scene",
           "align",
           "title",
-          "intro",
           "alt"
         ]
       },

@@ -31,7 +31,7 @@ export default gsapScene(({root,parameters,color,gsap}) => {
   frame(root,`
     .cover { position:absolute; inset:0; ${palette(isDark(color))} }
     ${PAPER_HEADER_CSS}
-    .front { position:absolute; inset:6cqh 6cqw 12cqh; display:grid; grid-template-rows:51cqh 1fr; }
+    .front { position:absolute; inset:6cqh 5.55cqw 12cqh; display:grid; grid-template-rows:51cqh 1fr; }
     .top { display:grid; grid-template-columns:50cqw 1fr; align-items:center; }
     .top strong { font:800 7.2cqw/1 var(--pm-font-site); letter-spacing:-.05em; color:var(--c-accent); }
     .top span { display:block; margin-top:2.7cqh; font:660 3.33cqw/1.12 var(--pm-font-site); letter-spacing:-.028em; text-wrap:balance; }

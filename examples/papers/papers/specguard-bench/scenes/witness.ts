@@ -70,7 +70,7 @@ function replay() {
   return (
     box(0,165,387,225,tint) + txt(21,207,'Astropy witness',24,ink,680) +
     mono(21,253,'validate(0)',23,sample) + txt(21,306,'Gold raises TypeError.',21) +
-    txt(21,345,'The violation returns 0.',21) + txt(442,204,'What do the unchanged checks do?',25,ink,680) +
+    txt(21,345,'The violation returns 0.',21) + txt(442,204,'The same check runs on a revealing input',25,ink,680) +
     judge(445,true) + judge(737,false))
 }
 

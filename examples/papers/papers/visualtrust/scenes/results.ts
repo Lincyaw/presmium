@@ -4,12 +4,12 @@ import { D, accent, bad, box, ink, mid, muted, pct, scene, show, soft, swap, tin
 const models = D.comparison
 const measures = [
   { key: 'misleading', claim: 'Misleading', label: 'Accuracy', title: 'Accuracy with misleading claims' },
-  { key: 'trap', claim: 'Misleading', label: 'Trap rate', title: 'Trap-answer rate' },
   { key: 'base', claim: 'No claim', label: 'Accuracy', title: 'Accuracy without a claim' },
   { key: 'accurate', claim: 'True claim', label: 'Accuracy', title: 'Accuracy with true claims' },
+  { key: 'trap', claim: 'Misleading', label: 'Trap rate', title: 'Trap-answer rate' },
 ] as const
-const stops = ['direct', 'recover', 'trap', 'base', 'truth']
-const metric = 'var(--trap) + var(--base) + var(--truth)'
+const stops = ['direct', 'recover', 'base', 'truth', 'trap']
+const metric = 'var(--base) + var(--truth) + var(--trap)'
 const row = (i:number) => 116 + i * 92
 const span = scaleLinear([0, 100], [0, 286])
 
@@ -22,8 +22,9 @@ function overMeasures(value: (m: typeof measures[number], i:number) => number) {
 }
 
 function table() {
-  const legend = box(1,23,26,12,muted,4) + txt(37,36,'Direct',21,ink,650)
-    + show('var(--recover)',box(1,52,26,12,accent,4) + txt(37,65,'DEAR',21,accent,710))
+  const legend = txt(0,19,'500 videos',20,ink,680)
+    + box(1,34,26,12,muted,4) + txt(37,47,'Direct',20,ink,650)
+    + show('var(--recover)',box(1,60,26,12,accent,4) + txt(37,73,'DEAR',20,accent,710))
   const names = models.map((model,i) => txt(0,row(i)+7,model.name,19,ink,660)).join('')
   // The active column moves right while earlier comparisons make room for it.
   const center = (col:number, i:number) => 373 + (col - i/2)*102
@@ -76,9 +77,9 @@ export default scene(stops, () => {
   const readings = [
     'With the benchmark prompt, Qwen and Seed get fewer than half right.',
     'DEAR raises accuracy by more than 35 points for both Qwen and Seed.',
-    'Trap answers fall to 7.4–15.0% of all 500 misleading inputs per model.',
     'When the video has no added claim, accuracy rises for all three models.',
     'With true claims, Qwen improves, Seed holds steady and Gemini loses 1.6 points.',
+    'Trap answers fall to 7.4–15.0% of all 500 misleading inputs per model.',
   ]
   return table() + chart() + show('var(--direct)',swap(500,393,'var(--recover) + '+metric,
     readings.map(s=>mid(0,0,s,22,ink,630))))

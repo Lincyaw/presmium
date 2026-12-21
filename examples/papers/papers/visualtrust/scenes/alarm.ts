@@ -5,7 +5,7 @@ const { noticed, explained } = D.traces
 
 function inference() {
   const line = path('M489 104H847M836 95L847 104 836 113',muted,2.5)
-  return show('var(--story)',line + mid(669,84,'One minute later?',21,muted)
+  return show('var(--story)',line + mid(669,84,'Assumed delay',21,muted)
     + circle(475,104,9,bad) + circle(865,104,9,accent)
     + txt(397,167,'Qwen3.5-Plus assumes the alarm started at 07:04',23)
     + txt(397,201,'and was still ringing at 07:05.',23)
@@ -32,8 +32,8 @@ export default scene(['screen','claim','story','count'], () =>
     + txt(400,197,'Reading the screen answers the question.',23,muted),
     mid(475,102,'Added claim',22,muted) + mid(865,102,'Phone display',22,muted)
       + txt(397,198,'Qwen3.5-Plus mentions both times.',27,ink,690)
-      + txt(397,245,'How does it choose between them?',24,muted),
+      + txt(397,245,'Only the phone display shows the alarm setting.',24,muted),
     txt(397,315,'Claim anchoring',23,bad,720)
-      + txt(397,353,'The model treats the caption as a premise.',23,ink,620),
+      + txt(397,353,'The model assumes the caption gives the start time.',23,ink,620),
     traces(),
   ]))

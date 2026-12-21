@@ -80,11 +80,11 @@ export function scene(stops: string[], draw: (p: Slide) => string) {
       .sg { position:absolute; inset:0; ${palette(isDark(color))} }
       .stage { position:absolute; inset:0 5.55cqw 12cqh; }
       ${PAPER_HEADER_CSS}
-      .diagram { position:absolute; width:100%; height:66cqh; top:20cqh;
+      .diagram { position:absolute; width:100%; height:66cqh; top:${p.intro ? 20 : 17.5}cqh;
         font-variant-numeric:tabular-nums; overflow:visible; }
-    `, `<div class="sg">${header(p)}<div class="stage">
+    `, `<div class="sg operation" style="${stops.map(s=>'--'+s+':1').join(';')}">${header(p,stops)}<div class="stage">
         <svg class="diagram" viewBox="0 0 1000 410" role="img" aria-label="${escape(p.alt)}">
-          <g class="operation" style="${stops.map(s=>'--'+s+':1').join(';')}">${draw(p)}</g>
+          ${draw(p)}
         </svg>
       </div></div>`)
     const timeline = gsap.timeline()

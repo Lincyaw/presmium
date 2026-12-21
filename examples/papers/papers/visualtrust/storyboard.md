@@ -58,9 +58,9 @@ Every row is a presenter stop. Its voice cue is the start of a single 440 ms see
 | dear | Reconnect the two paths | Restore the full path with the short and long call counts. |
 | results | Answer directly | Populate the direct results for three models. |
 | results | Compare accuracy under misleading claims | Link each baseline to its DEAR endpoint. |
-| results | Count every trap selection | Move the selection to trap answers and change the denominator explicitly. |
 | results | Check unframed inputs | Update both views to no-claim accuracy. |
 | results | Check truthful claims | Select accurate claims and identify the one decline. |
+| results | Count every trap selection | Return to false claims. Compare trap answers across all 500 misleading inputs per model. |
 | report | Use the same reader prompt | Anchor the original video under a single reader prompt. |
 | report | Pass along the report | Add the report with the original video in place. |
 | report | Withhold the claim and the report | Move to the masked video with the report withheld. |
@@ -79,7 +79,7 @@ Every row is a presenter stop. Its voice cue is the start of a single 440 ms see
 
 ## I. Scene contract
 
-Each scene owns one diagram. All share the same type, colors and timing in `scenes/paper.ts`. Reserve the lower 12% for captions and keep attribution and editorial notes off the canvas. Inspect direct and reverse arrivals, intermediate frames and both color schemes before handoff.
+Each scene owns one diagram. The left-aligned title changes with the decisive evidence in the car, alarm and report examples. Put sample sizes beside the measurements. All share the same type, colors and timing in `scenes/paper.ts`. Reserve the lower 12% for captions and keep attribution and editorial notes off the canvas. Inspect direct and reverse arrivals, intermediate frames and both color schemes before handoff.
 
 ## J. Review
 

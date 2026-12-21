@@ -28,7 +28,7 @@ export default scene(['gold','swap','drop','reject'], () => {
     ])}
     ${swap(0,234,'var(--swap) + var(--drop) + var(--reject)',[
       ['Gold reference','Read the share of tasks with','a faithful harness for each','agent on the Lite Set.'],
-      ['Change the example','Each agent writes a new','harness. How much will the','score change?'],
+      ['New reference','The agents see the faulty','version and write fresh','checks for the same rules.'],
       ['All eight scores fall','Faithfulness drops by 19 to','31 percentage points when','the reference breaks the rule.'],
       ['All eight lose 19–31 pts','GLM-5.3 faithfulness',glm.base+'% → '+glm.changed+'%. Gold rejection','rises from '+glm.rejectBefore+'% to '+glm.rejectAfter+'%.'],
     ].map(([title,a,b,c])=>txt(0,33,title!,26,accent,710)+txt(0,75,a!,21)+txt(0,106,b!,21)+txt(0,137,c!,21)))}
