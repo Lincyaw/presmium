@@ -2,23 +2,24 @@ import { accent, at, bad, bg, circle, fade, gold, ink, mark, mid, move, muted, p
 
 // NumPy's parser accepted the repair at the first self-test. All counts describe
 // cumulative edits. The test marks are grouped by outcome, not execution order.
-const check = 365, submit = 801
-const test = 'var(--test)', rewrite = 'var(--rewrite)', final = 'var(--rewrite)', credit = 'var(--credit)'
+const initial = 537, check = 365, submit = 801
+const test = 'var(--test)', rewrite = 'var(--rewrite)', credit = 'var(--credit)'
+const shift = (initial-check)+'px * (1 - '+rewrite+')'
 const baseline = 6/7, repaired = 1, rewritten = 1/3
 
 function version() {
-  return txt(0,30,'NumPy',26,ink,725)+txt(119,30,'10.0.1',27,gold,720)
-    +txt(253,30,'The parser must accept a two-digit major version.',23,ink,570)
+  return txt(0,26,'Test input',24,muted,655)+txt(146,26,'10.0.1',28,gold,730)
 }
 
 function route() {
-  const travel = (x:number,to:number,t:string) =>
-    `<path d="M${x} 97H${to}" stroke="${accent}" fill="none" stroke-width="3" pathLength="1" stroke-dasharray="1 1" style="stroke-dashoffset:calc(1 - ${t})"/>`
-  const rail = path('M27 97H973','var(--c-line)',3)
-  const cursor = move(`${check-27}px * ${test} + ${submit-check}px * ${rewrite}`,'0px',
-    circle(27,97,15,soft) + circle(27,97,9,accent))
-  return show(test,rail + travel(27,check,test) + travel(check,submit,rewrite)
-    + circle(27,97,6,muted) + fade(test,circle(check,97,9,accent) + circle(check,97,4,bg)) + cursor)
+  // The checkpoint and its timeline marker move left together to make room.
+  const x=check+'px + '+shift
+  const cursor='('+(initial-27)+'px + '+(submit-initial)+'px * '+rewrite+') * '+test
+  return show(test,path('M27 97H973','var(--c-line)',3)
+    + `<rect x="27" y="95.5" height="3" fill="${accent}" style="width:calc(${cursor})"/>`
+    +circle(27,97,6,muted)
+    +move(x,'0px',circle(0,97,9,accent)+circle(0,97,4,bg))
+    +move(cursor,'0px',circle(27,97,15,soft)+circle(27,97,9,accent)))
 }
 
 function results(x:number, passed:number) {
@@ -27,18 +28,15 @@ function results(x:number, passed:number) {
 }
 
 function scores() {
-  return fade(test,txt(0,143,'Edit',22,muted,640) + txt(0,186,'Hidden tests',22,muted,640)
-    + txt(0,233,'Weighted score',22,muted,640)
-    + mid(check,75,'Self-test snapshot',23,accent,720)
-    + mid(check,143,'Allow multiple digits',23)
-    + results(check,8) + mid(check,233,repaired.toFixed(3),26,ink,690))
-    + fade(`${test} * (1 - ${rewrite})`,
-      mid(submit,155,'CodeLift saves the edits',23,ink,650)
-      + mid(submit,189,'when the agent tests them.',23,ink,650))
-    + fade(rewrite,mid(submit,75,'Final patch',23,ink,720)
-      + mid(submit,143,'Rewrite the whole pattern',23)
-      + mid(submit,233,rewritten.toFixed(3),26,ink,690))
-    + fade(rewrite,results(submit,3))
+  const first = (content:string)=>move(shift,'0px',content)
+  const row = (offset:number,content:string)=>move('0px',offset+'px * (1 - '+rewrite+')',content)
+  return fade(test,first(mid(check,75,'Self-test snapshot',23,accent,720))
+    +row(22,txt(0,143,'Edit',22,muted,640)+first(mid(check,143,'Allow multiple digits',23)))
+    +row(45,txt(0,186,'Hidden tests',22,muted,640)+first(results(check,8)))
+    +row(67,txt(0,233,'Weighted score',22,muted,640)+first(mid(check,233,repaired.toFixed(3),26,ink,690))))
+    +fade(rewrite,mid(submit,75,'Final patch',23,ink,720)
+      +mid(submit,143,'Rewrite the whole pattern',23)+results(submit,3)
+      +mid(submit,233,rewritten.toFixed(3),26,ink,690))
 }
 
 // Both edits inherit the final penalty until the first slice gets its own score.
@@ -53,20 +51,12 @@ function advantage(x:number, first:boolean) {
     + `<g style="transform:scaleX(${t})">${path(`M0 0H${after*length}`,accent,12)}</g>`
     + fade(`1 - ${t}`,txt(before*length-15,8,'−'+Math.abs(before).toFixed(3),24,bad,725,'end'))
     + fade(t,txt(after*length+15,8,'+'+after.toFixed(3),24,accent,725)))
-  return show(final,marker)
+  return fade(rewrite,marker)
 }
 
 export default scene(['test','rewrite','credit'], () =>
-  version() + route() + scores()
-  + show(final,txt(0,287,'Training credit',22,muted,650))
-  + advantage(check,true) + advantage(submit,false)
-  + fade(test,swap(500,340,`${rewrite} + ${credit}`,[
-    'Each slice ends when the hidden test outcomes change.',
-    'Both edits receive the final score minus the other seven attempts’ mean of 0.857.',
-    'Each edit now receives its snapshot score minus the same peer mean of 0.857.',
-  ].map(s=>mid(0,0,s,22,ink,590))))
-  + fade(test,swap(500,391,`${final} + ${credit}`,[
-    mid(0,0,'Snapshot Slicing scores each checkpoint with the final patch weights.',23,accent,660),
-    mid(0,0,'Scoring only the final patch penalizes both edits.',23,bad,650),
-    mid(0,0,'The first edit earns positive credit even though the final patch fails.',23,accent,670),
-  ])))
+  move('0px','18px + 34px * (1 - '+rewrite+')',version()+route()+scores()
+    +fade(rewrite,txt(0,287,'Training credit',22,muted,650))
+    +advantage(check,true)+advantage(submit,false)
+    +fade(rewrite,swap(500,360,credit,['final score','snapshot score'].map((label,i)=>
+      mid(0,0,'Credit = '+label+' − mean score of 7 peers ('+baseline.toFixed(3)+')',24,i?accent:ink,680))))))

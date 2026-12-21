@@ -347,12 +347,7 @@
         "observation": {
           "title": "Two patches tackle the same pandas issue",
           "until": "tie"
-        },
-        "notes": [
-          "A adds warnings. B hides internal names and keeps the constructor working.",
-          "A complete repair must pass every hidden test.",
-          "The agent gets the same reward for two different partial fixes."
-        ]
+        }
       }
     },
     "skew--scene": {
@@ -367,59 +362,30 @@
         "panels": [
           {
             "name": "Multiplicity imbalance",
-            "population": "Cumulative families (%)",
+            "population": "R2E-Gym families (cumulative %)",
             "axis": "Tests per family",
             "share": "10.4%",
             "threshold": "have ≥10 tests",
-            "effect": [
-              "One behavior can earn",
-              "many votes."
-            ]
+            "effect": "One behavior gets many votes"
           },
           {
             "name": "Progress–regression imbalance",
-            "population": "Cumulative issues (%)",
+            "population": "R2E-Gym issues (cumulative %)",
             "axis": "Fix tests / existing checks",
             "share": "79.3%",
             "threshold": "have a ratio ≤0.1",
-            "effect": [
-              "A regression can cost",
-              "more than a fix earns."
-            ]
+            "effect": "Existing checks usually dominate"
           },
           {
             "name": "Difficulty imbalance",
-            "population": "Cumulative tests (%)",
+            "population": "R2E-Gym tests (cumulative %)",
             "axis": "Pass frequency per test (%)",
             "share": "84.5%",
             "threshold": "pass ≥90% of attempts",
-            "effect": [
-              "Easy tests can hide",
-              "failures on hard ones."
-            ]
+            "effect": "Easy passes can hide failures"
           }
         ],
-        "notes": [
-          "In R2E-Gym, some test families run the same check with thousands of inputs.",
-          "The pattern usually reverses in R2E-Gym, where existing checks far outnumber fix tests.",
-          "Most tests in R2E-Gym pass so often that they tell us little about which patch is better.",
-          "Repetition, regression risk and difficulty all affect what a pass rate rewards."
-        ],
-        "sectionCue": "Challenges",
-        "observations": [
-          [
-            "Three classes trigger the same warning.",
-            "Each passing test adds one vote."
-          ],
-          [
-            "Adding warnings earns A three passes.",
-            "Breaking the constructor costs it one."
-          ],
-          [
-            "A and B are two of eight sampled patches.",
-            "All eight pass the same four checks."
-          ]
-        ]
+        "sectionCue": "Challenges"
       }
     },
     "ranking--scene": {
@@ -447,7 +413,7 @@
         "title": "Snapshot Slicing preserves credit for a fix",
         "alt": "A NumPy edit handles major version 10 and passes all eight tests. A later rewrite breaks five. Reusing the final weights and subtracting the same peer baseline gives the early slice +0.143 and the final slice −0.524.",
         "observation": {
-          "title": "A later edit can undo a working fix",
+          "title": "NumPy needs to recognize version 10",
           "until": "credit"
         }
       }
@@ -462,7 +428,7 @@
         "title": "Test weights adapt as the agent learns",
         "alt": "On code-changing patches the penalty-to-progress ratio falls from 3.71 to 1.08. The same sampled attempts supply nonzero credit in 48.07% of groups under binary rewards and 75.02% under CodeLift. The mean weight of groups passed more often falls from 0.460 to 0.434.",
         "observation": {
-          "title": "CodeLift brings gains and losses closer",
+          "title": "CodeLift balances progress and regressions",
           "until": "adapt"
         }
       }
@@ -492,35 +458,30 @@
         "recap": {
           "problem": [
             "Test imbalance",
-            "Three checks reward one warning behavior.",
-            "The higher count hides a broken function.",
+            "Three checks reward one warning.",
+            "Patch A breaks the constructor.",
             "Repeated tests",
-            "can hide a broken",
-            "function."
+            "favor patch A."
           ],
           "approach": [
             "CodeLift",
-            "Balance test groups across patches.",
-            "Reuse the weights to credit earlier edits.",
-            "Balance behaviors",
-            "across patches.",
-            "Credit edits within",
-            "each attempt."
+            "Weight tests by difficulty.",
+            "Reuse the weights for earlier edits.",
+            "Balance test groups.",
+            "Credit earlier edits."
           ],
           "result": [
             "Verified pass@1",
-            "On 500 issues, single-attempt success",
-            "rises by 3.67 percentage points.",
-            "More issues solved",
-            "in one attempt on",
-            "both benchmarks."
+            "+3.67 percentage points",
+            "across 500 issues",
+            "First-try gains",
+            "on both benchmarks"
           ],
           "outlook": [
             "Beyond Python",
-            "Both benchmarks use Python repositories.",
-            "The gains may depend on the test runner.",
-            "Test the method",
-            "in other languages",
+            "Test whether self-test checkpoints",
+            "work with other test runners.",
+            "Test other languages",
             "and test runners."
           ]
         }
@@ -535,23 +496,17 @@
         "align": "left",
         "title": "training needs a reward for partial progress",
         "alt": "An agent must fix a repository issue and pass every hidden test. Training needs feedback on patches and edits. Counting passes breaks the tie at seven versus six but favors the patch that breaks block construction.",
-        "goal": "Train a coding agent to fix an issue while preserving existing behavior.",
+        "goal": "Fix the issue without breaking existing behavior.",
         "stages": [
-          "Repository and issue",
+          "Repository issue",
           "Agent edits",
           "Final patch",
-          "Hidden tests"
+          "Pass all hidden tests"
         ],
-        "feedback": "Training needs two kinds of feedback",
-        "patchCredit": "Distinguish partial repairs.",
-        "editCredit": "Reward useful edits within a repair.",
-        "sectionCue": "Motivation",
-        "notes": [
-          "A complete repair passes every hidden test.",
-          "Binary rewards give both partial repairs zero.",
-          "The fraction of tests passed breaks the tie between A and B.",
-          "A passes more tests, yet it breaks the block constructor that B preserves."
-        ]
+        "feedback": "Training feedback",
+        "patchCredit": "Score the final patch",
+        "editCredit": "Credit earlier edits",
+        "sectionCue": "Motivation"
       }
     },
     "method--scene": {
@@ -564,7 +519,7 @@
         "title": "CodeLift rewards patches and edits",
         "alt": "CodeLift is a reinforcement learning method for coding agents. Behavior Balancing turns outcomes on final patches into a scoring rule. Snapshot Slicing reuses the rule at self-test checkpoints to credit earlier edits.",
         "sectionCue": "Methodology",
-        "definition": "CodeLift is a reinforcement learning method for training coding agents.",
+        "definition": "CodeLift trains coding agents with reinforcement learning.",
         "modules": [
           "Behavior Balancing",
           "Snapshot Slicing"
@@ -582,14 +537,6 @@
           "Self-test checkpoints",
           "Snapshot scores",
           "Credit vs peers"
-        ],
-        "notes": [
-          "CodeLift uses the same tests to compare patches and to credit individual edits.",
-          "Matching test columns share a weight. Tests that every patch passes get zero.",
-          "Count matching patches once. Give more weight to tests that more patch groups fail.",
-          "A slice groups edits up to a checkpoint where hidden test outcomes change.",
-          "Subtract the other attempts’ mean final score (dashed line) from each snapshot score.",
-          "As the agent improves, both paths give less weight to checks it passes reliably."
         ]
       }
     },
@@ -601,7 +548,11 @@
         "scene": "ablation",
         "align": "left",
         "title": "The larger gain depends on the benchmark",
-        "alt": "Adding balanced scores raises pass@1 by 1.20 points on Verified and 3.34 on Pro. Adding snapshots raises it by another 2.47 and 0.28 points respectively. Both evaluations cover Python projects."
+        "alt": "Adding balanced scores raises pass@1 by 1.20 points on Verified and 3.34 on Pro. Adding snapshots raises it by another 2.47 and 0.28 points respectively. Both evaluations cover Python projects.",
+        "observation": {
+          "title": "We add one reward component at a time",
+          "until": "snapshots"
+        }
       }
     }
   },
@@ -1222,7 +1173,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An agent edits a repository to fix an issue. A complete repair must pass every hidden test, including checks for existing behavior."
+          "text": "A coding agent edits a repository to resolve an issue. The hidden tests check both the requested fix and existing behavior."
         }
       ]
     },
@@ -1231,7 +1182,7 @@
       "content": [
         {
           "type": "text",
-          "text": "During training, we need to compare partial patches and credit useful edits. Binary rewards leave the two pandas patches tied."
+          "text": "The same tests guide training. We need to choose between partial repairs and identify which edits helped."
         }
       ]
     },
@@ -1240,7 +1191,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here are two of eight attempts to fix pandas. Access to three internal classes should trigger warnings and their names should be hidden."
+          "text": "We need pandas to warn when code accesses three internal classes and hide their names. Both patches miss part of the fix."
         }
       ]
     },
@@ -1249,7 +1200,7 @@
       "content": [
         {
           "type": "text",
-          "text": "One warning behavior gets three votes. Across R2E-Gym, some families run the same test with ten or more inputs."
+          "text": "A test family runs the same check on different inputs. In pandas, each class adds another vote for the same warning."
         }
       ]
     },
@@ -1258,7 +1209,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Fix tests start out failing. In 79.3% of R2E-Gym issues, at least ten checks already pass for each test of the requested fix."
+          "text": "A gains more than it loses here. Most R2E-Gym issues have at least ten already passing checks per test of the requested fix."
         }
       ]
     },
@@ -1267,7 +1218,7 @@
       "content": [
         {
           "type": "text",
-          "text": "All eight pandas patches pass the four shared checks. In R2E-Gym, 84.5% of tests pass on at least nine out of ten attempts."
+          "text": "The four shared checks make both patches look better without helping us choose between them."
         }
       ]
     },
@@ -1276,7 +1227,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each slot represents a test. In pandas, three warning tests put A ahead. Now compare their outcomes across all eight patches."
+          "text": "The highlighted checks all test the same warning. The two patches shown here are part of a batch of eight."
         }
       ]
     },
@@ -1285,7 +1236,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The warning tests always agree, so they share one weight. All eight patches pass the four shared checks, so those get zero."
+          "text": "Across all eight attempts, the warning tests always agree. Counting each separately rewards one behavior three times."
         }
       ]
     },
@@ -1294,7 +1245,7 @@
       "content": [
         {
           "type": "text",
-          "text": "B earns credit for hiding names and preserving construction. That outweighs A’s warnings, though neither repair passes all tests."
+          "text": "Wider strips carry more weight. A test group gets more weight when more distinct patch groups fail it."
         }
       ]
     },
@@ -1303,7 +1254,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The agent fixes NumPy’s parser and runs a self-test. We save the edit at that checkpoint. All eight hidden tests pass."
+          "text": "When the agent runs a self-test, CodeLift saves the patch. Hidden tests then tell us how much the edit helped."
         }
       ]
     },
@@ -1312,7 +1263,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A later rewrite breaks five tests. Its final score falls below the peer average. Final-only feedback penalizes both edits."
+          "text": "A rewrite breaks five tests for prerelease and development versions. Using only the final patch penalizes both edits."
         }
       ]
     },
@@ -1321,7 +1272,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Compare each snapshot with the other seven final patches. The earlier fix earns positive credit. The rewrite keeps its penalty."
+          "text": "We compare each snapshot with the other seven final patches. The first edit now earns credit even though the rewrite failed."
         }
       ]
     },
@@ -1330,7 +1281,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Among patches that change code, regressions cost 3.71 times what progress earns on average. CodeLift brings that ratio near one."
+          "text": "Under pass-rate rewards, a regression costs nearly four times what progress earns on average. CodeLift brings the ratio close to one."
         }
       ]
     },
@@ -1339,7 +1290,7 @@
       "content": [
         {
           "type": "text",
-          "text": "We rescore all sets of eight attempts, including successful repairs. The share with nonzero credit rises from 48% to 75%."
+          "text": "We rescore the same attempts under each rule. Balancing alone gives most groups a useful training signal."
         }
       ]
     },
@@ -1348,7 +1299,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Follow the same tests across training. As more patches pass them, their weight tends to fall. The curriculum adapts."
+          "text": "We tracked the same tests over training. Their weight tends to fall as more attempts pass them, and rises when fewer do."
         }
       ]
     },
@@ -1357,7 +1308,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Eight samples per issue let us estimate success at different budgets. With one attempt, CodeLift gains 3.67 points on Verified."
+          "text": "Each method had one Qwen3 training run on R2E-Gym. We estimate success from eight attempts per issue."
         }
       ]
     },
@@ -1366,7 +1317,7 @@
       "content": [
         {
           "type": "text",
-          "text": "PR-Process also scores snapshots, using the harmonic mean of fix and regression pass rates. CodeLift leads it by 4.40 points."
+          "text": "PR-Process also scores snapshots. It combines the pass rates for new and existing behavior using their harmonic mean."
         }
       ]
     },
@@ -1375,7 +1326,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Keep eight attempts and switch to Pro’s 266 Python issues. These often require changes across multiple files."
+          "text": "Hold the budget fixed and switch to the Python subset of Pro. The lead over binary rewards is smaller here."
         }
       ]
     },
@@ -1384,7 +1335,7 @@
       "content": [
         {
           "type": "text",
-          "text": "With one attempt on Pro, CodeLift gains 3.62 points over Binary and 0.80 over PR-Process. Which component helped more?"
+          "text": "The lead widens again with one attempt. We can separate the two components to see which contributed more."
         }
       ]
     },
@@ -1393,7 +1344,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each row tracks success in one attempt. Both agents start with a binary reward for complete fixes."
+          "text": "We start with the same reward rule on both benchmarks. Only a complete fix earns a point."
         }
       ]
     },
@@ -1402,7 +1353,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Changing only the final patch score adds 1.20 points on Verified and 3.34 on Pro."
+          "text": "We now change how final patches are scored. The improvement is larger on Pro."
         }
       ]
     },
@@ -1411,7 +1362,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Adding Snapshot Slicing raises Verified by a further 2.47 points and Pro by 0.28. Different components drive the larger gains."
+          "text": "Scoring intermediate edits adds more on Verified. These gains depend on the order in which we add the two components."
         }
       ]
     },
@@ -1420,7 +1371,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Repetition, the number of existing checks and the difficulty of each test can all distort the reward for a repair."
+          "text": "Passing more tests can hide a regression when several checks reward the same change."
         }
       ]
     },
@@ -1429,7 +1380,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Behavior Balancing scores what remains difficult. Snapshot Slicing uses those weights to credit progress along the way."
+          "text": "Behavior Balancing learns what is still hard. Snapshot Slicing preserves credit for a good edit even if a later one fails."
         }
       ]
     },
@@ -1438,7 +1389,7 @@
       "content": [
         {
           "type": "text",
-          "text": "With one attempt, CodeLift gains 3.67 percentage points over binary rewards on Verified and 3.62 on Pro."
+          "text": "The improvement extends to Pro, where the first-try solve rate rose by 3.62 percentage points."
         }
       ]
     },
@@ -1447,7 +1398,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Both benchmarks use Python. We still need to test how well checkpoint detection and scoring transfer to other languages."
+          "text": "Both benchmarks use Python. Other languages may give us different cues about when an agent is running tests."
         }
       ]
     },
@@ -1456,7 +1407,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Evaluation still requires a complete fix. During training, the same tests can teach an agent which partial repairs to keep."
+          "text": "A complete repair still has to pass every test. During training, those same tests can also tell the agent which partial fixes to keep."
         }
       ]
     },
@@ -1465,7 +1416,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Behavior Balancing compares final patches across attempts. Snapshot Slicing credits useful edits within a single attempt."
+          "text": "We compare several attempts at one issue, then look inside each attempt for the edits that helped."
         }
       ]
     },
@@ -1474,7 +1425,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Each row is one patch. The two highlighted tests agree on every patch. Since all five patches pass both tests, their weight is zero."
+          "text": "Each row is one patch. Both highlighted tests pass on every patch, so their group gets zero weight."
         }
       ]
     },
@@ -1483,7 +1434,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The first and fourth patches match. Count them once when measuring difficulty. Each patch earns the weights of the groups it passes."
+          "text": "The first and fourth patches match. Count them once when measuring difficulty. Add up the weights of the groups each patch passes."
         }
       ]
     },
@@ -1492,7 +1443,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The agent runs self-tests along the way. We score those checkpoints with the same weights and split the attempt when hidden outcomes change."
+          "text": "When the agent runs a self-test, we save its edits. A change in hidden test outcomes marks the end of a slice."
         }
       ]
     },
@@ -1501,7 +1452,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For each slice, subtract the other attempts’ mean final score from its snapshot score. A helpful edit can earn positive credit."
+          "text": "The dashed line marks the mean final score of the other attempts. A snapshot above it earns positive credit."
         }
       ]
     },
@@ -1510,7 +1461,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Balancing adapts the scoring rule as the agent learns. Slicing carries that rule back to earlier edits, even if a later edit fails."
+          "text": "As the agent improves, fewer attempts fail the familiar checks. Both modules shift attention to what remains difficult."
         }
       ]
     },
@@ -1519,7 +1470,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A adds the warnings. B hides the names and preserves the constructor. A binary reward gives one only if every test passes."
+          "text": "The hidden tests also check that existing code still works. One failure is enough to rule out a patch."
         }
       ]
     },
@@ -1528,7 +1479,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Both patches get zero. When all attempts fail, the agent has no reward difference to learn from."
+          "text": "If every attempt fails at least one test, the agent has no reward difference to learn from."
         }
       ]
     },
@@ -1537,7 +1488,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A natural alternative is the pass rate. A passes seven of nine tests and B passes six. Now training can distinguish them."
+          "text": "Giving credit for each passing test separates the two attempts. Patch A now leads by one."
         }
       ]
     },
@@ -1546,7 +1497,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A leads by one test, yet it breaks the constructor. B preserves that function. We need to look at what each test measures."
+          "text": "That extra pass comes with a cost. Patch A breaks the block constructor, which worked before the edit."
         }
       ]
     },
@@ -1555,7 +1506,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Pass rates count repeated checks, existing behavior and easy tests equally. The outcomes across patches tell us which tests differ."
+          "text": "We can use the outcomes across several patches to find repeated tests and see which checks are still hard."
         }
       ]
     },
@@ -1564,7 +1515,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The same repairs first tied, then A led by one test. CodeLift favors B for two distinct behaviors. Neither patch is a complete fix."
+          "text": "Patch B hides the names and still builds blocks. Together those two behaviors outweigh the repeated warnings."
         }
       ]
     }
@@ -1680,14 +1631,6 @@
               "title",
               "until"
             ]
-          },
-          "notes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "minItems": 3,
-            "maxItems": 3
           }
         },
         "required": [
@@ -1695,8 +1638,7 @@
           "align",
           "title",
           "alt",
-          "observation",
-          "notes"
+          "observation"
         ]
       },
       "states": [
@@ -1782,12 +1724,7 @@
                   "type": "string"
                 },
                 "effect": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "minItems": 2,
-                  "maxItems": 2
+                  "type": "string"
                 }
               },
               "required": [
@@ -1795,36 +1732,14 @@
                 "population",
                 "axis",
                 "share",
-                "threshold",
-                "effect"
+                "threshold"
               ]
             },
             "minItems": 3,
             "maxItems": 3
           },
-          "notes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "minItems": 4,
-            "maxItems": 4
-          },
           "sectionCue": {
             "type": "string"
-          },
-          "observations": {
-            "type": "array",
-            "items": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "minItems": 2,
-              "maxItems": 2
-            },
-            "minItems": 3,
-            "maxItems": 3
           }
         },
         "required": [
@@ -1832,9 +1747,7 @@
           "align",
           "title",
           "alt",
-          "panels",
-          "notes",
-          "observations"
+          "panels"
         ]
       },
       "states": [
@@ -2399,14 +2312,6 @@
           "sectionCue": {
             "type": "string",
             "title": "Section cue"
-          },
-          "notes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "minItems": 4,
-            "maxItems": 4
           }
         },
         "required": [
@@ -2418,8 +2323,7 @@
           "stages",
           "feedback",
           "patchCredit",
-          "editCredit",
-          "notes"
+          "editCredit"
         ]
       },
       "states": [
@@ -2518,14 +2422,6 @@
             },
             "minItems": 6,
             "maxItems": 6
-          },
-          "notes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "minItems": 6,
-            "maxItems": 6
           }
         },
         "required": [
@@ -2537,8 +2433,7 @@
           "definition",
           "modules",
           "roles",
-          "stages",
-          "notes"
+          "stages"
         ]
       },
       "states": [
@@ -2617,6 +2512,21 @@
           },
           "alt": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "until"
+            ]
           }
         },
         "required": [

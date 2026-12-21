@@ -46,7 +46,7 @@ Read sections/abstract.tex sentences 1–4 with sections/introduction.tex. The b
 | 1 | The balance weighs a stack of repeated warning checks against two distinct checks. | Test counts and progress can disagree. |
 | 2 | Keep two pandas repairs in a test table. Reveal the binary rule, then apply it to both. | Different partial fixes tie at zero. |
 | 3 | Define issue → edits → patch → tests. Return feedback to edits, add pass fractions to the tie, then focus on A’s broken constructor. | A denser signal can still reward a regression. |
-| 4 | Link the same rows to one Figure 2 panel per click. Reassemble the three curves and implications. | Repetition, regression risk and easy checks each distort the reward. |
+| 4 | Link the same rows to one Figure 2 panel per click. Reassemble the three curves with their thresholds and one local implication each. | Repetition, regression risk and easy checks each distort the reward. |
 | 5 | Start with two roles and their inputs. Move one focus frame through group weights, patch scores, snapshot scores and slice credit. Remove the focus to reunite both paths. | Define CodeLift and explain the two jobs without a formula. Stop here for a cold read. |
 | 6 | Return to pandas with the three repeated warning tests highlighted. Consolidate warnings, discount easy tests and resize the strips by weight. Compare the three rules on the unchanged inputs. | Equal behavior shares one weight. B now earns more. |
 | 7 | Follow the NumPy edit through a self-test and a later regression. Change credit for the earlier edit. | Checkpoint feedback preserves a useful fix. |
@@ -56,6 +56,15 @@ Read sections/abstract.tex sentences 1–4 with sections/introduction.tex. The b
 | 11 | Revisit the competing patches, the two paths, Verified and an untested language. | Four visual callbacks answer the opening and define the scope. |
 
 The paper's green checks and red failures carry the same meaning throughout. Amber indicates a selection or a checkpoint. The curve hues follow the original figure. Use the shared title and venue header, paper focus frame, linked table and chart, and four-part conclusion. Each click is a single reversible 440 ms transition. Keep evidence above the caption band.
+
+## What stays on screen
+
+- Keep all nine verdicts as the scoring rule changes. When the last column appears on the problem slide, show that blocks could be built before either patch. This is what makes the failure a regression.
+- Put +3 and −1 beside the two affected behaviors in A. The local tradeoff favors the fix. The R2E-Gym panel reports the prevalence of existing checks across issues. Keep the three distributions when the example leaves.
+- Replace a module’s role with its current operation. Let the moving frame carry attention. Show the shared weights on the connection itself.
+- Keep the first NumPy snapshot as a record of the edit and the tests it passed. Introduce the peer mean with the credit bars. Change the score used by the calculation on the last click.
+- On the benchmark page, the selected row supplies the numbers and the chart supplies the difference. Keep metric and baseline definitions local. The speaker explains sampling and training conditions.
+- Review each stop with captions hidden, covering explanations in turn. Keep only what the target audience needs to infer the relationship. Then compare with the spoken script, remove repetition and check the final frame and reverse arrival.
 
 ## Presentation and review
 

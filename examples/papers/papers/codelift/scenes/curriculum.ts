@@ -6,7 +6,7 @@ export function curriculum(progress:string) {
   const pairs = matchedWeights.map(([before,after],i)=>{
     const color=i?gold:accent
     const delta = (before!-after!)*490
-    return at(520*i,338,
+    return at(520*i,336,
       txt(0,8,i?'Fewer pass':'More pass',21,ink,650)
       +txt(201,8,before!.toFixed(3),22,muted,630,'end')
       +path('M218 0h147','var(--c-line)',2)
@@ -15,6 +15,6 @@ export function curriculum(progress:string) {
         stroke-dasharray="1 1" style="stroke-dashoffset:calc(1 - ${progress})"/>`
       +circle(365,delta,6,color)+txt(381,delta+8,after!.toFixed(3),22,color,730))
   }).join('')
-  return show(progress,mid(500,258,'Mean weight across 11,216 matched pairs of test groups',24,ink,720)
-    +pairs+mid(500,402,'When more attempts pass the same tests, their average weight falls.',22,accent,680))
+  return show(progress,mid(500,258,'Mean weight across 11,216 matched pairs of test groups',23,ink,720)
+    +pairs)
 }

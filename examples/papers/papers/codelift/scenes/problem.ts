@@ -1,5 +1,5 @@
-import { accent, arrow, at, bad, bg, box, circle, focus, gold, ink, mid, move, muted, path, scene, show, swap, txt, warm } from './paper.ts'
-import { binary, fraction } from './pandas.ts'
+import { accent, arrow, at, bad, bg, box, circle, fade, focus, gold, ink, mark, mid, move, muted, path, scene, show, txt, warm } from './paper.ts'
+import { binary, fraction, requirement, suite } from './pandas.ts'
 
 interface Problem {
   goal: string
@@ -7,7 +7,6 @@ interface Problem {
   feedback: string
   patchCredit: string
   editCredit: string
-  notes: string[]
 }
 
 const symbols = [
@@ -31,17 +30,21 @@ export default scene<Problem>(['task','credit','rate','regression'],p=>{
   const feedback=`<path d="M888 161V174Q888 190 872 190H387Q371 190 371 174V161L362 171L371 161L380 171"
     fill="none" stroke="${accent}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"
     stroke-dasharray="1" style="stroke-dashoffset:calc(1 - var(--credit))"/>`
-  const training=show('var(--credit)',txt(0,244,p.feedback,24,accent,720)
-    +txt(0,289,p.patchCredit,22)+txt(0,333,p.editCredit,22))
+  const training=fade('var(--credit) - var(--regression)',txt(0,246,p.feedback,24,accent,720)
+    +txt(0,298,p.patchCredit,23)+txt(0,354,p.editCredit,23))
+  const before=fade('var(--regression)',
+    txt(0,246,'Before either patch',24,ink,720)
+    +requirement(2,21,300)+txt(56,308,'Build blocks',23,ink,650)+mark(261,300,true,32))
   const selection=show('var(--regression)',
-    `<g style="--atom-tone:${gold};--atom-tone-soft:${warm}">${focus(500,256,491,44)}</g>`)
-  const scores=show('var(--credit)',selection+txt(522,241,'pandas',22,ink,680)
-    +mid(724,241,'Binary',22,ink,680)+show('var(--rate)',mid(900,241,'Pass rate',22,ink,680))
-    +(['a','b'] as const).map((key,i)=>at(0,286+47*i,
-      txt(522,0,'Patch '+key.toUpperCase(),22,ink,640)+mid(724,0,binary(key),24,muted)
-      +show('var(--rate)',mid(900,0,fraction(key),26,i?ink:accent,710)))).join(''))
-  return move('0px','64px * (1 - var(--credit))',txt(0,21,p.goal,24,ink,610)+process+feedback)
-    +training+scores
-    +move('0px','-72px * (1 - var(--credit))',box(0,362,1000,45,'var(--c-accent-soft)',7)
-    +swap(500,392,'var(--credit) + var(--rate) + var(--regression)',p.notes.map(s=>mid(0,0,s,21.5,accent,660))))
+    `<g style="--atom-tone:${gold};--atom-tone-soft:${warm}">${focus(440,263,554,48)}</g>`)
+  const scores=show('var(--credit)',selection+txt(455,246,'pandas',22,ink,680)
+    +mid(642,246,'Binary',22,ink,680)
+    +show('var(--rate)',mid(766,246,'Pass rate',22,ink,680))
+    +show('var(--regression)',mid(914,246,suite[2]!.label,22,ink,680))
+    +(['a','b'] as const).map((key,i)=>at(0,295+56*i,
+      txt(455,0,'Patch '+key.toUpperCase(),22,ink,640)+mid(642,0,binary(key),24,muted)
+      +show('var(--rate)',mid(766,0,fraction(key),26,i?ink:accent,710))
+      +show('var(--regression)',mark(914,-8,suite[2]![key],32)))).join(''))
+  return move('0px','25px + 81px * (1 - var(--credit))',
+    txt(0,21,p.goal,26,ink,655)+process+feedback+training+before+scores)
 })
