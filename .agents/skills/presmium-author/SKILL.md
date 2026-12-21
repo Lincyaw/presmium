@@ -1,6 +1,6 @@
 ---
 name: presmium-author
-description: "Write, edit, import, present and produce a Presmium teaching document: the sole index.pmd with its pages, blocks, steps and narration; reading (web, notebook) and presentation (slides, narrated lecture video) versions; writing style, code blocks, voiceover, captions, classroom, screenshots, importing PPTX/DOCX/Markdown or writing from source materials, site homepage/themes, export and publishing. 写讲义、改文稿、导入PPT/Word/Markdown或来源材料、写正文与幻灯片、写讲稿、配音、字幕、截图检查、放映、上课、站点主题、导出与发布时使用。"
+description: "Write, edit, import, present and produce a Presmium teaching document or paper/talk slide deck: the sole index.pmd with its pages, blocks, steps and narration; reading (web, notebook) and presentation (slides, narrated lecture video) versions; writing style, code blocks, voiceover, captions, classroom, screenshots, importing PPTX/DOCX/Markdown or writing from source materials (PDFs/papers), site homepage/themes, export and publishing. 写讲义、根据论文/PDF做学术报告幻灯片(slides)、改文稿、导入PPT/Word/Markdown或来源材料、写正文与讲稿、配音、字幕、截图检查、放映、上课、站点主题、导出与发布时使用。"
 ---
 
 # Authoring a Presmium document
@@ -33,6 +33,7 @@ Align headings to the left edge of the content throughout the deck. Use a short,
 | The author asks to | Read |
 |---|---|
 | Write a lecture, revise text, plan pages, write slide text or narration | [Writing](references/writing.md) first, then [Document format](references/document.md) |
+| Turn a paper, PDF or arXiv link into talk slides (without Xiaohongshu posting) | [Writing](references/writing.md) and [Importing existing files](references/assistance.md#importing-existing-files); paper narrative shapes & examples in [Story](../presmium-animate/references/story.md#3-choose-a-narrative-shape) and [Storyboards](../presmium-animate/references/storyboards.md#papers); cropping arXiv PDF figures & figure camera tours in [Procedural](../presmium-animate/references/procedural.md#assets-and-sources) and [Gallery index](../presmium-animate/references/gallery-index.md) |
 | Show code, reference project files or run code | [Code](references/code.md) |
 | Show something moving, explain a process, storyboard a video/promo/paper explainer or tour a paper figure | `presmium-animate` |
 | Draw a static/step-built diagram, edit shapes in Studio (`PmFigure`) or export SVG files | `presmium-figure` |
