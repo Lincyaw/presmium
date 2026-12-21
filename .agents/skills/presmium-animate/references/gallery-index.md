@@ -1,6 +1,6 @@
 # Animation gallery index (239 scenes, 14 decks, shared kits)
 
-Single index for all reusable scenes in `gallery/`. Every entry resolves to `gallery/<group>/scenes/<name>.ts` (e.g. `gsap` `merge` → `gallery/gsap/scenes/merge.ts`, `catalog/product-ui` `cursor-zoom` → `gallery/catalog/product-ui/scenes/cursor-zoom.ts`, `lengths` `fx/gsap/odometer` → `gallery/lengths/scenes/fx/gsap/odometer.ts`). Copy imported helpers from the deck's `scenes/lib/`, `scenes/kit/` or `gallery/lengths/scenes/kit/`. For library choice and pitfalls see [Libraries](libraries.md); for topic guidance see [Scenarios](scenarios.md); for duration craft see [Lengths](lengths.md).
+Single index for all reusable scenes in `gallery/`. Every entry resolves to `gallery/<group>/scenes/<name>.ts` (e.g. `gsap` `merge` → `gallery/gsap/scenes/merge.ts`, `catalog/product-ui` `cursor-zoom` → `gallery/catalog/product-ui/scenes/cursor-zoom.ts`, `lengths` `fx/gsap/odometer` → `gallery/lengths/scenes/fx/gsap/odometer.ts`). Copy imported helpers from the deck's `scenes/lib/`, `scenes/kit/` or `gallery/lengths/scenes/kit/`. For library choice and pitfalls see [Libraries](libraries.md); for timed-film craft see [Lengths](lengths.md).
 
 ## 1. Scenario decks (`gallery/<deck>/index.pmd`)
 

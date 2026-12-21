@@ -16,9 +16,7 @@ Read the latest brief, the document's `index.pmd` and the relevant project code 
 | Design a talk or animate a paper slide · 论文放映、图表高亮联动、单击推进 | [Click-driven slides](references/clicks.md) and [Research slides](../presmium-author/references/research-slides.md) |
 | Find a ready effect, 239 gallery scenes, 14 scenario decks or shared `kit/`/`lib/` · 找现成动画效果、查画廊源码与工具库 | [Gallery index](references/gallery-index.md) |
 | Pick a library (GSAP, Anime.js, Motion, ECharts, D3, Three.js, Remotion, `defineScene`) and avoid seeking pitfalls · 选动画库与避坑 | [Libraries](references/libraries.md) |
-| Pick a visual treatment by topic (code, algorithms, math, ML, data, product UI, camera moves, promos) · 按学科/场景选表现方式 | [Scenarios](references/scenarios.md) |
-| Plan thesis, central picture, narrative shape, script, pacing and cold-viewer review · 策划论点、叙事结构、讲稿与冷读 | [Story](references/story.md) |
-| Start from 34 filled-in storyboards (popular science, papers, courses, data, products) · 查 34 份现成分镜模板 | [Storyboards](references/storyboards.md) |
+| Plan thesis, central picture, narrative archetype, worksheet, script and cold checks (timed video) · 策划论点、叙事原型、分镜与冷读 | [Story](references/story.md) |
 | Plan object/operation tables, extract a reference clip's motion, run 4-part dynamic acceptance · 元素操作表、参考拆解与动态验收 | [Planning and acceptance](references/acceptance.md) |
 | Craft 1/5/10/30/60 s pieces, polish, rhythm, carry transitions, operated camera, product screens, sound & music · 时长节奏、转场镜头与配乐音效 | [Lengths](references/lengths.md) |
 | Compute motion from math (IK/FABRIK, Verlet, springs, Bézier, SDF, boids, L-systems), asset sources & PDF figure crop (`tools/figure.py`) · 物理/数学程序化动画与论文裁图 | [Procedural](references/procedural.md) |
@@ -43,7 +41,8 @@ Show the claim first and build its evidence, or start with a neutral observation
 
 - Reveal existing text or list items when order is the lesson. Bind explicit content/item IDs and step states.
 - Highlight or replace code when the lesson is a program's changing state. Code highlights and variants reference stable step IDs.
-- Use a scene when objects must move, morph or be connected. Its definition declares implementation, parameter Schema and stable state IDs; a component block supplies instance parameters.
+- Use a scene when objects must move, morph, grow or be computed between states. Its definition declares implementation, parameter Schema and stable state IDs; a component block supplies instance parameters. For algorithms, precompute the trace in JS at build so seeking stays a pure function of time.
+- **Skip a scene when simpler blocks fit**: static/step-built diagrams belong in `presmium-figure` (`PmFigure`), live emphasis uses structured `spot`/`point`/`ink` narration cues on stable block IDs, and **formulas/derivations** are typeset as math blocks revealed step by step (scenes do not render LaTeX or morph formulas; Remotion scenes do not load media; real maps need your own GeoJSON; learner interaction belongs in document component blocks like code runners, step execution, predictions and quizzes).
 
 ## 3. The kind of piece
 
@@ -51,7 +50,7 @@ Name the delivery mode in the brief. For a manual talk follow [Click-driven slid
 
 ## 4. From brief to storyboard
 
-For timed pieces [Story](references/story.md) covers the brief, argument, visual, storyboard, script, animatic and review. [Storyboards](references/storyboards.md) supplies examples and [Scenarios](references/scenarios.md) suggests operations by subject.
+For timed pieces [Story](references/story.md) covers the brief, thesis, central picture, core narrative archetypes, worksheet, script and cold checks (see `gallery/story/index.pmd` for a worked narrated example), and [Gallery index](references/gallery-index.md) maps effects and topics directly to all 239 reusable scenes.
 
 For a complete teaching explainer or paper video, read [Planning and acceptance](references/acceptance.md) before scene code. Save `storyboard.md` with both the step sequence and the element design tables: each object's meaning, visual encoding, start/end states, operation, narration trigger, result timing, evidence and continuity. Rest-frame keywords alone are not a motion plan. Each core explanation must visibly establish the situation, perform the operation, expose its result and let it be read. If a reference work is specified, analyse its operations and object/spatial continuity before adapting its look. Automatic workflows choose and review internally; honour a person's explicit preview request without adding routine approval stops.
 
