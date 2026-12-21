@@ -49,7 +49,7 @@ For a paper figure, guide the eye through **axes and encoding → current object
 | Static cards say “one trajectory”, “more trajectories” and “better score”; the voice supplies the entire process | Follow candidates from one question into a training tray, visibly select the relevant set, update its sourced aggregate, then locate that configuration's score against the fixed reference |
 | A whole paper figure and all conclusions are visible from the first frame while the voice reads them | Establish the axes, isolate the first relevant column, carry the highlight to the next column, measure their relationship to the reference, then reveal the conclusion and hold |
 | Every page draws a line, fades in a group and pops up all numbers at the same fractions | Design each operation from its meaning: filter candidates, move a value to a new scale, extend a curve from observations, or change a constraint and show the resulting path |
-| A dot grid fills randomly while a counter changes, with no explanation of what a dot means | Introduce one item and its mapping, apply the same rule to the set, then add only the newly covered items and update the matching count; mark an illustrative mapping as such |
+| A dot grid fills randomly while a counter changes, with no explanation of what a dot means | Introduce one item and its mapping, apply the same rule to the set, then add only the newly covered items and update the matching count; introduce an illustrative mapping once in the explanation |
 | A new complete diagram replaces the previous one at each step | Retain the relevant objects and their positions, transform or move them into the next configuration, and change only what the new comparison controls |
 | The logo, colours and title card match the reference, but the explanation is still a slide deck | Adapt the reference's way of operating on objects, staging comparisons and carrying identity across shots, as recorded in the reference table |
 
@@ -68,7 +68,7 @@ Retention keeps evidence in the service cache's retained area, outside ordinary 
 | Review | Evidence and question |
 |---|---|
 | Facts | Are the values, units, baselines, uncertainty and conditions supported? Are illustrative objects distinguished from measured data? |
-| Layout | Are essential objects and labels legible at the delivery size, with captions enabled, without overlap or accidental cropping? |
+| Layout | Are essential objects and labels legible at the delivery size, with captions enabled, without overlap or accidental cropping? Are the frame edges and figure margins free of footnotes, citations and editorial labels? |
 | Runtime | Does the saved version compile and play with the intended audio and timing? Do direct, backward and arbitrary seeks reconstruct the same states without callback history or missing objects? |
 | Explanatory motion | Does the viewer see the planned operation happen, follow the same objects through it, and understand how the visible result follows? Does the motion and spatial continuity match the chosen reference rules? |
 
