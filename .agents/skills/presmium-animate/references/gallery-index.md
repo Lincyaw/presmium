@@ -1,4 +1,4 @@
-# Animation gallery index (239 scenes, 14 decks, shared kits)
+# Animation gallery index (240 scenes, 14 decks, shared kits)
 
 Single index for all reusable scenes in `gallery/`. Every entry resolves to `gallery/<group>/scenes/<name>.ts` (e.g. `gsap` `merge` → `gallery/gsap/scenes/merge.ts`, `catalog/product-ui` `cursor-zoom` → `gallery/catalog/product-ui/scenes/cursor-zoom.ts`, `lengths` `fx/gsap/odometer` → `gallery/lengths/scenes/fx/gsap/odometer.ts`). Copy imported helpers from the deck's `scenes/lib/`, `scenes/kit/` or `gallery/lengths/scenes/kit/`. For library choice and pitfalls see [Libraries](libraries.md); for timed-film craft see [Lengths](lengths.md).
 
@@ -23,7 +23,7 @@ Each scenario deck holds complete `index.pmd` definitions, `data.durations` and 
 | `story` | Worked 2 min narrated explainer (`flow-matching`) · 完整两分钟叙事配音范例（流匹配） |
 | `timeline` | Narration cues, step sync & code-beside-animation (`bubble`, `steps`) · 讲稿标记与步骤同步 |
 
-## 2. Find an effect or scene (all 239 canonical scenes)
+## 2. Find an effect or scene (all 240 canonical scenes)
 
 ### Text, titles & captions · 文字、标题、动态排版与字幕
 - **Reveal per char/word/line 逐字/逐词出现**: gsap `split-text`; anime `token-split`; catalog/text-captions `text-reveal`; lengths `1s/enter`, `fx/gsap/hinge-lines`
@@ -49,7 +49,7 @@ Each scenario deck holds complete `index.pmd` definitions, `data.durations` and 
 - **Paper figure tour 论文原图裁切与坐标导览**: catalog/paper-figure `figure-tour` (crop tool: `gallery/catalog/paper-figure/tools/figure.py`)
 
 ### Math, ML, physics & 3D · 数学、机器学习、物理与三维
-- **Curves, drawing & morphing 曲线绘制/形变/泰勒/傅里叶**: anime `draw-curve`, `taylor-morph`; gsap `morph-svg`; motion `draw`, `morph`; remotion `path-draw`; lengths `10s/fourier`
+- **Curves, formulas, drawing & morphing 曲线绘制/公式推导变形/泰勒/傅里叶**: anime `draw-curve`, `taylor-morph`; gsap `morph-svg`, `math-morph`; motion `draw`, `morph`; remotion `path-draw`; lengths `10s/fourier`
 - **Optimization, ML & neural nets 梯度下降/聚类/神经网络/注意力/流匹配**: anime `descent-canvas`, `kmeans-seeded`, `nn-sync`; motion `canvas`; gsap `seeded`; remotion `monte-carlo`; three `descent`, `clusters`; lengths `5s/attention`, `10s/method`, `film/rnn-chain`, `fx/three/neural-signal`, `fx/three/ai-orb`; story `flow-matching`
 - **Linear algebra, geometry & 3D space 向量/矩阵/投影/粒子/材质光影**: three `matrix`, `projection`, `surfaces`, `lathe`, `hull`, `lorenz`, `galaxy`, `materials`, `shadows`, `hanoi`; motion `matrix`
 - **Shaders & 3D figure rings 着色器/波干涉/3D 图环/样本球**: catalog/shader-3d-bg `figure-ring`, `sample-sphere`, `noise-to-marble`, `wave-interference`, `paper-grain`, `before-after`

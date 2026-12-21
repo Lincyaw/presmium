@@ -5,6 +5,9 @@ import type * as MotionModule from 'motion'
 import type * as ReactModule from 'react'
 import type * as RemotionModule from 'remotion'
 import type * as ThreeModule from 'three'
+import type { MathOptions } from './math.ts'
+export { matchMathTerms, renderMath } from './math.ts'
+export type { MatchedMathTerm, MathOptions, MathTermMatch } from './math.ts'
 
 /** What a scene gets to draw itself. */
 export interface SceneContext {
@@ -24,6 +27,11 @@ export interface SceneContext {
   height: number
   /** A color of the design system as the page shows it now, as `rgb()` or `rgba()`: `color('accent')` is `--pm-color-accent`. */
   color(name: string): string
+  /**
+   * Renders LaTeX to KaTeX HTML synchronously (`{ display: true }` for display mode).
+   * Supports `\htmlClass{cls}{...}` and `\htmlData{term=name}{...}` so individual terms can be highlighted or morphed.
+   */
+  math(tex: string, options?: MathOptions): string
 }
 
 /**

@@ -31,6 +31,7 @@ import {
   voicedDurations,
 } from '../domain/index.ts'
 import { loadScene, preloadScenes } from './deck-scenes.ts'
+import { renderMath } from './math.ts'
 import type { Scene } from './scene.ts'
 import './scene.css'
 
@@ -298,7 +299,7 @@ export default function SceneView(props: SceneProps) {
     let observer: ResizeObserver | undefined
     let resizeTimer: ReturnType<typeof setTimeout> | undefined
     let dimensions = { width: root.clientWidth, height: root.clientHeight }
-    const build = async (version: number) => {
+    const build = async (version: number, retriedMathFonts = false): Promise<void> => {
       const current = () => !disposed && version === generation
       const definition = await loadScene(props.scene)
       if (!current()) return
@@ -315,6 +316,7 @@ export default function SceneView(props: SceneProps) {
       const box = { width: root.clientWidth, height: root.clientHeight }
       dimensions = { width: box.width, height: box.height }
       let swatch: CanvasRenderingContext2D | null | undefined
+      let usedMath = false
       // A build that draws text on a canvas measures and paints it with the page's fonts, so they load first.
       await document.fonts.ready
       if (!current()) { layer.remove(); return }
@@ -348,6 +350,10 @@ export default function SceneView(props: SceneProps) {
             ? `rgb(${r}, ${g}, ${b})`
             : `rgba(${r}, ${g}, ${b}, ${Math.round((a! / 255) * 1000) / 1000})`
         },
+        math(tex, options) {
+          usedMath = true
+          return renderMath(tex, options)
+        },
       }).catch((error: unknown) => {
         layer.remove()
         if (current()) {
@@ -358,6 +364,18 @@ export default function SceneView(props: SceneProps) {
         throw error
       })
       recording = false
+      // If this build inserted the page's first KaTeX markup, wait for KaTeX fonts to finish loading and
+      // rebuild once so any build-time box measurements (e.g. matchMathTerms) use real glyph metrics.
+      const hasMath = usedMath || Boolean(layer.querySelector('.katex'))
+      if (hasMath) {
+        const loadingMathFonts = [...document.fonts].some(font => font.family.startsWith('KaTeX_') && font.status === 'loading')
+        await document.fonts.ready
+        if (!current()) { try { made.dispose?.() } finally { layer.remove() }; return }
+        if (loadingMathFonts && !retriedMathFonts) {
+          try { made.dispose?.() } finally { layer.remove() }
+          return build(version, true)
+        }
+      }
       // The first frame shows the scene's pictures: the video export captures a step as soon as it is ready.
       await Promise.all([...layer.querySelectorAll('img')].map((img) => img.decode().catch(() => undefined)))
       // Made from inputs the reader has since left: the shown scene may still fit, else it is made again.
