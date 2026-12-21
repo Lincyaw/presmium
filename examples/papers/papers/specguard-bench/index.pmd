@@ -1,2167 +1,2471 @@
 {
- "schemaVersion": 2,
- "id": "specguard-bench",
- "placement": {
-  "parent": null,
-  "rank": "aD"
- },
- "metadata": {
-  "title": "SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses?",
-  "lang": "en",
-  "description": "Eight coding agents on 291 tasks: none is faithful on more than 63% of them, detection runs 11–25 points ahead of faithfulness, and the checks mirror the reference implementation.",
-  "tags": [
-   "论文",
-   "verification",
-   "coding agents"
+  "schemaVersion": 2,
+  "id": "specguard-bench",
+  "placement": {
+    "parent": null,
+    "rank": "aD"
+  },
+  "metadata": {
+    "title": "SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses from Natural Language Specifications?",
+    "lang": "en",
+    "description": "Two versions of Astropy pass the same tests. One breaks a written rule. SpecGuardBench asks whether coding agents can catch that violation while accepting valid alternatives across 291 tasks in 13 Python repositories.",
+    "tags": [
+      "ICLR 2027",
+      "Coding agents",
+      "Software testing"
+    ],
+    "plugins": [
+      "@lincyaw/addon-motion"
+    ],
+    "renderers": {
+      "web": {},
+      "slides": {}
+    },
+    "presmium": {
+      "presmium.motion": {
+        "stateDuration": 440
+      }
+    }
+  },
+  "sectionOrder": [
+    "p-opening",
+    "p-tests",
+    "p-task",
+    "p-gate",
+    "p-build",
+    "p-bench",
+    "p-results",
+    "p-witness",
+    "p-reference",
+    "p-budget",
+    "p-ending"
   ],
-  "plugins": [
-   "@lincyaw/addon-motion",
-   "@lincyaw/addon-lecture",
-   "@lincyaw/addon-speech"
-  ],
-  "renderers": {
-   "web": {},
-   "slides": {},
-   "lecture": {
-    "video": {
-     "burn": "en",
-     "contactSheet": true,
-     "size": [
-      1920,
-      1080
-     ],
-     "fps": 30
+  "sections": {
+    "p-results": {
+      "id": "p-results",
+      "title": "Detection overstates success",
+      "level": 2,
+      "children": [
+        "results--scene"
+      ],
+      "stepOrder": [
+        "results--step-bars",
+        "results--step-faithful",
+        "results--step-glm",
+        "results--step-gap",
+        "results--step-edge"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-gate": {
+      "id": "p-gate",
+      "title": "What counts as a faithful harness?",
+      "level": 2,
+      "children": [
+        "gate--scene"
+      ],
+      "stepOrder": [
+        "gate--step-judged",
+        "gate--step-detection",
+        "gate--step-false-alarm",
+        "gate--step-faithful"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-opening": {
+      "id": "p-opening",
+      "title": "SpecGuardBench",
+      "level": 2,
+      "children": [
+        "opening--scene"
+      ],
+      "stepOrder": [
+        "opening--step-title",
+        "opening--step-zero",
+        "opening--step-question"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-tests": {
+      "id": "p-tests",
+      "title": "How a check can reject valid code",
+      "level": 2,
+      "children": [
+        "tests--scene"
+      ],
+      "stepOrder": [
+        "tests--step-tests",
+        "tests--step-gap",
+        "tests--step-violation",
+        "tests--step-breaks"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-task": {
+      "id": "p-task",
+      "title": "What does the agent build?",
+      "level": 2,
+      "children": [
+        "task--scene"
+      ],
+      "stepOrder": [
+        "task--step-inputs",
+        "task--step-unknown",
+        "task--step-harness",
+        "task--step-checks",
+        "task--step-judged"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-bench": {
+      "id": "p-bench",
+      "title": "What must the check observe?",
+      "level": 2,
+      "children": [
+        "bench--scene"
+      ],
+      "stepOrder": [
+        "bench--step-bins",
+        "bench--step-shift",
+        "bench--step-all",
+        "bench--step-types"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-build": {
+      "id": "p-build",
+      "title": "Where do valid alternatives come from?",
+      "level": 2,
+      "children": [
+        "build--scene"
+      ],
+      "stepOrder": [
+        "build--step-source",
+        "build--step-witness",
+        "build--step-alternatives",
+        "build--step-tasks"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-reference": {
+      "id": "p-reference",
+      "title": "Does the reference sway the agent?",
+      "level": 2,
+      "children": [
+        "reference--scene"
+      ],
+      "stepOrder": [
+        "reference--step-setup",
+        "reference--step-flip",
+        "reference--step-faithfulness",
+        "reference--step-gold"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-budget": {
+      "id": "p-budget",
+      "title": "Would more model calls help?",
+      "level": 2,
+      "children": [
+        "budget--scene"
+      ],
+      "stepOrder": [
+        "budget--step-budget",
+        "budget--step-early",
+        "budget--step-gain"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-ending": {
+      "id": "p-ending",
+      "title": "The reference can shape the checks",
+      "level": 2,
+      "children": [
+        "ending--scene"
+      ],
+      "stepOrder": [
+        "ending--step-spec",
+        "ending--step-more",
+        "ending--step-less",
+        "ending--step-exact"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      }
+    },
+    "p-witness": {
+      "id": "p-witness",
+      "children": [
+        "witness--scene"
+      ],
+      "level": 2,
+      "stepOrder": [
+        "results--step-failures",
+        "results--step-witness",
+        "results--step-bottleneck"
+      ],
+      "layout": {
+        "type": "scrolly",
+        "renderers": {
+          "web": {
+            "layout": "scrolly"
+          },
+          "slides": {
+            "layout": "full"
+          }
+        }
+      },
+      "title": "Would better inputs fix the misses?"
     }
-   }
+  },
+  "blocks": {
+    "results--scene": {
+      "id": "results--scene",
+      "type": "component",
+      "definitionId": "results--definition",
+      "parameters": {
+        "scene": "results",
+        "align": "left",
+        "title": "Detection overstates success",
+        "intro": "All eight agents saw the gold reference. Each had up to 80 model calls per task.",
+        "source": "Table 1    ·    All 291 tasks    ·    Rates by model and agent configuration",
+        "alt": "Faithfulness ranges from 42.3% to 62.9%, below detection by 11.3 to 25.4 points. GPT-5.6-sol detects 81.8% but is faithful on 61.9%. GLM-5.3 reaches 62.9% with fewer false alarms."
+      }
+    },
+    "gate--scene": {
+      "id": "gate--scene",
+      "type": "component",
+      "definitionId": "gate--definition",
+      "parameters": {
+        "scene": "gate",
+        "align": "center",
+        "title": "What counts as a faithful harness?",
+        "intro": "Score the same check on several implementations of one requirement.",
+        "source": "Task formulation    ·    Illustrative verdicts for Astropy S16",
+        "alt": "Detection requires rejection of the violation. Faithfulness additionally requires accepting the gold implementation and all tested alternatives that satisfy the same rule."
+      }
+    },
+    "opening--scene": {
+      "id": "opening--scene",
+      "type": "component",
+      "definitionId": "opening--definition",
+      "parameters": {
+        "scene": "opening",
+        "align": "center",
+        "title": "SpecGuardBench",
+        "intro": "Can coding agents turn a written requirement into a reliable check?",
+        "source": "ICLR 2027    ·    Astropy    ·    Task Interface, S16",
+        "alt": "Both versions pass the existing tests. Astropy should raise TypeError for the number 0. The modified version returns 0 instead."
+      }
+    },
+    "tests--scene": {
+      "id": "tests--scene",
+      "type": "component",
+      "definitionId": "tests--definition",
+      "parameters": {
+        "scene": "tests",
+        "align": "left",
+        "title": "How a check can reject valid code",
+        "intro": "The highlighted fields determine the verdict. The rule requires only the exception type.",
+        "source": "Related Work    ·    Astropy S16    ·    Illustrative message change",
+        "alt": "A test that copies an error message can reject a different valid message. A check of the exception type accepts both. SpecGuardBench tests valid alternatives in addition to the original."
+      }
+    },
+    "task--scene": {
+      "id": "task--scene",
+      "type": "component",
+      "definitionId": "task--definition",
+      "parameters": {
+        "scene": "task",
+        "align": "split",
+        "title": "What does the agent build?",
+        "intro": "The agent writes two functions that work together as a validation harness.",
+        "source": "Task formulation    ·    Astropy S16    ·    Codex with GPT-5.6-sol, submitted harness",
+        "alt": "The agent receives one requirement, a repository and a reference of unknown correctness. A scenario generator supplies arguments. The same checks apply even to a new input like 2.5."
+      }
+    },
+    "bench--scene": {
+      "id": "bench--scene",
+      "type": "component",
+      "definitionId": "bench--definition",
+      "parameters": {
+        "scene": "bench",
+        "align": "split",
+        "title": "What must the check observe?",
+        "intro": "Seaborn promises half-unit bin edges for integer data. Would a range check suffice?",
+        "source": "Verification Logic, Appendix A    ·    Seaborn Histogram    ·    Illustrative inputs",
+        "alt": "For integers 1 to 3 the inner bin edges must be 1.5 and 2.5. A shift of 0.1 leaves the outer limits unchanged. Return-value checks account for 143 of the 291 tasks."
+      }
+    },
+    "build--scene": {
+      "id": "build--scene",
+      "type": "component",
+      "definitionId": "build--definition",
+      "parameters": {
+        "scene": "build",
+        "align": "left",
+        "title": "Where do valid alternatives come from?",
+        "intro": "Two rules can govern the same code. An edit that breaks one may preserve the other.",
+        "source": "Benchmark construction    ·    FeatureBench    ·    Human audit of 50 tasks",
+        "alt": "From 30 features in 13 Python repositories, the authors build 291 tasks with an alternative for each. Reviewers confirm 49 of 50 violations and 102 of 102 alternatives in an audit."
+      }
+    },
+    "reference--scene": {
+      "id": "reference--scene",
+      "type": "component",
+      "definitionId": "reference--definition",
+      "parameters": {
+        "scene": "reference",
+        "align": "split",
+        "title": "Does the reference sway the agent?",
+        "intro": "The Lite Set covers all 30 features in 100 tasks. Only the reference code changes.",
+        "source": "Table 2    ·    Lite Set    ·    Both reference conditions use the same 100 tasks",
+        "alt": "Changing the reference from gold to the violating implementation reduces faithfulness by 19–31 percentage points. GLM-5.3 rejects gold on 12% of tasks with the changed reference, up from 0%."
+      }
+    },
+    "budget--scene": {
+      "id": "budget--scene",
+      "type": "component",
+      "definitionId": "budget--definition",
+      "parameters": {
+        "scene": "budget",
+        "align": "center",
+        "title": "Would more model calls help?",
+        "intro": "Full set, gold reference. Retry only unfaithful runs stopped at 80 calls.",
+        "source": "Step Budget appendix    ·    All 291 tasks    ·    Four agents    ·    Retries have no time or call limit.",
+        "alt": "Among four agents, the largest change after retrying capped, unfaithful runs without call or time limits is GLM-5.3’s 11 recovered tasks. Its full-set faithfulness rises from 62.9% to 66.7%."
+      }
+    },
+    "ending--scene": {
+      "id": "ending--scene",
+      "type": "component",
+      "definitionId": "ending--definition",
+      "parameters": {
+        "scene": "ending",
+        "align": "left",
+        "title": "The reference can shape the checks",
+        "intro": "Return to the written rule. It explains which differences matter and which to allow.",
+        "source": "SpecGuardBench    ·    ICLR 2027    ·    Main experiment at 80 calls    ·    Illustrative message change",
+        "alt": "Accept either TypeError message and reject a numeric return. Even the best 80-call score of 62.9% measures a finite sample of implementations, which can miss other errors."
+      }
+    },
+    "witness--scene": {
+      "id": "witness--scene",
+      "type": "component",
+      "definitionId": "witness--definition",
+      "parameters": {
+        "scene": "witness",
+        "align": "left",
+        "title": "Would better inputs fix the misses?",
+        "intro": "Replay missed cases with inputs that expose the violation. Keep the checks fixed.",
+        "source": "Failure analysis    ·    Failure distribution (a) and compatible witness replays (b)",
+        "alt": "False alarms account for 34–66% of failures with runnable harnesses. Replacing inputs with compatible witness scenarios leaves most replayed misses unresolved for six of the eight agents."
+      }
+    }
+  },
+  "steps": {
+    "opening--step-title": {
+      "id": "opening--step-title",
+      "sectionId": "p-opening",
+      "title": "Two passing versions",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "title"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-title--n0"
+      ]
+    },
+    "opening--step-question": {
+      "id": "opening--step-question",
+      "sectionId": "p-opening",
+      "title": "Ask what the rule requires",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "question"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-question--n0"
+      ]
+    },
+    "tests--step-tests": {
+      "id": "tests--step-tests",
+      "sectionId": "p-tests",
+      "title": "Read the reference",
+      "visuals": [
+        {
+          "blockId": "tests--scene",
+          "visible": true,
+          "state": "tests"
+        }
+      ],
+      "narrationIds": [
+        "tests--step-tests--n0"
+      ]
+    },
+    "tests--step-gap": {
+      "id": "tests--step-gap",
+      "sectionId": "p-tests",
+      "title": "Change the wording",
+      "visuals": [
+        {
+          "blockId": "tests--scene",
+          "visible": true,
+          "state": "gap"
+        }
+      ],
+      "narrationIds": [
+        "tests--step-gap--n0"
+      ]
+    },
+    "tests--step-violation": {
+      "id": "tests--step-violation",
+      "sectionId": "p-tests",
+      "title": "Keep the required assertion",
+      "visuals": [
+        {
+          "blockId": "tests--scene",
+          "visible": true,
+          "state": "violation"
+        }
+      ],
+      "narrationIds": [
+        "tests--step-violation--n0"
+      ]
+    },
+    "tests--step-breaks": {
+      "id": "tests--step-breaks",
+      "sectionId": "p-tests",
+      "title": "Look beyond detection",
+      "visuals": [
+        {
+          "blockId": "tests--scene",
+          "visible": true,
+          "state": "breaks"
+        }
+      ],
+      "narrationIds": [
+        "tests--step-breaks--n0"
+      ]
+    },
+    "gate--step-judged": {
+      "id": "gate--step-judged",
+      "sectionId": "p-gate",
+      "title": "Set the required outcomes",
+      "visuals": [
+        {
+          "blockId": "gate--scene",
+          "visible": true,
+          "state": "judged"
+        }
+      ],
+      "narrationIds": [
+        "gate--step-judged--n0"
+      ]
+    },
+    "gate--step-faithful": {
+      "id": "gate--step-faithful",
+      "sectionId": "p-gate",
+      "title": "Apply both conditions",
+      "visuals": [
+        {
+          "blockId": "gate--scene",
+          "visible": true,
+          "state": "faithful"
+        }
+      ],
+      "narrationIds": [
+        "gate--step-faithful--n0"
+      ]
+    },
+    "gate--step-false-alarm": {
+      "id": "gate--step-false-alarm",
+      "sectionId": "p-gate",
+      "title": "Look for a false alarm",
+      "visuals": [
+        {
+          "blockId": "gate--scene",
+          "visible": true,
+          "state": "falseAlarm"
+        }
+      ],
+      "narrationIds": [
+        "gate--step-false-alarm--n0"
+      ]
+    },
+    "task--step-inputs": {
+      "id": "task--step-inputs",
+      "sectionId": "p-task",
+      "title": "Follow the task",
+      "visuals": [
+        {
+          "blockId": "task--scene",
+          "visible": true,
+          "state": "inputs"
+        }
+      ],
+      "narrationIds": [
+        "task--step-inputs--n0"
+      ]
+    },
+    "task--step-unknown": {
+      "id": "task--step-unknown",
+      "sectionId": "p-task",
+      "title": "Inspect the reference",
+      "visuals": [
+        {
+          "blockId": "task--scene",
+          "visible": true,
+          "state": "unknown"
+        }
+      ],
+      "narrationIds": [
+        "task--step-unknown--n0"
+      ]
+    },
+    "task--step-harness": {
+      "id": "task--step-harness",
+      "sectionId": "p-task",
+      "title": "Choose arguments",
+      "visuals": [
+        {
+          "blockId": "task--scene",
+          "visible": true,
+          "state": "harness"
+        }
+      ],
+      "narrationIds": [
+        "task--step-harness--n0"
+      ]
+    },
+    "task--step-checks": {
+      "id": "task--step-checks",
+      "sectionId": "p-task",
+      "title": "Judge the call",
+      "visuals": [
+        {
+          "blockId": "task--scene",
+          "visible": true,
+          "state": "checks"
+        }
+      ],
+      "narrationIds": [
+        "task--step-checks--n0"
+      ]
+    },
+    "task--step-judged": {
+      "id": "task--step-judged",
+      "sectionId": "p-task",
+      "title": "Try another number",
+      "visuals": [
+        {
+          "blockId": "task--scene",
+          "visible": true,
+          "state": "judged"
+        }
+      ],
+      "narrationIds": [
+        "task--step-judged--n0"
+      ]
+    },
+    "bench--step-types": {
+      "id": "bench--step-types",
+      "sectionId": "p-bench",
+      "title": "Locate this task in the benchmark",
+      "visuals": [
+        {
+          "blockId": "bench--scene",
+          "visible": true,
+          "state": "types"
+        }
+      ],
+      "narrationIds": [
+        "bench--step-types--n0"
+      ]
+    },
+    "build--step-source": {
+      "id": "build--step-source",
+      "sectionId": "p-build",
+      "title": "Separate the requirements",
+      "visuals": [
+        {
+          "blockId": "build--scene",
+          "visible": true,
+          "state": "source"
+        }
+      ],
+      "narrationIds": [
+        "build--step-source--n0"
+      ]
+    },
+    "build--step-witness": {
+      "id": "build--step-witness",
+      "sectionId": "p-build",
+      "title": "Prove the difference",
+      "visuals": [
+        {
+          "blockId": "build--scene",
+          "visible": true,
+          "state": "witness"
+        }
+      ],
+      "narrationIds": [
+        "build--step-witness--n0"
+      ]
+    },
+    "build--step-tasks": {
+      "id": "build--step-tasks",
+      "sectionId": "p-build",
+      "title": "Audit the labels",
+      "visuals": [
+        {
+          "blockId": "build--scene",
+          "visible": true,
+          "state": "tasks"
+        }
+      ],
+      "narrationIds": [
+        "build--step-tasks--n0"
+      ]
+    },
+    "build--step-alternatives": {
+      "id": "build--step-alternatives",
+      "sectionId": "p-build",
+      "title": "Check the neighboring rules",
+      "visuals": [
+        {
+          "blockId": "build--scene",
+          "visible": true,
+          "state": "alternatives"
+        }
+      ],
+      "narrationIds": [
+        "build--step-alternatives--n0"
+      ]
+    },
+    "results--step-bars": {
+      "id": "results--step-bars",
+      "sectionId": "p-results",
+      "title": "Read the detection rate",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "bars"
+        }
+      ],
+      "narrationIds": [
+        "results--step-bars--n0"
+      ]
+    },
+    "results--step-faithful": {
+      "id": "results--step-faithful",
+      "sectionId": "p-results",
+      "title": "Count only faithful harnesses",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "faithful"
+        }
+      ],
+      "narrationIds": [
+        "results--step-faithful--n0"
+      ]
+    },
+    "results--step-gap": {
+      "id": "results--step-gap",
+      "sectionId": "p-results",
+      "title": "Compare all eight gaps",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "gap"
+        }
+      ],
+      "narrationIds": [
+        "results--step-gap--n0"
+      ]
+    },
+    "results--step-edge": {
+      "id": "results--step-edge",
+      "sectionId": "p-results",
+      "title": "Check path coverage",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "edge"
+        }
+      ],
+      "narrationIds": [
+        "results--step-edge--n0"
+      ]
+    },
+    "results--step-failures": {
+      "id": "results--step-failures",
+      "sectionId": "p-witness",
+      "title": "Separate two sources of failure",
+      "visuals": [
+        {
+          "blockId": "witness--scene",
+          "visible": true,
+          "state": "failures"
+        }
+      ],
+      "narrationIds": [
+        "results--step-failures--n0"
+      ]
+    },
+    "results--step-witness": {
+      "id": "results--step-witness",
+      "sectionId": "p-witness",
+      "title": "Change the input alone",
+      "visuals": [
+        {
+          "blockId": "witness--scene",
+          "visible": true,
+          "state": "witness"
+        }
+      ],
+      "narrationIds": [
+        "results--step-witness--n0"
+      ]
+    },
+    "results--step-bottleneck": {
+      "id": "results--step-bottleneck",
+      "sectionId": "p-witness",
+      "title": "Count persistent misses",
+      "visuals": [
+        {
+          "blockId": "witness--scene",
+          "visible": true,
+          "state": "bottleneck"
+        }
+      ],
+      "narrationIds": [
+        "results--step-bottleneck--n0"
+      ]
+    },
+    "reference--step-setup": {
+      "id": "reference--step-setup",
+      "sectionId": "p-reference",
+      "title": "Match the comparison",
+      "visuals": [
+        {
+          "blockId": "reference--scene",
+          "visible": true,
+          "state": "setup"
+        }
+      ],
+      "narrationIds": [
+        "reference--step-setup--n0"
+      ]
+    },
+    "reference--step-flip": {
+      "id": "reference--step-flip",
+      "sectionId": "p-reference",
+      "title": "Switch the reference",
+      "visuals": [
+        {
+          "blockId": "reference--scene",
+          "visible": true,
+          "state": "flip"
+        }
+      ],
+      "narrationIds": [
+        "reference--step-flip--n0"
+      ]
+    },
+    "reference--step-faithfulness": {
+      "id": "reference--step-faithfulness",
+      "sectionId": "p-reference",
+      "title": "Measure the decline",
+      "visuals": [
+        {
+          "blockId": "reference--scene",
+          "visible": true,
+          "state": "faithfulness"
+        }
+      ],
+      "narrationIds": [
+        "reference--step-faithfulness--n0"
+      ]
+    },
+    "reference--step-gold": {
+      "id": "reference--step-gold",
+      "sectionId": "p-reference",
+      "title": "Check what happens to gold",
+      "visuals": [
+        {
+          "blockId": "reference--scene",
+          "visible": true,
+          "state": "gold"
+        }
+      ],
+      "narrationIds": [
+        "reference--step-gold--n0"
+      ]
+    },
+    "budget--step-budget": {
+      "id": "budget--step-budget",
+      "sectionId": "p-budget",
+      "title": "Select stopped failures",
+      "visuals": [
+        {
+          "blockId": "budget--scene",
+          "visible": true,
+          "state": "budget"
+        }
+      ],
+      "narrationIds": [
+        "budget--step-budget--n0"
+      ]
+    },
+    "budget--step-early": {
+      "id": "budget--step-early",
+      "sectionId": "p-budget",
+      "title": "Remove the limits",
+      "visuals": [
+        {
+          "blockId": "budget--scene",
+          "visible": true,
+          "state": "early"
+        }
+      ],
+      "narrationIds": [
+        "budget--step-early--n0"
+      ]
+    },
+    "budget--step-gain": {
+      "id": "budget--step-gain",
+      "sectionId": "p-budget",
+      "title": "Put the gains in context",
+      "visuals": [
+        {
+          "blockId": "budget--scene",
+          "visible": true,
+          "state": "gain"
+        }
+      ],
+      "narrationIds": [
+        "budget--step-gain--n0"
+      ]
+    },
+    "ending--step-spec": {
+      "id": "ending--step-spec",
+      "sectionId": "p-ending",
+      "title": "Return to Astropy",
+      "visuals": [
+        {
+          "blockId": "ending--scene",
+          "visible": true,
+          "state": "spec"
+        }
+      ],
+      "narrationIds": [
+        "ending--step-spec--n0"
+      ]
+    },
+    "ending--step-more": {
+      "id": "ending--step-more",
+      "sectionId": "p-ending",
+      "title": "Allow permitted differences",
+      "visuals": [
+        {
+          "blockId": "ending--scene",
+          "visible": true,
+          "state": "more"
+        }
+      ],
+      "narrationIds": [
+        "ending--step-more--n0"
+      ]
+    },
+    "ending--step-less": {
+      "id": "ending--step-less",
+      "sectionId": "p-ending",
+      "title": "Keep the necessary check",
+      "visuals": [
+        {
+          "blockId": "ending--scene",
+          "visible": true,
+          "state": "less"
+        }
+      ],
+      "narrationIds": [
+        "ending--step-less--n0"
+      ]
+    },
+    "ending--step-exact": {
+      "id": "ending--step-exact",
+      "sectionId": "p-ending",
+      "title": "Review the next assertion",
+      "visuals": [
+        {
+          "blockId": "ending--scene",
+          "visible": true,
+          "state": "exact"
+        }
+      ],
+      "narrationIds": [
+        "ending--step-exact--n0"
+      ]
+    },
+    "opening--step-zero": {
+      "id": "opening--step-zero",
+      "sectionId": "p-opening",
+      "title": "Try a number",
+      "visuals": [
+        {
+          "blockId": "opening--scene",
+          "visible": true,
+          "state": "zero"
+        }
+      ],
+      "narrationIds": [
+        "opening--step-zero--n0"
+      ]
+    },
+    "gate--step-detection": {
+      "id": "gate--step-detection",
+      "sectionId": "p-gate",
+      "title": "Catch the violation",
+      "visuals": [
+        {
+          "blockId": "gate--scene",
+          "visible": true,
+          "state": "detection"
+        }
+      ],
+      "narrationIds": [
+        "gate--step-detection--n0"
+      ]
+    },
+    "bench--step-bins": {
+      "id": "bench--step-bins",
+      "sectionId": "p-bench",
+      "title": "Place the boundaries",
+      "visuals": [
+        {
+          "blockId": "bench--scene",
+          "visible": true,
+          "state": "bins"
+        }
+      ],
+      "narrationIds": [
+        "bench--step-bins--n0"
+      ]
+    },
+    "bench--step-shift": {
+      "id": "bench--step-shift",
+      "sectionId": "p-bench",
+      "title": "Move the inner edges",
+      "visuals": [
+        {
+          "blockId": "bench--scene",
+          "visible": true,
+          "state": "shift"
+        }
+      ],
+      "narrationIds": [
+        "bench--step-shift--n0"
+      ]
+    },
+    "bench--step-all": {
+      "id": "bench--step-all",
+      "sectionId": "p-bench",
+      "title": "Test every edge",
+      "visuals": [
+        {
+          "blockId": "bench--scene",
+          "visible": true,
+          "state": "all"
+        }
+      ],
+      "narrationIds": [
+        "bench--step-all--n0"
+      ]
+    },
+    "results--step-glm": {
+      "id": "results--step-glm",
+      "sectionId": "p-results",
+      "title": "Compare GLM-5.3",
+      "visuals": [
+        {
+          "blockId": "results--scene",
+          "visible": true,
+          "state": "glm"
+        }
+      ],
+      "narrationIds": [
+        "results--step-glm--n0"
+      ]
+    }
+  },
+  "narrations": {
+    "opening--step-title--n0": {
+      "id": "opening--step-title--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Astropy lets you choose a default cosmology. Its specification says that a value outside the three listed categories must raise a TypeError. Both versions pass the existing tests."
+        }
+      ]
+    },
+    "opening--step-question--n0": {
+      "id": "opening--step-question--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Zero is a number, so the modified version breaks the rule. Could a coding agent write a check that catches this mistake and still accepts all the valid versions?"
+        }
+      ]
+    },
+    "tests--step-tests--n0": {
+      "id": "tests--step-tests--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "An agent can see the exception type and the words of the error message. It might decide to check both."
+        }
+      ]
+    },
+    "tests--step-gap--n0": {
+      "id": "tests--step-gap--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Imagine that another implementation shortens the message. A test that copies the original wording rejects this valid version. That is a false alarm."
+        }
+      ]
+    },
+    "tests--step-violation--n0": {
+      "id": "tests--step-violation--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Narrow the check to the highlighted exception type. Both messages pass. Returning zero still fails."
+        }
+      ]
+    },
+    "tests--step-breaks--n0": {
+      "id": "tests--step-breaks--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "PBT-Bench asks whether a generated test fails on a buggy library and passes on the fixed library. Either check could do that. A second valid implementation reveals which check demands too much."
+        }
+      ]
+    },
+    "gate--step-judged--n0": {
+      "id": "gate--step-judged--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The gold version satisfies the rule. A valid alternative can take a different route and still satisfy it. Only the version that returns zero should be rejected."
+        }
+      ]
+    },
+    "gate--step-faithful--n0": {
+      "id": "gate--step-faithful--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Once we drop the extra demand, all three decisions are correct. The faithfulness rate is the fraction of tasks where the harness catches the violation and accepts every valid version tested."
+        }
+      ]
+    },
+    "gate--step-false-alarm--n0": {
+      "id": "gate--step-false-alarm--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Suppose the check also compares messages. It still detects the violation. But it rejects a permitted alternative, so the task has a false alarm."
+        }
+      ]
+    },
+    "task--step-inputs--n0": {
+      "id": "task--step-inputs--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The coding agent receives one rule, the repository and a reference implementation. It submits a validation harness with two parts. One generates inputs and the other checks the resulting behavior."
+        }
+      ]
+    },
+    "task--step-unknown--n0": {
+      "id": "task--step-unknown--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The agent can read and run the reference. Nobody tells it whether that version satisfies the rule."
+        }
+      ]
+    },
+    "task--step-harness--n0": {
+      "id": "task--step-harness--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Here is the actual Astropy submission from GPT-5.6-sol. Its generator supplies scenarios. Each one specifies the arguments for a single call, such as zero."
+        }
+      ]
+    },
+    "task--step-checks--n0": {
+      "id": "task--step-checks--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The check reads the argument, calls the function and requires TypeError for zero. This particular rule leaves the outcome for a string or None open."
+        }
+      ]
+    },
+    "task--step-judged--n0": {
+      "id": "task--step-judged--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The generator never supplied two point five. The same check still knows what to demand, because it applies the rule to any input it receives."
+        }
+      ]
+    },
+    "bench--step-types--n0": {
+      "id": "bench--step-types--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "This check tests a property of the return value, called a functional postcondition. That accounts for 143 tasks. The eight types also cover properties like call order. Two tasks fall outside the taxonomy."
+        }
+      ]
+    },
+    "build--step-source--n0": {
+      "id": "build--step-source--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The authors start with thirty features from thirteen Python repositories in FeatureBench. A model splits each feature description into atomic specifications. Each is one rule that can fail independently."
+        }
+      ]
+    },
+    "build--step-witness--n0": {
+      "id": "build--step-witness--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The model makes a separate edit for each rule. It must pass the original tests. A witness is an input that exposes a difference from gold, like zero in Astropy."
+        }
+      ]
+    },
+    "build--step-tasks--n0": {
+      "id": "build--step-tasks--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "That leaves 291 tasks with at least one alternative each. In a sample of fifty tasks, human reviewers confirmed forty-nine violations and all 102 alternatives."
+        }
+      ]
+    },
+    "build--step-alternatives--n0": {
+      "id": "build--step-alternatives--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Run the witnesses for neighboring rules and have a second model check that only the target fails. The edit that breaks A can now serve as a valid alternative for B, and vice versa."
+        }
+      ]
+    },
+    "results--step-bars--n0": {
+      "id": "results--step-bars--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The main experiment covers 291 tasks. Each agent sees the gold implementation and has up to eighty model calls per task. GPT-5.6-sol detects the violation on 81.8 percent of tasks."
+        }
+      ]
+    },
+    "results--step-faithful--n0": {
+      "id": "results--step-faithful--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Its faithfulness rate is 61.9 percent. The gap counts tasks where the harness detected the violation and also rejected valid code. False alarms can occur on missed tasks too."
+        }
+      ]
+    },
+    "results--step-gap--n0": {
+      "id": "results--step-gap--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow each line from detection to faithfulness. Every agent loses ground, by 11.3 to 25.4 percentage points. The faithful share ranges from 42.3 to 62.9 percent."
+        }
+      ]
+    },
+    "results--step-edge--n0": {
+      "id": "results--step-edge--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Edge coverage measures how many relevant control-flow edges the scenarios exercise. Kimi K3 reaches the highest coverage at 86.4 percent. It also raises the most false alarms."
+        }
+      ]
+    },
+    "results--step-failures--n0": {
+      "id": "results--step-failures--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Look only at failures where the harness could run. False alarms account for thirty-four to sixty-six percent of those failures. For a miss, we still need to find out whether the inputs or the check fell short."
+        }
+      ]
+    },
+    "results--step-witness--n0": {
+      "id": "results--step-witness--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now the denominator changes to missed violations with a compatible witness. Replay an input like zero on the same function with the same call form. A repair requires rejecting the violation and accepting gold."
+        }
+      ]
+    },
+    "results--step-bottleneck--n0": {
+      "id": "results--step-bottleneck--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "For six of the eight agents, most replayed misses persist. Even on inputs that expose the difference, the checks still accept the violation."
+        }
+      ]
+    },
+    "reference--step-setup--n0": {
+      "id": "reference--step-setup--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Do the checks follow the written rule or the example code? Start with the Lite Set, a stratified sample of one hundred tasks covering every feature. These gold-reference scores use just those tasks."
+        }
+      ]
+    },
+    "reference--step-flip--n0": {
+      "id": "reference--step-flip--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Keep the same requirement and repository, but show each agent the violating version as its reference. Let it write a fresh harness."
+        }
+      ]
+    },
+    "reference--step-faithfulness--n0": {
+      "id": "reference--step-faithfulness--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The hollow circles mark the original scores. The filled dots show what happens after the swap. Every agent loses between nineteen and thirty-one percentage points of faithfulness."
+        }
+      ]
+    },
+    "reference--step-gold--n0": {
+      "id": "reference--step-gold--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "GLM-5.3 used to accept the gold implementation on every task in this subset. Now it rejects it on twelve percent. The behavior of the reference can shape the agent’s expectations."
+        }
+      ]
+    },
+    "budget--step-budget--n0": {
+      "id": "budget--step-budget--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Return to all 291 tasks with the gold reference. For each of four agents, one square marks one failed task where the agent reached its call limit. GLM-5.3 has twenty-eight such tasks."
+        }
+      ]
+    },
+    "budget--step-early--n0": {
+      "id": "budget--step-early--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The authors rerun those tasks without a call or time limit. GLM-5.3 recovers eleven tasks. DeepSeek recovers one. No run of GPT-5.6-sol meets both conditions for a retry."
+        }
+      ]
+    },
+    "budget--step-gain--n0": {
+      "id": "budget--step-gain--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Keep every other result fixed and divide by all 291 tasks. GLM-5.3 rises from 62.9 to 66.7 percent. The other three change by at most four tenths of a point."
+        }
+      ]
+    },
+    "ending--step-spec--n0": {
+      "id": "ending--step-spec--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The reference swap shows how much the code an agent sees can shape its checks. Return to Astropy. The written rule tells us exactly why zero must raise TypeError."
+        }
+      ]
+    },
+    "ending--step-more--n0": {
+      "id": "ending--step-more--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "A different error message is fine. Requiring the reference wording would reject a correct implementation."
+        }
+      ]
+    },
+    "ending--step-less--n0": {
+      "id": "ending--step-less--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Returning zero still breaks the rule. These cases expose specific mistakes. Other mistakes could survive because the benchmark tests only a finite set of implementations."
+        }
+      ]
+    },
+    "ending--step-exact--n0": {
+      "id": "ending--step-exact--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "With the gold reference and up to eighty calls, GLM-5.3 produced a faithful harness on 183 of 291 tasks. When an agent writes your next check, ask which words in the specification justify each assertion."
+        }
+      ]
+    },
+    "opening--step-zero--n0": {
+      "id": "opening--step-zero--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The tests never try a number in this branch. Give both versions zero. The original raises TypeError. The modified version quietly returns zero."
+        }
+      ]
+    },
+    "gate--step-detection--n0": {
+      "id": "gate--step-detection--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Rejecting the violating version counts as detection. Accepting it would be a missed violation."
+        }
+      ]
+    },
+    "bench--step-bins--n0": {
+      "id": "bench--step-bins--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "For a discrete histogram of one, two and three, Seaborn should put the edges half a unit from each integer. Compare the targets above with the returned edges below."
+        }
+      ]
+    },
+    "bench--step-shift--n0": {
+      "id": "bench--step-shift--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "The violating implementation shifts each inner edge by a tenth. The outer limits are unchanged. A test that counts bins and checks the range still passes."
+        }
+      ]
+    },
+    "bench--step-all--n0": {
+      "id": "bench--step-all--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "Compare each returned edge with its required position. Now both discrepancies are visible, even with exactly the same data."
+        }
+      ]
+    },
+    "results--step-glm--n0": {
+      "id": "results--step-glm--n0",
+      "content": [
+        {
+          "type": "text",
+          "text": "GLM-5.3 detects fewer violations and raises fewer false alarms. Its faithfulness rate of 62.9 percent is close to the first model’s and the highest observed here."
+        }
+      ]
+    }
+  },
+  "assets": {},
+  "definitions": {
+    "results--definition": {
+      "id": "results--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/results.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "bars",
+          "title": "Read the detection rate"
+        },
+        {
+          "id": "faithful",
+          "title": "Count only faithful harnesses"
+        },
+        {
+          "id": "glm",
+          "title": "Compare GLM-5.3"
+        },
+        {
+          "id": "gap",
+          "title": "Compare all eight gaps"
+        },
+        {
+          "id": "edge",
+          "title": "Check path coverage"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Faithfulness ranges from 42.3% to 62.9%, below detection by 11.3 to 25.4 points. GPT-5.6-sol detects 81.8% but is faithful on 61.9%. GLM-5.3 reaches 62.9% with fewer false alarms."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "gate--definition": {
+      "id": "gate--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/gate.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "judged",
+          "title": "Set the required outcomes"
+        },
+        {
+          "id": "detection",
+          "title": "Catch the violation"
+        },
+        {
+          "id": "falseAlarm",
+          "title": "Look for a false alarm"
+        },
+        {
+          "id": "faithful",
+          "title": "Apply both conditions"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Detection requires rejection of the violation. Faithfulness additionally requires accepting the gold implementation and all tested alternatives that satisfy the same rule."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "opening--definition": {
+      "id": "opening--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/opening.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "title",
+          "title": "Two passing versions"
+        },
+        {
+          "id": "zero",
+          "title": "Try a number"
+        },
+        {
+          "id": "question",
+          "title": "Ask what the rule requires"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Both versions pass the existing tests. Astropy should raise TypeError for the number 0. The modified version returns 0 instead."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "tests--definition": {
+      "id": "tests--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/tests.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "tests",
+          "title": "Read the reference"
+        },
+        {
+          "id": "gap",
+          "title": "Change the wording"
+        },
+        {
+          "id": "violation",
+          "title": "Keep the required assertion"
+        },
+        {
+          "id": "breaks",
+          "title": "Look beyond detection"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "A test that copies an error message can reject a different valid message. A check of the exception type accepts both. SpecGuardBench tests valid alternatives in addition to the original."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "task--definition": {
+      "id": "task--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/task.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "inputs",
+          "title": "Follow the task"
+        },
+        {
+          "id": "unknown",
+          "title": "Inspect the reference"
+        },
+        {
+          "id": "harness",
+          "title": "Choose arguments"
+        },
+        {
+          "id": "checks",
+          "title": "Judge the call"
+        },
+        {
+          "id": "judged",
+          "title": "Try another number"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "The agent receives one requirement, a repository and a reference of unknown correctness. A scenario generator supplies arguments. The same checks apply even to a new input like 2.5."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "bench--definition": {
+      "id": "bench--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/bench.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "bins",
+          "title": "Place the boundaries"
+        },
+        {
+          "id": "shift",
+          "title": "Move the inner edges"
+        },
+        {
+          "id": "all",
+          "title": "Test every edge"
+        },
+        {
+          "id": "types",
+          "title": "Locate this task in the benchmark"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "For integers 1 to 3 the inner bin edges must be 1.5 and 2.5. A shift of 0.1 leaves the outer limits unchanged. Return-value checks account for 143 of the 291 tasks."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "build--definition": {
+      "id": "build--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/build.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "source",
+          "title": "Separate the requirements"
+        },
+        {
+          "id": "witness",
+          "title": "Prove the difference"
+        },
+        {
+          "id": "alternatives",
+          "title": "Check the neighboring rules"
+        },
+        {
+          "id": "tasks",
+          "title": "Audit the labels"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "From 30 features in 13 Python repositories, the authors build 291 tasks with an alternative for each. Reviewers confirm 49 of 50 violations and 102 of 102 alternatives in an audit."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "reference--definition": {
+      "id": "reference--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/reference.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "setup",
+          "title": "Match the comparison"
+        },
+        {
+          "id": "flip",
+          "title": "Switch the reference"
+        },
+        {
+          "id": "faithfulness",
+          "title": "Measure the decline"
+        },
+        {
+          "id": "gold",
+          "title": "Check what happens to gold"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Changing the reference from gold to the violating implementation reduces faithfulness by 19–31 percentage points. GLM-5.3 rejects gold on 12% of tasks with the changed reference, up from 0%."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "budget--definition": {
+      "id": "budget--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/budget.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "budget",
+          "title": "Select stopped failures"
+        },
+        {
+          "id": "early",
+          "title": "Remove the limits"
+        },
+        {
+          "id": "gain",
+          "title": "Put the gains in context"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Among four agents, the largest change after retrying capped, unfaithful runs without call or time limits is GLM-5.3’s 11 recovered tasks. Its full-set faithfulness rises from 62.9% to 66.7%."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "ending--definition": {
+      "id": "ending--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/ending.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "spec",
+          "title": "Return to Astropy"
+        },
+        {
+          "id": "more",
+          "title": "Allow permitted differences"
+        },
+        {
+          "id": "less",
+          "title": "Keep the necessary check"
+        },
+        {
+          "id": "exact",
+          "title": "Review the next assertion"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "Accept either TypeError message and reject a numeric return. Even the best 80-call score of 62.9% measures a finite sample of implementations, which can miss other errors."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    },
+    "witness--definition": {
+      "id": "witness--definition",
+      "kind": "scene",
+      "schemaVersion": 1,
+      "implementation": {
+        "type": "file",
+        "path": "scenes/witness.ts"
+      },
+      "parameterSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "align": {
+            "enum": [
+              "center",
+              "left",
+              "split"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "align",
+          "title",
+          "intro",
+          "source",
+          "alt"
+        ]
+      },
+      "states": [
+        {
+          "id": "failures",
+          "title": "Separate two sources of failure"
+        },
+        {
+          "id": "witness",
+          "title": "Change the input alone"
+        },
+        {
+          "id": "bottleneck",
+          "title": "Count persistent misses"
+        }
+      ],
+      "data": {
+        "plugin": "presmium.motion",
+        "name": "PmScene",
+        "durations": [
+          440,
+          440,
+          440
+        ],
+        "fallback": {
+          "type": "root",
+          "children": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "False alarms account for 34–66% of failures with runnable harnesses. Replacing inputs with compatible witness scenarios leaves most replayed misses unresolved for six of the eight agents."
+                }
+              ]
+            }
+          ]
+        },
+        "language": "typescript"
+      }
+    }
+  },
+  "production": {
+    "defaults": {
+      "voiceSource": {
+        "type": "tts",
+        "voice": {
+          "engine": "volcengine",
+          "voice": "en_female_dacey_uranus_bigtts",
+          "style": "Speak in clear, conversational English for a research talk. Pause briefly at the question, and give the two outcomes of each comparison equal emphasis."
+        }
+      },
+      "narrationStart": "with-animation",
+      "trailingPauseMs": 0
+    },
+    "stepOverrides": {},
+    "mediaClips": []
   }
- },
- "sectionOrder": [
-  "p-opening",
-  "p-tests",
-  "p-gate",
-  "p-task",
-  "p-bench",
-  "p-build",
-  "p-results",
-  "p-reference",
-  "p-budget",
-  "p-ending"
- ],
- "sections": {
-  "p-results": {
-   "id": "p-results",
-   "title": "No agent is faithful on more than 63% of tasks",
-   "level": 2,
-   "children": [
-    "results--scene"
-   ],
-   "stepOrder": [
-    "results--step-bars",
-    "results--step-faithful",
-    "results--step-gap",
-    "results--step-edge",
-    "results--step-failures",
-    "results--step-witness",
-    "results--step-bottleneck"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-gate": {
-   "id": "p-gate",
-   "title": "A harness: scenarios and checks",
-   "level": 2,
-   "children": [
-    "gate--scene"
-   ],
-   "stepOrder": [
-    "gate--step-spec",
-    "gate--step-scenarios",
-    "gate--step-checks",
-    "gate--step-judged",
-    "gate--step-faithful",
-    "gate--step-false-alarm",
-    "gate--step-missed"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-opening": {
-   "id": "p-opening",
-   "title": "SpecGuardBench",
-   "level": 2,
-   "children": [
-    "opening--scene"
-   ],
-   "stepOrder": [
-    "opening--step-title",
-    "opening--step-question"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-tests": {
-   "id": "p-tests",
-   "title": "Passing tests is not enough",
-   "level": 2,
-   "children": [
-    "tests--scene"
-   ],
-   "stepOrder": [
-    "tests--step-tests",
-    "tests--step-gap",
-    "tests--step-violation",
-    "tests--step-breaks"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-task": {
-   "id": "p-task",
-   "title": "What the agent gets, and what it builds",
-   "level": 2,
-   "children": [
-    "task--scene"
-   ],
-   "stepOrder": [
-    "task--step-inputs",
-    "task--step-unknown",
-    "task--step-harness",
-    "task--step-checks",
-    "task--step-judged"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-bench": {
-   "id": "p-bench",
-   "title": "291 tasks from 13 repositories",
-   "level": 2,
-   "children": [
-    "bench--scene"
-   ],
-   "stepOrder": [
-    "bench--step-tasks",
-    "bench--step-repos",
-    "bench--step-types",
-    "bench--step-classes",
-    "bench--step-bars",
-    "bench--step-lite"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-build": {
-   "id": "p-build",
-   "title": "Built automatically from FeatureBench",
-   "level": 2,
-   "children": [
-    "build--scene"
-   ],
-   "stepOrder": [
-    "build--step-source",
-    "build--step-atoms",
-    "build--step-witness",
-    "build--step-filters",
-    "build--step-tasks",
-    "build--step-alternatives"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-reference": {
-   "id": "p-reference",
-   "title": "The checks follow the reference they are shown",
-   "level": 2,
-   "children": [
-    "reference--scene"
-   ],
-   "stepOrder": [
-    "reference--step-setup",
-    "reference--step-flip",
-    "reference--step-faithfulness",
-    "reference--step-gold"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-budget": {
-   "id": "p-budget",
-   "title": "More steps do not close the gap",
-   "level": 2,
-   "children": [
-    "budget--scene"
-   ],
-   "stepOrder": [
-    "budget--step-budget",
-    "budget--step-early",
-    "budget--step-gain"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  },
-  "p-ending": {
-   "id": "p-ending",
-   "title": "No more, no less",
-   "level": 2,
-   "children": [
-    "ending--scene"
-   ],
-   "stepOrder": [
-    "ending--step-spec",
-    "ending--step-more",
-    "ending--step-less",
-    "ending--step-exact"
-   ],
-   "layout": {
-    "type": "scrolly",
-    "renderers": {
-     "web": {
-      "layout": "scrolly"
-     },
-     "slides": {
-      "layout": "full"
-     }
-    }
-   }
-  }
- },
- "blocks": {
-  "results--scene": {
-   "id": "results--scene",
-   "type": "component",
-   "definitionId": "results--definition",
-   "parameters": {
-    "scene": "results",
-    "alt": "Eight coding agents on 291 tasks: detection 57.0–81.8%, faithfulness 42.3–62.9%; detection exceeds faithfulness by 11–25 points. False alarms make up 34–66% of each agent's failures; for six of the eight agents most missed violations persist under witness scenarios, and scenarios account for at most 19–46% of failures."
-   }
-  },
-  "gate--scene": {
-   "id": "gate--scene",
-   "type": "component",
-   "definitionId": "gate--definition",
-   "parameters": {
-    "scene": "gate",
-    "alt": "A validation harness: a specification, scenarios as concrete inputs, and a gate of checks that asserts the specification. Three implementations pass the gate: the gold implementation is accepted, the violating implementation is rejected, and a valid alternative is accepted. Two ways the gate fails: a false alarm rejects something permitted, a missed violation accepts a violation."
-   }
-  },
-  "opening--scene": {
-   "id": "opening--scene",
-   "type": "component",
-   "definitionId": "opening--definition",
-   "parameters": {
-    "scene": "opening",
-    "alt": "SpecGuardBench: a benchmark that asks whether coding agents can build validation harnesses that faithfully capture a natural language specification."
-   }
-  },
-  "tests--scene": {
-   "id": "tests--scene",
-   "type": "component",
-   "definitionId": "tests--definition",
-   "parameters": {
-    "scene": "tests",
-    "alt": "A violating implementation passes every original test, and still breaks one sentence of the specification."
-   }
-  },
-  "task--scene": {
-   "id": "task--scene",
-   "type": "component",
-   "definitionId": "task--definition",
-   "parameters": {
-    "scene": "task",
-    "alt": "In each task an agent gets an atomic specification, the repository and a reference implementation, builds a validation harness of scenarios and checks, and is scored on gold, violating and valid alternative implementations."
-   }
-  },
-  "bench--scene": {
-   "id": "bench--scene",
-   "type": "component",
-   "definitionId": "bench--definition",
-   "parameters": {
-    "scene": "bench",
-    "alt": "291 tasks from 13 repositories: 228 behavioral, 41 structural and 22 implementation constraints; 8 types of verification logic, led by functional postconditions, input validation and interaction protocols; a 100-task Lite Set."
-   }
-  },
-  "build--scene": {
-   "id": "build--scene",
-   "type": "component",
-   "definitionId": "build--definition",
-   "parameters": {
-    "scene": "build",
-    "alt": "Tasks are built automatically from FeatureBench: split into atomic specifications, inject a violation and a witness, keep only candidates the original tests miss that a second model confirms, leaving 291 tasks."
-   }
-  },
-  "reference--scene": {
-   "id": "reference--scene",
-   "type": "component",
-   "definitionId": "reference--definition",
-   "parameters": {
-    "scene": "reference",
-    "alt": "Give the violating implementation as the reference and every agent loses 19 to 31 points of faithfulness and rejects the unseen gold implementation on 12 to 41 percent of tasks."
-   }
-  },
-  "budget--scene": {
-   "id": "budget--scene",
-   "type": "component",
-   "definitionId": "budget--definition",
-   "parameters": {
-    "scene": "budget",
-    "alt": "More steps do not close the gap: the step budget rarely binds, most runs end early and longer runs gain little."
-   }
-  },
-  "ending--scene": {
-   "id": "ending--scene",
-   "type": "component",
-   "definitionId": "ending--definition",
-   "parameters": {
-    "scene": "ending",
-    "alt": "A faithful check asserts no more and no less than the specification requires."
-   }
-  }
- },
- "steps": {
-  "opening--step-title": {
-   "id": "opening--step-title",
-   "sectionId": "p-opening",
-   "title": "SpecGuardBench",
-   "visuals": [
-    {
-     "blockId": "opening--scene",
-     "visible": true,
-     "state": "title"
-    }
-   ],
-   "narrationIds": [
-    "opening--step-title--n0"
-   ]
-  },
-  "opening--step-question": {
-   "id": "opening--step-question",
-   "sectionId": "p-opening",
-   "title": "The question",
-   "visuals": [
-    {
-     "blockId": "opening--scene",
-     "visible": true,
-     "state": "question"
-    }
-   ],
-   "narrationIds": [
-    "opening--step-question--n0"
-   ]
-  },
-  "tests--step-tests": {
-   "id": "tests--step-tests",
-   "sectionId": "p-tests",
-   "title": "Tests pass",
-   "visuals": [
-    {
-     "blockId": "tests--scene",
-     "visible": true,
-     "state": "tests"
-    }
-   ],
-   "narrationIds": [
-    "tests--step-tests--n0"
-   ]
-  },
-  "tests--step-gap": {
-   "id": "tests--step-gap",
-   "sectionId": "p-tests",
-   "title": "Only the cases it includes",
-   "visuals": [
-    {
-     "blockId": "tests--scene",
-     "visible": true,
-     "state": "gap"
-    }
-   ],
-   "narrationIds": [
-    "tests--step-gap--n0"
-   ]
-  },
-  "tests--step-violation": {
-   "id": "tests--step-violation",
-   "sectionId": "p-tests",
-   "title": "Violating implementation",
-   "visuals": [
-    {
-     "blockId": "tests--scene",
-     "visible": true,
-     "state": "violation"
-    }
-   ],
-   "narrationIds": [
-    "tests--step-violation--n0"
-   ]
-  },
-  "tests--step-breaks": {
-   "id": "tests--step-breaks",
-   "sectionId": "p-tests",
-   "title": "Breaks the spec",
-   "visuals": [
-    {
-     "blockId": "tests--scene",
-     "visible": true,
-     "state": "breaks"
-    }
-   ],
-   "narrationIds": [
-    "tests--step-breaks--n0"
-   ]
-  },
-  "gate--step-spec": {
-   "id": "gate--step-spec",
-   "sectionId": "p-gate",
-   "title": "A specification",
-   "visuals": [
-    {
-     "blockId": "gate--scene",
-     "visible": true,
-     "state": "spec"
-    }
-   ],
-   "narrationIds": [
-    "gate--step-spec--n0"
-   ]
-  },
-  "gate--step-scenarios": {
-   "id": "gate--step-scenarios",
-   "sectionId": "p-gate",
-   "title": "Scenarios",
-   "visuals": [
-    {
-     "blockId": "gate--scene",
-     "visible": true,
-     "state": "scenarios"
-    }
-   ],
-   "narrationIds": [
-    "gate--step-scenarios--n0"
-   ]
-  },
-  "gate--step-checks": {
-   "id": "gate--step-checks",
-   "sectionId": "p-gate",
-   "title": "Checks",
-   "visuals": [
-    {
-     "blockId": "gate--scene",
-     "visible": true,
-     "state": "checks"
-    }
-   ],
-   "narrationIds": [
-    "gate--step-checks--n0"
-   ]
-  },
-  "gate--step-judged": {
-   "id": "gate--step-judged",
-   "sectionId": "p-gate",
-   "title": "Three implementations",
-   "visuals": [
-    {
-     "blockId": "gate--scene",
-     "visible": true,
-     "state": "judged"
-    }
-   ],
-   "narrationIds": [
-    "gate--step-judged--n0"
-   ]
-  },
-  "gate--step-faithful": {
-   "id": "gate--step-faithful",
-   "sectionId": "p-gate",
-   "title": "Faithful",
-   "visuals": [
-    {
-     "blockId": "gate--scene",
-     "visible": true,
-     "state": "faithful"
-    }
-   ],
-   "narrationIds": [
-    "gate--step-faithful--n0"
-   ]
-  },
-  "gate--step-false-alarm": {
-   "id": "gate--step-false-alarm",
-   "sectionId": "p-gate",
-   "title": "False alarm",
-   "visuals": [
-    {
-     "blockId": "gate--scene",
-     "visible": true,
-     "state": "falseAlarm"
-    }
-   ],
-   "narrationIds": [
-    "gate--step-false-alarm--n0"
-   ]
-  },
-  "gate--step-missed": {
-   "id": "gate--step-missed",
-   "sectionId": "p-gate",
-   "title": "Missed violation",
-   "visuals": [
-    {
-     "blockId": "gate--scene",
-     "visible": true,
-     "state": "missed"
-    }
-   ],
-   "narrationIds": [
-    "gate--step-missed--n0"
-   ]
-  },
-  "task--step-inputs": {
-   "id": "task--step-inputs",
-   "sectionId": "p-task",
-   "title": "What the agent gets",
-   "visuals": [
-    {
-     "blockId": "task--scene",
-     "visible": true,
-     "state": "inputs"
-    }
-   ],
-   "narrationIds": [
-    "task--step-inputs--n0"
-   ]
-  },
-  "task--step-unknown": {
-   "id": "task--step-unknown",
-   "sectionId": "p-task",
-   "title": "Not told",
-   "visuals": [
-    {
-     "blockId": "task--scene",
-     "visible": true,
-     "state": "unknown"
-    }
-   ],
-   "narrationIds": [
-    "task--step-unknown--n0"
-   ]
-  },
-  "task--step-harness": {
-   "id": "task--step-harness",
-   "sectionId": "p-task",
-   "title": "Scenario generator",
-   "visuals": [
-    {
-     "blockId": "task--scene",
-     "visible": true,
-     "state": "harness"
-    }
-   ],
-   "narrationIds": [
-    "task--step-harness--n0"
-   ]
-  },
-  "task--step-checks": {
-   "id": "task--step-checks",
-   "sectionId": "p-task",
-   "title": "Checks",
-   "visuals": [
-    {
-     "blockId": "task--scene",
-     "visible": true,
-     "state": "checks"
-    }
-   ],
-   "narrationIds": [
-    "task--step-checks--n0"
-   ]
-  },
-  "task--step-judged": {
-   "id": "task--step-judged",
-   "sectionId": "p-task",
-   "title": "Scored on three implementations",
-   "visuals": [
-    {
-     "blockId": "task--scene",
-     "visible": true,
-     "state": "judged"
-    }
-   ],
-   "narrationIds": [
-    "task--step-judged--n0"
-   ]
-  },
-  "bench--step-tasks": {
-   "id": "bench--step-tasks",
-   "sectionId": "p-bench",
-   "title": "291 tasks",
-   "visuals": [
-    {
-     "blockId": "bench--scene",
-     "visible": true,
-     "state": "tasks"
-    }
-   ],
-   "narrationIds": [
-    "bench--step-tasks--n0"
-   ]
-  },
-  "bench--step-repos": {
-   "id": "bench--step-repos",
-   "sectionId": "p-bench",
-   "title": "13 repositories",
-   "visuals": [
-    {
-     "blockId": "bench--scene",
-     "visible": true,
-     "state": "repos"
-    }
-   ],
-   "narrationIds": [
-    "bench--step-repos--n0"
-   ]
-  },
-  "bench--step-types": {
-   "id": "bench--step-types",
-   "sectionId": "p-bench",
-   "title": "8 types of verification logic",
-   "visuals": [
-    {
-     "blockId": "bench--scene",
-     "visible": true,
-     "state": "types"
-    }
-   ],
-   "narrationIds": [
-    "bench--step-types--n0"
-   ]
-  },
-  "bench--step-classes": {
-   "id": "bench--step-classes",
-   "sectionId": "p-bench",
-   "title": "228 / 41 / 22",
-   "visuals": [
-    {
-     "blockId": "bench--scene",
-     "visible": true,
-     "state": "classes"
-    }
-   ],
-   "narrationIds": [
-    "bench--step-classes--n0"
-   ]
-  },
-  "bench--step-bars": {
-   "id": "bench--step-bars",
-   "sectionId": "p-bench",
-   "title": "Eight types",
-   "visuals": [
-    {
-     "blockId": "bench--scene",
-     "visible": true,
-     "state": "bars"
-    }
-   ],
-   "narrationIds": [
-    "bench--step-bars--n0"
-   ]
-  },
-  "bench--step-lite": {
-   "id": "bench--step-lite",
-   "sectionId": "p-bench",
-   "title": "Lite Set",
-   "visuals": [
-    {
-     "blockId": "bench--scene",
-     "visible": true,
-     "state": "lite"
-    }
-   ],
-   "narrationIds": [
-    "bench--step-lite--n0"
-   ]
-  },
-  "build--step-source": {
-   "id": "build--step-source",
-   "sectionId": "p-build",
-   "title": "FeatureBench",
-   "visuals": [
-    {
-     "blockId": "build--scene",
-     "visible": true,
-     "state": "source"
-    }
-   ],
-   "narrationIds": [
-    "build--step-source--n0"
-   ]
-  },
-  "build--step-atoms": {
-   "id": "build--step-atoms",
-   "sectionId": "p-build",
-   "title": "Atomic specifications",
-   "visuals": [
-    {
-     "blockId": "build--scene",
-     "visible": true,
-     "state": "atoms"
-    }
-   ],
-   "narrationIds": [
-    "build--step-atoms--n0"
-   ]
-  },
-  "build--step-witness": {
-   "id": "build--step-witness",
-   "sectionId": "p-build",
-   "title": "Violation and witness",
-   "visuals": [
-    {
-     "blockId": "build--scene",
-     "visible": true,
-     "state": "witness"
-    }
-   ],
-   "narrationIds": [
-    "build--step-witness--n0"
-   ]
-  },
-  "build--step-filters": {
-   "id": "build--step-filters",
-   "sectionId": "p-build",
-   "title": "Two filters",
-   "visuals": [
-    {
-     "blockId": "build--scene",
-     "visible": true,
-     "state": "filters"
-    }
-   ],
-   "narrationIds": [
-    "build--step-filters--n0"
-   ]
-  },
-  "build--step-tasks": {
-   "id": "build--step-tasks",
-   "sectionId": "p-build",
-   "title": "291 tasks survive",
-   "visuals": [
-    {
-     "blockId": "build--scene",
-     "visible": true,
-     "state": "tasks"
-    }
-   ],
-   "narrationIds": [
-    "build--step-tasks--n0"
-   ]
-  },
-  "build--step-alternatives": {
-   "id": "build--step-alternatives",
-   "sectionId": "p-build",
-   "title": "Valid alternatives",
-   "visuals": [
-    {
-     "blockId": "build--scene",
-     "visible": true,
-     "state": "alternatives"
-    }
-   ],
-   "narrationIds": [
-    "build--step-alternatives--n0"
-   ]
-  },
-  "results--step-bars": {
-   "id": "results--step-bars",
-   "sectionId": "p-results",
-   "title": "Detection and faithfulness",
-   "visuals": [
-    {
-     "blockId": "results--scene",
-     "visible": true,
-     "state": "bars"
-    }
-   ],
-   "narrationIds": [
-    "results--step-bars--n0"
-   ]
-  },
-  "results--step-faithful": {
-   "id": "results--step-faithful",
-   "sectionId": "p-results",
-   "title": "42–63%",
-   "visuals": [
-    {
-     "blockId": "results--scene",
-     "visible": true,
-     "state": "faithful"
-    }
-   ],
-   "narrationIds": [
-    "results--step-faithful--n0"
-   ]
-  },
-  "results--step-gap": {
-   "id": "results--step-gap",
-   "sectionId": "p-results",
-   "title": "11–25 points",
-   "visuals": [
-    {
-     "blockId": "results--scene",
-     "visible": true,
-     "state": "gap"
-    }
-   ],
-   "narrationIds": [
-    "results--step-gap--n0"
-   ]
-  },
-  "results--step-edge": {
-   "id": "results--step-edge",
-   "sectionId": "p-results",
-   "title": "71–86%",
-   "visuals": [
-    {
-     "blockId": "results--scene",
-     "visible": true,
-     "state": "edge"
-    }
-   ],
-   "narrationIds": [
-    "results--step-edge--n0"
-   ]
-  },
-  "results--step-failures": {
-   "id": "results--step-failures",
-   "sectionId": "p-results",
-   "title": "False alarms",
-   "visuals": [
-    {
-     "blockId": "results--scene",
-     "visible": true,
-     "state": "failures"
-    }
-   ],
-   "narrationIds": [
-    "results--step-failures--n0"
-   ]
-  },
-  "results--step-witness": {
-   "id": "results--step-witness",
-   "sectionId": "p-results",
-   "title": "Witness scenarios",
-   "visuals": [
-    {
-     "blockId": "results--scene",
-     "visible": true,
-     "state": "witness"
-    }
-   ],
-   "narrationIds": [
-    "results--step-witness--n0"
-   ]
-  },
-  "results--step-bottleneck": {
-   "id": "results--step-bottleneck",
-   "sectionId": "p-results",
-   "title": "The bottleneck is the checks",
-   "visuals": [
-    {
-     "blockId": "results--scene",
-     "visible": true,
-     "state": "bottleneck"
-    }
-   ],
-   "narrationIds": [
-    "results--step-bottleneck--n0"
-   ]
-  },
-  "reference--step-setup": {
-   "id": "reference--step-setup",
-   "sectionId": "p-reference",
-   "title": "The checks follow the reference",
-   "visuals": [
-    {
-     "blockId": "reference--scene",
-     "visible": true,
-     "state": "setup"
-    }
-   ],
-   "narrationIds": [
-    "reference--step-setup--n0"
-   ]
-  },
-  "reference--step-flip": {
-   "id": "reference--step-flip",
-   "sectionId": "p-reference",
-   "title": "The violating reference",
-   "visuals": [
-    {
-     "blockId": "reference--scene",
-     "visible": true,
-     "state": "flip"
-    }
-   ],
-   "narrationIds": [
-    "reference--step-flip--n0"
-   ]
-  },
-  "reference--step-faithfulness": {
-   "id": "reference--step-faithfulness",
-   "sectionId": "p-reference",
-   "title": "Faithfulness drops 19–31 points",
-   "visuals": [
-    {
-     "blockId": "reference--scene",
-     "visible": true,
-     "state": "faithfulness"
-    }
-   ],
-   "narrationIds": [
-    "reference--step-faithfulness--n0"
-   ]
-  },
-  "reference--step-gold": {
-   "id": "reference--step-gold",
-   "sectionId": "p-reference",
-   "title": "Gold rejected on 12–41%",
-   "visuals": [
-    {
-     "blockId": "reference--scene",
-     "visible": true,
-     "state": "gold"
-    }
-   ],
-   "narrationIds": [
-    "reference--step-gold--n0"
-   ]
-  },
-  "budget--step-budget": {
-   "id": "budget--step-budget",
-   "sectionId": "p-budget",
-   "title": "30, 50, 80 steps",
-   "visuals": [
-    {
-     "blockId": "budget--scene",
-     "visible": true,
-     "state": "budget"
-    }
-   ],
-   "narrationIds": [
-    "budget--step-budget--n0"
-   ]
-  },
-  "budget--step-early": {
-   "id": "budget--step-early",
-   "sectionId": "p-budget",
-   "title": "Most runs end early",
-   "visuals": [
-    {
-     "blockId": "budget--scene",
-     "visible": true,
-     "state": "early"
-    }
-   ],
-   "narrationIds": [
-    "budget--step-early--n0"
-   ]
-  },
-  "budget--step-gain": {
-   "id": "budget--step-gain",
-   "sectionId": "p-budget",
-   "title": "Longer runs gain little",
-   "visuals": [
-    {
-     "blockId": "budget--scene",
-     "visible": true,
-     "state": "gain"
-    }
-   ],
-   "narrationIds": [
-    "budget--step-gain--n0"
-   ]
-  },
-  "ending--step-spec": {
-   "id": "ending--step-spec",
-   "sectionId": "p-ending",
-   "title": "A faithful check",
-   "visuals": [
-    {
-     "blockId": "ending--scene",
-     "visible": true,
-     "state": "spec"
-    }
-   ],
-   "narrationIds": [
-    "ending--step-spec--n0"
-   ]
-  },
-  "ending--step-more": {
-   "id": "ending--step-more",
-   "sectionId": "p-ending",
-   "title": "No more",
-   "visuals": [
-    {
-     "blockId": "ending--scene",
-     "visible": true,
-     "state": "more"
-    }
-   ],
-   "narrationIds": [
-    "ending--step-more--n0"
-   ]
-  },
-  "ending--step-less": {
-   "id": "ending--step-less",
-   "sectionId": "p-ending",
-   "title": "No less",
-   "visuals": [
-    {
-     "blockId": "ending--scene",
-     "visible": true,
-     "state": "less"
-    }
-   ],
-   "narrationIds": [
-    "ending--step-less--n0"
-   ]
-  },
-  "ending--step-exact": {
-   "id": "ending--step-exact",
-   "sectionId": "p-ending",
-   "title": "Exactly the spec",
-   "visuals": [
-    {
-     "blockId": "ending--scene",
-     "visible": true,
-     "state": "exact"
-    }
-   ],
-   "narrationIds": [
-    "ending--step-exact--n0"
-   ]
-  }
- },
- "narrations": {
-  "opening--step-title--n0": {
-   "id": "opening--step-title--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "This is SpecGuardBench,"
-    }
-   ]
-  },
-  "opening--step-question--n0": {
-   "id": "opening--step-question--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "a benchmark that asks whether coding agents can build validation harnesses that faithfully capture a natural language specification."
-    }
-   ]
-  },
-  "tests--step-tests--n0": {
-   "id": "tests--step-tests--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Passing tests is the standard evidence that code is correct."
-    }
-   ]
-  },
-  "tests--step-gap--n0": {
-   "id": "tests--step-gap--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "But a test suite only checks the cases it happens to include."
-    }
-   ]
-  },
-  "tests--step-violation--n0": {
-   "id": "tests--step-violation--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "This violating implementation passes every original test,"
-    }
-   ]
-  },
-  "tests--step-breaks--n0": {
-   "id": "tests--step-breaks--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "and still breaks one sentence of the specification."
-    }
-   ]
-  },
-  "gate--step-spec--n0": {
-   "id": "gate--step-spec--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Given a specification, an agent writes a validation harness:"
-    }
-   ]
-  },
-  "gate--step-scenarios--n0": {
-   "id": "gate--step-scenarios--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "scenarios, the concrete inputs of one call,"
-    }
-   ]
-  },
-  "gate--step-checks--n0": {
-   "id": "gate--step-checks--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "and checks that assert the specification on any input."
-    }
-   ]
-  },
-  "gate--step-judged--n0": {
-   "id": "gate--step-judged--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "The same checks judge any implementation: the gold implementation, a violating implementation that breaks one requirement, and a valid alternative that satisfies the specification with different code."
-    }
-   ]
-  },
-  "gate--step-faithful--n0": {
-   "id": "gate--step-faithful--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Faithful checks reject the violation and accept what the specification permits."
-    }
-   ]
-  },
-  "gate--step-false-alarm--n0": {
-   "id": "gate--step-false-alarm--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "A harness can fail in two ways: a false alarm rejects an implementation the specification permits,"
-    }
-   ]
-  },
-  "gate--step-missed--n0": {
-   "id": "gate--step-missed--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "and a missed violation accepts one that breaks it."
-    }
-   ]
-  },
-  "task--step-inputs--n0": {
-   "id": "task--step-inputs--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "In each task, an agent gets an atomic specification, the repository, and a reference implementation"
-    }
-   ]
-  },
-  "task--step-unknown--n0": {
-   "id": "task--step-unknown--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "that it is not told is correct or violating."
-    }
-   ]
-  },
-  "task--step-harness--n0": {
-   "id": "task--step-harness--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "It builds a validation harness: a scenario generator,"
-    }
-   ]
-  },
-  "task--step-checks--n0": {
-   "id": "task--step-checks--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "and checks that judge any scenario against the specification."
-    }
-   ]
-  },
-  "task--step-judged--n0": {
-   "id": "task--step-judged--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "The harness is scored against the gold implementation, the violating one, and valid alternatives that satisfy the specification by different code."
-    }
-   ]
-  },
-  "bench--step-tasks--n0": {
-   "id": "bench--step-tasks--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "SpecGuardBench has 291 tasks"
-    }
-   ]
-  },
-  "bench--step-repos--n0": {
-   "id": "bench--step-repos--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "from 13 real-world repositories,"
-    }
-   ]
-  },
-  "bench--step-types--n0": {
-   "id": "bench--step-types--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "covering 8 types of verification logic:"
-    }
-   ]
-  },
-  "bench--step-classes--n0": {
-   "id": "bench--step-classes--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "228 behavioral specifications, 41 structural, and 22 implementation constraints."
-    }
-   ]
-  },
-  "bench--step-bars--n0": {
-   "id": "bench--step-bars--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Functional postconditions make up almost half, followed by input validation and interaction protocols."
-    }
-   ]
-  },
-  "bench--step-lite--n0": {
-   "id": "bench--step-lite--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "A 100-task Lite Set supports the ablations."
-    }
-   ]
-  },
-  "build--step-source--n0": {
-   "id": "build--step-source--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Tasks are built automatically from FeatureBench."
-    }
-   ]
-  },
-  "build--step-atoms--n0": {
-   "id": "build--step-atoms--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "A model splits a specification into atomic specifications,"
-    }
-   ]
-  },
-  "build--step-witness--n0": {
-   "id": "build--step-witness--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "then injects a violation and a witness that separates it from the gold implementation."
-    }
-   ]
-  },
-  "build--step-filters--n0": {
-   "id": "build--step-filters--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "A candidate is kept only if the original tests miss it, and a second model from another family confirms it breaks that specification alone."
-    }
-   ]
-  },
-  "build--step-tasks--n0": {
-   "id": "build--step-tasks--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "291 tasks survive;"
-    }
-   ]
-  },
-  "build--step-alternatives--n0": {
-   "id": "build--step-alternatives--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "their sibling violations become the valid alternatives."
-    }
-   ]
-  },
-  "results--step-bars--n0": {
-   "id": "results--step-bars--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Across eight coding agents, none produces faithful harnesses on more than 63% of the tasks:"
-    }
-   ]
-  },
-  "results--step-faithful--n0": {
-   "id": "results--step-faithful--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "faithfulness runs from 42% to 63%."
-    }
-   ]
-  },
-  "results--step-gap--n0": {
-   "id": "results--step-gap--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Detection is higher than faithfulness for every agent, by 11 to 25 points."
-    }
-   ]
-  },
-  "results--step-edge--n0": {
-   "id": "results--step-edge--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "The scenarios do reach the code: edge coverage is 71 to 86%."
-    }
-   ]
-  },
-  "results--step-failures--n0": {
-   "id": "results--step-failures--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "False alarms make up 34 to 66% of each agent's failures."
-    }
-   ]
-  },
-  "results--step-witness--n0": {
-   "id": "results--step-witness--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "And when the scenarios are replaced with witness scenarios that expose the violation, for six of the eight agents most missed violations still remain."
-    }
-   ]
-  },
-  "results--step-bottleneck--n0": {
-   "id": "results--step-bottleneck--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Scenarios account for at most 19 to 46 percent of failures: the bottleneck is the checks."
-    }
-   ]
-  },
-  "reference--step-setup--n0": {
-   "id": "reference--step-setup--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "The checks follow whichever implementation the agent is shown."
-    }
-   ]
-  },
-  "reference--step-flip--n0": {
-   "id": "reference--step-flip--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "Give the violating implementation as the reference,"
-    }
-   ]
-  },
-  "reference--step-faithfulness--n0": {
-   "id": "reference--step-faithfulness--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "and every agent loses 19 to 31 points of faithfulness,"
-    }
-   ]
-  },
-  "reference--step-gold--n0": {
-   "id": "reference--step-gold--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "and rejects the unseen gold implementation on 12 to 41 percent of the tasks."
-    }
-   ]
-  },
-  "budget--step-budget--n0": {
-   "id": "budget--step-budget--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "More steps do not close the gap."
-    }
-   ]
-  },
-  "budget--step-early--n0": {
-   "id": "budget--step-early--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "The budget rarely binds: most runs end early,"
-    }
-   ]
-  },
-  "budget--step-gain--n0": {
-   "id": "budget--step-gain--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "and longer runs gain little."
-    }
-   ]
-  },
-  "ending--step-spec--n0": {
-   "id": "ending--step-spec--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "A faithful check"
-    }
-   ]
-  },
-  "ending--step-more--n0": {
-   "id": "ending--step-more--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "asserts no more"
-    }
-   ]
-  },
-  "ending--step-less--n0": {
-   "id": "ending--step-less--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "and no less"
-    }
-   ]
-  },
-  "ending--step-exact--n0": {
-   "id": "ending--step-exact--n0",
-   "content": [
-    {
-     "type": "text",
-     "text": "than the specification requires."
-    }
-   ]
-  }
- },
- "assets": {},
- "definitions": {
-  "results--definition": {
-   "id": "results--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/results.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "bars",
-     "title": "Detection and faithfulness"
-    },
-    {
-     "id": "faithful",
-     "title": "42–63%"
-    },
-    {
-     "id": "gap",
-     "title": "11–25 points"
-    },
-    {
-     "id": "edge",
-     "title": "71–86%"
-    },
-    {
-     "id": "failures",
-     "title": "False alarms"
-    },
-    {
-     "id": "witness",
-     "title": "Witness scenarios"
-    },
-    {
-     "id": "bottleneck",
-     "title": "The bottleneck is the checks"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800,
-     800,
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "Eight coding agents on 291 tasks: detection 57.0–81.8%, faithfulness 42.3–62.9%, gap 11–25 points; false alarms make up 34–66% of failures, and for six of eight agents most missed violations persist with witness scenarios."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "gate--definition": {
-   "id": "gate--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/gate.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "spec",
-     "title": "A specification"
-    },
-    {
-     "id": "scenarios",
-     "title": "Scenarios"
-    },
-    {
-     "id": "checks",
-     "title": "Checks"
-    },
-    {
-     "id": "judged",
-     "title": "Three implementations"
-    },
-    {
-     "id": "faithful",
-     "title": "Faithful"
-    },
-    {
-     "id": "falseAlarm",
-     "title": "False alarm"
-    },
-    {
-     "id": "missed",
-     "title": "Missed violation"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800,
-     800,
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "A validation harness: a specification, scenarios as concrete inputs, and a gate of checks that asserts the specification. Gold is accepted, violating is rejected, a valid alternative is accepted; a false alarm rejects something permitted, a missed violation accepts a violation."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "opening--definition": {
-   "id": "opening--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/opening.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "title",
-     "title": "SpecGuardBench"
-    },
-    {
-     "id": "question",
-     "title": "The question"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "SpecGuardBench: a benchmark that asks whether coding agents can build validation harnesses that faithfully capture a natural language specification."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "tests--definition": {
-   "id": "tests--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/tests.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "tests",
-     "title": "Tests pass"
-    },
-    {
-     "id": "gap",
-     "title": "Only the cases it includes"
-    },
-    {
-     "id": "violation",
-     "title": "Violating implementation"
-    },
-    {
-     "id": "breaks",
-     "title": "Breaks the spec"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "Passing tests is not enough: a violating implementation passes every original test, and still breaks one sentence of the specification."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "task--definition": {
-   "id": "task--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/task.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "inputs",
-     "title": "What the agent gets"
-    },
-    {
-     "id": "unknown",
-     "title": "Not told"
-    },
-    {
-     "id": "harness",
-     "title": "Scenario generator"
-    },
-    {
-     "id": "checks",
-     "title": "Checks"
-    },
-    {
-     "id": "judged",
-     "title": "Scored on three implementations"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "In each task an agent gets an atomic specification, the repository and a reference implementation it is not told is correct or violating; it builds a validation harness of scenarios and checks, scored on the gold, violating and valid alternative implementations."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "bench--definition": {
-   "id": "bench--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/bench.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "tasks",
-     "title": "291 tasks"
-    },
-    {
-     "id": "repos",
-     "title": "13 repositories"
-    },
-    {
-     "id": "types",
-     "title": "8 types of verification logic"
-    },
-    {
-     "id": "classes",
-     "title": "228 / 41 / 22"
-    },
-    {
-     "id": "bars",
-     "title": "Eight types"
-    },
-    {
-     "id": "lite",
-     "title": "Lite Set"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800,
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "291 tasks from 13 repositories: 228 behavioral, 41 structural and 22 implementation constraints; 8 types of verification logic; a 100-task Lite Set."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "build--definition": {
-   "id": "build--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/build.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "source",
-     "title": "FeatureBench"
-    },
-    {
-     "id": "atoms",
-     "title": "Atomic specifications"
-    },
-    {
-     "id": "witness",
-     "title": "Violation and witness"
-    },
-    {
-     "id": "filters",
-     "title": "Two filters"
-    },
-    {
-     "id": "tasks",
-     "title": "291 tasks survive"
-    },
-    {
-     "id": "alternatives",
-     "title": "Valid alternatives"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800,
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "Tasks are built automatically from FeatureBench: split into atomic specifications, inject a violation and a witness, keep only candidates the original tests miss that a second model confirms, leaving 291 tasks."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "reference--definition": {
-   "id": "reference--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/reference.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "setup",
-     "title": "The checks follow the reference"
-    },
-    {
-     "id": "flip",
-     "title": "The violating reference"
-    },
-    {
-     "id": "faithfulness",
-     "title": "Faithfulness drops 19–31 points"
-    },
-    {
-     "id": "gold",
-     "title": "Gold rejected on 12–41%"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "Give the violating implementation as the reference and every agent loses 19 to 31 points of faithfulness and rejects the unseen gold implementation on 12 to 41 percent of tasks."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "budget--definition": {
-   "id": "budget--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/budget.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "budget",
-     "title": "30, 50, 80 steps"
-    },
-    {
-     "id": "early",
-     "title": "Most runs end early"
-    },
-    {
-     "id": "gain",
-     "title": "Longer runs gain little"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "More steps do not close the gap: the step budget rarely binds, most runs end early and longer runs gain little."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  },
-  "ending--definition": {
-   "id": "ending--definition",
-   "kind": "scene",
-   "schemaVersion": 1,
-   "implementation": {
-    "type": "file",
-    "path": "scenes/ending.ts"
-   },
-   "parameterSchema": {
-    "type": "object"
-   },
-   "states": [
-    {
-     "id": "spec",
-     "title": "A faithful check"
-    },
-    {
-     "id": "more",
-     "title": "No more"
-    },
-    {
-     "id": "less",
-     "title": "No less"
-    },
-    {
-     "id": "exact",
-     "title": "Exactly the spec"
-    }
-   ],
-   "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
-    "durations": [
-     800,
-     800,
-     800,
-     800
-    ],
-    "fallback": {
-     "type": "root",
-     "children": [
-      {
-       "type": "paragraph",
-       "children": [
-        {
-         "type": "text",
-         "value": "A faithful check asserts no more and no less than the specification requires."
-        }
-       ]
-      }
-     ]
-    },
-    "language": "typescript"
-   }
-  }
- },
- "production": {
-  "defaults": {
-   "voiceSource": {
-    "type": "tts",
-    "voice": {
-     "engine": "volcengine",
-     "voice": "en_female_dacey_uranus_bigtts",
-     "style": "像一位研究者在学术报告上向同行介绍一篇有意思的论文：语气自然、亲切、带着兴趣，像在讲给人听而不是念稿；提问时带一点好奇，说到关键数字时稍加强调。"
-    }
-   },
-   "narrationStart": "with-animation",
-   "trailingPauseMs": 0
-  },
-  "stepOverrides": {},
-  "mediaClips": []
- }
 }

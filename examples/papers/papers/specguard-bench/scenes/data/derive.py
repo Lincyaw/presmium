@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Every number the results page draws, computed from the paper's own tables.
 
-Values are copied from Table 1 (main results, 291 tasks), Figure 3 (failure distribution and witness
+Values are copied from Table 1 (main results, 291 tasks), Table 2 (reference comparison),
+the step budget appendix and the failure figure (distribution and witness
 replacement) of "SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses from Natural
-Language Specifications?" (ICLR 2027 submission). Derived values (gaps, ranges, false-alarm shares,
+Language Specifications?" (ICLR 2027). Derived values (gaps, ranges, false-alarm shares,
 persistent majority) are printed next to the paper's wording so a mismatch shows here, not on screen.
 
     python3 -I papers/specguard-bench/scenes/data/derive.py
@@ -23,7 +24,17 @@ AGENTS = [
     ("gemini", "OpenCode · Gemini 3.7 Flash", "OpenCode", "Gemini 3.7 Flash", 57.4, 17.2, 45.7, 74.5, 0.38),
 ]
 
-# Figure 3: share of each agent's failures (%), and the share of missed violations repaired by the
+# Table 2: Lite Set faithfulness, then gold rejection, gold → violating reference.
+LITE = {
+    "sol": (65, 46, 4, 29), "terra": (67, 39, 2, 27),
+    "opus": (52, 21, 4, 31), "sonnet": (46, 16, 3, 33),
+    "deepseek": (52, 28, 15, 41), "glm": (68, 39, 0, 12),
+    "kimi": (56, 25, 3, 31), "gemini": (47, 19, 3, 18),
+}
+# Appendix Step Budget: stopped and unfaithful, then recovered on retry.
+RETRY = {"sol": (0, 0), "opus": (1, 0), "deepseek": (4, 1), "glm": (28, 11)}
+
+# Failure figure: share of each agent's runnable failures (%), and the share of missed violations repaired by the
 # differential witness scenarios (%).
 FAILURE = {
     "sol": (40, 51, 9, 63),
@@ -49,6 +60,14 @@ for (id_, name, harness, model, det, fa, faith, edge, cost) in AGENTS:
         "repaired": repaired, "persistent": 100 - repaired,
         "persistentMajority": (100 - repaired) > 50,
     }
+    base, changed, before, after = LITE[id_]
+    row["lite"] = {"base": base, "changed": changed, "drop": base - changed,
+                   "rejectBefore": before, "rejectAfter": after}
+    if id_ in RETRY:
+        stopped, recovered = RETRY[id_]
+        # Use integer task counts. Avoid adding a rounded gain to an already rounded percentage.
+        new_score = round(100 * (round(faith * 291 / 100) + recovered) / 291, 1)
+        row["retry"] = {"stopped": stopped, "recovered": recovered, "score": new_score}
     rows.append(row)
 
 faiths = [r["faithfulness"] for r in rows]
@@ -71,14 +90,20 @@ summary = {
 data = {"agents": rows, "summary": summary}
 
 # Print the derived numbers against the paper's wording.
+print("top full-set task count:", round(max(faiths) * 291 / 100), "of 291 | Table 1: 62.9%")
 print("faithfulness range:", min(faiths), "-", max(faiths), "| paper: 42% to 63%")
 print("detection - faithfulness:", min(gaps), "-", max(gaps), "| paper: 11 to 25 points")
 print("edge coverage:", min(edges), "-", max(edges), "| paper: 71 to 86%")
-print("false alarm share of failures:", min(fa_shares), "-", max(fa_shares), "| paper: 34 to 66%")
+print("false alarm share of runnable failures:", min(fa_shares), "-", max(fa_shares), "| paper: 34 to 66%")
 print("most missed persist (6 of 8):", len(majority), majority)
 for r in rows:
     assert r["falseAlarmShare"] == 100 - r["missed"], r["id"]
     assert r["falseAlarmShare"] in (r["alternative"] + r["rejectAll"],)
+
+drops = [row["lite"]["drop"] for row in rows]
+print("Lite Set faithfulness loss:", min(drops), "-", max(drops), "| Table 2: 19 to 31")
+print("Full Set after selected retries:", [r["retry"]["score"] for r in rows if "retry" in r],
+      "| Step Budget: no sol retry, 50.2, 45.4, 66.7")
 
 out = Path(__file__).with_name("results.json")
 out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")

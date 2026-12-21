@@ -497,7 +497,7 @@
         "variant": "type-roles",
         "title": "Set type and color by role",
         "intro": "Use weight and spacing to group text. The sizes below are percentages of slide width.",
-        "alt": "A slide explains one action per click in a headline, body sentence, code and quotation. Four typefaces and their relative sizes identify the roles.",
+        "alt": "A slide explains one action per click in a headline, body sentence, code and quotation. Four typefaces and their relative sizes identify the roles. Choose colors from the paper’s figures and label each role directly.",
         "arrangement": "stack",
         "chapter": "Type and color"
       }
@@ -1928,7 +1928,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Color should help readers locate the decision. Leave enough space between groups that their order remains clear without separators. Keep explanations close to the example. Never use a Markdown quotation bar beside prose. Check that direct labels still work without color."
+          "text": "Pick colors from the paper’s figures and give each a job. In SpecGuardBench, plum marks the rule and amber follows the test input. A label or shape should carry the same meaning without color. Keep each explanation near its example and leave out the vertical quotation bar."
         }
       ]
     },
@@ -2751,7 +2751,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A slide explains one action per click in a headline, body sentence, code and quotation. Four typefaces and their relative sizes identify the roles."
+                  "value": "A slide explains one action per click in a headline, body sentence, code and quotation. Four typefaces and their relative sizes identify the roles. Choose colors from the paper’s figures and label each role directly."
                 }
               ]
             }

@@ -13,6 +13,12 @@
 | 12–13 | Use depth when a projection hides a relationship. | Orbit a point cloud in Three.js, then follow one [NeRF](https://arxiv.org/abs/2003.08934) ray to a pixel. |
 | 14–15 | Vary the layout and give the agent a brief you can verify. | Replace three identical reveals and rehearse the corrected comparison. |
 
+## Choose a palette for the paper
+
+Start with the paper’s figures. Pick out the objects a reader needs to follow, then assign each a stable color and a second cue such as a shape or label. The blue focus in this tutorial is one example. Adapt the palette to each paper and check both light and dark backgrounds.
+
+In [SpecGuardBench](../papers/specguard-bench/index.pmd), the construction diagram inspired plum for a written rule, amber for a witness input and graphite for the reference code. Teal checks and coral crosses show whether the judgment is correct. The result table, ECharts bars and D3 marks inherit the same [scene palette](../papers/specguard-bench/scenes/paper.ts).
+
 ## Decide what each click should reveal
 
 A first frame should already pose a question. Place a short explanation next to the relevant drawing. Keep related steps together, with enough evidence in the final frame to read it without narration.

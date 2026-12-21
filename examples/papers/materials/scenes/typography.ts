@@ -31,6 +31,6 @@ export default teach((_p, { txt, box, beat }) => {
         `${face(font,label(695,y,name,22,ink,510))}${txt(982,y,size+'%',22,blue,640,'end')}</g>`
     }).join('') +
     `<g class="rule">
-      ${label(8,378,'Color marks the focus.',23,blue,680)}
-      ${label(292,378,'Label it directly. Avoid vertical bars beside prose.',23,ink)}</g>`
+      ${label(8,378,'Choose colors from the paper.',23,blue,680)}
+      ${label(381,378,'Label each role. Avoid vertical bars beside prose.',23,ink)}</g>`
 })

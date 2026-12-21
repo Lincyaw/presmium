@@ -17,7 +17,19 @@
       "falseAlarmShare": 60,
       "repaired": 63,
       "persistent": 37,
-      "persistentMajority": false
+      "persistentMajority": false,
+      "lite": {
+        "base": 65,
+        "changed": 46,
+        "drop": 19,
+        "rejectBefore": 4,
+        "rejectAfter": 29
+      },
+      "retry": {
+        "stopped": 0,
+        "recovered": 0,
+        "score": 61.9
+      }
     },
     {
       "id": "terra",
@@ -36,7 +48,14 @@
       "falseAlarmShare": 44,
       "repaired": 54,
       "persistent": 46,
-      "persistentMajority": false
+      "persistentMajority": false,
+      "lite": {
+        "base": 67,
+        "changed": 39,
+        "drop": 28,
+        "rejectBefore": 2,
+        "rejectAfter": 27
+      }
     },
     {
       "id": "opus",
@@ -55,7 +74,19 @@
       "falseAlarmShare": 42,
       "repaired": 26,
       "persistent": 74,
-      "persistentMajority": true
+      "persistentMajority": true,
+      "lite": {
+        "base": 52,
+        "changed": 21,
+        "drop": 31,
+        "rejectBefore": 4,
+        "rejectAfter": 31
+      },
+      "retry": {
+        "stopped": 1,
+        "recovered": 0,
+        "score": 50.2
+      }
     },
     {
       "id": "sonnet",
@@ -74,7 +105,14 @@
       "falseAlarmShare": 42,
       "repaired": 16,
       "persistent": 84,
-      "persistentMajority": true
+      "persistentMajority": true,
+      "lite": {
+        "base": 46,
+        "changed": 16,
+        "drop": 30,
+        "rejectBefore": 3,
+        "rejectAfter": 33
+      }
     },
     {
       "id": "deepseek",
@@ -93,7 +131,19 @@
       "falseAlarmShare": 49,
       "repaired": 23,
       "persistent": 77,
-      "persistentMajority": true
+      "persistentMajority": true,
+      "lite": {
+        "base": 52,
+        "changed": 28,
+        "drop": 24,
+        "rejectBefore": 15,
+        "rejectAfter": 41
+      },
+      "retry": {
+        "stopped": 4,
+        "recovered": 1,
+        "score": 45.4
+      }
     },
     {
       "id": "glm",
@@ -112,7 +162,19 @@
       "falseAlarmShare": 42,
       "repaired": 48,
       "persistent": 52,
-      "persistentMajority": true
+      "persistentMajority": true,
+      "lite": {
+        "base": 68,
+        "changed": 39,
+        "drop": 29,
+        "rejectBefore": 0,
+        "rejectAfter": 12
+      },
+      "retry": {
+        "stopped": 28,
+        "recovered": 11,
+        "score": 66.7
+      }
     },
     {
       "id": "kimi",
@@ -131,7 +193,14 @@
       "falseAlarmShare": 66,
       "repaired": 29,
       "persistent": 71,
-      "persistentMajority": true
+      "persistentMajority": true,
+      "lite": {
+        "base": 56,
+        "changed": 25,
+        "drop": 31,
+        "rejectBefore": 3,
+        "rejectAfter": 31
+      }
     },
     {
       "id": "gemini",
@@ -150,7 +219,14 @@
       "falseAlarmShare": 34,
       "repaired": 40,
       "persistent": 60,
-      "persistentMajority": true
+      "persistentMajority": true,
+      "lite": {
+        "base": 47,
+        "changed": 19,
+        "drop": 28,
+        "rejectBefore": 3,
+        "rejectAfter": 18
+      }
     }
   ],
   "summary": {
