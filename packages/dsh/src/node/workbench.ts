@@ -1,7 +1,9 @@
 import { startupAssets, startupIndex } from './startup.ts'
 import { editorAssets } from './routes.ts'
-import type { DshContext, DshOtelScalar } from './dsh-types.ts'
-import type { OperationClient, OperationRecord, PresmiumTelemetry } from './telemetry.ts'
+import type { DshContext } from './dsh-types.ts'
+import { telemetryRoute } from './telemetry-operations.ts'
+import type { PresmiumTelemetry } from './telemetry-operations.ts'
+export { readOperations } from './telemetry-operations.ts'
 
 export const name = 'presmium-workbench'
 export const inject = ['presmium', 'connection', 'webServer', 'presmiumTelemetry']
@@ -17,34 +19,6 @@ export function brandIndex(html: string): string {
 
 interface WebServer {
   tapIndex(transform: (html: string) => string): () => void
-}
-
-const OPERATION = /^[a-z][a-z0-9.-]{0,63}$/
-const RECORDS = 500
-const ATTRIBUTES = 64
-const TEXT = 100_000
-
-const text = (value: unknown, limit: number): string | undefined => (typeof value === 'string' && value ? value.slice(0, limit) : undefined)
-
-/** The page's report of the author's operations, kept to names, times and scalar attributes of bounded size. */
-export function readOperations(body: unknown): { client: OperationClient, records: OperationRecord[] } | undefined {
-  if (!body || typeof body !== 'object') return undefined
-  const { client, records } = body as { client?: Record<string, unknown>, records?: unknown }
-  const id = text(client?.id, 64)
-  if (!id || !Array.isArray(records) || records.length > RECORDS) return undefined
-  const read: OperationRecord[] = []
-  for (const record of records as Record<string, unknown>[]) {
-    if (!record || typeof record.name !== 'string' || !OPERATION.test(record.name) || typeof record.time !== 'number' || typeof record.seq !== 'number') return undefined
-    const attributes: Record<string, DshOtelScalar> = {}
-    for (const [key, value] of Object.entries(record.attributes ?? {}).slice(0, ATTRIBUTES)) {
-      if (typeof value === 'string') attributes[key.slice(0, 128)] = value.slice(0, TEXT)
-      else if ((typeof value === 'number' && Number.isFinite(value)) || typeof value === 'boolean') attributes[key.slice(0, 128)] = value
-    }
-    read.push({ name: record.name, time: record.time, seq: record.seq, attributes })
-  }
-  const browser = text(client?.browser, 64)
-  const locale = text(client?.locale, 32)
-  return { client: { id, ...browser ? { browser } : {}, ...locale ? { locale } : {} }, records: read }
 }
 
 export function apply(ctx: DshContext & { webServer: WebServer, presmiumTelemetry: PresmiumTelemetry }): void {
@@ -69,19 +43,5 @@ export function apply(ctx: DshContext & { webServer: WebServer, presmiumTelemetr
       }
     },
   })
-  // The workbench's operations, for the operator's collector: the page learns whether to record them, then sends them in batches.
-  ctx.connection.fetch.register({
-    path: '/api/presmium/telemetry',
-    methods: ['GET', 'POST'],
-    requestBody: 'buffered',
-    async fetch(request) {
-      const telemetry = ctx.presmiumTelemetry
-      if (request.method === 'GET') return Response.json({ enabled: telemetry.enabled })
-      if (!telemetry.enabled) return new Response(null, { status: 204 })
-      const read = readOperations(await request.json().catch(() => null))
-      if (!read) return new Response('Invalid operations', { status: 400 })
-      telemetry.operations(read.client, read.records)
-      return new Response(null, { status: 204 })
-    },
-  })
+  ctx.connection.fetch.register(telemetryRoute(ctx.presmiumTelemetry))
 }

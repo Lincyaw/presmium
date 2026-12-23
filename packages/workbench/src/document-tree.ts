@@ -33,6 +33,7 @@ export class DocumentTreeActions {
   #unsubscribe?: () => void
   #toastSequence = 0
   #recentKey = RECENT_KEY
+  #rememberRecent?: (key: string, value: string) => void
 
   constructor(options: { client: WorkspaceClient, store: WorkbenchStore, open(dir: string, focus?: 'body'): Promise<void>, reveal(section: string, block?: string, query?: string): void }) {
     this.#client = options.client
@@ -43,8 +44,9 @@ export class DocumentTreeActions {
   }
 
   /** A shared desktop origin can serve different workspaces on successive launches. */
-  scopeRecent(workspaceId: string): void {
+  scopeRecent(workspaceId: string, remember?: (key: string, value: string) => void): void {
     this.#recentKey = `${RECENT_KEY}:${workspaceId}`
+    this.#rememberRecent = remember
     this.#store.set({ recentDocuments: readRecent(this.#recentKey) })
   }
 
@@ -166,7 +168,9 @@ export class DocumentTreeActions {
     if (!id) return
     const recent = [{ id, at: new Date().toISOString() }, ...(this.#store.state.recentDocuments ?? []).filter(entry => entry.id !== id)].slice(0, RECENT_LIMIT)
     this.#store.set({ recentDocuments: recent })
-    try { localStorage.setItem(this.#recentKey, JSON.stringify(recent)) } catch {}
+    const value = JSON.stringify(recent)
+    try { localStorage.setItem(this.#recentKey, value) } catch {}
+    this.#rememberRecent?.(this.#recentKey, value)
   }
 
   async operate(operation: TreeOperation): Promise<TreeOperationResult | undefined> {

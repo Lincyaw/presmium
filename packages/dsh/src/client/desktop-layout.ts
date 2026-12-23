@@ -1,6 +1,7 @@
 import { clamp, layoutSpec, SIDE_COLLAPSE, SIDE_MAX, SIDE_MIN, singlePaneWidth } from './layout.ts'
 import type { LayoutActions, LayoutState } from './layout.ts'
 import { createObservable } from './observable.ts'
+import { rememberPreference } from './desktop-profile.ts'
 
 export function readPreference(key: string): string | null {
   try { return localStorage.getItem(key) } catch { return null }
@@ -8,6 +9,7 @@ export function readPreference(key: string): string | null {
 
 export function writePreference(key: string, value: string): void {
   try { localStorage.setItem(key, value) } catch { /* A private webview can still edit. */ }
+  rememberPreference(key, value)
 }
 
 /** The layout spec mutates just two flat records. Publish an immutable snapshot after each action. */

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { FocusEvent, ReactNode } from 'react'
-import { documentBlockSection, IMPORT_COMMENT_AUTHOR, LOCAL_AUTHOR, documentAnchorOrder, isDocumentPlaceAnchor, randomUUID } from '@lincyaw/kernel'
+import { IMPORT_COMMENT_AUTHOR, LOCAL_AUTHOR, documentAnchorOrder, isDocumentPlaceAnchor, randomUUID } from '@lincyaw/kernel'
+import { commentTarget } from './comment-target.ts'
 import type { DocumentPlaceAnchor, PresmiumDocument } from '@lincyaw/kernel'
 import { CommentEditorSubmitExtension, CommentsExtension } from '@blocknote/core/comments'
 import { components } from '@blocknote/mantine'
@@ -50,18 +51,19 @@ function CommentRequest({ id, quote }: { id: string, quote?: string }) {
   const comment = thread?.comments.findLast(item => !item.deletedAt && item.content?.length)
   const text = fallbackText(comment?.content).trim()
   if (!anchor || !comment || !text) return null
-  const doc = context.store.document, block = isDocumentPlaceAnchor(anchor) ? anchor.blockId : anchor.from.blockId
-  const section = documentBlockSection(doc, block)
-  if (!section || !doc.sections[section]) return null
-  if (assistant) return <PmButton small variant="text" icon="sparkle" onClick={() => assistant.open(section)}>{assistant.label}</PmButton>
-  const stepId = isDocumentPlaceAnchor(anchor) ? anchor.stepId : undefined
-  const step = stepId ? doc.sections[section].stepOrder.indexOf(stepId) : -1
+  const doc = context.store.document, target = commentTarget(doc, anchor)
+  if (!target) return null
+  const { section, block, step } = target
+  const excerpt = quote?.slice(0, 2000)
+  if (assistant) return <PmButton small variant="text" icon="sparkle" onClick={() => assistant.open({
+    kind: 'comment', section, threadId: id, commentId: comment.id, quote: excerpt,
+  })}>{assistant.label}</PmButton>
   const author = comment.userId === IMPORT_COMMENT_AUTHOR ? IMPORT_MESSAGES[context.locale].commentAuthor
     : comment.userId === context.store.member?.id || comment.userId === LOCAL_AUTHOR.id || comment.userId === 'local-author'
       ? (comment.userId === context.store.member?.id && displayName(context.store.member)) || DOCUMENT_EDITOR_MESSAGES[context.locale].author : comment.userId
   return <PmButton small variant="text" icon="sparkle" disabled={busy} onClick={() => void workbench.askAboutComment(
     { author, section: doc.sections[section]!.title, text },
-    { id: comment.id, from: 'source', section, block, ...step >= 0 ? { step } : {}, ...quote ? { quote: quote.slice(0, 2000) } : {} },
+    { id: comment.id, from: 'source', section, block, step, quote: excerpt },
   )}>{t.askAboutComment}</PmButton>
 }
 

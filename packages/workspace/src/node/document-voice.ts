@@ -12,6 +12,7 @@ import type { MediaUploadsOwner } from './media-uploads.ts'
 export interface DocumentVoiceServices { speech?: SpeechService, voiceover?: { version: 1, preview: true }, voiceoverExecution?: VoiceoverExecution, findings?: Finding[] }
 export interface DocumentVoiceAuthoringOptions {
   editor: SourceEditor
+  baseline?: Promise<void>
   services(document: string, source: CanonicalSource): Promise<DocumentVoiceServices>
   /** Prepare the current compiled document only for operations that need voice targets and timing. */
   prepareExecution?(document: string, source: CanonicalSource, signal: AbortSignal): Promise<void>
@@ -20,7 +21,7 @@ export interface DocumentVoiceAuthoringOptions {
 }
 const same = (a: CanonicalSource, b: CanonicalSource) => a.documentId === b.documentId && a.version === b.version && a.fingerprint === b.fingerprint
 
-export function createDocumentVoiceAuthoring({ editor, services, prepareExecution, revision, uploads }: DocumentVoiceAuthoringOptions) {
+export function createDocumentVoiceAuthoring({ editor, baseline, services, prepareExecution, revision, uploads }: DocumentVoiceAuthoringOptions) {
   const pending = new Set<{ controller: AbortController, finished: Promise<unknown> }>()
   const owners = new Map<string, ReturnType<typeof createVoiceoverOwner>>()
   const clones = new Map<string, { document: string, member: string, request: string, prepared: PreparedVoiceClone }>()
@@ -199,7 +200,10 @@ export function createDocumentVoiceAuthoring({ editor, services, prepareExecutio
       const value = ownerOf(document, member).get(query)
       return { ...value, current: value.job ? isCurrent(document, member, value.job) : 'unknown' }
     },
-    start: (document, request, member, signal) => ownerOf(document, member).start(request, execution(document, member), signal),
+    async start(document, request, member, signal) {
+      await baseline
+      return ownerOf(document, member).start(request, execution(document, member), signal)
+    },
     checkStart: (document, request, member, signal) => ownerOf(document, member).checkStart(request, execution(document, member), signal),
     checkCancel: async (document, query, member) => ownerOf(document, member).checkCancel(query),
     checkPreview: async (document, request, member, signal) => {

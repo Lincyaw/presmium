@@ -72,7 +72,8 @@ export function apply(ctx: DshClientContext): void {
   syncDocumentContext(ctx, workbench)
   registerWorkbenchKeys(ctx, workbench)
   const assistant = registerAssistantSetup(ctx, workbench)
-  registerAgentRequests(ctx, workbench, assistant)
+  const materials = createObservable<{ documentId?: string } | undefined>(undefined)
+  const accept = registerAgentRequests(ctx, workbench, assistant, documentId => materials.set({ documentId }))
   registerModelSetup(ctx, workbench, assistant.refresh)
   ctx.effect(() => ctx.locale.subscribe(() => workbench.setLocale(workbenchLocale(ctx.locale.getLocale().active))), 'presmium: language')
   ctx.effect(() => ctx.theme.overrideTokens(CLIENT_ID, DSH_THEME_TOKENS), 'presmium: 书卷 tokens')
@@ -122,7 +123,7 @@ export function apply(ctx: DshClientContext): void {
       }, store }, rootLayoutFor({
         workbench,
         openSettings,
-        newChat, services: dockServices, assistant, latest,
+        newChat, services: dockServices, assistant, latest, materials,
         openDshWorkspace: id => uiWorkspace.then(service => service.openWorkspace(id, () => layout.preserveNextConversation())),
         dshWorkspaces,
         globalPanels,
@@ -163,5 +164,5 @@ export function apply(ctx: DshClientContext): void {
   registerSpeechSettings(ctx, workbench)
   ctx.inject(['layout'], inner => inner.effect(() => connectLaunchTarget(workbench,
     () => nativeLayout ? () => {} : restoreRootReturnPoint(workbench, reload.point),
-    () => showEditor(inner.layout), () => showAssistant()), 'presmium: launch target and root return point'))
+    () => showEditor(inner.layout), () => showAssistant(), undefined, accept), 'presmium: launch target and root return point'))
 }

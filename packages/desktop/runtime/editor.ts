@@ -8,6 +8,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { dirname, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import type { Studio } from '@lincyaw/studio/desktop'
+import { desktopProfile } from './profile.ts'
+import { recoverOrigins } from './legacy.ts'
 
 const runtime = dirname(process.argv[1]!)
 const root = realpathSync(process.argv[2]!)
@@ -51,15 +53,37 @@ const origin = `http://${authority}`
 const cookie = `pm_editor_${port}=${session}`
 const index = readFile(join(assets, 'index.html'), 'utf8').then(html => html
   .replace('__PM_WORKSPACE__', workspaceId)
-  .replace('<head>', `<head><script>if (location.search) history.replaceState(null,'','/'+location.hash)</script>`))
+  .replace('<head>', `<head><script>history.replaceState(null,'','/'+location.hash)</script>`))
 const studio = import('@lincyaw/studio/desktop')
-function connect() {
-  const service = studio.then(module => module.startEditorService(root, presmium, origin, lifetime.signal))
+const profile = desktopProfile(workspaceId, port)
+let recovery = profile.pending.size ? readFile(join(assets, 'recovery.js'), 'utf8')
+  .then(script => recoverOrigins(profile.pending, origin, script, root, workspaceId, profile.handle)).catch(() => undefined) : undefined
+function connect(after?: Promise<void>) {
+  const service = Promise.all([studio, after]).then(([module]) => module.startEditorService(root, presmium, origin, lifetime.signal))
   const gateway = Promise.all([service, import('@lincyaw/dsh/editor')]).then(([endpoint, module]) => module.editorGateway(endpoint))
-  return { service, gateway }
+  const history = gateway.then(async proxy => {
+    const res = await proxy.fetch(new Request(`${origin}/api/presmium/history/readiness`))
+    if (res.status === 404 && (await service).borrowed) return 'legacy'
+    if (res.status === 503) return 'failed'
+    return res.ok && (await res.json() as { ready?: boolean }).ready ? 'ready' : 'unavailable'
+  }).catch(() => 'unavailable')
+  return { service, gateway, history }
 }
 let connection = connect()
 let assistant: Promise<Studio> | undefined
+
+/** Keep the editor and its drafts alive while a failed, owned workspace is restarted. */
+function replaceWorkspace() {
+  const previous = connection
+  const drain = Promise.allSettled([
+    previous.gateway.then(proxy => proxy.close()),
+    previous.service.then(running => running.close()),
+    assistant?.then(running => running.close()),
+  ]).then(() => {})
+  assistant = undefined
+  connection = connect(drain)
+  followWorkspace(connection, false)
+}
 
 function openAssistant(): Promise<Studio> {
   if (assistant) return assistant
@@ -97,13 +121,21 @@ async function respond(req: IncomingMessage, res: ServerResponse): Promise<void>
   const path = req.url ?? ''
   if (req.headers.host !== authority || !path.startsWith('/') || path.startsWith('//')) return void res.writeHead(403).end()
   if (req.method === 'GET' && path === '/favicon.svg') return void res.writeHead(200, { 'content-type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg"/>')
-  // Commit the shell itself on the launch navigation. Its subrequests are now same-origin;
-  // a redirect here would lose the Strict cookie on cross-site launches from the WebView.
+  // Issue the Strict cookie only when the editor itself is committed, never on a migration redirect.
   const entering = req.method === 'GET' && path === `/?token=${launch}`
-  if (!entering && !admitted(req)) return void res.writeHead(403).end()
-  if (entering || (req.method === 'GET' && path === '/')) {
+  const returning = req.method === 'GET' && path.startsWith('/?resume=') && path === (await recovery)?.finish
+  if (entering && recovery && req.headers.accept?.includes('text/html')) {
+    const destination = (await recovery)?.start()
+    if (destination) return void res.writeHead(302, { location: destination }).end()
+  }
+  if (returning) {
+    (await recovery)?.close()
+    recovery = undefined
+  }
+  if (!entering && !returning && !admitted(req)) return void res.writeHead(403).end()
+  if (entering || returning || (req.method === 'GET' && path === '/')) {
     const html = await index
-    if (entering) res.setHeader('set-cookie', `${cookie}; HttpOnly; SameSite=Strict; Path=/`)
+    if (entering || returning) res.setHeader('set-cookie', `${cookie}; HttpOnly; SameSite=Strict; Path=/`)
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" }).end(html)
     return
   }
@@ -117,16 +149,34 @@ async function respond(req: IncomingMessage, res: ServerResponse): Promise<void>
   }
   if (!path.startsWith('/api/presmium/') || !['GET', 'POST'].includes(req.method!)) return void res.writeHead(404).end()
   if (req.method === 'POST' && req.headers.origin !== origin) return void res.writeHead(403).end()
+  const json = (data: unknown, status = 200) => { res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(data)) }
+  if (path === '/api/presmium/desktop-profile') {
+    if (req.method === 'GET') {
+      return json({ root, migrate: profile.pending.has(origin), incomplete: profile.pending.size > 0, preferences: profile.preferences() })
+    }
+    if (req.headers['content-type']?.split(';')[0] !== 'application/json') return void res.writeHead(415).end()
+    return json(await profile.handle(req))
+  }
+  if (path === '/api/presmium/history/readiness' || path === '/api/presmium/history/retry') {
+    const retry = path.endsWith('/retry')
+    if (req.method !== (retry ? 'POST' : 'GET')) return void res.writeHead(405).end()
+    if (retry) {
+      req.resume()
+      const current = connection
+      const [state, service] = await Promise.all([current.history, current.service.catch(() => undefined)])
+      if (connection === current && (state === 'failed' || state === 'unavailable')) {
+        if (service?.borrowed && state === 'failed') return json({ ready: false, shared: true }, 503)
+        replaceWorkspace()
+      }
+    }
+    const state = await connection.history
+    const ready = state === 'ready' || state === 'legacy'
+    return json({ ready }, ready ? 200 : 503)
+  }
   if (path === '/api/presmium/assistant') {
     if (req.method !== 'POST' || req.headers['content-type']?.split(';')[0] !== 'application/json') return void res.writeHead(405).end()
     req.resume()
-    const { url } = await openAssistant()
-    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ url }))
-    return
-  }
-  if (path === '/api/presmium/telemetry') {
-    res.writeHead(200, { 'content-type': 'application/json' }).end('{"enabled":false}')
-    return
+    return json({ url: (await openAssistant()).url })
   }
   const controller = new AbortController()
   res.once('close', () => controller.abort())
@@ -150,10 +200,11 @@ function stop(code = 0) {
   // On forced quit, exiting closes both watchdog pipes, including for a launch still in flight.
   setTimeout(() => process.exit(code), 6000).unref()
   void Promise.allSettled([
-    connection.gateway.then(({ events }) => events.close()),
+    recovery?.then(pages => pages?.close()),
+    connection.gateway.then(proxy => proxy.close()),
     assistant?.then(running => running.close()),
     connection.service.then(running => running.close()),
-  ]).then(() => process.exit(code))
+  ]).then(() => { profile.close(); process.exit(code) })
 }
 process.once('SIGTERM', () => stop())
 process.once('SIGINT', () => stop())
@@ -162,23 +213,18 @@ if (process.env.PRESMIUM_STUDIO_PARENT_PIPE === '1') {
   process.stdin.once('end', () => stop()).once('error', () => stop())
   process.stdin.resume()
 }
-async function followWorkspace() {
-  for (;;) {
-    const [, gateway, running] = await Promise.all([index, connection.gateway, connection.service])
+function followWorkspace(current: typeof connection, initial: boolean) {
+  void Promise.all([index, current.gateway, current.service]).then(async ([, , running]) => {
     console.log(`editor-ready ${Math.round(performance.now())}ms`)
     await running.ended
-    if (lifetime.signal.aborted || !running.borrowed) return
-    // A closing window may have owned the shared service. Re-elect under the same
-    // lease, reconnect event streams and never replay an in-flight write.
-    gateway.events.close()
-    await running.close()
-    if (lifetime.signal.aborted) return
-    connection = connect()
-  }
+    if (lifetime.signal.aborted || current !== connection) return
+    if (running.borrowed) replaceWorkspace()
+    else stop(1)
+  }).catch(error => {
+    if (lifetime.signal.aborted || current !== connection) return
+    console.error(`Editor startup failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+    if (initial) stop(1)
+  })
 }
-void followWorkspace().then(() => stop(1), error => {
-  if (lifetime.signal.aborted) return
-  console.error(`Editor startup failed: ${error instanceof Error ? error.message : 'unknown error'}`)
-  stop(1)
-})
+followWorkspace(connection, true)
 console.log(`studio  ${origin}/?token=${launch}`)

@@ -18,6 +18,7 @@ export function workspaceSubscriptions(ctx: { effect(start: () => () => void, la
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   const socket = new WebSocket(url.href, [], { startClosed: true, maxEnqueuedMessages: 0 })
   let closed = false
+  let connected = false
   let serial = 0
   const subscribe = (reader: Subscription) => {
     const id = String(++serial)
@@ -27,6 +28,8 @@ export function workspaceSubscriptions(ctx: { effect(start: () => () => void, la
   }
   const opened = () => {
     if (closed) return
+    if (connected) window.dispatchEvent(new Event('presmium:workspace-reconnected'))
+    connected = true
     ids.clear()
     for (const reader of readers) subscribe(reader)
   }

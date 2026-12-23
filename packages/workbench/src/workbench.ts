@@ -2,9 +2,11 @@ import { DocumentProduction } from './document-production.ts'
 import { DocumentEditing } from './document-editing.ts'
 import { isAgentChanging } from './workbench-state.ts'
 import type { CommentRequestContext, AgentAnswer, AgentDraft, AgentRequest, PlaybackKey, Pointer, PreviewSink, WebView, WorkbenchMode, WorkbenchState, WorkbenchStore } from './workbench-state.ts'
-import { documentFolderName, enableDocumentProduction, randomUUID, DOCUMENT_ENTRY } from '@lincyaw/kernel'
+import { documentBlockSection, documentFolderName, enableDocumentProduction, randomUUID, DOCUMENT_ENTRY } from '@lincyaw/kernel'
 import type { ProjectOperation, ProjectPlan, AuthoringWindowSnapshot, AuthoringWindowAction, AuthoringWindowRequest, AuthoringWindowRequestResult } from '@lincyaw/kernel'
 import { CommentDraftBank } from './document-editor/comment-drafts.ts'
+import { commentTarget } from './document-editor/comment-target.ts'
+import { fallbackText } from './document-editor/rich-text.ts'
 import { ComponentPropertyDrafts } from './component-property-drafts.ts'
 import type { ComponentPropertyDraft } from './component-property-drafts.ts'
 import { componentSource, reconcileComponentAction, sameComponentSource } from './component-properties.ts'
@@ -1479,15 +1481,52 @@ export class Workbench {
    * Opens the conversation with a request, for the author to describe and send, to add an animation at `place` of the
    * open document; the document's focus points the AI at the place's block. Nothing is inserted or sent.
    */
-  draftAnimation(place: DocumentInsertionPlace): boolean {
-    const document = this.#state.document, content = this.#state.authoring?.content, drafter = [...this.#drafters][0]
+  draftAnimation(place: DocumentInsertionPlace, unit?: string): boolean {
+    const document = this.#state.document, content = this.#state.authoring?.content
     const section = content?.sections[place.sectionId]
-    if (document === undefined || !content || !section || !drafter) return false
+    if (document === undefined || !content || !section || !this.#drafters.size) return false
+    if (unit) {
+      if (place.blocks.some(block => documentBlockSection(content, block) !== place.sectionId)) return false
+      this.#revealDraftTarget(place.sectionId, unit)
+    }
     const report = (block?: string): FocusReport => ({ id: 'insertion', from: this.#state.previewRenderer, section: place.sectionId, ...block ? { block } : {}, ...place.text ? { quote: place.text.slice(0, 2000) } : {} })
     const text = this.#messages.animationRequest(content.sectionOrder.indexOf(place.sectionId) + 1, section.title, place)
     const focus = [report(place.blocks[0])]
     void this.#focusFirst(document, [...place.blocks.map(block => [report(block)]), [report()], []])
-    const drafted = (attributes: Record<string, OperationValue>) => this.#record('agent.draft', { 'presmium.ask.kind': 'animation', 'presmium.ask.text': text, 'presmium.section': place.sectionId, 'presmium.block': place.blocks[0], ...attributes })
+    return this.#draft('animation', text, focus)
+  }
+
+  /** Re-read the published comment and its anchor; never treat a handoff as a request to send it. */
+  draftComment(section: string, threadId: string, commentId: string, quote?: string): boolean {
+    const content = this.#state.authoring?.content, thread = content?.comments?.[threadId]
+    if (!content || !thread?.anchor || thread.deletedAt || thread.resolved || !this.#drafters.size) return false
+    const comment = thread.comments.findLast(item => !item.deletedAt && item.content?.length)
+    const target = commentTarget(content, thread.anchor)
+    const text = fallbackText(comment?.content).trim()
+    if (!target || target.section !== section || comment?.id !== commentId || !text) return false
+    if (target.stepId) this.observeDocumentStep(section, target.stepId)
+    this.#revealDraftTarget(section, target.unit)
+    const focus: FocusReport[] = [{ id: commentId, from: 'source', section, block: target.block, step: target.step, quote }]
+    this.setFocus(focus)
+    return this.#draft('comments', this.#messages.commentsRequest([{ text, section: content.sections[section]!.title, quote }]), focus)
+  }
+
+  draftDiagnostics(instruction: string): boolean {
+    const { document, diagnostics, isDiagnosticsUnavailable } = this.#state
+    if (document === undefined || isDiagnosticsUnavailable || !diagnostics?.diagnostics.length
+      || diagnostics.diagnostics.some(item => item.document !== document)) return false
+    return this.#draft('repair', `${instruction}\n${JSON.stringify(diagnostics.diagnostics.slice(0, 20))}`, [])
+  }
+
+  #revealDraftTarget(section: string, unit: string): void {
+    this.#set({ position: { section, step: this.documentStepIndex(section), trail: [], view: 'document' },
+      documentPositionFailure: undefined, documentNavigation: { section, block: unit, request: randomUUID() } })
+  }
+
+  #draft(kind: 'animation' | 'comments' | 'repair', text: string, focus: FocusReport[]): boolean {
+    const document = this.#state.document, drafter = [...this.#drafters][0]
+    if (document === undefined || !drafter) return false
+    const drafted = (attributes: Record<string, OperationValue>) => this.#record('agent.draft', { 'presmium.ask.kind': kind, 'presmium.ask.text': text, 'presmium.section': focus[0]?.section, 'presmium.block': focus[0]?.block, ...attributes })
     this.#set({ askFailure: undefined })
     void (async () => drafter({ text, focus }))().then(() => drafted({ 'presmium.outcome': 'drafted' }), (error: unknown) => {
       drafted({ 'presmium.outcome': 'failed', 'presmium.error': errorMessage(error) })

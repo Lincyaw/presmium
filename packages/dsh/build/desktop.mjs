@@ -29,6 +29,10 @@ const [script, styles] = await Promise.all([
     ...common, entryPoints: ['src/client/desktop.css'], conditions: ['style'],
     loader: { '.woff2': 'file', '.woff': 'file', '.ttf': 'file' },
   }),
+  build({
+    ...common, entryPoints: ['src/client/desktop-recovery.ts'], platform: 'browser', format: 'iife',
+    entryNames: 'recovery',
+  }),
 ])
 
 const files = { ...script.metafile.outputs, ...styles.metafile.outputs }

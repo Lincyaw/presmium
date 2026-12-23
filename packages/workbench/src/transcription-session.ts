@@ -2,6 +2,7 @@ import { isRecord } from '@lincyaw/kernel'
 import type { DocumentTranscriptionRequest, TranscriptionTask } from '@lincyaw/kernel'
 import { WorkspaceServerError } from './workspace-client.ts'
 import type { WorkspaceClient } from './workspace-client.ts'
+import { storeLocalChange } from './document-draft-store.ts'
 
 export interface TranscriptionSessionState {
   request?: DocumentTranscriptionRequest
@@ -51,7 +52,7 @@ export class TranscriptionSession {
         this.#intent = this.#state.request?.intent ?? (value.task as { intent: string } | undefined)?.intent
         this.#taskId = (value.task as { id: string } | undefined)?.id
       }
-    } catch { this.#state = { ...this.#state, storageFailure: true }; try { localStorage.removeItem(this.#key) } catch { /* Storage remains unavailable. */ } }
+    } catch { this.#state = { ...this.#state, storageFailure: true }; try { storeLocalChange(this.#key, null) } catch { /* Storage remains unavailable. */ } }
   }
 
   getState = (): TranscriptionSessionState => this.#state
@@ -66,7 +67,7 @@ export class TranscriptionSession {
     this.#state = { ...this.#state, ...patch }
     if (persist) {
       try {
-        localStorage.setItem(this.#key, JSON.stringify({ documentId: this.#documentId, directory: this.#directory, request: this.#state.request, ...this.#taskId && this.#intent ? { task: { id: this.#taskId, intent: this.#intent } } : {}, cancelled: this.#state.cancelled }))
+        storeLocalChange(this.#key, JSON.stringify({ documentId: this.#documentId, directory: this.#directory, request: this.#state.request, ...this.#taskId && this.#intent ? { task: { id: this.#taskId, intent: this.#intent } } : {}, cancelled: this.#state.cancelled }))
         this.#state.storageFailure = false
       } catch { this.#state.storageFailure = true }
     }

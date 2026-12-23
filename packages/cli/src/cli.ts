@@ -273,6 +273,8 @@ async function runServeCommand(command: Command, bundled: string): Promise<numbe
   const stop = new AbortController(), quit = () => stop.abort()
   const idleHost = process.env.PRESMIUM_SERVICE_PARENT_PIPE === '1'
   const parentPipe = idleHost || process.env.PRESMIUM_SERVICE_PARENT_PIPE === 'studio'
+  const desktopHistoryRecovery = process.env.PRESMIUM_SERVICE_DESKTOP === '1' && parentPipe && !idleHost
+  delete process.env.PRESMIUM_SERVICE_DESKTOP
   delete process.env.PRESMIUM_SERVICE_PARENT_PIPE
   process.once('SIGINT', quit)
   process.once('SIGTERM', quit)
@@ -281,6 +283,7 @@ async function runServeCommand(command: Command, bundled: string): Promise<numbe
     const started = await serveWorkspace({
       dir: command.entry,
       waitForLease: parentPipe && !idleHost,
+      desktopHistoryRecovery,
       ...idleHost ? { idle: { ms: 300_000, stop: quit } } : {},
       listenAddress: command.listenAddress,
       port: command.port,

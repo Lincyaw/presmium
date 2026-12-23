@@ -28,7 +28,7 @@ import { DocumentOperations, documentsDiff } from './document-operations.ts'
 import type { DocumentsChange } from './document-operations.ts'
 import { RequestError } from './errors.ts'
 import { excludeDeltaboxState, Git } from './git.ts'
-import { captureLocalBaseline, clearStaleHistoryLock, startLocalHistory } from './local-history.ts'
+import { captureLocalBaseline, startLocalHistory } from './local-history.ts'
 import { createJobs, OUTPUTS_PATH } from './jobs.ts'
 import { DocumentLocks } from './locks.ts'
 import { AgentSessionReviews } from './review/agent-session-reviews.ts'
@@ -76,8 +76,10 @@ export interface ServeOptions {
   log?: Logger
   /** A launcher may reserve the shared workspace host before starting it. Released after close. */
   hostLease?: ServiceHostLease
-  /** A previous editor may still be draining history after it stopped advertising. */
+  /** Studio waits for a previous editor to drain, and observes startup history failures via history/readiness. */
   waitForLease?: boolean
+  /** A desktop editor can keep a failed service open for export and an explicit retry. */
+  desktopHistoryRecovery?: boolean
   signal?: AbortSignal
   /** A CLI host ends its process after a graceful upgrade; stdio relays remain separate. */
   onUpgrade?(version: string): void
@@ -175,18 +177,21 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
   const config = readWorkspaceConfig(options.dir)
   if (env.PRESMIUM_AGENT_CANDIDATE === '1') config.settings['presmium.assistant'] = { ...config.settings['presmium.assistant'], review: 'auto' }
   const { root } = config
-  if (clearStaleHistoryLock(root, env)) log.warn('removed the local history\'s index lock that an earlier service, ended in the middle of a git command, left behind')
   const excluded = await excludeDeltaboxState(root).catch((error: unknown) => { log.warn(`could not leave DeltaBox's state directories out of the project: ${errorMessage(error)}`); return [] })
   if (excluded.length) log.warn(`left ${excluded.join(', ')} out of the project in its git info/exclude: DeltaBox state an earlier service put in the workspace`)
   const stateDir = makeStateDir(root, env)
   const documentIndex = new DocumentIndex(config, stateDir)
-  const { git, ready: baseline } = startLocalHistory(root, env)
-  // Observe failure immediately, but retain the rejecting promise for all writers and history readers.
   let failure: Error | undefined
-  const settled = baseline.catch((error: unknown) => {
-    failure = new Error(`could not prepare local editing history: ${errorMessage(error)}`, { cause: error })
-    log.error(failure.message)
+  const { git, ready: baseline } = startLocalHistory(root, env, true, {
+    removedLock: () => log.warn('removed the local history\'s index lock that an earlier service, ended in the middle of a git command, left behind'),
+    failed(error) {
+      failure = new Error(`could not prepare local editing history: ${errorMessage(error)}`, { cause: error })
+      log.error(failure.message)
+      return new RequestError(503, 'history-unavailable')
+    },
   })
+  // Observe immediately. Only cleanup uses the settled promise; every writer retains the rejecting gate.
+  const settled = baseline.catch(() => {})
   const unhandled = (reason: unknown) => log.error(`an operation failed unexpectedly: ${errorMessage(reason)}`)
   process.on('unhandledRejection', unhandled)
   let stop: (() => Promise<void>) | undefined
@@ -201,9 +206,9 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
   try {
     await documentIndex.start()
     options.signal?.throwIfAborted()
-    if (failure) throw failure
+    if (failure && !options.desktopHistoryRecovery) throw failure
     const running = await startHost(options, { config, log, stateDir, documentIndex, historyGit: git, baseline, onClose: cleanup => { stop = cleanup } })
-    if (failure) throw failure
+    if (failure && !options.desktopHistoryRecovery) throw failure
     return { ...running, close }
   } catch (error) {
     await close()
@@ -559,7 +564,7 @@ async function startHost(options: ServeOptions, context: {
   serverServices = running.services
   mediaUploads = createMediaUploads({ editor, url: () => `${publicOrigin()}${basePath.replace(/\/$/, '')}` })
   voiceAuthoring = createDocumentVoiceAuthoring({
-    editor, uploads: mediaUploads, services: authoringServices,
+    editor, baseline, uploads: mediaUploads, services: authoringServices,
     async prepareExecution(document, source, signal) {
       signal.throwIfAborted()
       const session = compileSessionOf(document)
@@ -585,12 +590,13 @@ async function startHost(options: ServeOptions, context: {
     return readAuthoringDocument(editor, { document, member }).content.id
   })
   documentHistory = createDocumentHistory({ config, editor, locks, revisions: history?.revisions, reviewRequired: config.settings['presmium.assistant']?.review === 'required', changed: (before, after) => documentsChanged(documentsDiff(before, after)), reverted: (target, revision) => history?.agentSessionReviews.reverted(target, revision) })
-  transcriptions = createDocumentTranscriptions({ root, editor, services: authoringServices })
+  transcriptions = createDocumentTranscriptions({ root, editor, baseline, services: authoringServices })
   transcriptionAdoption = createTranscriptionAdoption({ documentEditor, transcriptions })
   audioAuthoring = createDocumentAudioAuthoring({ root, editor, uploads: mediaUploads, revisions: history?.revisions, services: authoringServices, reviewRequired: config.settings['presmium.assistant']?.review === 'required' })
   imageAuthoring = createDocumentImageAuthoring({ root, editor, uploads: mediaUploads, revisions: history?.revisions, reviewRequired: config.settings['presmium.assistant']?.review === 'required' })
   const mcpSettings = await createMcpSettings({ root, stateFile, server: running, command: env.PRESMIUM_COMMAND })
   const routeOptions = {
+      baseline,
       mcpSettings: mcpSettings.route,
       speechSettings: speechSettingsRoute(speechSettings),
       changesRoutes: workspaceChanges.routes,
@@ -652,7 +658,7 @@ async function startHost(options: ServeOptions, context: {
     [DOCUMENT_LOCKS, locks],
     [DOCUMENT_VOICE_TASKS, voiceAuthoring.service],
   ]
-  await history?.agentSessionReviews.recover(docs().map(doc => doc.dir))
+  await history?.agentSessionReviews.recover(docs().map(doc => doc.dir), options.waitForLease)
   options.signal?.throwIfAborted()
 
   // A picture right after a save shows what was saved: the document is compiled first when its file is newer.

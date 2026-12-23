@@ -31,7 +31,24 @@ export async function openLocalHistory(root: string, env: NodeJS.ProcessEnv = pr
 }
 
 /** Only the host synchronizes on reopen. Give it a gated handle while a separate, private handle builds the baseline. */
-export function startLocalHistory(root: string, env: NodeJS.ProcessEnv, synchronize = true): { git: Git, ready: Promise<void> } {
+export function startLocalHistory(root: string, env: NodeJS.ProcessEnv, synchronize = true, host?: {
+  removedLock(): void
+  failed(error: unknown): Error
+}): { git: Git, ready: Promise<void> } {
+  let prepared: ReturnType<typeof prepareHistory>
+  try {
+    if (host && clearStaleHistoryLock(root, env)) host.removedLock()
+    prepared = prepareHistory(root, env, synchronize)
+  } catch (error) {
+    if (!host) throw error
+    // Even unreadable history metadata must leave the host with a permanently gated handle.
+    prepared = { history: { directory: historyDirectory(root, env), top: root }, ready: Promise.reject(error) }
+  }
+  const ready = host ? prepared.ready.catch((error: unknown) => { throw host.failed(error) }) : prepared.ready
+  return { git: new Git(root, prepared.history, ready), ready }
+}
+
+function prepareHistory(root: string, env: NodeJS.ProcessEnv, synchronize: boolean) {
   const directory = historyDirectory(root, env)
   const existing = existsSync(join(directory, 'HEAD'))
   const project = !existing && Git.isRepository(root) ? new Git(root) : undefined
@@ -40,7 +57,7 @@ export function startLocalHistory(root: string, env: NodeJS.ProcessEnv, synchron
   const ready = existing
     ? synchronize ? captureLocalBaseline(new Git(root, history), ['.']) : Promise.resolve()
     : initializeHistory(root, env, directory, project)
-  return { git: new Git(root, history, ready), ready }
+  return { history, ready }
 }
 
 async function initializeHistory(root: string, env: NodeJS.ProcessEnv, directory: string, project?: Git): Promise<void> {

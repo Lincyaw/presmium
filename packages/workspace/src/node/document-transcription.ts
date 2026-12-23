@@ -14,6 +14,7 @@ export interface TranscriptionServices { audio?: ProductionAudioAuthoring, speec
 interface Options extends TranscriptionServices {
   root: string
   editor: SourceEditor
+  baseline?: Promise<void>
   /** Assemble Node services for this exact source without compiling scenes or executing passes. */
   services?(document: string, source: CanonicalSource): Promise<TranscriptionServices>
 }
@@ -75,7 +76,7 @@ async function writeJson(path: string, value: unknown, exclusive = false): Promi
 }
 
 /** Recognition is an immutable candidate. Only a later, separate authoring action may adopt it. */
-export function createDocumentTranscriptions({ root, editor, audio, speech, services }: Options): DocumentTranscriptions & { busy(): boolean, close(): Promise<void> } {
+export function createDocumentTranscriptions({ root, editor, baseline, audio, speech, services }: Options): DocumentTranscriptions & { busy(): boolean, close(): Promise<void> } {
   const active = new Map<string, Active>()
   const admitting = new Map<string, { document: string, documentId: string, member: string, intent: string, controller: AbortController, finished: Promise<void> }>()
   let closed = false
@@ -323,6 +324,8 @@ export function createDocumentTranscriptions({ root, editor, audio, speech, serv
       return { intent: entry.record.intent, state: task?.state ?? 'cancelled', ...task ? { task: await present(document, member, task) } : {} }
     },
     async start(document, request, member, signal) {
+      // Task journals live beside the document and bypass the source editor.
+      await baseline
       const admitted = await admission(document, request, member, signal)
       if (admitted.previous) return present(document, member, admitted.previous)
       const { current, id, payload, input, engine } = admitted
@@ -378,6 +381,7 @@ export function createDocumentTranscriptions({ root, editor, audio, speech, serv
       return candidate
     },
     async cancel(document, query, member) {
+      await baseline
       const id = resolveId(document, member, query)
       const pending = admitting.get(id)
       pending?.controller.abort()

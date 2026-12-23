@@ -91,7 +91,8 @@ export function createWorkspaceChanges(options: { config: WorkspaceConfig, edito
           validateDocumentSource(file.path, text)
         }
       }
-      if (action === 'commit') captured = await revisions.freezeCommit(captured)
+      // Freezing already writes blobs to the project, before the later confirmed transaction.
+      if (action === 'commit') captured = await revisions.transaction(() => revisions.freezeCommit(captured))
       let pending: Promise<WorkspaceChangesResult> | undefined
       return { paths: Object.freeze([...paths]), change: signal => pending ??= bounded(async () => {
         signal?.throwIfAborted(); check()

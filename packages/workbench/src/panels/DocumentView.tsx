@@ -315,7 +315,7 @@ function BlankPageActions({ onSelect, onWrite, disabled }: { onSelect(): void, o
     }}>{tt.insertContent}</PmButton>
     {workbench.client.addDocumentMaterials && (assistant || canAsk || readiness) && <PmButton small variant="text" icon="sparkle"
       disabled={disabled || (!assistant && !canAsk && readiness !== 'missing')} title={assistant?.hint}
-      onClick={() => assistant ? assistant.open() : readiness === 'missing' ? workbench.openAgentSetup() : onWrite(blankId)}>{tt.startWriting}</PmButton>}
+      onClick={() => assistant ? assistant.open({ kind: 'materials', documentId: blankId }) : readiness === 'missing' ? workbench.openAgentSetup() : onWrite(blankId)}>{tt.startWriting}</PmButton>}
   </>}>{tt.emptyOutlineHint}</PmEmpty>
 }
 
@@ -602,7 +602,7 @@ function ProblemsStatus() {
   const repairing = useWorkbenchState(state => state.isRepairingDiagnostics)
   const [open, setOpen] = useState(false)
   if (workbench.client.capabilities?.diagnostics === 'none' || (problems.length === 0 && !open)) return null
-  const repair = assistant ? <PmButton small variant="primary" icon="sparkle" onClick={() => assistant.open()}>{assistant.label}</PmButton>
+  const repair = assistant ? <PmButton small variant="primary" icon="sparkle" onClick={() => assistant.open({ kind: 'repair' })}>{assistant.label}</PmButton>
     : canRepair && <PmButton small variant="primary" icon="sparkle" disabled={repairing} onClick={() => void workbench.requestRepairDiagnostics()}>{repairing ? t.fixing : t.fixWithAi}</PmButton>
   return (
     <span className="pmw-statusbar__item pmw-statusbar__problems">

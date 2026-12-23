@@ -1,8 +1,11 @@
 import { selectedDocument } from '@lincyaw/workbench'
 import type { AgentAnswer, Workbench } from '@lincyaw/workbench'
 import type { AssistantSetup } from './assistant-setup.tsx'
+import type { AssistantHandoff } from './assistant-handoff.ts'
 import { mainViewAgentSession, postDocumentContext } from './document-context.ts'
 import { CLIENT_MESSAGES } from './messages.ts'
+import { createObservable } from './observable.ts'
+import { isSamePath } from './paths.ts'
 
 /**
  * Lets the workbench hand requests to the main view's agent session: the author's "Rewrite with AI" and comments, and
@@ -13,7 +16,8 @@ import { CLIENT_MESSAGES } from './messages.ts'
  * Drafts (the slash menu's animation request) go into the session's composer instead, for the author to finish and
  * send. Without a model the composer's takeover shows over the draft, which waits beneath it.
  */
-export function registerAgentRequests(ctx: DshClientContext, workbench: Workbench, setup: AssistantSetup): void {
+export function registerAgentRequests(ctx: DshClientContext, workbench: Workbench, setup: AssistantSetup, openMaterials: (documentId?: string) => void) {
+  const composer = createObservable<{ cwd?: string, input: DshSessionInput } | undefined>(undefined)
   // The workbench offers what only the AI can do (writing a document from source material) by the model's readiness.
   ctx.effect(() => {
     const tell = () => workbench.setAgentReadiness(setup.readiness.getSnapshot(), setup.openModels)
@@ -78,9 +82,10 @@ export function registerAgentRequests(ctx: DshClientContext, workbench: Workbenc
     const update = () => {
       const row = mainViewAgentSession(inner.sessions.list.getSnapshot().byId)
       const binding = row && inner.sessions.binding(row.id)
-      if (binding === active) return
+      if (binding === active && row?.cwd === composer.getSnapshot()?.cwd) return
       offDrafts?.()
       offDrafts = undefined
+      composer.set(undefined)
       active = binding
       if (!row || !binding) return
       // Whatever the author wrote stays above the draft; a draft put here and not changed since is replaced by the next.
@@ -110,9 +115,45 @@ export function registerAgentRequests(ctx: DshClientContext, workbench: Workbenc
           })
         })
       })
+      composer.set({ cwd: row.cwd, input: inner.conversation.input.for(binding.ctx) })
     }
     const off = inner.sessions.list.subscribe(update)
     update()
-    return () => { off(); offDrafts?.() }
+    return () => { off(); offDrafts?.(); composer.set(undefined) }
   }, 'presmium: put the author\'s drafts in the current session\'s composer'))
+
+  // The document and the retained Harness session arrive independently. Only the workspace's own
+  // plain composer may take this intent, and user navigation cancels it even while Harness is starting.
+  return (handoff: AssistantHandoff, signal: AbortSignal) => new Promise<void>(resolve => {
+    const { intent, root, version, fingerprint } = handoff
+    const finish = () => {
+      offComposer(); offWorkbench()
+      signal.removeEventListener('abort', finish)
+      resolve()
+    }
+    const adopt = () => {
+      const { authoring: source, document, agentReadiness, canAskAgent, diagnostics, isDiagnosticsUnavailable } = workbench.state
+      if (signal.aborted || (version === undefined ? document !== undefined : !source?.content
+        || source.identity !== JSON.stringify([root, source.content.id]) || source.version !== version || source.fingerprint !== fingerprint
+        || source.loading || source.dirty || source.saving || source.error || source.restored || source.recovering || source.composing)) return finish()
+      const ready = composer.getSnapshot()
+      if (!ready?.cwd || !isSamePath(ready.cwd, root)) return
+      if (intent.kind === 'materials' && (!canAskAgent || !agentReadiness || agentReadiness === 'unknown')) return
+      if (intent.kind === 'repair' && !diagnostics && !isDiagnosticsUnavailable) return
+      finish()
+      if (ready.input.state.getSnapshot().phase !== 'plain') return
+      switch (intent.kind) {
+        case 'animation': workbench.draftAnimation(intent.place, intent.unit); break
+        case 'comment': workbench.draftComment(intent.section, intent.threadId, intent.commentId, intent.quote); break
+        case 'repair': workbench.draftDiagnostics(CLIENT_MESSAGES[workbench.state.locale].repairRequest); break
+        case 'materials':
+          if (agentReadiness === 'missing') setup.openModels()
+          else if (workbench.client.addDocumentMaterials && !workbench.client.capabilities?.readOnly) openMaterials(intent.documentId)
+          break
+      }
+    }
+    const offComposer = composer.subscribe(adopt), offWorkbench = workbench.subscribe(adopt)
+    signal.addEventListener('abort', finish, { once: true })
+    adopt()
+  })
 }

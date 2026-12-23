@@ -6,38 +6,58 @@ import type { IndexEntry } from './document-index.ts'
 export interface FileState { stamp: string, entry?: IndexEntry, head?: unknown }
 
 // Private to the workspace's serve state directory. Bump the format when the derived fields change.
-const FORMAT = `index-1:${SERVICE_VERSION}\n`
+const FORMAT = `index-2:${SERVICE_VERSION}\n`
 const MAX_BYTES = 64 << 20
+// The last two SHA-256 digests cover omitted keys, then the entire snapshot including that digest.
+const TRAILER_BYTES = 64
 const key = (path: string, stamp: string) => `${stamp}:${JSON.stringify(path)}`
 
+export interface IndexCache {
+  entries: Map<string, Buffer>
+  omitted: Buffer
+  misses: string[]
+}
+
+function fingerprint(keys: string[]): Buffer {
+  const hash = createHash('sha256')
+  // A live index can acquire files in a different order from the next discovery.
+  for (const id of keys.sort()) hash.update(id).update('\n')
+  return hash.digest()
+}
+
+/** Leftover entries were deleted, replaced or invalid. A known omission needs parsing, but not another save. */
+export function cacheChanged(cache: IndexCache): boolean {
+  return cache.entries.size > 0 || !fingerprint(cache.misses).equals(cache.omitted)
+}
+
 /** Keep the encoded lines until discovery tells us which ones are still useful. Never discover a path from the cache. */
-export async function loadIndexCache(file: string): Promise<Map<string, Buffer>> {
+export async function loadIndexCache(file: string): Promise<IndexCache | undefined> {
   try {
     const info = await stat(file)
-    if (!info.isFile() || info.size > MAX_BYTES || info.size < FORMAT.length + 32) return new Map()
+    if (!info.isFile() || info.size > MAX_BYTES || info.size < FORMAT.length + TRAILER_BYTES) return
     const bytes = await readFile(file)
-    const data = bytes.subarray(0, -32)
-    if (data.toString('utf8', 0, FORMAT.length) !== FORMAT || !createHash('sha256').update(data).digest().equals(bytes.subarray(-32))) return new Map()
+    const data = bytes.subarray(0, -TRAILER_BYTES)
+    if (bytes.length !== info.size || data.toString('utf8', 0, FORMAT.length) !== FORMAT || !createHash('sha256').update(bytes.subarray(0, -32)).digest().equals(bytes.subarray(-32))) return
     const entries = new Map<string, Buffer>()
     for (let at = FORMAT.length; at < data.length;) {
       const tab = data.indexOf(9, at), end = data.indexOf(10, at)
-      if (tab < at || end <= tab) return new Map()
+      if (tab < at || end <= tab) return
       entries.set(data.toString('utf8', at, tab), data.subarray(tab + 1, end))
       at = end + 1
     }
-    return entries
-  } catch { return new Map() }
+    return { entries, omitted: bytes.subarray(-TRAILER_BYTES, -32), misses: [] }
+  } catch { return undefined }
 }
 
-export function cachedFile(cache: Map<string, Buffer>, path: string, stamp: string, dir: string): FileState | undefined {
+export function cachedFile(cache: IndexCache, path: string, stamp: string, dir: string): FileState | undefined {
   const id = key(path, stamp)
-  const bytes = cache.get(id)
-  if (!bytes) return undefined
+  const bytes = cache.entries.get(id)
+  if (!bytes) { cache.misses.push(id); return undefined }
   try {
     const { entry, head } = JSON.parse(bytes.toString('utf8'))
     if (entry.dir !== dir || entry.id !== head.id || typeof entry.title !== 'string') return undefined
     const restored = { ...entry, pages: new Map(entry.pages), blocks: new Map(entry.blocks), pageExcerpts: new Map(entry.pageExcerpts) }
-    cache.delete(id)
+    cache.entries.delete(id)
     return { stamp, head, entry: restored }
   } catch { return undefined }
 }
@@ -45,14 +65,24 @@ export function cachedFile(cache: Map<string, Buffer>, path: string, stamp: stri
 /** Stream the snapshot in batches, without holding a second copy of the whole index in memory. */
 async function* encode(files: ReadonlyMap<string, FileState>) {
   const hash = createHash('sha256').update(FORMAT)
-  let bytes = 32 + FORMAT.length, batch = 0
+  let bytes = TRAILER_BYTES + FORMAT.length, batch = 0
+  const omitted: string[] = []
   const chunks: Buffer[] = []
   yield Buffer.from(FORMAT)
   for (const [path, { entry, head, stamp }] of files) {
-    if (!entry || !head) continue
+    const id = key(path, stamp)
+    if (!entry || !head) { omitted.push(id); continue }
     const value = { head, entry: { ...entry, pages: [...entry.pages], blocks: [...entry.blocks], pageExcerpts: [...entry.pageExcerpts] } }
-    const line = Buffer.from(`${key(path, stamp)}\t${JSON.stringify(value)}\n`)
-    if (bytes + line.length > MAX_BYTES) continue
+    let text: string
+    try { text = `${id}\t${JSON.stringify(value)}\n` }
+    catch (error) {
+      // A single entry can exceed even V8's string length limit.
+      if (!(error instanceof RangeError)) throw error
+      omitted.push(id)
+      continue
+    }
+    if (bytes + Buffer.byteLength(text) > MAX_BYTES) { omitted.push(id); continue }
+    const line = Buffer.from(text)
     bytes += line.length
     chunks.push(line)
     hash.update(line)
@@ -63,7 +93,8 @@ async function* encode(files: ReadonlyMap<string, FileState>) {
       batch = 0
     }
   }
-  yield Buffer.concat([...chunks, hash.digest()])
+  const skipped = fingerprint(omitted)
+  yield Buffer.concat([...chunks, skipped, hash.update(skipped).digest()])
 }
 
 /** An interrupted write leaves the previous snapshot intact. */

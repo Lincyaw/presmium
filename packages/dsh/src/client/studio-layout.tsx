@@ -1,5 +1,5 @@
 import { Modal } from '@deepseek-ai/dsh-client-ui-primitives'
-import { PmIconButton, WorkbenchApprovals, WorkbenchProvider } from '@lincyaw/workbench'
+import { MaterialsDialog, PmIconButton, WorkbenchApprovals, WorkbenchProvider } from '@lincyaw/workbench'
 import type { Workbench } from '@lincyaw/workbench'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
@@ -10,7 +10,7 @@ import { useClientMessages } from './messages.ts'
 import { isSamePath } from './paths.ts'
 import { RootLayout } from './RootLayout.tsx'
 import { WorkbenchRuntimeBoundary } from './runtime-diagnostics.tsx'
-import { openMcpSettings, openModelSettings, openSpeechSettings } from './settings-opener.ts'
+import { openMcpSettings, openSpeechSettings } from './settings-opener.ts'
 
 interface RootSlotProps {
   useStore: DshSelectorHook<LayoutState>
@@ -25,6 +25,7 @@ export interface RootLayoutOptions {
   assistant: import('./assistant-setup.tsx').AssistantSetup
   latest: DshObservable<import('./agent-turn.ts').DockTurn | null>
   services: DshObservable<DshClientContext | undefined>
+  materials: DshObservable<{ documentId?: string } | undefined> & { set(value: undefined): void }
   newChat(): Promise<void>
   openSettings(): void
   openDshWorkspace(id: string): Promise<void>
@@ -55,7 +56,7 @@ function useOpenStartupWorkspace({ workbench, dshWorkspaces, openDshWorkspace }:
   }, [root, workspaceId, openDshWorkspace, session?.id, session?.cwd])
 }
 
-const sections: Record<string, () => boolean> = { 'presmium-models': openModelSettings, 'presmium-speech': openSpeechSettings, 'presmium-mcp': openMcpSettings }
+const sections: Record<string, () => boolean> = { 'presmium-speech': openSpeechSettings, 'presmium-mcp': openMcpSettings }
 
 /** Only Studio owns Harness slots, session subscriptions and its modal stack. */
 export function rootLayoutFor(options: RootLayoutOptions) {
@@ -65,14 +66,18 @@ export function rootLayoutFor(options: RootLayoutOptions) {
     const activePanel = usePanelInfo(panel => panel.activePanelId)
     const t = useClientMessages(workbench)
     const session = useSessions(state => mainViewAgentSession(state.byId))
+    const writing = useSyncExternalStore(options.materials.subscribe, options.materials.getSnapshot)
     useOpenStartupWorkspace(options, session)
     const panels = useSyncExternalStore(globalPanels.subscribe, globalPanels.getSnapshot)
     const more = panels.map(({ options }) => ({ id: options.id!, label: typeof options.label === 'function' ? options.label() : options.label ?? options.id! }))
     const panelLabel = more.find(item => item.id === activePanel)?.label
     const closePanel = () => actions.selectPanel(null)
     const panel = activePanel !== null ? renderSlot('main', {}, { entryKey: activePanel }) : null
-    return <RootLayout workbench={workbench} info={info} actions={actions} openSettings={openSettings}
+    return <>
+      {writing && <MaterialsDialog documentId={writing.documentId} onClose={() => options.materials.set(undefined)} />}
+      <RootLayout workbench={workbench} info={info} actions={actions} openSettings={openSettings}
       openSection={id => {
+        if (id === 'presmium-models') return assistant.openModels()
         const section = sections[id]
         if (section) { if (!section()) openSettings() }
         else actions.selectPanel(id)
@@ -87,6 +92,7 @@ export function rootLayoutFor(options: RootLayoutOptions) {
           </div>
         </Modal>,
       }} />
+    </>
   }
   return function PresmiumRootLayout(props: RootSlotProps) {
     return <WorkbenchProvider workbench={workbench} dialogActions={<WorkbenchApprovals />}>

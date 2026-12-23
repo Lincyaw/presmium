@@ -179,10 +179,14 @@ export interface LaunchedWorkspaceServer {
 }
 
 /** Starts `presmium serve <dir> --port <port, default 0: a free one> [args]` with `launchNode`, in `workspaceServerEnv`. */
-export function launchWorkspaceServer(options: { presmium: string, dir: string, serviceToken: string, mcpToken?: string, port?: number, args?: string[], env?: NodeJS.ProcessEnv, onOutput?(text: string): void }): LaunchedWorkspaceServer {
+export function launchWorkspaceServer(options: { presmium: string, dir: string, serviceToken: string, mcpToken?: string, port?: number, args?: string[], env?: NodeJS.ProcessEnv, desktopHistoryRecovery?: boolean, onOutput?(text: string): void }): LaunchedWorkspaceServer {
   const server = launchNode('presmium serve', [options.presmium, 'serve', options.dir, '--port', String(options.port ?? 0), ...options.args ?? []], {
     cwd: options.dir,
-    env: { ...workspaceServerEnv(options.env ?? process.env, options.serviceToken), PRESMIUM_SERVICE_PARENT_PIPE: 'studio', ...options.mcpToken ? { PRESMIUM_MCP_TOKEN: options.mcpToken } : {} },
+    env: {
+      ...workspaceServerEnv(options.env ?? process.env, options.serviceToken), PRESMIUM_SERVICE_PARENT_PIPE: 'studio',
+      ...options.desktopHistoryRecovery ? { PRESMIUM_SERVICE_DESKTOP: '1' } : {},
+      ...options.mcpToken ? { PRESMIUM_MCP_TOKEN: options.mcpToken } : {},
+    },
     ...options.onOutput ? { onOutput: options.onOutput } : {},
   })
   const ready = (async () => {

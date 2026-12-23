@@ -1,6 +1,7 @@
-import type { Workbench } from '@lincyaw/workbench'
+import type { AssistantIntent, Workbench } from '@lincyaw/workbench'
+import { offerAssistant, type AssistantHandoff } from './assistant-handoff.ts'
 import { DESKTOP_MESSAGES } from './desktop-messages.ts'
-import { assistantFragment } from './launch-target.ts'
+import { assistantFragment, MODELS_FRAGMENT } from './launch-target.ts'
 import { CLIENT_MESSAGES } from './messages.ts'
 
 /** No token is persisted, logged or put in the editor's own address/history. */
@@ -21,8 +22,11 @@ async function startStudio(signal: AbortSignal): Promise<URL> {
 /** Must run directly inside the click/key handler, before any asynchronous save or host request. */
 export function desktopAssistant(workbench: Workbench) {
   let pending: Window | undefined
-  return async function open(section?: string) {
+  return async function open(intent?: AssistantIntent) {
     const { locale, isDark, authoring, document: directory } = workbench.state
+    const navigation = workbench.documentNavigationVersion
+    const sameDocument = () => workbench.documentNavigationVersion === navigation
+      && workbench.state.document === directory && workbench.state.authoring?.identity === authoring?.identity
     const t = DESKTOP_MESSAGES[locale], client = CLIENT_MESSAGES[locale]
     let popup: Window | null = null
     let navigated = false
@@ -54,29 +58,49 @@ export function desktopAssistant(workbench: Workbench) {
 
       // A handoff opens the saved source in another client; never submit local drafts or leave this page.
       message = t.saveFirst
-      if (directory !== undefined) {
+      if (intent?.kind !== 'models' && directory !== undefined) {
         if (!authoring?.identity || authoring.loading || authoring.restored || authoring.error || authoring.composing) throw new Error('source-unavailable')
         if (authoring.dirty || authoring.saving) await workbench.flushPendingEdits(controller.signal)
       }
-      const current = () => workbench.state.document === directory && workbench.state.authoring?.identity === authoring?.identity
+      if (!sameDocument()) throw new Error('source-changed')
+      const saved = workbench.state.authoring
+      const current = () => {
+        if (intent?.kind === 'models') return true
+        const source = workbench.state.authoring
+        return sameDocument() && (directory === undefined || Boolean(source?.content && source.version && source.version === saved?.version
+          && source.fingerprint === saved.fingerprint && !source.loading && !source.dirty && !source.saving
+          && !source.recovering && !source.error && !source.restored && !source.composing))
+      }
+      const section = intent?.kind === 'animation' ? intent.place.sectionId : intent?.kind === 'comment' ? intent.section : undefined
+      const address = assistantFragment(workbench, section)
+      let handoff: AssistantHandoff | undefined
+      if (intent && intent.kind !== 'models') {
+        const { root } = await workbench.client.readWorkbenchInfo()
+        if (!root || directory !== undefined && saved?.identity !== JSON.stringify([root, saved?.content?.id])) throw new Error('source-changed')
+        // On narrow screens Home may be visible with an older document still retained behind it.
+        if (intent.kind === 'materials' && !intent.documentId) handoff = { root, address: '#presmium?assistant=1', intent }
+        else if (saved?.version && saved.fingerprint && directory !== undefined) {
+          handoff = { root, address, version: saved.version, fingerprint: saved.fingerprint, intent }
+        } else throw new Error('source-unavailable')
+      }
       if (!current()) throw new Error('source-changed')
-      const fragment = assistantFragment(workbench, section)
       message = t.failed
       const studio = await startStudio(controller.signal)
-      if (popup.closed || !current()) return
-      const source = workbench.state.authoring
-      if (source?.dirty || source?.saving || source?.error || source?.restored || source?.composing) {
+      if (popup.closed || !sameDocument()) return
+      if (!current()) {
         message = t.saveFirst
         throw new Error('source-changed')
       }
       controller.signal.throwIfAborted()
-      studio.hash = fragment
+      const id = handoff && crypto.randomUUID()
+      studio.hash = id ? `#presmium?assistant=1&handoff=${id}` : intent?.kind === 'models' ? MODELS_FRAGMENT : address
       popup.removeEventListener('pagehide', cancel)
       popup.location.replace(studio.href)
       navigated = true
+      if (handoff && id) await offerAssistant(popup, studio.origin, id, handoff, current, controller.signal)
     } catch {
       if (!popup?.closed) workbench.tree.toast(message, 'danger', {
-        label: client.contextRetry, run: () => void open(workbench.state.authoring?.identity === authoring?.identity ? section : undefined),
+        label: client.contextRetry, run: () => void open(sameDocument() && workbench.state.authoring?.content === authoring?.content ? intent : undefined),
       })
     } finally {
       window.clearTimeout(timer)

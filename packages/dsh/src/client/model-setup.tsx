@@ -5,6 +5,7 @@ import { MODEL_SETTINGS } from './contract.ts'
 import { CLIENT_MESSAGES, useClientMessages } from './messages.ts'
 import type { ClientMessages } from './messages.ts'
 import { mainViewAgentSession } from './document-context.ts'
+import { setModelsAvailable } from './settings-opener.ts'
 import { MODEL_PROVIDERS, MODEL_SETUP_PATHS } from '../model-providers.ts'
 import type { ModelProviderId, ModelProviderState, ModelSetupAnswer, ModelSetupFailure, ModelSetupRequest, ModelTestAnswer } from '../model-providers.ts'
 
@@ -275,7 +276,9 @@ export function registerModelSetup(ctx: DshClientContext, workbench: Workbench, 
       const session = mainViewAgentSession(inner.sessions.list.getSnapshot().byId)
       if (session) void inner.remote.session.selectModel({ sessionId: session.id, ...selection }).catch(() => {})
     }
-    return inner.slots.register({ name: 'settings.section', id: MODEL_SETTINGS.section, order: 10, label: () => CLIENT_MESSAGES[workbench.state.locale].modelSetup.title },
+    const unregister = inner.slots.register({ name: 'settings.section', id: MODEL_SETTINGS.section, order: 10, label: () => CLIENT_MESSAGES[workbench.state.locale].modelSetup.title },
       () => <ModelSetupPanel workbench={workbench} selectModel={selectModel} />)
+    setModelsAvailable(true)
+    return () => { setModelsAvailable(false); unregister() }
   }), 'presmium: the author\'s Models page'))
 }

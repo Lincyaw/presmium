@@ -69,7 +69,7 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
         </PmCard></li>
         {canWrite && <li><PmCard variant="interactive" className="pm-ui-card--action">
           <span className="pm-ui-card__icon"><PmIcon name="sparkle" /></span>
-          <button type="button" className="pm-ui-card__cover" disabled={busy || writePending} aria-busy={writePending || undefined} onClick={() => assistant ? assistant.open() : needsModel ? workbench.openAgentSetup() : setWriting(true)}>{tt.fromMaterials}</button>
+          <button type="button" className="pm-ui-card__cover" disabled={busy || writePending} aria-busy={writePending || undefined} onClick={() => assistant ? assistant.open({ kind: 'materials' }) : needsModel ? workbench.openAgentSetup() : setWriting(true)}>{tt.fromMaterials}</button>
           <p className="pm-ui-card__hint">{assistant?.hint ?? (needsModel ? tt.fromMaterialsNeedsModel : tt.fromMaterialsHint)}</p>
         </PmCard></li>}
         {canImport && <li><PmCard variant="interactive" className="pm-ui-card--action">

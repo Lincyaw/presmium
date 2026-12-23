@@ -47,6 +47,8 @@ export interface WorkspaceRoutesOptions {
   editor: SourceEditor
   documentEditor: DocumentEditor
   locks: DocumentLocks
+  /** The same startup gate used by local history and all workspace writers. */
+  baseline?: Promise<void>
   revisions?: Revisions
   projectRevisions?: Revisions
   operations?: DocumentOperations
@@ -99,7 +101,7 @@ export function workspaceRoutes(options: WorkspaceRoutesOptions): ServerContribu
   const scopeOf = (ctx: RequestContext) => editor.scope(ctx.document)
   const changes = options.changesRoutes ?? createWorkspaceChanges({ config, editor, locks, revisions, changed: options.documentsChanged }).routes
   const ownedHistory = options.historyRoutes ? undefined : createDocumentHistory({ config, editor, locks, revisions, changed: (before, after) => options.documentsChanged(documentsDiff(before, after)), reverted: (target, revision) => reviews?.reverted(target, revision) })
-  const ownedTranscriptions = options.transcriptions ? undefined : createDocumentTranscriptions({ root: config.root, editor, audio: options.audio, speech: options.speech })
+  const ownedTranscriptions = options.transcriptions ? undefined : createDocumentTranscriptions({ root: config.root, editor, baseline: options.baseline, audio: options.audio, speech: options.speech })
   const transcriptions = options.transcriptions ?? ownedTranscriptions!
   const ownedAudio = options.audioAuthoringRoutes ? undefined : createDocumentAudioAuthoring({ root: config.root, editor, revisions, audio: options.audio, reviewRequired: config.settings['presmium.assistant']?.review === 'required' })
   const routes: Record<string, Route> = {
@@ -147,6 +149,14 @@ export function workspaceRoutes(options: WorkspaceRoutesOptions): ServerContribu
       }),
     },
     ...(options.historyRoutes ?? ownedHistory!.routes),
+    'history/readiness': {
+      role: 'reader', maxBody: 0,
+      handle: async request => {
+        if (request.method !== 'GET') return problemResponse(405, 'GET')
+        const ready = await options.baseline?.then(() => true, () => false) ?? true
+        return jsonResponse({ ready }, ready ? 200 : 503, { 'cache-control': 'no-store' })
+      },
+    },
     ...options.authoringClientRoutes,
     ...options.projectRoutes,
     ...options.documentImport ? { 'documents/import': options.documentImport } : {},

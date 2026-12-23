@@ -1,5 +1,6 @@
 import { isRecord, randomUUID } from '@lincyaw/kernel'
 import type { NarrationNode, TranscriptionAdoptionDraft } from '@lincyaw/kernel'
+import { storeLocalChange } from './document-draft-store.ts'
 
 export interface TranscriptionCorrection { id: string, revision: number, nodes?: NarrationNode[], discarded: string[], shared: 'fork' | 'edit-shared', baseVersion?: string, applied?: boolean }
 export interface TranscriptionCorrectionTarget { identity: string, candidate: TranscriptionAdoptionDraft['candidate'], stepId: string, narrationId?: string, segmentIds: string[] }
@@ -59,9 +60,9 @@ export class TranscriptionCorrections {
     entry.draft = structuredClone(draft)
     try {
       if (entry.raw === undefined || localStorage.getItem(key) !== entry.raw) throw new Error('changed-draft')
-      if (entry.corrupt && entry.raw != null) localStorage.setItem(key + ':unreadable', entry.raw)
+      if (entry.corrupt && entry.raw != null) storeLocalChange(key + ':unreadable', entry.raw)
       const raw = JSON.stringify(draft)
-      localStorage.setItem(key, raw)
+      storeLocalChange(key, raw)
       entry.raw = raw; entry.failed = false; entry.corrupt = false
       return true
     } catch { entry.failed = true; return false }
@@ -73,7 +74,7 @@ export class TranscriptionCorrections {
     try {
       if (entry.raw === undefined || localStorage.getItem(prefix + key) !== entry.raw) return false
       const raw = JSON.stringify(next)
-      localStorage.setItem(prefix + key, raw)
+      storeLocalChange(prefix + key, raw)
       entry.raw = raw; entry.draft = structuredClone(next); entry.failed = false
       return true
     } catch { entry.failed = true; return false }
@@ -83,7 +84,7 @@ export class TranscriptionCorrections {
     if (!entry || entry.corrupt || JSON.stringify(entry.draft) !== JSON.stringify(expected)) return false
     try {
       if (entry.raw === undefined || localStorage.getItem(prefix + key) !== entry.raw) return false
-      localStorage.removeItem(prefix + key)
+      storeLocalChange(prefix + key, null)
       this.#entries.delete(key)
       return true
     } catch { entry.failed = true; return false }

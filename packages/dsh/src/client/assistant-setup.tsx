@@ -8,7 +8,7 @@ import type { FailedRequest } from '../model-providers.ts'
 import { CLIENT_MESSAGES, useClientMessages } from './messages.ts'
 import type { ClientMessages } from './messages.ts'
 import { createObservable } from './observable.ts'
-import { openModelSettings } from './settings-opener.ts'
+import { requestModelSettings } from './settings-opener.ts'
 
 /** Whether the AI assistant has a model it can run on: unknown until Harness's model catalog has answered. */
 export type AssistantReadiness = 'unknown' | 'ready' | 'missing'
@@ -114,10 +114,7 @@ export function registerAssistantSetup(ctx: DshClientContext, workbench: Workben
     }
   }, 'presmium: the assistant\'s model readiness'))
 
-  // Before the settings shell has offered `openSection`, the app bar's own Settings button opens Settings.
-  const openModels = () => {
-    if (!openModelSettings()) document.querySelector<HTMLElement>('[data-activity="settings"]')?.click()
-  }
+  const openModels = requestModelSettings
 
   const [composer, chatNode] = ASSISTANT_SLOTS
   ctx.effect(() => ctx.slots.inject(composer, () => {

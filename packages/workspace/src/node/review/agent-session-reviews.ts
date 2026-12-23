@@ -90,7 +90,7 @@ export class AgentSessionReviews {
   }
 
   /** Takes up the reviews a process that has ended left: resumes its agent session's review, rolls back its tasks' reviews. */
-  async recover(documents: string[]): Promise<void> {
+  async recover(documents: string[], deferOnBaselineFailure = false): Promise<void> {
     const { config, log } = this.#options
     if (!existsSync(recordsDir())) return
     const records = new Map([...new Set([...documents, ''])].map(document => [document, readRecord(join(config.root, document))]))
@@ -101,7 +101,12 @@ export class AgentSessionReviews {
       const scopeDir = join(config.root, document)
       if (!existsSync(scopeDir)) continue
       // Recovery can restore files. With no pending review, ordinary reads need not wait for git.
-      await this.#options.baseline
+      try { await this.#options.baseline }
+      catch (error) {
+        // Studio can still read the workspace. Leave recovery records intact for the next host.
+        if (deferOnBaselineFailure) return
+        throw error
+      }
       try {
         const pending = pendingAgentSessionReview(scopeDir)
         if (pending?.session) {

@@ -5,6 +5,7 @@ import { PmButton, PmDialog, PmDocTree, PmEmpty, PmIcon, PmIconButton, PmNotice,
 import type { DocTreeNode, MenuItem } from '../components.tsx'
 import { useMessages, useTreeMessages, useWindowHost, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { folderTree } from '../folder-tree.ts'
+import { storeLocalChange } from '../document-draft-store.ts'
 import { timeAgo } from '../messages.ts'
 
 /** Typing waits this long before it searches; the previous results stay while the next arrive. */
@@ -83,7 +84,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
   const selected = grouped && open !== undefined ? grouped.byPath.get(open) : workbench.tree.idOf(open)
   const toggleFolders = () => {
     setByFolder(!grouped)
-    try { localStorage.setItem(folderKey, String(!grouped)) } catch { /* In-memory only. */ }
+    try { storeLocalChange(folderKey, String(!grouped)) } catch { /* In-memory only. */ }
   }
   const expandedKey = workspace && `presmium.sidebar-expanded:${workspace}`
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => {
@@ -94,7 +95,10 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
     return new Set()
   })
   useEffect(() => {
-    if (expandedKey) try { localStorage.setItem(expandedKey, JSON.stringify([...expanded])) } catch { /* In-memory only. */ }
+    if (expandedKey) try {
+      const next = JSON.stringify([...expanded])
+      if ((localStorage.getItem(expandedKey) ?? '[]') !== next) storeLocalChange(expandedKey, next)
+    } catch { /* In-memory only. */ }
   }, [expanded, expandedKey])
   const [searching, setSearching] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
@@ -142,7 +146,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
     if (action === 'favorite') {
       const next = favorites.includes(id) ? favorites.filter(item => item !== id) : [id, ...favorites]
       setFavorites(next)
-      try { localStorage.setItem(favoritesKey, JSON.stringify(next)) } catch { /* In-memory only. */ }
+      try { storeLocalChange(favoritesKey, JSON.stringify(next)) } catch { /* In-memory only. */ }
     }
     else if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
     else if (action === 'child') void createChild(id)

@@ -20,8 +20,24 @@ interface Operation extends DraftStoreCommit {
 const DATABASE = 'presmium.document-drafts.v1'
 const ENTRIES = 'backups'
 
+/** A native host can keep drafts in the local application profile instead of a browser origin. */
+export interface DraftStorage {
+  remember?(key: string, value: string | null): void
+  read(prefixes: readonly string[], signal?: AbortSignal, maxEntries?: number): Promise<Map<string, unknown>>
+  commit(change: { key?: string, raw?: string, expected?: string, markers: readonly [string, string][] }, signal?: AbortSignal): Promise<{ committed: boolean, foreign: boolean }>
+}
+let hostStorage: DraftStorage | undefined
+export function setDraftStorage(storage: DraftStorage | undefined): void { hostStorage = storage }
+/** Mirror changes only after the browser copy succeeds. */
+export function storeLocalChange(key: string, value: string | null): void {
+  if (value === null) localStorage.removeItem(key)
+  else localStorage.setItem(key, value)
+  hostStorage?.remember?.(key, value)
+}
+
 /** One actor's latest snapshot replaces only its pending snapshot, never its in-flight transaction. */
 export class DocumentDraftStore {
+  readonly #storage = hostStorage
   #database?: Promise<IDBDatabase>
   #channel?: BroadcastChannel
   #closing = false
@@ -77,6 +93,7 @@ export class DocumentDraftStore {
     if (this.#closing) throw new Error('document-draft-storage-closed')
     if (maxEntries !== undefined && (!Number.isSafeInteger(maxEntries) || maxEntries < 1)) throw new Error('document-draft-read-limit')
     signal?.throwIfAborted()
+    if (this.#storage) return this.#storage.read(prefixes, signal, maxEntries)
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const cancel = () => { signal?.removeEventListener('abort', cancel); reject(signal?.reason) }
       signal?.addEventListener('abort', cancel, { once: true })
@@ -112,6 +129,11 @@ export class DocumentDraftStore {
   async #commit(key: string | undefined, raw: string | undefined, markers: readonly [string, string][], operation?: DraftStoreOperation): Promise<{ committed: boolean, foreign: boolean }> {
     try {
       operation?.signal?.throwIfAborted(); operation?.guard?.()
+      if (this.#storage) {
+        const result = await this.#storage.commit({ key, raw, expected: key === undefined ? undefined : this.#confirmed.get(key), markers }, operation?.signal)
+        operation?.signal?.throwIfAborted(); operation?.guard?.()
+        return result
+      }
       const db = await waitForDraft(this.#db(), operation?.signal)
       operation?.signal?.throwIfAborted(); operation?.guard?.()
       return await new Promise((resolve, reject) => {

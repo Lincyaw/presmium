@@ -13,6 +13,7 @@ interface ReturnPoint {
 }
 
 interface Checkpoint { version: 1, armed: boolean, point?: ReturnPoint }
+export interface DesktopReturnAddress { key: string, remember(key: string, value: string | null): void }
 
 function isReturnPoint(point: unknown): point is ReturnPoint {
   return Boolean(point && typeof point === 'object' && 'workspace' in point && typeof point.workspace === 'string'
@@ -76,7 +77,8 @@ export function beginRootReload(): { reloading: boolean, point?: ReturnPoint } {
 }
 
 /** Keep a pending address through another reload; only explicit navigation or settlement retires it. */
-function retainOpenDocument(workbench: Workbench, returning?: ReturnPoint, key = DOCUMENT_KEY): { open<T>(start: () => T): T, settle(): void, close(): void } {
+function retainOpenDocument(workbench: Workbench, returning?: ReturnPoint, address?: DesktopReturnAddress): { open<T>(start: () => T): T, settle(): void, close(): void } {
+  const key = address?.key ?? DOCUMENT_KEY
   let previous: string | undefined
   let pending = Boolean(returning)
   let opening = false, closed = false
@@ -85,6 +87,7 @@ function retainOpenDocument(workbench: Workbench, returning?: ReturnPoint, key =
   const write = (point: ReturnPoint | undefined) => {
     const next = point ? JSON.stringify(point) : ''
     if (next === previous) return
+    address?.remember(key, next || null)
     try {
       if (point) addresses(key).setItem(key, next)
       else addresses(key).removeItem(key)
@@ -155,9 +158,9 @@ export function saveRootReturnPoint(workbench: Workbench): void {
 }
 
 /** Restore only within this navigation; final source adoption checks the expected workspace and identity. */
-export function restoreRootReturnPoint(workbench: Workbench, point: ReturnPoint | undefined, key = DOCUMENT_KEY): () => void {
+export function restoreRootReturnPoint(workbench: Workbench, point: ReturnPoint | undefined, address?: DesktopReturnAddress): () => void {
   let active = true
-  const retaining = retainOpenDocument(workbench, point, key), navigation = workbench.documentNavigationVersion
+  const retaining = retainOpenDocument(workbench, point, address), navigation = workbench.documentNavigationVersion
   const stop = workbench.subscribe(() => { if (workbench.documentNavigationVersion !== navigation) active = false })
   const restore = async () => {
     if (!point) return

@@ -184,7 +184,10 @@ export function DocumentEditor(props: DocumentEditorProps) {
       request: value => {
         if (value !== editor.current || binding.current !== projection || active.current !== projection) return
         const place = documentInsertionPlace(value, projection)
-        if (place && assistant) assistant.open(place.sectionId)
+        if (place && assistant) assistant.open({
+          kind: 'animation', unit: value.getTextCursorPosition().block.id,
+          place: { ...place, text: place.text?.slice(0, 2000), after: place.after?.slice(0, 2000) },
+        })
         else if (place) animationRequests.current?.request(place)
       },
     }}

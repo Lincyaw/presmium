@@ -330,6 +330,7 @@ async function launch(options: StudioOptions, editorOrigin?: string, signal?: Ab
       serviceToken,
       mcpToken: mcpToken!,
       port: previewPort,
+      desktopHistoryRecovery: !!editorOrigin,
       args: [
         ...listenAddress ? ['--host', listenAddress] : [],
         ...origins.flatMap(origin => ['--preview-origin', origin]),

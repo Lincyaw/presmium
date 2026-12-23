@@ -27,7 +27,7 @@ async function compileEditor(target, files) {
   const require = createRequire(join(target, 'package.json'))
   const result = await build({
     ...node,
-    stdin: { contents: read(editor), loader: 'ts', resolveDir: target, sourcefile: 'editor.ts' },
+    stdin: { contents: read(editor), loader: 'ts', resolveDir: dirname(editor), sourcefile: 'editor.ts' },
     packages: 'external', write: false,
     plugins: [{
       name: 'desktop-entries',

@@ -6,14 +6,23 @@ import { DOCUMENT_TREE_MESSAGES } from './tree-messages.ts'
 import type { DocumentTreeMessages } from './tree-messages.ts'
 import type { Workbench } from './workbench.ts'
 import type { WorkbenchState } from './workbench-state.ts'
+import type { DocumentInsertionPlace } from './document-editor/insertion-place.ts'
 import { PmDialogActionsContext } from './components.tsx'
 
 const WORKBENCH = createContext<Workbench | undefined>(undefined)
 
+/** Only navigation and draft intents. In particular there is no prompt or submit action. */
+export type AssistantIntent =
+  | { kind: 'animation', place: DocumentInsertionPlace, unit: string }
+  | { kind: 'comment', section: string, threadId: string, commentId: string, quote?: string }
+  | { kind: 'repair' }
+  | { kind: 'materials', documentId?: string }
+  | { kind: 'models' }
+
 /** A standalone window can hand off to Studio, but must never pretend it submitted an agent request. */
 interface WindowHost {
   workspaceId?: string
-  assistant: { open(section?: string): void, label: string, hint: string }
+  assistant: { open(intent?: AssistantIntent): void, label: string, hint: string }
   editorReady(): void
 }
 const WINDOW_HOST = createContext<WindowHost | undefined>(undefined)

@@ -10,8 +10,8 @@ import { blockFirstText, blockSubtree, DOCUMENT_ENTRY, documentCitationSites, do
 import type { AttentionCount, BlockId, DocumentCitation, DocumentId, DocumentLinks, DocumentPlacement, DocumentPreview, DocumentSearchHit, DocumentTree, EmbedSource, OutgoingLink, PlacementTree, PresmiumDocument, ReferenceTarget, SectionId, TrashEntry, TreeIssue, TreeNode, WorkspaceAttention } from '@lincyaw/kernel'
 import { documentStamp, headOf, primeDocumentHead } from './config.ts'
 import type { WorkspaceConfig } from './config.ts'
-import { cachedFile, loadIndexCache, saveIndexCache } from './document-index-cache.ts'
-import type { FileState } from './document-index-cache.ts'
+import { cacheChanged, cachedFile, loadIndexCache, saveIndexCache } from './document-index-cache.ts'
+import type { FileState, IndexCache } from './document-index-cache.ts'
 
 /** The workspace folder trashed documents are moved to, one folder per document ID. */
 export const TRASH_DIR = '.trash'
@@ -317,7 +317,7 @@ export class DocumentIndex {
   }
 
   /** Reads the given entry files (relative paths), in slices that leave the event loop free. */
-  async #read(paths: string[], cache: Map<string, Buffer> | undefined, into: (path: string, state: FileState | undefined) => void): Promise<void> {
+  async #read(paths: string[], cache: IndexCache | undefined, into: (path: string, state: FileState | undefined) => void): Promise<void> {
     let slice = performance.now()
     for (let at = 0; at < paths.length; at += READ_CONCURRENCY) {
       const batch = paths.slice(at, at + READ_CONCURRENCY)
@@ -342,7 +342,6 @@ export class DocumentIndex {
         }
         // The document list needs the same compact header after a cache hit as after a parse.
         if (state?.head) primeDocumentHead(join(this.#config.root, path), state.stamp, state.head)
-        if (cache && text !== undefined && state?.entry) this.#cacheDirty = true
         into(path, state)
         if (performance.now() - slice > SLICE_MS) { await yieldToEvents(); slice = performance.now() }
       }
@@ -382,7 +381,7 @@ export class DocumentIndex {
     const before = this.#derived
     const changes: { path: string, before?: IndexEntry, after?: IndexEntry }[] = []
     let structural = false
-    let cache: Map<string, Buffer> | undefined
+    let cache: IndexCache | undefined
     if (this.#walk) {
       this.#walk = false
       const [discovered, saved] = await Promise.all([this.#discover(), !before && this.#cacheFile ? loadIndexCache(this.#cacheFile) : undefined])
@@ -432,7 +431,7 @@ export class DocumentIndex {
         }
       })
     }
-    if (cache ? cache.size || this.#cacheDirty : changes.length) this.#scheduleSave(!before)
+    if (cache ? cacheChanged(cache) : changes.length) this.#scheduleSave(!before)
     let trashChanged = false
     if (this.#trashDirty) {
       this.#trashDirty = false
