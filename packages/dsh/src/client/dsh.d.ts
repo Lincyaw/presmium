@@ -152,10 +152,11 @@ interface DshClientContext {
   remote: { workspace: {
     archiveSession(request: { sessionId: string }): Promise<{ ok: boolean }>
     unarchiveSession(request: { sessionId: string }): Promise<{ ok: boolean }>
+  }, models: {
+    catalog(): Promise<{ ok: boolean, value?: { routableProviders?: readonly string[] } }>
   }, session: {
     rename(request: { sessionId: string, title: string }): Promise<{ ok: boolean }>
     cancel(request: { sessionId: string }): Promise<{ ok: boolean }>
-    modelCatalog(): Promise<{ ok: boolean, value?: { routableProviders?: readonly string[] } }>
     /** Selects the model of one session and saves it as the default for new ones. */
     selectModel(request: { sessionId: string, provider: string, model: string }): Promise<unknown>
     list(request: Record<string, never>): Promise<{ ok: boolean, value?: { items: readonly { sessionId: string, blank: boolean, cwd?: string }[] } }>

@@ -13,7 +13,7 @@ import { openModelSettings } from './settings-opener.ts'
 /** Whether the AI assistant has a model it can run on: unknown until Harness's model catalog has answered. */
 export type AssistantReadiness = 'unknown' | 'ready' | 'missing'
 
-/** Harness's model catalog (`session/modelCatalog`), as far as it is read here. */
+/** Harness's model catalog (`models/catalog`), as far as it is read here. */
 interface ModelCatalogAnswer {
   ok: boolean
   value?: { routableProviders?: readonly string[] }
@@ -86,12 +86,12 @@ export function registerAssistantSetup(ctx: DshClientContext, workbench: Workben
   const readiness = createObservable<AssistantReadiness>('unknown')
   let refresh = () => {}
 
-  ctx.inject(['remote', 'remote.session'], inner => inner.effect(() => {
+  ctx.inject(['remote', 'remote.models'], inner => inner.effect(() => {
     let generation = 0
     let disposed = false
     const load = () => {
       const current = ++generation
-      void inner.remote.session.modelCatalog().then((answer: ModelCatalogAnswer) => {
+      void inner.remote.models.catalog().then((answer: ModelCatalogAnswer) => {
         if (disposed || current !== generation || !answer.ok) return
         const next = answer.value?.routableProviders?.length ? 'ready' : 'missing'
         if (next !== readiness.getSnapshot()) readiness.set(next)

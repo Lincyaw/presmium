@@ -1,4 +1,5 @@
 import { openAppSettings, registerSettingsLauncher } from './settings-launcher.tsx'
+import { defineStore } from '@deepseek-ai/dsh-client-store'
 import { connectAgentActivity, connectAuthoringClient, connectAuthoringWindow, localeOf, Workbench, workspaceClient } from '@lincyaw/workbench'
 import type { Locale } from '@lincyaw/workbench'
 import { workspaceSubscriptions } from './workspace-events.ts'
@@ -10,7 +11,7 @@ import { registerBrand } from './brand.tsx'
 import { CLIENT_ID, isBootEntryLoaded, ROOT_CHILDREN, UI_LAYOUT, UI_SIDEBAR } from './contract.ts'
 import { syncDocumentContext } from './document-context.ts'
 import { FALLBACK_PANEL, registerFallbackLayout } from './fallback.tsx'
-import { createLayoutStore, LayoutController } from './layout.ts'
+import { layoutSpec, LayoutController } from './layout.ts'
 import { connectLaunchTarget } from './launch-target.ts'
 import { CLIENT_MESSAGES } from './messages.ts'
 import { registerNavigationShell } from './navigation-shell.tsx'
@@ -21,7 +22,7 @@ import { registerSessionActivities } from './session-activities.ts'
 import { registerAgentTurn } from './agent-turn.ts'
 import { registerAssistantSetup } from './assistant-setup.tsx'
 import { registerModelSetup } from './model-setup.tsx'
-import { rootLayoutFor } from './RootLayout.tsx'
+import { rootLayoutFor } from './studio-layout.tsx'
 import { beginRootReload, restoreRootReturnPoint, saveRootReturnPoint } from './root-reload.ts'
 import { registerSourceLinks } from './source-links.tsx'
 import { registerWorkbenchKeys } from './workbench-keys.ts'
@@ -62,6 +63,7 @@ export function apply(ctx: DshClientContext): void {
   registerSessionActivities(ctx, workbench)
   ctx.effect(() => runtimeDiagnostics(workbench).start(), 'presmium: runtime diagnostics')
   let showEditor = (layout: DshClientContext['layout']) => layout.selectPanel(FALLBACK_PANEL)
+  let showAssistant = () => {}
   registerSourceLinks(ctx, workbench, layout => showEditor(layout))
   ctx.effect(() => () => {
     workbench.dispose()
@@ -95,8 +97,9 @@ export function apply(ctx: DshClientContext): void {
       }
     }, 'presmium: theme presenter')
     ctx.effect(() => {
-      const handle = createLayoutStore()
+      const handle = defineStore(layoutSpec())
       const instance = handle.create()
+      showAssistant = () => instance.actions.revealConversation()
       const globalPanels = createObservable<readonly DshSlotEntry[]>([])
       const newChat = async () => {
         const { root } = await workbench.client.readWorkbenchInfo()
@@ -160,5 +163,5 @@ export function apply(ctx: DshClientContext): void {
   registerSpeechSettings(ctx, workbench)
   ctx.inject(['layout'], inner => inner.effect(() => connectLaunchTarget(workbench,
     () => nativeLayout ? () => {} : restoreRootReturnPoint(workbench, reload.point),
-    () => showEditor(inner.layout)), 'presmium: launch target and root return point'))
+    () => showEditor(inner.layout), () => showAssistant()), 'presmium: launch target and root return point'))
 }

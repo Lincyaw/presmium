@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useContainerLayout } from '../container-layout.ts'
 import type { ReactNode, RefObject } from 'react'
 import { PmBadge, PmButton, PmEmpty, PmDialog, PmIcon, PmIconButton, PmMenu, PmNotice, PmPanelHeader, PmSkeleton, PmSortableList, PmTabs, PmToolbar, PmToolbarButton } from '../components.tsx'
-import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { useMessages, useTreeMessages, useWindowHost, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { ReferencesPanel, ReferencesSummary } from './ReferencesPanel.tsx'
 import { failureReason, problemText, timeAgo } from '../messages.ts'
 import { SHORTCUTS } from '../shortcuts.ts'
@@ -306,15 +306,16 @@ function BlankPageActions({ onSelect, onWrite, disabled }: { onSelect(): void, o
   })
   const readiness = useWorkbenchState(state => state.agentReadiness)
   const canAsk = useWorkbenchState(state => state.canAskAgent)
+  const assistant = useWindowHost()?.assistant
   if (!blankId) return null
   return <PmEmpty title={tt.emptyOutline} icon="document" action={<>
     <PmButton small icon="plus" disabled={disabled} onClick={() => {
       onSelect()
       workbench.editing.openInsertMenu()
     }}>{tt.insertContent}</PmButton>
-    {workbench.client.addDocumentMaterials && (canAsk || readiness) && <PmButton small variant="text" icon="sparkle"
-      disabled={disabled || (!canAsk && readiness !== 'missing')}
-      onClick={() => readiness === 'missing' ? workbench.openAgentSetup() : onWrite(blankId)}>{tt.startWriting}</PmButton>}
+    {workbench.client.addDocumentMaterials && (assistant || canAsk || readiness) && <PmButton small variant="text" icon="sparkle"
+      disabled={disabled || (!assistant && !canAsk && readiness !== 'missing')} title={assistant?.hint}
+      onClick={() => assistant ? assistant.open() : readiness === 'missing' ? workbench.openAgentSetup() : onWrite(blankId)}>{tt.startWriting}</PmButton>}
   </>}>{tt.emptyOutlineHint}</PmEmpty>
 }
 
@@ -597,10 +598,12 @@ function ProblemsStatus() {
   const problems = useSettledProblems()
   const locale = useWorkbenchState(state => state.locale)
   const canRepair = useWorkbenchState(state => state.canRepairDiagnostics)
+  const assistant = useWindowHost()?.assistant
   const repairing = useWorkbenchState(state => state.isRepairingDiagnostics)
   const [open, setOpen] = useState(false)
   if (workbench.client.capabilities?.diagnostics === 'none' || (problems.length === 0 && !open)) return null
-  const repair = canRepair && <PmButton small variant="primary" icon="sparkle" disabled={repairing} onClick={() => void workbench.requestRepairDiagnostics()}>{repairing ? t.fixing : t.fixWithAi}</PmButton>
+  const repair = assistant ? <PmButton small variant="primary" icon="sparkle" onClick={() => assistant.open()}>{assistant.label}</PmButton>
+    : canRepair && <PmButton small variant="primary" icon="sparkle" disabled={repairing} onClick={() => void workbench.requestRepairDiagnostics()}>{repairing ? t.fixing : t.fixWithAi}</PmButton>
   return (
     <span className="pmw-statusbar__item pmw-statusbar__problems">
       {problems.length > 0 && <PmButton small variant="text" icon="warning" title={t.problems(problems.length)} aria-haspopup="dialog" onClick={() => setOpen(true)}>{t.problemCount(problems.length)}</PmButton>}

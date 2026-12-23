@@ -189,13 +189,13 @@ export function planMigration(target: string): MigrationPlan {
   return plan
 }
 
-/** Whether the workspace at `root` needs `presmium migrate`, cheaply enough to ask on every document listing. */
-export function migrationNeed(root: string): WorkspaceMigrationNeed | undefined {
+/** The workspace index may already have enumerated legacy paths. Migration itself always makes a fresh plan. */
+export function migrationNeed(root: string, legacyEntries?: readonly string[]): WorkspaceMigrationNeed | undefined {
   const yamlFile = join(root, WORKSPACE_CONFIG)
   const yaml = existsSync(yamlFile) ? (() => { try { return parseDocument(readFileSync(yamlFile, 'utf8')) } catch { return undefined } })() : undefined
   const workspaceFile = Boolean(yaml?.has('documents'))
   const documents = [
-    ...findEntries(root, LEGACY_DOCUMENT_ENTRY).filter(path => !isTranslation(path)),
+    ...(legacyEntries ?? findEntries(root, LEGACY_DOCUMENT_ENTRY)).filter(path => !isTranslation(path)),
     ...workspaceDocuments(root).documents.filter(document => document.schemaVersion !== DOCUMENT_SCHEMA_VERSION && document.problem === undefined).map(document => document.path),
   ]
   return workspaceFile || documents.length ? { documents, workspaceFile } : undefined

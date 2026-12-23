@@ -340,23 +340,30 @@ export class SourceEditor {
     const scopeDir = document?.dir ?? ''
     const release = this.#locks ? await this.#locks.acquire(scopeDir, 'editor:save') : () => {}
     try {
-      const bytes = this.#readBytes(scope, path, member, documents)
-      const now = versionOf(bytes)
-      if (now !== base) {
+      const readBase = () => {
+        const bytes = this.#readBytes(scope, path, member, documents)
+        const now = versionOf(bytes)
+        if (now === base) return bytes
         const conflict: Omit<ConflictAnswer, 'error'> = { conflict: { version: now, content: bytes.toString('utf8') } }
         throw new RequestError(409, `${path} changed since it was opened`, conflict)
       }
+      const bytes = readBase()
       validateSourceText(path, content)
       const written = Buffer.from(content, 'utf8')
       validateDocumentSource(path, content, bytes)
       if (written.byteLength > MAX_SOURCE) throw new RequestError(413, `the text is larger than the editor saves (${MAX_SOURCE} bytes)`)
+      if (written.equals(bytes)) return { version: base }
+      if (this.#beforeWrite) {
+        await this.#beforeWrite([path], false)
+        // External editors do not take our lock while the history baseline is being prepared.
+        readBase()
+      }
       const change: DocumentFileChange = { path, content: written, ...(lstatSync(join(this.#config.root, path)).mode & 0o111) !== 0 ? { executable: true } : {} }
-      const lang = commit && !written.equals(bytes) && document ? readDocumentSummary(this.#config, document).lang : undefined
+      const lang = commit && document ? readDocumentSummary(this.#config, document).lang : undefined
       const write = async (next: DocumentFileChange) => (outside ? writeChanges(this.#config, [next], true) : await this.#writer.write([next]))
-      if (!written.equals(bytes)) await this.#beforeWrite?.([path], false)
       await write(change)
       let revision: Revision | undefined
-      if (commit && !written.equals(bytes)) {
+      if (commit) {
         try {
           revision = await commit(path, lang)
         } catch (error) {

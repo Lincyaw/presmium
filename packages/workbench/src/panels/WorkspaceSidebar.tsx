@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DocumentSearchHit, DocumentTree, TrashEntry } from '@lincyaw/kernel/contracts'
 import { PmButton, PmDialog, PmDocTree, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPopover, PmSearchList, PmInput, PmSkeleton, PmToast } from '../components.tsx'
 import type { DocTreeNode, MenuItem } from '../components.tsx'
-import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { useMessages, useTreeMessages, useWindowHost, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { folderTree } from '../folder-tree.ts'
 import { timeAgo } from '../messages.ts'
 
@@ -69,9 +69,12 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
   const atHome = open === undefined
   const documents = useWorkbenchState(state => state.documents?.documents)
   const folders = useMemo(() => folderTree(view.nodes, documents ?? []), [view.nodes, documents])
+  const workspace = useWindowHost()?.workspaceId
+  const suffix = workspace ? `:${workspace}` : ''
+  const folderKey = `presmium.sidebar-by-folder${suffix}`, favoritesKey = `presmium.favorite-documents${suffix}`
   const [byFolder, setByFolder] = useState<boolean | undefined>(() => {
     try {
-      const saved = localStorage.getItem('presmium.sidebar-by-folder')
+      const saved = localStorage.getItem(folderKey)
       if (saved !== null) return saved === 'true'
     } catch { /* Storage is optional. */ }
   })
@@ -80,16 +83,26 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
   const selected = grouped && open !== undefined ? grouped.byPath.get(open) : workbench.tree.idOf(open)
   const toggleFolders = () => {
     setByFolder(!grouped)
-    try { localStorage.setItem('presmium.sidebar-by-folder', String(!grouped)) } catch { /* In-memory only. */ }
+    try { localStorage.setItem(folderKey, String(!grouped)) } catch { /* In-memory only. */ }
   }
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
+  const expandedKey = workspace && `presmium.sidebar-expanded:${workspace}`
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => {
+    try {
+      const ids: unknown = expandedKey && JSON.parse(localStorage.getItem(expandedKey) ?? '[]')
+      if (Array.isArray(ids)) return new Set(ids.filter(id => typeof id === 'string'))
+    } catch { /* Storage is optional. */ }
+    return new Set()
+  })
+  useEffect(() => {
+    if (expandedKey) try { localStorage.setItem(expandedKey, JSON.stringify([...expanded])) } catch { /* In-memory only. */ }
+  }, [expanded, expandedKey])
   const [searching, setSearching] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
   const [actionDialog, setActionDialog] = useState<DocumentAction>()
   const [favoritesOpen, setFavoritesOpen] = useState(false)
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
-      const ids: unknown = JSON.parse(localStorage.getItem('presmium.favorite-documents') ?? '[]')
+      const ids: unknown = JSON.parse(localStorage.getItem(favoritesKey) ?? '[]')
       if (Array.isArray(ids)) return ids.filter(id => typeof id === 'string')
     } catch { /* Storage is optional. */ }
     return []
@@ -129,7 +142,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
     if (action === 'favorite') {
       const next = favorites.includes(id) ? favorites.filter(item => item !== id) : [id, ...favorites]
       setFavorites(next)
-      try { localStorage.setItem('presmium.favorite-documents', JSON.stringify(next)) } catch { /* In-memory only. */ }
+      try { localStorage.setItem(favoritesKey, JSON.stringify(next)) } catch { /* In-memory only. */ }
     }
     else if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
     else if (action === 'child') void createChild(id)

@@ -7,7 +7,9 @@ import { DocumentBindings } from './bindings.ts'
 import type { DshContext, DshLogger } from './dsh-types.ts'
 import { launchWorkspaceServer } from './launch.ts'
 import type { LaunchedProcess } from './launch.ts'
-import { SERVER_ROUTES, WORKSPACE_ROUTES } from './server-routes.ts'
+import { SERVER_ROUTES, WORKSPACE_ROUTES, workspaceRequest } from './server-routes.ts'
+import type { Endpoint, WorkspaceRequest } from './server-routes.ts'
+export type { Endpoint } from './server-routes.ts'
 
 export const name = 'presmium-service'
 
@@ -17,12 +19,6 @@ export interface Config {
   token?: string
   root?: string
   candidate?: boolean
-}
-
-export interface Endpoint {
-  url: string
-  serviceToken: string
-  root: string
 }
 
 /** What the row provides to the other rows as `ctx.presmium`. */
@@ -73,15 +69,8 @@ export class WorkspaceServerClient {
     this.ready.catch((error: unknown) => log.warn(`presmium-service: ${errorMessage(error)}`))
   }
 
-  async request(path: string, init: { method?: string, body?: unknown, raw?: ArrayBuffer, headers?: Record<string, string>, signal?: AbortSignal } = {}): Promise<Response> {
-    const { url, serviceToken } = await this.ready
-    const json = init.body !== undefined
-    return fetch(`${url}${path}`, {
-      method: init.method ?? (json || init.raw ? 'POST' : 'GET'),
-      headers: { ...json ? { 'Content-Type': 'application/json' } : {}, ...init.headers, ...serviceToken ? { Authorization: `Bearer ${serviceToken}` } : {} },
-      ...json ? { body: JSON.stringify(init.body) } : init.raw ? { body: init.raw } : {},
-      ...init.signal ? { signal: init.signal } : {},
-    })
+  async request(path: string, init?: WorkspaceRequest): Promise<Response> {
+    return workspaceRequest(await this.ready, path, init)
   }
 
   async requestJson<T>(path: string, init?: Parameters<WorkspaceServerClient['request']>[1]): Promise<T> {

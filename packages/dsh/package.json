@@ -42,6 +42,7 @@
       "default": "./entries/events.mjs"
     },
     "./workspace-events": "./src/workspace-events.ts",
+    "./editor": "./src/node/editor.ts",
     "./launch": "./src/node/launch.ts",
     "./testing": "./src/node/fake-model.ts",
     "./package.json": "./package.json",

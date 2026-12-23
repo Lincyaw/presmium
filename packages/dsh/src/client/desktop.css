@@ -1,0 +1,32 @@
+@import './styles.css';
+@import './startup.css';
+
+body {
+  margin: 0;
+  background: var(--pm-color-bg);
+  color: var(--pm-color-ink);
+  font-family: var(--pm-font-sans);
+}
+
+.pmw-desktop-settings {
+  display: grid;
+  gap: var(--pm-space-4);
+}
+
+.pmw-desktop-keys {
+  display: grid;
+  gap: var(--pm-space-2);
+  margin-block: var(--pm-space-3) 0;
+}
+
+.pmw-desktop-keys > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pm-space-3);
+}
+
+.pmw-desktop-keys dd {
+  margin: 0;
+  color: var(--pm-color-muted);
+  white-space: nowrap;
+}

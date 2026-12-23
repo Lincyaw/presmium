@@ -1,9 +1,9 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, rmSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, rmSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { gitConfigArgs, gitEnvironment } from '@lincyaw/kernel'
 import { Git } from './git.ts'
@@ -25,16 +25,29 @@ export function clearStaleHistoryLock(root: string, env: NodeJS.ProcessEnv = pro
 }
 
 export async function openLocalHistory(root: string, env: NodeJS.ProcessEnv = process.env): Promise<Git> {
-  const base = join(env.XDG_STATE_HOME || join(homedir(), '.local', 'state'), 'presmium', 'history')
+  const { git, ready } = startLocalHistory(root, env, false)
+  await ready
+  return git
+}
+
+/** Only the host synchronizes on reopen. Give it a gated handle while a separate, private handle builds the baseline. */
+export function startLocalHistory(root: string, env: NodeJS.ProcessEnv, synchronize = true): { git: Git, ready: Promise<void> } {
   const directory = historyDirectory(root, env)
-  if (existsSync(join(directory, 'HEAD'))) {
-    const top = (await readFile(join(directory, 'presmium-worktree'), 'utf8')).trim()
-    return new Git(root, { directory, top })
-  }
+  const existing = existsSync(join(directory, 'HEAD'))
+  const project = !existing && Git.isRepository(root) ? new Git(root) : undefined
+  const top = existing ? readFileSync(join(directory, 'presmium-worktree'), 'utf8').trim() : project?.top ?? root
+  const history = { directory, top }
+  const ready = existing
+    ? synchronize ? captureLocalBaseline(new Git(root, history), ['.']) : Promise.resolve()
+    : initializeHistory(root, env, directory, project)
+  return { git: new Git(root, history, ready), ready }
+}
+
+async function initializeHistory(root: string, env: NodeJS.ProcessEnv, directory: string, project?: Git): Promise<void> {
+  const base = dirname(directory)
   await mkdir(base, { recursive: true })
   const temporary = await mkdtemp(join(base, '.prepare-'))
   try {
-    const project = Git.isRepository(root) ? new Git(root) : undefined
     const top = project?.top ?? root
     await promisify(execFile)('git', [...gitConfigArgs(), 'init', '--bare', '--quiet', '--initial-branch=main', temporary], { env: gitEnvironment(env) })
     const git = new Git(root, { directory: temporary, top })
@@ -61,7 +74,6 @@ export async function openLocalHistory(root: string, env: NodeJS.ProcessEnv = pr
     // Capture existing files, including unsaved project changes, as a real baseline before the first edit.
     await captureLocalBaseline(git, ['.'], true)
     await rename(temporary, directory)
-    return new Git(root, { directory, top })
   } finally { await rm(temporary, { recursive: true, force: true }) }
 }
 

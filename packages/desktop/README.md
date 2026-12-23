@@ -4,7 +4,9 @@ Presmium Studio as a desktop app for Windows, macOS and Linux, built with [Tauri
 
 ## Use
 
-On first launch the app prepares an editable copy of the complete example gallery in its local data directory (`gallery-workspace`) and opens it in Studio. The installer includes the documents, scene and component sources, assets and committed narration caches, including the shared animation gallery. No example download or dependency installation is needed. The copy has its own initial Git history; editing and history use the system's Git. Later launches reopen the last workspace, and app updates preserve your example edits. **Workspace → Open Workspace…** switches to your own folder. Closing the window stops Studio.
+On first launch the app prepares an editable copy of the complete example gallery in its local data directory (`gallery-workspace`) and opens it in Studio. The installer includes the documents, scene and component sources, assets and committed narration caches, including the shared animation gallery. No example download or dependency installation is needed. The copy has its own initial Git history; editing and history use the system's Git. Later launches reopen the last workspace and restore the last document if its identity still matches. App updates preserve your example edits. **Workspace → Open Workspace…** switches to your own folder. Closing the main window stops Studio.
+
+The editor and workspace service start in parallel. Editing, search, history and preview work without DeepSeek Harness. **Open AI Assistant in Studio** starts Harness on demand in a separate window using the same workspace service. The assistant opens the saved document without sending a prompt. If it cannot start, continue editing in the original window and retry there.
 
 Studio also watches the app's input pipe (`PRESMIUM_STUDIO_PARENT_PIPE=1`), so closing that pipe requests shutdown, including during startup. macOS forced-quit cleanup is verified with the built app. Windows watchdogs join an owned anonymous Job Object before creating children, so pipe closure, watchdog termination and child exit also end their descendants without targeting unrelated processes. Ordinary terminal launches keep their normal input behaviour.
 
@@ -25,7 +27,7 @@ Requirements: Rust 1.90 or later (stable), Node 24.22.3 or later in the 24.x ser
 | Part | Where | What |
 |---|---|---|
 | Node | `src-tauri/binaries/presmium-node-<target>` | The official Node build of the version running the build, so native modules match |
-| Runtime | `build/runtime` → resource `runtime/` | `pnpm deploy --prod` of this package: `@lincyaw/presmium` with Studio, the renderers and the official plugins |
+| Runtime | `build/runtime` → resource `runtime/` | The prebuilt editor, desktop sidecar and production deploy of `@lincyaw/presmium`; Node entry points and official plugins are compiled at packaging time |
 | Examples | `build/gallery` and `build/gallery.mjs` → resources `gallery/` and `gallery.mjs` | Complete editable gallery with initial Git history; the bundled Node copies it atomically on first launch and links dependencies to the installed runtime |
 | Launcher | `build/ui` | The start page (`ui/`), with `@lincyaw/design` |
 

@@ -271,7 +271,8 @@ async function runServeCommand(command: Command, bundled: string): Promise<numbe
   const { serveWorkspace } = await import('@lincyaw/workspace')
   const { isLoopback } = await import('@lincyaw/server')
   const stop = new AbortController(), quit = () => stop.abort()
-  const parentPipe = process.env.PRESMIUM_SERVICE_PARENT_PIPE === '1'
+  const idleHost = process.env.PRESMIUM_SERVICE_PARENT_PIPE === '1'
+  const parentPipe = idleHost || process.env.PRESMIUM_SERVICE_PARENT_PIPE === 'studio'
   delete process.env.PRESMIUM_SERVICE_PARENT_PIPE
   process.once('SIGINT', quit)
   process.once('SIGTERM', quit)
@@ -279,7 +280,8 @@ async function runServeCommand(command: Command, bundled: string): Promise<numbe
   try {
     const started = await serveWorkspace({
       dir: command.entry,
-      ...parentPipe ? { idle: { ms: 300_000, stop: quit } } : {},
+      waitForLease: parentPipe && !idleHost,
+      ...idleHost ? { idle: { ms: 300_000, stop: quit } } : {},
       listenAddress: command.listenAddress,
       port: command.port,
       ...command.operatorDir ? { operatorDir: resolve(command.operatorDir) } : {},
@@ -299,6 +301,11 @@ async function runServeCommand(command: Command, bundled: string): Promise<numbe
     return 0
   } catch (error) {
     if (stop.signal.aborted) return 0
+    // The Studio launcher must distinguish a competing owner from a startup error
+    // even if the owner withdraws its address before the launcher reads server.json.
+    if (parentPipe && !idleHost && error instanceof Error && 'code' in error && error.code === 'workspace-service-already-running' && 'url' in error) {
+      process.stdout.write('service-busy  advertised\n')
+    }
     throw error
   } finally {
     process.removeListener('SIGINT', quit)

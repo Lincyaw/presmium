@@ -14,7 +14,7 @@ import type { Revisions } from '../revisions.ts'
 import { writeChanges } from '../writer.ts'
 import { openGitReview, pendingAgentSessionReview, resumeGitReview } from './git-review.ts'
 import type { GitReview } from './git-review.ts'
-import { readRecord } from './record.ts'
+import { readRecord, recordsDir } from './record.ts'
 import type { ReviewRecord } from './record.ts'
 import { rollBackLeftTaskReview } from './task-reviews.ts'
 import { AgentWorkspace } from './agent-workspace.ts'
@@ -29,6 +29,7 @@ export type ReviewEvent =
 export interface AgentSessionReviewsOptions {
   config: WorkspaceConfig
   revisions: Revisions
+  baseline?: Promise<void>
   locks: DocumentLocks
   /** How a plugin's task writes, for rolling back the tasks a process left. */
   files?: DocumentFiles
@@ -91,11 +92,16 @@ export class AgentSessionReviews {
   /** Takes up the reviews a process that has ended left: resumes its agent session's review, rolls back its tasks' reviews. */
   async recover(documents: string[]): Promise<void> {
     const { config, log } = this.#options
-    const legacy = documents.filter(document => document !== '' && readRecord(join(config.root, document))?.session)
+    if (!existsSync(recordsDir())) return
+    const records = new Map([...new Set([...documents, ''])].map(document => [document, readRecord(join(config.root, document))]))
+    const legacy = documents.filter(document => document !== '' && records.get(document)?.session)
     if (legacy.length > 0) throw new Error(`Cannot restore document-scoped session reviews in ${legacy.join(', ')} as a workspace review. Use the previous Presmium version to accept or reject them first. Their review records and snapshots have been kept.`)
-    for (const document of new Set([...documents, ''])) {
+    for (const [document, record] of records) {
+      if (!record) continue
       const scopeDir = join(config.root, document)
       if (!existsSync(scopeDir)) continue
+      // Recovery can restore files. With no pending review, ordinary reads need not wait for git.
+      await this.#options.baseline
       try {
         const pending = pendingAgentSessionReview(scopeDir)
         if (pending?.session) {
@@ -128,6 +134,7 @@ export class AgentSessionReviews {
 
   workspace(session: string): Promise<{ root: string, version: string }> {
     return this.#serial(async () => {
+      await this.#options.baseline
       this.#retired.delete(session)
       let workspace = this.#workspaces.get(session)
       if (!workspace) { workspace = await AgentWorkspace.create(this.#options.config); this.#workspaces.set(session, workspace) }
@@ -231,6 +238,7 @@ export class AgentSessionReviews {
 
   open(document: string, body: { session: string, turn?: number }, member: Member): Promise<ReviewSnapshot> {
     return this.#serial(async () => {
+      await this.#options.baseline
       if (this.#closed) throw new RequestError(503, 'the workspace service is closing')
       let open = this.#open
       if (open && open.session !== body.session) throw lockedError(document, lockHolder(open.session))

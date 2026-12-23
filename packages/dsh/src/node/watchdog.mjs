@@ -19,12 +19,17 @@ const group = (signal) => {
   }
 }
 
-const child = spawn(command, args, { stdio: ['ignore', 'inherit', 'inherit'] })
+// A workspace service understands EOF. Do not interrupt its Git processes or send a
+// second termination signal while it drains writes and releases the workspace lease.
+const workspace = process.env.PRESMIUM_SERVICE_PARENT_PIPE === 'studio'
+const child = spawn(command, args, { stdio: [workspace ? 'pipe' : 'ignore', 'inherit', 'inherit'] })
+child.stdin?.on('error', () => {})
 let ending = false
 const end = () => {
   if (ending) return
   ending = true
-  group('SIGTERM')
+  if (workspace) child.stdin.end()
+  else group('SIGTERM')
   setTimeout(() => group('SIGKILL'), GRACE_MS).unref()
 }
 

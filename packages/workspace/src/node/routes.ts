@@ -139,7 +139,7 @@ export function workspaceRoutes(options: WorkspaceRoutesOptions): ServerContribu
       handle: (request, ctx) => catchRequestErrors(async () => {
         if (request.method === 'GET') {
           const status = options.projectRevisions ? await options.projectRevisions.status(editor.roots(scopeOf(ctx))) : {}
-          const migration = migrationNeed(config.root)
+          const migration = migrationNeed(config.root, options.index?.legacyEntries)
           return jsonResponse({ title: config.title, documents: documentSummaries(config), templates: listTemplates(config), git: Boolean(revisions), ...status, single: config.singleDeck, ...migration ? { migration } : {} } satisfies DocumentsAnswer)
         }
         if (request.method !== 'POST') return problemResponse(405, 'GET or POST')

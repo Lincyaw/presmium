@@ -5,7 +5,7 @@ import { useVirtualKeyboard } from '@blocknote/react'
 import { hasRole } from '@lincyaw/kernel'
 import { AssetLibrary } from './AssetLibrary.tsx'
 import { PmButton, PmIcon, PmNotice, PmSkeleton } from '../components.tsx'
-import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { useMessages, useTreeMessages, useWindowHost, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { DocumentReference, insertSyncedBlock, parseSyncedLink, ReferenceEditorTools, referenceSlashItems, SyncedBlock } from '../document-editor/references.tsx'
 import { DocumentEditor } from '../document-editor/DocumentEditor.tsx'
 import { DOCUMENT_EDITOR_MESSAGES } from '../document-editor/messages.ts'
@@ -40,6 +40,7 @@ function DocumentViewportInitialization({ directory, enabled, handoff }: { direc
 /** Source editing is available before the first successful runtime compilation. */
 export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onOpenComments, after }: { commentsPortal?: HTMLElement | null, onCommentDraftRestore?(): void, onOpenComments?(): void, /** Shown below the page (the references on a narrow screen). */ after?: ReactNode }) {
   const workbench = useWorkbench(), t = useMessages()
+  const windowHost = useWindowHost()
   const source = useWorkbenchState(state => state.authoring)
   const activities = useWorkbenchState(state => state.agentActivities)
   const agentActivities = useMemo(() => activities?.filter(activity => activity.document === source?.directory), [activities, source?.directory])
@@ -101,6 +102,18 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
   }, [workbench, source?.identity, Boolean(source?.content)])
   // The editor applies `readOnly` while committing, so it is editable by the time this runs.
   useEffect(() => { if (!readOnly) workbench.editing.editorEditable() }, [workbench, readOnly])
+  useEffect(() => {
+    if (!windowHost || readOnly || !source?.identity || !source.content || source.error || source.restored) return
+    const editor = bodyEditor.current
+    if (!editor) return
+    const frame = requestAnimationFrame(() => {
+      const current = workbench.getState().authoring
+      if (current?.identity !== source.identity || current?.reset !== source.reset || current?.loading || bodyEditor.current !== editor) return
+      const view = editor.prosemirrorView
+      if (!view.isDestroyed && editor.isEditable && view.dom.isContentEditable && view.dom.getClientRects().length) windowHost.editorReady()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [workbench, windowHost, readOnly, source?.identity, source?.reset, source?.error, source?.restored, Boolean(source?.content)])
   useEffect(() => {
     if (!navigation) return
     const request = JSON.stringify([source?.identity, navigation.request])

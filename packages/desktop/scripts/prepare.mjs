@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { gallery, makeGalleryGitWritable } from './gallery.mjs'
+import { bundleRuntime } from './bundle-runtime.mjs'
 
 const pkg = fileURLToPath(new URL('..', import.meta.url))
 const root = fileURLToPath(new URL('../../..', import.meta.url))
@@ -62,10 +63,11 @@ function snapshotFiles(dir) {
   }
 }
 
-function runtime() {
-  // The prebuilt Studio client and the author skills, as `presmium studio` uses them from an installed package.
+async function runtime() {
+  // A missing or stale viewer seed makes the first preview rebuild the app in the user's cache.
   run(process.execPath, [pnpm, '--filter', '@lincyaw/skills', 'run', 'prepack'], root)
   run(process.execPath, [pnpm, '--filter', '@lincyaw/dsh', 'run', 'prepack'], root)
+  run(process.execPath, [pnpm, '--filter', '@lincyaw/presmium', 'run', 'prepack'], root)
   const target = join(out, 'runtime')
   rmSync(target, { recursive: true, force: true, maxRetries: 3 })
   run(process.execPath, [pnpm, '--filter', 'presmium-desktop', 'deploy', '--prod', '--frozen-lockfile',
@@ -74,6 +76,7 @@ function runtime() {
   for (const file of ['.pnpm', '.bin', '.modules.yaml']) rmSync(join(target, 'node_modules', file), { recursive: true, force: true })
   for (const file of ['pnpm-lock.yaml', 'pnpm-workspace.yaml', 'scripts', 'src-tauri', 'ui', '.gitignore']) rmSync(join(target, file), { recursive: true, force: true })
   prune(join(target, 'node_modules'))
+  await bundleRuntime(target)
 }
 
 function examples() {
@@ -135,5 +138,8 @@ const cargoTarget = resolve(pkg, 'src-tauri', process.env.CARGO_TARGET_DIR || 't
 for (const profile of ['debug', 'release']) makeGalleryGitWritable(join(cargoTarget, profile, 'gallery'))
 if (!only || only === 'node') await nodeRuntime()
 if (!only || only === 'ui') await launcher()
-if (!only || only === 'runtime') runtime()
+if (!only || only === 'runtime') await runtime()
+if (!only || only === 'runtime' || only === 'editor') {
+  run(process.execPath, [join(root, 'packages/dsh/build/desktop.mjs'), join(out, 'runtime/editor')], root)
+}
 if (!only || only === 'gallery') examples()

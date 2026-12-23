@@ -10,7 +10,7 @@ const TOPICS: Readonly<Record<string, WorkspaceEventTopic>> = {
 }
 
 /** Each live reader owns one logical subscription; the library owns physical reconnect timing. */
-export function workspaceSubscriptions(ctx: Pick<DshClientContext, 'effect'>): WorkspaceSubscription {
+export function workspaceSubscriptions(ctx: { effect(start: () => () => void, label: string): void }): WorkspaceSubscription {
   type Subscription = { id?: string, request: Extract<WorkspaceEventCommand, { type: 'subscribe' }>, received(data: string, event?: string): void, failed?(): void, ready?(): void, pending?: Map<number, { resolve(): void, reject(error: Error): void, timer: ReturnType<typeof setTimeout> }> }
   const readers = new Set<Subscription>()
   const ids = new Map<string, Subscription>()

@@ -214,7 +214,37 @@ class Log {
   }
 }
 
-export async function startStudio(options: StudioOptions): Promise<Studio> {
+/** The native editor owns its HTTP listener and only needs the workspace, not an AI profile. */
+export interface EditorService {
+  url: string
+  root: string
+  serviceToken: string
+  borrowed: boolean
+  ended: Promise<void>
+  close(): Promise<void>
+}
+
+class DepartedHost extends Error {}
+
+export async function startEditorService(dir: string, presmium: string, origin: string, signal?: AbortSignal): Promise<EditorService> {
+  const address = new URL(origin)
+  if (address.origin !== origin || address.protocol !== 'http:' || address.hostname !== '127.0.0.1' || !address.port) throw new Error('Invalid desktop origin')
+  try { return await launch({ dir, presmium }, origin, signal) }
+  catch (error) {
+    // A previous window can withdraw its address between discovery and registration.
+    if (!(error instanceof DepartedHost)) throw error
+    return launch({ dir, presmium }, origin, signal)
+  }
+}
+
+export function startStudio(options: StudioOptions): Promise<Studio> {
+  return launch(options)
+}
+
+function launch(options: StudioOptions, editorOrigin: string, signal?: AbortSignal): Promise<EditorService>
+function launch(options: StudioOptions): Promise<Studio>
+async function launch(options: StudioOptions, editorOrigin?: string, signal?: AbortSignal): Promise<Studio | EditorService> {
+  signal?.throwIfAborted()
   const env = options.env ?? process.env
   const t = STUDIO_MESSAGES[systemLocale(env)]
   const { listenAddress } = options
@@ -234,7 +264,7 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
   try {
     while (existing && compareServiceVersion(existing.state, SERVICE_VERSION) !== 0) {
       if (compareServiceVersion(existing.state, SERVICE_VERSION) > 0) throw new ServiceUpgradeError('newer', existing.state.version)
-      await upgradeWorkspaceService(existing.root, existing.state, SERVICE_VERSION, env)
+      await upgradeWorkspaceService(existing.root, existing.state, SERVICE_VERSION, env, signal)
       existing = currentService()
     }
   } catch (error) {
@@ -253,7 +283,7 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
   const home = studioHome(env)
   mkdirSync(home, { recursive: true, mode: 0o700 })
   // Preserve the browser origin (and its caches/return state) when the default port is held by another app.
-  const portFile = options.port === undefined && listenAddress === undefined && !options.publicUrl
+  const portFile = !editorOrigin && options.port === undefined && listenAddress === undefined && !options.publicUrl
     ? join(home, 'ports', `${createHash('sha256').update(directory).digest('hex').slice(0, 32)}.json`) : undefined
   let preferredPort: number | undefined
   if (portFile) {
@@ -262,20 +292,20 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
       if (typeof saved.port === 'number' && Number.isInteger(saved.port) && saved.port > 0 && saved.port <= 65535) preferredPort = saved.port
     } catch { /* A missing preference uses the normal default/free-port selection. */ }
   }
-  const port = await choosePort(boundAddress, options.port, preferredPort)
+  const port = editorOrigin ? Number(new URL(editorOrigin).port) : await choosePort(boundAddress, options.port, preferredPort)
   const dshAddress = wildcard ? '127.0.0.1' : boundAddress
   const dshPort = wildcard ? await choosePort(dshAddress, undefined) : port
   const hosts = wildcard ? networkHosts() : []
   const primaryHost = hosts[0] ?? dshAddress
-  const origins = options.publicUrl
+  const origins = editorOrigin ? [editorOrigin] : options.publicUrl
     ? [new URL(options.publicUrl).origin, ...hosts.map(host => httpOrigin(host, port)), httpOrigin('127.0.0.1', port)]
     : wildcard
       ? [...hosts.map(host => httpOrigin(host, port)), httpOrigin('127.0.0.1', port), `http://localhost:${port}`]
       : [httpOrigin(boundAddress, port), ...boundAddress === '127.0.0.1' ? [`http://localhost:${port}`] : []]
 
-  const bundle = bundleDir()
-  const profile = installProfile(home, bundle)
-  writeProfile(home, profile, 'web', bundle)
+  const bundle = editorOrigin ? undefined : bundleDir()
+  const profile = bundle ? installProfile(home, bundle) : `editor-${createHash('sha256').update(directory).digest('hex').slice(0, 16)}`
+  if (bundle) writeProfile(home, profile, 'web', bundle)
   const credential = existing ? undefined : workspaceCredential(home, directory)
   const mcpToken = credential?.token
   const log = new Log(join(home, `${profile}.log`))
@@ -292,6 +322,7 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
   }
 
   try {
+    signal?.throwIfAborted()
     const presmium = options.presmium ?? presmiumBin(env, t.presmiumMissing)
     const server = existing ? undefined : launchWorkspaceServer({
       presmium,
@@ -311,10 +342,19 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
     let ready: { url: string, root: string }
     if (existing) ready = { url: existing.state.url, root: existing.root }
     else {
+      const cancel = () => { void server!.process.stop() }
+      signal?.addEventListener('abort', cancel, { once: true })
       try { ready = await server!.ready }
       catch (error) {
         // Another local client may win the workspace lease after our initial discovery.
         await server!.process.stop()
+        signal?.throwIfAborted()
+        // Only retry a known lease race. A real startup error must surface immediately.
+        existing = currentService()
+        if (editorOrigin && !existing) {
+          if (error instanceof Error && 'code' in error && error.code === 'workspace-service-already-running') throw new DepartedHost(t.serviceEnded)
+          throw error
+        }
         const deadline = Date.now() + 10_000
         while (!existing && Date.now() < deadline) {
           existing = currentService()
@@ -324,27 +364,45 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
         if (compareServiceVersion(existing.state, SERVICE_VERSION) !== 0) throw new Error(t.serviceUpgrade('unavailable'))
         serviceToken = existing.state.launcherToken!
         ready = { url: existing.state.url, root: existing.root }
-      }
+      } finally { signal?.removeEventListener('abort', cancel) }
     }
+    signal?.throwIfAborted()
     const { url, root } = ready
     const tokenFile = existing ? join(serveStateDir(root, env), 'server.json') : credential!.file
-    let serverEnded: Promise<unknown>
+    let serverEnded: Promise<void>
     if (existing) {
       const ownerPid = existing.state.pid
-      const response = await fetch(`${url}/__presmium/presmium.workspace/preview-origins`, {
-        method: 'POST', headers: { authorization: `Bearer ${serviceToken}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ origins }), signal: AbortSignal.timeout(10_000),
-      })
-      if (!response.ok) throw new Error(t.existingService(url))
+      const ownerPresent = () => {
+        const current = currentService()?.state
+        return current?.pid === ownerPid && current.url === url
+      }
+      const timeout = AbortSignal.timeout(10_000)
+      try {
+        const response = await fetch(`${url}/__presmium/presmium.workspace/preview-origins`, {
+          method: 'POST', headers: { authorization: `Bearer ${serviceToken}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ origins }), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        })
+        if (!response.ok) throw new Error(t.existingService(url))
+      } catch (error) {
+        if (editorOrigin && !ownerPresent()) throw new DepartedHost(t.serviceEnded)
+        throw error
+      }
+      if (editorOrigin && !ownerPresent()) throw new DepartedHost(t.serviceEnded)
       // Studio borrows this host. If its owner closes it, end the workbench without stopping or replacing it.
       serverEnded = new Promise<void>(done => {
         hostMonitor = setInterval(() => {
-          const current = readServiceState(join(serveStateDir(root, env), 'server.json'))
-          if (!current || current.pid !== ownerPid || current.url !== url) { clearInterval(hostMonitor); done() }
+          if (!ownerPresent()) { clearInterval(hostMonitor); done() }
         }, 500)
         hostMonitor.unref()
       })
     } else serverEnded = server!.process.exited
+    if (editorOrigin) {
+      let closing: Promise<void> | undefined
+      return {
+        root, url, serviceToken, borrowed: !!existing, ended: serverEnded,
+        close() { return closing ??= stopAll().finally(() => log.close()) },
+      }
+    }
     const mcpUrl = new URL(`${(options.previewUrl ?? url).replace(/\/+$/, '')}/mcp`)
     if (!options.previewUrl && listenAddress) mcpUrl.hostname = bracketIPv6(primaryHost)
 
@@ -411,6 +469,7 @@ export async function startStudio(options: StudioOptions): Promise<Studio> {
   } catch (error) {
     await stopAll()
     log.close()
+    if (error instanceof DepartedHost) throw error
     const message = error instanceof Error ? error.message : String(error)
     throw new Error(t.wholeLog(message, log.file))
   }

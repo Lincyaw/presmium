@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import { AgentActivityBar, AgentProgress, PmAgentActivity, PmInput, PmButton, PmIcon, PmIconButton, selectedDocument, useWorkbenchState } from '@lincyaw/workbench'
 import { mainViewAgentSession, postDocumentContext } from './document-context.ts'
 import { useClientMessages } from './messages.ts'
-import type { RootLayoutOptions } from './RootLayout.tsx'
+import type { RootLayoutOptions } from './studio-layout.tsx'
 import type { LayoutActions } from './layout.ts'
 
 type Props = Pick<RootLayoutOptions, 'workbench' | 'services' | 'latest' | 'newChat'> & {

@@ -10,9 +10,19 @@ import { PmDialogActionsContext } from './components.tsx'
 
 const WORKBENCH = createContext<Workbench | undefined>(undefined)
 
+/** A standalone window can hand off to Studio, but must never pretend it submitted an agent request. */
+interface WindowHost {
+  workspaceId?: string
+  assistant: { open(section?: string): void, label: string, hint: string }
+  editorReady(): void
+}
+const WINDOW_HOST = createContext<WindowHost | undefined>(undefined)
+export const useWindowHost = () => useContext(WINDOW_HOST)
+
 /** Gives the panels drawn in it one workbench. */
-export function WorkbenchProvider({ workbench, children, dialogActions }: { workbench: Workbench, children?: ReactNode, dialogActions?: ReactNode }) {
-  return <WORKBENCH.Provider value={workbench}>{dialogActions === undefined ? children : <PmDialogActionsContext.Provider value={dialogActions}>{children}</PmDialogActionsContext.Provider>}</WORKBENCH.Provider>
+export function WorkbenchProvider({ workbench, children, dialogActions, windowHost }: { workbench: Workbench, children?: ReactNode, dialogActions?: ReactNode, windowHost?: WindowHost }) {
+  const content = dialogActions === undefined ? children : <PmDialogActionsContext.Provider value={dialogActions}>{children}</PmDialogActionsContext.Provider>
+  return <WORKBENCH.Provider value={workbench}>{windowHost ? <WINDOW_HOST.Provider value={windowHost}>{content}</WINDOW_HOST.Provider> : content}</WORKBENCH.Provider>
 }
 
 export function useWorkbench(): Workbench {

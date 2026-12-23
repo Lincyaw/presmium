@@ -1,5 +1,4 @@
-// Presmium Studio as a desktop app: a launcher page picks a workspace, the app starts `presmium studio` on it with the
-// Node runtime and the `@lincyaw/presmium` installation it carries, and the window opens the address Studio prints.
+// Start the editor alongside WebKit. The editor only launches the assistant on request.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod messages;
@@ -13,7 +12,7 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
-use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
+use tauri::webview::{DownloadEvent, NewWindowResponse};
 use tauri::{AppHandle, Manager, RunEvent, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
@@ -25,21 +24,20 @@ const RECENT_LIMIT: usize = 12;
 struct Desktop {
     running: Mutex<Option<studio::Running>>,
     opening: tauri::async_runtime::Mutex<()>,
-    sign_in: Mutex<Option<(Url, Url)>>,
     /// Which start the running Studio came from, so an old one ending does not disturb a newer one.
     generation: AtomicU64,
     current: AtomicU64,
     /// The launcher page's address, to return to it from Studio.
     launcher: Mutex<Option<Url>>,
-    /// The last workspace is reopened once per run, when the launcher first loads.
-    reopened: Mutex<bool>,
+    /// Startup is owned by the app, even if the launcher's first paint is still pending.
+    starting: Mutex<Option<String>>,
 }
 
 #[derive(Serialize)]
 struct LauncherState {
     locale: &'static str,
     recent: Vec<String>,
-    reopen: Option<String>,
+    starting: Option<String>,
 }
 
 fn recent_file(app: &AppHandle) -> Option<PathBuf> {
@@ -76,9 +74,9 @@ fn remember(app: &AppHandle, workspace: &Path) {
 fn runtime(app: &AppHandle) -> Option<studio::Runtime> {
     let exe = std::env::current_exe().ok()?;
     let node = exe.parent()?.join(if cfg!(windows) { "presmium-node.exe" } else { "presmium-node" });
-    let presmium = app.path().resource_dir().ok()?.join("runtime/node_modules/@lincyaw/presmium/bin/presmium.mjs");
+    let editor = app.path().resource_dir().ok()?.join("runtime/editor.mjs");
     let log = app.path().app_log_dir().ok()?.join("studio.log");
-    Some(studio::Runtime { node, presmium, log })
+    Some(studio::Runtime { node, editor, log })
 }
 
 fn main_window(app: &AppHandle) -> Option<WebviewWindow> {
@@ -89,13 +87,7 @@ fn navigate_studio(app: &AppHandle, workspace: &Path, url: Url) {
     let name = workspace.file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_default();
     if let Some(window) = main_window(app) {
         let _ = window.set_title(&format!("{name} — {}", messages::current().title));
-        // Commit a public document on Studio's origin before the launch link exchanges its Strict cookie.
-        let mut entry = url.clone();
-        entry.set_query(None);
-        entry.set_path("/favicon.svg");
-        let desktop = app.state::<Desktop>();
-        *desktop.sign_in.lock().unwrap() = Some((entry.clone(), url));
-        let _ = window.navigate(entry);
+        let _ = window.navigate(url);
     }
 }
 
@@ -166,17 +158,33 @@ fn show_launcher(app: &AppHandle, query: &[(&str, &str)]) {
     }
 }
 
+// Recovery can be requested while the native window is still being built. Queue it on
+// the UI thread so the launcher URL and main window are both available by then.
+fn show_error(app: &AppHandle, code: String) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || show_launcher(&handle, &[("error", &code)]));
+}
+
 #[tauri::command]
 fn launcher_state(app: AppHandle, desktop: State<'_, Desktop>) -> LauncherState {
-    let recent = read_recent(&app);
-    let mut reopened = desktop.reopened.lock().unwrap();
-    let reopen = if *reopened { None } else if recent.is_empty() {
-        example_workspace(&app).map(|path| path.to_string_lossy().to_string())
+    LauncherState { locale: messages::locale(), recent: read_recent(&app), starting: desktop.starting.lock().unwrap().clone() }
+}
+
+fn reopen_last(app: &AppHandle) {
+    let recent = read_recent(app);
+    let path = if recent.is_empty() {
+        example_workspace(app).map(|path| path.to_string_lossy().to_string())
     } else {
         recent.first().filter(|path| Path::new(path).is_dir()).cloned()
     };
-    *reopened = true;
-    LauncherState { locale: messages::locale(), recent, reopen }
+    let Some(path) = path else { return };
+    *app.state::<Desktop>().starting.lock().unwrap() = Some(path.clone());
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let result = open_workspace(app.clone(), path).await;
+        *app.state::<Desktop>().starting.lock().unwrap() = None;
+        if let Err(code) = result { show_error(&app, code); }
+    });
 }
 
 #[tauri::command]
@@ -223,7 +231,13 @@ async fn open_workspace(app: AppHandle, path: String) -> Result<(), String> {
         }
         let generation = desktop.generation.fetch_add(1, Ordering::SeqCst) + 1;
         let ended = handle.clone();
+        // Only Linux ties PDEATHSIG to the lifetime of the spawning thread. Elsewhere
+        // the sidecar can start on this worker while the main thread constructs WebKit.
+        #[cfg(not(target_os = "linux"))]
+        let spawn = |mut command: std::process::Command| command.spawn();
+        #[cfg(target_os = "linux")]
         let spawner = handle.clone();
+        #[cfg(target_os = "linux")]
         let spawn = move |mut command: std::process::Command| {
             let (sent, spawned) = std::sync::mpsc::channel();
             spawner
@@ -233,7 +247,9 @@ async fn open_workspace(app: AppHandle, path: String) -> Result<(), String> {
                 .map_err(std::io::Error::other)?;
             spawned.recv().map_err(std::io::Error::other)?
         };
-        studio::start(&runtime, &workspace, spawn, move || {
+        let ready = handle.clone();
+        let opened = workspace.clone();
+        studio::start(&runtime, &workspace, spawn, move || remember(&ready, &opened), move || {
             let desktop = ended.state::<Desktop>();
             let gone = {
                 let mut active = desktop.running.lock().unwrap();
@@ -245,7 +261,7 @@ async fn open_workspace(app: AppHandle, path: String) -> Result<(), String> {
             if let Some(gone) = gone {
                 gone.stop();
             }
-            show_launcher(&ended, &[("error", "studio-ended")]);
+            show_error(&ended, "studio-ended".into());
         })
         .map(|running| (generation, running))
     })
@@ -271,9 +287,12 @@ async fn open_workspace(app: AppHandle, path: String) -> Result<(), String> {
         desktop.current.store(generation, Ordering::SeqCst);
         *active = Some(running);
     }
-    remember(&app, &workspace);
-    navigate_studio(&app, &workspace, url);
-    Ok(())
+    let handle = app.clone();
+    app.run_on_main_thread(move || {
+        if handle.state::<Desktop>().current.load(Ordering::SeqCst) == generation {
+            navigate_studio(&handle, &workspace, url);
+        }
+    }).map_err(|_| studio::LaunchError::StartFailed.code().to_string())
 }
 
 /// The details of a failed start: Studio's output, in the system's viewer for text.
@@ -344,7 +363,9 @@ fn create_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .min_inner_size(720.0, 480.0)
         // Links out of Studio open in the browser; its own pages (presenting, previews) stay in the app.
         .on_new_window(move |url, _features| {
-            if is_loopback(&url) {
+            // A user gesture must create the assistant window synchronously, before
+            // the local AI service is ready. The blank child gets no native commands.
+            if is_loopback(&url) || url.as_str() == "about:blank" {
                 return NewWindowResponse::Allow;
             }
             if matches!(url.scheme(), "http" | "https" | "mailto") {
@@ -373,20 +394,6 @@ fn create_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
                 _ => {}
             }
             true
-        })
-        .on_page_load(|window, payload| {
-            if payload.event() != PageLoadEvent::Finished { return; }
-            let desktop = window.app_handle().state::<Desktop>();
-            let launch = {
-                let mut pending = desktop.sign_in.lock().unwrap();
-                if !pending.as_ref().is_some_and(|(entry, _)| entry == payload.url()) { return; }
-                pending.take()
-            };
-            if let Some((entry, url)) = launch {
-                let entry = serde_json::json!(entry.as_str());
-                let url = serde_json::json!(url.as_str());
-                let _ = window.eval(format!("if (location.href === {entry}) location.replace({url})"));
-            }
         })
         .build()?;
     *app.state::<Desktop>().launcher.lock().unwrap() = window.url().ok();
@@ -425,6 +432,7 @@ fn main() {
             }
         })
         .setup(|app| {
+            reopen_last(app.handle());
             create_window(app.handle())?;
             updates::start(app.handle());
             Ok(())

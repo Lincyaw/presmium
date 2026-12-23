@@ -17,6 +17,10 @@ const ROWS: { id: string, label: keyof ClientMessages['keys'], keys: string[], b
   { id: 'presmium.keys-7-fullscreen', label: 'fullscreen', keys: [shift, 'F'], bindings: [key('KeyF', 'shift')] },
 ]
 
+export function workbenchKeys(messages: ClientMessages) {
+  return ROWS.map(({ label, keys }) => ({ label: messages.keys[label], keys: keys.join(apple ? '' : '+') }))
+}
+
 /**
  * Lists the workbench's own keys in Harness's shortcut reference (Settings → General → Edit Shortcuts, or Mod+/). They are
  * fixed rows: the workbench and its preview handle the keys themselves, and the rows keep them from editable commands.

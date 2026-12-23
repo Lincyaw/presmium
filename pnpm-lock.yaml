@@ -1099,9 +1099,15 @@ importers:
       '@lincyaw/design':
         specifier: workspace:*
         version: link:../design
+      '@lincyaw/dsh':
+        specifier: workspace:*
+        version: link:../dsh
       '@lincyaw/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@lincyaw/studio':
+        specifier: workspace:*
+        version: link:../studio
       '@tauri-apps/api':
         specifier: 2.12.4
         version: 2.12.4

@@ -32,13 +32,20 @@ export class DocumentTreeActions {
   readonly #embeds = new Map<string, Promise<EmbedSource>>()
   #unsubscribe?: () => void
   #toastSequence = 0
+  #recentKey = RECENT_KEY
 
   constructor(options: { client: WorkspaceClient, store: WorkbenchStore, open(dir: string, focus?: 'body'): Promise<void>, reveal(section: string, block?: string, query?: string): void }) {
     this.#client = options.client
     this.#store = options.store
     this.#open = options.open
     this.#reveal = options.reveal
-    this.#store.set({ recentDocuments: readRecent() })
+    this.#store.set({ recentDocuments: readRecent(this.#recentKey) })
+  }
+
+  /** A shared desktop origin can serve different workspaces on successive launches. */
+  scopeRecent(workspaceId: string): void {
+    this.#recentKey = `${RECENT_KEY}:${workspaceId}`
+    this.#store.set({ recentDocuments: readRecent(this.#recentKey) })
   }
 
   get available(): boolean { return Boolean(this.#client.readTree && this.#client.operateTree) }
@@ -159,7 +166,7 @@ export class DocumentTreeActions {
     if (!id) return
     const recent = [{ id, at: new Date().toISOString() }, ...(this.#store.state.recentDocuments ?? []).filter(entry => entry.id !== id)].slice(0, RECENT_LIMIT)
     this.#store.set({ recentDocuments: recent })
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)) } catch {}
+    try { localStorage.setItem(this.#recentKey, JSON.stringify(recent)) } catch {}
   }
 
   async operate(operation: TreeOperation): Promise<TreeOperationResult | undefined> {
@@ -296,9 +303,9 @@ export class DocumentTreeActions {
   dispose(): void { this.#reading?.abort(); this.#attention?.abort(); this.#unsubscribe?.() }
 }
 
-function readRecent(): RecentDocument[] {
+function readRecent(key: string): RecentDocument[] {
   try {
-    const value = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as unknown
+    const value = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown
     return Array.isArray(value) ? value.filter((entry): entry is RecentDocument => typeof entry?.id === 'string' && typeof entry.at === 'string').slice(0, RECENT_LIMIT) : []
   } catch { return [] }
 }

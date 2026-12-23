@@ -111,8 +111,10 @@ function effectiveMetadata(config: WorkspaceConfig, entry: string, parsed: unkno
 }
 
 /** What a summary needs of a document file (not its pages or blocks), kept until the file changes. */
-const heads = new Map<string, { mtimeMs: number, size: number, value: unknown }>()
-const headOf = (parsed: unknown) => isRecord(parsed) ? { id: parsed.id, schemaVersion: parsed.schemaVersion, placement: parsed.placement, metadata: parsed.metadata, production: parsed.production, cover: coverLocation(parsed) } : parsed
+const heads = new Map<string, { stamp: string, value: unknown }>()
+export const headOf = (parsed: unknown) => isRecord(parsed) ? { id: parsed.id, schemaVersion: parsed.schemaVersion, placement: parsed.placement, metadata: parsed.metadata, production: parsed.production, cover: coverLocation(parsed) } : parsed
+/** Include replacement and metadata changes, even when a tool preserves size and modification time. */
+export const documentStamp = (info: import('node:fs').Stats) => `${info.dev}:${info.ino}:${info.ctimeMs}:${info.mtimeMs}:${info.size}`
 /** The location of the image asset the document's metadata names as its cover. */
 function coverLocation(parsed: Record<string, unknown>): string | undefined {
   const id = isRecord(parsed.metadata) ? parsed.metadata.cover : undefined
@@ -120,17 +122,17 @@ function coverLocation(parsed: Record<string, unknown>): string | undefined {
   return isRecord(asset) && asset.kind === 'image' && typeof asset.location === 'string' ? asset.location : undefined
 }
 function documentHead(file: string): unknown {
-  const stat = statSync(file)
+  const stamp = documentStamp(statSync(file))
   const known = heads.get(file)
-  if (known && known.mtimeMs === stat.mtimeMs && known.size === stat.size) return known.value
+  if (known?.stamp === stamp) return known.value
   const value = headOf(JSON.parse(readFileSync(file, 'utf8')))
-  heads.set(file, { mtimeMs: stat.mtimeMs, size: stat.size, value })
+  heads.set(file, { stamp, value })
   return value
 }
 
 /** A document file another reader (the document index, reading asynchronously) has just parsed: listing it needs no second read. */
-export function primeDocumentHead(file: string, mtimeMs: number, size: number, parsed: unknown): void {
-  heads.set(file, { mtimeMs, size, value: headOf(parsed) })
+export function primeDocumentHead(file: string, stamp: string, value: unknown): void {
+  heads.set(file, { stamp, value })
 }
 
 /** `scanned`: the workspace scan the caller already has (listing every document must not scan once per document). */

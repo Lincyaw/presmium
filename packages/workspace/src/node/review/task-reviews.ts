@@ -8,6 +8,7 @@ import { GIT_ENGINE, openGitReview, recoverGitReview } from './git-review.ts'
 export interface TaskReviewOptions {
   config: WorkspaceConfig
   locks: DocumentLocks
+  baseline?: Promise<void>
   files?: DocumentFiles
   log: Logger
 }
@@ -17,6 +18,7 @@ export function createTaskReviewService(options: TaskReviewOptions): ChangeRevie
   return {
     engine: GIT_ENGINE,
     open: async ({ document, task }) => {
+      await options.baseline
       const release = options.locks.claim(document, `agent:${task}`)
       if (!release) throw lockedError(document, options.locks.holder(document)!)
       try {

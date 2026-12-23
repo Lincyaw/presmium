@@ -7,8 +7,8 @@ interface LauncherState {
   /** The system's language, as the app's menu uses it. */
   locale: Locale
   recent: string[]
-  /** Once per run: the last workspace, or an editable bundled gallery on first launch. */
-  reopen: string | null
+  /** The native host starts reopening the last workspace concurrently with the WebView. */
+  starting: string | null
 }
 
 const state = await invoke<LauncherState>('launcher_state')
@@ -124,5 +124,5 @@ const asked = query.get('workspace')
 const ended = query.get('error')
 if (asked) await openWorkspace(state, asked)
 else if (ended && ERRORS.has(ended)) render(state, ended as LaunchError)
-else if (state.reopen) await openWorkspace(state, state.reopen)
+else if (state.starting) renderStarting(state.starting)
 else render(state)

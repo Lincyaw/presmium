@@ -204,6 +204,8 @@ pub fn start(app: &AppHandle) {
     if cfg!(debug_assertions) { return; }
     let handle = app.clone();
     *app.state::<Updates>().timer.lock().unwrap() = Some(tauri::async_runtime::spawn(async move {
+        // Leave first paint and workspace recovery free of updater network and TLS work.
+        tokio::time::sleep(Duration::from_secs(10)).await;
         loop {
             check(handle.clone(), false);
             tokio::time::sleep(Duration::from_secs(6 * 60 * 60)).await;

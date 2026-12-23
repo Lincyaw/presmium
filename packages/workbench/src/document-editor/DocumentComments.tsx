@@ -9,7 +9,7 @@ import type { ComponentProps, ThreadProps } from '@blocknote/react'
 import type { Locale } from '../messages.ts'
 import { PmButton, PmEmpty, PmNotice, PmSelect } from '../components.tsx'
 import { isApprovalTarget } from '../approvals.tsx'
-import { useMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { useMessages, useWindowHost, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { IMPORT_MESSAGES } from '../import-messages.ts'
 import { displayName, enterSubmits } from './comments.ts'
 import type { DocumentCommentEditorHandle, DocumentThreadStore } from './comments.ts'
@@ -42,7 +42,8 @@ export function DocumentCommentThread(props: ThreadProps) {
 
 function CommentRequest({ id, quote }: { id: string, quote?: string }) {
   const context = useContext(COMMENT_EDITOR_CONTEXT), workbench = useWorkbench(), t = useMessages()
-  const enabled = useWorkbenchState(state => state.canAskAgent && !state.review && state.agentTurn !== 'running')
+  const assistant = useWindowHost()?.assistant
+  const enabled = useWorkbenchState(state => (assistant || state.canAskAgent) && !state.review && state.agentTurn !== 'running')
   const busy = useWorkbenchState(state => state.isAsking)
   if (!context || context.readOnly || !enabled) return null
   const thread = context.store.threadSnapshot(id), anchor = thread?.anchor
@@ -52,6 +53,7 @@ function CommentRequest({ id, quote }: { id: string, quote?: string }) {
   const doc = context.store.document, block = isDocumentPlaceAnchor(anchor) ? anchor.blockId : anchor.from.blockId
   const section = documentBlockSection(doc, block)
   if (!section || !doc.sections[section]) return null
+  if (assistant) return <PmButton small variant="text" icon="sparkle" onClick={() => assistant.open(section)}>{assistant.label}</PmButton>
   const stepId = isDocumentPlaceAnchor(anchor) ? anchor.stepId : undefined
   const step = stepId ? doc.sections[section].stepOrder.indexOf(stepId) : -1
   const author = comment.userId === IMPORT_COMMENT_AUTHOR ? IMPORT_MESSAGES[context.locale].commentAuthor

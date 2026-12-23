@@ -390,10 +390,11 @@ function checkpoint(config: WorkspaceConfig, dirs: string[], relink?: { from: st
   }
 }
 
-export function localWriter(config: WorkspaceConfig): DocumentWriter {
+export function localWriter(config: WorkspaceConfig, baseline?: Promise<void>): DocumentWriter {
   return {
-    create: async (path, content, outside) => createFile(config, path, content, outside),
-    write: async changes => writeChanges(config, changes),
+    // Source creation and the DOCUMENT_FILES service can write outside a revision transaction.
+    create: async (path, content, outside) => { await baseline; createFile(config, path, content, outside) },
+    write: async changes => { await baseline; writeChanges(config, changes) },
     template: async (dir, template, title, documentId) => writeTemplate(config, dir, template, title, documentId),
     copy: async (from, to, documentId, title) => copyDocument(config, from, to, documentId, title),
     relink: async (from, to) => relinkDocuments(config, from, to),

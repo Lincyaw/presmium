@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { errorMessage } from '@lincyaw/kernel'
 import type { DocumentSummary, ProjectPlan } from '@lincyaw/kernel'
 import { PmButton, PmDialog, PmEmpty, PmInput, PmSelect, PmIcon, PmMenu, PmNotice } from '../components.tsx'
-import { useMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { useMessages, useWindowHost, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { WorkspaceHome } from './WorkspaceHome.tsx'
 import { contentText } from '../messages.ts'
 import { IMPORT_MESSAGES } from '../import-messages.ts'
@@ -36,9 +36,11 @@ function DocumentListHome({ actions }: { actions?: ReactNode }) {
   const [importing, setImporting] = useState(false)
   const importMessages = IMPORT_MESSAGES[useWorkbenchState(state => state.locale)]
   const handingOff = useRef(false)
+  const windowHost = useWindowHost()
   useEffect(() => {
-    void workbench.loadDocuments()
-  }, [workbench])
+    // Standalone windows start this read before their first React render, including on document restore.
+    if (!windowHost) void workbench.loadDocuments()
+  }, [workbench, windowHost])
   const documents = answer?.documents ?? []
   const operable = Boolean(answer?.git) && !answer?.single
   const shown = documents.filter(doc => doc.title.toLowerCase().includes(query.trim().toLowerCase()))

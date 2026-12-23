@@ -1,14 +1,17 @@
-import { lstatSync, readFileSync, watch } from 'node:fs'
+import { lstatSync, watch } from 'node:fs'
 import type { FSWatcher } from 'node:fs'
 import { readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setImmediate as yieldToEvents } from 'node:timers/promises'
 import { DocumentDiscovery, provideDocumentEntries } from '@lincyaw/compiler'
+import { LEGACY_DOCUMENT_ENTRY } from '@lincyaw/compiler/migrate'
 import type { ScannedDocument } from '@lincyaw/compiler'
 import { blockFirstText, blockSubtree, DOCUMENT_ENTRY, documentCitationSites, documentSearchText, documentTree, isRecord, targetExcerpt } from '@lincyaw/kernel'
 import type { AttentionCount, BlockId, DocumentCitation, DocumentId, DocumentLinks, DocumentPlacement, DocumentPreview, DocumentSearchHit, DocumentTree, EmbedSource, OutgoingLink, PlacementTree, PresmiumDocument, ReferenceTarget, SectionId, TrashEntry, TreeIssue, TreeNode, WorkspaceAttention } from '@lincyaw/kernel'
-import { primeDocumentHead } from './config.ts'
+import { documentStamp, headOf, primeDocumentHead } from './config.ts'
 import type { WorkspaceConfig } from './config.ts'
+import { cachedFile, loadIndexCache, saveIndexCache } from './document-index-cache.ts'
+import type { FileState } from './document-index-cache.ts'
 
 /** The workspace folder trashed documents are moved to, one folder per document ID. */
 export const TRASH_DIR = '.trash'
@@ -61,7 +64,6 @@ export interface IndexEntry {
 
 export interface TrashedEntry extends IndexEntry { record: TrashRecord }
 
-interface FileState { mtimeMs: number, size: number, entry?: IndexEntry }
 interface LocatedDocument { document: PresmiumDocument, dir: string, trashed: boolean }
 
 const dirOf = (entry: string) => entry.split('/').slice(0, -1).join('/')
@@ -118,7 +120,7 @@ interface Derived {
 /**
  * The workspace's document index (docs/authoring-actions.md, section 15): the tree from every document's placement,
  * the trash, the references and synced blocks between documents in both directions, and a search over titles and text.
- * Derived from the files and never stored. File events on the document folders (and on the folders that hold them)
+ * Derived from the files. A service may cache individual entries, never the tree. File events on the document folders
  * mark what to read again; reading is asynchronous, parses only the files that changed and yields to the event loop
  * between slices, and every answer is computed from what is already in memory. A slow walk of the whole workspace
  * now and then catches what file events cannot report.
@@ -128,7 +130,8 @@ export class DocumentIndex {
   /** Every entry file found, by its path relative to the root. */
   readonly #files = new Map<string, FileState>()
   readonly #trash = new Map<string, TrashedEntry>()
-  readonly #watchers = new Map<string, FSWatcher>()
+  readonly #watchers = new Map<string, { watcher?: FSWatcher, onEvent(name: string | null): void }>()
+  #recursive?: FSWatcher
   readonly #listeners = new Set<() => void>()
   readonly #titleListeners = new Set<(changed: DocumentId[]) => void>()
   readonly #attentionListeners = new Set<() => void>()
@@ -138,6 +141,7 @@ export class DocumentIndex {
   #dirty = new Set<string>()
   readonly #folders = new Set<string>()
   #scan = new DocumentDiscovery()
+  #legacyEntries?: string[]
   #walk = true
   #trashDirty = true
   #pending?: Promise<void>
@@ -145,18 +149,25 @@ export class DocumentIndex {
   #sweep?: ReturnType<typeof setInterval>
   #watching = true
   #closed = false
-  /** What the compiler's scans see of each file: its time and size. */
+  /** What the compiler's scans see of each file. */
   readonly #stamps = new Map<string, string>()
   readonly #trashStamps = new Map<string, string>()
   #generation = 0
   #stopProviding?: () => void
+  readonly #cacheFile?: string
+  #cacheDirty = false
+  #saveTimer?: ReturnType<typeof setTimeout>
+  #saving?: Promise<void>
 
-  constructor(config: WorkspaceConfig) {
+  constructor(config: WorkspaceConfig, stateDir?: string) {
     this.#config = config
+    if (stateDir) this.#cacheFile = join(stateDir, 'document-index.cache')
   }
 
   /** Starts watching and the occasional walk, and builds the index; until this, `ready` builds it on first use. */
   async start(): Promise<void> {
+    // macOS watches whole subtrees natively. One FSEvents stream avoids opening (and tearing down) one per deck.
+    if (process.platform === 'darwin' && !this.#config.singleDeck) this.#watchTree()
     this.#sweep = setInterval(() => { this.#walk = true; this.#trashDirty = true; this.#schedule() }, SWEEP_MS)
     this.#sweep.unref()
     // The compiler's scans in this process list the documents from the index instead of walking the workspace.
@@ -164,22 +175,51 @@ export class DocumentIndex {
     await this.ready()
   }
 
-  close(): void {
+  async close(): Promise<void> {
     this.#closed = true
     clearTimeout(this.#timer)
     clearInterval(this.#sweep)
     this.#stopProviding?.()
-    for (const watcher of this.#watchers.values()) watcher.close()
+    this.#recursive?.close()
+    for (const { watcher } of this.#watchers.values()) watcher?.close()
     this.#watchers.clear()
     this.#listeners.clear()
     this.#titleListeners.clear()
     this.#attentionListeners.clear()
+    clearTimeout(this.#saveTimer)
+    await this.#pending?.catch(() => {})
+    await this.#saving
+    await this.#save()
+  }
+
+  #save(): Promise<void> | undefined {
+    if (!this.#cacheFile || !this.#cacheDirty) return
+    this.#cacheDirty = false
+    return this.#saving = saveIndexCache(this.#cacheFile, new Map(this.#files)).catch(() => { /* Optional cache. */ })
+  }
+
+  #scheduleSave(initial: boolean): void {
+    if (!this.#cacheFile) return
+    this.#cacheDirty = true
+    if (this.#closed) return
+    clearTimeout(this.#saveTimer)
+    this.#saveTimer = setTimeout(async () => {
+      await this.#saving
+      if (!this.#closed) await this.#save()
+    }, initial ? 1500 : SWEEP_MS)
+    this.#saveTimer.unref()
   }
 
   /** Resolves once everything known to have changed has been read. */
   ready(): Promise<void> {
     if (!this.#derived || this.#walk || this.#dirty.size || this.#folders.size || this.#trashDirty) return this.#refresh()
     return this.#pending ?? Promise.resolve()
+  }
+
+  /** The upgrade banner can reuse discovery instead of synchronously walking every directory again. */
+  get legacyEntries(): readonly string[] | undefined {
+    if (!this.#watching || this.#walk || this.#folders.size || this.#pending) return undefined
+    return this.#legacyEntries
   }
 
   /** Tell the index which files an operation of this process changed (paths relative to the root); `structure` when folders appeared or went. */
@@ -205,12 +245,32 @@ export class DocumentIndex {
     return tracked
   }
 
+  #watchTree(): void {
+    try {
+      const watcher = watch(this.#config.root, { persistent: false, recursive: true }, (_event, name) => {
+        if (!name) { this.#walk = this.#trashDirty = true; this.#schedule(); return }
+        // Dispatch only to folders the non-recursive implementation would watch.
+        const slash = name.lastIndexOf('/')
+        this.#watchers.get(slash < 0 ? '' : name.slice(0, slash))?.onEvent(name.slice(slash + 1))
+      })
+      watcher.on('error', () => {
+        watcher.close()
+        this.#recursive = undefined
+        this.#watchers.clear()
+        this.#walk = this.#trashDirty = true
+        this.#schedule()
+      })
+      this.#recursive = watcher
+    } catch { /* Fall back to per-folder watchers. */ }
+  }
+
   #watch(dir: string, onEvent: (name: string | null) => void): void {
     if (this.#closed || !this.#watching || this.#watchers.has(dir)) return
+    if (this.#recursive) { this.#watchers.set(dir, { onEvent }); return }
     try {
       const watcher = watch(join(this.#config.root, dir), { persistent: false }, (_event, name) => onEvent(name === null ? null : String(name)))
       watcher.on('error', () => { watcher.close(); this.#watchers.delete(dir); this.#walk = true; this.#schedule() })
-      this.#watchers.set(dir, watcher)
+      this.#watchers.set(dir, { watcher, onEvent })
     } catch (error) {
       // Too many watches (or none at all): the occasional walk keeps the index current, if later. A folder that is
       // gone by now is simply not watched.
@@ -223,53 +283,66 @@ export class DocumentIndex {
   async #discover(): Promise<{ entries: string[], containers: string[] }> {
     const root = this.#config.root
     if (this.#config.singleDeck) return { entries: [DOCUMENT_ENTRY], containers: [] }
-    const entries: string[] = [], containers: string[] = []
+    const entries: string[] = [], containers: string[] = [], legacy: string[] = []
     const scan = new DocumentDiscovery()
-    const walk = async (rel: string, inDocument: boolean): Promise<void> => {
+    const queue = [{ rel: '', inDocument: false, legacyOnly: false }]
+    const walk = async ({ rel, inDocument, legacyOnly }: typeof queue[number]): Promise<void> => {
       const path = rel ? join(root, rel) : root
       let names
       try { names = await readdir(path, { withFileTypes: true }) } catch { return }
       if (names.some(item => item.name === 'package.json' && item.isFile())) {
         try { scan.package(rel, await readFile(join(path, 'package.json'), 'utf8')) } catch { /* Optional package metadata. */ }
       }
-      const holds = names.some(item => item.name === DOCUMENT_ENTRY && item.isFile())
+      if (names.some(item => item.name === LEGACY_DOCUMENT_ENTRY && item.isFile())) legacy.push(rel ? `${rel}/${LEGACY_DOCUMENT_ENTRY}` : LEGACY_DOCUMENT_ENTRY)
+      const holds = !legacyOnly && names.some(item => item.name === DOCUMENT_ENTRY && item.isFile())
       if (holds) entries.push(rel ? `${rel}/${DOCUMENT_ENTRY}` : DOCUMENT_ENTRY)
-      if (!inDocument || holds) containers.push(rel)
+      if (!legacyOnly && (!inDocument || holds)) containers.push(rel)
       for (const item of names) {
         if (!item.isDirectory()) continue
         const next = rel ? `${rel}/${item.name}` : item.name
-        if (scan.includes(next)) await walk(next, inDocument || holds)
+        // Migration also checks locales; translations must not become ordinary tree entries.
+        if (scan.includes(next, true)) queue.push({ rel: next, inDocument: inDocument || holds, legacyOnly: legacyOnly || !scan.includes(next) })
       }
     }
-    await walk('', false)
+    // Each manifest must be applied before visiting its children. Bound the entire walk, not each subtree.
+    for (let at = 0; at < queue.length && !this.#closed;) {
+      const batch = queue.slice(at, at + READ_CONCURRENCY)
+      at += batch.length
+      await Promise.all(batch.map(walk))
+    }
     this.#scan = scan
+    this.#legacyEntries = legacy.sort()
     entries.sort()
     return { entries, containers }
   }
 
   /** Reads the given entry files (relative paths), in slices that leave the event loop free. */
-  async #read(paths: string[], into: (path: string, state: FileState | undefined) => void): Promise<void> {
+  async #read(paths: string[], cache: Map<string, Buffer> | undefined, into: (path: string, state: FileState | undefined) => void): Promise<void> {
     let slice = performance.now()
     for (let at = 0; at < paths.length; at += READ_CONCURRENCY) {
       const batch = paths.slice(at, at + READ_CONCURRENCY)
       const read = await Promise.all(batch.map(async (path) => {
         const file = join(this.#config.root, path)
         try {
-          if (await realpath(file) !== file) return { path, state: undefined, text: undefined }
-          const info = await stat(file)
-          if (!info.isFile()) return { path, state: undefined, text: undefined }
+          const [resolved, info] = await Promise.all([realpath(file), stat(file)])
+          if (resolved !== file || !info.isFile()) return { path, state: undefined, text: undefined }
+          const stamp = documentStamp(info)
           const known = this.#files.get(path)
-          if (known && known.mtimeMs === info.mtimeMs && known.size === info.size) return { path, state: known, text: undefined }
-          return { path, state: { mtimeMs: info.mtimeMs, size: info.size } as FileState, text: await readFile(file, 'utf8') }
+          if (known?.stamp === stamp) return { path, state: known, text: undefined }
+          const hit = cache && cachedFile(cache, path, stamp, dirOf(path))
+          if (hit) return { path, state: hit, text: undefined }
+          return { path, state: { stamp } as FileState, text: await readFile(file, 'utf8') }
         } catch { return { path, state: undefined, text: undefined } }
       }))
       for (const { path, state, text } of read) {
         if (state && text !== undefined) {
           const document = parseDocument(text)
           try { if (document) state.entry = indexEntry(document, dirOf(path)) } catch { /* Indexed as a file without a document. */ }
-          // The document list reads the same file's metadata; it finds it parsed already.
-          if (document) primeDocumentHead(join(this.#config.root, path), state.mtimeMs, state.size, document)
+          if (document) state.head = headOf(document)
         }
+        // The document list needs the same compact header after a cache hit as after a parse.
+        if (state?.head) primeDocumentHead(join(this.#config.root, path), state.stamp, state.head)
+        if (cache && text !== undefined && state?.entry) this.#cacheDirty = true
         into(path, state)
         if (performance.now() - slice > SLICE_MS) { await yieldToEvents(); slice = performance.now() }
       }
@@ -282,7 +355,7 @@ export class DocumentIndex {
     return (name) => {
       // An entry file written here: this folder's document (new or changed).
       if (name === DOCUMENT_ENTRY) this.#dirty.add(entryOf(dir))
-      else if (name === null || name === 'package.json') this.#walk = true
+      else if (name === null || name === 'package.json' || name === LEGACY_DOCUMENT_ENTRY) this.#walk = true
       // A folder appeared or went: looked at when the index next reads (an operation of this process has usually told it already).
       else if (!document) this.#folders.add(dir ? `${dir}/${name}` : name)
       this.#schedule()
@@ -309,15 +382,19 @@ export class DocumentIndex {
     const before = this.#derived
     const changes: { path: string, before?: IndexEntry, after?: IndexEntry }[] = []
     let structural = false
+    let cache: Map<string, Buffer> | undefined
     if (this.#walk) {
       this.#walk = false
-      const { entries, containers } = await this.#discover()
+      const [discovered, saved] = await Promise.all([this.#discover(), !before && this.#cacheFile ? loadIndexCache(this.#cacheFile) : undefined])
+      const { entries, containers } = discovered
+      if (this.#closed) return
+      cache = saved
       const found = new Set(entries)
       for (const path of this.#dirty) if (!found.has(path)) this.#dirty.delete(path)
       for (const [path, state] of [...this.#files]) if (!found.has(path)) { this.#files.delete(path); this.#stamps.delete(path); changes.push({ path, ...state.entry ? { before: state.entry } : {} }); structural = true }
       // Watched folders: those that hold documents, and those on the way to them; never a document's own subfolders.
       const wanted = new Set(containers)
-      for (const [dir, watcher] of this.#watchers) if (dir !== TRASH_DIR && !wanted.has(dir)) { watcher.close(); this.#watchers.delete(dir) }
+      for (const [dir, { watcher }] of this.#watchers) if (dir !== TRASH_DIR && !wanted.has(dir)) { watcher?.close(); this.#watchers.delete(dir) }
       for (const dir of containers) this.#watch(dir, this.#folderEvents(dir, found.has(dir ? `${dir}/${DOCUMENT_ENTRY}` : DOCUMENT_ENTRY)))
       for (const entry of entries) if (!this.#files.has(entry)) this.#dirty.add(entry)
       // Known files are looked at again only on the occasional walk (their events may have been missed).
@@ -326,7 +403,7 @@ export class DocumentIndex {
     if (this.#dirty.size) {
       const paths = [...this.#dirty]
       this.#dirty.clear()
-      await this.#read(paths, (path, state) => {
+      await this.#read(paths, cache, (path, state) => {
         const known = this.#files.get(path)
         if (state === known) return
         changes.push({ path, ...known?.entry ? { before: known.entry } : {}, ...state?.entry ? { after: state.entry } : {} })
@@ -340,7 +417,7 @@ export class DocumentIndex {
             if (dir) this.#watch(parent, this.#folderEvents(parent, this.#files.has(parent ? `${parent}/${DOCUMENT_ENTRY}` : DOCUMENT_ENTRY)))
           }
           this.#files.set(path, state)
-          this.#stamps.set(path, `${state.mtimeMs}:${state.size}`)
+          this.#stamps.set(path, state.stamp)
         } else {
           this.#stamps.delete(path)
           structural = true
@@ -349,12 +426,13 @@ export class DocumentIndex {
           // The next discovery pass retires any watchers whose directories disappeared.
           const dir = dirOf(path)
           if (!lstatSync(join(this.#config.root, dir), { throwIfNoEntry: false })?.isDirectory()) {
-            this.#watchers.get(dir)?.close()
+            this.#watchers.get(dir)?.watcher?.close()
             this.#watchers.delete(dir)
           }
         }
       })
     }
+    if (cache ? cache.size || this.#cacheDirty : changes.length) this.#scheduleSave(!before)
     let trashChanged = false
     if (this.#trashDirty) {
       this.#trashDirty = false
@@ -402,24 +480,39 @@ export class DocumentIndex {
       this.#watch(TRASH_DIR, () => { this.#trashDirty = true; this.#schedule() })
     } catch {
       // No trash (any more): the workspace root's watcher reports when it appears.
-      this.#watchers.get(TRASH_DIR)?.close()
+      this.#watchers.get(TRASH_DIR)?.watcher?.close()
       this.#watchers.delete(TRASH_DIR)
     }
     const signature = [...this.#trash.values()].map(entry => entry.treeKey + entry.record.deletedAt).join()
     const known = new Map([...this.#trash.values()].map(entry => [entry.dir, entry]))
-    this.#trash.clear()
-    for (const name of names) {
+    const next = new Map<string, TrashedEntry>()
+    const stamps = new Map<string, string>()
+    const read = async (name: string) => {
       const dir = `${TRASH_DIR}/${name}`
       try {
-        const record = trashRecord(JSON.parse(await readFile(join(this.#config.root, dir, TRASH_RECORD), 'utf8')))
-        const info = await stat(join(this.#config.root, dir, DOCUMENT_ENTRY))
-        const stamp = `${info.mtimeMs}:${info.size}`
+        const file = join(folder, name, DOCUMENT_ENTRY)
+        const [text, info] = await Promise.all([readFile(join(folder, name, TRASH_RECORD), 'utf8'), stat(file)])
+        const record = trashRecord(JSON.parse(text))
+        if (!record) return
+        const stamp = documentStamp(info)
         const reused = known.get(dir)
         // A trashed document is parsed once; only its record is read again.
-        const entry = reused && this.#trashStamps.get(dir) === stamp ? reused : (() => { const document = parseDocument(readFileSync(join(this.#config.root, dir, DOCUMENT_ENTRY), 'utf8')); return document && indexEntry(document, dir) })()
-        if (record && entry) { this.#trash.set(entry.id, { ...entry, record }); this.#trashStamps.set(dir, stamp) }
+        let entry: IndexEntry | undefined = reused
+        if (!reused || this.#trashStamps.get(dir) !== stamp) {
+          const document = parseDocument(await readFile(file, 'utf8'))
+          entry = document && indexEntry(document, dir)
+        }
+        if (entry) { stamps.set(dir, stamp); return { ...entry, record } }
       } catch { /* Not a trashed document. */ }
     }
+    for (let at = 0; at < names.length; at += READ_CONCURRENCY) {
+      const batch = await Promise.all(names.slice(at, at + READ_CONCURRENCY).map(read))
+      for (const entry of batch) if (entry) next.set(entry.id, entry)
+    }
+    this.#trash.clear()
+    this.#trashStamps.clear()
+    for (const [id, entry] of next) this.#trash.set(id, entry)
+    for (const [dir, stamp] of stamps) this.#trashStamps.set(dir, stamp)
     return signature !== [...this.#trash.values()].map(entry => entry.treeKey + entry.record.deletedAt).join()
   }
 

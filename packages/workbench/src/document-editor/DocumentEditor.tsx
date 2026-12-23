@@ -6,6 +6,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import { allocateDocumentPage, randomUUID } from '@lincyaw/kernel'
 import type { Member, PresmiumDocument } from '@lincyaw/kernel'
 import type { Locale } from '../messages.ts'
+import { useWindowHost } from '../context.tsx'
 import { BlockNoteSurface } from './BlockNoteSurface.tsx'
 import type { CommentDrafts } from './comment-drafts.ts'
 import { DocumentThreadStore } from './comments.ts'
@@ -77,6 +78,7 @@ export interface DocumentEditorProps {
 
 /** A source version reset replaces the editor; its own save receipts never replace it. */
 export function DocumentEditor(props: DocumentEditorProps) {
+  const assistant = useWindowHost()?.assistant
   const projection = useMemo(() => createDocumentProjection(props.document, effectiveOf(props.document, props.inherited).metadata.plugins), [props.identity, props.reset])
   useEffect(() => rememberComponentConfiguration(projection, props.document), [projection, props.version])
   // The drag handle menu's Copy Synced Block Link names the document block that owns the native one.
@@ -178,11 +180,12 @@ export function DocumentEditor(props: DocumentEditorProps) {
     resolveAssetURL={props.resolveAssetURL} uploadImage={props.uploadImage}
     comments={comments} commentsPortal={props.commentsPortal} onCommentDraftRestore={() => current.current.onCommentDraftRestore?.()} onOpenComments={() => current.current.onOpenComments?.()} nodeViews={nodeViews} onComposition={props.onComposition} onSelection={props.onSelection}
     animationRequest={{
-      available: () => !current.current.readOnly && binding.current === projection && active.current === projection && Boolean(animationRequests.current?.available()),
+      available: () => !current.current.readOnly && binding.current === projection && active.current === projection && Boolean(assistant || animationRequests.current?.available()),
       request: value => {
         if (value !== editor.current || binding.current !== projection || active.current !== projection) return
         const place = documentInsertionPlace(value, projection)
-        if (place) animationRequests.current?.request(place)
+        if (place && assistant) assistant.open(place.sectionId)
+        else if (place) animationRequests.current?.request(place)
       },
     }}
     onSectionLink={sectionId => {

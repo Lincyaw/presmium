@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { PmButton, PmCard, PmIcon, PmNotice } from '../components.tsx'
-import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { useMessages, useTreeMessages, useWindowHost, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { IMPORT_MESSAGES } from '../import-messages.ts'
 import { timeAgo } from '../messages.ts'
 import { DocumentImportDialog } from './DocumentImportDialog.tsx'
@@ -18,6 +18,7 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
   const t = useMessages()
   const tt = useTreeMessages()
   const workbench = useWorkbench()
+  const assistant = useWindowHost()?.assistant
   const answer = useWorkbenchState(state => state.documents)
   const tree = useWorkbenchState(state => state.documentTree)!
   const recent = useWorkbenchState(state => state.recentDocuments ?? [])
@@ -37,8 +38,8 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
   const canImport = Boolean(answer?.git && !answer.single && workbench.client.importDocuments && !readOnly)
   // Only the AI writes from source material: without an AI there is no card, without a model it says so. The card
   // keeps its place while the conversation starts, so the home does not shift.
-  const writePending = !canAskAgent && !needsModel
-  const canWrite = Boolean((canAskAgent || hasAgent) && !answer?.single && workbench.client.addDocumentMaterials && workbench.tree.available && !readOnly)
+  const writePending = !assistant && !canAskAgent && !needsModel
+  const canWrite = Boolean((assistant || canAskAgent || hasAgent) && !answer?.single && workbench.client.addDocumentMaterials && workbench.tree.available && !readOnly)
   const nodes = Object.values(tree.nodes)
   const count = Math.max(nodes.length, answer?.documents.length ?? 0)
   const issues = nodes.filter(node => node.issues?.some(issue => issue.code !== 'tree.duplicate-id'))
@@ -68,8 +69,8 @@ export function WorkspaceHome({ actions, actionHost }: { actions?: ReactNode, ac
         </PmCard></li>
         {canWrite && <li><PmCard variant="interactive" className="pm-ui-card--action">
           <span className="pm-ui-card__icon"><PmIcon name="sparkle" /></span>
-          <button type="button" className="pm-ui-card__cover" disabled={busy || writePending} aria-busy={writePending || undefined} onClick={() => needsModel ? workbench.openAgentSetup() : setWriting(true)}>{tt.fromMaterials}</button>
-          <p className="pm-ui-card__hint">{needsModel ? tt.fromMaterialsNeedsModel : tt.fromMaterialsHint}</p>
+          <button type="button" className="pm-ui-card__cover" disabled={busy || writePending} aria-busy={writePending || undefined} onClick={() => assistant ? assistant.open() : needsModel ? workbench.openAgentSetup() : setWriting(true)}>{tt.fromMaterials}</button>
+          <p className="pm-ui-card__hint">{assistant?.hint ?? (needsModel ? tt.fromMaterialsNeedsModel : tt.fromMaterialsHint)}</p>
         </PmCard></li>}
         {canImport && <li><PmCard variant="interactive" className="pm-ui-card--action">
           <span className="pm-ui-card__icon"><PmIcon name="upload" /></span>

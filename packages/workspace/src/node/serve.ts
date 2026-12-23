@@ -11,6 +11,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, 
 import { stripVTControlCharacters } from 'node:util'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { Compiler, operatorDir as resolveOperatorDir, pluginLogger, runBlock, workspacePlugins } from '@lincyaw/compiler'
 import type { Compilation, CompilerOptions } from '@lincyaw/compiler'
 import { CHANGE_REVIEW, DOCUMENT_FILES, DOCUMENT_LOCKS, DOCUMENT_VOICE_TASKS, errorMessage, PreviewPreparing, PRODUCTION_AUDIO_AUTHORING, REVISIONS, SPEECH, VOICEOVER, VOICEOVER_EXECUTION } from '@lincyaw/kernel'
@@ -27,7 +28,7 @@ import { DocumentOperations, documentsDiff } from './document-operations.ts'
 import type { DocumentsChange } from './document-operations.ts'
 import { RequestError } from './errors.ts'
 import { excludeDeltaboxState, Git } from './git.ts'
-import { captureLocalBaseline, clearStaleHistoryLock, openLocalHistory } from './local-history.ts'
+import { captureLocalBaseline, clearStaleHistoryLock, startLocalHistory } from './local-history.ts'
 import { createJobs, OUTPUTS_PATH } from './jobs.ts'
 import { DocumentLocks } from './locks.ts'
 import { AgentSessionReviews } from './review/agent-session-reviews.ts'
@@ -75,6 +76,8 @@ export interface ServeOptions {
   log?: Logger
   /** A launcher may reserve the shared workspace host before starting it. Released after close. */
   hostLease?: ServiceHostLease
+  /** A previous editor may still be draining history after it stopped advertising. */
+  waitForLease?: boolean
   signal?: AbortSignal
   /** A CLI host ends its process after a graceful upgrade; stdio relays remain separate. */
   onUpgrade?(version: string): void
@@ -109,25 +112,32 @@ function makeStateDir(root: string, env: NodeJS.ProcessEnv): string {
   return dir
 }
 
-export async function serveWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
-  const root = realpathSync(resolve(options.dir)), env = options.env ?? process.env
-  let advertised = readServiceState(join(serveStateDir(root, env), 'server.json'))
+async function acquireHost(root: string, env: NodeJS.ProcessEnv, options: ServeOptions): Promise<ServiceHostLease> {
+  const file = join(serveStateDir(root, env), 'server.json')
+  let advertised = readServiceState(file)
   if (advertised && compareServiceVersion(advertised, SERVICE_VERSION) < 0) {
     await upgradeWorkspaceService(root, advertised, SERVICE_VERSION, env, options.signal)
-    advertised = readServiceState(join(serveStateDir(root, env), 'server.json'))
+    advertised = readServiceState(file)
   }
   if (advertised) throw Object.assign(new Error('workspace-service-already-running'), { code: 'workspace-service-already-running', url: advertised.url })
-  const lease = options.hostLease ?? await tryAcquireServiceHostLease(root, env)
-  if (!lease) {
-    const state = readServiceState(join(serveStateDir(root, env), 'server.json'))
-    throw Object.assign(new Error('workspace-service-already-running'), { code: 'workspace-service-already-running', ...state ? { url: state.url } : {} })
+  const deadline = Date.now() + (options.waitForLease ? 12_000 : 0)
+  for (;;) {
+    const lease = options.hostLease ?? await tryAcquireServiceHostLease(root, env)
+    if (lease && lease.root !== root) throw new Error('workspace-service-lease-scope')
+    const state = readServiceState(file)
+    if (lease && !state) return lease
+    await lease?.release()
+    if (state || Date.now() >= deadline) {
+      throw Object.assign(new Error('workspace-service-already-running'), { code: 'workspace-service-already-running', ...state ? { url: state.url } : {} })
+    }
+    // Never break a lock: the lease implementation decides when a crashed owner is stale.
+    await delay(50, undefined, { signal: options.signal })
   }
-  if (lease.root !== root) throw new Error('workspace-service-lease-scope')
-  const existing = readServiceState(join(serveStateDir(root, env), 'server.json'))
-  if (existing) {
-    await lease.release()
-    throw Object.assign(new Error('workspace-service-already-running'), { code: 'workspace-service-already-running', url: existing.url })
-  }
+}
+
+export async function serveWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
+  const root = realpathSync(resolve(options.dir)), env = options.env ?? process.env
+  const lease = await acquireHost(root, env, options)
   let running: WorkspaceServer | undefined, closing: Promise<void> | undefined
   const close = () => closing ??= Promise.resolve().then(async () => {
     try { await running?.close() }
@@ -165,26 +175,57 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
   const config = readWorkspaceConfig(options.dir)
   if (env.PRESMIUM_AGENT_CANDIDATE === '1') config.settings['presmium.assistant'] = { ...config.settings['presmium.assistant'], review: 'auto' }
   const { root } = config
-  // A failure nobody awaited is a log line, never the end of the service that hosts the author's workspace.
-  const unhandled = (reason: unknown) => log.error(`an operation failed unexpectedly: ${errorMessage(reason)}`)
-  process.on('unhandledRejection', unhandled)
   if (clearStaleHistoryLock(root, env)) log.warn('removed the local history\'s index lock that an earlier service, ended in the middle of a git command, left behind')
   const excluded = await excludeDeltaboxState(root).catch((error: unknown) => { log.warn(`could not leave DeltaBox's state directories out of the project: ${errorMessage(error)}`); return [] })
   if (excluded.length) log.warn(`left ${excluded.join(', ')} out of the project in its git info/exclude: DeltaBox state an earlier service put in the workspace`)
-  const historyGit = await openLocalHistory(root, env)
-  await historyGit.exclusive(() => captureLocalBaseline(historyGit, ['.']))
+  const stateDir = makeStateDir(root, env)
+  const documentIndex = new DocumentIndex(config, stateDir)
+  const { git, ready: baseline } = startLocalHistory(root, env)
+  // Observe failure immediately, but retain the rejecting promise for all writers and history readers.
+  let failure: Error | undefined
+  const settled = baseline.catch((error: unknown) => {
+    failure = new Error(`could not prepare local editing history: ${errorMessage(error)}`, { cause: error })
+    log.error(failure.message)
+  })
+  const unhandled = (reason: unknown) => log.error(`an operation failed unexpectedly: ${errorMessage(reason)}`)
+  process.on('unhandledRejection', unhandled)
+  let stop: (() => Promise<void>) | undefined
+  const close = async () => {
+    try { await stop?.() }
+    finally {
+      // The host lease must outlive both the history index lock and any outstanding cache write.
+      await Promise.allSettled([settled, documentIndex.close()])
+      process.off('unhandledRejection', unhandled)
+    }
+  }
+  try {
+    await documentIndex.start()
+    options.signal?.throwIfAborted()
+    if (failure) throw failure
+    const running = await startHost(options, { config, log, stateDir, documentIndex, historyGit: git, baseline, onClose: cleanup => { stop = cleanup } })
+    if (failure) throw failure
+    return { ...running, close }
+  } catch (error) {
+    await close()
+    throw error
+  }
+}
+
+async function startHost(options: ServeOptions, context: {
+  config: ReturnType<typeof readWorkspaceConfig>, log: Logger, stateDir: string, documentIndex: DocumentIndex,
+  historyGit: Git, baseline: Promise<void>, onClose(cleanup: () => Promise<void>): void
+}): Promise<WorkspaceServer> {
+  const { config, log, stateDir, documentIndex, historyGit, baseline } = context
+  const { root } = config
+  const env = options.env ?? process.env
   const operatorDirectory = resolveOperatorDir(root, options.operatorDir ?? env.PRESMIUM_OPERATOR_DIR)
   const speechSettings = new OperatorSpeechSettings(operatorDirectory, name => env[name])
-  const stateDir = makeStateDir(root, env)
   const docs = () => listDocuments(config)
   const compileSessions = new Map<string, CompileSession>()
   const agentToolListeners = new Set<(document: string) => void>()
   const locks = new DocumentLocks()
   const activity = createHostActivity()
-  const writer = localWriter(config)
-  // The document tree's index, built before anything lists the documents: the compiler's scans in this process read it.
-  const documentIndex = new DocumentIndex(config)
-  await documentIndex.start()
+  const writer = localWriter(config, baseline)
   const editor = new SourceEditor({ config, writer, locks, beforeWrite: (paths, historyLocked) => historyLocked ? captureLocalBaseline(historyGit, paths) : historyGit.exclusive(() => captureLocalBaseline(historyGit, paths)) })
   const check = options.check ?? (compilation => compilation.check())
   const launcherToken = env.PRESMIUM_SERVICE_TOKEN || randomBytes(32).toString('hex')
@@ -320,10 +361,10 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
     return documentsDiff(before, now.map(doc => doc.dir))
   }
 
-  const documentsChanged = async (change: DocumentsChange): Promise<void> => {
+  const documentsChanged = async (change: DocumentsChange, structure = false): Promise<void> => {
     // Folder events reach the index only for folders it watches; a document written into a new nested folder (an
     // import) would wait for the occasional walk, and the list and the tree would miss it until then.
-    await documentIndex.changed([...change.added, ...change.removed])
+    await documentIndex.changed([...change.added, ...change.removed], structure)
     for (const dir of change.removed) {
       server?.diagnostics.forget(dir)
       compileSessions.get(dir)?.close()
@@ -349,11 +390,11 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
     const revisions = new Revisions(git, { config, writer })
     return {
       revisions,
-      ...Git.isRepository(root) ? { projectRevisions: new Revisions(new Git(root), { config, writer }) } : {},
+      ...Git.isRepository(root) ? { projectRevisions: new Revisions(new Git(root, undefined, baseline), { config, writer }) } : {},
       operations: new DocumentOperations({ config, git, revisions, writer, changed: documentsChanged, locks }),
       git,
-      agentSessionReviews: new AgentSessionReviews({ config, revisions, locks, files: writer, log, flush: (documents, member) => authoringClients?.flush(documents, member) ?? Promise.resolve() }),
-      taskReviews: createTaskReviewService({ config, locks, files: writer, log }),
+      agentSessionReviews: new AgentSessionReviews({ config, revisions, locks, files: writer, baseline, log, flush: (documents, member) => authoringClients?.flush(documents, member) ?? Promise.resolve() }),
+      taskReviews: createTaskReviewService({ config, locks, files: writer, baseline, log }),
     }
   }
 
@@ -453,6 +494,27 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
   const busy = () => locks.holder('') !== undefined || jobs.list().some(job => job.state === 'running' || job.state === 'queued')
     || transcriptions?.busy() || voiceAuthoring?.busy() || audioAuthoring?.busy() || imageAuthoring?.busy()
   const idle = options.idle
+  let treeOperations: TreeOperations | undefined
+  const closeHost = async () => {
+    // Stop advertising before releasing any authoring resource; contenders keep waiting for the lease.
+    removeServiceState(stateFile)
+    treeOperations?.close()
+    const results = await Promise.allSettled([
+      async () => server?.close(),
+      async () => history?.agentSessionReviews.close(),
+      closeAuthoring,
+      async () => { for (const session of compileSessions.values()) session.close() },
+      () => jobs.close(),
+      async () => capture?.close(),
+      async () => workbench?.close(),
+      async () => site?.close(),
+    ].map(async cleanup => cleanup()))
+    removeServiceState(stateFile)
+    if (home) rmSync(home, { recursive: true, force: true })
+    const failure = results.find(result => result.status === 'rejected')
+    if (failure?.status === 'rejected') throw failure.reason
+  }
+  context.onClose(closeHost)
   server = await startServer({
     ...idle ? { idle: { ms: idle.ms, stop() {
       if (!site || busy() || !activity.quiesce()) return false
@@ -545,7 +607,7 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
       projectRoutes: projectAuthoring.routes,
       documentImport: documentImportRoute({ config, writer, locks, revisions: history?.revisions, changed: documentsChanged }),
       documentMaterials: documentMaterialsRoute({ config, writer, locks, revisions: history?.revisions }),
-      workspaceMigrate: workspaceMigrateRoute({ config, locks, revisions: history?.revisions, changed: documentsChanged }),
+      workspaceMigrate: workspaceMigrateRoute({ config, locks, revisions: history?.revisions, changed: change => documentsChanged(change, true) }),
       locks,
       ...history ? { revisions: history.revisions, operations: history.operations, reviews: history.agentSessionReviews } : {},
       documentsChanged,
@@ -569,13 +631,13 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
       else known.parent = parent
     }
   }
-  const treeOperations = new TreeOperations({ config, index: documentIndex, writer, locks, revisions: history?.revisions, changed: documentsChanged, placed, warn: message => log.warn(message) })
+  const operations = treeOperations = new TreeOperations({ config, index: documentIndex, writer, locks, baseline, revisions: history?.revisions, changed: documentsChanged, placed, warn: message => log.warn(message) })
   const read = async <T>(answer: () => T) => { await documentIndex.ready(); return answer() }
   treeService = {
     candidate: env.PRESMIUM_AGENT_CANDIDATE === '1',
-    ...config.singleDeck ? {} : { split: (dir, request, member, preview) => treeOperations.split(dir, request, member, preview) },
+    ...config.singleDeck ? {} : { split: (dir, request, member, preview) => operations.split(dir, request, member, preview) },
     tree: () => read(() => documentIndex.tree()),
-    apply: (operation, member, origin) => treeOperations.apply(operation, member, origin),
+    apply: (operation, member, origin) => operations.apply(operation, member, origin),
     links: id => read(() => documentIndex.links(id)),
     search: (query, limit) => read(() => documentIndex.search(query, limit)),
     preview: (id, target) => read(() => documentIndex.preview(id, target)),
@@ -590,35 +652,8 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
     [DOCUMENT_LOCKS, locks],
     [DOCUMENT_VOICE_TASKS, voiceAuthoring.service],
   ]
-  let hostClosing: Promise<void> | undefined
-  const closeHost = (): Promise<void> => hostClosing ??= Promise.resolve().then(async () => {
-    // Stop advertising before releasing any authoring resource; contenders keep waiting for the lease.
-    removeServiceState(stateFile)
-    treeOperations.close()
-    process.off('unhandledRejection', unhandled)
-    documentIndex.close()
-    const results = await Promise.allSettled([
-      () => running.close(),
-      async () => history?.agentSessionReviews.close(),
-      closeAuthoring,
-      async () => { for (const session of compileSessions.values()) session.close() },
-      () => jobs.close(),
-      async () => capture?.close(),
-      async () => workbench?.close(),
-      async () => site?.close(),
-    ].map(async cleanup => cleanup()))
-    removeServiceState(stateFile)
-    if (home) rmSync(home, { recursive: true, force: true })
-    const failure = results.find(result => result.status === 'rejected')
-    if (failure?.status === 'rejected') throw failure.reason
-  })
-  try {
-    await history?.agentSessionReviews.recover(docs().map(doc => doc.dir))
-    options.signal?.throwIfAborted()
-  } catch (error) {
-    await closeHost()
-    throw error
-  }
+  await history?.agentSessionReviews.recover(docs().map(doc => doc.dir))
+  options.signal?.throwIfAborted()
 
   // A picture right after a save shows what was saved: the document is compiled first when its file is newer.
   const savedCompilation = async (dir: string): Promise<Compilation> => {
@@ -636,16 +671,11 @@ async function startWorkspace(options: ServeOptions): Promise<WorkspaceServer> {
     refreshDocumentVitePlugins(spec, dir, compilation)
     return workbench!.stampPreviewRevision(compilation, siteDocumentIR(compilation))
   }
-  try {
-    site = await startWorkspaceSite({ root, spec, basePath, bundled: options.bundled, stateDir, compile: compileForSite, stampPreviewRevision: (compilation, doc) => workbench!.stampPreviewRevision(compilation, doc), diagnostics: running.diagnostics, preview, log })
-    options.signal?.throwIfAborted()
-    // Publish only the fully assembled authoring host. Another MCP client may discover it immediately.
-    writeFileSync(stateFile, `${JSON.stringify({ url: running.url, mcp: `${running.url}/mcp`, token: running.mcpToken, pid: process.pid, launcherToken, version: SERVICE_VERSION }, null, 2)}\n`, { mode: 0o600 })
-    chmodSync(stateFile, 0o600)
-  } catch (error) {
-    await closeHost()
-    throw error
-  }
+  site = await startWorkspaceSite({ root, spec, basePath, bundled: options.bundled, stateDir, compile: compileForSite, stampPreviewRevision: (compilation, doc) => workbench!.stampPreviewRevision(compilation, doc), diagnostics: running.diagnostics, preview, log })
+  options.signal?.throwIfAborted()
+  // Publish only the fully assembled authoring host. Another MCP client may discover it immediately.
+  writeFileSync(stateFile, `${JSON.stringify({ url: running.url, mcp: `${running.url}/mcp`, token: running.mcpToken, pid: process.pid, launcherToken, version: SERVICE_VERSION }, null, 2)}\n`, { mode: 0o600 })
+  chmodSync(stateFile, 0o600)
 
   return {
     url: running.url,

@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.base.json",
   "include": [
+    "packages/desktop/runtime/**/*.ts",
     "packages/desktop/ui/**/*.ts",
     "packages/*/src/**/*.ts",
     "packages/*/src/**/*.tsx",

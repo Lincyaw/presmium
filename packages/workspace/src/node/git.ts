@@ -126,9 +126,11 @@ export class Git {
   /** The process environment for git, made once: copying `process.env` on every call held the event loop. */
   #base?: Record<string, string>
   #queue: Promise<unknown> = Promise.resolve()
+  readonly #ready?: Promise<void>
 
-  constructor(root: string, history?: { directory: string, top: string }) {
+  constructor(root: string, history?: { directory: string, top: string }, ready?: Promise<void>) {
     this.root = root
+    this.#ready = ready
     this.localHistory = Boolean(history)
     this.#environment = history ? { GIT_DIR: history.directory, GIT_WORK_TREE: history.top } : {}
     this.top = history ? realpathSync(history.top) : realpathSync(execFileSync('git', [...gitConfigArgs(), 'rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8', env: gitEnvironment(process.env) }).trim())
@@ -155,7 +157,10 @@ export class Git {
     await git.output(['update-ref', ref, commit, '0'.repeat(commit.length)])
   }
 
-  run(command: string[], env: Record<string, string> = {}, input?: Uint8Array): Promise<GitResult> {
+  async run(command: string[], env: Record<string, string> = {}, input?: Uint8Array): Promise<GitResult> {
+    // Only the private history is being initialized. Reading the project's own branch
+    // and status is independent; exclusive writes to either repository still wait below.
+    if (this.localHistory && this.#ready) await this.#ready
     return runGit({ args: [...gitConfigArgs(), ...command], cwd: this.root, maxBuffer: 1 << 30, env: { ...this.#base ??= { ...gitEnvironment(process.env), ...this.#environment }, ...env }, ...input !== undefined ? { input } : {} })
   }
 
@@ -180,7 +185,8 @@ export class Git {
   }
 
   exclusive<T>(work: () => Promise<T>): Promise<T> {
-    const next = this.#queue.then(work, work)
+    // Unlike an ordinary transaction failure, a failed baseline must keep later writers out.
+    const next = this.#queue.then(() => this.#ready).then(work)
     this.#queue = next.catch(() => undefined)
     return next
   }

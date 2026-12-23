@@ -1,13 +1,14 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { mapHtmlUrls } from '@lincyaw/kernel'
-import { build } from 'vite'
 import { SITE_CONTENT_ELEMENT } from '../domain/index.ts'
 import { imageCache, ImageEncoder } from './images.ts'
 import type { SiteContent } from '../domain/index.ts'
 
 /** A website template is an ordinary Vite HTML entry, with its own CSS and modules. */
 export async function buildLandingTemplate(file: string, workDir: string, base: string, content: SiteContent, workspaceRoot: string): Promise<{ html: string, dir: string }> {
+  // Opening an editor with the packaged viewer does not build a custom landing page.
+  const { build } = await import('vite')
   const dir = join(workDir, 'template')
   const data = JSON.stringify(content).replace(/</g, '\\u003c')
   await build({

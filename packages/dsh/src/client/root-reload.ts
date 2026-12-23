@@ -20,12 +20,15 @@ function isReturnPoint(point: unknown): point is ReturnPoint {
     && (!('sectionId' in point) || typeof point.sectionId === 'string') && (!('stepId' in point) || typeof point.stepId === 'string'))
 }
 
-function readOpenDocument(): ReturnPoint | undefined {
+/** Desktop supplies a workspace-specific persistent key. Browser Studio remains tab-local. */
+function addresses(key: string): Storage { return key === DOCUMENT_KEY ? sessionStorage : localStorage }
+
+export function readOpenDocument(key = DOCUMENT_KEY): ReturnPoint | undefined {
   try {
-    const point: unknown = JSON.parse(sessionStorage.getItem(DOCUMENT_KEY) ?? 'null')
+    const point: unknown = JSON.parse(addresses(key).getItem(key) ?? 'null')
     if (isReturnPoint(point)) return point
   } catch { /* Invalid or unavailable storage cannot authorize navigation. */ }
-  try { sessionStorage.removeItem(DOCUMENT_KEY) } catch { /* Editing remains available. */ }
+  try { addresses(key).removeItem(key) } catch { /* Editing remains available. */ }
 }
 
 declare global {
@@ -73,7 +76,7 @@ export function beginRootReload(): { reloading: boolean, point?: ReturnPoint } {
 }
 
 /** Keep a pending address through another reload; only explicit navigation or settlement retires it. */
-function retainOpenDocument(workbench: Workbench, returning?: ReturnPoint): { open<T>(start: () => T): T, settle(): void, close(): void } {
+function retainOpenDocument(workbench: Workbench, returning?: ReturnPoint, key = DOCUMENT_KEY): { open<T>(start: () => T): T, settle(): void, close(): void } {
   let previous: string | undefined
   let pending = Boolean(returning)
   let opening = false, closed = false
@@ -83,18 +86,18 @@ function retainOpenDocument(workbench: Workbench, returning?: ReturnPoint): { op
     const next = point ? JSON.stringify(point) : ''
     if (next === previous) return
     try {
-      if (point) sessionStorage.setItem(DOCUMENT_KEY, next)
-      else sessionStorage.removeItem(DOCUMENT_KEY)
+      if (point) addresses(key).setItem(key, next)
+      else addresses(key).removeItem(key)
       previous = next
       remembered = point
     } catch {
       // Do not keep an earlier address after a later explicit choice could not be stored.
-      try { sessionStorage.removeItem(DOCUMENT_KEY) } catch { /* Editing does not depend on address storage. */ }
+      try { addresses(key).removeItem(key) } catch { /* Editing does not depend on address storage. */ }
       previous = undefined
       remembered = undefined
     }
   }
-  if (returning) write({ workspace: returning.workspace, directory: returning.directory, documentId: returning.documentId })
+  if (returning) write(key === DOCUMENT_KEY ? { workspace: returning.workspace, directory: returning.directory, documentId: returning.documentId } : returning)
   const retain = () => {
     if (closed || opening) return
     const { document, authoring } = workbench.state
@@ -104,6 +107,14 @@ function retainOpenDocument(workbench: Workbench, returning?: ReturnPoint): { op
         const identity: unknown = JSON.parse(authoring.identity)
         if (Array.isArray(identity) && identity.length === 2 && typeof identity[0] === 'string' && identity[1] === authoring.content.id) {
           point = { workspace: identity[0], directory: document, documentId: authoring.content.id }
+          if (key !== DOCUMENT_KEY) {
+            const position = workbench.state.position
+            const section = position && authoring.content.sections[position.section]
+            if (position && section) {
+              point.sectionId = position.section
+              point.stepId = section.stepOrder[position.step]
+            }
+          }
         }
       } catch { /* An unknown identity cannot authorize opening another document. */ }
     }
@@ -144,9 +155,9 @@ export function saveRootReturnPoint(workbench: Workbench): void {
 }
 
 /** Restore only within this navigation; final source adoption checks the expected workspace and identity. */
-export function restoreRootReturnPoint(workbench: Workbench, point: ReturnPoint | undefined): () => void {
+export function restoreRootReturnPoint(workbench: Workbench, point: ReturnPoint | undefined, key = DOCUMENT_KEY): () => void {
   let active = true
-  const retaining = retainOpenDocument(workbench, point), navigation = workbench.documentNavigationVersion
+  const retaining = retainOpenDocument(workbench, point, key), navigation = workbench.documentNavigationVersion
   const stop = workbench.subscribe(() => { if (workbench.documentNavigationVersion !== navigation) active = false })
   const restore = async () => {
     if (!point) return

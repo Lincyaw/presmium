@@ -38,6 +38,7 @@ export interface TreeOperationsOptions {
   writer: DocumentWriter
   locks: DocumentLocks
   revisions?: Revisions
+  baseline?: Promise<void>
   /** Documents were added or removed. */
   changed(change: DocumentsChange): Promise<void> | void
   /** Documents (by folder) changed title or place without any being added or removed. */
@@ -117,7 +118,9 @@ export class TreeOperations {
     this.#stop = options.index.onTitles((changed) => {
       for (const id of changed) this.#titled.add(id)
       clearTimeout(this.#titleTimer)
-      this.#titleTimer = setTimeout(() => { void this.refreshFallbacks() }, TITLES_SETTLE_MS)
+      this.#titleTimer = setTimeout(() => {
+        void this.refreshFallbacks().catch(error => options.warn?.(`could not refresh reference titles: ${error instanceof Error ? error.message : String(error)}`))
+      }, TITLES_SETTLE_MS)
       this.#titleTimer.unref?.()
     })
   }
@@ -228,6 +231,7 @@ export class TreeOperations {
   async split(from: string, request: DocumentSplit, member: Member, preview: boolean) {
     if (!hasRole(member, 'editor')) throw new RequestError(403, 'authoring-permission-denied')
     const { index, writer } = this.#options
+    if (!preview) await this.#options.baseline
     await index.ready()
     const title = this.#title(request.title)
     const { source, parent, after } = request
@@ -278,6 +282,9 @@ export class TreeOperations {
     if (!hasRole(member, 'editor')) throw new RequestError(403, 'authoring-permission-denied')
     if (this.#options.config.singleDeck) throw new RequestError(409, 'tree.single-document')
     const { index } = this.#options
+    // Resolve IDs and descendants only after the initial history snapshot and any intervening file events.
+    await this.#options.baseline
+    await index.ready()
     switch (operation.type) {
       case 'create': {
         const title = this.#title(operation.title)
@@ -459,6 +466,7 @@ export class TreeOperations {
     this.#refreshing = true
     const { index } = this.#options
     try {
+      await this.#options.baseline
       await index.ready()
       const candidates = index.citing([...this.#titled])
       this.#titled.clear()

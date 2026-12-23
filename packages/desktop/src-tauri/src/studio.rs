@@ -1,4 +1,4 @@
-//! One `presmium studio` per window: started with the bundled Node and the bundled runtime, read for the address it
+//! One editor per window: started with the bundled Node and the bundled runtime, read for the address it
 //! prints, stopped when the app quits or another workspace is opened.
 
 use std::fs::{File, OpenOptions};
@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use tauri::Url;
 
-/// Studio installs nothing on start, but a first start builds the workspace's previews.
+/// The editor listener starts independently of the workspace service.
 const START_TIMEOUT: Duration = Duration::from_secs(180);
 const STOP_GRACE: Duration = Duration::from_secs(8);
 
@@ -39,7 +39,7 @@ impl LaunchError {
 /// Where the bundle keeps the Node runtime and `@lincyaw/presmium`.
 pub struct Runtime {
     pub node: PathBuf,
-    pub presmium: PathBuf,
+    pub editor: PathBuf,
     pub log: PathBuf,
 }
 
@@ -115,6 +115,7 @@ pub fn start(
     runtime: &Runtime,
     workspace: &Path,
     spawn: impl FnOnce(Command) -> std::io::Result<Child>,
+    on_ready: impl FnOnce() + Send + 'static,
     on_exit: impl FnOnce() + Send + 'static,
 ) -> Result<Running, LaunchError> {
     if !workspace.is_dir() {
@@ -128,8 +129,7 @@ pub fn start(
 
     let mut command = Command::new(&runtime.node);
     command
-        .arg(&runtime.presmium)
-        .arg("studio")
+        .arg(&runtime.editor)
         .arg(workspace)
         .current_dir(workspace)
         // Studio watches this pipe: even a forced quit closes it and releases its services.
@@ -176,12 +176,16 @@ pub fn start(
         let mut log = log;
         thread::spawn(move || {
             let mut address = Some(address);
+            let mut on_ready = Some(on_ready);
             for line in BufReader::new(stdout).lines().map_while(Result::ok) {
                 if let Some(url) = line.strip_prefix("studio  ") {
                     if let Some(sender) = address.take() {
                         let _ = sender.send(url.trim().to_string());
                     }
                 } else {
+                    if line.starts_with("editor-ready ") && !*stopping.lock().unwrap() {
+                        if let Some(ready) = on_ready.take() { ready(); }
+                    }
                     let _ = writeln!(log, "{line}");
                 }
             }

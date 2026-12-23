@@ -33,6 +33,7 @@ export function launchArgs(name: string, carrier: Carrier): string[] {
 export const WEB_READY = /^dsh web: (https?:\/\/\S+)$/m
 /** The two lines `presmium serve` prints when it is ready: its address and the workspace root. */
 export const SERVE_READY = /^serve {2}(http\S+)$/m
+const SERVE_RESULT = new RegExp(`${SERVE_READY.source}|^service-busy {2}advertised$`, 'm')
 export const WORKSPACE_READY = /^workspace {2}(.+)$/m
 
 export function dshBin(from = PACKAGE_DIR): string {
@@ -155,7 +156,10 @@ export function launchNode(name: string, args: string[], options: { cwd: string,
     },
     async stop() {
       if (ended) return
-      child.kill('SIGTERM')
+      // The workspace must release its lease before a quick reopen. Closing the pipe lets
+      // the watchdog stop it gracefully, including on Windows where kill is immediate.
+      if (options.env.PRESMIUM_SERVICE_PARENT_PIPE === 'studio') child.stdin!.end()
+      else child.kill('SIGTERM')
       const timer = setTimeout(() => {
         try {
           process.kill(-child.pid!, 'SIGKILL')
@@ -178,11 +182,12 @@ export interface LaunchedWorkspaceServer {
 export function launchWorkspaceServer(options: { presmium: string, dir: string, serviceToken: string, mcpToken?: string, port?: number, args?: string[], env?: NodeJS.ProcessEnv, onOutput?(text: string): void }): LaunchedWorkspaceServer {
   const server = launchNode('presmium serve', [options.presmium, 'serve', options.dir, '--port', String(options.port ?? 0), ...options.args ?? []], {
     cwd: options.dir,
-    env: { ...workspaceServerEnv(options.env ?? process.env, options.serviceToken), ...options.mcpToken ? { PRESMIUM_MCP_TOKEN: options.mcpToken } : {} },
+    env: { ...workspaceServerEnv(options.env ?? process.env, options.serviceToken), PRESMIUM_SERVICE_PARENT_PIPE: 'studio', ...options.mcpToken ? { PRESMIUM_MCP_TOKEN: options.mcpToken } : {} },
     ...options.onOutput ? { onOutput: options.onOutput } : {},
   })
   const ready = (async () => {
-    const url = (await server.ready(SERVE_READY))[1]!
+    const url = (await server.ready(SERVE_RESULT))[1]
+    if (!url) throw Object.assign(new Error('workspace-service-already-running'), { code: 'workspace-service-already-running' })
     const root = (await server.ready(WORKSPACE_READY))[1]!.trim()
     server.stopBuffering()
     return { url, root }

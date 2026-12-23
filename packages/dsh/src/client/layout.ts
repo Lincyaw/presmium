@@ -1,4 +1,3 @@
-import { defineStore } from '@deepseek-ai/dsh-client-store'
 import { designLength } from '@lincyaw/design'
 
 export const centreMinWidth = () => designLength('--pm-canvas-min-width')
@@ -56,8 +55,9 @@ function showHistory(d: LayoutState): void {
   d.layoutInfo.activity = 'sessions'
 }
 
-export function createLayoutStore() {
-  return defineStore({
+/** The two hosts share geometry and transitions, not the Harness store runtime. */
+export function layoutSpec() {
+  return {
     init: (): LayoutState => ({
       panelInfo: { activePanelId: null },
       layoutInfo: {
@@ -153,11 +153,11 @@ export function createLayoutStore() {
         d.layoutInfo.isSideExpanded = false
       },
     },
-  })
+  }
 }
 
-export type LayoutStore = ReturnType<typeof createLayoutStore>
-export type LayoutActions = ReturnType<LayoutStore['create']>['actions']
+type Transitions = ReturnType<typeof layoutSpec>['actions']
+export type LayoutActions = { [K in keyof Transitions]: Transitions[K] extends (draft: LayoutState, ...args: infer P) => void ? (...args: P) => void : never }
 
 export class LayoutController {
   #navigation = new AbortController()

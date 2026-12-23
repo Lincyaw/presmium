@@ -29,6 +29,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./desktop": "./src/studio.ts",
     "./package.json": "./package.json"
   },
   "files": [

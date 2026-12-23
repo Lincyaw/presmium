@@ -6,15 +6,10 @@ import { Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import { BRAND_SLOTS, MODEL_SETTINGS, ONBOARDING } from './contract.ts'
 import { BRAND_COPY, BRAND_LANGUAGES, useClientMessages } from './messages.ts'
 import { rememberOpenSection } from './settings-opener.ts'
+import { Logo } from './Logo.tsx'
+import { assistantRequested } from './launch-target.ts'
 
-export function Logo({ size = 24, className }: { size?: number, className?: string }) {
-  return (
-    <svg className={className ? `pmw-logo ${className}` : 'pmw-logo'} width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="Presmium">
-      <rect width="32" height="32" rx="7" fill="#2F5BD3" />
-      <path d="M11 8h7.5a6.5 6.5 0 0 1 0 13H15v4h-4zM15 12v5h3.5a2.5 2.5 0 0 0 0-5z" fill="#FFFFFF" fillRule="evenodd" />
-    </svg>
-  )
-}
+export { Logo }
 
 const WELCOMED = 'presmium.workbench.welcomed'
 
@@ -29,7 +24,8 @@ function welcomed(): boolean {
 function Welcome({ workbench, readiness, complete, openSection }: { workbench: Workbench, readiness: AssistantSetup['readiness'], complete?: () => void, openSection?: (id: string) => void }) {
   const t = useClientMessages(workbench)
   const ready = useSyncExternalStore(readiness.subscribe, readiness.getSnapshot) === 'ready'
-  const read = welcomed()
+  // The handoff is already an explicit request for the dock. Leave normal first-use onboarding untouched.
+  const read = welcomed() || assistantRequested(window.location.hash)
   useEffect(() => rememberOpenSection(openSection), [openSection])
   useEffect(() => {
     if (read) complete?.()

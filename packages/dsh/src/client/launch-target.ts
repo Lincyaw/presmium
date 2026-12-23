@@ -6,12 +6,29 @@ const INTERACTIONS = ['pointerdown', 'keydown', 'beforeinput', 'wheel', 'touchmo
 
 interface LaunchTarget { directory: string, documentId: string, sectionId?: string }
 
+/**
+ * Desktop → Studio handoff. Preserve the server's authenticated URL, use only the fragment for navigation.
+ * assistant=1 reveals the dock even at Home. No draft content, instructions or implicit model request.
+ */
+export function assistantFragment(workbench: Workbench, section?: string): string {
+  const params = new URLSearchParams({ assistant: '1' })
+  const { document, authoring, position } = workbench.state
+  if (document !== undefined && authoring?.directory === document && authoring.content && !authoring.loading) {
+    params.set('document', document)
+    params.set('id', authoring.content.id)
+    const page = section ?? position?.section
+    if (page && authoring.content.sectionOrder.includes(page)) params.set('section', page)
+  }
+  return PREFIX + params
+}
+
 /** This fragment belongs to Presmium; Harness's authenticated root and API routes keep their own paths. */
 export function parseLaunchTarget(fragment: string): LaunchTarget | undefined {
   if (!fragment.startsWith(PREFIX) || fragment.length > 8192) return
   const params = new URLSearchParams(fragment.slice(PREFIX.length))
-  const keys = ['document', 'id', 'section', 'request']
+  const keys = ['document', 'id', 'section', 'request', 'assistant']
   if ([...params.keys()].some(key => !keys.includes(key)) || keys.some(key => params.getAll(key).length > 1)) return
+  if (params.has('assistant') && params.get('assistant') !== '1') return
   const request = params.get('request')
   if (request !== null && !/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(request)) return
   const directory = params.get('document'), documentId = params.get('id'), sectionId = params.get('section')
@@ -20,8 +37,13 @@ export function parseLaunchTarget(fragment: string): LaunchTarget | undefined {
   return { directory, documentId, ...sectionId !== null ? { sectionId } : {} }
 }
 
+export function assistantRequested(fragment: string): boolean {
+  return fragment === `${PREFIX}assistant=1` || Boolean(parseLaunchTarget(fragment)
+    && new URLSearchParams(fragment.slice(PREFIX.length)).get('assistant') === '1')
+}
+
 /** Explicit addresses outrank reload recovery; source identity and ordinary user navigation still own adoption. */
-export function connectLaunchTarget(workbench: Workbench, restore: () => () => void, showDocument: () => void): () => void {
+export function connectLaunchTarget(workbench: Workbench, restore: () => () => void, showDocument: () => void, showAssistant?: () => void, addressKey?: string): () => void {
   let closed = false, generation = 0
   let stopPending: (() => void) | undefined, stopReturn: (() => void) | undefined
   const open = (initial = false) => {
@@ -30,8 +52,10 @@ export function connectLaunchTarget(workbench: Workbench, restore: () => () => v
     stopReturn?.()
     if (initial && !fragment.startsWith(PREFIX)) { stopReturn = restore(); return }
     // Keep the ordinary address retention, without opening an older checkpoint behind this explicit intent.
-    stopReturn = restoreRootReturnPoint(workbench, undefined)
+    stopReturn = restoreRootReturnPoint(workbench, undefined, addressKey)
     const target = parseLaunchTarget(fragment)
+    const assistant = showAssistant && assistantRequested(fragment)
+    if (assistant) showAssistant()
     if (!target) return
     let active = true, ownOpening = false, committing = false
     const beforeDocument = workbench.state.document
@@ -74,7 +98,9 @@ export function connectLaunchTarget(workbench: Workbench, restore: () => () => v
       if (section && (!workbench.state.authoring.content.sectionOrder.includes(section) || !workbench.state.authoring.content.sections[section])) return
       // A retained document keeps its editing or playback view; a newly opened document starts in Doc.
       close()
-      showDocument()
+      // An assistant handoff must leave the Harness workspace navigation in flight.
+      // showDocument cancels that navigation and would also hide the dock on narrow screens.
+      if (!assistant) showDocument()
       if (beforeDocument !== target.directory && workbench.state.webView === 'document' && section) workbench.goToSection(section)
     }
     void launch().catch(() => { /* Invalid or unavailable addresses leave the ordinary document UI available. */ }).finally(() => {

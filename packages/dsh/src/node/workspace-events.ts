@@ -6,6 +6,7 @@ import { AUTHORING_CLIENT_EVENT_MAX_BYTES } from '@lincyaw/kernel'
 import type { AuthoringClientLease, AuthoringClientEvent } from '@lincyaw/kernel'
 import { validateAuthoringClientLease } from '@lincyaw/kernel/node'
 import type { DshContext } from './dsh-types.ts'
+import type { WorkspaceConnection } from './server-routes.ts'
 import { SERVER_ROUTES, WORKSPACE_ROUTES } from './server-routes.ts'
 import { WORKSPACE_EVENTS_PATH, workspaceEventCommand } from '../workspace-events.ts'
 import type { WorkspaceEventMessage } from '../workspace-events.ts'
@@ -35,11 +36,18 @@ const MAX_BUFFERED_BYTES = 2 << 20
 
 /** Borrow the framework listener and trust fence; never take ownership of their server or Peer. */
 export function apply(ctx: EventContext): void {
+  const events = workspaceEvents(ctx.presmium.server)
+  const unregister = ctx.webServer.registerUpgrade(events)
+  ctx.effect(() => () => { unregister(); events.close() })
+}
+
+/** The native editor authenticates its own upgrades and shares the exact same event protocol. */
+export function workspaceEvents(workspace: WorkspaceConnection) {
   const server = new WebSocketServer({ noServer: true, maxPayload: AUTHORING_CLIENT_EVENT_MAX_BYTES, perMessageDeflate: false })
   const sockets = new Map<WebSocket, () => void>()
-  const unregister = ctx.webServer.registerUpgrade({
+  return {
     path: WORKSPACE_EVENTS_PATH,
-    handler(request, socket, head, peer) {
+    handler(request: IncomingMessage, socket: Duplex, head: Buffer, peer?: EventPeer) {
       if (!peer || peer.principal.kind !== 'owner') {
         socket.end('HTTP/1.1 403 Rejected\r\nConnection: close\r\nContent-Length: 0\r\n\r\n')
         return
@@ -91,7 +99,7 @@ export function apply(ctx: EventContext): void {
           const entry: { stop(): void, publish?(command: Extract<import('../workspace-events.ts').WorkspaceEventCommand, { type: 'authoring-client-publish' }>): Promise<void> } = { stop: () => { controller.abort(); source?.close() } }
           subscriptions.set(command.id, entry)
           const current = () => !closed && !controller.signal.aborted && subscriptions.get(command.id) === entry
-          void ctx.presmium.server.ready.then(endpoint => {
+          void workspace.ready.then(endpoint => {
             if (!current()) return
             if (command.topic === 'authoring-client' || command.topic === 'authoring-window') {
               const resource = command.topic === 'authoring-window' ? 'authoring-windows' : 'authoring-clients'
@@ -102,7 +110,7 @@ export function apply(ctx: EventContext): void {
               let publications = 0
               const post = async (kind: string, value: unknown) => {
                 const path = `${WORKSPACE_ROUTES}${resource}/${kind}?${new URLSearchParams(documentQuery)}`
-                const response = await ctx.presmium.server.request(path, { method: 'POST', body: value, signal: controller.signal })
+                const response = await workspace.request(path, { method: 'POST', body: value, signal: controller.signal })
                 if (!response.ok) throw new Error('client-publication-refused')
                 return response.json() as Promise<unknown>
               }
@@ -124,7 +132,7 @@ export function apply(ctx: EventContext): void {
                 const query = new URLSearchParams({ ...documentQuery, clientId: lease.clientId, epoch: lease.epoch, connectionId: lease.connectionId })
                 const path = `${WORKSPACE_ROUTES}${resource}/events?${query}`
                 source = new EventSource(new URL(path, endpoint.url), {
-                  fetch: (_address, init) => ctx.presmium.server.request(path, { headers: { ...Object.fromEntries(new Headers(init?.headers)), 'X-Presmium-Authoring-Client': value.credential }, signal: init?.signal ? AbortSignal.any([controller.signal, init.signal]) : controller.signal }),
+                  fetch: (_address, init) => workspace.request(path, { headers: { ...Object.fromEntries(new Headers(init?.headers)), 'X-Presmium-Authoring-Client': value.credential }, signal: init?.signal ? AbortSignal.any([controller.signal, init.signal]) : controller.signal }),
                 })
                 source.addEventListener('error', () => { if (current()) send({ id: command.id, type: 'error' }) })
                 source.addEventListener('authoring-client', event => {
@@ -147,7 +155,7 @@ export function apply(ctx: EventContext): void {
             if (command.topic === 'approvals') query.set('observe', 'approvals')
             const path = `${route.path}?${query}`
             source = new EventSource(new URL(path, endpoint.url), {
-              fetch: (_address, init) => ctx.presmium.server.request(path, {
+              fetch: (_address, init) => workspace.request(path, {
                 headers: Object.fromEntries(new Headers(init?.headers)),
                 signal: init?.signal ? AbortSignal.any([controller.signal, init.signal]) : controller.signal,
               }),
@@ -159,10 +167,9 @@ export function apply(ctx: EventContext): void {
         })
       })
     },
-  })
-  ctx.effect(() => () => {
-    unregister()
-    for (const [socket, cleanup] of sockets) { cleanup(); socket.terminate() }
-    server.close()
-  })
+    close() {
+      for (const [socket, cleanup] of sockets) { cleanup(); socket.terminate() }
+      server.close()
+    },
+  }
 }
