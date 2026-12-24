@@ -564,8 +564,8 @@ html:not([data-pmw-coding-view]) [data-composer-dock] {
 .pmw-frame__column { display: flex; flex-direction: column; height: 100%; min-width: 0; }
 .pmw-frame__centre { position: relative; flex: 1; }
 .pmw-appbar__current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pmw-appbar__actions { display: flex; min-width: 0; align-items: center; gap: var(--pm-space-2); margin-inline-end: var(--pm-space-1); }
-.pmw-frame[data-narrow] .pmw-appbar__actions { flex: none; }
+/* Reserve the embedded toolbar's full width. Only the breadcrumb should shrink beside it. */
+.pmw-appbar__actions { display: flex; flex: none; align-items: center; gap: var(--pm-space-2); margin-inline-end: var(--pm-space-1); }
 .pmw-dock {
   position: absolute;
   z-index: var(--pm-z-site-header);
