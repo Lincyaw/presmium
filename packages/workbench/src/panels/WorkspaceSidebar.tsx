@@ -7,6 +7,7 @@ import { useMessages, useTreeMessages, useWindowHost, useWorkbench, useWorkbench
 import { folderTree } from '../folder-tree.ts'
 import { storeLocalChange } from '../document-draft-store.ts'
 import { timeAgo } from '../messages.ts'
+import { SHORTCUTS } from '../shortcuts.ts'
 
 /** Typing waits this long before it searches; the previous results stay while the next arrive. */
 const SEARCH_DEBOUNCE = 100
@@ -176,7 +177,7 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
         {onClose && closeLabel && <PmIconButton icon="close" small label={closeLabel} onClick={onClose} />}
       </header>
       <button type="button" className="pm-ui-search-trigger pmw-sidebar__search" onClick={() => setSearching(true)}>
-        <PmIcon name="search" /><span className="pm-ui-search-trigger__label">{t.search}</span><kbd className="pm-ui-shortcut">{t.searchShortcut}</kbd>
+        <PmIcon name="search" /><span className="pm-ui-search-trigger__label">{t.search}</span><kbd className="pm-ui-shortcut">{SHORTCUTS.search}</kbd>
       </button>
       <ul className="pmw-sidebar__places">
         <li><button type="button" className="pm-ui-nav-item" aria-current={atHome ? 'page' : undefined} onClick={() => { onHome(); onNavigate?.() }}><PmIcon name="home" />{t.home}</button></li>

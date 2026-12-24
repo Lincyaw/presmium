@@ -232,6 +232,12 @@
   white-space: nowrap;
 }
 
+.pmw-toolbar__status > .pm-ui-icon {
+  margin-inline-end: var(--pm-space-1);
+  color: var(--pm-color-ok);
+  vertical-align: middle;
+}
+
 .pmw-notices:empty {
   display: none;
 }
@@ -394,15 +400,25 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--pm-space-4);
+  gap: var(--pm-space-3);
   min-height: var(--pm-statusbar-height);
-  padding: 0 var(--pm-space-3);
+  padding: 0 var(--pm-space-5);
   overflow: hidden;
-  border-top: var(--pm-size-hairline) solid var(--pm-color-line);
-  background: var(--pm-color-chrome);
+  border-top: var(--pm-size-hairline) solid var(--pm-color-hairline);
+  background: var(--pm-color-surface);
   color: var(--pm-color-muted);
   font-size: var(--pm-text-xs);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.pmw-statusbar__item + .pmw-statusbar__item:not(.pmw-statusbar__problems)::before {
+  width: var(--pm-size-rule);
+  height: var(--pm-size-rule);
+  margin-inline-end: var(--pm-space-2);
+  border-radius: var(--pm-radius-pill);
+  background: var(--pm-color-gutter);
+  content: '';
 }
 
 .pmw-statusbar__item > .pm-ui-icon {
@@ -917,7 +933,8 @@
 .pmw-document__main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; isolation: isolate; }
 .pmw-document__source { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .pmw-document__source[hidden] { display: none; }
-.pmw-source-document { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: var(--pm-space-5); background: var(--pm-color-bg); }
+/* The left gutter and editor inset together fit two block tools and a heading toggle. */
+.pmw-source-document { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: var(--pm-space-5) var(--pm-space-8); background: var(--pm-color-surface); }
 .pmw-source-document { scroll-padding-block-end: var(--pm-size-overlay-control); }
 .pmw-source-document__sheet { padding-block-end: var(--pm-size-overlay-control); }
 .pmw-source-document__notices { position: sticky; inset-block-start: 0; z-index: var(--pm-z-site-header); display: grid; gap: var(--pm-space-3); margin-block-end: var(--pm-space-3); }

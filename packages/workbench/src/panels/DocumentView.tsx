@@ -378,7 +378,7 @@ function NavigationPane({ embedded, onClose, onSelect, onWrite }: { embedded?: b
       {items.length === 0 && loading ? <div className="pmw-navigation__empty"><PmSkeleton shape="list" label={t.loadingPages} /></div>
         : items.length === 0
         ? <p className="pmw-muted pmw-navigation__empty">{t.noSections}</p>
-        : editing ? <PmSortableList label={t.pages} scopeKey={JSON.stringify([identity, documentId, document])} resetKey={reset} className="pmw-navigation__list" locale={locale}
+        : editing ? <PmSortableList label={t.pages} scopeKey={JSON.stringify([identity, documentId, document])} resetKey={reset} className="pmw-navigation__list pm-ui-scroll" locale={locale}
           items={items.map((item, index) => ({ id: item.id, label: item.title, prefix: item.number, reorderDisabled: !workbench.editing.pageCapability(item.id).move, actions: pageActions(item, index) }))}
           value={current} reorderDisabled={reorderDisabled} loading={pageBusy || creating}
           onSelect={id => { workbench.goToSection(id); onSelect() }}
@@ -387,7 +387,7 @@ function NavigationPane({ embedded, onClose, onSelect, onWrite }: { embedded?: b
             if (state.document !== document || state.authoring?.identity !== identity || state.authoring?.content?.id !== documentId) return
             if (!await workbench.editing.movePage(id, before)) throw new Error('page-reorder-failed')
           }} /> : (
-            <ol className="pmw-navigation__list" data-kind={pages ? 'slides' : 'headings'}>
+            <ol className="pmw-navigation__list pm-ui-scroll" data-kind={pages ? 'slides' : 'headings'}>
               {items.map(item => (
                 <li key={item.id} className="pmw-navigation__row">
                   <button
@@ -515,6 +515,7 @@ function SaveStatus() {
   // A narrow toolbar keeps the short state ("Saved") whole rather than truncating the line with its time.
   const short = !dirty && save.kind === 'saved' ? t.saved : undefined
   return <span className="pmw-toolbar__status" role="status" aria-live="polite" title={text} data-save={dirty ? 'dirty' : save.kind} data-backup={dirty && backupPending ? 'pending' : undefined}>
+    {!dirty && (save.kind === 'idle' || save.kind === 'saved') && <PmIcon name="check" />}
     {short ? <><span className="pmw-toolbar__status-full">{text}</span><span className="pmw-toolbar__status-short">{short}</span></> : text}
   </span>
 }

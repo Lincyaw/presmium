@@ -281,7 +281,7 @@ export function PmDocTree(props: DocTreeProps) {
   }
 
   return (
-    <div ref={container} className="pm-ui-doc-tree" role="tree" aria-label={label} data-dragging={dragging ? '' : undefined} data-virtual={virtual || undefined}>
+    <div ref={container} className="pm-ui-doc-tree pm-ui-scroll" role="tree" aria-label={label} data-dragging={dragging ? '' : undefined} data-virtual={virtual || undefined}>
       {from > 0 && <div aria-hidden="true" style={{ height: from * step }} />}
       {rows.slice(from, to).map(row => {
         const node = nodes[row.id]!
@@ -340,6 +340,7 @@ const TreeRow = memo(function TreeRow({ row, node, open, selected, tabStop, menu
       aria-current={selected ? 'page' : undefined}
       tabIndex={tabStop ? 0 : -1}
       data-depth={Math.min(row.depth, 8)}
+      data-kind={node.kind}
       data-drop={drop}
       data-menu-open={contextOpen || undefined}
       data-dragged={dragged || undefined}

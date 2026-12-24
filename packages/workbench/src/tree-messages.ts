@@ -3,7 +3,6 @@ export const DOCUMENT_TREE_MESSAGES = {
   'zh-CN': {
     sidebar: '工作区',
     search: '搜索文稿与正文',
-    searchShortcut: 'Ctrl+K',
     home: '主页',
     recent: '最近打开',
     favorites: '收藏',
@@ -208,7 +207,6 @@ export const DOCUMENT_TREE_MESSAGES = {
   en: {
     sidebar: 'Workspace',
     search: 'Search Documents',
-    searchShortcut: 'Ctrl+K',
     home: 'Home',
     recent: 'Recent',
     favorites: 'Favorites',

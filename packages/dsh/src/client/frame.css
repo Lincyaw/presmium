@@ -4,6 +4,11 @@ body,
   height: 100%;
 }
 
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 .pmw-frame {
   position: relative;
   display: grid;
@@ -75,9 +80,13 @@ html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-frame:not(
 
 .pmw-appbar__places > li + li::before {
   flex: none;
-  margin: 0 var(--pm-space-px);
-  color: var(--pm-color-line-strong);
-  content: '/';
+  width: var(--pm-space-1);
+  height: var(--pm-space-1);
+  margin-inline: var(--pm-space-1);
+  border-block-start: var(--pm-size-hairline) solid var(--pm-color-gutter);
+  border-inline-end: var(--pm-size-hairline) solid var(--pm-color-gutter);
+  transform: rotate(45deg);
+  content: '';
 }
 
 .pmw-appbar__place,
@@ -93,7 +102,7 @@ html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-frame:not(
   margin: 0;
   padding: 0 var(--pm-space-2);
   border: var(--pm-size-hairline) solid transparent;
-  border-radius: var(--pm-radius-tool);
+  border-radius: var(--pm-radius-small);
   background: none;
   color: var(--pm-color-muted);
   font: inherit;
@@ -103,6 +112,16 @@ html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-frame:not(
 
 .pmw-appbar__place {
   flex: 0 1 auto;
+  min-width: 0;
+  font-weight: var(--pm-weight-medium);
+}
+
+.pmw-appbar__places > li:first-child {
+  flex: none;
+}
+
+.pmw-appbar__assistant {
+  color: var(--pm-color-accent);
 }
 
 .pmw-appbar__label {
@@ -113,7 +132,7 @@ html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-frame:not(
 
 .pmw-appbar__place[aria-current] {
   color: var(--pm-color-ink);
-  font-weight: 600;
+  font-weight: var(--pm-weight-bold);
 }
 
 span.pmw-appbar__place {
@@ -289,7 +308,7 @@ span.pmw-appbar__place {
 .pmw-frame__handle:hover, .pmw-frame__handle:focus-visible, .pmw-frame__handle[data-separator='active'] { background: var(--pm-color-accent); box-shadow: 0 0 0 var(--pm-size-hairline) var(--pm-color-accent); }
 
 .pmw-frame[data-narrow] .pmw-appbar__brand > .pmw-brand-name,
-.pmw-frame[data-narrow] .pmw-appbar__label,
+.pmw-frame[data-narrow] .pmw-appbar__ancestor,
 .pmw-frame[data-narrow] .pmw-appbar__places > li + li::before {
   display: none;
 }
@@ -298,16 +317,16 @@ span.pmw-appbar__place {
   margin-right: var(--pm-space-1);
 }
 
-.pmw-frame[data-narrow] .pmw-appbar__place[aria-current] {
-  background: var(--pm-color-selected);
-  color: var(--pm-color-accent);
-}
-
 .pmw-frame[data-narrow] .pmw-appbar__place,
 .pmw-frame[data-narrow] .pmw-appbar__button {
   min-width: var(--pm-size-touch);
   height: var(--pm-size-touch);
   justify-content: center;
+}
+
+.pmw-frame[data-narrow] .pmw-appbar__title {
+  min-width: 0;
+  padding-inline: var(--pm-space-1);
 }
 
 .pmw-frame[data-narrow] .pmw-appbar {
@@ -546,6 +565,7 @@ html:not([data-pmw-coding-view]) [data-composer-dock] {
 .pmw-frame__centre { position: relative; flex: 1; }
 .pmw-appbar__current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pmw-appbar__actions { display: flex; min-width: 0; align-items: center; gap: var(--pm-space-2); margin-inline-end: var(--pm-space-1); }
+.pmw-frame[data-narrow] .pmw-appbar__actions { flex: none; }
 .pmw-dock {
   position: absolute;
   z-index: var(--pm-z-site-header);

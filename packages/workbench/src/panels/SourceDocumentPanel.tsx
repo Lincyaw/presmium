@@ -244,7 +244,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
   const unavailable = source?.error === 'workspace-file-irregular' ? messages.linkedDocument
     : source?.error === 'workspace-file-missing' ? messages.missingDocument
     : source?.error === 'document-invalid' && source.issues.length ? messages.invalidDocument : messages.unavailable
-  return <section ref={container} className="pmw-source-document" aria-label={t.documentEditor} aria-busy={source?.loading || undefined}>
+  return <section ref={container} className="pmw-source-document pm-ui-scroll" aria-label={t.documentEditor} aria-busy={source?.loading || undefined}>
     {figure && figure.identity === source?.identity && <FigureEditorDialog {...figure} readOnly={readOnly} onClose={() => setFigure(undefined)} />}
     {library && library.editor === bodyEditor.current && source?.identity && source.content && !readOnly &&
       <AssetLibrary key={source.identity} identity={source.identity} directory={source.directory} content={source.content} {...library} onClose={() => setLibrary(undefined)} />}

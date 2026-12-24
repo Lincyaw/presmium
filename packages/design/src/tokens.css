@@ -37,6 +37,11 @@
   --pm-color-accent-soft: #eaf0fd;
   --pm-color-on-accent: #ffffff;
   --pm-color-selected: #edf2fd;
+  --pm-color-nav: color-mix(in srgb, var(--pm-color-ink) 74%, var(--pm-color-muted));
+  --pm-color-nav-selected: color-mix(in srgb, var(--pm-color-accent) 11%, var(--pm-color-chrome));
+  --pm-color-hairline: color-mix(in srgb, var(--pm-color-ink) 9%, transparent);
+  --pm-color-scroll-thumb: color-mix(in srgb, var(--pm-color-muted) 34%, transparent);
+  --pm-color-scroll-active: color-mix(in srgb, var(--pm-color-muted) 62%, transparent);
   --pm-color-ok: #1f7a4d;
   --pm-color-ok-soft: #e3f4ea;
   --pm-color-warn: #a15c00;
@@ -73,8 +78,9 @@
 
   --pm-font-sans: 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, sans-serif;
   --pm-font-serif: 'Source Serif 4', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Noto Serif SC', 'SimSun', serif;
-  /* The published website: Hanken Grotesk for Latin text and numbers, the same CJK fallbacks as the interface. */
-  --pm-font-site: 'Hanken Grotesk Variable', 'Hanken Grotesk', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, sans-serif;
+  /* One bundled variable face for Latin text and numbers, paired with the platform's CJK sans. */
+  --pm-font-grotesk: 'Hanken Grotesk Variable', 'Hanken Grotesk', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, sans-serif;
+  --pm-font-site: var(--pm-font-grotesk);
   --pm-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace;
 
   --pm-text-xs: 0.75rem;
@@ -116,12 +122,15 @@
   --pm-text-display: 2rem;
   --pm-leading-tight: 1.25;
   --pm-leading-ui: 1.6;
+  --pm-leading-editor: 1.65;
+  --pm-tracking-title: -0.025em;
   --pm-leading-reading: 1.85;
   /* Headings wrap balanced and paragraphs pretty (no lone last character); the rules are in typography.css. */
   --pm-tracking-label: 0.06em;
   --pm-weight-regular: 400;
   --pm-weight-medium: 500;
   --pm-weight-semibold: 600;
+  --pm-weight-bold: 700;
 
   --pm-space-px: 2px;
   --pm-space-1: 0.25rem;
@@ -202,6 +211,7 @@
   /* The document tree: a row and the indent of each level. */
   --pm-tree-row-height: 1.875rem;
   --pm-tree-indent: 1rem;
+  --pm-scrollbar-size: 0.625rem;
   --pm-preview-card-width: 22rem;
   --pm-mention-picker-width: 22rem;
   --pm-mention-picker-max-height: 16rem;
@@ -218,6 +228,8 @@
   --pm-timeline-editor-meta-font: 0.6875rem;
   --pm-split-handle-size: 0.5rem;
   --pm-shadow-control-focus: 0 0 0 var(--pm-space-px) var(--pm-color-accent-line);
+  --pm-shadow-search: 0 1px 2px rgb(24 40 70 / 5%), 0 3px 8px -4px rgb(24 40 70 / 8%);
+  --pm-shadow-monogram: inset 0 1px 0 rgb(255 255 255 / 22%), inset 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 4px rgb(24 40 70 / 12%);
   --pm-shadow-control-error-focus: 0 0 0 calc(var(--pm-space-px) * 3) var(--pm-color-accent-line);
 
   --pm-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
@@ -250,7 +262,7 @@
   /* The right pane while it shows another document beside the open one (Open on the Side). */
   --pm-peek-width: 34rem;
   --pm-sheet-width: 52rem;
-  --pm-editor-width: 48.5rem;
+  --pm-editor-width: 52rem;
   --pm-scene-max-width: 44rem;
   --pm-block-preview-height: 22.5rem;
   --pm-block-preview-min-height: 7.5rem;
@@ -389,6 +401,8 @@
   --pm-color-accent-soft: #1e2a4a;
   --pm-color-on-accent: #0d1530;
   --pm-color-selected: #1c2744;
+  --pm-color-nav-selected: color-mix(in srgb, var(--pm-color-accent) 16%, var(--pm-color-chrome));
+  --pm-shadow-search: 0 1px 3px rgb(0 0 0 / 18%);
   --pm-color-ok: #5cc08a;
   --pm-color-ok-soft: #1f3d2b;
   --pm-color-warn: #e7a94f;
@@ -425,6 +439,28 @@
   --pm-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
   --pm-shadow-float: 0 1px 2px rgba(0, 0, 0, 0.32), 0 8px 24px rgba(0, 0, 0, 0.32);
   --pm-shadow-page: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Studio owns its document root, including menus and dialogs portalled outside the
+   frame. Embedded viewers and exported documents keep their authored typography. */
+:root:has(.pmw-frame, .pm-startup) {
+  --pm-font-sans: var(--pm-font-grotesk);
+  --pm-color-ink: #202431;
+  --pm-color-muted: #60687a;
+  --pm-color-chrome: #f5f6fa;
+  --pm-color-sunk: #f1f3f8;
+  --pm-color-line: #e3e6ee;
+  --pm-color-accent: #3655c6;
+  --pm-size-icon: 1.0625rem;
+}
+:root.dark:has(.pmw-frame, .pm-startup) {
+  --pm-color-ink: #e5e8f0;
+  --pm-color-muted: #a3abc0;
+  --pm-color-chrome: #181b23;
+  --pm-color-surface: #1e212a;
+  --pm-color-sunk: #292e3b;
+  --pm-color-line: #323846;
+  --pm-color-accent: #99b2ff;
 }
 
 @media (max-width: 767px) {

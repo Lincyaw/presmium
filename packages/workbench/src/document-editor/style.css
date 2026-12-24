@@ -4,8 +4,50 @@
 .pm-document-editor__end[data-editable] { cursor: text; }
 .pm-document-editor .bn-block-content[data-page-end]:has(.ProseMirror-trailingBreak:only-child)::after { content: attr(data-placeholder); }
 .pm-document-editor__file-errors { margin: 0; padding-inline-start: var(--pm-space-4); overflow-wrap: anywhere; }
-.pm-document-editor .pm-document-editor__page-title { margin-block: var(--pm-space-5) var(--pm-space-3); font-family: var(--pm-font-sans); font-size: var(--pm-text-title); font-weight: var(--pm-weight-semibold); line-height: var(--pm-leading-tight); }
-.pm-document-editor h1.pm-document-editor__page-title { font-size: var(--pm-text-page-title); }
+.pm-document-editor .bn-block-outer:has(> .bn-block > [data-content-type='presmiumPage']) {
+  margin-block-start: var(--pm-space-6);
+}
+.pm-document-editor .pm-document-editor__page-title {
+  position: relative;
+  margin-block: 0 var(--pm-space-2);
+  padding-inline-start: var(--pm-space-6);
+  font-family: var(--pm-font-grotesk);
+  font-size: var(--pm-text-title);
+  font-weight: var(--pm-weight-bold);
+  letter-spacing: var(--pm-tracking-title);
+  line-height: var(--pm-leading-tight);
+}
+.pm-document-editor h1.pm-document-editor__page-title {
+  margin-block-end: var(--pm-space-3);
+  font-size: var(--pm-text-display);
+}
+.pm-document-editor h2.pm-document-editor__page-title { font-size: var(--pm-text-section-title); }
+/* Move the entire block, including its drag handle, so the fold control has its own
+   gutter. On narrow panes the control stays inside the column, clear of the side menu. */
+@media (min-width: 769px) {
+  .pmw-document:not([data-narrow]) .bn-block-outer:has(> .bn-block > [data-content-type='presmiumPage']) {
+    margin-inline-start: calc(-1 * var(--pm-space-6));
+  }
+}
+.pmw-document[data-narrow] h1.pm-document-editor__page-title { font-size: var(--pm-text-page-title); }
+.pmw-source-document .bn-block[data-document-editor-block] > .bn-block-content:is(
+  [data-content-type='paragraph'], [data-content-type='bulletListItem'],
+  [data-content-type='numberedListItem'], [data-content-type='checkListItem'], [data-content-type='quote']
+) {
+  font-family: var(--pm-font-grotesk);
+  font-size: var(--pm-text-reading);
+  line-height: var(--pm-leading-editor);
+  padding-block: var(--pm-space-1);
+}
+.pmw-source-document .bn-block[data-document-editor-block] > .bn-block-content[data-content-type='paragraph'] {
+  padding-block: var(--pm-space-2);
+}
+.pmw-source-document .bn-block[data-document-editor-block] > .bn-block-content[data-content-type='bulletListItem']::before {
+  color: var(--pm-color-muted);
+}
+.pmw-source-document .bn-block[data-document-editor-block] > .bn-block-group::before {
+  border-color: var(--pm-color-line);
+}
 /* BlockNote omits data-level for H1. Keep body headings below the page title. */
 .pm-document-editor .bn-block-content[data-content-type='heading'] { line-height: var(--pm-leading-tight); }
 .pm-document-editor .bn-block-content[data-content-type='heading']:not([data-level]),
@@ -65,6 +107,12 @@
 .pm-document-editor .pm-document-editor__outline {
   display: inline-grid;
   vertical-align: middle;
+}
+.pm-document-editor__page-title > .pm-document-editor__outline {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc((1lh - var(--pm-space-6)) / 2);
+  font: inherit;
 }
 .pm-document-editor__drop {
   position: fixed;
