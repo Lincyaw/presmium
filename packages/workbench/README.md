@@ -12,7 +12,9 @@ Part of [Presmium](https://github.com/Lincyaw/presmium), which compiles canonica
 
 ## Sidebar
 
-Open the folders in the sidebar to find documents by location. The number beside each folder includes documents in its subfolders. Hover over a document title to see its relative path. Use **Group by folder** to switch back to the document tree for drag-and-drop ordering. Changing a document’s parent affects its inherited settings and leaves its folder on disk in place.
+The sidebar defaults to the document tree. Drag documents to reorder them or change their parent. Changing a document’s parent affects its inherited settings and leaves its folder on disk in place.
+
+Turn on **Group by folder** to browse by location. Studio remembers your choice. A folder with an `index.pmd` appears once under the document’s title: click the title to open it or the arrow to expand it. Folders without a document only expand. Counts include all documents below a folder, not the folder’s own document. Hover over a title to see its relative path.
 
 ## Usage
 

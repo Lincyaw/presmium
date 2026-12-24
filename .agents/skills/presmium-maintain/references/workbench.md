@@ -61,10 +61,11 @@ the external MCP and real Harness carrier, with plugin root unions and reference
 The workbench serves teachers who are not technical (section 1): point at a problem, edit it or hand it to
 the AI, undo any time.
 
-- Web authoring shows content, public parameters, material previews, chat and comments. The sidebar groups
-  document titles by their containing folders when there are multiple groups. Group by folder switches
-  between this navigation view and the editable placement tree. Keep folder rows out of document
-  operations, references and inheritance. Do not expose implementation source, IR, unrelated files or raw stacks. `dist/ir.json` is a snapshot and never edited as content.
+- Web authoring shows content, public parameters, material previews, chat and comments. The sidebar defaults
+  to the editable placement tree and remembers an explicit **Group by folder** choice. In folder view a
+  directory with an `index.pmd` has one document row: its title opens the document and its arrow expands
+  descendants. Only directories without a document get synthetic folder rows. Keep those rows out of
+  document operations, references and inheritance. Do not expose implementation source, IR, unrelated files or raw stacks. `dist/ir.json` is a snapshot and never edited as content.
 - Copy follows `docs/glossary.md`; script, voiceover, captions and transcription are distinct. Captions are
   not a second editable body. zh-CN and en are complete, including tooltips and accessible names.
 - Toolbars are icon-first through `PmIconButton` and the semantic names in `packages/design/src/icons.ts`;

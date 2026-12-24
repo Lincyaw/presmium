@@ -70,17 +70,15 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
   const readOnly = workbench.client.capabilities?.readOnly === true
   const atHome = open === undefined
   const documents = useWorkbenchState(state => state.documents?.documents)
-  const folders = useMemo(() => folderTree(view.nodes, documents ?? []), [view.nodes, documents])
+  const folders = useMemo(() => folderTree(view, documents ?? []), [view, documents])
   const workspace = useWindowHost()?.workspaceId
   const suffix = workspace ? `:${workspace}` : ''
   const folderKey = `presmium.sidebar-by-folder${suffix}`, favoritesKey = `presmium.favorite-documents${suffix}`
-  const [byFolder, setByFolder] = useState<boolean | undefined>(() => {
-    try {
-      const saved = localStorage.getItem(folderKey)
-      if (saved !== null) return saved === 'true'
-    } catch { /* Storage is optional. */ }
+  const [byFolder, setByFolder] = useState(() => {
+    try { return localStorage.getItem(folderKey) === 'true' }
+    catch { return false }
   })
-  const grouped = folders && (byFolder ?? folders.grouped) ? folders : undefined
+  const grouped = byFolder ? folders : undefined
   const tree = grouped ?? view
   const selected = grouped && open !== undefined ? grouped.byPath.get(open) : workbench.tree.idOf(open)
   const toggleFolders = () => {
