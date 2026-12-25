@@ -6,13 +6,17 @@ export function problemResponse(status: number, message: string): Response {
   return jsonResponse({ error: message }, status)
 }
 
+const KEEPALIVE_MS = 25_000
+
 export function sseResponse(events: AsyncIterable<{ event?: string, data: unknown }>, signal?: AbortSignal): Response {
   const encoder = new TextEncoder()
   const iterator = events[Symbol.asyncIterator]()
   let closed = false
+  let cleanup: (() => void) | undefined
   const stop = (controller?: ReadableStreamDefaultController<Uint8Array>) => {
     if (closed) return
     closed = true
+    cleanup?.()
     void iterator.return?.()
     try {
       controller?.close()
@@ -21,8 +25,18 @@ export function sseResponse(events: AsyncIterable<{ event?: string, data: unknow
   }
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      if (signal?.aborted) stop(controller)
-      else signal?.addEventListener('abort', () => stop(controller), { once: true })
+      if (signal?.aborted) return stop(controller)
+      const abort = () => stop(controller)
+      signal?.addEventListener('abort', abort, { once: true })
+      // SSE comments keep quiet subscriptions below the HTTP body timeout without emitting events.
+      const keepalive = setInterval(() => {
+        if ((controller.desiredSize ?? 0) > 0) controller.enqueue(encoder.encode(': keepalive\n\n'))
+      }, KEEPALIVE_MS) as ReturnType<typeof setInterval> & { unref?(): void }
+      keepalive.unref?.()
+      cleanup = () => {
+        clearInterval(keepalive)
+        signal?.removeEventListener('abort', abort)
+      }
     },
     async pull(controller) {
       if (closed) return
@@ -37,7 +51,8 @@ export function sseResponse(events: AsyncIterable<{ event?: string, data: unknow
         const lines = `${event ? `event: ${event}\n` : ''}${JSON.stringify(data ?? null).split('\n').map(line => `data: ${line}`).join('\n')}\n\n`
         controller.enqueue(encoder.encode(lines))
       } catch (error) {
-        closed = true
+        if (closed) return
+        stop()
         controller.error(error)
       }
     },

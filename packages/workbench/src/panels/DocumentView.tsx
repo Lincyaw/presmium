@@ -267,7 +267,7 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
       </PmToolbar>}
       {!producing && !presenting && !reading && (actionHost ? createPortal(toolbar, actionHost) : toolbar)}
       {viewFailure && <PmNotice tone="danger">{viewFailure}</PmNotice>}
-      <DocumentNotices reviewHost={reviewHost} showScript={() => { setAside('narration') }} />
+      <DocumentNotices presenting={presenting} reviewHost={reviewHost} showScript={() => { setAside('narration') }} />
       <div className="pmw-document__body" role="region" aria-label={producing ? PRODUCTION_MESSAGES[workbench.getState().locale].title : presenting ? t.presentationPreview : reading ? t.readDocument : t.documentEditor}>
         <div className="pmw-document__main"><div className="pmw-document__source" hidden={presenting || producing || reading}><SourceDocumentPanel commentsPortal={commentsPortal} onCommentDraftRestore={() => setAside(current => current === 'comments' ? null : current)} onOpenComments={() => setAside('comments')} after={narrow ? <ReferencesSummary /> : undefined} /></div>{producing && <ProductionPanel actions={actions} active={active} closing={changingView} onClose={() => void exitPresent()} />}<PreviewPanel presentation={presenting} active={active && (presenting || reading)} onPresentationAction={action => { if (action === 'refresh') void compilePresentation(); else void exitPresent() }} /></div>
         {!presenting && !producing && !reading && aside && (
@@ -521,7 +521,7 @@ function SaveStatus() {
 }
 
 /** What needs the author's attention: the AI's change, an edit to hand over, a failed save, content that did not display. */
-function DocumentNotices({ reviewHost, showScript }: { reviewHost?: HTMLElement | null, showScript(): void }) {
+function DocumentNotices({ presenting, reviewHost, showScript }: { presenting: boolean, reviewHost?: HTMLElement | null, showScript(): void }) {
   const t = useMessages()
   const workbench = useWorkbench()
   const review = useWorkbenchState(state => state.review)
@@ -544,7 +544,7 @@ function DocumentNotices({ reviewHost, showScript }: { reviewHost?: HTMLElement 
       {loaded && historyFailure && <PmNotice tone="danger">{t.historyFailed(t.historyFailureReasons[historyFailure] ?? failureReason(t, historyFailure))}</PmNotice>}
       {focusFailure && <PmNotice tone="warn">{t.focusFailed(failureReason(t, focusFailure))}</PmNotice>}
       {askFailure && <PmNotice tone="danger">{t.askFailed(failureReason(t, askFailure))}</PmNotice>}
-      {loaded && <ProblemsNotice />}
+      {loaded && <ProblemsNotice presenting={presenting} />}
     </div>
   )
 }
@@ -579,13 +579,14 @@ function useSettledProblems() {
 }
 
 /** A failure to read or fix the problems, above the page: it follows something the author did, not typing. */
-function ProblemsNotice() {
+function ProblemsNotice({ presenting }: { presenting: boolean }) {
   const t = useMessages()
   const workbench = useWorkbench()
   const unavailable = useWorkbenchState(state => state.isDiagnosticsUnavailable)
   const repairFailure = useWorkbenchState(state => state.diagnosticsRepairFailure)
   if (workbench.client.capabilities?.diagnostics === 'none') return null
-  if (unavailable) return <PmNotice tone="warn"><span>{t.diagnosticsUnavailable}</span><PmButton small onClick={() => workbench.retryDiagnostics()}>{t.retry}</PmButton></PmNotice>
+  // Reconnect in the background without moving the slide. PreviewPanel reports presentation failures.
+  if (unavailable && !presenting) return <PmNotice tone="warn"><span>{t.diagnosticsUnavailable}</span><PmButton small onClick={() => workbench.retryDiagnostics()}>{t.retry}</PmButton></PmNotice>
   return repairFailure ? <PmNotice tone="danger">{t.fixFailed(failureReason(t, repairFailure))}</PmNotice> : null
 }
 

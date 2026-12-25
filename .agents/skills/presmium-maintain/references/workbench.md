@@ -36,6 +36,11 @@ re-enable root HMR: a full reload loses session-only comment drafts. Do not patc
 draft store or add retries or fixed delays against connection starvation. `WorkspaceClient` keeps its
 subscription injection optional so standalone callers still use EventSource.
 
+The WebSocket gateway reads individual HTTP event streams. Keep quiet streams alive with SSE comments
+in `sseResponse`; they must not produce workspace events. When checking a long presentation, leave a
+slide open past the five-minute HTTP body timeout. Diagnostics reconnect in the background without
+moving the slide; preview failures remain visible and unresolved diagnostics are available on exit.
+
 ## Agent tool catalogs
 
 Document client discovery omits transport bindings by default; request `details: true` for protocol diagnosis.
