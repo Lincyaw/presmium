@@ -11,7 +11,7 @@ const ROWS = [
 ]
 const Y = (i: number) => 4 + i * 14
 const PROS = ['simple', 'widely used: compilers, PL, AI']
-const CONS = [['finite memory', 'e.g. real numbers'], ['number of states', 'may explode'], ['synchronous model: not for', 'concurrent, asynchronous parts']]
+const CONS = [['finite memory', 'no unbounded counter'], ['number of states', 'may explode'], ['concurrent events need', 'explicit ordering rules']]
 
 export default gsapScene(({ root, gsap, at, durations }) => {
   root.innerHTML = frame('rm-takeaway', `
@@ -21,7 +21,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <g class="tk-limits">${card(104, 4, 54, 53)}${text(107, 10, 'FSM', 'accent bold', TYPE.body)}
       ${PROS.map((s, i) => `<g class="tk-pro tk-pro-${i}"><path class="tk-tick" d="M107.4 ${15.6 + i * 5.6}l1.2 1.2l2.4 -2.4"/>${text(113, 17 + i * 5.6, s, '', TYPE.small)}</g>`).join('')}
       ${CONS.map(([a, b], i) => { return `<g class="tk-con tk-con-${i}"><path class="tk-cross" d="M107.6 ${28.6 + i * 9.6}l2.4 2.4m0 -2.4l-2.4 2.4"/>${text(113, 31 + i * 9.6, a!, '', TYPE.small)}${b ? text(113, 35.2 + i * 9.6, b, '', TYPE.small) : ''}</g>` }).join('')}</g>
-    <g class="tk-end">${card(2, 61, 156, 12, '', 'accent')}${text(80, 68.8, 'precise model → checkable behavior', 'accent bold', TYPE.lead, 'middle')}</g>
+    <g class="tk-end">${card(2, 61, 156, 12, '', 'accent')}${text(80, 68.8, 'Invalid membership → reject the request and record no loan', 'accent bold', TYPE.lead, 'middle')}</g>
   `, `
     .rm-takeaway .tk-tick{fill:none;stroke:${ROLE.pass};stroke-width:.6;stroke-linecap:round;stroke-linejoin:round}
     .rm-takeaway .tk-cross{fill:none;stroke:${ROLE.fail};stroke-width:.6;stroke-linecap:round}

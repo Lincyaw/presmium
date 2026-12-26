@@ -16,8 +16,8 @@ export default gsapScene(ctx => {
     group('ru-cond-1', text(R, 12, '✓ All paths', 'df-ok', TYPE.body) + text(R + 4, 17.5, 'evaluate e¹⁶*x', '', TYPE.body)) +
     group('ru-cond-2', text(R, 27, '✓ x not redefined', 'df-ok', TYPE.body) + text(R + 4, 32.5, 'after it', '', TYPE.body)) +
     group('ru-available', text(R, 47, 'Available', 'df-ok df-heavy', TYPE.lead)) +
-    group('ru-t-top', code('', 68, 8.6, `${T_} = e¹⁶ * x`, 'middle')) +
-    group('ru-t-left', code('', 30, DIAMOND.line(1) + 1.4, `${T_} = e¹⁶ * x`)) +
+    group('ru-t-top', code('', 68, 8.6, `a = ${T_} = e¹⁶ * x`, 'middle')) +
+    group('ru-t-left', code('', 30, DIAMOND.line(1) + 1.4, `b = ${T_} = e¹⁶ * x`)) +
     group('ru-t-join', code('', 68, 69.6, `c = ${T_}`, 'middle')) +
     group('ru-replace', text(R, 60, 'last result', 'df-muted', TYPE.body) + text(R, 66, 'kept in t', 'df-muted', TYPE.body)))
   const { tl, q, T, D, hideAtStart, show, hide, move } = tools(ctx)

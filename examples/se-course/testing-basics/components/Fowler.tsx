@@ -21,7 +21,6 @@ const FIRST = 4
 const COLUMNS = 4
 const CARD = { w: 38, dx: 40.4, h: 32.6, dy: 35 }
 
-const vars = (values: Record<string, string | number>) => values as CSSProperties
 const u = (n: number) => `calc(${n} * var(--fwl-u))`
 /** Where card i lies on the slide. */
 const slot = (i: number): CSSProperties => ({ left: u(0.4 + (i % COLUMNS) * CARD.dx), top: u(Math.floor(i / COLUMNS) * CARD.dy), width: u(CARD.w), height: u(CARD.h) })
@@ -67,7 +66,7 @@ export default function Fowler({ phase: given }: { phase?: string }) {
             return (
               <button
                 key={keyword} ref={(element) => { buttons.current[i] = element }} type="button" className={`fwl-card${isOpen ? ' is-open' : ''}${isNew ? ' is-new' : ''}`}
-                style={{ ...(reading ? {} : slot(i)), ...vars({ '--fwl-d': i % COLUMNS }) }} aria-expanded={isOpen}
+                style={reading ? undefined : slot(i)} aria-expanded={isOpen}
                 onMouseDown={keepFocus} onClick={(event) => { event.stopPropagation(); toggle(i) }} onKeyDown={event => onKey(event, i)}
               >
                 <span className="fwl-num">{i + 1}</span>
@@ -79,7 +78,6 @@ export default function Fowler({ phase: given }: { phase?: string }) {
           })}
         </div>
         <div className="fwl-bar">
-          <span className="fwl-credit">M. Fowler</span>
           <button type="button" className="fwl-close" aria-disabled={open.length === 0 || undefined} onMouseDown={keepFocus} onClick={(event) => { event.stopPropagation(); closeAll() }} onKeyDown={ownKeys}>Close all</button>
         </div>
       </div>

@@ -1,20 +1,17 @@
 import './What.css'
 
-/** The definition, then the same definition made small above the plain-words aim. */
+/** Hold the input and the expected result fixed when the implementation changes. */
 export default function What({ phase = 'definition' }: { phase?: string }) {
-  const aim = phase === 'aim'
+  const faulty = phase === 'aim'
   return (
-    <div className="what-box"><div className="what-page" data-phase={aim ? 'aim' : 'definition'}>
-      <blockquote className="what-quote">
-        Software testing is the process of <b>evaluating</b> and <b>verifying</b> that a software product or
-        application <b>does what it is supposed to do</b>.
-        <cite>
-          <a href="https://www.ibm.com/topics/software-testing" target="_blank" rel="noreferrer">IBM</a>
-        </cite>
-      </blockquote>
-      <p className="what-aim" aria-hidden={aim ? undefined : true}>
-        Find as many <b>bugs</b> as possible.
-      </p>
+    <div className="what-box"><div className="what-page" data-fault={faulty}>
+      <div className="what-input">Balance <strong>300</strong> <span aria-hidden="true">→</span> Withdraw <strong>100</strong></div>
+      <div className="what-row"><span>Expected balance</span><span>300 − 100</span><strong>200</strong></div>
+      <div className="what-row what-result">
+        <span>Actual balance</span><span>300 {faulty ? '+' : '−'} 100</span>
+        <strong>{faulty ? 400 : 200}</strong>
+        <b>{faulty ? 'Fail' : 'Pass'}</b>
+      </div>
     </div></div>
   )
 }

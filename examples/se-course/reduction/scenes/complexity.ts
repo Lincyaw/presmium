@@ -2,7 +2,7 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, rect, ROLE, text, TYPE } from './kit.ts'
 
 // Three columns, one per step, kept side by side so the last frame compares them.
-// Single failure: the kept part halves each round. Worst case: one element removed per pass.
+// One necessary and sufficient trigger: the kept part halves each round. Worst case: one element removed per pass.
 // Global minimum: every subset of four changes.
 const COL = [4, 57, 110]
 const ROW = (i: number) => 15 + i * 8.6
@@ -16,7 +16,7 @@ export default gsapScene(({ root, gsap, at }) => {
   const column = (k: number, head: string, body: string, note: string, big: string) => `<g class="cx-col cx-col-${k}">${text(COL[k]!, 7, head, TYPE.body, ROLE.ink, 'font-weight="600"')}${body}
     ${text(COL[k]!, 62, note, TYPE.small, ROLE.muted)}<g class="cx-big cx-big-${k}">${text(COL[k]!, 72, big, TYPE.lead, ROLE.accent, 'font-weight="600"')}</g></g>`
   root.innerHTML = frame(`
-    ${column(0, 'Single failure', halving, 'binary search again', 'log N')}
+    ${column(0, 'One trigger b', halving, 'F exactly when b is present', 'O(log N)')}
     ${column(1, 'Worst case', stairs, 'N + (N − 1) + (N − 2) + …', 'O(N²)')}
     ${column(2, 'Global minimum', subsets, '2⁴ = 16 subsets', 'exponential')}
     <path class="cx-rule-1" d="M${COL[1]! - 3} 3V74" stroke="${ROLE.line}" stroke-width="0.25"/><path class="cx-rule-2" d="M${COL[2]! - 3} 3V74" stroke="${ROLE.line}" stroke-width="0.25"/>`)

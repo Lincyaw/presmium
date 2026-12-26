@@ -1,12 +1,11 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { arrow, card, chip, frame, group, rect, ROLE, text, tools, TYPE } from './kit.ts'
 
-const LABEL = { program: 'Program', property: 'Property', decider: 'Perfect analysis', exact: 'exact Yes / No', yes: 'Yes', no: 'No', theorem: 'Rice’s theorem', impossible: 'Undecidable', useful: 'Useful approximation', give: 'give up soundness or completeness' }
-// The three conditions of the theorem, in the original's words.
+const LABEL = { program: 'Machine', property: 'Property', decider: 'Perfect analysis', exact: 'exact Yes / No', yes: 'Yes', no: 'No', theorem: 'Rice’s theorem', impossible: 'Undecidable', useful: 'Useful approximation', give: 'give up soundness or completeness' }
 const SCOPE = [
-  { head: 'Non-trivial property', sub: 'not true or false for all' },
-  { head: 'Program behavior', sub: 'at run time' },
-  { head: 'r.e. language', sub: 'Turing-recognizable' },
+  { head: 'Property', sub: 'accepts at least one input' },
+  { head: 'r.e. language', sub: 'set of accepted inputs' },
+  { head: 'Non-trivial', sub: 'true for some, not all' },
 ]
 
 export default gsapScene(ctx => {

@@ -344,7 +344,7 @@
     },
     "second-sweep": {
       "id": "second-sweep",
-      "title": "Only B4 gains a new live variable",
+      "title": "Only B4’s IN set grows in sweep 2",
       "level": 1,
       "children": [
         "second-sweep-scene",
@@ -838,7 +838,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The second sweep leaves B5 and B3 unchanged. B4 gains k in its IN set because IN[B2] now contributes the loop demand. This new membership also enters OUT[B2], but IN[B2] already contained k through its local use. B1 is unchanged. Thus only IN[B4] changes in this sweep, and another sweep is required."
+              "text": "The second sweep leaves B5 and B3 unchanged. Through the loop, OUT[B4] gains x and k. The assignment x = 4 removes the demand for the incoming x, so only k joins IN[B4]. This new demand adds k to OUT[B2], but IN[B2] already contains k because m = k reads it locally. B1 is unchanged. Of the five IN sets, only IN[B4] grows, so the algorithm needs another sweep."
             }
           ]
         }
@@ -2677,7 +2677,7 @@
       "content": [
         {
           "type": "text",
-          "text": "B1 reads p, q and z before defining x and y. Store those local facts once."
+          "text": "In B1, the first statement reads p and defines x. The second reads q and z and defines y. None of those three reads has an earlier definition in B1, so all three belong to its use set."
         }
       ]
     },
@@ -2839,7 +2839,7 @@
       "content": [
         {
           "type": "text",
-          "text": "B4 now sees the nonempty IN of B2 through the loop. Its IN changes from y and p to y, p and k."
+          "text": "The loop adds x and k to the output of B4. The assignment to x meets that demand with a new value. Nothing redefines k, so k passes through to the entry alongside y and p."
         }
       ]
     },
@@ -2848,7 +2848,7 @@
       "content": [
         {
           "type": "text",
-          "text": "B2 receives the additional k in its OUT set. Its IN already contained k because m equals k reads it locally. B2 and then B1 keep the same IN sets."
+          "text": "Follow k from the entry of B4 back to the exit of B2. The local read in m equals k already put k in the entry set of B2 during the first sweep. That set stays unchanged, so B1 receives the same demand as before."
         }
       ]
     },
@@ -2857,7 +2857,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Only IN of B4 changed during the second sweep. Because an IN set changed, the stopping condition has not yet been met."
+          "text": "Two OUT sets grew, but the stopping rule checks IN. B4 was the only block to gain a live variable at entry. That one change is enough to require another sweep."
         }
       ]
     },
@@ -3707,7 +3707,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The second sweep leaves B5 and B3 unchanged. B4 gains k in its IN set because IN[B2] now contributes the loop demand. This new membership also enters OUT[B2], but IN[B2] already contained k through its local use. B1 is unchanged. Thus only IN[B4] changes in this sweep, and another sweep is required."
+                  "value": "Sweep 2 changes three sets: OUT[B4] gains x and k, IN[B4] gains k, and OUT[B2] gains k. IN[B2] stays {x, p, k}."
                 }
               ]
             }

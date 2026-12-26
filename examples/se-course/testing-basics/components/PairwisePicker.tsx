@@ -1,7 +1,7 @@
 import './PairwisePicker.css'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
-import { usePrefersReducedMotion, usePresentationMode, useSharedState } from '@lincyaw/host'
+import { useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent } from 'react'
+import { usePresentationMode, useSharedState } from '@lincyaw/host'
 import { TYPE } from '../scenes/theme.ts'
 
 type Phase = 'explode' | 'pairs' | 'try' | 'five' | 'grow'
@@ -38,23 +38,15 @@ const letterX = (c: number, side: 0 | 1) => BOARD.x + c * BOARD.dx + BOARD.w / 2
 /** The text's baseline for a centre line, for this font. */
 const mid = (y: number, size: number) => y + size * 0.36
 
-const vars = (values: Record<string, string | number>) => values as CSSProperties
 const valid = (rows: unknown): number[] => Array.isArray(rows) ? [...new Set(rows.filter(row => Number.isInteger(row) && row >= 0 && row < 16))] as number[] : []
 
 const halt = (event: KeyboardEvent) => { event.preventDefault(); event.stopPropagation() }
 // A click does not move the focus: Space and the arrows afterwards still belong to the slide.
 const keepFocus = (event: MouseEvent) => event.preventDefault()
 
-/** A part that leaves keeps what it showed until it is gone. */
-function useHeld<T>(value: T, shown: boolean): T {
-  const held = useRef(value)
-  if (shown) held.current = value
-  return held.current
-}
+interface ListProps { phase: Phase, chosen: Set<number>, interactive: boolean, onToggle(row: number): void, onHot(row: number | undefined): void }
 
-interface ListProps { phase: Phase, chosen: Set<number>, entering: boolean, marking: boolean, interactive: boolean, onToggle(row: number): void, onHot(row: number | undefined): void }
-
-function TestList({ phase, chosen, entering, marking, interactive, onToggle, onHot }: ListProps) {
+function TestList({ phase, chosen, interactive, onToggle, onHot }: ListProps) {
   const [active, setActive] = useState(0)
   const rows = useRef<(SVGGElement | null)[]>([])
   const onKey = (event: KeyboardEvent, i: number) => {
@@ -78,7 +70,7 @@ function TestList({ phase, chosen, entering, marking, interactive, onToggle, onH
       {ROWS.map((row, i) => {
         const { x, y } = rowAt(i)
         const on = chosen.has(i)
-        const state = ['pwp-row', on && 'is-on', entering && 'is-entering', phase === 'pairs' && i === EXAMPLE && 'is-example', marking && 'is-marking'].filter(Boolean).join(' ')
+        const state = ['pwp-row', on && 'is-on', phase === 'pairs' && i === EXAMPLE && 'is-example'].filter(Boolean).join(' ')
         const control = interactive
           ? {
               'role': 'button',
@@ -95,7 +87,7 @@ function TestList({ phase, chosen, entering, marking, interactive, onToggle, onH
             }
           : {}
         return (
-          <g key={i} ref={(element) => { rows.current[i] = element }} className={state} data-row={row.join('')} style={vars({ '--pwp-i': i })} {...control}>
+          <g key={i} ref={(element) => { rows.current[i] = element }} className={state} data-row={row.join('')} {...control}>
             <rect className="pwp-row__box" x={x} y={y} width={LIST.w} height={LIST.h} rx={1.4} />
             <text className="pwp-row__number" x={x + 4.2} y={mid(y + LIST.h / 2, TYPE.small)} fontSize={TYPE.small} textAnchor="end">{i + 1}</text>
             {row.map((value, p) => (
@@ -109,16 +101,14 @@ function TestList({ phase, chosen, entering, marking, interactive, onToggle, onH
   )
 }
 
-interface BoardProps { covered: number[], hot: number | undefined, flying: boolean, aloft: boolean, pulse: { row: number, seq: number } | undefined }
+interface BoardProps { covered: number[], hot: number | undefined }
 
-function PairBoard({ covered, hot, flying, aloft, pulse }: BoardProps) {
+function PairBoard({ covered, hot }: BoardProps) {
   const hotCells = hot === undefined ? [] : CELLS[hot]!
-  const pulsed = pulse ? CELLS[pulse.row]! : []
-  const from = rowAt(EXAMPLE)
   return (
     <g className="pwp-board">
       {PAIRS.map(([a, b], c) => (
-        <g key={c} className={flying ? 'is-header-in' : undefined} style={vars({ '--pwp-i': c })}>
+        <g key={c}>
           <text className="pwp-param" x={letterX(c, 0)} y={6.6} fontSize={TYPE.body} textAnchor="middle">{PARAMS[a]}</text>
           <text className="pwp-param" x={letterX(c, 1)} y={6.6} fontSize={TYPE.body} textAnchor="middle">{PARAMS[b]}</text>
         </g>
@@ -127,17 +117,14 @@ function PairBoard({ covered, hot, flying, aloft, pulse }: BoardProps) {
         const id = c * 4 + v
         const { x, y } = cellAt(c, v)
         const lit = covered[id]! > 0
-        const example = CELLS[EXAMPLE]!.includes(id)
-        const state = ['pwp-cell', lit && 'is-lit', hotCells.includes(id) && 'is-hot', flying && (example ? 'is-flying' : 'is-late'), pulsed.includes(id) && `is-pulse-${pulse!.seq % 2}`].filter(Boolean).join(' ')
+        const state = ['pwp-cell', lit && 'is-lit', hotCells.includes(id) && 'is-hot'].filter(Boolean).join(' ')
         return (
-          <g key={id} className={state} data-cell={`${PARAMS[a]}${PARAMS[b]}=${value}`} data-covered={covered[id]} style={vars({ '--pwp-i': c })}>
+          <g key={id} className={state} data-cell={`${PARAMS[a]}${PARAMS[b]}=${value}`} data-covered={covered[id]}>
             <rect className="pwp-cell__box" x={x} y={y} width={BOARD.w} height={BOARD.h} rx={1.6} />
             {[0, 1].map((side) => {
               const lx = letterX(c, side as 0 | 1)
               const ly = y + BOARD.h / 2
-              const dx = valueX(from.x, side ? b : a) - lx
-              const dy = from.y + LIST.h / 2 - ly
-              return <text key={side} className={`pwp-cell__letter is-${value[side]}`} x={lx} y={mid(ly, TYPE.lead)} fontSize={TYPE.lead} textAnchor="middle" data-behind={(aloft && example) || undefined} style={vars({ '--pwp-dx': `${dx}px`, '--pwp-dy': `${dy}px` })}>{value[side]}</text>
+              return <text key={side} className={`pwp-cell__letter is-${value[side]}`} x={lx} y={mid(ly, TYPE.lead)} fontSize={TYPE.lead} textAnchor="middle">{value[side]}</text>
             })}
           </g>
         )
@@ -146,13 +133,13 @@ function PairBoard({ covered, hot, flying, aloft, pulse }: BoardProps) {
   )
 }
 
-function Explode({ animate }: { animate: boolean }) {
+function Explode() {
   return (
-    <g className={`pwp-explode${animate ? ' is-entering' : ''}`}>
+    <g className="pwp-explode">
       {PARAMS.map((name, i) => {
         const x = 69 + i * 23
         return (
-          <g key={name} className="pwp-chip" style={vars({ '--pwp-i': i })}>
+          <g key={name} className="pwp-chip">
             <rect className="pwp-chip__box" x={x} y={12} width={16} height={14} rx={2} />
             <text className="pwp-strong" x={x + 8} y={mid(19, TYPE.big)} fontSize={TYPE.big} textAnchor="middle">{name}</text>
             <text className="pwp-muted" x={x + 8} y={32} fontSize={TYPE.body} textAnchor="middle">T or F</text>
@@ -172,15 +159,13 @@ function Explode({ animate }: { animate: boolean }) {
   )
 }
 
-interface GrowProps { animate: boolean }
-
-function Growth({ animate }: GrowProps) {
+function Growth() {
   const x0 = 32
   const decade = 16.5
   const at = (value: number) => Math.log10(value) * decade
   const ticks = ['1', '10', '100', '1,000', '10,000', '100,000', '1M']
   return (
-    <g className={`pwp-growth${animate ? ' is-entering' : ''}`}>
+    <g className="pwp-growth">
       <text className="pwp-strong" x={2} y={6.2} fontSize={TYPE.body}>n Boolean parameters</text>
       <rect x={60} y={3.2} width={3.6} height={3.6} rx={0.6} className="pwp-swatch-all" />
       <text className="pwp-ink" x={65.5} y={6.2} fontSize={TYPE.body}>all combinations, 2<tspan dy={-1.4} fontSize={TYPE.small}>n</tspan></text>
@@ -198,11 +183,11 @@ function Growth({ animate }: GrowProps) {
         return (
           <g key={n}>
             <text className="pwp-strong" x={2} y={mid(top + 6.5, TYPE.lead)} fontSize={TYPE.lead}>n = {n}</text>
-            <g style={vars({ '--pwp-i': k * 2 })}>
+            <g>
               <rect className="pwp-bar pwp-bar--all" x={x0} y={top} width={at(all)} height={6} rx={0.8} />
               <text className="pwp-bar-label pwp-ink" x={x0 + at(all) + 1.8} y={mid(top + 3, TYPE.lead)} fontSize={TYPE.lead}>{all.toLocaleString('en-US')}</text>
             </g>
-            <g style={vars({ '--pwp-i': k * 2 + 1 })}>
+            <g>
               <rect className="pwp-bar pwp-bar--pair" x={x0} y={top + 7.5} width={at(pairwise)} height={6} rx={0.8} />
               <text className="pwp-bar-label pwp-accent" x={x0 + at(pairwise) + 1.8} y={mid(top + 10.5, TYPE.lead)} fontSize={TYPE.lead}>{pairwise} tests</text>
             </g>
@@ -250,87 +235,41 @@ function NarrowGrowth() {
 
 export default function PairwisePicker({ phase }: { phase?: string }) {
   const inDocument = usePresentationMode() === 'document'
-  const reduced = usePrefersReducedMotion()
   const current: Phase = inDocument ? 'try' : PHASES.includes(phase as Phase) ? phase as Phase : 'explode'
   const [stored, setStored] = useSharedState<number[]>('pairwise:rows', [], { scope: 'local' })
   const rows = useMemo(() => valid(stored), [stored])
 
-  // What the step before was: only an arrival from the step before (or the page's first step) plays the step's
-  // animation. Going back or jumping shows the rest frame.
-  const [trail, setTrail] = useState({ phase: current, played: current === 'explode' ? 'explode' as Phase | undefined : undefined, count: 0 })
-  const [fiveShown, setFiveShown] = useState(0)
-  const [pulse, setPulse] = useState<{ row: number, seq: number }>()
-  if (trail.phase !== current) {
-    const next = PHASES.indexOf(current) - PHASES.indexOf(trail.phase)
-    setTrail({ phase: current, played: next === 1 ? current : undefined, count: trail.count + 1 })
-    setFiveShown(0)
-    setPulse(undefined) // coming back to `try` must not replay the last click
-  }
-  const animate = reduced || inDocument ? undefined : trail.played
-  const playsFive = animate === 'five'
-  useEffect(() => {
-    if (!playsFive) return
-    const timers = FIVE.map((_, k) => setTimeout(() => setFiveShown(k + 1), 500 + k * 550))
-    return () => timers.forEach(clearTimeout)
-  }, [playsFive, trail.count])
-  const five = playsFive ? fiveShown : FIVE.length
-
-  const chosen = current === 'pairs' ? [EXAMPLE] : current === 'five' ? FIVE.slice(0, five) : current === 'try' ? rows : []
+  // The solution is a separate selection. Going back restores the class's own rows.
+  const chosen = current === 'pairs' ? [EXAMPLE] : current === 'five' ? FIVE : current === 'try' ? rows : []
   const covered = coverage(chosen)
   const pairs = covered.filter(count => count > 0).length
-  // What leaves keeps its last values: the rows and the board in `grow`, the counters wherever they are not shown.
-  // In `grow` the parts stay as they were and only the layer around them fades: fades inside fades would multiply.
-  const shownRows = useHeld(chosen, current !== 'grow')
-  const shownCells = useHeld(covered, current !== 'grow' && current !== 'explode')
-  const counters = useHeld({ tests: chosen.length, pairs }, current === 'try' || current === 'five')
-  // The letters that fly from the row to the board cross other text on purpose, until they have landed.
-  const [landed, setLanded] = useState(0)
-  const aloft = animate === 'pairs' && landed !== trail.count + 1
-  useEffect(() => {
-    if (animate !== 'pairs') return
-    const timer = setTimeout(() => setLanded(trail.count + 1), 3400)
-    return () => clearTimeout(timer)
-  }, [animate, trail.count])
-
-  // The test just chosen, in this window or another: its cells pulse. Several at once (a window that joins) do not.
-  const before = useRef(rows)
-  useEffect(() => {
-    const added = rows.filter(row => !before.current.includes(row))
-    before.current = rows
-    if (added.length === 1) setPulse(last => ({ row: added[0]!, seq: (last?.seq ?? 0) + 1 }))
-    else if (rows.length === 0) setPulse(undefined)
-  }, [rows])
-  const livePulse = reduced ? undefined
-    : current === 'try' ? pulse
-      : playsFive && fiveShown > 0 ? { row: FIVE[fiveShown - 1]!, seq: fiveShown } : undefined
-
   const [hot, setHot] = useState<number>()
   const interactive = current === 'try'
   const toggle = (row: number) => setStored(list => { const now = valid(list); return now.includes(row) ? now.filter(one => one !== row) : [...now, row] })
-  const reset = () => { setStored([]); setPulse(undefined) }
+  const reset = () => setStored([])
   const onResetKey = (event: KeyboardEvent) => {
     if (event.key === ' ' || event.key === 'Enter') { halt(event); if (!event.repeat) reset() }
     else if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') halt(event)
   }
 
-  const list = <TestList phase={current} chosen={new Set(shownRows)} entering={animate === 'explode'} marking={current === 'pairs' && animate === 'pairs'} interactive={interactive} onToggle={toggle} onHot={setHot} />
+  const list = <TestList phase={current} chosen={new Set(chosen)} interactive={interactive} onToggle={toggle} onHot={setHot} />
   const board = (
     <g className="pwp-side" data-on={current !== 'explode' || undefined}>
-      <PairBoard covered={shownCells} hot={interactive ? hot : undefined} flying={animate === 'pairs'} aloft={aloft} pulse={livePulse} />
+      <PairBoard covered={covered} hot={interactive ? hot : undefined} />
       <g className="pwp-strip pwp-strip--pairs" data-on={current === 'pairs' || undefined}>
-        <text className={animate === 'pairs' ? 'pwp-strong is-total-in' : 'pwp-strong'} x={66} y={70.5} fontSize={TYPE.big}>24<tspan dx={1.6} fontSize={TYPE.lead} className="pwp-ink">pairs in total</tspan></text>
-        <text className={animate === 'pairs' ? 'pwp-muted is-total-in' : 'pwp-muted'} x={157} y={64.6} fontSize={TYPE.body} textAnchor="end">pair: one combination of</text>
-        <text className={animate === 'pairs' ? 'pwp-muted is-total-in' : 'pwp-muted'} x={157} y={69.4} fontSize={TYPE.body} textAnchor="end">values of two parameters</text>
+        <text className="pwp-strong" x={66} y={70.5} fontSize={TYPE.big}>24<tspan dx={1.6} fontSize={TYPE.lead} className="pwp-ink">pairs in total</tspan></text>
+        <text className="pwp-muted" x={157} y={64.6} fontSize={TYPE.body} textAnchor="end">pair: one combination of</text>
+        <text className="pwp-muted" x={157} y={69.4} fontSize={TYPE.body} textAnchor="end">values of two parameters</text>
       </g>
-      <g className="pwp-strip" data-on={current === 'try' || current === 'five' || current === 'grow' || undefined} aria-hidden="true">
+      <g className="pwp-strip" data-on={current === 'try' || current === 'five' || undefined} aria-hidden="true">
         <text className="pwp-muted pwp-caption" x={66} y={61} fontSize={TYPE.small}>tests</text>
-        <text className="pwp-strong" x={66} y={71.5} fontSize={TYPE.big}>{counters.tests}</text>
+        <text className="pwp-strong" x={66} y={71.5} fontSize={TYPE.big}>{chosen.length}</text>
         <text className="pwp-muted pwp-caption" x={90} y={61} fontSize={TYPE.small}>pairs</text>
-        <text className={counters.pairs === 24 ? 'pwp-accent' : 'pwp-strong'} x={90} y={71.5} fontSize={TYPE.big}>{counters.pairs}<tspan className="pwp-muted-text" dx={1.4} fontSize={TYPE.lead}>/ 24</tspan></text>
+        <text className={pairs === 24 ? 'pwp-accent' : 'pwp-strong'} x={90} y={71.5} fontSize={TYPE.big}>{pairs}<tspan className="pwp-muted-text" dx={1.4} fontSize={TYPE.lead}>/ 24</tspan></text>
       </g>
-      <g className="pwp-strip" data-on={current === 'five' || current === 'grow' || undefined}>
-        <text className={playsFive ? 'pwp-strong is-total-in' : 'pwp-strong'} textAnchor="end" x={157} y={64.5} fontSize={TYPE.lead}>4 tests: not possible</text>
-        <text className={playsFive ? 'pwp-muted is-total-in' : 'pwp-muted'} textAnchor="end" x={157} y={70.5} fontSize={TYPE.body}>all 1,820 choices checked</text>
+      <g className="pwp-strip" data-on={current === 'five' || undefined}>
+        <text className="pwp-strong" textAnchor="end" x={157} y={64.5} fontSize={TYPE.lead}>4 tests: at most 22</text>
+        <text className="pwp-muted" textAnchor="end" x={157} y={70.5} fontSize={TYPE.body}>1,820 sets checked</text>
       </g>
       <g className="pwp-strip pwp-reset" data-on={interactive || undefined} data-idle={rows.length === 0 || undefined} {...(interactive
         ? { 'role': 'button', 'tabIndex': 0, 'aria-label': 'Reset the chosen tests', 'aria-disabled': rows.length === 0 || undefined, 'onMouseDown': keepFocus, 'onClick': (event: MouseEvent) => { event.stopPropagation(); reset() }, 'onKeyDown': onResetKey }
@@ -350,7 +289,7 @@ export default function PairwisePicker({ phase }: { phase?: string }) {
           <svg className="pwp-svg pwp-svg--board" viewBox="64 0 96 76">{board}</svg>
         </div>
         <p className="pwp-sr" aria-live="polite">{status}</p>
-        <svg className="pwp-svg pwp-svg--growth" viewBox="0 0 160 76" role="img" aria-label={GROWTH_LABEL}><Growth animate={false} /></svg>
+        <svg className="pwp-svg pwp-svg--growth" viewBox="0 0 160 76" role="img" aria-label={GROWTH_LABEL}><Growth /></svg>
         <svg className="pwp-svg pwp-svg--growth-narrow" viewBox="0 0 64 83" role="img" aria-label={GROWTH_LABEL}><NarrowGrowth /></svg>
       </div>
     )
@@ -361,9 +300,9 @@ export default function PairwisePicker({ phase }: { phase?: string }) {
         <g className="pwp-layer" data-on={current !== 'grow' || undefined} aria-hidden={current === 'grow' || undefined}>
           {list}
           {board}
-          <g className="pwp-explodeLayer" data-on={current === 'explode' || undefined}><Explode animate={animate === 'explode'} /></g>
+          <g className="pwp-explodeLayer" data-on={current === 'explode' || undefined}><Explode /></g>
         </g>
-        <g className="pwp-layer pwp-layer--growth" data-on={current === 'grow' || undefined} aria-hidden={current !== 'grow' || undefined}><Growth animate={animate === 'grow'} /></g>
+        <g className="pwp-layer pwp-layer--growth" data-on={current === 'grow' || undefined} aria-hidden={current !== 'grow' || undefined}><Growth /></g>
       </svg>
       {interactive && <p className="pwp-sr" aria-live="polite">{status}</p>}
     </div>

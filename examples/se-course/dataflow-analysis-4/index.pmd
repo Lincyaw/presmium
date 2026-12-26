@@ -46,7 +46,7 @@
   "sections": {
     "reuse": {
       "id": "reuse",
-      "title": "When can we reuse an expression?",
+      "title": "Reusing a result requires checking every path",
       "level": 1,
       "children": [
         "reuse-scene",
@@ -276,7 +276,7 @@
     },
     "local-exit": {
       "id": "local-exit",
-      "title": "B5 preserves two expression facts",
+      "title": "B5 keeps e⁷*x and adds z/5",
       "level": 1,
       "children": [
         "local-exit-scene",
@@ -471,7 +471,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Available expressions analysis supports reuse of a previously computed expression. The diamond evaluates e¹⁶*x at the top. Its left path assigns x and then evaluates the expression again; its right path preserves the top evaluation. Both routes provide a valid result at the join. Introducing t at the evaluations lets the final assignment use c=t."
+              "text": "The diamond evaluates e¹⁶*x at the top. The left path redefines x and recomputes the expression; the right path preserves the first result. Both routes therefore supply a valid result at the join. A fresh temporary t saves each result without removing the original assignments to a and b. Only the final evaluation is redundant: c=t."
             }
           ]
         }
@@ -579,7 +579,7 @@
           "children": [
             {
               "type": "text",
-              "text": "In the diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The expression is available at the join because both predecessor sets contain it. The transformation writes the appropriate result to t on both routes and replaces the final evaluation by c=t."
+              "text": "In the diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The intersection contains the expression even if its value differs between paths. The assignment a=t=e¹⁶*x saves the first result in both a and t. Only the left path updates t again, with b=t=e¹⁶*x. At the join, c=t uses the last result on the path taken."
             }
           ]
         }
@@ -606,7 +606,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. When x=3 is assigned again to an x that is already 3, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. The analysis may report an expression as unavailable even if it is truly available: a must analysis under-approximates for safety."
+              "text": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. Without recomputation, the left path contributes ∅ because assigning x kills e¹⁶*x. The empty intersection means the analysis cannot guarantee reuse. If x already equals 3, assigning 3 again leaves the result unchanged, but still violates the no-redefinition condition. This must analysis therefore under-approximates the set of safe reuse opportunities."
             }
           ]
         }
@@ -2248,7 +2248,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Introduce a temporary t to hold the relevant evaluation on each path. After the paths meet, c can use t. The analysis supplies the guarantee needed for this common subexpression elimination."
+          "text": "Keep the assignments to a and b. Each time we evaluate the expression, also save the result in a fresh temporary t. Now c can read t without repeating the calculation."
         }
       ]
     },
@@ -2392,7 +2392,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Store the appropriate evaluation in t on each path. At the join, c=t reuses the result selected by the path that actually executes."
+          "text": "At the top, a and t receive the same result. On the left, b and t receive the new result. The right path leaves t alone. Either way, c reads the last result on its path."
         }
       ]
     },
@@ -2410,7 +2410,7 @@
       "content": [
         {
           "type": "text",
-          "text": "IN of B is the intersection of OUT over all predecessors of B. A fact is guaranteed at the join only if it belongs to every predecessor’s OUT set. Intersect the empty left set with the right singleton. The result is empty, so c cannot reuse the earlier result."
+          "text": "Intersect the OUT sets of all predecessors to get IN at the join. The left set is empty, so the intersection is empty. Can we conclude that reuse is unsafe, or only that this analysis cannot prove it safe?"
         }
       ]
     },
@@ -2428,7 +2428,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For safety, the analysis may report an expression as unavailable even if it is truly available. Available expressions is a must analysis, so it under-approximates. A missed guarantee loses an optimization; an unjustified guarantee could permit an invalid reuse."
+          "text": "Here we could safely reuse the result, but the analysis tracks assignments, not numerical equality. A must analysis reports only what it can guarantee on every path. That can cost us an optimization."
         }
       ]
     },
@@ -2581,7 +2581,7 @@
       "content": [
         {
           "type": "text",
-          "text": "For the first sweep, the two branches will supply an IN set of zero zero zero one zero at B5. The sole common expression is e to the power seven times x."
+          "text": "For now, suppose only e to the power seven times x is available on entry to B5. That gives us zero zero zero one zero. We will derive this input from the two branches during the first sweep."
         }
       ]
     },
@@ -2872,7 +2872,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Available expressions analysis supports reuse of a previously computed expression. The diamond evaluates e¹⁶*x at the top. Its left path assigns x and then evaluates the expression again; its right path preserves the top evaluation. Both routes provide a valid result at the join. Introducing t at the evaluations lets the final assignment use c=t."
+                  "value": "The diamond evaluates e¹⁶*x at the top. The left path redefines x and recomputes the expression; the right path preserves the first result. Both routes therefore supply a valid result at the join. A fresh temporary t saves each result without removing the original assignments to a and b. Only the final evaluation is redundant: c=t."
                 }
               ]
             }
@@ -3076,7 +3076,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "In the diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The expression is available at the join because both predecessor sets contain it. The transformation writes the appropriate result to t on both routes and replaces the final evaluation by c=t."
+                  "value": "In the diamond, the top evaluation generates e¹⁶*x. On the left, x=… kills it and b=e¹⁶*x regenerates it. On the right, no operand changes. The intersection contains the expression even if its value differs between paths. The assignment a=t=e¹⁶*x saves the first result in both a and t. Only the left path updates t again, with b=t=e¹⁶*x. At the join, c=t uses the last result on the path taken."
                 }
               ]
             }
@@ -3127,7 +3127,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. It is a must analysis because each reported expression must satisfy the availability conditions on every incoming path. When x=3 is assigned again to an x that is already 3, the expression’s numerical result is preserved, but reassignment violates the analysis’s no-redefinition condition. The syntactic kill rule therefore misses a semantically safe reuse opportunity. The analysis may report an expression as unavailable even if it is truly available: a must analysis under-approximates for safety."
+                  "value": "Available expressions analysis intersects predecessor OUT sets: IN[B]=⋂_{P∈pred(B)}OUT[P]. Without recomputation, the left path contributes ∅ because assigning x kills e¹⁶*x. The empty intersection means the analysis cannot guarantee reuse. If x already equals 3, assigning 3 again leaves the result unchanged, but still violates the no-redefinition condition. This must analysis therefore under-approximates the set of safe reuse opportunities."
                 }
               ]
             }

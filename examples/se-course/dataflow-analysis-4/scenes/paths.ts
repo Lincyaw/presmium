@@ -22,8 +22,8 @@ export default gsapScene(ctx => {
     entry(2, 36, 'gen', 'df-ok df-heavy', 'b = e¹⁶ * x') +
     entry(3, 50, '∩', 'df-accent df-heavy', 'in both: available') +
     entry(4, 64, 'reuse', 'df-accent df-heavy', 'c = t') +
-    group('pa-t-top', code(68, 8.6, `${T_} = e¹⁶ * x`, 'middle')) +
-    group('pa-t-left', code(30, DIAMOND.line(1) + 1.4, `${T_} = e¹⁶ * x`)) +
+    group('pa-t-top', code(68, 8.6, `a = ${T_} = e¹⁶ * x`, 'middle')) +
+    group('pa-t-left', code(30, DIAMOND.line(1) + 1.4, `b = ${T_} = e¹⁶ * x`)) +
     group('pa-t-join', code(68, 69.6, `c = ${T_}`, 'middle')))
   const { tl, q, T, D, hideAtStart, show, hide, move } = tools(ctx)
   hideAtStart('.pa-top,.pa-right,.pa-mid-old,.pa-mid,.pa-low,.pa-meet,.pa-cap,.pa-ring,[class^="pa-log-"],.pa-t-top,.pa-t-left,.pa-t-join')

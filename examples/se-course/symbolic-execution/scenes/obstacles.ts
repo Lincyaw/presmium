@@ -4,8 +4,8 @@ import { edge, frame, text, TYPE } from './kit.ts'
 // Left: an execution tree that grows with each step. Right: the practical issues, one row each, in the order they
 // are met; the detail line says what makes each one hard.
 const ISSUES = [
-  ['Loops / recursions', 'infinite execution tree'],
-  ['Path explosion', 'exponentially many paths'],
+  ['Unbounded loops or recursion', 'potentially infinite execution tree'],
+  ['Path explosion', 'two feasible choices per level: 2ⁿ paths at depth n'],
   ['Heap modeling', 'symbolic data structures and pointers'],
   ['Environment modeling', 'native / system / library calls, files, network'],
   ['SMT solver limitations', 'complex path constraints'],

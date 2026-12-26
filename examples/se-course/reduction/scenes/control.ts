@@ -5,10 +5,10 @@ import { arrow, block, frame, ROLE, text, TYPE } from './kit.ts'
 // Right: the next round's test set, cut into its new number of parts. The part that fails moves over (cause),
 // then its new cut and the rule appear (effect).
 const WORDS = {
-  head: 'Test each Δ₁ … Δₙ and each ∇₁ … ∇ₙ',
-  a: 'Some Δᵢ fails', b: 'Some ∇ᵢ fails', c: 'No test fails',
-  ra: 'Δ = Δᵢ, n = 2', rb: 'Δ = ∇ᵢ, n = n − 1', rc: 'n = n × 2',
-  done: 'Cannot refine: done, 1-minimal',
+  head: 'Split failing Δ into n parts. Test parts first, then complements.',
+  a: 'Some Δᵢ fails', b: 'Some ∇ᵢ fails', c: 'No smaller F found',
+  ra: 'Δ ← Δᵢ, n ← 2', rb: 'Δ ← ∇ᵢ, n ← max(2, n − 1)', rc: 'n ← min(2n, |Δ|)',
+  done: 'At n = |Δ|, every single deletion was tested. None reproduced F → 1-minimal',
 }
 const Y = [12, 31, 50], H = 7
 const LX = 50, BW = 7.4, GAP = 0.8, RX = 106
@@ -29,7 +29,7 @@ export default gsapScene(({ root, gsap, at }) => {
     ${text(6, 5.5, WORDS.head, TYPE.body, ROLE.muted)}
     ${row(0, i => kept.a.includes(i), 'F', ROLE.failure)}
     ${row(1, i => kept.b.includes(i), 'F', ROLE.failure)}
-    ${row(2, () => true, 'no F', ROLE.muted)}
+    ${row(2, () => true, 'Δ', ROLE.muted)}
     ${[0, 1, 2].map(r => `<g class="ct-arrow-${r}">${arrow(lx(4) + (r === 2 ? 12 : 6), Y[r]! + 3.5, RX - 2, Y[r]! + 3.5)}</g>`).join('')}
     <g class="ct-move-a" data-behind>${block(lx(1), Y[0]!, BW, H, 'Δ₂', true)}</g>
     <g class="ct-next-a">${parts(RX, Y[0]!, BW * 2, 2)}${text(RX, Y[0]! + 13, WORDS.ra, TYPE.body, ROLE.accent)}</g>

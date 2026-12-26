@@ -3,7 +3,7 @@ import { TRACE, ROUNDS } from './data.ts'
 import { cfg, frame, tools } from './kit.ts'
 import { factTable, animateTable, initTable, focusMarkup, focusBlock, transferMarkup, runTransfer, packet, travelDemand, panelLine, markCells } from './iteration-view.ts'
 
-const WORDS={start:['Sweep 2'],early:['B5, B3: unchanged'],changed:['Changed: IN[B4]','OUT[B2] + k'],packets:{B4:'k',B2:'y',B1:'k'}}
+const WORDS={start:['Sweep 2'],early:['B5, B3: unchanged'],changed:['IN[B4] + k','OUT[B4] + x, k','OUT[B2] + k'],packets:{B4:'k',B2:'k'}}
 export default gsapScene(ctx=>{
  const snapshots=[ROUNDS[0]!,TRACE[6]!,TRACE[7]!,TRACE[9]!,ROUNDS[1]!]
  frame(ctx.root,cfg()+focusMarkup()+factTable(snapshots,'ss')+panelLine('ss-start',WORDS.start)+panelLine('ss-early',WORDS.early)+panelLine('ss-changed',WORDS.changed)+

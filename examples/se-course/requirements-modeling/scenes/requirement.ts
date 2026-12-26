@@ -2,11 +2,11 @@ import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { frame, text, arrow, card, tile, verbs, ROLE, TYPE } from './kit.ts'
 
 // Page 2: the definition (a feature the system must have, a constraint it must satisfy, accepted by the client),
-// then what belongs to requirements and what does not, then the requirements specification that collects them.
+// then acceptance conditions versus choices left to the team, and the resulting specification.
 const WORDS = {
   client: 'Client', system: 'System',
   feature: ['Feature', 'must have'], constraint: ['Constraint', 'must satisfy'], accepted: 'accepted by the client',
-  what: 'what', how: 'how', whatHead: 'Part of requirements', howHead: 'Not part of requirements',
+  what: 'what', how: 'how', whatHead: 'Acceptance conditions', howHead: 'Choices unless mandated',
   part: ['Functionality', 'User interaction', 'Error handling', 'Environmental conditions'],
   notPart: ['System structure', 'Implementation technology', 'System design', 'Development methodology'],
   spec: ['Requirements', 'Specification'], engineering: 'requirements engineering',
@@ -49,7 +49,7 @@ export default gsapScene(({ root, gsap, at, durations }) => {
   // 1 constraint: the second kind; then the acceptance boundary closes around both.
   show('.rr-constraint', 1, 0.06, { y: 2 })
   tl.fromTo(q('.rr-accept'), { opacity: 0, scale: 1.06, svgOrigin: '43 31' }, { opacity: 1, scale: 1, duration: D(1, 0.12), ease: 'power2.out', immediateRender: false }, T(1, 0.4))
-  // 2 what: what belongs to requirements, then what does not.
+  // 2 what: distinguish required behavior from decisions the team normally makes.
   tl.set(q('.rr-col-what'), { opacity: 1 }, T(2, 0.04))
   show('.rr-col-card-what, .rr-col-head-what', 2, 0.04)
   q('.rr-item-what').forEach((_, i) => show(`.rr-item-what-${i}`, 2, 0.16 + i * 0.06, { x: -2 }))

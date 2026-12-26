@@ -545,7 +545,7 @@
           "children": [
             {
               "type": "text",
-              "text": "There are two conflicting ways to cut the change set. Few and large changes need few tests: with two parts, test Δ₁ and Δ₂. More and smaller changes need many tests: with eight parts, test each subset Δᵢ and each complement ∇ᵢ = c − Δᵢ, and many more. The general delta debugging algorithm starts with the two large changes, and applies the more and smaller changes only if both of those pass."
+              "text": "Delta debugging splits the current failing input c into n parts. A subset test keeps just one part Δᵢ. A complement test keeps everything except that part: ∇ᵢ = c − Δᵢ. With two parts, each complement is the other half, so there are only two distinct candidates. If neither reproduces the failure, try four parts. If that round also finds no failing candidate, try eight parts, provided there are at least eight changes. Finer partitions cost more tests but let us remove less at a time."
             }
           ]
         }
@@ -572,7 +572,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Delta debugging on <SELECT NAME=\"priority\" MULTIPLE SIZE=7>, one test per row. Both halves pass. With smaller parts, removing the first quarter passes, but removing ME=\"priori still fails, so <SELECT NAty\" MULTIPLE SIZE=7> becomes the new input. Removing ty\" MULTIP still fails as well; removing the rest of the line passes. Continuing the same way, the 40-character input is reduced to <SELECT> in 48 tests."
+              "text": "Both halves of <SELECT NAME=\"priority\" MULTIPLE SIZE=7> pass. Removing the first ten characters also gives a passing input, so restore them before trying the next deletion. Removing ME=\"priori preserves the crash, so <SELECT NAty\" MULTIPLE SIZE=7> becomes the new input. Removing ty\" MULTIP preserves it again. Removing the last ten characters loses the closing > and the crash. Finer deletions eventually reduce the 40-character input to <SELECT> in 48 tests."
             }
           ]
         }
@@ -761,7 +761,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Steps of the minimization algorithm: (1) start with n = 2 and Δ as test set; (2) test each Δ₁, Δ₂, …, Δₙ and each ∇₁, ∇₂, …, ∇ₙ; (3) there are three possible outcomes. (a) Some Δᵢ causes failure: go to step 1 with Δ = Δᵢ and n = 2. (b) Some ∇ᵢ causes failure: go to step 1 with Δ = ∇ᵢ and n = n − 1. (c) No test causes failure: if the granularity can be refined, go to step 1 with Δ = Δ and n = n × 2; otherwise, done: the 1-minimal subset is found."
+              "text": "Start with a failing change set Δ and a passing empty baseline. For at least two changes, start with n = 2 nonempty parts. If a part Δᵢ reproduces the failure, keep it and restart with two parts. Otherwise test the complements. If ∇ᵢ reproduces the failure, keep it and set n to max(2, n − 1). A failing singleton is already 1-minimal because its only deletion gives the baseline. If no candidate reproduces the failure and n < |Δ|, keep Δ and set n to min(2n, |Δ|). At n = |Δ|, the complements test every single deletion. Stop only if none returns F. An unresolved result counts as no reproduction, not as a pass."
             }
           ]
         }
@@ -788,7 +788,7 @@
           "children": [
             {
               "type": "text",
-              "text": "For a single failure, delta debugging converges in log N: it is binary search again. In the worst case, one element is removed from the set per iteration, after trying every other element, so the work is potentially N + (N−1) + (N−2) + …, which is O(N²); delta debugging subdivides until each set is of size 1 and is then reduced to the naive algorithm. Finding the global minimum may require an exponential number of tests."
+              "text": "Suppose an input of N changes reproduces the failure exactly when it contains b. One of two balanced halves always contains b, so each round takes at most two half tests and the search takes O(log N) tests. In the earlier example, b and g are both required: splitting them across halves makes both halves pass. In the worst case, each round tries nearly every single deletion before removing one change, for O(N²) tests. Finding a global minimum may require exponentially many tests."
             }
           ]
         }
@@ -842,7 +842,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Delta debugging tests a smaller candidate, keeps it when it still fails, and refines the partition when no test fails; when the partition cannot be refined, the result is 1-minimal. Delta debugging is a technique, not a tool. The good news: it is a relatively simple algorithm with a big payoff, and it is worth re-implementing. The bad news: it likely needs to be re-implemented for each significant system to exploit knowledge of that system. Other techniques and tools include Hierarchical Delta Debugging (HDD), C-Reduce for C/C++, Perses for language-agnostic reduction, and customized reduction tools for domains such as SMT formulas and SQL queries."
+              "text": "Keep a smaller candidate only when it reproduces the same failure. If no candidate in a round does, refine the partition when possible. A failing set is 1-minimal when no single deletion reproduces that failure. In the lab, {b, g} fails but {b} and {g} both pass. Applying this technique to a new system requires choosing the units of change and defining how to detect the same failure. Examples include Hierarchical Delta Debugging (HDD), C-Reduce for C/C++, Perses for grammar-based reduction and specialized reducers for SMT formulas and SQL queries."
             }
           ]
         }
@@ -2288,7 +2288,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The two solutions conflict: few tests, or small steps. Delta debugging starts first with the two large changes, and applies the more and smaller changes only if both of those pass."
+          "text": "Start with two halves. If neither reproduces the failure, try four parts. Only if that round also finds no smaller failing input do we move on to eight."
         }
       ]
     },
@@ -2306,7 +2306,7 @@
       "content": [
         {
           "type": "text",
-          "text": "So try smaller parts. Remove the first quarter: the input passes. That part is needed."
+          "text": "Remove the first ten characters. The input passes, so restore them. We cannot drop all ten together, but some may still be removable."
         }
       ]
     },
@@ -2324,7 +2324,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Continue from the smaller input. Removing the next ten characters still fails. Removing the rest of the line passes."
+          "text": "Removing the next ten characters keeps the crash. Removing the last ten also takes away the closing angle bracket, and the crash disappears. Restore that last group."
         }
       ]
     },
@@ -2567,7 +2567,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Start with n equals 2, and test each subset delta i and each complement nabla i. Outcome a: some delta i fails. Go back to step one with that delta i as the test set, and n equals 2."
+          "text": "The diagram shows a round with four parts. Try each part on its own first. If the second part reproduces the failure, keep just that part and split it in two, unless it is already a single change."
         }
       ]
     },
@@ -2576,7 +2576,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Outcome b: some complement nabla i fails. Go back to step one with nabla i as the test set, and n equals n minus 1."
+          "text": "If no part fails on its own, try removing one part at a time. In the previous example we removed c and d, kept six changes and went from four parts to three."
         }
       ]
     },
@@ -2585,7 +2585,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Outcome c: no test fails. If the granularity can be refined, go back to step one with the same set and n times 2."
+          "text": "If no smaller candidate reproduces the failure, keep the current set. Double the number of parts, but never make more parts than there are changes."
         }
       ]
     },
@@ -2594,7 +2594,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Otherwise we are done: the algorithm has found the 1-minimal subset."
+          "text": "With one change per part, each complement removes exactly one change. If none of those deletions reproduces the failure, the current failing set is 1-minimal."
         }
       ]
     },
@@ -2603,7 +2603,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Good news first. For a single failure, delta debugging converges in log N tests. It is binary search again."
+          "text": "Change the rule: now b alone determines failure. One half always contains b. We can shrink sixteen changes to one in four rounds, with at most two half tests per round."
         }
       ]
     },
@@ -2657,7 +2657,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Reduction in one loop: test a smaller candidate. If it still fails, keep it. If no test fails, refine the partition and double n."
+          "text": "Keep a smaller candidate only if it reproduces the same failure. If none does in this round, try smaller parts when possible."
         }
       ]
     },
@@ -2666,7 +2666,7 @@
       "content": [
         {
           "type": "text",
-          "text": "When the partition cannot be refined any further, we are done: the candidate is 1-minimal."
+          "text": "In the lab, b and g together fail. Removing either one loses the failure. Those two deletion checks tell us why the pair is 1-minimal."
         }
       ]
     },
@@ -2675,7 +2675,7 @@
       "content": [
         {
           "type": "text",
-          "text": "What have we learned? Delta debugging is a technique, not a tool. The good news: a relatively simple algorithm with a big payoff, worth re-implementing. The bad news: it likely needs to be re-implemented for each significant system, to exploit knowledge of that system."
+          "text": "Return to the browser report. We changed the unit from lines to characters, but kept the action and the failure fixed. Choose File, then Print, and check for the same crash."
         }
       ]
     },
@@ -2684,7 +2684,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Other techniques and tools: Hierarchical Delta Debugging, C-Reduce for C and C plus plus, Perses for language-agnostic reduction, and customized reduction tools for SMT formulas and SQL queries."
+          "text": "Reducers can use the structure of the input. Examples include Hierarchical Delta Debugging, C-Reduce for C and C plus plus, Perses for grammar-based reduction, and specialized tools for SMT formulas and SQL queries."
         }
       ]
     },

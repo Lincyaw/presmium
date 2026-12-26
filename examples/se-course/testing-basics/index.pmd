@@ -18,6 +18,11 @@
   "renderers": {
    "web": {},
    "slides": {}
+  },
+  "presmium": {
+   "presmium.motion": {
+    "stateDuration": 440
+   }
   }
  },
  "sectionOrder": [
@@ -44,7 +49,7 @@
  "sections": {
   "strategies": {
    "id": "strategies",
-   "title": "Four ways to choose inputs",
+   "title": "Test strategies select different inputs",
    "level": 1,
    "children": [
     "strategies-read-1",
@@ -70,7 +75,7 @@
   },
   "equivalence-class": {
    "id": "equivalence-class",
-   "title": "Where do failures hide?",
+   "title": "Equivalence classes guide input selection",
    "level": 1,
    "children": [
     "equivalence-class-read-1",
@@ -90,7 +95,7 @@
   },
   "pairwise": {
    "id": "pairwise",
-   "title": "Do we need all 16 combinations?",
+   "title": "Pairwise tests cover every pair of values",
    "level": 1,
    "children": [
     "pairwise-read-1",
@@ -110,7 +115,7 @@
   },
   "patriot": {
    "id": "patriot",
-   "title": "0.1 second does not fit in 24 bits",
+   "title": "A tiny timing error grows with each tick",
    "level": 1,
    "children": [
     "patriot-read-1",
@@ -129,7 +134,7 @@
   },
   "why-bugs": {
    "id": "why-bugs",
-   "title": "Bugs: where they come from, what they cost",
+   "title": "Small mistakes can have large costs",
    "level": 1,
    "children": [
     "why-bugs-read-1",
@@ -148,7 +153,7 @@
   },
   "eras": {
    "id": "eras",
-   "title": "Five eras of testing",
+   "title": "Testing evolved from repair to prevention",
    "level": 1,
    "children": [
     "eras-read-1",
@@ -168,7 +173,7 @@
   },
   "testing-analysis": {
    "id": "testing-analysis",
-   "title": "Two ways to verify a program",
+   "title": "Testing and analysis check code differently",
    "level": 1,
    "children": [
     "testing-analysis-read-1",
@@ -185,11 +190,12 @@
   },
   "limits": {
    "id": "limits",
-   "title": "Testing cannot prove the absence of bugs",
+   "title": "Passing tests can miss a whole class of inputs",
    "level": 1,
    "children": [
     "limits-read-1",
-    "limits-scene"
+    "limits-scene",
+    "limits-read-2"
    ],
    "stepOrder": [
     "limits-code",
@@ -204,7 +210,7 @@
   },
   "v-model": {
    "id": "v-model",
-   "title": "Every level of development has a test level",
+   "title": "Each test level checks a design decision",
    "level": 1,
    "children": [
     "v-model-read-1",
@@ -244,7 +250,7 @@
   },
   "unit-test": {
    "id": "unit-test",
-   "title": "A unit test: driver, data, oracle",
+   "title": "Different tests expose different faults",
    "level": 1,
    "children": [
     "unit-test-read-1",
@@ -265,7 +271,7 @@
   },
   "fowler": {
    "id": "fowler",
-   "title": "Eight rules of testing",
+   "title": "Repeatable tests help catch bugs early",
    "level": 1,
    "children": [
     "fowler-read-1",
@@ -282,7 +288,7 @@
   },
   "who-tests": {
    "id": "who-tests",
-   "title": "Who tests, where, and against what",
+   "title": "The test goal determines who checks what",
    "level": 1,
    "children": [
     "who-tests-read-1",
@@ -301,7 +307,7 @@
   },
   "test-steps": {
    "id": "test-steps",
-   "title": "Four decisions behind a test",
+   "title": "A test plan defines what counts as a pass",
    "level": 1,
    "children": [
     "test-steps-read-1",
@@ -319,7 +325,7 @@
   },
   "boundary": {
    "id": "boundary",
-   "title": "Many errors sit at the edges",
+   "title": "Boundary values expose hidden errors",
    "level": 1,
    "children": [
     "boundary-read-1",
@@ -339,7 +345,7 @@
   },
   "combinatorial": {
    "id": "combinatorial",
-   "title": "Constraints prune the combinations",
+   "title": "The specification groups inputs by outcome",
    "level": 1,
    "children": [
     "combinatorial-read-1",
@@ -360,11 +366,12 @@
   },
   "summary": {
    "id": "summary",
-   "title": "From requirements to test cases",
+   "title": "Withdrawing exactly 300 exposes the bug",
    "level": 1,
    "children": [
     "summary-read-1",
-    "summary-scene"
+    "summary-scene",
+    "summary-read-2"
    ],
    "stepOrder": [
     "summary-feature",
@@ -393,9 +400,10 @@
   },
   "what": {
    "id": "what",
-   "title": "What is software testing?",
+   "title": "A test compares actual and expected results",
    "level": 1,
    "children": [
+    "what-read-1",
     "what-view"
    ],
    "stepOrder": [
@@ -418,7 +426,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Testing cannot try every input, so a strategy decides which inputs to choose. Each dot is one possible input. Exhaustive testing checks all of them and is not feasible even for trivial programs; two int parameters already give 2^64 inputs."
+       "text": "Exhaustive testing checks every possible input. The grid contains just 198 inputs. Two unrestricted 32-bit integer parameters, by contrast, have 2^64 possible combinations. At one billion runs per second, checking them all would take about 585 years."
       }
      ]
     }
@@ -437,7 +445,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Random testing selects inputs uniformly. Functional testing derives them from the requirements and treats the program as a black box. Structural testing derives them from the code's structure and is suited to unit testing."
+       "text": "Uniform random testing gives each input the same chance of selection. Functional testing chooses inputs from the requirements without inspecting the code. Structural testing uses the code to select inputs that exercise particular branches. This example needs three inputs to reach all three return statements."
       }
      ]
     }
@@ -464,7 +472,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Failures are usually clustered, because a fault affects a range of inputs. Uniform random selection spends most of its tests where nothing fails. Dividing the inputs into equivalence classes, guided by the requirements, and testing a representative of each class gives each region a chance to fail."
+       "text": "An equivalence class is a group of inputs expected to behave alike under the requirements. The classes divide the input space so that each input belongs to exactly one class. Selecting one representative per class ensures that even small classes are tested."
       }
      ]
     }
@@ -483,7 +491,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Every input belongs to exactly one class. The classes differ in failure density: in the example one class fails on all 10 of its inputs because a requirement was not implemented, one fails on 7 of 32 because a requirement was implemented incorrectly, and one fails on none of 63 because it was implemented correctly."
+       "text": "Here 22 of 198 inputs fail. Ten uniform draws without replacement have a 30% chance of missing all 22. With a budget of seven tests, choosing one input uniformly from each class finds 1.43 failing inputs on average, compared with 0.78 for seven uniform draws from the entire grid. Class C accounts for much of the difference: all ten of its inputs fail. In class E only seven of 32 fail, so a representative can miss the fault."
       }
      ]
     }
@@ -510,7 +518,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Combinatorial testing tries every combination of values, and the number grows exponentially. Pairwise testing requires only that every combination of values of every two parameters appears in some test."
+       "text": "Four Boolean parameters give 16 complete inputs. Pairwise testing sets a different target: for each pair of parameters, cover all four value combinations (TT, TF, FT and FF). Each test covers one combination for each of the six parameter pairs."
       }
      ]
     }
@@ -529,7 +537,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Four Boolean parameters have 16 combinations and 24 pairs of values. Five tests, TTTT, TFFF, FTFF, FFTF and FFFT, cover all 24; no four rows do. For n parameters with d values each, the number of tests grows logarithmically in n and quadratically in d."
+       "text": "Across all 1,820 ways to select four distinct inputs, the best selection covers only 22 of the 24 required pairs. Five tests suffice: TTTT, TFFF, FTFF, FFTF and FFFT. They do not cover every three-way interaction. For example, none sets A, B and C to T, T and F respectively."
       }
      ]
     }
@@ -602,7 +610,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Flaws in software are called bugs after the 1947 logbook page of the Mark II Aiken Relay Calculator, where a moth was taped to the page. Software bugs cost money, such as the Mt. Gox Bitcoin losses in 2011 and 2014 and Knight's trades in 2012, and they cost lives and secrets."
+       "text": "In 1947, operators of the Mark II Aiken Relay Calculator found a moth in a relay and taped it into the logbook. Their note about an actual bug was a joke. A software bug is a flaw in a program. Its consequences can range from a failed demonstration to financial loss, disclosure of private information or loss of life."
       }
      ]
     }
@@ -621,7 +629,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Software contains bugs for two reasons. Our ability to predict code behavior is limited, because software is extremely complex and no developer understands the whole system. And we make mistakes: unclear requirements, wrong assumptions, design errors and coding errors."
+       "text": "Developers can misunderstand a requirement, assume the wrong operating system behavior or choose a data structure that is too small. A wrong loop condition can have equally serious consequences. The more components interact, the harder it is to predict how such mistakes will affect the whole system."
       }
      ]
     }
@@ -694,7 +702,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Verification checks whether your intents were expressed correctly computationally. Testing runs the program and observes the result. Analysis reasons about the program with logic. Either can be manual or automatic."
+       "text": "Verification checks whether the program implements its requirements. Testing compares observed results with expected results for selected inputs. Analysis reasons about the code, for example by examining the condition of a loop. Both approaches can be manual or automated."
       }
      ]
     }
@@ -721,7 +729,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Testing cannot prove that a program has no bugs, because the number of possible inputs can be infinite and each test runs only one path. Analysis uses logic to divide the possible states of the input by their effect on the program's behavior, as in symbolic execution. Writing a program that does this is program analysis; doing it by hand is code review."
+       "text": "Suppose count must return zero for every integer. It passes tests for 1, 3 and 5, but all three enter the loop. The input −1 skips the loop and returns −1. A single counterexample disproves the requirement."
       }
      ]
     }
@@ -821,7 +829,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Unit testing tests individual units. A unit test has a driver that sets up the unit and calls it, test data and an oracle, the expected result. In the example the test deposits 300, withdraws 100 and expects a balance of 200. Executing it compares the actual balance with the expected one."
+       "text": "A unit test checks one unit of code. In withdrawTest the driver creates a SavingsAccount, deposits 300 and withdraws 100. The assertion acts as the test oracle: it compares the actual balance with the expected balance of 200."
       }
      ]
     }
@@ -959,7 +967,7 @@
      "children": [
       {
        "type": "text",
-       "text": "A test rests on four decisions, made in order. Select what will be tested. Select the test strategy. Define the test cases. Create the test oracle, which states the expected results before executing the tests."
+       "text": "A test plan identifies the feature, chooses an input strategy, specifies the actions and defines a test oracle before the program runs. To test a withdrawal limit, start each case with a fresh balance of 300. Withdraw 100, 300 or 301. The expected outcomes are a balance of 200, a balance of zero and a rejected withdrawal, respectively."
       }
      ]
     }
@@ -1032,7 +1040,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Equivalence classes and boundary testing give many input values, and testing every combination leads to a combinatorial explosion. Random selection, semantic constraints and combinatorial selection reduce the number of test cases."
+       "text": "With several parameters, exhaustive testing combines every value of one parameter with every value of the others. The number of tests grows as the product of the numbers of choices. The specification can help group those combinations by expected behavior."
       }
      ]
     }
@@ -1051,7 +1059,7 @@
      "children": [
       {
        "type": "text",
-       "text": "In the example, solving ax^2 + bx + c = 0 for values of a, b and c from -3 to 3 gives 343 combinations. The problem's meaning sorts them into cells: linear equations with one or no solution, quadratic equations with two, one or no solutions, and the invalid input a = b = c = 0. A test for each cell stands for all the combinations in it."
+       "text": "For ax² + bx + c = 0, each integer coefficient ranges from −3 to 3. Of the 343 triples, 294 give a quadratic equation: 174 have two distinct real roots, 10 have one and 110 have none. When a is zero, 42 triples give a linear equation with one root and six give a nonzero constant with no root. The specification rejects the all-zero triple. Six tests can sample the six groups, but they do not check every root value."
       }
      ]
     }
@@ -1078,7 +1086,7 @@
      "children": [
       {
        "type": "text",
-       "text": "Functional testing goes from requirements to test cases: take an independently testable feature, find representative values with equivalence classes and boundary testing, and write test case specifications by exhaustive enumeration, semantic constraints or pairwise combinations. Recommended reading: Cooperative Software Design, chapters on verification and testing, at andrewbegel.com/info461/readings/index.html."
+       "text": "The withdrawal requirement distinguishes an amount equal to the balance from an overdraft. With a starting balance of 300, the tests for 100 and 301 give the same results whether the guard uses > or >=. Only the test for 300 distinguishes the two guards: the account should allow the withdrawal and end with a zero balance."
       }
      ]
     }
@@ -1118,6 +1126,63 @@
    "parameters": {
     "phase": "definition"
    }
+  },
+  "what-read-1": {
+   "id": "what-read-1",
+   "type": "text",
+   "content": [
+    {
+     "id": "what-read-1-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "A software test checks whether a program behaves as required. If an account holds 300 and the customer withdraws 100, the expected balance is 200. A program that adds the withdrawal instead returns 400. The difference exposes a failure."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "limits-read-2": {
+   "id": "limits-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "limits-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "The loop condition splits the integers into two regions. Positive inputs decrease until they reach zero. Nonpositive inputs return unchanged, so zero passes and every negative input fails. Reasoning about a whole region at once is also the idea behind symbolic execution."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
+  },
+  "summary-read-2": {
+   "id": "summary-read-2",
+   "type": "text",
+   "content": [
+    {
+     "id": "summary-read-2-p",
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Choose representative values from the requirements and include the boundaries between classes. For several parameters, decide whether to enumerate all combinations, group them by expected behavior or cover every pair. In each case, specify the expected result before running the test."
+      }
+     ]
+    }
+   ],
+   "only": [
+    "web"
+   ]
   }
  },
  "steps": {
@@ -1894,6 +1959,10 @@
      "blockId": "limits-scene",
      "visible": true,
      "state": "code"
+    },
+    {
+     "blockId": "limits-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -1913,6 +1982,10 @@
      "blockId": "limits-scene",
      "visible": true,
      "state": "tests"
+    },
+    {
+     "blockId": "limits-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -1932,6 +2005,10 @@
      "blockId": "limits-scene",
      "visible": true,
      "state": "infinite"
+    },
+    {
+     "blockId": "limits-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -1951,6 +2028,10 @@
      "blockId": "limits-scene",
      "visible": true,
      "state": "branch"
+    },
+    {
+     "blockId": "limits-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -1970,6 +2051,10 @@
      "blockId": "limits-scene",
      "visible": true,
      "state": "analysis"
+    },
+    {
+     "blockId": "limits-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -2887,6 +2972,10 @@
      "blockId": "summary-scene",
      "visible": true,
      "state": "feature"
+    },
+    {
+     "blockId": "summary-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -2906,6 +2995,10 @@
      "blockId": "summary-scene",
      "visible": true,
      "state": "values"
+    },
+    {
+     "blockId": "summary-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -2925,6 +3018,10 @@
      "blockId": "summary-scene",
      "visible": true,
      "state": "spec"
+    },
+    {
+     "blockId": "summary-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -2944,6 +3041,10 @@
      "blockId": "summary-scene",
      "visible": true,
      "state": "cases"
+    },
+    {
+     "blockId": "summary-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -2963,6 +3064,10 @@
      "blockId": "summary-scene",
      "visible": true,
      "state": "claim"
+    },
+    {
+     "blockId": "summary-read-2",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -2994,6 +3099,10 @@
      "parameters": {
       "phase": "definition"
      }
+    },
+    {
+     "blockId": "what-read-1",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -3011,6 +3120,10 @@
      "parameters": {
       "phase": "aim"
      }
+    },
+    {
+     "blockId": "what-read-1",
+     "visible": true
     }
    ],
    "narrationIds": [
@@ -3024,7 +3137,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Every dot is one possible input. Testing means choosing which dots to try."
+     "text": "Each dot represents a possible input. Which dots should we test?"
     }
    ]
   },
@@ -3033,7 +3146,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Exhaustive testing tries all of them. Here that is 198 runs. A method with two int parameters has 2 to the 64 inputs; at a billion runs per second that is about 585 years. So exhaustive testing is not feasible, even for such a small program."
+     "text": "We could run all 198 here. But two unrestricted 32-bit integers give two to the power of 64 combinations. Even at a billion runs per second, that takes about 585 years."
     }
    ]
   },
@@ -3042,7 +3155,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Random testing draws inputs uniformly. It needs no knowledge of the program."
+     "text": "Random testing can work without seeing the code. In this example we sample uniformly."
     }
    ]
   },
@@ -3051,7 +3164,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Functional testing uses the requirements. Each requirement groups inputs that should behave alike, so we choose from each group. The program is a black box."
+     "text": "Functional testing starts with the requirements. We choose one input from each group expected to behave alike."
     }
    ]
   },
@@ -3060,7 +3173,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Structural testing uses the code. We choose inputs that make every branch run. This is white-box testing. The code shown is an illustration."
+     "text": "Structural testing starts with the code. Here we need one input for each of the three return statements."
     }
    ]
   },
@@ -3069,7 +3182,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Three strategies remain, because exhaustive testing is not feasible. Functional and random testing suit every stage; structural testing suits unit testing. The goals are the slides’ own."
+     "text": "Look at the three patterns. Uniform sampling, requirements and branches give us different reasons to choose an input."
     }
    ]
   },
@@ -3078,7 +3191,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Ten picks. Where would you test? Ask the class to call out positions, click them, and watch the score."
+     "text": "You have ten picks. Where would you test? Each choice reveals whether the program gives the expected result."
     }
    ]
   },
@@ -3087,7 +3200,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Now reveal every failure. Failures are not evenly spread; in one part of the space every input fails. Ten uniform random picks find 1.1 failures on average, and 30 percent of the time they find none."
+     "text": "All 22 failures are now visible. Ten uniform picks without replacement miss every failure about 30 percent of the time."
     }
    ]
   },
@@ -3096,7 +3209,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Divide the inputs into equivalence classes. Every input belongs to exactly one class, and the requirements tell us how to draw the lines. A class is a hypothesis: its inputs are expected to behave alike, and the next step shows where that holds."
+     "text": "Draw the boundaries from the requirements. Each group is an equivalence class. We expect its inputs to behave alike, but does the implementation agree?"
     }
    ]
   },
@@ -3105,7 +3218,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Choose one representative per class, here the middle input of each class. Class C fails on every input, so any pick from it finds a failure; the middle of E happens to fail as well. One random pick per class finds 1.43 failures on average, against 0.78 for seven random inputs."
+     "text": "These seven representatives catch two failures. With one random pick per class we expect 1.43 failing inputs, compared with 0.78 for seven uniform picks across the grid."
     }
    ]
   },
@@ -3114,7 +3227,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Why do classes differ? In one the requirement was not implemented, in another it was implemented incorrectly, and in the third it was implemented correctly."
+     "text": "Class C is missing a requirement, so every pick fails. Class E implements one incorrectly, so the choice matters. All of G passes."
     }
    ]
   },
@@ -3123,7 +3236,7 @@
    "content": [
     {
      "type": "text",
-     "text": "A method with four Boolean parameters has 16 combinations. Testing all of them is what the slides call combinatorial testing."
+     "text": "How many tests would exhaust four Boolean inputs? Each of the sixteen rows is a complete test."
     }
    ]
   },
@@ -3132,7 +3245,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Pairwise testing assumes that many faults need only two parameters to interact, so it can miss a fault that needs three. Each test covers six pairs of values, one for each pair of parameters."
+     "text": "A single row covers six pairs. For example, the first two columns give one of four possible combinations for A and B."
     }
    ]
   },
@@ -3141,7 +3254,7 @@
    "content": [
     {
      "type": "text",
-     "text": "There are 24 pairs of values. Ask the class how few rows cover all of them, then click rows and watch the count."
+     "text": "Can you cover all 24 pairs with four rows? Pick rows and watch which cells are still empty."
     }
    ]
   },
@@ -3150,7 +3263,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Five rows cover all 24 pairs. Four cannot: all 1,820 ways to choose four rows have been checked."
+     "text": "Even the best four rows cover only 22 pairs. These five cover all 24, but look for A and B true with C false. That three-way combination is missing."
     }
    ]
   },
@@ -3159,7 +3272,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Ten Boolean parameters need 1,024 combinations but only six tests for every pair. Twenty need more than a million, but only eight."
+     "text": "For twenty Boolean inputs, eight tests cover all pairs. Exhaustive testing would take over a million. The saving comes from changing the coverage target."
     }
    ]
   },
@@ -3204,7 +3317,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Why do we call flaws in software bugs? The logbook of the Mark II Aiken Relay Calculator from 1947 shows a moth taped to the page, with the note that this was the first actual case of a bug being found. The slide credits Grace Hopper with the record."
+     "text": "In 1947 the Mark II team found a moth in a relay. The joke in their logbook was that this time the bug was an actual insect."
     }
    ]
   },
@@ -3213,7 +3326,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Two demonstrations that failed on stage, fourteen years apart. Click a still to play the video."
+     "text": "These two demonstrations failed on stage fourteen years apart. What would a failure cost outside a demonstration?"
     }
    ]
   },
@@ -3222,7 +3335,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Bugs are costly: money, human life and leaked passwords."
+     "text": "A failure can cost money or lives. It can also expose information such as passwords."
     }
    ]
   },
@@ -3231,7 +3344,7 @@
    "content": [
     {
      "type": "text",
-     "text": "There are two reasons. Our ability to predict what code does is limited, and people make mistakes."
+     "text": "A developer may misunderstand the requirement or write the wrong condition. In a large system, the consequences can be hard to predict."
     }
    ]
   },
@@ -3312,7 +3425,7 @@
    "content": [
     {
      "type": "text",
-     "text": "This function counts down to zero and returns the result."
+     "text": "Suppose count should return zero for every integer. With three as input, the loop counts down to zero."
     }
    ]
   },
@@ -3321,7 +3434,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Suppose count should return 0. Three tested inputs do, so three tests pass."
+     "text": "One, three and five all pass. What do these inputs have in common?"
     }
    ]
   },
@@ -3330,7 +3443,7 @@
    "content": [
     {
      "type": "text",
-     "text": "There can be infinitely many possible inputs, so passing tests prove little. Testing cannot prove that a program has no bugs."
+     "text": "All three start above zero. There are infinitely many integers we have not tried. What happens if the loop never starts?"
     }
    ]
   },
@@ -3339,7 +3452,7 @@
    "content": [
     {
      "type": "text",
-     "text": "A single test also runs only one branch of a choice."
+     "text": "Try minus one. The loop condition is false on the first check, so the function returns minus one. That contradicts the requirement."
     }
    ]
   },
@@ -3348,7 +3461,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Analysis divides the inputs by logic. For every integer above zero the result is zero; for every other integer the function returns the input. Two regions cover every integer input. Dividing inputs this way is symbolic execution, one kind of analysis. A program that does it automatically is program analysis; a person who does it by hand does a code review."
+     "text": "The guard splits all integers into two regions. Positive inputs reach zero. The rest return unchanged, so zero passes but every negative input fails."
     }
    ]
   },
@@ -3456,7 +3569,7 @@
    "content": [
     {
      "type": "text",
-     "text": "A class SavingsAccount and a test for withdraw."
+     "text": "Here is the withdrawal from our opening example. The test calls one method on a savings account."
     }
    ]
   },
@@ -3465,7 +3578,7 @@
    "content": [
     {
      "type": "text",
-     "text": "The test method is the test driver."
+     "text": "The test method acts as the driver. It creates the account and calls the code under test."
     }
    ]
   },
@@ -3474,7 +3587,7 @@
    "content": [
     {
      "type": "text",
-     "text": "The deposited amount and the withdrawn amount are the test data."
+     "text": "The deposit of 300 and the withdrawal of 100 are our test data."
     }
    ]
   },
@@ -3483,7 +3596,7 @@
    "content": [
     {
      "type": "text",
-     "text": "The expected balance, 200, is the test oracle."
+     "text": "The assertion is our oracle. It checks for the expected balance of 200."
     }
    ]
   },
@@ -3492,7 +3605,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Executing the test compares the actual balance with the oracle."
+     "text": "This version returns 200. Which mistakes could still pass this test?"
     }
    ]
   },
@@ -3501,7 +3614,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Inject a fault and ask which tests detect it. The original test finds one of the three faults: it detects the fault that adds instead of subtracting, but not the missing balance check or the wrong comparison. With all three tests, every fault is found. The body of withdraw shown here is an illustration."
+     "text": "Switch on one fault at a time. The original test catches addition. Try withdrawing more than the balance, then exactly the balance. Which faulty check does each test expose?"
     }
    ]
   },
@@ -3510,7 +3623,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Martin Fowler’s rules. Click a card for the full rule. 1 Make sure all tests are fully automatic and check their own results. 2 A test suite is a powerful bug detector that reduces the time to find bugs. 3 Run tests frequently, every test at least once a day. 4 When you get a bug report, start by writing a unit test to expose the bug."
+     "text": "If someone reports a withdrawal bug, start with a test that reproduces it. Make the test check its own result so you can run it frequently."
     }
    ]
   },
@@ -3519,7 +3632,7 @@
    "content": [
     {
      "type": "text",
-     "text": "5 Better to write and run incomplete tests than not run complete tests. 6 Concentrate your tests on boundary conditions. 7 Don’t forget to test raised exceptions when things are expected to go wrong. 8 Do not let the fear that testing can’t catch all bugs stop you from writing tests that will catch most bugs."
+     "text": "Which tests would you add at the withdrawal limit? Check the exact balance and make sure an overdraft raises the expected exception."
     }
    ]
   },
@@ -3564,7 +3677,7 @@
    "content": [
     {
      "type": "text",
-     "text": "First, select what will be tested: which parts and which aspects of the system."
+     "text": "Choose one feature to test. We will check the withdrawal rule in SavingsAccount."
     }
    ]
   },
@@ -3573,7 +3686,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Second, select the test strategy: how the parts are integrated and how the test data is determined."
+     "text": "The balance sets a limit. Choose amounts below it, exactly at it and above it."
     }
    ]
   },
@@ -3582,7 +3695,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Third, define the test cases: what the test data are and how the test is carried out."
+     "text": "Start each test with a fresh account and deposit 300. Withdraw 100, 300 or 301."
     }
    ]
   },
@@ -3591,7 +3704,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Fourth, create the test oracle: the expected results, defined before the tests run."
+     "text": "Before running the tests, write down the expected results. The first two leave 200 and zero. The third must be rejected."
     }
    ]
   },
@@ -3645,7 +3758,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Each parameter has several values, from equivalence classes and boundary testing. Testing all combinations of the parameters leads to a combinatorial explosion."
+     "text": "Each new parameter multiplies the number of combinations. How can we choose a smaller set?"
     }
    ]
   },
@@ -3654,7 +3767,7 @@
    "content": [
     {
      "type": "text",
-     "text": "There are three ways to reduce the test cases: random selection, semantic constraints and combinatorial selection. Combinatorial selection keeps only some combinations, as pairwise testing does."
+     "text": "We can sample at random, use the meaning of the inputs or cover selected interactions. Let’s try the second approach."
     }
    ]
   },
@@ -3663,7 +3776,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Given three values a, b and c, compute all solutions of the quadratic equation, and report an error if all three values are zero."
+     "text": "Find the distinct real roots of this equation. The specification says to report an error when all three coefficients are zero."
     }
    ]
   },
@@ -3672,7 +3785,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Let each value run from minus three to three. That gives 343 combinations, shown as cubes."
+     "text": "Choose each coefficient from the seven integers from minus three through three. That makes 343 triples, one per cube."
     }
    ]
   },
@@ -3681,7 +3794,7 @@
    "content": [
     {
      "type": "text",
-     "text": "The meaning of the problem sorts them into cells: linear and quadratic equations, with two, one or no solutions."
+     "text": "When a is zero, check b and c. Otherwise, the sign of the discriminant tells us the number of real roots."
     }
    ]
   },
@@ -3690,7 +3803,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Six cells hold combinations, and the invalid input is one of them. A test for each cell stands for all the combinations in it."
+     "text": "One test from each of the six nonempty groups covers these cases. It can still miss a wrong root for another input in the same group."
     }
    ]
   },
@@ -3699,7 +3812,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Functional testing starts from a functional requirement and an independently testable feature."
+     "text": "Return to the account with 300. The requirement says to reject a withdrawal only if it exceeds the balance."
     }
    ]
   },
@@ -3708,7 +3821,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Find representative values with equivalence classes and boundary testing."
+     "text": "Separate the amounts below, at and above the limit. Which case might a programmer overlook?"
     }
    ]
   },
@@ -3717,7 +3830,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Specify test cases by enumerating exhaustively, with semantic constraints, or with pairwise combinations."
+     "text": "Choose one withdrawal for each case. Start each test with 300 again."
     }
    ]
   },
@@ -3726,7 +3839,7 @@
    "content": [
     {
      "type": "text",
-     "text": "The result is the test cases."
+     "text": "Predict each outcome. Withdrawing 100 leaves 200. Withdrawing 300 leaves zero. The bank must reject 301."
     }
    ]
   },
@@ -3735,7 +3848,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Testing tries a few inputs out of very many, so the skill is choosing inputs that stand for the rest."
+     "text": "Now replace greater than with greater than or equal to. Only the test at 300 fails. That is why we choose inputs on the boundary as well as on either side."
     }
    ]
   },
@@ -3753,7 +3866,7 @@
    "content": [
     {
      "type": "text",
-     "text": "IBM defines software testing as evaluating and verifying that a product does what it is supposed to do."
+     "text": "Start with a balance of 300 and withdraw 100. What should the balance be? The program returns 200, just as we expected."
     }
    ]
   },
@@ -3762,7 +3875,7 @@
    "content": [
     {
      "type": "text",
-     "text": "In plain words: find as many bugs as possible."
+     "text": "Keep the test the same. This version adds the withdrawal. The balance is now 400, so the test exposes a failure."
     }
    ]
   }
@@ -3804,12 +3917,12 @@
     "plugin": "presmium.motion",
     "name": "PmScene",
     "durations": [
-     2600,
-     2600,
-     2600,
-     2600,
-     2600,
-     2600
+     440,
+     440,
+     440,
+     440,
+     440,
+     440
     ],
     "fallback": {
      "type": "root",
@@ -3819,7 +3932,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Four ways to choose inputs from the same space. Testing cannot try every input, so a strategy decides which inputs to choose. Each dot is one possible input. Exhaustive testing checks all of them and is not feasible even for trivial programs; two int parameters already give 2^64 inputs."
+         "value": "Exhaustive testing checks every possible input. The grid contains just 198 inputs. Two unrestricted 32-bit integer parameters, by contrast, have 2^64 possible combinations. At one billion runs per second, checking them all would take about 585 years. Uniform random testing gives each input the same chance of selection. Functional testing chooses inputs from the requirements without inspecting the code. Structural testing uses the code to select inputs that exercise particular branches. This example needs three inputs to reach all three return statements."
         }
        ]
       }
@@ -3862,7 +3975,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Where do failures hide?. Failures are usually clustered, because a fault affects a range of inputs. Uniform random selection spends most of its tests where nothing fails. Dividing the inputs into equivalence classes, guided by the requirements, and testing a representative of each class gives each region a chance to fail."
+         "value": "An equivalence class is a group of inputs expected to behave alike under the requirements. The classes divide the input space so that each input belongs to exactly one class. Selecting one representative per class ensures that even small classes are tested. Here 22 of 198 inputs fail. Ten uniform draws without replacement have a 30% chance of missing all 22. With a budget of seven tests, choosing one input uniformly from each class finds 1.43 failing inputs on average, compared with 0.78 for seven uniform draws from the entire grid. Class C accounts for much of the difference: all ten of its inputs fail. In class E only seven of 32 fail, so a representative can miss the fault."
         }
        ]
       }
@@ -3904,7 +4017,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Do we need all 16 combinations?. Combinatorial testing tries every combination of values, and the number grows exponentially. Pairwise testing requires only that every combination of values of every two parameters appears in some test."
+         "value": "Four Boolean parameters give 16 complete inputs. Pairwise testing sets a different target: for each pair of parameters, cover all four value combinations (TT, TF, FT and FF). Each test covers one combination for each of the six parameter pairs. Across all 1,820 ways to select four distinct inputs, the best selection covers only 22 of the 24 required pairs. Five tests suffice: TTTT, TFFF, FTFF, FFTF and FFFT. They do not cover every three-way interaction. For example, none sets A, B and C to T, T and F respectively."
         }
        ]
       }
@@ -3945,7 +4058,7 @@
        "children": [
         {
          "type": "text",
-         "value": "0.1 second does not fit in 24 bits. The Patriot system tracked and intercepted incoming missiles. On 25 February 1991 it ignored an incoming Scud: 28 soldiers died and 98 were injured. Its tracking algorithm measured time in units of 1/10 second, held in a 24-bit register."
+         "value": "The Patriot system tracked and intercepted incoming missiles. On 25 February 1991 it ignored an incoming Scud: 28 soldiers died and 98 were injured. Its tracking algorithm measured time in units of 1/10 second, held in a 24-bit register."
         }
        ]
       }
@@ -3986,7 +4099,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Bugs: where they come from, what they cost. Flaws in software are called bugs after a moth found in a relay of the Mark II in 1947. Software bugs cost money, such as the Mt. Gox Bitcoin losses in 2011 and 2014 and Knight's trades in 2012, and they cost lives and secrets."
+         "value": "In 1947, operators of the Mark II Aiken Relay Calculator found a moth in a relay and taped it into the logbook. Their note about an actual bug was a joke. A software bug is a flaw in a program. Its consequences can range from a failed demonstration to financial loss, disclosure of private information or loss of life. Developers can misunderstand a requirement, assume the wrong operating system behavior or choose a data structure that is too small. A wrong loop condition can have equally serious consequences. The more components interact, the harder it is to predict how such mistakes will affect the whole system."
         }
        ]
       }
@@ -4026,11 +4139,11 @@
     "plugin": "presmium.motion",
     "name": "PmScene",
     "durations": [
-     2600,
-     2600,
-     2600,
-     2600,
-     2600
+     440,
+     440,
+     440,
+     440,
+     440
     ],
     "fallback": {
      "type": "root",
@@ -4040,7 +4153,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Five eras of testing. Testing has changed its purpose over time. In the debugging era of the early 1950s it was not separated from debugging. In the demonstration era, 1957 to 1978, it was a separate activity that checked whether requirements were satisfied. In the destruction era, 1979 to 1982, it tried to break the code and find errors."
+         "value": "Testing has changed its purpose over time. In the debugging era of the early 1950s it was not separated from debugging. In the demonstration era, 1957 to 1978, it was a separate activity that checked whether requirements were satisfied. In the destruction era, 1979 to 1982, it tried to break the code and find errors."
         }
        ]
       }
@@ -4075,9 +4188,9 @@
     "plugin": "presmium.motion",
     "name": "PmScene",
     "durations": [
-     2600,
-     2600,
-     2600
+     440,
+     440,
+     440
     ],
     "fallback": {
      "type": "root",
@@ -4087,7 +4200,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Two ways to verify a program. Verification checks whether your intents were expressed correctly computationally. Testing runs the program and observes the result. Analysis reasons about the program with logic. Either can be manual or automatic."
+         "value": "Verification checks whether the program implements its requirements. Testing compares observed results with expected results for selected inputs. Analysis reasons about the code, for example by examining the condition of a loop. Both approaches can be manual or automated."
         }
        ]
       }
@@ -4128,11 +4241,11 @@
     "plugin": "presmium.motion",
     "name": "PmScene",
     "durations": [
-     2600,
-     2600,
-     2600,
-     2600,
-     2600
+     440,
+     440,
+     440,
+     440,
+     440
     ],
     "fallback": {
      "type": "root",
@@ -4142,7 +4255,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Testing cannot prove the absence of bugs. Testing cannot prove that a program has no bugs, because the number of possible inputs can be infinite and each test runs only one path. Analysis uses logic to divide the possible states of the input by their effect on the program's behavior, as in symbolic execution. Writing a program that does this is program analysis; doing it by hand is code review."
+         "value": "Suppose count must return zero for every integer. It passes tests for 1, 3 and 5, but all three enter the loop. The input −1 skips the loop and returns −1. A single counterexample disproves the requirement. The loop condition splits the integers into two regions. Positive inputs decrease until they reach zero. Nonpositive inputs return unchanged, so zero passes and every negative input fails. Reasoning about a whole region at once is also the idea behind symbolic execution."
         }
        ]
       }
@@ -4187,7 +4300,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Every level of development has a test level. The V model pairs each design level with a test level: requirements elicitation with system test, system design with integration test and detailed design with unit test. Unit testing confirms that units are correct. Integration testing checks the interfaces between subsystems. System testing determines whether the entire system meets its functional and non-functional requirements."
+         "value": "The V model pairs each design level with a test level: requirements elicitation with system test, system design with integration test and detailed design with unit test. Unit testing confirms that units are correct. Integration testing checks the interfaces between subsystems. System testing determines whether the entire system meets its functional and non-functional requirements."
         }
        ]
       }
@@ -4271,7 +4384,7 @@
        "children": [
         {
          "type": "text",
-         "value": "A unit test: driver, data, oracle. Unit testing tests individual units. A unit test has a driver that sets up the unit and calls it, test data and an oracle, the expected result. In the example the test deposits 300, withdraws 100 and expects a balance of 200. Executing it compares the actual balance with the expected one."
+         "value": "A unit test checks one unit of code. In withdrawTest the driver creates a SavingsAccount, deposits 300 and withdraws 100. The assertion acts as the test oracle: it compares the actual balance with the expected balance of 200."
         }
        ]
       }
@@ -4310,7 +4423,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Eight rules of testing. Martin Fowler gives eight rules of testing. Make sure all tests are fully automatic and check their own results. A test suite is a powerful bug detector that reduces the time to find bugs. Run tests frequently, every test at least once a day. When you get a bug report, start by writing a unit test to expose the bug."
+         "value": "Martin Fowler gives eight rules of testing. Make sure all tests are fully automatic and check their own results. A test suite is a powerful bug detector that reduces the time to find bugs. Run tests frequently, every test at least once a day. When you get a bug report, start by writing a unit test to expose the bug."
         }
        ]
       }
@@ -4351,7 +4464,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Who tests, where, and against what. Functional testing checks the functionality of the system, which it treats as a black box. Its test cases come from the requirements: from use cases, or from the user manual as an alternative. A test case describes the input data, the flow of events and the results to check."
+         "value": "Functional testing checks the functionality of the system, which it treats as a black box. Its test cases come from the requirements: from use cases, or from the user manual as an alternative. A test case describes the input data, the flow of events and the results to check."
         }
        ]
       }
@@ -4388,10 +4501,10 @@
     "plugin": "presmium.motion",
     "name": "PmScene",
     "durations": [
-     2600,
-     2600,
-     2600,
-     2600
+     440,
+     440,
+     440,
+     440
     ],
     "fallback": {
      "type": "root",
@@ -4401,7 +4514,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Four decisions behind a test. A test rests on four decisions, made in order. Select what will be tested. Select the test strategy. Define the test cases. Create the test oracle, which states the expected results before executing the tests."
+         "value": "A test plan identifies the feature, chooses an input strategy, specifies the actions and defines a test oracle before the program runs. To test a withdrawal limit, start each case with a fresh balance of 300. Withdraw 100, 300 or 301. The expected outcomes are a balance of 200, a balance of zero and a rejected withdrawal, respectively."
         }
        ]
       }
@@ -4444,7 +4557,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Many errors sit at the edges. Once the inputs are partitioned into equivalence classes, concrete values must be selected for the tests of each class: below, within and above a range; valid and invalid values of a discrete set; instances of each subclass."
+         "value": "Once the inputs are partitioned into equivalence classes, concrete values must be selected for the tests of each class: below, within and above a range, and the values at and just beside its edges; valid and invalid values of a discrete set; instances of each subclass."
         }
        ]
       }
@@ -4487,12 +4600,12 @@
     "plugin": "presmium.motion",
     "name": "PmScene",
     "durations": [
-     2600,
-     2600,
-     2600,
-     2600,
-     2600,
-     2600
+     440,
+     440,
+     440,
+     440,
+     440,
+     440
     ],
     "fallback": {
      "type": "root",
@@ -4502,7 +4615,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Constraints prune the combinations. Equivalence classes and boundary testing give many input values, and testing every combination leads to a combinatorial explosion. Random selection, semantic constraints and combinatorial selection reduce the number of test cases."
+         "value": "With several parameters, exhaustive testing combines every value of one parameter with every value of the others. The number of tests grows as the product of the numbers of choices. The specification can help group those combinations by expected behavior. For ax² + bx + c = 0, each integer coefficient ranges from −3 to 3. Of the 343 triples, 294 give a quadratic equation: 174 have two distinct real roots, 10 have one and 110 have none. When a is zero, 42 triples give a linear equation with one root and six give a nonzero constant with no root. The specification rejects the all-zero triple. Six tests can sample the six groups, but they do not check every root value."
         }
        ]
       }
@@ -4543,11 +4656,11 @@
     "plugin": "presmium.motion",
     "name": "PmScene",
     "durations": [
-     2600,
-     2600,
-     2600,
-     2600,
-     2600
+     440,
+     440,
+     440,
+     440,
+     440
     ],
     "fallback": {
      "type": "root",
@@ -4557,7 +4670,7 @@
        "children": [
         {
          "type": "text",
-         "value": "From requirements to test cases. Functional testing goes from requirements to test cases: take an independently testable feature, find representative values with equivalence classes and boundary testing, and write test case specifications by exhaustive enumeration, semantic constraints or pairwise combinations. Recommended reading: Cooperative Software Design, chapters on verification and testing, at andrewbegel.com/info461/readings/index.html."
+         "value": "The withdrawal requirement distinguishes an amount equal to the balance from an overdraft. With a starting balance of 300, the tests for 100 and 301 give the same results whether the guard uses > or >=. Only the test for 300 distinguishes the two guards: the account should allow the withdrawal and end with a zero balance. Choose representative values from the requirements and include the boundaries between classes. For several parameters, decide whether to enumerate all combinations, group them by expected behavior or cover every pair. In each case, specify the expected result before running the test."
         }
        ]
       }
@@ -4597,7 +4710,7 @@
        "children": [
         {
          "type": "text",
-         "value": "Software testing is the process of evaluating and verifying that a software product or application does what it is supposed to do (IBM). In plain words: find as many bugs as possible."
+         "value": "A software test checks whether a program behaves as required. If an account holds 300 and the customer withdraws 100, the expected balance is 200. A program that adds the withdrawal instead returns 400. The difference exposes a failure."
         }
        ]
       }

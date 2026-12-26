@@ -32,16 +32,16 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     ${chip(0, 'a', 'cl-a')}${chip(1, 'b', 'cl-b')}${chip(2, 'c', 'cl-c')}${chip(2, '¬c', 'cl-notc')}
     <g class="cl-and">${text(96, 25.6, '∧', 'se-mid', TYPE.lead)}${text(112, 25.6, '∧', 'se-mid', TYPE.lead)}</g>
     <g class="cl-keep">${edge('M84 31.6V33H108V31.6')}${text(96, 38, 'same decisions', 'se-mid se-muted', TYPE.small)}</g>
-    <g class="cl-question">${text(104, 47, 'Why the last one,', 'se-mid se-bold', TYPE.body)}${text(104, 52.5, 'not the first?', 'se-mid se-bold', TYPE.body)}</g>
+    <g class="cl-alternative">${text(104, 47, 'Flip the first instead: ¬a', 'se-mid se-bold', TYPE.body)}${text(104, 53, 'This path skips b and c', 'se-mid se-muted', TYPE.body)}</g>
     <g class="cl-solver">${edge('M130 21.5H136', 'cl-to-solver')}${box(136, 12, 21, 19)}${text(146.5, 20, 'SMT', 'se-mid se-bold', TYPE.body)}${text(146.5, 26, 'solver', 'se-mid', TYPE.body)}</g>
-    <g class="cl-out">${edge('M146.5 31V40', 'cl-to-new')}${box(136, 41, 21, 17)}${text(146.5, 46.5, 'new input', 'se-mid se-muted', TYPE.small)}${text(146.5, 55.5, 'i′', 'se-mid se-concrete se-bold', TYPE.lead)}</g>
+    <g class="cl-out">${edge('M146.5 31V40', 'cl-to-new')}${text(143, 37, 'SAT', 'se-end se-ok se-bold', TYPE.small)}${box(136, 41, 21, 17)}${text(146.5, 46.5, 'new input', 'se-mid se-muted', TYPE.small)}${text(146.5, 55.5, 'i′', 'se-mid se-concrete se-bold', TYPE.lead)}</g>
     ${edge('M146.5 58V74H15V36', 'cl-ret')}
     <g class="cl-carrier" data-behind=""><circle r="2.4" cx="146.5" cy="61" fill="var(--pm-color-category-1)"/></g>
     <g class="cl-next">${text(15, 32, 'i′', 'se-mid se-concrete se-bold', TYPE.big)}</g>`, 'concolic-loop')
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
   const tl = gsap.timeline()
-  gsap.set(q('.cl-a,.cl-b,.cl-c,.cl-notc,.cl-and,.cl-keep,.cl-question,.cl-solver,.cl-out,.cl-carrier,.cl-next,.cl-newlabel'), { opacity: 0 })
+  gsap.set(q('.cl-a,.cl-b,.cl-c,.cl-notc,.cl-and,.cl-keep,.cl-alternative,.cl-solver,.cl-out,.cl-carrier,.cl-next,.cl-newlabel'), { opacity: 0 })
   gsap.set(q('.cl-run,.cl-new,.cl-ret,.cl-into'), { drawSVG: '0%' })
   // seed: the random input enters and the concrete run takes a, b, c.
   tl.fromTo(q('.cl-seed'), { opacity: 0, x: -3 }, { opacity: 1, x: 0, duration: .5, immediateRender: false }, T(0, .06))
@@ -65,9 +65,9 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
   tl.to(q('.cl-notc rect'), { stroke: color('accent'), duration: .3 }, T(2, .36))
   tl.to(q('.cl-new'), { drawSVG: '100%', duration: .6 }, T(2, .5))
   tl.to(q('.cl-newlabel'), { opacity: 1, duration: .3 }, T(2, .6))
-  tl.to(q('.cl-question'), { opacity: 1, duration: .4 }, T(2, .74))
+  tl.to(q('.cl-alternative'), { opacity: 1, duration: .4 }, T(2, .6))
   // solve: the query goes to the solver; its answer returns to the start as the next input.
-  tl.to(q('.cl-question'), { opacity: 0, duration: .3 }, T(3, .02))
+  tl.to(q('.cl-alternative'), { opacity: 0, duration: .3 }, T(3, .02))
   tl.to(q('.cl-solver'), { opacity: 1, duration: .4 }, T(3, .08))
   tl.to(q('.cl-out'), { opacity: 1, duration: .4 }, T(3, .24))
   tl.to(q('.cl-ret'), { drawSVG: '100%', duration: .8, ease: 'none' }, T(3, .4))

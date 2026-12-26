@@ -584,7 +584,7 @@
     },
     "bridge": {
       "id": "bridge",
-      "title": "Match the algorithm to the theorem",
+      "title": "Empty OUT sets yield the least fixed point",
       "level": 1,
       "children": [
         "bridge-scene",
@@ -723,7 +723,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Three questions: is the algorithm guaranteed to terminate, that is, to reach a fixed point? If so, is there only one fixed point, and if there are several, is ours the best (most precise)? And when is the fixed point reached? Partial orders, lattices and monotonicity lead to the fixed-point theorem that answers the first two."
+              "text": "Does iteration reach a fixed point? If several exist, which one does it reach? How many passes can it take? The fixed-point theorem gives conditions for termination and identifies a solution in the chosen order. Whether that solution is the most precise depends on what the order means for the analysis."
             }
           ]
         }
@@ -1263,7 +1263,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The fixed-point theorem is a property of a monotone function on a finite lattice. To use it for the iterative algorithm, relate the two: the OUT tuple is an element of the product lattice Lᵏ, one iteration is the function on it, and the update must be monotone (OUT never shrinks) on a finite lattice. Then iteration from ⊥ reaches the least fixed point and iteration from ⊤ the greatest."
+              "text": "In the opening forward may analysis, keep OUT[entry]=∅ fixed. Each of k other blocks tracks a subset of n possible facts. The product lattice Lᵏ orders tuples by inclusion at every block. One sweep in a fixed order defines F:Lᵏ→Lᵏ. Union, removing a fixed kill set and adding a fixed gen set all preserve inclusion. Hence X⊑Y implies F(X)⊑F(Y). Growth along this run follows from starting at ⊥, not from monotonicity alone. At most kn individual facts can be added across the blocks, so at most kn changing sweeps precede the final unchanged sweep. The result is the least fixed point, with the fewest possible facts among solutions. Starting at ⊤ instead yields the greatest fixed point."
             }
           ]
         }
@@ -4007,7 +4007,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Back to the algorithm. Its state, the tuple of all OUT values, has to be an element of a lattice: the product lattice L to the k."
+          "text": "Return to the forward may analysis. Keep the entry set empty. Compare two OUT tuples by checking set inclusion at each of the remaining k blocks."
         }
       ]
     },
@@ -4016,7 +4016,7 @@
       "content": [
         {
           "type": "text",
-          "text": "One iteration, joins plus transfer functions, has to be the function f from L to L."
+          "text": "One sweep in a fixed block order maps a tuple to another tuple. At each block we take the union of predecessor sets, remove killed facts and add generated facts."
         }
       ]
     },
@@ -4025,7 +4025,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Then we must show the theorem's conditions. Is the update monotone? Recall that OUT never shrinks: that is about monotonicity. And is the lattice finite?"
+          "text": "If every set in X is a subset of its counterpart in Y, union preserves that relation. Removing the same facts and adding the same facts preserves it too. So the entire sweep is monotone. With finitely many blocks and facts, the tuple space is finite."
         }
       ]
     },
@@ -4034,7 +4034,7 @@
       "content": [
         {
           "type": "text",
-          "text": "If we can relate the algorithm to the theorem in this way, iteration from bottom reaches the least fixed point and iteration from top reaches the greatest. Relating the algorithm to the theorem is the step still ahead."
+          "text": "Starting empty gives the least fixed point. Each changing sweep adds at least one fact at one block, and there are only k times n such pairs. One more sweep confirms stability. Starting at the top reverses the direction and gives the greatest fixed point."
         }
       ]
     },
@@ -4254,7 +4254,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Three questions: is the algorithm guaranteed to terminate, that is, to reach a fixed point? If so, is there only one fixed point, and if there are several, is ours the best (most precise)? And when is the fixed point reached? Partial orders, lattices and monotonicity lead to the fixed-point theorem that answers the first two."
+                  "value": "Does iteration reach a fixed point? If several exist, which one does it reach? How many passes can it take? The fixed-point theorem gives conditions for termination and identifies a solution in the chosen order. Whether that solution is the most precise depends on what the order means for the analysis."
                 }
               ]
             }
@@ -5282,7 +5282,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The fixed-point theorem is a property of a monotone function on a finite lattice. To use it for the iterative algorithm, relate the two: the OUT tuple is an element of the product lattice Lᵏ, one iteration is the function on it, and the update must be monotone (OUT never shrinks) on a finite lattice. Then iteration from ⊥ reaches the least fixed point and iteration from ⊤ the greatest."
+                  "value": "In the opening forward may analysis, keep OUT[entry]=∅ fixed. Each of k other blocks tracks a subset of n possible facts. The product lattice Lᵏ orders tuples by inclusion at every block. One sweep in a fixed order defines F:Lᵏ→Lᵏ. Union, removing a fixed kill set and adding a fixed gen set all preserve inclusion. Hence X⊑Y implies F(X)⊑F(Y). Growth along this run follows from starting at ⊥, not from monotonicity alone. At most kn individual facts can be added across the blocks, so at most kn changing sweeps precede the final unchanged sweep. The result is the least fixed point, with the fewest possible facts among solutions. Starting at ⊤ instead yields the greatest fixed point."
                 }
               ]
             }

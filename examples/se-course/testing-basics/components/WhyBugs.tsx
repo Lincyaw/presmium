@@ -137,12 +137,12 @@ function Logbook({ animate }: { animate: boolean }) {
         </g>
         <g className="wbg-label">
           <rect x={leader.x - LABEL.w / 2} y={leader.y} width={LABEL.w} height={LABEL.h} rx={1.4} />
-          <text x={leader.x} y={mid(leader.y + LABEL.h / 2, TYPE.lead)} fontSize={TYPE.lead} textAnchor="middle" fill={ROLE.failure} fontWeight={700}>{'"first bug"'}</text>
+          <text x={leader.x} y={mid(leader.y + LABEL.h / 2, TYPE.lead)} fontSize={TYPE.lead} textAnchor="middle" fill={ROLE.failure} fontWeight={700}>moth</text>
         </g>
         <g className="wbg-year">
           <text x={photoX} y={base + 8.6} fontSize={TYPE.big} fill={ROLE.ink} fontWeight={700}>1947</text>
           <text x={photoX + 21} y={base + 4.4} fontSize={TYPE.body} fill={ROLE.ink} fontWeight={600}>logbook page</text>
-          <text x={photoX + 21} y={base + 8.6} fontSize={TYPE.body} fill={ROLE.ink}>recorded by Grace Hopper</text>
+          <text x={photoX + 21} y={base + 8.6} fontSize={TYPE.body} fill={ROLE.ink}>moth in a relay</text>
         </g>
         <g className="wbg-machine">
           <text x={plateX} y={base + 8.6} fontSize={TYPE.lead} fill={ROLE.ink} fontWeight={700}>{MACHINE}</text>
@@ -246,7 +246,7 @@ function AsDocument() {
               <rect className="wbg-ring" x={RING.x} y={RING.y} width={RING.w} height={RING.h} rx={26} />
             </svg>
           </div>
-          <figcaption>1947: the "first bug", a moth in a relay, in the logbook. Recorded by Grace Hopper.</figcaption>
+          <figcaption>The 1947 logbook entry records a moth found in a relay.</figcaption>
         </figure>
         <figure className="wbg-figure">
           <img src={mark2} alt={MACHINE_ALT} width={PLATE.px} height={PLATE.py} />

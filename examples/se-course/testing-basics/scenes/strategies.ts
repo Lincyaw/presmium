@@ -1,14 +1,11 @@
 import { gsapScene } from '@lincyaw/addon-motion/scene'
 import { CLASSES, COLS, GRID, REPRESENTATIVES, ROWS, TOTAL, classBox, cx, cy, gridBox, randomPicks } from './space.ts'
 import type { InputClass } from './space.ts'
+import { clicks } from './clicks.ts'
 import { ROLE, TYPE } from './theme.ts'
 
-// Page 1, `strategies`: one input space, four ways to choose from it.
-// The grid never moves. A strategy's choice (its chosen inputs with their outlines or regions) and its name belong
-// together: when the next strategy starts they leave the grid for a tray below the panel, and in `compare` the tray
-// rises into the three columns. The program is one box all along: closed (black) for random and functional testing,
-// opened to show its code for structural testing, and the small box mark of the last column in the end.
-// Beats are fractions of their state (`T`), so that they follow a longer state; every move is at most 0.9 s (`D`).
+// One input space, four ways to choose from it.
+// The main grid stays put. The tray keeps a miniature of each selection, in comparison order.
 
 type Cell = [number, number]
 const ONE: Cell = [13, 10] // the input that the first state names
@@ -33,12 +30,12 @@ const COLUMN = { y: gridBox.y, h: gridBox.h }
 const CLOSED = { x: 123, y: 19.5, width: 24, height: 17, rx: 1.6 }
 const OPEN = { x: L, y: 14, width: R - L, height: 28, rx: 1.6 }
 const CODE_LINE = (i: number) => 26.2 + i * 6.4
-const ROWS_AT = { goal: 46.4, box: 59.8, stage: 70 }
+const ROWS_AT = { goal: 17, box: 30, stage: 39 }
 
 const COMPARE = [
-  { goal: ['cover', 'corner cases'], box: 'black box', stage: 'all test stages' },
-  { goal: ['cover all', 'requirements'], box: 'black box', stage: 'all test stages' },
-  { goal: ['cover all', 'the code'], box: 'white box', stage: 'unit testing' },
+  { goal: ['sample', 'uniformly'], box: 'black box', stage: 'all test stages' },
+  { goal: ['check', 'requirements'], box: 'black box', stage: 'all test stages' },
+  { goal: ['exercise', 'branches'], box: 'white box', stage: 'unit testing' },
 ]
 const NAMES = ['Random', 'Functional', 'Structural']
 
@@ -49,13 +46,11 @@ const fit = (x: number, y: number, h: number) => {
   return { x: x + gridBox.w * scale / 2 - CENTRE.x, y: y + h / 2 - CENTRE.y, scale }
 }
 const shelfPicture = (k: number) => fit(CARD.x[k]! + 2, SHELF.y + 2, SHELF.h - 4)
-const shelfName = (k: number) => ({ x: CARD.x[k]! + 14.6, y: SHELF.y + 11.6, scale: 0.66 })
-const columnPicture = (k: number) => fit(CARD.x[k]! + 3, 4.6, 27.6)
-const columnName = (k: number) => ({ x: CARD.x[k]! + 3, y: 38.4, scale: 1 })
+const columnPicture = (k: number) => fit(CARD.x[k]! + 6.7, 44, 27.6)
 
 const at2 = ([r, c]: Cell) => `cx="${cx(c)}" cy="${cy(r)}"`
 const every = (f: (r: number, c: number) => string) => Array.from({ length: TOTAL }, (_, i) => f(Math.floor(i / COLS), i % COLS)).join('')
-const dots = (cells: Cell[]) => cells.map(p => `<g><circle class="st-ripple" ${at2(p)} r="1.6"/><circle class="st-disc" ${at2(p)} r="0"/></g>`).join('')
+const dots = (cells: Cell[]) => cells.map(p => `<g><circle class="st-disc" ${at2(p)} r="1.6"/></g>`).join('')
 const outline = (k: { rows: Cell, cols: Cell }, cls: string, style = '') => {
   const b = classBox(k as InputClass)
   return `<rect class="${cls}" style="${style}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="1.4"/>`
@@ -63,11 +58,10 @@ const outline = (k: { rows: Cell, cols: Cell }, cls: string, style = '') => {
 const frameRect = (cls: string) => `<rect class="${cls}" x="${gridBox.x}" y="${gridBox.y}" width="${gridBox.w}" height="${gridBox.h}" rx="2"/>`
 const RINGS = every((r, c) => `M${cx(c) - 1.35} ${cy(r)}a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0`)
 
-/**
- * A strategy's picture. It lies over the grid with its own copy of the rings (hidden until it leaves), so that it lifts
- * off like a sheet and the grid below stays.
- */
-const picture = (k: number, body: string, cells: Cell[]) => `<g class="st-pic st-pic-${k}">${frameRect('st-copy st-copy-frame')}${body}<path class="st-copy st-copy-rings" d="${RINGS}"/><g class="st-dots">${dots(cells)}</g></g>`
+const picture = (k: number, body: string, cells: Cell[]) => {
+  const marks = `${body}<path class="st-ring" d="${RINGS}"/>${dots(cells)}`
+  return `<g class="st-pic-${k}">${marks}</g><g class="st-mini-${k}">${frameRect('st-copy-frame')}${marks}</g>`
+}
 
 // The magnified input: a cone of tangents from the small ring to the big one.
 const ZOOM = { x: 73.5, r: 8.6 }
@@ -81,7 +75,8 @@ const CONE = (() => {
 const text = (x: number, y: number, body: string, cls = '') => `<text class="${cls}" x="${x}" y="${y}">${body}</text>`
 const arrow = (x1: number, x2: number, y: number) => `<path class="st-arrow" d="M${x1} ${y}H${x2 - 1.4}"/><path class="st-head" d="M${x2} ${y}l-2.4 -1.2v2.4z"/>`
 
-export default gsapScene(({ root, gsap, at, durations, color }) => {
+export default gsapScene(ctx => {
+  const { root, gsap, color } = ctx
   const reqs = CLASSES.map((_, i) => {
     const y = 23.3 + i * 2.65
     return `<g class="st-req"><circle cx="74.2" cy="${y}" r="0.6"/><rect x="76.4" y="${y - 0.5}" width="${[15, 12.5, 15.5, 11, 14, 15, 12][i]}" height="1" rx="0.5"/></g>`
@@ -91,12 +86,12 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     const y = CODE_LINE(i)
     const head = b.head.replace(/^(else if|if|else)/, '<tspan class="st-kw">$1</tspan>').replace(' < ', ' &lt; ')
     return `<g class="st-line st-line-${i}">
-      <g class="st-hit" style="opacity:0"><rect x="${L + 1.5}" y="${y - 4.6}" width="${R - L - 3}" height="6.2" rx="0.8" style="fill:var(--pm-color-category-${b.tone}-soft)"/><rect x="${L + 1.5}" y="${y - 4.6}" width="1.1" height="6.2" rx="0.4" style="fill:var(--pm-color-category-${b.tone})"/></g>
+      <g class="st-hit" ><rect x="${L + 1.5}" y="${y - 4.6}" width="${R - L - 3}" height="6.2" rx="0.8" style="fill:var(--pm-color-category-${b.tone}-soft)"/><rect x="${L + 1.5}" y="${y - 4.6}" width="1.1" height="6.2" rx="0.4" style="fill:var(--pm-color-category-${b.tone})"/></g>
       <text class="st-code" x="${L + 5}" y="${y}">${head} <tspan class="st-kw">return</tspan> ${b.call}(x)</text></g>`
   }).join('')
   const cells = COMPARE.map((k, i) => {
     const x = CARD.x[i]! + 3
-    const mark = i < 2 ? `<rect class="st-mark" x="${x}" y="${ROWS_AT.box - 2.75}" width="3" height="3" rx="0.4"/>` : ''
+    const mark = `<rect class="st-mark" x="${x}" y="${ROWS_AT.box - 2.75}" width="3" height="3" rx="0.4" style="fill:${i < 2 ? 'var(--pm-color-shadow)' : ROLE.surface}"/>`
     return {
       goal: text(x, ROWS_AT.goal, k.goal[0]!, 'st-body') + text(x, ROWS_AT.goal + 4.2, k.goal[1]!, 'st-body'),
       box: mark + text(x + 4.6, ROWS_AT.box, k.box, 'st-body'),
@@ -104,7 +99,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     }
   })
   const row = (id: 'goal' | 'box' | 'stage') => `<g class="st-row st-row-${id}">${text(58, ROWS_AT[id], id, 'st-small st-end')}
-    ${CARD.x.map(x => `<path class="st-rule" d="M${x + 3} ${ROWS_AT[id] - 5}H${x + CARD.w - 3}"/>`).join('')}${cells.map(c => c[id]).join('')}</g>`
+    ${cells.map(c => c[id]).join('')}</g>`
 
   root.innerHTML = `
     <style>
@@ -123,15 +118,12 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
       .st .st-kw { fill: var(--pm-color-syntax-keyword); }
       .st-ring { fill: none; stroke: ${ROLE.input}; stroke-width: 0.32; }
       .st-disc { fill: ${ROLE.chosen}; }
-      .st-ripple { fill: none; stroke: ${ROLE.chosen}; stroke-width: 0.5; opacity: 0; }
       .st-frame { fill: none; stroke: ${ROLE.input}; stroke-width: 0.25; }
-      .st-copy { opacity: 0; }
       .st-copy-frame { fill: ${ROLE.surface}; stroke: ${ROLE.input}; stroke-width: 0.25; }
       .st-copy-rings { fill: none; stroke: ${ROLE.input}; stroke-width: 0.32; }
       .st-class { fill: none; stroke: ${ROLE.outline}; stroke-width: 0.42; }
-      .st-region { opacity: 0; stroke-width: 0.42; }
+      .st-region { stroke-width: 0.42; }
       .st-card { fill: ${ROLE.sunk}; }
-      .st-rule { fill: none; stroke: var(--pm-color-line); stroke-width: 0.25; }
       .st-lead-line { fill: none; stroke: ${ROLE.muted}; stroke-width: 0.25; }
       .st-zoom { fill: ${ROLE.surface}; stroke: ${ROLE.input}; stroke-width: 1.4; }
       .st-cone { fill: ${ROLE.sunk}; stroke: none; }
@@ -150,18 +142,17 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
       <g class="st-one">${CONE}</g>
       ${frameRect('st-frame')}
       ${[0, 1, 2].map(k => `<rect class="st-card st-card-${k}" x="${CARD.x[k]}" y="${k < 2 ? SHELF.y : COLUMN.y}" width="${CARD.w}" height="${k < 2 ? SHELF.h : COLUMN.h}" rx="1.6"/>`).join('')}
-      <g class="st-rings">${every((r, c) => `<circle class="st-ring" cx="${cx(c)}" cy="${cy(r)}" r="0"/>`)}</g>
-      <g>${every((r, c) => `<circle class="st-disc st-all" cx="${cx(c)}" cy="${cy(r)}" r="0"/>`)}</g>
+      <g class="st-rings">${every((r, c) => `<circle class="st-ring" cx="${cx(c)}" cy="${cy(r)}" r="${GRID.r}"/>`)}</g>
+      <g class="st-exhaustive-grid">${every((r, c) => `<circle class="st-disc st-all" cx="${cx(c)}" cy="${cy(r)}" r="0"/>`)}</g>
 
       <g class="st-one-tip"><circle class="st-zoom" cx="${ZOOM.x}" cy="${cy(ONE[0])}" r="${ZOOM.r}"/>${text(87, cy(ONE[0]) + 1.5, 'one input', 'st-lead')}</g>
       <g class="st-space"><path class="st-lead-line" d="M${gridBox.x + gridBox.w} 14.5H58"/>${text(L, 16, 'Input space', 'st-name')}</g>
       <g class="st-possible">${text(87, 33.4, 'possible inputs', 'st-lead')}</g>
-      <g class="st-total"><text class="st-name">0</text></g>
+      <g class="st-total"><text class="st-name">${TOTAL}</text></g>
 
-      <g class="st-infeasible">${text(CENTRE.x, 74.1, 'Exhaustive: not feasible', 'st-small st-mid')}</g>
+      <g class="st-full">${text(CENTRE.x, 74.1, `Exhaustive: all ${TOTAL}`, 'st-body st-mid')}</g>
 
-      <path class="st-rule st-headline" d="M${L} 11.2H${R}"/>
-      <g class="st-count">${text(R, HEAD, 'chosen', 'st-small st-end')}<circle class="st-disc" cx="146.6" cy="${HEAD - 1.2}" r="1.6"/>${text(132.6, HEAD, '0', 'st-name st-accent st-end st-n')}${text(133.4, HEAD, '/', 'st-lead st-muted')}</g>
+      <g class="st-count">${text(R, HEAD, 'chosen', 'st-small st-end')}<circle class="st-disc" cx="146.6" cy="${HEAD - 1.2}" r="1.6"/>${text(132.6, HEAD, String(TOTAL), 'st-name st-accent st-end st-n')}${text(133.4, HEAD, `/ ${TOTAL}`, 'st-lead st-muted')}</g>
 
       <g class="st-exhaustive">${text(L, HEAD, 'Exhaustive', 'st-name')}</g>
       <g class="st-int">${text(L, 22.5, 'Two int parameters', 'st-lead')}</g>
@@ -190,194 +181,44 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
       ${picture(0, '', PICKS)}
       ${picture(1, CLASSES.map(k => outline(k, 'st-class')).join(''), REPRESENTATIVES)}
       ${picture(2, BRANCHES.map(b => outline(b, 'st-region', `fill:var(--pm-color-category-${b.tone}-soft);stroke:var(--pm-color-category-${b.tone})`)).join(''), BRANCHES.map(middle))}
-      ${NAMES.map((n, k) => `<g class="st-title st-title-${k}"><text class="st-name">${n}</text></g>`).join('')}
+      ${NAMES.map((n, k) => text(L, HEAD, n, `st-name st-title-${k}`) +
+        text(CARD.x[k]! + 3, HEAD, n, 'st-name st-column-name') +
+        (k < 2 ? text(CARD.x[k]! + 14.6, SHELF.y + 11.6, n, `st-small st-shelf-${k}`) : '')).join('')}
     </svg>`
 
-  const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
-  const one = (s: string) => root.querySelector<SVGElement>(s)!
-  const T = (k: number, f: number) => (at(k) + f * durations[k]!) / 1000
-  const D = (k: number, f: number) => Math.min(0.9, f * durations[k]! / 1000)
-  const tl = gsap.timeline()
-
-  // Everything later than the first beat starts hidden.
-  const hidden = ['.st-frame', '.st-card', '.st-one', '.st-one-tip', '.st-space', '.st-possible', '.st-total', '.st-headline', '.st-count',
-    '.st-exhaustive', '.st-int', '.st-strip', '.st-2-64', '.st-rate', '.st-years', '.st-infeasible', '.st-die', '.st-cap', '.st-doc', '.st-io', '.st-program',
-    '.st-program-name', '.st-codes', '.st-line', '.st-code-note', '.st-row', '.st-title']
-  gsap.set(q(hidden.join(',')), { opacity: 0 })
-  gsap.set(q('.st-pic'), { svgOrigin: `${CENTRE.x} ${CENTRE.y}` })
-  gsap.set(q('.st-title, .st-total'), { svgOrigin: '0 0' })
-  gsap.set(q('.st-class'), { drawSVG: '0%' })
-  gsap.set(q('.st-box'), { svgOrigin: `${RIGHT} 28`, y: 9, scale: 1.2 })
+  const { tl, q, show, hide, move, swap } = clicks(ctx)
+  gsap.set(q('.st-total'), { svgOrigin: '0 0', x: L - 0.4, y: 33.4, scale: 3 })
   gsap.set(q('.st-program'), { fill: color('shadow') })
-  gsap.set(q('.st-req'), { fill: color('line-strong') })
-  gsap.set(q('.st-title'), { x: L, y: HEAD })
-  gsap.set(q('.st-total'), { x: L - 0.4, y: 33.4, scale: 3 })
-
-  const show = (s: string, k: number, f: number, from: { x?: number, y?: number } = {}, d = 0.12) =>
-    tl.fromTo(q(s), { opacity: 0, ...from }, { opacity: 1, x: 0, y: 0, duration: D(k, d), ease: 'power2.out', immediateRender: false }, T(k, f))
-  const hide = (s: string, k: number, f: number, d = 0.1) => tl.to(q(s), { opacity: 0, duration: D(k, d), ease: 'power1.in' }, T(k, f))
-  const count = (el: SVGElement, from: number, to: number, k: number, f: number, d: number, ease = 'none') =>
-    tl.fromTo(el, { textContent: from }, { textContent: to, snap: { textContent: 1 }, duration: d, ease, immediateRender: false }, T(k, f))
-  const n = one('.st-n')
-  const light = (dot: Element, t: number, k: number) => {
-    const [ripple, disc] = [...dot.children]
-    tl.to(disc!, { attr: { r: 1.6 }, duration: 0.26, ease: 'back.out(3)' }, t)
-    tl.fromTo(ripple!, { opacity: 0.8, attr: { r: 1.6 } }, { opacity: 0, attr: { r: 4.4 }, duration: Math.min(0.42, at(k + 1) / 1000 - t - 0.02), ease: 'power2.out', immediateRender: false }, t)
-  }
-  const dotsOf = (k: number) => [...one(`.st-pic-${k} .st-dots`).children]
-  // A picture's marks grow against its scale, so that they stay readable in the tray and in the columns.
-  const TRAY = { ring: 0.55, line: 1.1, dot: 2.3 }
-  const COLUMNS = { ring: 0.5, line: 0.9, dot: 2 }
-  /** A strategy's picture goes to `to`; `cross` shrinks it first, to clear what lies in between, and `drop` also brings it down last. */
-  const move = (k: number, state: number, f: number, d: number, to: { x: number, y: number, scale: number }, marks: typeof TRAY, way: 'straight' | 'cross' | 'drop' = 'straight') => {
-    const t = T(state, f), duration = D(state, d), ease = 'power3.inOut'
-    tl.to(q(`.st-pic-${k}`), { x: to.x, duration, ease }, t)
-    tl.to(q(`.st-pic-${k}`), { scale: to.scale, duration, ease: way === 'straight' ? ease : 'power2.out' }, t)
-    tl.to(q(`.st-pic-${k}`), { y: to.y, duration: way === 'drop' ? duration * 0.7 : duration, ease: way === 'drop' ? 'power2.inOut' : ease }, way === 'drop' ? t + duration * 0.55 : t)
-    tl.to(q(`.st-pic-${k} .st-copy`), { strokeWidth: marks.ring, duration, ease, autoRound: false }, t)
-    tl.to(q(`.st-pic-${k} > rect:not(.st-copy)`), { strokeWidth: marks.line, duration, ease, autoRound: false }, t)
-    tl.to(q(`.st-pic-${k} .st-disc`), { attr: { r: marks.dot }, duration, ease }, t)
-  }
-  /** The picture lifts off the grid: its own frame and rings show. */
-  const lift = (k: number, state: number, f: number) => tl.to(q(`.st-pic-${k} .st-copy`), { opacity: 1, duration: D(state, 0.05), ease: 'none' }, T(state, f))
-  const rename = (k: number, state: number, f: number, d: number, to: { x: number, y: number, scale: number }) => tl.to(q(`.st-title-${k}`), { ...to, duration: D(state, d), ease: 'power3.inOut' }, T(state, f))
-
-  // 0 space. One input is named, and all the others spread out from it; then the whole gets its name.
-  {
-    const rings = q('.st-ring')
-    const dist = (i: number) => Math.hypot(Math.floor(i / COLS) - ONE[0], (i % COLS) - ONE[1])
-    const far = Math.max(...rings.map((_, i) => dist(i)))
-    rings.forEach((ring, i) => {
-      const d = dist(i)
-      tl.to(ring, { attr: { r: GRID.r }, duration: 0.38, ease: 'back.out(2.2)' }, d === 0 ? T(0, 0.02) : T(0, 0.3 + 0.36 * d / far))
-    })
-    show('.st-one', 0, 0.12, {}, 0.14)
-    show('.st-one-tip', 0, 0.12, { x: -4 }, 0.14)
-    tl.to(q('.st-total'), { opacity: 1, duration: 0.15 }, T(0, 0.3))
-    show('.st-possible', 0, 0.3, {}, 0.08)
-    // The number is how many inputs are out: each counts when it is half grown.
-    const out = rings.map((_, i) => dist(i) === 0 ? 0 : 0.36 * dist(i) / far * durations[0]! / 1000 + 0.06).sort((a, b) => a - b)
-    const span = out.at(-1)!
-    tl.fromTo(one('.st-total text'), { textContent: 0 }, { textContent: TOTAL, snap: { textContent: 1 }, duration: span, ease: p => out.filter(t => t <= p * span + 1e-6).length / TOTAL, immediateRender: false }, T(0, 0.3))
-    tl.to(q('.st-frame'), { opacity: 1, duration: D(0, 0.12) }, T(0, 0.82))
-    show('.st-space', 0, 0.84, { x: -2 }, 0.14)
-  }
-
-  // 1 exhaustive. Every input is run, in reading order; then the same for two ints.
-  {
-    const k = 1
-    hide('.st-one, .st-one-tip, .st-space, .st-possible', k, 0)
-    tl.to(q('.st-total'), { x: 135.8, y: HEAD, scale: 1, duration: D(k, 0.18), ease: 'power3.inOut' }, T(k, 0.02))
-    show('.st-exhaustive', k, 0.1, { x: -2 })
-    tl.to(q('.st-headline'), { opacity: 1, duration: D(k, 0.1) }, T(k, 0.12))
-    tl.to(q('.st-count'), { opacity: 1, duration: D(k, 0.08) }, T(k, 0.16))
-    const start = T(k, 0.22), span = T(k, 0.55) - start
-    q('.st-all').forEach((disc, i) => tl.to(disc, { attr: { r: 1.6 }, duration: 0.16, ease: 'back.out(2)' }, start + span * i / TOTAL))
-    count(n, 0, TOTAL, k, 0.22, span)
-    show('.st-int', k, 0.57, { x: -2 }, 0.08)
-    q('.st-strip').forEach((strip, s) => {
-      tl.to(strip, { opacity: 1, duration: 0.1 }, T(k, 0.6 + 0.06 * s))
-      tl.fromTo([...strip.querySelectorAll('.st-bit')], { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: D(k, 0.08) / 32, immediateRender: false }, T(k, 0.6 + 0.06 * s))
-    })
-    show('.st-2-64', k, 0.74, { x: -2 }, 0.1)
-    show('.st-rate', k, 0.82, { x: -3 }, 0.1)
-    show('.st-years', k, 0.89, { x: -2 }, 0.1)
-  }
-
-  // 2 random. The grid clears; the die appears, still, and twelve inputs light.
-  {
-    const k = 2
-    q('.st-all').forEach((disc, i) => tl.to(disc, { attr: { r: 0 }, duration: 0.14, ease: 'power1.in' }, T(k, 0) + D(k, 0.12) * (TOTAL - 1 - i) / TOTAL))
-    count(n, TOTAL, 0, k, 0, D(k, 0.15))
-    hide('.st-exhaustive, .st-int, .st-strip, .st-2-64, .st-rate, .st-years', k, 0)
-    tl.to(q('.st-title-0'), { opacity: 1, duration: D(k, 0.1) }, T(k, 0.12))
-    show('.st-die', k, 0.18, {}, 0.1)
-    show('.st-cap-uniform', k, 0.28, {}, 0.1)
-    show('.st-program, .st-program-name, .st-io', k, 0.3, {}, 0.1)
-    show('.st-cap-blind', k, 0.34, {}, 0.1)
-    const start = T(k, 0.4), span = T(k, 0.86) - start
-    dotsOf(0).forEach((dot, i) => light(dot, start + span * (i + 0.5) / PICKS.length, k))
-    count(n, 0, PICKS.length, k, 0.4, span)
-  }
-
-  // 3 functional. Each requirement groups inputs; one representative per group.
-  {
-    const k = 3
-    hide('.st-die, .st-cap-uniform, .st-cap-blind', k, 0)
-    lift(0, k, 0)
-    move(0, k, 0.05, 0.26, shelfPicture(0), TRAY)
-    rename(0, k, 0.05, 0.26, shelfName(0))
-    tl.to(q('.st-card-0'), { opacity: 1, duration: D(k, 0.12) }, T(k, 0.06))
-    tl.to(q('.st-box'), { y: 0, scale: 1, duration: D(k, 0.22), ease: 'power3.inOut' }, T(k, 0.08))
-    tl.to(q('.st-frame'), { opacity: 0, duration: D(k, 0.12) }, T(k, 0.44))
-    count(n, PICKS.length, 0, k, 0.05, D(k, 0.2))
-    tl.to(q('.st-title-1'), { opacity: 1, duration: D(k, 0.1) }, T(k, 0.28))
-    show('.st-doc', k, 0.3, { y: 2 }, 0.12)
-    show('.st-cap-reqs', k, 0.34, {}, 0.08)
-    show('.st-cap-black', k, 0.34, {}, 0.08)
-    q('.st-class').forEach((rect, i) => {
-      const t = T(k, 0.43 + 0.042 * i)
-      tl.to(q('.st-req')[i]!, { fill: color('ink'), duration: 0.12 }, t)
-      tl.to(rect, { drawSVG: '100%', duration: D(k, 0.13), ease: 'power2.inOut' }, t + 0.05)
-    })
-    const start = T(k, 0.74), span = T(k, 0.88) - start
-    dotsOf(1).forEach((dot, i) => light(dot, start + span * (i + 0.5) / CLASSES.length, k))
-    count(n, 0, CLASSES.length, k, 0.74, span)
-  }
-
-  // 4 structural. The box opens and shows its code; every branch needs an input that reaches it.
-  {
-    const k = 4
-    hide('.st-doc, .st-cap-reqs, .st-cap-black', k, 0)
-    lift(1, k, 0)
-    move(1, k, 0.05, 0.2, shelfPicture(1), TRAY, 'drop')
-    rename(1, k, 0.02, 0.22, shelfName(1))
-    tl.to(q('.st-card-1'), { opacity: 1, duration: D(k, 0.12) }, T(k, 0.06))
-    count(n, CLASSES.length, 0, k, 0.05, D(k, 0.2))
-    tl.to(q('.st-title-2'), { opacity: 1, duration: D(k, 0.1) }, T(k, 0.26))
-    hide('.st-io, .st-program-name', k, 0.22, 0.06)
-    tl.to(q('.st-program'), { attr: OPEN, fill: color('surface'), duration: D(k, 0.18), ease: 'power3.inOut' }, T(k, 0.26))
-    tl.set(q('.st-codes'), { opacity: 1 }, T(k, 0.4))
-    // The picture's own rings take the place of the grid's, which the tints would cover.
-    tl.set(q('.st-pic-2 .st-copy-rings'), { opacity: 1 }, T(k, 0.45))
-    tl.set(q('.st-rings'), { opacity: 0 }, T(k, 0.45))
-    show('.st-code-note', k, 0.4, {}, 0.08)
-    q('.st-line').forEach((line, i) => tl.to(line, { opacity: 1, duration: D(k, 0.06) }, T(k, 0.41 + 0.02 * i)))
-    show('.st-cap-code', k, 0.42, {}, 0.08)
-    show('.st-cap-white', k, 0.42, {}, 0.08)
-    q('.st-region').forEach((region, i) => {
-      const f = 0.49 + 0.145 * i
-      tl.to(q('.st-hit')[i]!, { opacity: 1, duration: D(k, 0.06) }, T(k, f))
-      tl.to(region, { opacity: 1, duration: D(k, 0.08) }, T(k, f + 0.045))
-      light(dotsOf(2)[i]!, T(k, f + 0.09), k)
-      tl.set(n, { textContent: i + 1 }, T(k, f + 0.1))
-    })
-  }
-
-  // 5 compare. The tray rises into three columns; the open box becomes the mark of its column.
-  {
-    const k = 5
-    hide('.st-codes', k, 0, 0.05)
-    hide('.st-cap-code, .st-cap-white, .st-headline, .st-count, .st-total', k, 0, 0.08)
-    tl.to(q('.st-card-2'), { opacity: 1, duration: D(k, 0.1) }, T(k, 0.04))
-    // Shrinks to the right before it comes down, so that it passes beside the tray.
-    tl.to(q('.st-program'), { attr: { x: CARD.x[2]! + 3, width: 3, height: 3, rx: 0.4 }, strokeWidth: 0.3, autoRound: false, duration: D(k, 0.17), ease: 'power3.out' }, T(k, 0.05))
-    tl.to(q('.st-program'), { attr: { y: ROWS_AT.box - 2.75 }, fill: color('sheen'), duration: D(k, 0.17), ease: 'power2.in' }, T(k, 0.05))
-    tl.to(q('.st-frame'), { opacity: 1, duration: D(k, 0.12) }, T(k, 0.2))
-    rename(2, k, 0.13, 0.18, columnName(2))
-    lift(2, k, 0.12)
-    tl.set(q('.st-rings'), { opacity: 1 }, T(k, 0.18))
-    move(2, k, 0.18, 0.24, columnPicture(2), COLUMNS, 'cross')
-    ;[0, 1].forEach(i => {
-      const f = 0.38 + 0.04 * i
-      tl.to(q(`.st-card-${i}`), { attr: { y: COLUMN.y, height: COLUMN.h }, duration: D(k, 0.2), ease: 'power3.inOut' }, T(k, f))
-      move(i, k, f, 0.2, columnPicture(i), COLUMNS)
-      rename(i, k, f + 0.07, 0.17, columnName(i))
-    })
-    // Only 1.8 units are free below the grid, less than a line of text: it draws in by 5% towards its top for the label.
-    tl.to(q('.st-rings, .st-frame'), { scale: 0.95, svgOrigin: `${CENTRE.x} ${gridBox.y}`, duration: D(k, 0.16), ease: 'power3.inOut' }, T(k, 0.45))
-    show('.st-infeasible', k, 0.62, {}, 0.06)
-    ;(['goal', 'box', 'stage'] as const).forEach((id, i) => show(`.st-row-${id}`, k, 0.66 + 0.105 * i, { y: 1.5 }, 0.11))
-  }
+  const exhaustive = '.st-exhaustive, .st-int, .st-strip, .st-2-64, .st-rate, .st-years'
+  const random = '.st-title-0, .st-die, .st-cap-uniform, .st-cap-blind'
+  const functional = '.st-title-1, .st-doc, .st-cap-reqs, .st-cap-black'
+  const structural = '.st-title-2, .st-codes, .st-cap-code, .st-cap-white'
+  NAMES.forEach((_, i) => {
+    const mini = `.st-mini-${i}`
+    gsap.set(q(mini), { svgOrigin: `${CENTRE.x} ${CENTRE.y}`, ...shelfPicture(i) })
+    gsap.set(q(`${mini} .st-disc`), { attr: { r: 2.3 } })
+    gsap.set(q(`${mini} .st-ring`), { strokeWidth: 0.55, autoRound: false })
+    move(5, mini, columnPicture(i))
+  })
+  // Keep each denominator and count exact, including during a change of strategy.
+  ;[TOTAL, PICKS.length, REPRESENTATIVES.length, BRANCHES.length].forEach((count, i) => {
+    tl.set(q('.st-n'), { textContent: count }, (ctx.at(i + 1) + ctx.durations[i + 1]! / 2) / 1000)
+  })
+  swap(1, '.st-one, .st-one-tip, .st-space, .st-possible, .st-total', `${exhaustive}, .st-count`)
+  move(1, '.st-all', { attr: { r: 1.6 } })
+  move(2, '.st-all', { attr: { r: 0 } })
+  swap(2, exhaustive, `${random}, .st-box`)
+  show(2, '.st-pic-0')
+  swap(3, `${random}, .st-pic-0`, `${functional}, .st-pic-1`)
+  show(3, '.st-card-0, .st-shelf-0, .st-mini-0')
+  swap(4, `${functional}, .st-pic-1, .st-program-name, .st-io`, `${structural}, .st-pic-2`)
+  show(4, '.st-card-1, .st-shelf-1, .st-mini-1')
+  move(4, '.st-program', { attr: OPEN, fill: color('surface') })
+  swap(5, `${structural}, .st-pic-2, .st-shelf-0, .st-shelf-1, .st-count`, '.st-row, .st-column-name, .st-mini-2')
+  hide(5, '.st-box')
+  show(5, '.st-full, .st-card-2')
+  move(5, '.st-all', { attr: { r: GRID.r } })
+  move(5, '.st-rings, .st-frame, .st-exhaustive-grid', { scale: 0.94, svgOrigin: `${CENTRE.x} ${gridBox.y}` })
+  move(5, '.st-card-0, .st-card-1', { attr: { y: COLUMN.y, height: COLUMN.h } })
   return tl
 })

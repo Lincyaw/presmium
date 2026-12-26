@@ -12,8 +12,7 @@ export default gsapScene(ctx => {
     factChip('mu-low', S.low.x, S.low.y, '{ }', ROLE.danger) + factChip('mu-right', S.right.x, S.right.y) +
     factChip('mu-meet', S.meet.x, S.meet.y, '{ }', ROLE.danger) +
     group('mu-cap', text(S.meet.x + 11, S.meet.y - 2, '∩', 'df-accent df-heavy', TYPE.lead, 'middle')) +
-    group('mu-miss', `<rect x="${J.x - 1.2}" y="${J.y - 1.2}" width="${J.w + 2.4}" height="${J.h + 2.4}" rx="2.6" fill="none" stroke="${ROLE.danger}" stroke-width=".7"/>` +
-      text(J.x + J.w + 4, J.y + 7, '✗', 'df-danger df-heavy', TYPE.lead)) +
+    group('mu-miss', text(J.x + J.w + 4, J.y + 7, 'Reuse not proved', 'df-danger df-heavy', TYPE.body)) +
     group('mu-formula', text(R, 10, 'IN[B] =', 'df-mono', TYPE.lead) + text(R, 18, '∩ OUT[P]', 'df-mono df-accent', TYPE.lead) +
       text(R, 25, 'P: predecessor of B', 'df-muted', TYPE.small) +
       text(R, 40, '{ } ∩ {e¹⁶*x}', 'df-mono', TYPE.body) + text(R, 47, '= { }', 'df-mono df-danger', TYPE.body)) +
@@ -22,10 +21,10 @@ export default gsapScene(ctx => {
     group('mu-three', `<text class="df-mono" x="30" y="${DIAMOND.line(0) + 1.4}" style="font-size:${TYPE.lead}px">x = <tspan class="df-accent df-heavy">3</tspan></text>`) +
     group('mu-same', text(R, 10, 'x stays 3', 'df-accent', TYPE.lead) + text(R, 18, 'same value', 'df-muted', TYPE.body) +
       text(R, 34, 'x = 3 still', 'df-danger', TYPE.lead) + text(R, 42, 'redefines x', 'df-muted', TYPE.body)) +
-    group('mu-rule', text(R, 10, 'Truly', 'df-ok', TYPE.body) + text(R, 16, 'available', 'df-ok', TYPE.body) +
-      text(R, 27, 'Reported', 'df-danger', TYPE.body) + text(R, 33, 'unavailable', 'df-danger', TYPE.body) +
-      text(R, 47, 'must', 'df-accent df-heavy', TYPE.lead) + text(R, 54, '→ under-', 'df-accent', TYPE.lead) + text(R, 61, 'approximation', 'df-accent', TYPE.lead) +
-      text(R, 70, 'safe', 'df-muted', TYPE.body)))
+    group('mu-rule', text(R, 10, 'Same value', 'df-ok df-heavy', TYPE.body) + text(R, 16, 'Reuse is safe', 'df-ok', TYPE.body) +
+      text(R, 29, 'Redefinition', 'df-danger df-heavy', TYPE.body) + text(R, 35, 'Fact killed', 'df-danger', TYPE.body) +
+      text(R, 49, 'Must analysis', 'df-accent df-heavy', TYPE.body) + text(R, 55, 'can miss a safe', '', TYPE.body) +
+      text(R, 61, 'optimization', '', TYPE.body)))
   const { tl, q, T, D, hideAtStart, show, hide, move } = tools(ctx)
   hideAtStart('.mu-low,.mu-meet,.mu-cap,.mu-miss,.mu-formula,.mu-tag,.mu-three,.mu-same,.mu-rule')
   const strike = q('.mu-strike'); ctx.gsap.set(strike, { drawSVG: '0%' })

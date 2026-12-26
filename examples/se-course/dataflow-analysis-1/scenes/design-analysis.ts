@@ -29,8 +29,8 @@ export default gsapScene(ctx => {
     [0, 1, 2].map(answer).join('') +
     group('da-fill-0', ['+', '−', '0', '⊥', '⊤'].map((s, i) => sign(6.5 + i * 8.6, AY + 13, s, '', s === '⊥' ? ROLE.danger : ROLE.abstract, 7.4, 8, TYPE.body)).join('') +
       text(27, AY + 28.5, 'signs', 'df-muted', TYPE.small, 'middle')) +
-    group('da-fill-1', text(60, AY + 17, '+ op − = −', 'df-mono', TYPE.lead) + text(60, AY + 26, '+ op + = +', 'df-mono', TYPE.lead)) +
-    group('da-fill-2', text(113, AY + 15, 'union the signs', '', TYPE.small) + text(113, AY + 20.5, 'at merges', '', TYPE.small) + text(113, AY + 28, 'merge(+, −) = ⊤', 'df-mono', TYPE.body)) +
+    group('da-fill-1', text(60, AY + 17, '(+) + (−) → ⊤', 'df-mono', TYPE.lead) + text(60, AY + 26, '(+) / (−) → −', 'df-mono', TYPE.lead)) +
+    group('da-fill-2', text(113, AY + 15, 'One sign must cover', '', TYPE.small) + text(113, AY + 20.5, 'both paths', '', TYPE.small) + text(113, AY + 28, 'merge(+, −) = ⊤', 'df-mono', TYPE.body)) +
     group('da-other', text(80, 72, 'other applications: other data, other rules', 'df-accent df-heavy', TYPE.body, 'middle')))
   const { tl, q, T, D, hideAtStart, show, hide, draw } = tools(ctx)
   hideAtStart('.da-fill-0, .da-fill-1, .da-fill-2, .da-other')

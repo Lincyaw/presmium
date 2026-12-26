@@ -706,7 +706,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Optimizations reduce the number and size of SMT queries. Expression rewriting: x*0→0, x*2ⁿ→x<<n, 2*x−x→x. Constraint set simplification: x<10 ∧ x=5 → x=5. Implied value concretization: x+1=10 → x=9. Constraint independence drops constraints that share no variable with the rest. A counter-example cache stores results: i<10 ∧ i=10 has no solution, so any superset such as {i<10, i=10, j=12} is UNSAT; i<10 ∧ j=8 is SAT with i→5, j→8, which also satisfies the subset i<10, and might satisfy a superset."
+              "text": "Rewriting equivalent expressions can simplify a query before solving it. For example, x<10 ∧ x=5 reduces to x=5, and x+1=10 implies x=9. Independent constraints can be solved separately. In i<j ∧ i<20 ∧ k>0 ∧ i=20, choosing k=1 satisfies k>0 without restricting i or j. The remaining constraints require both i<20 and i=20, so the entire query is UNSAT. A cache can also avoid a solver call. Adding constraints to an UNSAT query preserves the contradiction. Removing constraints from a SAT query preserves its model. After adding constraints to a SAT query, check the cached model against them before reusing it."
             }
           ]
         }
@@ -733,7 +733,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Symbolic execution can find bugs with dedicated checkers. For y = x / z with symbolic x and z and current path constraint f, a divide-by-zero checker forks at the division: z = 0 ∧ f and z ≠ 0 ∧ f. Solving z = 0 ∧ f gives concrete inputs that trigger the error. Each kind of bug, such as buffer overflow, integer overflow or integer underflow, needs its own checker."
+              "text": "A divide-by-zero checker asks whether an integer division y = x / z can execute with z = 0. The error query combines z = 0 with the path constraint f that leads to the division. If f is z ≥ 0, the input x = 1, z = 0 reaches the error. If f is z > 0, the query is UNSAT: this path rules out division by zero. Other checkers test fault conditions such as buffer overflow, integer overflow or integer underflow."
             }
           ]
         }
@@ -760,7 +760,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Classical symbolic execution has practical issues: loops and recursions (an infinite execution tree); path explosion (exponentially many paths); heap modeling (symbolic data structures and pointers); SMT solver limitations (complex path constraints); environment modeling (native, system and library calls, file operations, network events); and the coverage problem (hard to reach deep into the execution tree, especially with loops)."
+              "text": "Unbounded loops or recursion can produce an infinite execution tree. Even a finite tree can exhibit path explosion: if both outcomes remain feasible at every binary branch, three levels give eight paths and n levels give 2ⁿ. Exploring these paths also requires models of the heap, pointers and interactions with libraries, files and the network. Complex path constraints can exceed the solver’s capabilities, and exploration may run out of time before reaching deep branches."
             }
           ]
         }
@@ -787,7 +787,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Concolic testing (concrete + symbolic), also called dynamic symbolic execution (DSE), starts from a random seed input i, executes the program concretely and collects the path constraint, for example a ∧ b ∧ c. The next iteration negates the last conjunct, a ∧ b ∧ ¬c, and solves it to get an input for the new path, one that matches all branch decisions except the last. Concolic tools include SAGE (Microsoft) and CREST."
+              "text": "Concolic testing (concrete + symbolic), also called dynamic symbolic execution (DSE), records symbolic branch constraints during a concrete run. Suppose a seed input i follows a ∧ b ∧ c. To change a decision, keep the preceding constraints, negate the chosen one and discard later constraints. Targeting the last branch gives a ∧ b ∧ ¬c. Targeting the first gives just ¬a, because the new path may never encounter b or c. A satisfying assignment supplies a new input to replay. If the query is UNSAT, try another branch. Concolic tools include SAGE and CREST."
             }
           ]
         }
@@ -1085,7 +1085,7 @@
           "children": [
             {
               "type": "text",
-              "text": "In this example, state becomes 1 after the input ':' and 2 after '\\n'; COVER_ME needs state 2 and s = \"ICSE\". The random phase tries characters such as '$', '&', '-', '6', ':', '%', '^', '\\n' and reaches state 2, but it saturates after about 10000 iterations, in less than 1 second, without reaching COVER_ME. The concolic phase, started from the checkpoint, solves s[0]='I', s[1]='C', s[2]='S', s[3]='E' and reaches COVER_ME."
+              "text": "The random phase tries characters such as '$', '&', '-', '6', ':', '%', '^' and '\\n'. The colon moves state 0 to 1, and the newline moves state 1 to 2. Since the guards form an if/else-if chain, the program cannot also reach COVER_ME on the iteration that enters state 2. In this run, coverage stops increasing after about 10,000 iterations in less than a second, with COVER_ME still unreached. From the checkpoint in state 2, concolic testing chooses a new string starting with ICSE. Only the first four characters are constrained."
             }
           ]
         }
@@ -3594,7 +3594,7 @@
       "content": [
         {
           "type": "text",
-          "text": "A formula is in conjunctive normal form, CNF, when it is a conjunction of one or more clauses: an AND of ORs. A and B, joined with C as a second clause, is CNF too."
+          "text": "Conjunctive normal form, or CNF, joins clauses with AND. In the smaller example, the first clause is A OR B. The second is just C. Both clauses must be true."
         }
       ]
     },
@@ -3675,7 +3675,7 @@
       "content": [
         {
           "type": "text",
-          "text": "In the next iteration, keep a and b, and negate the last conjunct: a and b and not c. The new input should make the same decisions except the last one. Why the last one, rather than the first?"
+          "text": "Why flip the last decision? Keeping a and b lets us reach the same branch and try not c. We could instead ask for not a alone. That path skips both b and c."
         }
       ]
     },
@@ -3684,7 +3684,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Solve a and b and not c. The solution is the next input; it returns to the start, and the loop repeats."
+          "text": "Here the solver finds an input for a and b and not c. Run it from the start to check the new path. If the query were unsatisfiable, we would try a different branch."
         }
       ]
     },
@@ -3702,7 +3702,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Constraint independence: k greater than zero shares no variable with the other constraints, so the query about i and j can leave it out."
+          "text": "We can satisfy k greater than zero separately by choosing k equal to one. That leaves i and j free. But i cannot be both less than twenty and equal to twenty, so the whole query is unsatisfiable."
         }
       ]
     },
@@ -3729,7 +3729,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Symbolic execution can be extended to find bugs with dedicated checkers. Take y equals x divided by z, where x and z are symbolic, and let the current path constraint be f."
+          "text": "Consider integer division, x divided by z. Both inputs are symbolic. Let f stand for the conditions required to reach this line."
         }
       ]
     },
@@ -3747,7 +3747,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Solve z equals zero and f. Its solution is a concrete input that triggers the divide-by-zero error."
+          "text": "If the path allows zero, try x equal to one and z equal to zero. Now change the guard to strictly positive. The same error query becomes unsatisfiable on this path."
         }
       ]
     },
@@ -3855,7 +3855,7 @@
       "content": [
         {
           "type": "text",
-          "text": "From the checkpoint, concolic testing solves the guard: s zero is I, s one is C, s two is S and s three is E."
+          "text": "The newline took the second branch, so the last guard must wait for another iteration. Starting in state two, we need a new string whose first four characters are I, C, S and E."
         }
       ]
     },
@@ -3864,7 +3864,7 @@
       "content": [
         {
           "type": "text",
-          "text": "With that input in state two, the guard holds and execution reaches COVER ME."
+          "text": "A longer string such as ICSE followed by a digit works too. The guard checks only the prefix, so execution reaches COVER ME."
         }
       ]
     },
@@ -3909,7 +3909,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Classical symbolic execution meets practical issues. Loops and recursions give an infinite execution tree."
+          "text": "A loop can terminate on every input and still have no fixed bound on its iteration count across all inputs. Unrolling such a loop gives an infinite execution tree."
         }
       ]
     },
@@ -3918,7 +3918,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Path explosion: each level of branches doubles the paths, so their number grows exponentially."
+          "text": "Even a finite tree can grow quickly. Here both outcomes are feasible at every branch. Three levels give two, then four, then eight paths. This exponential growth is called path explosion."
         }
       ]
     },

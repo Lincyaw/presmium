@@ -25,7 +25,8 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     ${left}
     <g class="sw-indep">${text(LEFT.x, 60, 'constraint independence', 'se-muted', TYPE.small)}
       ${text(LEFT.x, 66, 'i<j && i<20 && ', 'se-code', TYPE.body)}<g class="sw-k">${text(LEFT.x + 15 * CW, 66, 'k>0', 'se-code', TYPE.body)}</g>${text(LEFT.x + 18 * CW, 66, ' && i=20', 'se-code', TYPE.body)}
-      <g class="sw-indep-out">${edge(`M${LEFT.x + 1} 68V71.4H${LEFT.x + 3.6}`, 'sw-arrow')}${text(LEFT.x + 5, 73, 'i<j && i<20 && i=20', 'se-code se-symbolic', TYPE.body)}</g></g>
+      <g class="sw-indep-out">${text(LEFT.after, 60, 'k = 1', 'se-code se-ok', TYPE.body)}
+        ${edge(`M${LEFT.x + 1} 68V71.4H${LEFT.x + 3.6}`, 'sw-arrow')}${text(LEFT.x + 5, 73, 'i<j && i<20 && i=20', 'se-code se-symbolic', TYPE.body)}${text(LEFT.after, 73, 'UNSAT', 'se-danger se-bold', TYPE.body)}</g></g>
     <g class="sw-cache">${text(R.x - 2, 9, 'counter-example cache', 'se-muted', TYPE.small)}<rect class="sw-card" x="${R.x - 2}" y="11" width="${R.end - R.x + 4}" height="17" rx="1.4"/>
       <g class="sw-e1">${right(17.4, 'i < 10 && i = 10', 'no solution', '', 'se-danger')}<rect class="sw-hit sw-hit-1" x="${R.x - 1.2}" y="13.2" width="${R.end - R.x + 2.4}" height="5.8" rx=".8"/></g>
       <g class="sw-e2">${right(24.6, 'i < 10 && j = 8', 'i→5, j→8', '', 'se-concrete')}<rect class="sw-hit sw-hit-2" x="${R.x - 1.2}" y="20.4" width="${R.end - R.x + 2.4}" height="5.8" rx=".8"/></g></g>
@@ -51,7 +52,7 @@ export default gsapScene(({ root, gsap, at, durations, color }) => {
     })
     beat += .02
   })
-  // independent: k > 0 shares no variable with the rest, so it is dropped from the query.
+  // k = 1 satisfies the independent part; the remaining constraints contradict each other.
   tl.to(q('.sw-indep'), { opacity: 1, duration: .35 }, T(1, .06))
   tl.to(q('.sw-k text'), { fill: color('muted'), duration: .4 }, T(1, .3))
   tl.to(q('.sw-k'), { opacity: .45, duration: .4 }, T(1, .3))

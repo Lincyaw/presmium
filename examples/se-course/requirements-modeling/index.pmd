@@ -683,7 +683,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A requirement is a feature the system must have, or a constraint it must satisfy, to be accepted by the client. Requirements engineering defines these conditions and produces a requirements specification. Requirements describe the user’s view: functionality, interactions, error handling and environmental conditions."
+              "text": "A requirement is a feature the system must have, or a constraint it must satisfy, to be accepted by the client. Requirements engineering records these conditions in a requirements specification. The library can require that only valid members borrow books while leaving the choice of database to the developers. If the library mandates an existing database, that choice becomes a design constraint."
             }
           ]
         },
@@ -769,7 +769,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A functional specification relates outputs to inputs. It includes validity checks on inputs, the exact sequence of operations, the effect of parameters, and responses to abnormal situations."
+              "text": "A functional specification relates outputs to inputs. It states which inputs are valid, which operations must occur in order, how parameters affect the result and how the system responds to exceptions."
             }
           ]
         },
@@ -779,7 +779,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The diagram is a schematic contract, with deliberately unnamed inputs and outputs. Its purpose is to expose the decisions a functional requirement must state."
+              "text": "Consider a proposed borrowing rule for an available copy. The customer presents a member card and requests a book. For a valid member, the system records the loan, sets the due date using the loan period and confirms the requested book and due date. For an invalid membership, it rejects the request and records no loan. An acceptance test must check the loan record as well as the response."
             }
           ]
         }
@@ -941,7 +941,7 @@
           "children": [
             {
               "type": "text",
-              "text": "If a map permits null values, a missing key must be distinguished according to the chosen contract: a null result, an exception, an additional result or an iterator are alternatives. If null values are forbidden, passing null also needs a specified response. These are design alternatives rather than an exhaustive reference for language APIs."
+              "text": "Java’s HashMap.get returns null both for an absent key and for a key mapped to null. In the example, containsKey(\"key\") is true and containsKey(\"no key\") is false. Other APIs signal absence directly: a C# Dictionary indexer throws, TryGetValue returns false, and C++ map::find returns the end iterator. A design that forbids null values must also specify how it handles an attempted insertion of null."
             }
           ]
         }
@@ -1637,7 +1637,7 @@
           "children": [
             {
               "type": "text",
-              "text": "FSMs are simple and widely used in compilers, programming languages and AI. Their finite memory limits computational power; state counts may grow rapidly; and their synchronous model is unsuitable for some concurrent or asynchronous components. Choose a model that makes the behavior being specified precise enough to check."
+              "text": "A single FSM processes one input at a time. It cannot store an unbounded count. Concurrent components can be modeled by combining their states and specifying how events interleave, but the number of combined states can grow rapidly. For the library, a simpler check follows directly from the borrowing contract: given an available copy and an invalid membership, the system must reject the request and leave the loan records unchanged."
             }
           ]
         }
@@ -3481,7 +3481,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Requirements describe what the system must do: functionality, user interaction, error handling and environmental conditions. System structure, implementation technology, system design and development methodology are not part of them."
+          "text": "The library can require valid membership without choosing a database. Developers normally decide how to implement the check. If the library mandates a particular database, that becomes a design constraint."
         }
       ]
     },
@@ -3544,7 +3544,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Start at the input. State which values are valid and how validity is checked."
+          "text": "Suppose the requested book is available. The customer presents a member card and requests the book. Our first check is whether the membership is valid."
         }
       ]
     },
@@ -3553,7 +3553,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Next specify the exact sequence of operations and the effect of parameters on that sequence."
+          "text": "For a valid member, record the loan, set the due date and then confirm the loan. The loan period determines when the book is due."
         }
       ]
     },
@@ -3562,7 +3562,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Trace the normal path through the system to its output. The output must be related to the input."
+          "text": "Check the confirmation against the request. Does it name the right book and give the due date for that loan period?"
         }
       ]
     },
@@ -3571,7 +3571,7 @@
       "content": [
         {
           "type": "text",
-          "text": "An abnormal situation needs an explicit response too. Add that path to the same contract."
+          "text": "Now change only the membership from valid to invalid. The system must reject the request. A rejection message alone is not enough: check that no loan was recorded."
         }
       ]
     },
@@ -3679,7 +3679,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here is a hash map that permits null values. We put null under key, then look up key and no key. Both lookups return null: was the value null, or was the key missing? Iteration order and thread safety raise further questions."
+          "text": "Both lookups return null, but only the first key is present. Ask the map with containsKey. It returns true for the stored key and false for the missing one."
         }
       ]
     },
@@ -3688,7 +3688,7 @@
       "content": [
         {
           "type": "text",
-          "text": "If null values are permitted, a lookup on a missing key must say so differently: return null as in Java, throw an exception as in .NET, give a second result value as in C#, or return an iterator as C++ find does. If null values are not permitted, put either throws an exception or does nothing."
+          "text": "Even the same C sharp dictionary offers two contracts. Its indexer throws for a missing key, while TryGetValue returns false. A separate design choice is what to do if a caller tries to store null when the map forbids it."
         }
       ]
     },
@@ -4237,7 +4237,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Choose with the model’s limits in mind. An FSM is simple and widely used, but its memory is finite, its number of states may explode, and it is a synchronous model, unsuited to concurrent and asynchronous components."
+          "text": "An FSM has finite memory. Combining concurrent machines can multiply the state count, and we must specify how events interleave. For the library, the contract alone gives us a test: with invalid membership, check both the rejection and the absence of a new loan."
         }
       ]
     },

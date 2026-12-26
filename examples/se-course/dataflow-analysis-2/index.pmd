@@ -366,7 +366,7 @@
     },
     "second-pass": {
       "id": "second-pass",
-      "title": "The second pass adds only new facts",
+      "title": "Only B2 and B3 gain OUT facts in pass 2",
       "level": 1,
       "children": [
         "second-pass-view",
@@ -590,7 +590,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A data-flow value abstracts the concrete states possible at a program point. The set of possible abstract values is the analysis domain. In sign analysis the values describe signs instead of exact integers. Data-flow analysis solves constraints imposed both by statement semantics and by control flow. In the trace, — marks y before its assignment and ⊥ records that no sign value has been established yet; ⊤ denotes an unknown sign."
+              "text": "A data-flow value summarizes the possible concrete states at a program point. In this trace, each value is a pair of signs, one for x and one for y. Before the assignment to y, the dash in the concrete state and ⊥ in the abstract state both mark an unassigned variable. Here ⊥ has a different role from the undefined result in the previous lecture. The symbol ⊤ means that a value is present but its sign is unknown. The analysis domain consists of all possible pairs, and statements and control flow constrain which pair appears at each point."
             }
           ]
         }
@@ -914,7 +914,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The second sweep changes only B2 and B3. B2 gains D5,D6, and B3 gains D6 while its x assignment removes D1,D5. B4 and B5 retain their previous outputs. Thus the full outgoing snapshot is 11000000, 10111100, 00110110, 00111100 and 00111011 in block order."
+              "text": "Only two OUT sets grow in the second sweep. B2 gains D5 and D6. B3 kills D1 and D5 but keeps D6. B4 receives D5 and D6 for the first time, yet its OUT set already contained both because B4 generates them. The union at B5 is unchanged because B4 already supplied D6. The OUT vectors in block order are 11000000, 10111100, 00110110, 00111100 and 00111011."
             }
           ]
         }
@@ -2595,7 +2595,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Replace the exact values with signs. x starts positive, y becomes negative, copying y makes x negative, and dividing those two negative values gives a positive result. Each program point now carries an abstract state."
+          "text": "Read each row just after its statement. Here bottom marks y before its first assignment. It does not signal a failed division. Once y is negative, copying it makes x negative too. Dividing the two negatives gives a positive result."
         }
       ]
     },
@@ -2604,7 +2604,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The domain is the set of possible data-flow values. In this sign example it includes positive, negative and zero. Top denotes an unknown sign. Before y is assigned, the trace uses bottom because no sign value has been established yet; the dash marks that unassigned position."
+          "text": "These are the five choices for each variable. Top means the sign is unknown, while bottom means no value has been assigned here. Pair one choice for x with one for y to get a data-flow value. All such pairs form the domain."
         }
       ]
     },
@@ -2892,7 +2892,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Here is the program: a do-while loop with an if-else inside, and on the right its control-flow graph. D one and D two are in B one, D three and D four in B two, D five and D six on the left in B four, D seven on the right in B three, and D eight after the merge in B five. The break leaves the loop from B three."
+          "text": "Match the loop on the right to the graph on the left. After D three and D four, the if branch runs D five and D six in B four. It can loop back to B two. The else branch runs D seven in B three and breaks straight to B five, where D eight runs."
         }
       ]
     },
@@ -3018,7 +3018,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Recompute the left branch. B four generates its own x and z definitions, so the new incoming definitions do not change its output. It still contains D three, D four, D five and D six."
+          "text": "D five and D six now reach the entry of B four through the loop. Why does the output stay the same? B four itself generates both definitions, so they were already in its output after the first pass."
         }
       ]
     },
@@ -3027,7 +3027,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The union before B five is unchanged: the left branch already supplied D six. After replacing D six with D eight, B five has the same output as before. Only B two and B three changed in this sweep."
+          "text": "The union before B five is unchanged: the left branch already supplied D six. After replacing D six with D eight, B five has the same output as before. Only the outputs of B two and B three changed in this sweep."
         }
       ]
     },
@@ -3349,7 +3349,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "A data-flow value abstracts the concrete states possible at a program point. The set of possible abstract values is the analysis domain. In sign analysis the values describe signs instead of exact integers. Data-flow analysis solves constraints imposed both by statement semantics and by control flow. In the trace, — marks y before its assignment and ⊥ records that no sign value has been established yet; ⊤ denotes an unknown sign."
+                  "value": "After x = 10, y = −1, x = y and x = x / y, the successive sign pairs for (x, y) are (+, ⊥), (+, −), (−, −) and (+, −). Here ⊥ marks the unassigned y."
                 }
               ]
             }
@@ -3953,7 +3953,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The second sweep changes only B2 and B3. B2 gains D5,D6, and B3 gains D6 while its x assignment removes D1,D5. B4 and B5 retain their previous outputs. Thus the full outgoing snapshot is 11000000, 10111100, 00110110, 00111100 and 00111011 in block order."
+                  "value": "Pass 2: OUT[B2] grows from 10110000 to 10111100 and OUT[B3] from 00110010 to 00110110. IN[B4] grows from 10110000 to 10111100, but OUT[B4] stays 00111100."
                 }
               ]
             }

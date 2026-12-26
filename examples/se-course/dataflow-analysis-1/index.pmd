@@ -87,7 +87,7 @@
     },
     "rice": {
       "id": "rice",
-      "title": "No exact decider handles every program",
+      "title": "Rice’s theorem limits exact analysis",
       "level": 1,
       "children": [
         "rice-scene",
@@ -518,7 +518,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Rice’s theorem rules out a general decider for any non-trivial semantic property of a program’s computed behavior in a Turing-complete setting. A non-trivial property holds for some programs and fails for others. Here, r.e. means Turing-machine recognizable. This limits a universal exact decision procedure; useful approximations remain possible."
+              "text": "Rice’s theorem applies to properties of the language a Turing machine recognizes, the set of inputs it accepts. Such a language is recursively enumerable (r.e.). If a property holds for some recognizable languages but not others, no algorithm can decide it correctly for every machine. For example, no algorithm can always decide whether a given machine accepts any input at all. A syntactic check, such as counting division operators, falls outside the theorem."
             }
           ]
         }
@@ -545,7 +545,7 @@
           "children": [
             {
               "type": "text",
-              "text": "In the behavior-set picture, soundness means that the estimate includes all actual behaviors. Extra reported possibilities are false positives. An estimate contained in truth omits no impossible behaviors, but may miss actual ones, producing false negatives. The usual choice is sound estimates of possible behaviors that trade precision for useful results."
+              "text": "A sound estimate includes every possible behavior. Any extra behaviors it reports are false positives. In this diagram, a complete estimate reports only actual behaviors, so it has no false positives. It can still omit actual behaviors, producing false negatives. An estimate that is both sound and complete equals the set of actual behaviors."
             }
           ]
         }
@@ -707,7 +707,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator, so c=⊥. The index y is negative and the index a may be negative, so p=⊥ and q=⊥."
+              "text": "With x=10, y=−1 and z=0, sign transfer gives a=⊤ for x+y and b=0 for z/y. Check the last three expressions independently: a/b divides by zero, arr[y] has a negative index, and the sign of a does not rule out a negative index for arr[a]. The checker marks all three with ⊥. For arr[a] this flags a possible error, not a proven one."
             }
           ]
         }
@@ -869,7 +869,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Dataflow analysis asks how application-specific data flows through the nodes and edges of a CFG. The abstraction chooses the data, transfer functions handle the nodes, and control-flow handling covers the edges and merges. The sign analysis uses +, −, 0, ⊥ and ⊤ and unions the signs at merges. Different applications make different choices."
+              "text": "An abstraction selects the facts to track. Each statement has a transfer function: adding a positive and a negative gives an unknown sign, while dividing a positive by a negative gives a negative in this model. At a control-flow merge, the analysis needs one sign that covers both incoming signs. For positive and negative, that sign is ⊤, which also admits zero."
             }
           ]
         }
@@ -2192,7 +2192,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Imagine an analyzer that always gives an exact yes-or-no answer to a behavior question for every program. This is the perfect static-analysis goal."
+          "text": "Imagine representing each program as a Turing machine. Could an analyzer always answer a question about the machine’s behavior with an exact yes or no?"
         }
       ]
     },
@@ -2201,7 +2201,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Rice’s theorem concerns any non-trivial property of the behavior of programs in an r.e. language, where r.e. means recognizable by a Turing machine. A property is trivial if no r.e. language satisfies it or every one does; the interesting properties about run-time behavior are non-trivial."
+          "text": "Fix one question: does this machine accept any input at all? The inputs it accepts form its language. We call such languages recursively enumerable, or r.e. The question is non-trivial because some machines accept an input and others accept none."
         }
       ]
     },
@@ -2210,7 +2210,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Rice’s theorem says that such a property is undecidable, so no perfect static analysis exists. A useful static analysis approximates instead: it gives up soundness or completeness, and chooses how to control precision and analysis cost."
+          "text": "Rice’s theorem says that no algorithm can always answer that question correctly for every machine. The same limit applies to any non-trivial property of the language recognized. If we allow an approximate answer, which mistakes can we tolerate?"
         }
       ]
     },
@@ -2471,7 +2471,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The array accesses are checked next. y is negative, so arr[y] uses a negative index; a has unknown sign, so arr[a] may use a negative index. Both accesses are marked undefined, ⊥."
+          "text": "Check each access separately, without assuming execution continues after division by zero. The index y is negative. For a, the sign is unknown, so we cannot rule out a negative index. Both get a warning, but only the first index is certainly negative."
         }
       ]
     },
@@ -2660,7 +2660,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The nodes are answered by transfer functions, defined from the statement semantics: for example, positive op negative gives negative, and positive op positive gives positive."
+          "text": "Keep the signs fixed and change the operator. A positive plus a negative can have any sign. A positive divided by a negative is negative in our model. The operator determines which transfer rule to apply."
         }
       ]
     },
@@ -2669,7 +2669,7 @@
       "content": [
         {
           "type": "text",
-          "text": "The edges are answered by control-flow handling: here we union the signs at merges, so positive and negative give unknown. Different applications choose a different abstraction, different transfer functions and different control-flow handling."
+          "text": "At the merge, one path supplies a positive value and the other a negative value. We need one sign that covers both. Top also admits zero, even though neither path supplied zero. That is the precision we lose here."
         }
       ]
     },
@@ -2844,7 +2844,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Rice’s theorem states the undecidability of non-trivial semantic properties of programs in a recursively enumerable language. Here r.e. means recognizable by a Turing machine. A non-trivial property holds for some programs and fails for others. This limits a universal exact decision procedure; useful approximations remain possible."
+                  "value": "A proposed analyzer takes a Turing machine and asks whether it accepts at least one input. Rice’s theorem rules out an exact yes-or-no answer for every machine."
                 }
               ]
             }
@@ -2895,7 +2895,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "In the behavior-set picture, soundness means that the estimate includes all actual behaviors. Extra reported possibilities are false positives. An estimate contained in truth omits no impossible behaviors, but may miss actual ones, producing false negatives. The usual choice is sound may analyses that trade precision for useful results."
+                  "value": "The outer estimate contains the true set plus false positives. The inner estimate lies inside the true set, leaving false negatives in the gap."
                 }
               ]
             }
@@ -3205,7 +3205,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "The program starts with x=10, y=−1 and z=0. Sign transfer produces a=⊤ for x+y and b=0 for z/y. The expression a/b has a zero denominator, so c=⊥. The index y is negative and the index a may be negative, so p=⊥ and q=⊥."
+                  "value": "Signs: x = +, y = −, z = 0, a = ⊤, b = 0. Independent checks flag c = a/b, p = arr[y] and q = arr[a]. Only the last index has an unknown sign."
                 }
               ]
             }
@@ -3503,7 +3503,7 @@
               "children": [
                 {
                   "type": "text",
-                  "value": "Dataflow analysis asks how application-specific data flows through the nodes and edges of a CFG. The abstraction chooses the data, transfer functions handle the nodes, and control-flow handling covers the edges and merges. The sign analysis uses +, −, 0, ⊥ and ⊤ and unions the signs at merges. Different applications make different choices."
+                  "value": "Signs: +, −, 0, ⊥, ⊤. Statement transfers: (+) + (−) → ⊤ and (+) / (−) → −. Control-flow merge: merge(+, −) = ⊤."
                 }
               ]
             }

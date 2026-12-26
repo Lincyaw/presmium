@@ -10,13 +10,13 @@
 |---|---|---|
 | Testing Basics | 19 / 83 | [testing-basics](testing-basics/) |
 | Requirements & Modeling | 26 / 91 | [requirements-modeling](requirements-modeling/) |
-| Test Case Reduction | 17 / 63 | [reduction](reduction/) |
-| Symbolic Execution | 25 / 98 | [symbolic-execution](symbolic-execution/) |
+| Test Case Reduction | 17 / 65 | [reduction](reduction/) |
+| Symbolic Execution | 25 / 100 | [symbolic-execution](symbolic-execution/) |
 | Dataflow Analysis 1 | 18 / 64 | [dataflow-analysis-1](dataflow-analysis-1/) |
-| Dataflow Analysis 2: Reaching Definitions | 21 / 75 | [dataflow-analysis-2](dataflow-analysis-2/) |
+| Dataflow Analysis 2: Reaching Definitions | 21 / 76 | [dataflow-analysis-2](dataflow-analysis-2/) |
 | Dataflow Analysis 3: Live Variables | 18 / 73 | [dataflow-analysis-3](dataflow-analysis-3/) |
 | Dataflow Analysis 4: Available Expressions | 18 / 68 | [dataflow-analysis-4](dataflow-analysis-4/) |
-| Dataflow Analysis 5 | 25 / 98 | [dataflow-analysis-5](dataflow-analysis-5/) |
+| Dataflow Analysis 5 | 25 / 99 | [dataflow-analysis-5](dataflow-analysis-5/) |
 
 新增课程先在 `progress/<课程>.json` 认领 PDF，再在自己的目录规划与制作；已完成和正在制作的状态均由各自记录维护。制作流程见 [SOP.md](SOP.md)。
 

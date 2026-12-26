@@ -19,7 +19,7 @@ export default gsapScene(({ root, gsap, at }) => {
     <g class="pt-c">${small(ROW.c, i => i === 0)}${text(NX, ROW.c + 5, 'subset Δ₁', TYPE.small, ROLE.ink)}</g>
     <g class="pt-d">${small(ROW.d, i => i !== 0)}${text(NX, ROW.d + 5, 'complement ∇₁', TYPE.small, ROLE.ink)}</g>
     <g class="pt-formula">${text(L, 70, '∇ᵢ = c − Δᵢ', TYPE.body, ROLE.ink)}${text(NX, 70, '… many more', TYPE.small, ROLE.muted)}</g>
-    <g class="pt-small-tag">${text(57, 41, 'apply if both above pass', TYPE.body, ROLE.accent)}</g>`)
+    <g class="pt-small-tag">${text(57, 41, 'No F in each round: n = 2 → 4 → 8', TYPE.body, ROLE.accent)}</g>`)
   const q = (s: string) => [...root.querySelectorAll<SVGElement>(s)]
   const T = (k: number, s: number) => at(k) / 1000 + s
   const tl = gsap.timeline()

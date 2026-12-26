@@ -18,10 +18,10 @@ export default gsapScene(ctx => {
         text(C[1]!, 54, 'OUT/IN = gen ∪ (IN/OUT − kill)', 'df-mono', TYPE.lead, 'middle') +
         text(C[0]!, 67, 'IN → OUT', 'df-mono df-accent', TYPE.body, 'middle') + text(C[1]!, 67, 'OUT → IN', 'df-mono df-accent', TYPE.body, 'middle') +
         text(C[2]!, 67, 'IN → OUT', 'df-mono df-accent', TYPE.body, 'middle'))) +
-    group('su-reuse', diamond('su-d', { top: 't = e¹⁶ * x', left: ['x = …', 't = e¹⁶ * x'], join: 'c = t' }) +
+    group('su-reuse', diamond('su-d', { top: 'a = t = e¹⁶ * x', left: ['x = …', 'b = t = e¹⁶ * x'], join: 'c = t' }) +
       text(R, 12, '✓ All paths', 'df-ok', TYPE.body) + text(R + 4, 17.5, 'evaluate e¹⁶*x', '', TYPE.body) +
       text(R, 27, '✓ x not redefined', 'df-ok', TYPE.body) + text(R + 4, 32.5, 'after it', '', TYPE.body) +
-      text(R, 47, 'forward · ∩', 'df-accent', TYPE.body) + text(R, 53, 'OUT[B] = U', 'df-mono df-warn', TYPE.body) +
+      text(R, 47, 'forward · ∩', 'df-accent', TYPE.body) + text(R, 53, 'start at U', 'df-warn', TYPE.body) +
       text(R, 68, 'Reuse t', 'df-ok df-heavy', TYPE.lead)) +
     factChip('su-left', S.low.x, S.low.y) + factChip('su-right', S.right.x, S.right.y) + factChip('su-meet', S.meet.x, S.meet.y))
   const { tl, q, T, hideAtStart, show, hide, move } = tools(ctx)

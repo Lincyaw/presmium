@@ -18,7 +18,7 @@ const CODE = [
 ]
 const LINE = (i: number) => 2 + 2.4 + 4.6 * (i + 0.72)
 const QUESTIONS = ['null as a value?', 'iteration · stable order?', 'thread-safe?']
-const PERMIT = ['returns null (Java)', 'throws an exception (.NET)', 'second result value (C#)', 'find returns an iterator (C++)']
+const PERMIT = ['Java: get returns null; containsKey is false', 'C# Dictionary: indexer throws', 'C# Dictionary: TryGetValue returns false', 'C++ map: find returns end()']
 const FORBID = ['put throws an exception', 'put does nothing']
 
 export default gsapScene(({ root, gsap, at, durations }) => {
@@ -35,8 +35,8 @@ export default gsapScene(({ root, gsap, at, durations }) => {
     <g class="dg-marks">${[7, 8].map(i => `<rect class="dg-mark dg-mark-${i}" x="3" y="${LINE(i) - 3.6}" width="70" height="4.8" rx="0.6"/>`).join('')}</g>
     <g class="dg-questions">${QUESTIONS.map((s, i) => opt(2, 52 + i * 7.6, 72, s, `dg-q dg-q-${i}`)).join('')}</g>
     <g class="dg-results">${[7, 8].map((i, k) => { const y = k === 0 ? 20 : 34, cy = y + 4; return `<g class="dg-result dg-result-${k}"><path class="rm-edge dg-pointer" d="M74.5 ${LINE(i) - 1.1}C88 ${LINE(i) - 1.1} 86 ${cy} 99.5 ${cy}"/>${card(100, y, 22, 8, '', 'accent')}${text(111, y + 5.5, 'null', 'rm-mono bold', TYPE.body, 'middle')}${text(125, y + 5.5, k === 0 ? 'value is null' : 'key is missing', 'muted', TYPE.small)}</g>` }).join('')}
-      <g class="dg-same">${text(100, 53, 'same result?', 'accent bold', TYPE.lead)}</g></g>
-    <g class="dg-alts">${head(80, 6, 'null values permitted: get on a missing key', 'dg-alt-head-0')}${PERMIT.map((s, i) => opt(80, 9 + i * 7.6, 78, s, `dg-alt dg-alt-0-${i}`)).join('')}
+      <g class="dg-same">${text(100, 53, 'containsKey("key") → true', 'accent bold', TYPE.body)}${text(100, 60, 'containsKey("no key") → false', 'accent bold', TYPE.body)}</g></g>
+    <g class="dg-alts">${head(80, 6, 'Missing key when null is allowed', 'dg-alt-head-0')}${PERMIT.map((s, i) => opt(80, 9 + i * 7.6, 78, s, `dg-alt dg-alt-0-${i}`)).join('')}
       ${head(80, 48, 'null values not permitted', 'dg-alt-head-1')}${FORBID.map((s, i) => opt(80, 51 + i * 7.6, 78, s, `dg-alt dg-alt-1-${i}`)).join('')}</g>
   `, `
     .rm-design .dg-frame{fill:none;stroke:${ROLE.line};stroke-width:.4;stroke-dasharray:1.4 1}
