@@ -6,6 +6,7 @@
 }
 
 .pm-present__bar .pm-present__counter {
+  white-space: nowrap;
   font-family: var(--pm-font-mono);
   font-variant-numeric: tabular-nums;
 }
@@ -46,6 +47,9 @@
   min-width: 0;
 }
 .pm-present .pm-present__bar[hidden] { display: none; }
+@media (max-width: 767px) {
+  .pm-present__bar .pm-present__counter { display: none; }
+}
 @media (max-width: 479px) {
   .pm-present__bar:has(.pm-lecture-player) .pm-present__previous,
   .pm-present__bar:has(.pm-lecture-player) .pm-present__next,

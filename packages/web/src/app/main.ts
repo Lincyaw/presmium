@@ -149,7 +149,7 @@ async function bootDocument(): Promise<void> {
   // Mount the address's page directly: the first page would otherwise start loading scenes before this jump.
   const asked = parsePositionQuery(location.search, doc)
   const initialPosition = config.form === 'slides' && !config.rendered && !config.block
-  if (initialPosition && asked.section) viewer!.show({ section: asked.section, step: asked.step ?? 0 })
+  if (initialPosition && asked.section) viewer!.show({ section: asked.section, step: asked.step ?? 0, animationStep: asked.animationStep })
   if (config.block) {
     const section = doc.sections.find(section => [...irBlocks(section.blocks)].some(block => block.id === config.block))
     const stepId = new URL(location.href).searchParams.get('presmium-block-step')
@@ -233,7 +233,7 @@ async function bootDocument(): Promise<void> {
 
   // The place and the view the address asks for (`?view=present&section=…`); while an overlay view is shown its place
   // stays in the address, so that a reload comes back to it.
-  if (!initialPosition && asked.section) viewer!.show({ section: asked.section, step: asked.step ?? 0 })
+  if (!initialPosition && asked.section) viewer!.show({ section: asked.section, step: asked.step ?? 0, animationStep: asked.animationStep })
   if (asked.view) {
     await viewersReady
     if (findView(asked.view)) viewer!.setView(asked.view)

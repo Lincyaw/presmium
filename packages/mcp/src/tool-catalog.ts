@@ -225,7 +225,7 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
   }
   const paperComponents = stream && args.variant === 'component'
     ? { templates: Object.keys(PAPER_TEMPLATES).map(name => PAPER_PREFIX + name),
-      next: 'Use a template ID as variant for its parameters, example and states. Omit state for the full picture, or pass the first state and advance with step.states.' }
+      next: 'Use a template ID as variant for its parameters, example and states. Omit state to save the full picture. Manual slides reveal one animation state per click. Use an initial state and step.states for explicit timing or narration.' }
     : {}
   const full = args.schema || !Object.keys(summary).length && Array.isArray(fields.oneOf)
   return { ref, verb: route.verb, action: route.action, permission: tool.kind, ...paperComponents,

@@ -18,7 +18,10 @@ export function componentTemplate(documentId: string, definition: Definition, de
   const node: ComponentNode = { type: 'component', ...binding, props: {} }
   const scene = paperScene(definition)
   if (scene) node.props.scene = scene
-  if (Array.isArray(data.durations) && data.durations.every(value => typeof value === 'number')) node.durations = data.durations
+  if (Array.isArray(data.durations) && data.durations.every(value => typeof value === 'number')) {
+    node.durations = data.durations
+    if (data.durations.length > 1) node.stateIds = definition.states.map(state => state.id)
+  }
   if (isRecord(data.fallback) && typeof data.fallback.type === 'string') node.fallback = structuredClone(data.fallback) as MdastNode
   if (isRecord(data.assets) && Object.values(data.assets).every(value => typeof value === 'string')) node.assets = { ...data.assets } as Record<string, string>
   if (data.layer === 'overlay') node.layer = 'overlay'

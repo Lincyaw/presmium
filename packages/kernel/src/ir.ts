@@ -171,6 +171,8 @@ export interface ComponentNode {
   assets?: Record<string, string>
   layer?: 'overlay'
   durations?: number[]
+  /** Named states in the animation’s local timeline order. */
+  stateIds?: string[]
   /** The authored code that defines this component instance, when supplied by its plugin. */
   definition?: { file: string, language: string, exportName?: string, kind: string }
 }

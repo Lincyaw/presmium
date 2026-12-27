@@ -72,12 +72,13 @@ export function createViewerNavigation(viewer: Viewer): Navigation {
     return known
   }
   const read = (): NavigationPosition & FollowAnchor => {
-    const { section: id, step, boundary } = viewer.position.getSnapshot()
+    const { section: id, step, animationStep, boundary } = viewer.position.getSnapshot()
     const section = viewer.section(id)
     const back = backSection(viewer.doc.getSnapshot().sections, id)
     return {
       slide: section?.index ?? 1,
       step,
+      ...animationStep ? { animationStep } : {},
       ...boundary ? { boundary } : {},
       view: viewer.view.getSnapshot(),
       section: id,

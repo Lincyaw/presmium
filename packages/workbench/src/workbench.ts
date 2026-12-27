@@ -854,6 +854,14 @@ export class Workbench {
     this.#set({ isPreparingPresentation: false, presentationFailure: undefined })
   }
 
+  /** Start the current slide at its first build, independent of the editor's preview cursor. */
+  startPresentation(): void {
+    this.#pendingGo = undefined
+    const section = this.#state.position?.section
+    if (section) this.#set({ position: { section, step: 0, trail: [], view: 'present' } })
+    this.setWebView('present')
+  }
+
   /**
    * Shows the web form as a page or as its presentation. The page is the same (and stays loaded): the view changes there,
    * at the place the author is; from the slides, the web form is shown first.

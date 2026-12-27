@@ -4,6 +4,7 @@ import type { IRDocument } from '@lincyaw/kernel'
 /** The audience's lecture as the presenter view sees it: whether it plays, and whether its captions show (with a lecture). */
 export interface LectureControl {
   playing: boolean
+  manual: boolean
   captions?: boolean
 }
 

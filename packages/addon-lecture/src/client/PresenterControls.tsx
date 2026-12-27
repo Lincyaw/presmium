@@ -10,7 +10,7 @@ export default function PresenterControls() {
   const t = useMessages(LECTURE_MESSAGES)
   const doc = useStore(useViewer().doc)
   const [control, send] = useAudienceRemote<LectureControl>(lectureControl(doc))
-  const available = control !== undefined
+  const available = control !== undefined && !control.manual
   useEffect(() => {
     if (!available) return
     const own = { playPause: () => send('play-pause') }
@@ -20,7 +20,7 @@ export default function PresenterControls() {
   if (!control) return null
   const label = control.playing ? t.player.pause : t.player.play
   return <>
-    <PmIconButton small icon={control.playing ? 'pause' : 'play'} label={label} hint={`${label} · Space`} aria-keyshortcuts="Space" onClick={() => send('play-pause')} />
+    <PmIconButton small icon={control.playing ? 'pause' : 'play'} label={label} hint={control.manual ? label : `${label} · Space`} aria-keyshortcuts={control.manual ? undefined : "Space"} onClick={() => send('play-pause')} />
     {control.captions !== undefined && <PmIconButton small icon="captions" label={t.player.captions} aria-pressed={control.captions} onClick={() => send('captions')} />}
   </>
 }

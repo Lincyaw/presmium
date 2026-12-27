@@ -7,7 +7,7 @@ import type { TrackClock } from './clock.ts'
 
 export class LecturePlayer {
   readonly time = createStore(0)
-  /** The time since the lecture reached its current step (ms); undefined while the viewer tries the page out. */
+  /** Elapsed lecture time within this step. Manual navigation leaves the animation clock running independently. */
   readonly stepTime = createStore<number | undefined>(0)
   readonly trying = createStore(false)
   readonly waitingFor = createStore<string | undefined>(undefined)
@@ -36,15 +36,15 @@ export class LecturePlayer {
   private readonly playback?: PlaybackLease
   private disposed = false
   private generation = 0
-  private readonly bufferMissing: boolean
+  private readonly production: boolean
   private preparation?: AbortController
   private readonly preparePicture?: (at: number, signal?: AbortSignal) => Promise<void | (() => void)>
 
-  constructor(track: LectureTrack, doc: IRDocument, operations: Operations, clock: TrackClock, playback?: PlaybackControl, bufferMissing = false, preparePicture?: (at: number, signal?: AbortSignal) => Promise<void | (() => void)>) {
+  constructor(track: LectureTrack, doc: IRDocument, operations: Operations, clock: TrackClock, playback?: PlaybackControl, production = false, preparePicture?: (at: number, signal?: AbortSignal) => Promise<void | (() => void)>) {
     this.track = track
     this.clock = clock
     this.operations = operations
-    this.bufferMissing = bufferMissing
+    this.production = production
     this.preparePicture = preparePicture
     const drift = eventDrift(track, doc)
     const kept = timedEvents(track).filter(event => drift[event.index]?.grade !== 'lost')
@@ -76,6 +76,10 @@ export class LecturePlayer {
       this.tryIt()
     })
     this.playback = playback?.register(() => this.pause())
+  }
+
+  get manual(): boolean {
+    return !this.production && this.track.id === SCRIPT_TRACK && this.positionMode.getSnapshot() === 'step'
   }
 
   get playing(): boolean {
@@ -118,7 +122,9 @@ export class LecturePlayer {
       if (this.playback && !await this.playback.requestStart()) return false
       if (this.disposed || generation !== this.generation) return false
       const at = this.clock.now()
-      if (this.trying.getSnapshot() || at >= this.duration) {
+      const manual = this.manual
+      this.positionMode.set('time')
+      if (manual || this.trying.getSnapshot() || at >= this.duration) {
         // Restore the timeline without cancelling the permission just granted
         // for this start. Explicit Back/Seek still pause through their own API.
         this.trying.set(false)
@@ -126,7 +132,6 @@ export class LecturePlayer {
         this.fold(this.clock.now())
       }
       if (this.disposed || generation !== this.generation) return false
-      this.positionMode.set('time')
       this.clock.error.set(undefined)
       if (this.bufferAt(this.clock.now(), this.clock.now())) return true
       return await this.resume(generation)
@@ -164,8 +169,8 @@ export class LecturePlayer {
     this.trying.set(false)
     const event = this.events[target]!
     this.clock.seek(event.t)
-    this.fold(event.t, target)
     this.positionMode.set('step')
+    this.fold(event.t, target)
     return true
   }
 
@@ -205,11 +210,12 @@ export class LecturePlayer {
 
   private setTime(t: number): void {
     this.time.set(t)
-    this.stepTime.set(this.trying.getSnapshot() ? undefined : t - (this.reached[this.applied] ?? 0))
+    this.stepTime.set(this.manual || this.trying.getSnapshot() ? undefined : t - (this.reached[this.applied] ?? 0))
   }
 
   private apply(event: TimedEvent, seeking: boolean): void {
-    this.operations.replay({ type: event.type, data: event.data }, seeking)
+    // Replaying the script's page jump would overwrite the local stop the presenter just selected.
+    if (event.type !== 'go' || !this.manual) this.operations.replay({ type: event.type, data: event.data }, seeking)
     if (event.type === 'go' && typeof event.data.section === 'string') this.cursor.set({ sectionId: event.data.section, step: Number(event.data.step ?? 0) })
   }
 
@@ -244,7 +250,7 @@ export class LecturePlayer {
 
   /** Never let an estimated missing interval run silently in the author playback. */
   private bufferAt(from: number, to: number): boolean {
-    if (!this.bufferMissing) return false
+    if (!this.production) return false
     const missing = this.track.utterances.find(unit => unit.unsaid && unit.t + unit.d > from && unit.t <= to)
     if (!missing) return false
     const at = Math.max(from, missing.t)

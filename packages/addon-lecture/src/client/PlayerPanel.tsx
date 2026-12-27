@@ -154,8 +154,8 @@ export default function PlayerPanel(_props: { view?: string }) {
   // The presenter view plays and pauses the lecture and turns its captions on and off from its own window. Before a
   // lecture is chosen, its play starts the presentation's lecture, as the Play button does.
   const remote: LectureControl | undefined = controlled || exporting ? undefined
-    : !id ? (available ? { playing: false } : undefined)
-      : player && !failure && status !== 'missing' ? { playing: clockPlaying || preparing, captions } : undefined
+    : !id ? (available ? { playing: false, manual: true } : undefined)
+      : player && !failure && status !== 'missing' ? { playing: clockPlaying || preparing, captions, manual: player.manual } : undefined
   useAudienceControl(lectureControl(doc), remote, command => {
     if (command === 'play-pause' && !id) viewer.setView('lecture')
     else if (command === 'play-pause' && player) void (player.playing || player.preparing.getSnapshot() ? player.pause() : player.play())
@@ -243,7 +243,7 @@ export default function PlayerPanel(_props: { view?: string }) {
     </PmDrawer>}
     <div className="pm-lecture-player" role="region" aria-label={t.player.region} aria-busy={buffering} data-state={buffering ? 'buffering' : state} data-time={Math.round(time)} data-clip={current?.clip} data-unsaid={unsaid.length || undefined}>
       <PmIconButton small className="pm-lecture-player__play" icon={clockPlaying || preparing ? 'pause' : 'play'} label={clockPlaying || preparing ? t.player.pause : t.player.play}
-        hint={`${clockPlaying || preparing ? t.player.pause : t.player.play} · Space`} aria-keyshortcuts="Space"
+        hint={player.manual ? t.player.play : `${clockPlaying || preparing ? t.player.pause : t.player.play} · Space`} aria-keyshortcuts={player.manual ? undefined : "Space"}
         onClick={() => player.playing || preparing ? player.pause() : void player.play()} />
       <span className="pm-lecture-player__time" title={t.player.time(clockText(time), clockText(player.duration))}>{buffering ? t.player.buffering : clockText(time)}<span className="pm-lecture-player__time-total"> / {clockText(player.duration)}</span></span>
       <input className="pm-lecture-player__seek pm-ui-range" style={{ '--pm-range-progress': `${player.duration ? Math.max(0, Math.min(100, time / player.duration * 100)) : 0}%` } as CSSProperties} type="range" min="0" max={player.duration} step="100" value={Math.round(time)}

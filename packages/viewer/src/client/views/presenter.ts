@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useStore } from '@lincyaw/host'
 import { h } from '../element.ts'
-import { nextPosition } from '../../domain/index.ts'
+import { nextPosition, presentationFrame } from '../../domain/steps.ts'
 import { BlockView } from '../block.ts'
 import { viewerMessages } from '../viewer-messages.ts'
 import { useViewer } from '../viewer-state.ts'
@@ -22,7 +22,7 @@ function clock(ms: number): string {
 
 export function PresenterView() {
     const viewer = useViewer()
-    const { section, step } = useCurrentSection(viewer, 'presenter')
+    const { section, step, position, frame } = useCurrentSection(viewer)
     const root = useRef<HTMLDivElement>(null)
     const bar = useRef<HTMLDivElement>(null)
     useActions(viewer, 'presenter')
@@ -33,12 +33,12 @@ export function PresenterView() {
     useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer) }, [])
     const { shape } = useSlides()
     const doc = useStore(viewer.doc)
-    const position = useStore(viewer.position)
     const following = nextPosition(doc, position)
     const t = viewerMessages()
     const [captions, toggleCaptions] = useAudienceRemote<CaptionsControl>(captionsControl(doc))
     const target = following ? viewer.section(following.section) : undefined
-    const upcoming = !following ? t.presenter.end : following.section !== section?.id ? t.presenter.nextSection(target!.title) : stepScript(target!).find(entry => entry.step === following.step)?.text || sectionNarration(target!).filter(block => block.at === following.step).map(blockText).join('\n') || t.presenter.nextStep(following.step)
+    const preview = following && target ? presentationFrame(target, following) : undefined
+    const upcoming = !following ? t.presenter.end : following.section !== section?.id ? t.presenter.nextSection(target!.title) : stepScript(target!).find(entry => entry.step === following.step)?.text || sectionNarration(target!).filter(block => block.at === following.step).map(blockText).join('\n') || t.presenter.nextStep(preview?.index ?? following.step)
       const current = section
       if (!current) return null
       // The script written for each step, as the slides' speaker notes are; narration blocks of the older format otherwise.
@@ -58,7 +58,7 @@ export function PresenterView() {
       }, h('div', null, [h('div', { 'ref': root, 'tabindex': -1, 'class': 'pm-presenter', 'data-section': current.id, 'data-step': step }, [
         h('div', { ref: bar, class: 'pm-presenter__bar' }, [
           h('strong', { class: 'pm-presenter__title' }, `${current.index}. ${current.title}`),
-          current.steps > 0 ? h('span', { class: 'pm-presenter__counter' }, t.presenter.step(step, current.steps)) : null,
+          frame?.last ? h('span', { class: 'pm-presenter__counter' }, t.presenter.step(frame.index, frame.last)) : null,
           h('span', { 'class': 'pm-presenter__timer', 'aria-label': t.presenter.timer }, clock(now - started)),
           button(t.presenter.restart, () => { const time = Date.now(); setStarted(time); setNow(time) }, 'redo'),
           button(t.present.prev, () => viewer.prev(), 'chevron-left', 'ArrowLeft'),
@@ -73,8 +73,8 @@ export function PresenterView() {
             h('p', { class: 'pm-presenter__label' }, t.presenter.notes),
             h('div', { class: 'pm-presenter__notes' }, notes.length ? notes : [h('p', { class: 'pm-presenter__empty' }, t.presenter.noNotes)]),
             h('p', { class: 'pm-presenter__label' }, t.presenter.upcoming),
-            following
-              ? h('div', { class: 'pm-presenter__upcoming', inert: '' }, h(SlideFit, { shape: shape }, h(SlideFace, { key: `${following!.section}@${following!.step}`, section: viewer.section(following!.section)!, step: following!.step, view: 'presenter-next' })))
+            following && preview
+              ? h('div', { class: 'pm-presenter__upcoming', inert: '' }, h(SlideFit, { shape: shape }, h(SlideFace, { key: `${following.section}@${preview.index}`, section: preview.section, step: following.step, view: 'presenter-next' })))
               : null,
             h('p', { class: 'pm-presenter__next' }, upcoming),
           ]),

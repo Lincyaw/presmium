@@ -33,16 +33,17 @@ export function parsePrintQuery(search: string): SlidesPrintQuery | undefined {
   return { steps: params.has('steps'), ...slides ? { slides } : {} }
 }
 
-const POSITION_PARAMS = [SLIDE_PARAM, 'section', 'step', 'view']
+const POSITION_PARAMS = [SLIDE_PARAM, 'section', 'step', 'animationStep', 'view']
 
 /** The query string with its position parameters replaced by the given position, or removed. */
-export function withPositionQuery(search: string, position?: { view: string, section: string, step: number }): string {
+export function withPositionQuery(search: string, position?: { view: string, section: string, step: number, animationStep?: number }): string {
   const params = new URLSearchParams(search)
   for (const name of POSITION_PARAMS) params.delete(name)
   if (position) {
     params.set('view', position.view)
     params.set('section', position.section)
     params.set('step', String(position.step))
+    if (position.animationStep) params.set('animationStep', String(position.animationStep))
   }
   const query = params.toString()
   return query ? `?${query}` : ''
@@ -51,6 +52,7 @@ export function withPositionQuery(search: string, position?: { view: string, sec
 export interface PositionQuery {
   section?: string
   step?: number
+  animationStep?: number
   view?: string
 }
 
@@ -59,9 +61,11 @@ export function parsePositionQuery(search: string, doc: IRDocument): PositionQue
   const slide = Number(params.get(SLIDE_PARAM))
   const section = params.get('section') ?? doc.sections[slide - 1]?.id
   const step = Number(params.get('step'))
+  const animationStep = Number(params.get('animationStep'))
   return {
     section: doc.sections.some(s => s.id === section) ? section! : undefined,
     step: Number.isInteger(step) && step >= 0 ? step : undefined,
+    animationStep: Number.isInteger(animationStep) && animationStep > 0 ? animationStep : undefined,
     view: params.get('view') ?? undefined,
   }
 }

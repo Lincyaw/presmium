@@ -43,6 +43,8 @@ export interface SyncTransports {
 export const SYNC_TRANSPORTS = defineService<SyncTransports>('presmium.syncTransports')
 
 export interface NavigationPosition extends Cursor {
+  /** Local stop within the current authored step, only for manual slides. */
+  animationStep?: number
   /** Transient seek intent; authoring steps and Production retain no duplicate timing. */
   boundary?: 'start' | 'end'
   view?: string

@@ -2,6 +2,7 @@ import { FocusScope } from '@radix-ui/react-focus-scope'
 import { PAGE_READINESS, PmApprovals, PmCaption, PmCaptionProvider, PmIcon, TIMED_CAPTIONS, useAudienceControl, useService, PLAYBACK_CONTROL, presmiumService } from '@lincyaw/host'
 import { CAPTIONS_PARAM, notifyEmbedder, stepCaptionsVisible } from '@lincyaw/kernel'
 import { useEffect, useRef, useState } from 'react'
+import type { MouseEvent } from 'react'
 import { useStore } from '@lincyaw/host'
 import { h } from '../element.ts'
 import { viewerMessages } from '../viewer-messages.ts'
@@ -32,7 +33,7 @@ function pageLink(viewer: Viewer) {
 
 export function PresentView() {
     const viewer = useViewer()
-    const { section, step } = useCurrentSection(viewer, 'present')
+    const { section, step, position, frame } = useCurrentSection(viewer, capturing)
     const root = useRef<HTMLDivElement>(null)
     const bar = useRef<HTMLDivElement>(null)
     const [captionContainer, setCaptionContainer] = useState<HTMLDivElement | null>(null)
@@ -66,7 +67,6 @@ export function PresentView() {
     const settings = useCaptionSettings(doc, !capturing && !viewer.options.externalControls && !pending && (hasNarration || timedCaptions))
     // The presenter view shows the same captions control and drives this one.
     useAudienceControl(captionsControl(doc), hasNarration && !timedCaptions && !pending ? { on: captions } : undefined, command => { if (command === 'captions') setCaptions(value => !value) })
-    const position = useStore(viewer.position)
     const pageView = useStore(viewer.pageView)
     const syncFullscreen = () => { setFullscreen(Boolean(document.fullscreenElement)) }
     const enterFullscreen = () => {
@@ -99,6 +99,14 @@ export function PresentView() {
     }, [overview])
     useEffect(() => () => { overviewOpen.set(false); if (ownsFullscreen.current && document.fullscreenElement === document.documentElement) void document.exitFullscreen().catch(() => {}) }, [])
     useEffect(() => { if (overview) root.current?.querySelector<HTMLElement>('.pm-overview__item[aria-current="true"]')?.focus() }, [overview])
+    const advance = (event: MouseEvent<HTMLDivElement>) => {
+      if (pending || overview || settings.open || capturing || viewer.options.externalControls) return
+      if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const target = event.target
+      if (!(target instanceof Element) || !event.currentTarget.contains(target) || window.getSelection()?.isCollapsed === false) return
+      if (target.closest('a, button, input, textarea, select, label, summary, audio, video, [contenteditable="true"], [role="button"], [role="link"], [role="slider"], [role="dialog"], [tabindex]:not([tabindex="-1"])')) return
+      viewer.next()
+    }
     const jump = (id: string) => {
       viewer.go({ section: id, step: 0 })
       closeOverview()
@@ -123,7 +131,7 @@ export function PresentView() {
         'data-step': step,
         'data-pending-confirmation': pending || undefined,
       }, [
-        h('div', { class: 'pm-present__slide', inert: pending ? '' : undefined, 'aria-hidden': pending || undefined }, [
+        h('div', { class: 'pm-present__slide', onClick: advance, inert: pending ? '' : undefined, 'aria-hidden': pending || undefined }, [
           h(SlideFit, { shape, overlay: h('div', {
             className: 'pm-present__captions', style: settings.style,
             hidden: !settings.open && !timedCaptions && (!captions || !captionVisible),
@@ -142,6 +150,7 @@ export function PresentView() {
         !pending && captions && captionVisible && !timedCaptions && narration.some(item => item.text.trim()) ? h(PmCaption, { overlay: true, label: t.present.captions, lines: narration.map(item => item.text).filter(text => text.trim()), lang: doc.meta.lang }) : null,
         h('div', { ref: bar, class: 'pm-present__bar', hidden: viewer.options.externalControls || undefined }, settings.controls,
         h('div', { className: 'pm-present__tools', hidden: settings.open }, [
+          frame && !pending ? h('span', { class: 'pm-present__counter', 'aria-live': 'polite' }, t.present.counter(current.index, sections.length, frame.index, frame.last)) : null,
           button(t.present.prev, () => viewer.prev(), 'chevron-left', 'ArrowLeft', { className: 'pm-present__previous', disabled: pending }),
           button(t.present.next, () => viewer.next(), 'chevron-right', 'ArrowRight', { className: 'pm-present__next', disabled: pending }),
           ...pending ? [] : layers('present', 'bar'),

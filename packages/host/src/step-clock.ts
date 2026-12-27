@@ -3,7 +3,7 @@ import type { Unsubscribe } from '@lincyaw/kernel/contracts'
 import type { Navigation, NavigationPosition, StepClock, StepClockDriver } from './contracts.ts'
 import { useHost, usePrefersReducedMotion } from './host.ts'
 import { createStore, observe, useStore } from './store.ts'
-interface StepChange { slide: number, step: number, at: number, forward: boolean }
+interface StepChange { slide: number, step: number, animationStep: number, at: number, forward: boolean }
 const driver = createStore<StepClockDriver | undefined>(undefined)
 const change = createStore<StepChange | undefined>(undefined)
 const now = createStore(0)
@@ -12,7 +12,10 @@ let frame = 0
 const clockNow = () => typeof performance === 'undefined' ? 0 : performance.now()
 function tick() { frame = 0; now.set(clockNow()); if ([...live].some(running => running())) frame = requestAnimationFrame(tick) }
 function ensureTicking() { if (frame || typeof requestAnimationFrame === 'undefined') return; now.set(clockNow()); frame = requestAnimationFrame(tick) }
-function isForward(to: NavigationPosition, from: StepChange | undefined) { return !from || to.slide > from.slide || (to.slide === from.slide && to.step > from.step) }
+function isForward(to: NavigationPosition, from: StepChange | undefined) {
+  if (!from || to.slide !== from.slide) return !from || to.slide > from.slide
+  return to.step === from.step ? (to.animationStep ?? 0) > from.animationStep : to.step > from.step
+}
 const nextFrame = () => new Promise<void>(done => typeof requestAnimationFrame === 'undefined' ? setTimeout(done, 0) : requestAnimationFrame(() => done()))
 function handOff(elapsed: number) { const at = change.getSnapshot(); if (at) change.set({ ...at, at: clockNow() - elapsed, forward: true }); ensureTicking() }
 export function createStepClock(navigation: Navigation): { clock: StepClock, stop: Unsubscribe } {
@@ -22,7 +25,13 @@ export function createStepClock(navigation: Navigation): { clock: StepClock, sto
   let stopped = false
   const matches = (slide: number | undefined, slides?: readonly number[]) => slide === undefined || slides === undefined || slides.includes(slide)
   const rethrow = (slides?: readonly number[]) => { for (const [slide, error] of failures) if (matches(slide, slides)) { failures.delete(slide); throw error } }
-  const stop = observe(navigation.position, position => { const before = change.getSnapshot(); if (before && before.slide === position.slide && before.step === position.step) return; change.set({ slide: position.slide, step: position.step, at: clockNow(), forward: isForward(position, before) }); ensureTicking() }, true)
+  const stop = observe(navigation.position, position => {
+    const before = change.getSnapshot()
+    const { slide, step, animationStep = 0 } = position
+    if (before && before.slide === slide && before.step === step && before.animationStep === animationStep) return
+    change.set({ slide, step, animationStep, at: clockNow(), forward: isForward(position, before) })
+    ensureTicking()
+  }, true)
   let unfollow: Unsubscribe | undefined
   // A driver that comes while an exclusive one holds the clock waits for it, the latest one only.
   let waiting: StepClockDriver | undefined
@@ -77,9 +86,12 @@ export function useStepTime(options: StepTimeOptions = {}): number {
   return time
 }
 const unobserved = () => () => {}
-/** While the driver of the clock paces the steps it plays (a narrated lecture), the length it gives a step: `StepClockDriver.stepLength`. */
-export function useDrivenStepLength(): StepClockDriver['stepLength'] {
+/** A paused player can release the clock to manual navigation while remaining mounted. */
+export function useStepDriver(): StepClockDriver | undefined {
   const player = useStore(driver)
   const playing = () => player?.elapsed.getSnapshot() !== undefined
-  return useSyncExternalStore(player?.elapsed.subscribe ?? unobserved, playing, playing) ? player?.stepLength : undefined
+  return useSyncExternalStore(player?.elapsed.subscribe ?? unobserved, playing, playing) ? player : undefined
+}
+export function useDrivenStepLength(): StepClockDriver['stepLength'] {
+  return useStepDriver()?.stepLength
 }

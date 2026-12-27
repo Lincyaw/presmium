@@ -266,7 +266,7 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
         setWorkspace('reading')
       }, true)} onPresent={() => void compilePresentation(() => {
         workbench.setMode('viewing')
-        workbench.setWebView('present')
+        workbench.startPresentation()
         setWorkspace('presentation')
       })} onNavigation={() => isRail(aside) ? setAside(null) : openAside('outline')} onAside={next => next === 'export' ? setExporting(true) : openAside(next)} />
   return (
@@ -278,7 +278,7 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
         <span className="pmw-spacer" />
         <PmToolbarButton asChild><PmIconButton small icon="edit" label={t.editDocument} disabled={changingView} onClick={() => void exitPresent()} /></PmToolbarButton>
         <PmToolbarButton asChild><PmIconButton small icon="refresh" label={t.reloadPreview} loading={changingView} onClick={() => void compilePresentation(() => workbench.reloadPreview(), true)} /></PmToolbarButton>
-        <PmToolbarButton asChild><PmIconButton small icon="slides" label={t.present} disabled={changingView} onClick={() => void compilePresentation(() => { workbench.setWebView('present'); setWorkspace('presentation') })} /></PmToolbarButton>
+        <PmToolbarButton asChild><PmIconButton small icon="slides" label={t.present} disabled={changingView} onClick={() => void compilePresentation(() => { workbench.startPresentation(); setWorkspace('presentation') })} /></PmToolbarButton>
         {actions}
       </PmToolbar>}
       {!producing && !presenting && !reading && (actionHost ? createPortal(toolbar, actionHost) : toolbar)}
