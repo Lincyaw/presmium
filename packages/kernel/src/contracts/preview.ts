@@ -173,7 +173,7 @@ const eventMessage = (value: unknown): value is PreviewEventMessage => isRecord(
   || value.type === 'event' && bounded(value.event, 40) && (typeof value.data === 'string' && value.data.length <= (2 << 20)))
 
 export type PreviewCommand =
-  | { type: 'presentation-confirmed', revision: string }
+  | { type: 'presentation-confirmed', revision: string, windowFullscreen?: boolean }
   | { type: 'events-ready', connection: string }
   | { type: 'events-message', connection: string, id: string, message: PreviewEventMessage }
   | { type: 'production-playback', request: number, control: ProductionPlaybackCommand }
@@ -210,7 +210,7 @@ const PREVIEW_SHORTCUTS: readonly string[] = ['undo', 'redo', 'dismiss', 'save',
 export type PreviewReport =
   | { type: 'events-subscribe', connection: string, id: string, target: PreviewEventTarget }
   | { type: 'events-unsubscribe', connection: string, id: string }
-  | { type: 'presentation-action', action: 'refresh' | 'exit' }
+  | { type: 'presentation-action', action: 'refresh' | 'exit' | 'fullscreen' }
   | { type: 'production-playback-state', state: ProductionPlaybackState }
   | { type: 'production-playback-result', request: number, binding: ProductionBinding, state?: ProductionPlaybackState, error?: string }
   | { type: 'document-history-state', section?: string, undo: boolean, redo: boolean }
@@ -359,7 +359,7 @@ export function toPreviewCommand(data: unknown, nonce: string): PreviewCommand |
   if (!isPreviewEnvelope(data, nonce) || data.version !== PREVIEW_PROTOCOL) return undefined
   const m = data as Record<string, unknown>
   switch (m.type) {
-    case 'presentation-confirmed': return productionId(m.revision) ? { type: 'presentation-confirmed', revision: m.revision } : undefined
+    case 'presentation-confirmed': return productionId(m.revision) ? { type: 'presentation-confirmed', revision: m.revision, ...typeof m.windowFullscreen === 'boolean' ? { windowFullscreen: m.windowFullscreen } : {} } : undefined
     case 'events-ready': return productionId(m.connection) ? { type: 'events-ready', connection: m.connection } : undefined
     case 'events-message': return productionId(m.connection) && productionId(m.id) && eventMessage(m.message) ? { type: 'events-message', connection: m.connection, id: m.id, message: m.message } : undefined
     case 'production-playback': return request(m.request) && productionCommand(m.control) ? { type: 'production-playback', request: m.request, control: m.control } : undefined
@@ -396,7 +396,7 @@ export function toPreviewReport(data: unknown, nonce: string): PreviewReport | u
   switch (m.type) {
     case 'events-subscribe': return productionId(m.connection) && productionId(m.id) && isPreviewEventTarget(m.target) ? { type: 'events-subscribe', connection: m.connection, id: m.id, target: m.target } : undefined
     case 'events-unsubscribe': return productionId(m.connection) && productionId(m.id) ? { type: 'events-unsubscribe', connection: m.connection, id: m.id } : undefined
-    case 'presentation-action': return m.action === 'refresh' || m.action === 'exit' ? { type: 'presentation-action', action: m.action } : undefined
+    case 'presentation-action': return m.action === 'refresh' || m.action === 'exit' || m.action === 'fullscreen' ? { type: 'presentation-action', action: m.action } : undefined
     case 'production-playback-state': return productionState(m.state) ? { type: 'production-playback-state', state: m.state } : undefined
     case 'production-playback-result': return request(m.request) && productionBinding(m.binding) && optional(m.state, productionState) && optional(m.error, text)
       ? { type: 'production-playback-result', request: m.request, binding: m.binding, ...m.state ? { state: m.state as ProductionPlaybackState } : {}, ...m.error !== undefined ? { error: m.error as string } : {} } : undefined

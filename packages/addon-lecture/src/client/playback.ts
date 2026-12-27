@@ -63,7 +63,7 @@ export function useLecturePlayback() {
   const releaseClock = useRef<() => void>(() => {})
   const releaseProduction = useRef<() => void>(() => {})
   const clear = () => { releaseProduction.current(); releaseProduction.current = () => {}; current.current?.dispose(); current.current = undefined; releaseClock.current(); releaseClock.current = () => {} }
-  const start = async (track: LectureTrack, source: LectureSource, ops: Operations, load: number, at = 0, plan?: ProductionPlan, signal?: AbortSignal, origin?: { section: string, step: number }) => {
+  const start = async (track: LectureTrack, source: LectureSource, ops: Operations, load: number, at = 0, plan?: ProductionPlan, signal?: AbortSignal, origin?: { section: string, step: number, animationStep?: number }) => {
     const clock = await createClock(track, source, signal)
     if (load !== generation.current || signal?.aborted) { clock.dispose(); signal?.throwIfAborted(); return }
     clear()
@@ -83,10 +83,10 @@ export function useLecturePlayback() {
     }
     const next = new LecturePlayer(track, doc, ops, clock, playback, Boolean(plan), preparePicture)
     current.current = next
-    releaseClock.current = stepClock?.drive({ elapsed: next.stepTime, recording: exporting, stepLength: next.stepLength }) ?? (() => {})
+    releaseClock.current = stepClock?.drive({ elapsed: next.animationTime, animationSteps: track.id === SCRIPT_TRACK, recording: exporting, stepLength: next.stepLength }) ?? (() => {})
     const seek = () => {
       const stop = origin && startingStop(track.id, next.events, doc.sections.map(section => section.id), origin)
-      if (stop && next.seekStep(stop.section, stop.step)) return
+      if (stop && next.seekStep(stop.section, stop.step, stop.section === origin?.section && stop.step === origin.step ? origin.animationStep : undefined)) return
       if (origin && plan) { clear(); throw new Error('production-binding-stale') }
       next.seek(at)
     }

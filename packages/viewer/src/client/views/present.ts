@@ -40,7 +40,14 @@ export function PresentView() {
     const { shape } = useSlides()
     useOverlayBar(bar)
     const ownsFullscreen = useRef(false)
-    const [fullscreen, setFullscreen] = useState(false)
+    const [pageFullscreen, setFullscreen] = useState(false)
+    const windowFullscreen = useStore(viewer.options.windowFullscreen)
+    const fullscreen = windowFullscreen ?? pageFullscreen
+    useEffect(() => {
+      if (windowFullscreen === undefined) return
+      const frame = requestAnimationFrame(() => root.current?.focus({ preventScroll: true }))
+      return () => cancelAnimationFrame(frame)
+    }, [windowFullscreen])
     const [captions, setCaptions] = useState(() => typeof location === 'undefined' || new URLSearchParams(location.search).get(CAPTIONS_PARAM) !== 'off')
     const timedCaptionService = useService(TIMED_CAPTIONS)
     const timedCaptions = useStore(timedCaptionService?.active, false)
@@ -70,6 +77,7 @@ export function PresentView() {
     const pageView = useStore(viewer.pageView)
     const syncFullscreen = () => { setFullscreen(Boolean(document.fullscreenElement)) }
     const enterFullscreen = () => {
+      if (windowFullscreen !== undefined) return viewer.options.toggleWindowFullscreen?.()
       if (document.fullscreenElement) return void document.exitFullscreen().catch(() => {})
       void document.documentElement.requestFullscreen().then(() => {
         if (!root.current) return document.exitFullscreen()
@@ -80,7 +88,10 @@ export function PresentView() {
       overviewOpen.set(false)
       root.current?.focus()
     }
-    useActions(viewer, 'present', [{ id: 'fullscreen', keys: ['F'], run: enterFullscreen }])
+    useActions(viewer, 'present', [
+      { id: 'fullscreen', keys: ['F'], run: enterFullscreen },
+      { id: 'exit-fullscreen', keys: ['Escape'], run: () => windowFullscreen ? enterFullscreen() : false },
+    ])
     const onOverviewKey = (event: KeyboardEvent) => {
       if (pending || !overview || event.key === 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return
       event.stopImmediatePropagation()
@@ -150,7 +161,7 @@ export function PresentView() {
         !pending && captions && captionVisible && !timedCaptions && narration.some(item => item.text.trim()) ? h(PmCaption, { overlay: true, label: t.present.captions, lines: narration.map(item => item.text).filter(text => text.trim()), lang: doc.meta.lang }) : null,
         h('div', { ref: bar, class: 'pm-present__bar', hidden: viewer.options.externalControls || undefined }, settings.controls,
         h('div', { className: 'pm-present__tools', hidden: settings.open }, [
-          frame && !pending ? h('span', { class: 'pm-present__counter', 'aria-live': 'polite' }, t.present.counter(current.index, sections.length, frame.index, frame.last)) : null,
+          frame && !pending ? h('span', { class: 'pm-present__counter', 'aria-live': 'polite' }, t.present.counter(current.index, sections.length)) : null,
           button(t.present.prev, () => viewer.prev(), 'chevron-left', 'ArrowLeft', { className: 'pm-present__previous', disabled: pending }),
           button(t.present.next, () => viewer.next(), 'chevron-right', 'ArrowRight', { className: 'pm-present__next', disabled: pending }),
           ...pending ? [] : layers('present', 'bar'),

@@ -7,7 +7,7 @@ mod updates;
 mod chrome;
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use serde::Serialize;
@@ -28,6 +28,7 @@ struct Desktop {
     /// Which start the running Studio came from, so an old one ending does not disturb a newer one.
     generation: AtomicU64,
     current: AtomicU64,
+    focus_after_fullscreen: AtomicBool,
     /// The launcher page's address, to return to it from Studio.
     launcher: Mutex<Option<Url>>,
     /// Startup is owned by the app, even if the launcher's first paint is still pending.
@@ -428,7 +429,7 @@ fn main() {
         .manage(Desktop::default())
         .manage(updates::Updates::default())
         .invoke_handler(tauri::generate_handler![launcher_state, forget_workspace, choose_workspace, open_workspace, show_details,
-            chrome::desktop_state, chrome::activate_app_update, chrome::drag_window, chrome::toggle_window])
+            chrome::desktop_state, chrome::activate_app_update, chrome::drag_window, chrome::toggle_window, chrome::set_presentation_fullscreen])
         .menu(|app| menu(app))
         .on_menu_event(|app, event| {
             if event.id() == updates::CHECK_UPDATES { updates::check(app.clone(), true); }

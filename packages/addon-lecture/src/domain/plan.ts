@@ -1,4 +1,4 @@
-import { irBlocks, parseDuration } from '@lincyaw/kernel'
+import { irBlocks, pageBuilds, parseDuration } from '@lincyaw/kernel'
 import type { CodeNode, IRBlock, IRDocument, IRSection, RecordedRun, SourcePos, SpeechVoice, TimeRange, VoiceTarget, WordSpan } from '@lincyaw/kernel'
 import { narrationVoice } from './config.ts'
 import { blockKey, codeLineCount, lastNamedLine } from './drift.ts'
@@ -245,10 +245,12 @@ export interface PlannedAnimation { blockId: string, step: number, durationMs?: 
 /** Changes that start an animation; static built-ins do not invent an animation duration. */
 export function plannedAnimations(section: IRSection): PlannedAnimation[] {
   const animations: PlannedAnimation[] = []
+  const builds = pageBuilds(section)
   for (const block of irBlocks(section.blocks)) {
     if (block.node.type !== 'component' || !isShown(block) || !block.node.durations && !(block.node.plugin === 'presmium.motion' && block.node.name === 'PmScene')) continue
     const duration = (step: number, local: number) => {
-      const ms = block.node.type === 'component' ? block.node.durations?.[local] : undefined
+      const build = builds[step]
+      const ms = build?.ranges.has(block) ? build.durationMs : block.node.type === 'component' ? block.node.durations?.[local] : undefined
       animations.push({ blockId: block.id, step, ...typeof ms === 'number' && Number.isFinite(ms) && ms >= 0 ? { durationMs: ms } : {},
         ...block.node.type === 'component' && block.node.plugin === 'presmium.motion' && block.node.name === 'PmScene' ? { voicePaced: true as const } : {} })
     }

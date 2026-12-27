@@ -124,7 +124,11 @@ export function createPageApp(input: PageAppInput): PageApp {
     renderer: 'web',
     embedded,
     externalControls: embedded && typeof location !== 'undefined' && new URL(location.href).searchParams.get(PREVIEW_KEYS_PARAM) === 'playback',
-    ...presenting ? { confirmedRevision: createStore<string | undefined>(undefined) } : {},
+    ...presenting ? {
+      confirmedRevision: createStore<string | undefined>(undefined),
+      windowFullscreen: createStore<boolean | undefined>(undefined),
+      toggleWindowFullscreen: () => reportPreview({ type: 'presentation-action', action: 'fullscreen' }),
+    } : {},
     ...embedded && !config.block ? { refreshPresentation: () => reportPreview({ type: 'presentation-action', action: 'refresh' }), exitPresentation: () => reportPreview({ type: 'presentation-action', action: 'exit' }) } : {},
     documentIdentity: JSON.stringify([config.base, config.document]),
     editingActive: createStore(true),

@@ -21,7 +21,7 @@ export interface PreviewTarget {
 }
 
 /** The state of the selected preview's iframe. */
-export type PresentationAction = Extract<PreviewReport, { type: 'presentation-action' }>['action']
+export type PresentationAction = Exclude<Extract<PreviewReport, { type: 'presentation-action' }>['action'], 'fullscreen'>
 
 export interface PreviewFrameStatus {
   ready: boolean
@@ -55,8 +55,35 @@ interface Entry {
 export function createPreviewPool(container: HTMLElement, workbench: Workbench, onStatus: (status: PreviewFrameStatus) => void, switchDocument: (document: string) => void, presentationAction?: (action: PresentationAction) => void) {
   const entries = new Map<string, Entry>()
   let confirmedRevision: string | undefined
+  const desktop = window.presmiumDesktop
+  const setFullscreen = desktop?.setPresentationFullscreen
+  let windowFullscreen = setFullscreen && desktop?.getSnapshot().fullscreen
+  let ownsFullscreen = false
   const confirm = (entry: Entry) => {
-    if (entry.target.presentation && selected(entry) && confirmedRevision && entry.irRevision === confirmedRevision && entry.connection.capabilities.includes('presentation-confirmed')) entry.connection.send({ type: 'presentation-confirmed', revision: confirmedRevision })
+    if (!entry.target.presentation || !selected(entry) || !confirmedRevision || entry.irRevision !== confirmedRevision || !entry.connection.capabilities.includes('presentation-confirmed')) return
+    entry.connection.send({ type: 'presentation-confirmed', revision: confirmedRevision, windowFullscreen })
+  }
+  const unwatch = setFullscreen && desktop?.subscribe(() => {
+    const fullscreen = desktop.getSnapshot().fullscreen
+    if (windowFullscreen === fullscreen) return
+    windowFullscreen = fullscreen
+    if (!fullscreen) ownsFullscreen = false
+    for (const entry of entries.values()) {
+      if (!entry.active || !entry.target.presentation || !selected(entry)) continue
+      confirm(entry)
+      // macOS can leave keyboard focus on the window after its fullscreen transition.
+      requestAnimationFrame(() => {
+        if (selected(entry) && entry.active && !entry.frame.hidden) entry.frame.focus({ preventScroll: true })
+      })
+    }
+  })
+  const fullscreen = (value: boolean) => {
+    if (!setFullscreen) return
+    ownsFullscreen = value
+    void setFullscreen(value).catch(error => {
+      ownsFullscreen = false
+      console.warn('[presmium] window fullscreen unavailable', error)
+    })
   }
   let desired: PreviewTarget | undefined
   let signature = ''
@@ -210,7 +237,11 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
   const handleReport = (entry: Entry, report: PreviewReport) => {
     if (entries.get(entry.key) !== entry) return
     if (report.type === 'presentation-action') {
-      if (entry.active && selected(entry)) presentationAction?.(report.action)
+      if (!entry.active || !selected(entry)) return
+      if (report.action !== 'fullscreen') return presentationAction?.(report.action)
+      if (!entry.target.presentation || entry.frame.hidden || !confirmedRevision || entry.irRevision !== confirmedRevision) return
+      // Escape can close the presentation's own fullscreen after transient activation expires.
+      if (windowFullscreen && ownsFullscreen || navigator.userActivation?.isActive) fullscreen(!windowFullscreen)
       return
     }
     if (report.type === 'activity') return handleActivity(entry, report)
@@ -272,6 +303,7 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
       const address = target?.address ?? (known ? known.target.address : undefined)
       const next = target ? JSON.stringify([key, address, target.reload]) : ''
       const reload = target !== undefined && Boolean(known && target.reload !== known.target.reload)
+      if (ownsFullscreen && !target?.presentation) fullscreen(false)
       desired = target
       if (signature === next) return
       signature = next
@@ -317,6 +349,8 @@ export function createPreviewPool(container: HTMLElement, workbench: Workbench, 
     },
     dispose() {
       disposed = true
+      unwatch?.()
+      if (ownsFullscreen) fullscreen(false)
       generation++
       for (const entry of [...entries.values()]) destroy(entry)
     },

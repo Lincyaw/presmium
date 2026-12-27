@@ -54,6 +54,49 @@ export function blockStepState(block: IRBlock, step: number): NonNullable<IRBloc
   return states[index]
 }
 
+// A single authored picture can select the last state of a whole animation.
+// Keep its source step (notes, timing and editing) and walk only the unseen states.
+interface Build {
+  durations: number[]
+  durationMs: number
+  last: number
+  offset: number
+  ranges: Map<IRBlock, { first: number, last: number }>
+}
+const builds = new WeakMap<IRSection, Build[]>()
+
+export function pageBuilds(section: IRSection): Build[] {
+  const known = builds.get(section)
+  if (known) return known
+  let offset = 0
+  const result = Array.from({ length: section.steps + 1 }, (_, step) => {
+    const ranges: Build['ranges'] = new Map()
+    const durations: number[] = []
+    function visit(block: IRBlock, wasVisible: boolean) {
+      const { node, stepStates } = block
+      if (block.role !== 'visual' || node.type !== 'component' || !blockVisible(block, step)) return
+      const continued = wasVisible && blockVisible(block, step - 1)
+      node.children?.forEach(child => visit(child, continued))
+      const current = stepStates?.[step]
+      if (!current || !node.durations || node.durations.length < 2) return
+      const end = section.steps === 0 && current.state === undefined ? node.durations.length - 1 : current.localStep
+      const first = continued ? (stepStates[step - 1]?.localStep ?? -1) + 1 : 0
+      if (first >= end) return
+      ranges.set(block, { first, last: end })
+      for (let i = first; i <= end; i++) {
+        durations[i - first] = Math.max(durations[i - first] ?? 0, node.durations[i] ?? 0)
+      }
+    }
+    section.blocks.forEach(block => visit(block, step > 0))
+    const last = Math.max(0, durations.length - 1)
+    const build = { last, offset, ranges, durations, durationMs: durations.reduce((sum, ms) => sum + ms, 0) }
+    offset += last + 1
+    return build
+  })
+  builds.set(section, result)
+  return result
+}
+
 export function narrationAt(section: IRSection, step: number): IRBlock[] {
   return section.blocks.filter(block => block.role === 'narration' && block.at === step)
 }

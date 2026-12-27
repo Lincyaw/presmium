@@ -1015,7 +1015,7 @@ export function connectPreviewFrame(page: PreviewPage): PreviewFrame | undefined
     try {
       switch (command.type) {
         case 'presentation-confirmed':
-          if (isLive(state) && command.revision === page.revision()) page.confirmPresentation?.(command.revision)
+          if (isLive(state) && command.revision === page.revision()) page.confirmPresentation?.(command.revision, command.windowFullscreen)
           return
         case 'events-ready': case 'events-message': return page.events?.receive(command)
         case 'production-playback': return productionControl(command)

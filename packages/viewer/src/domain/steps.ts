@@ -1,4 +1,4 @@
-import { blockVisible } from '@lincyaw/kernel'
+import { pageBuilds } from '@lincyaw/kernel'
 import type { IRBlock, IRDocument, IRSection } from '@lincyaw/kernel'
 
 export const FINAL_STEP = Number.POSITIVE_INFINITY
@@ -6,7 +6,7 @@ export const FINAL_STEP = Number.POSITIVE_INFINITY
 export interface Position {
   section: string
   step: number
-  /** Zero-based stop within this authored step during manual presentation. */
+  /** Zero-based stop within this authored step during presentation or replay. */
   animationStep?: number
   boundary?: 'start' | 'end'
 }
@@ -19,45 +19,7 @@ export function stepAtLine(markers: readonly { step: number, top: number }[], li
   return markers.reduce((step, marker) => (marker.top <= line ? Math.max(step, marker.step) : step), 0)
 }
 
-// A single authored picture can select the last state of a whole animation.
-// Keep its source step (notes, timing and editing) and walk only the unseen states.
-interface Build {
-  last: number
-  offset: number
-  ranges: Map<IRBlock, { first: number, last: number }>
-}
-const builds = new WeakMap<IRSection, Build[]>()
-
-function pageBuilds(section: IRSection): Build[] {
-  const known = builds.get(section)
-  if (known) return known
-  let offset = 0
-  const result = Array.from({ length: section.steps + 1 }, (_, step) => {
-    const ranges: Build['ranges'] = new Map()
-    let last = 0
-    function visit(block: IRBlock, wasVisible: boolean) {
-      const { node, stepStates } = block
-      if (block.role !== 'visual' || node.type !== 'component' || !blockVisible(block, step)) return
-      const continued = wasVisible && blockVisible(block, step - 1)
-      node.children?.forEach(child => visit(child, continued))
-      const current = stepStates?.[step]
-      if (!current || !node.durations || node.durations.length < 2) return
-      const end = section.steps === 0 && current.state === undefined ? node.durations.length - 1 : current.localStep
-      const first = continued ? (stepStates[step - 1]?.localStep ?? -1) + 1 : 0
-      if (first >= end) return
-      ranges.set(block, { first, last: end })
-      last = Math.max(last, end - first)
-    }
-    section.blocks.forEach(block => visit(block, step > 0))
-    const build = { last, offset, ranges }
-    offset += last + 1
-    return build
-  })
-  builds.set(section, result)
-  return result
-}
-
-/** Resolve the manual stop without changing the authored section, step IDs or playback timeline. */
+/** Resolve a presentation stop without changing the saved section or its step IDs. */
 export function presentationFrame(section: IRSection, position: Position) {
   const sequence = pageBuilds(section)
   const { step, animationStep = 0 } = position

@@ -1,6 +1,6 @@
 import type { Locale } from '@lincyaw/kernel/contracts'
 
-const zhStep = (step: number, steps: number) => `第 ${step + 1} 步，共 ${steps + 1} 步`
+const pageCounter = (index: number, total: number) => `${index} / ${total}`
 
 const zh = {
   contentRoles: { visual: '上屏内容', narration: '讲稿 · 字幕', reading: '仅供阅读' },
@@ -18,7 +18,7 @@ const zh = {
     captionDone: '完成字幕调整',
     noCaptions: '本步没有讲稿',
     step: (step: number) => `第 ${step} 步`,
-    counter: (index: number, total: number, step: number, steps: number) => `${index} / ${total}${steps > 0 ? ` · ${zhStep(step, steps)}` : ''}`,
+    counter: pageCounter,
     prev: '上一步',
     next: '下一步',
     overview: '总览',
@@ -30,7 +30,7 @@ const zh = {
     crowded: (page: number, percent: number, scrolls: boolean) => `第 ${page} 页内容过多，放映时文字会缩小到 ${percent}%${scrolls ? '，放不下的内容要滚动才能看到' : ''}。建议拆分成几页。`,
   },
   presenter: {
-    step: (step: number, steps: number) => (steps > 0 ? zhStep(step, steps) : ''),
+    step: (step: number, steps: number) => (steps > 0 ? `第 ${step + 1} 步，共 ${steps + 1} 步` : ''),
     timer: '计时',
     restart: '重新计时',
     notes: '讲稿',
@@ -93,7 +93,7 @@ const en: Messages = {
     captionDone: 'Done Adjusting Captions',
     noCaptions: 'No script for this step',
     step: step => `Step ${step}`,
-    counter: (index, total, step, steps) => `${index} / ${total}${steps > 0 ? ` · step ${step + 1} of ${steps + 1}` : ''}`,
+    counter: pageCounter,
     prev: 'Previous',
     next: 'Next',
     overview: 'Overview',

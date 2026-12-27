@@ -43,7 +43,7 @@ export interface SyncTransports {
 export const SYNC_TRANSPORTS = defineService<SyncTransports>('presmium.syncTransports')
 
 export interface NavigationPosition extends Cursor {
-  /** Local stop within the current authored step, only for manual slides. */
+  /** Local animation stop within the current authored step. */
   animationStep?: number
   /** Transient seek intent; authoring steps and Production retain no duplicate timing. */
   boundary?: 'start' | 'end'
@@ -165,6 +165,8 @@ export const PAGE_READINESS = defineService<PageReadiness>('presmium.pageReadine
 export interface StepClockDriver {
   readonly elapsed: Store<number | undefined>
   readonly recording?: boolean
+  /** The driver advances the animation stops inside each authored step. */
+  readonly animationSteps?: boolean
   /** Holds the clock until it is released (a capture of the page): other drivers wait until then. */
   readonly exclusive?: boolean
   /**

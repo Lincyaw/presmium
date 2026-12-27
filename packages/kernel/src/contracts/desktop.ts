@@ -16,6 +16,7 @@ export interface DesktopHost {
   getSnapshot(): DesktopState
   subscribe(changed: () => void): () => void
   activateUpdate(): Promise<void>
+  setPresentationFullscreen?(fullscreen: boolean): Promise<void>
 }
 
 declare global {

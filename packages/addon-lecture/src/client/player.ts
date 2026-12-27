@@ -1,7 +1,7 @@
 import type { Operations, PlaybackControl, PlaybackLease } from '@lincyaw/host'
 import type { IRDocument } from '@lincyaw/kernel'
 import { createStore } from '@lincyaw/host'
-import { eventDrift, lastIndexAt, SCRIPT_TRACK, timedEvents, trackDuration, voicedLengths } from '../domain/index.ts'
+import { animationTimings, eventDrift, lastIndexAt, SCRIPT_TRACK, timedEvents, trackDuration, voicedLengths } from '../domain/index.ts'
 import type { LectureTrack, TimedEvent } from '../domain/index.ts'
 import type { TrackClock } from './clock.ts'
 
@@ -9,6 +9,10 @@ export class LecturePlayer {
   readonly time = createStore(0)
   /** Elapsed lecture time within this step. Manual navigation leaves the animation clock running independently. */
   readonly stepTime = createStore<number | undefined>(0)
+  /** The scene clock restarts at each local stop. Production and captions retain the authored step time. */
+  readonly animationTime = createStore<number | undefined>(0)
+  private readonly timings?: ReturnType<typeof animationTimings>
+  private animationStep = 0
   readonly trying = createStore(false)
   readonly waitingFor = createStore<string | undefined>(undefined)
   readonly preparing = createStore(false)
@@ -65,13 +69,17 @@ export class LecturePlayer {
     this.duration = Math.max(trackDuration(track), this.events.at(-1)?.t ?? 0)
     if (track.id === SCRIPT_TRACK) {
       const lengths = voicedLengths(this.events, track.utterances, this.duration)
+      this.timings = animationTimings(doc, this.events, lengths, this.duration)
       const sections = new Map(doc.sections.map(section => [section.index, section.id]))
-      this.stepLength = (slide, step) => { const id = sections.get(slide); return id === undefined ? undefined : lengths.get(`${id}\u0000${step}`) }
+      this.stepLength = (slide, step) => {
+        const key = `${sections.get(slide)}\u0000${step}`
+        return this.timings?.has(key) ? undefined : lengths.get(key)
+      }
     }
     this.unsubscribe = operations.subscribe(operation => {
       if (operation.type === 'go' && typeof operation.data.section === 'string') {
         const step = Number(operation.data.step ?? 0)
-        if (this.seekStep(operation.data.section, step)) return
+        if (this.seekStep(operation.data.section, step, Number(operation.data.animationStep ?? 0))) return
       }
       this.tryIt()
     })
@@ -161,16 +169,17 @@ export class LecturePlayer {
   }
 
   /** A step is an event boundary, not just a timestamp: zero-length neighbours stay individually selectable. */
-  seekStep(sectionId: string, step: number): boolean {
+  seekStep(sectionId: string, step: number, animationStep = 0): boolean {
     if (this.disposed) return false
     const target = this.events.findIndex(event => event.type === 'go' && event.data.section === sectionId && Number(event.data.step ?? 0) === step)
     if (target < 0) return false
     this.pause()
     this.trying.set(false)
     const event = this.events[target]!
-    this.clock.seek(event.t)
+    const offset = this.timings?.get(`${sectionId}\u0000${step}`)?.starts[animationStep] ?? 0
+    this.clock.seek(event.t + offset)
     this.positionMode.set('step')
-    this.fold(event.t, target)
+    this.fold(event.t + offset, offset ? undefined : target)
     return true
   }
 
@@ -183,6 +192,7 @@ export class LecturePlayer {
     if (this.trying.getSnapshot()) return
     this.trying.set(true)
     this.stepTime.set(undefined)
+    this.animationTime.set(undefined)
   }
 
   back(): void {
@@ -210,13 +220,29 @@ export class LecturePlayer {
 
   private setTime(t: number): void {
     this.time.set(t)
-    this.stepTime.set(this.manual || this.trying.getSnapshot() ? undefined : t - (this.reached[this.applied] ?? 0))
+    const elapsed = this.manual || this.trying.getSnapshot() ? undefined : t - (this.reached[this.applied] ?? 0)
+    this.stepTime.set(elapsed)
+    const cursor = this.cursor.getSnapshot()
+    const timing = cursor && this.timings?.get(`${cursor.sectionId}\u0000${cursor.step}`)
+    if (!cursor || !timing || elapsed === undefined) {
+      this.animationTime.set(elapsed)
+      return
+    }
+    const index = Math.max(0, timing.starts.findLastIndex(start => start <= elapsed))
+    if (index !== this.animationStep) {
+      this.animationStep = index
+      this.operations.replay({ type: 'go', data: { section: cursor.sectionId, step: cursor.step, animationStep: index } })
+    }
+    this.animationTime.set((elapsed - timing.starts[index]!) * timing.rate)
   }
 
   private apply(event: TimedEvent, seeking: boolean): void {
     // Replaying the script's page jump would overwrite the local stop the presenter just selected.
     if (event.type !== 'go' || !this.manual) this.operations.replay({ type: event.type, data: event.data }, seeking)
-    if (event.type === 'go' && typeof event.data.section === 'string') this.cursor.set({ sectionId: event.data.section, step: Number(event.data.step ?? 0) })
+    if (event.type === 'go' && typeof event.data.section === 'string') {
+      this.animationStep = Number(event.data.animationStep ?? 0)
+      this.cursor.set({ sectionId: event.data.section, step: Number(event.data.step ?? 0) })
+    }
   }
 
   advanceTo(t: number): void {

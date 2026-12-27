@@ -20,7 +20,7 @@ export interface PreviewTextHandle {
 export interface PreviewPage {
   renderer: 'web' | 'slides'
   events?: PreviewEvents
-  confirmPresentation?(revision: string): void
+  confirmPresentation?(revision: string, windowFullscreen?: boolean): void
   document: string
   origins: readonly string[]
   revision(): string | undefined

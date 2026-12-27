@@ -18,6 +18,8 @@ async function connect(): Promise<void> {
     subscribe(changed) { listeners.add(changed); return () => { listeners.delete(changed) } },
     activateUpdate: () => invoke('activate_app_update'),
   }
+  // A separate WebKit fullscreen window can stop delivering animation frames on macOS.
+  if (snapshot.platform === 'darwin') host.setPresentationFullscreen = fullscreen => invoke('set_presentation_fullscreen', { fullscreen })
   window.presmiumDesktop = host
   window.addEventListener('presmium-desktop-state', event => {
     snapshot = (event as CustomEvent<DesktopState>).detail

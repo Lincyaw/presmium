@@ -34,7 +34,13 @@ export function connectWebPreviewFrame(page: WebPreviewPage, options: WebPreview
   const frame: PreviewFrame | undefined = connectPreviewFrame({
     renderer: options.renderer ?? 'web',
     events,
-    ...viewer.options.confirmedRevision ? { confirmPresentation: (revision: string) => { viewer.options.confirmedRevision!.set(revision); frame?.moved() } } : {},
+    ...viewer.options.confirmedRevision ? {
+      confirmPresentation(revision: string, windowFullscreen?: boolean) {
+        viewer.options.windowFullscreen?.set(windowFullscreen)
+        viewer.options.confirmedRevision!.set(revision)
+        frame?.moved()
+      },
+    } : {},
     document: options.document,
     origins: options.origins,
     revision,

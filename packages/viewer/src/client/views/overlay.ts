@@ -19,8 +19,8 @@ export function useCurrentSection(viewer: Viewer, capture = false) {
   useStore(viewer.doc)
   const section = viewer.section(position.section)
   const driver = useStepDriver()
-  const manual = !driver && !capture && !viewer.options.externalControls
-  const frame = useMemo(() => manual && section ? presentationFrame(section, position) : undefined, [manual, section, position])
+  const stepped = driver ? driver.animationSteps : !capture && !viewer.options.externalControls
+  const frame = useMemo(() => stepped && section ? presentationFrame(section, position) : undefined, [stepped, section, position])
   return { position, step: position.step, section: frame?.section ?? section, frame }
 }
 export function visuals(section: IRSection, step: number) { return section.blocks.filter(block => block.role === 'visual' && (!block.stepStates?.length || block.stepStates.some(state => state.visible))).map(block => h(BlockView, { key: `${section.id}/${block.id}`, block, section, step })) }

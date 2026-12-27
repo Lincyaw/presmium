@@ -1,3 +1,5 @@
+import { pageBuilds } from '@lincyaw/kernel'
+import type { IRDocument } from '@lincyaw/kernel'
 import type { LectureTrack, Utterance } from './track.ts'
 import { SCRIPT_TRACK } from './track.ts'
 
@@ -171,4 +173,33 @@ export function voicedLengths(events: readonly TimedEvent[], utterances: readonl
     if (voiced > stop.t) lengths.set(key, voiced - stop.t)
   }
   return lengths
+}
+
+/** Distribute a script step's available time across the same stops as manual slides.
+ * Preserve the tween lengths when possible, sharing spare time as rests. */
+export function animationTimings(doc: IRDocument, events: readonly TimedEvent[], lengths: ReadonlyMap<string, number>, end: number) {
+  const sections = new Map(doc.sections.map(section => [section.id, section]))
+  const stops = stepStops(events)
+  const holds = events.filter(event => event.type === 'pause' && event.data.hold === true)
+  const timings = new Map<string, { starts: number[], rate: number }>()
+  for (const [index, stop] of stops.entries()) {
+    const section = sections.get(stop.section)
+    const build = section && pageBuilds(section)[stop.step]
+    if (!build?.last) continue
+    const key = `${stop.section}\u0000${stop.step}`
+    const until = stops[index + 1]?.t ?? end
+    const hold = holds.find(event => event.t >= stop.t && event.t < until)
+    const available = hold ? hold.t - stop.t + Number(hold.data.ms) : until - stop.t
+    const budget = Math.min(until - stop.t, lengths.get(key) ?? available)
+    const scale = build.durationMs ? Math.min(1, budget / build.durationMs) : 1
+    const rest = (budget - build.durationMs * scale) / build.durations.length
+    let at = 0
+    const starts = build.durations.map(ms => {
+      const start = at
+      at += ms * scale + rest
+      return Math.round(start)
+    })
+    timings.set(key, { starts, rate: scale > 0 ? 1 / scale : 1 })
+  }
+  return timings
 }

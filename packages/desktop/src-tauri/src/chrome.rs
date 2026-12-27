@@ -1,4 +1,5 @@
 //! The remote Studio gets only these bounded chrome actions, never launcher/file/process commands.
+use std::sync::atomic::Ordering;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, WebviewWindow};
 
@@ -42,7 +43,12 @@ fn snapshot(app: &AppHandle, window: &WebviewWindow) -> DesktopState {
 pub fn publish(app: &AppHandle) {
     if let Some(window) = super::main_window(app) {
         if authorized(app, &window).is_ok() {
-            if let Ok(json) = serde_json::to_string(&snapshot(app, &window)) {
+            let state = snapshot(app, &window);
+            // AppKit can make the window itself first responder on returning from fullscreen.
+            if !state.fullscreen && app.state::<super::Desktop>().focus_after_fullscreen.swap(false, Ordering::SeqCst) {
+                let _ = window.as_ref().set_focus();
+            }
+            if let Ok(json) = serde_json::to_string(&state) {
                 let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('presmium-desktop-state',{{detail:{json}}}))"));
             }
         }
@@ -66,6 +72,17 @@ pub fn activate_app_update(app: AppHandle, window: WebviewWindow) -> Result<(), 
 pub fn drag_window(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
     authorized(&app, &window)?;
     window.start_dragging().map_err(|_| "desktop-window-unavailable".into())
+}
+
+#[tauri::command]
+pub fn set_presentation_fullscreen(app: AppHandle, window: WebviewWindow, fullscreen: bool) -> Result<(), String> {
+    authorized(&app, &window)?;
+    let desktop = app.state::<super::Desktop>();
+    desktop.focus_after_fullscreen.store(!fullscreen, Ordering::SeqCst);
+    window.set_fullscreen(fullscreen).map_err(|_| {
+        desktop.focus_after_fullscreen.store(false, Ordering::SeqCst);
+        "desktop-window-unavailable".to_string()
+    })
 }
 
 #[tauri::command]
