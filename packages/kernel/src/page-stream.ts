@@ -1,32 +1,21 @@
 import { Validator } from '@cfworker/json-schema'
-import type { ComponentBlock, Definition, DocumentBlock, DocumentDefaults, JsonObject, PresmiumDocument, Section, Step, StepProduction, VisualState } from './contracts/document.ts'
-import { PAGE_INSTRUCTIONS, PAGE_TRANSITION_MS } from './contracts/page-stream.ts'
+import type { ComponentBlock, Definition, DocumentBlock, DocumentDefaults, JsonObject, PresmiumDocument, Section, Step, VisualState } from './contracts/document.ts'
+import { PAGE_INSTRUCTIONS } from './contracts/page-stream.ts'
 import type { DocumentParameterChange } from './contracts/authoring-actions.ts'
 import type { PageInstruction } from './contracts/page-stream.ts'
 import { MOTION_PACKAGE, paperDefinition, paperName, paperScene } from './paper.ts'
 import { componentBinding } from './renderer-components.ts'
 import { resolveBlockStep, stepVisuals } from './steps.ts'
 import { componentSchemas, effectiveComponentParameters, guardParameterMutation, parameterOverrides, patchParameters } from './document-components.ts'
-import { ensureFigureDefinition, isFigureDefinition } from './document-figure.ts'
+import { editableFigureDefinition, ensureFigureDefinition, FIGURE_NODES, isFigureDefinition } from './document-figure.ts'
 import type { FigurePicture } from './document-figure.ts'
-import { DOCUMENT_PAGE_DEFAULT_TIMING, documentIds, documentPageDefaults, followFirstPageTitle } from './document-pages.ts'
+import { documentIds, documentPageDefaults, followFirstPageTitle } from './document-pages.ts'
 import { replaceStepNarrationText } from './document-narrations.ts'
 import { documentBlockSection, documentTextNodes } from './document-places.ts'
 import { validateDocument } from './document.ts'
 import { randomUUID } from './random-uuid.ts'
 
 const batch = new Validator(PAGE_INSTRUCTIONS, '2020-12', false)
-
-/** Only a newly created step may need timing. Respect even zero-valued page and document settings. */
-function setStepTiming(document: PresmiumDocument, step: Step, inherited?: DocumentDefaults) {
-  const { production } = document
-  const defaults = { ...inherited?.production?.defaults, ...production.defaults, ...production.sectionOverrides?.[step.sectionId] }
-  const first = document.sections[step.sectionId]!.stepOrder[0] === step.id
-  const timing: StepProduction = {}
-  if (defaults.minimumHoldMs === undefined) timing.minimumHoldMs = first ? DOCUMENT_PAGE_DEFAULT_TIMING.minimumHoldMs : PAGE_TRANSITION_MS
-  if (defaults.trailingPauseMs === undefined) timing.trailingPauseMs = first ? DOCUMENT_PAGE_DEFAULT_TIMING.trailingPauseMs : PAGE_TRANSITION_MS
-  if (Object.keys(timing).length) production.stepOverrides[step.id] = timing
-}
 
 function validateStream(document: PresmiumDocument) {
   const issue = validateDocument(document).issues.find(value => value.severity === 'error')
@@ -45,7 +34,7 @@ function definitionOf(document: PresmiumDocument, id: string): Definition {
   if (Object.hasOwn(document.definitions, id)) {
     const existing = document.definitions[id]!
     if (name && paperScene(existing) !== id) throw new Error('page-id-collision')
-    return existing
+    return document.definitions[id] = editableFigureDefinition(existing)
   }
   if (name) {
     const plugins = document.metadata.plugins ?? []
@@ -124,29 +113,42 @@ function addStep(document: PresmiumDocument, previous: Step, change: Extract<Pag
     if (change.hide?.includes(key)) throw new Error('stream-visibility')
     target(key).visible = true
   }
-  const { states = {}, parameters = {}, changes = {} } = change
-  for (const blockId of new Set([...Object.keys(states), ...Object.keys(parameters), ...Object.keys(changes)])) {
+  const { states = {}, parameters = {}, changes = {}, edges = {} } = change
+  for (const blockId of new Set([...Object.keys(states), ...Object.keys(parameters), ...Object.keys(changes), ...Object.keys(edges)])) {
     const visual = target(blockId)
     const { block, definition } = instance(document, blockId)
     const update: ComponentUpdate = { op: 'component.update', blockId }
     if (Object.hasOwn(states, blockId)) update.state = states[blockId]
     if (Object.hasOwn(parameters, blockId)) update.parameters = parameters[blockId]
-    if (Object.hasOwn(changes, blockId)) {
+    const nodeChanges = Object.hasOwn(changes, blockId) && changes[blockId]
+    const edgeChanges = Object.hasOwn(edges, blockId) && edges[blockId]
+    if (nodeChanges || edgeChanges) {
       if (!isFigureDefinition(definition)) throw new Error('stream-figure-missing')
-      if (update.parameters?.nodes !== undefined) throw new Error('stream-parameters-invalid')
       const current = resolveBlockStep(block, definition, visual, 0).parameters
-      const nodes = { ...current.nodes as FigurePicture['nodes'] }
-      for (const [id, fields] of Object.entries(changes[blockId]!)) {
-        if (!Object.hasOwn(nodes, id)) throw new Error('stream-node-missing')
-        nodes[id] = { ...nodes[id]!, ...fields }
+      if (nodeChanges) {
+        if (update.parameters?.nodes !== undefined) throw new Error('stream-parameters-invalid')
+        const nodes = { ...current.nodes as FigurePicture['nodes'] }
+        for (const [id, fields] of Object.entries(nodeChanges)) {
+          if (!Object.hasOwn(nodes, id) && FIGURE_NODES.additionalProperties.required.some(key => !Object.hasOwn(fields, key))) throw new Error('stream-node-incomplete')
+          nodes[id] = { ...nodes[id]!, ...fields }
+        }
+        update.parameters = { ...update.parameters, nodes }
       }
-      update.parameters = { ...update.parameters, nodes }
+      if (edgeChanges) {
+        if (update.parameters?.edges !== undefined) throw new Error('stream-parameters-invalid')
+        const links = { ...current.edges as FigurePicture['edges'] }
+        for (const [id, edge] of Object.entries(edgeChanges)) {
+          if (edge) links[id] = edge
+          else if (Object.hasOwn(links, id)) delete links[id]
+          else throw new Error('stream-edge-missing')
+        }
+        update.parameters = { ...update.parameters, edges: links }
+      }
     }
     visuals.set(blockId, changeVisual(block, definition, visual, update))
   }
   document.steps[id] = { id, sectionId: section.id, title, visuals: [...visuals.values()], narrationIds: [] }
   section.stepOrder.push(id)
-  return document.steps[id]
 }
 
 /** A single-frame edit pins the old values on direct inheritors, leaving the rest of the chain intact. */
@@ -238,7 +240,7 @@ function addBlock(document: PresmiumDocument, page: Section, step: Step,
     case 'component': {
       const { block, state } = instantiate(document, instruction.op === 'figure' ? {
         op: 'component', id, definitionId: ensureFigureDefinition(document).id,
-        parameters: { name: id, title: instruction.title, nodes: instruction.nodes, edges: instruction.edges ?? {} },
+        parameters: { name: id, title: instruction.title ?? page.title, nodes: instruction.nodes, edges: instruction.edges ?? {} },
       } : instruction)
       if (!page.children.length && page.layout.type === 'stack' && paperScene(document.definitions[block.definitionId]!)) {
         page.layout = { ...page.layout, renderers: { ...page.layout.renderers, slides: { layout: 'full' } } }
@@ -321,9 +323,10 @@ function emptyStarter(doc: PresmiumDocument): boolean {
     && JSON.stringify(doc.production) === JSON.stringify({ defaults: {}, stepOverrides: { 'intro-step': page.timing }, mediaClips: [] })
 }
 
-/** A batch updates the native document atomically. Only the trusted caller can grant access outside this stream. */
+/** A batch updates the native document atomically. Only the trusted caller can grant access outside this stream.
+ * Playback resolves timing after all batches, with the final step order and inherited settings. */
 export function streamDocumentPages(source: PresmiumDocument, sectionIds: readonly string[], input: unknown,
-  inherited?: DocumentDefaults, scope: 'stream' | 'document' = 'stream') {
+  _inherited?: DocumentDefaults, scope: 'stream' | 'document' = 'stream') {
   if (!batch.validate(input).valid) throw new Error('stream-instruction')
   const operations = structuredClone(input) as PageInstruction[]
   if (operations.every(op => op.op === 'page.select')) throw new Error('stream-instruction')
@@ -395,15 +398,14 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
       const columns = raw.layout === 'columns' ? randomUUID() : undefined
       if (columns) document.blocks[columns] = { id: columns, type: 'container', layout: 'columns', children: [], properties: {} }
       document.sections[id] = { id, title, stepOrder: [first], children: columns ? [columns] : [], layout: { type: raw.layout ?? 'stack' } }
-      const step = document.steps[first] = { id: first, sectionId: id, visuals: columns ? [{ blockId: columns, visible: true }] : [], narrationIds: [] }
-      setStepTiming(document, step, inherited)
+      document.steps[first] = { id: first, sectionId: id, visuals: columns ? [{ blockId: columns, visible: true }] : [], narrationIds: [] }
       target = { section: id, step: first }
       continue
     }
     const current = pageAt(open)
     const page = document.sections[current.id] = { ...current, children: [...current.children], stepOrder: [...current.stepOrder] }
     const step = document.steps[page.stepOrder.at(-1)!]!
-    if (raw.op === 'step') setStepTiming(document, addStep(document, step, raw), inherited)
+    if (raw.op === 'step') addStep(document, step, raw)
     else if (raw.op === 'script') {
       const id = randomUUID()
       document.narrations[id] = { id, content: [{ type: 'text', text: raw.text }] }

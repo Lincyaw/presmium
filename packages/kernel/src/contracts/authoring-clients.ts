@@ -194,7 +194,11 @@ export interface AuthoringClientRequestResult extends AuthoringClientConnection 
   requestId: string
   action: AuthoringClientActionType
   /** Accepted batch. For a confirmed save, sourceCurrent compares that saved revision with disk at read time. */
-  pageStream?: { streamId: string, nextOffset: number, saved: boolean, sourceCurrent?: boolean }
+  pageStream?: {
+    streamId: string, nextOffset: number, saved: boolean, sourceCurrent?: boolean
+    /** Whole saved document, in page order. Only the per-page list can be truncated. */
+    summary?: { pageCount: number, stepCount: number, stepsPerPage: number[], truncated?: true }
+  }
   source: CanonicalSource
   state: AuthoringClientRequestState
   cancellationRequested?: true
@@ -306,6 +310,8 @@ export const PAGE_STREAM_INPUT_SCHEMA = object(pageStream)
 export const EDITOR_DOCUMENT_QUERY = {
   section: { ...integer, minimum: 1, description: 'Page number, starting at 1.' }, sectionId: entity, stepId: entity, blockId: entity, offset: integer,
 } satisfies Record<string, Schema>
+/** The host checks continuation pins before dispatching the browser query. */
+export const EDITOR_DOCUMENT_READ = { ...EDITOR_DOCUMENT_QUERY, revision: integer, connectionId: id }
 export const AUTHORING_CLIENT_ACTION_SCHEMA: Schema = { oneOf: [
   object({ type: { const: 'document.read' }, ...EDITOR_DOCUMENT_QUERY }, ['type']),
   { ...action('pages.stream', pageStream),

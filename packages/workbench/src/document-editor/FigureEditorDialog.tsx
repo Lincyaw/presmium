@@ -1,11 +1,11 @@
 import { useContext, useEffect, useReducer, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { designLength } from '@lincyaw/design'
-import { FIGURE_SHAPES, isRecord, randomUUID } from '@lincyaw/kernel'
+import { editableFigureDefinition, FIGURE_SHAPES, FIGURE_SYMBOLS, isRecord, randomUUID } from '@lincyaw/kernel'
 import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
 import { useContainerLayout } from '../container-layout.ts'
 import {
-  PmBadge, PmButton, PmDialogActionsContext, PmEmpty, PmIconButton, PmModalLayer, PmNotice, PmPanelHeader, PmPopover,
+  PmBadge, PmButton, PmDialogActionsContext, PmEmpty, PmIconButton, PmMenu, PmModalLayer, PmNotice, PmPanelHeader, PmPopover,
   PmSkeleton, PmSplitGroup, PmSplitHandle, PmSplitPanel, PmToolbar, PmToolbarButton, PmTooltip,
 } from '../components.tsx'
 import { useWorkbench, useWorkbenchState } from '../context.tsx'
@@ -81,7 +81,10 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
 
   const { current, revision, status } = session
   const block = source?.content?.blocks[blockId]
-  const shapes = availableShapes(block?.type === 'component' ? source?.content?.definitions[block.definitionId]?.parameterSchema : undefined)
+  const definition = block?.type === 'component' ? source?.content?.definitions[block.definitionId] : undefined
+  const shapes = availableShapes(definition && editableFigureDefinition(definition).parameterSchema)
+  const symbols = FIGURE_SYMBOLS.filter(type => shapes.includes(type))
+  const buttons = symbols.length > 1 ? shapes.filter(type => !symbols.some(symbol => type === symbol)) : shapes
   const stale = status === 'changed' || status !== 'saving' && (revision.version !== source?.version || revision.fingerprint !== source.fingerprint)
   const disabled = stale || readOnly || closing || status === 'failure'
   const edit: ChangeFigure = update => { if (!disabled) session.edit(update) }
@@ -100,7 +103,8 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   }
   const add = (type: FigureNode['type'], original?: FigureNode) => {
     const id = randomUUID()
-    const item = original ?? { type, label: t.shapes[type], x: 480, y: 216, width: type === 'actor' ? 110 : 176, height: type === 'actor' ? 120 : type === 'text' ? 56 : 96 }
+    const upright = type === 'actor' || type === 'person' || type === 'seat'
+    const item = original ?? { type, label: t.shapes[type], x: 480, y: 216, width: upright ? 110 : 176, height: upright ? 120 : type === 'text' ? 56 : 96 }
     edit(value => withNodeAdded(value, id, placeNode(value.nodes, item, Boolean(original))))
     setConnecting(false)
     setSelection({ kind: 'node', id })
@@ -195,9 +199,12 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
                 </PmPopover>}
                 {layout.roomy && <><PmToolbarButton asChild><PmIconButton icon="select" label={t.select} aria-pressed={!connecting} disabled={locked} onClick={() => setConnecting(false)} /></PmToolbarButton>
                   <span className="pm-ui-toolbar__separator" aria-hidden="true" /></>}
-                {shapes.map(type => <PmToolbarButton asChild key={type}>
+                {buttons.map(type => <PmToolbarButton asChild key={type}>
                   <PmIconButton icon={shapeIcons[type]} label={t.insert[type]} disabled={locked} onClick={() => add(type)} />
                 </PmToolbarButton>)}
+                {symbols.length > 1 && <PmMenu label={t.symbols} icon="shapes" toolbarItem
+                  items={symbols.map(id => ({ id, label: t.insert[id], icon: shapeIcons[id], disabled: locked }))}
+                  onSelect={id => add(id as FigureNode['type'])} />}
                 {layout.roomy && <span className="pm-ui-toolbar__separator" aria-hidden="true" />}
                 <PmToolbarButton asChild><PmIconButton icon="connector" aria-pressed={connecting} label={connecting ? t.cancel : t.connect}
                   hint={connecting ? t.target : t.linkHelp} disabled={locked || !node || Object.keys(figure.nodes).length < 2} onClick={() => setConnecting(!connecting)} /></PmToolbarButton>

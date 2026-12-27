@@ -1,4 +1,4 @@
-import { EDITOR_DOCUMENT_QUERY, AUTHORING_CLIENT_REQUEST_TIMEOUT_MS, AUTHORING_CLIENT_MAX_CLIENTS, AUTHORING_CLIENT_MAX_REQUEST_CHARS, AUTHORING_CLIENT_MAX_RESPONSE_CHARS, AUTHORING_CLIENT_ACTION_SCHEMA, PAGE_STREAM_INPUT_SCHEMA, AUTHORING_CLIENT_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_SCHEMA, authoringClientActionChangesSource } from '@lincyaw/kernel'
+import { EDITOR_DOCUMENT_READ, AUTHORING_CLIENT_REQUEST_TIMEOUT_MS, AUTHORING_CLIENT_MAX_CLIENTS, AUTHORING_CLIENT_MAX_REQUEST_CHARS, AUTHORING_CLIENT_MAX_RESPONSE_CHARS, AUTHORING_CLIENT_ACTION_SCHEMA, PAGE_STREAM_INPUT_SCHEMA, AUTHORING_CLIENT_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_SCHEMA, authoringClientActionChangesSource } from '@lincyaw/kernel'
 import { randomUUID } from 'node:crypto'
 import { validateAuthoringClientRequest } from '@lincyaw/kernel/node'
 import type { AuthoringClients, AuthoringClientDescriptor, AuthoringClientAction, AuthoringClientRequestResult } from '@lincyaw/kernel'
@@ -48,7 +48,12 @@ const editorAction: ToolSpec = {
     const client = clients[0]!, values = call.args.action as AuthoringClientAction
     if (values.type === 'document.read') {
       if (!call.caller.confirmed || call.caller.document !== document || client.clientId !== call.args.clientId) throw Object.assign(new Error('editor-context-unavailable'), { status: 409 })
-      if ((values.offset || call.args.revision !== undefined) && call.args.revision !== client.snapshot.revision) throw Object.assign(new Error('client-state-changed'), { status: 409 })
+      const { revision, connectionId } = call.args
+      if (values.offset && revision === undefined) throw Object.assign(new Error('client-document-revision-required'), { status: 400, detail: { required: 'revision', use: 'next' } })
+      if (values.offset && connectionId === undefined) throw Object.assign(new Error('client-document-connection-required'), { status: 400, detail: { required: 'connectionId', use: 'next' } })
+      if (revision !== undefined && revision !== client.snapshot.revision || connectionId !== undefined && connectionId !== client.connectionId) {
+        throw Object.assign(new Error('client-state-changed'), { status: 409 })
+      }
     }
     if (client.pendingRequest) throw Object.assign(new Error('client-busy'), { status: 409, detail: { request: { document, clientId: client.clientId, epoch: client.epoch, requestId: client.pendingRequest.requestId } } })
     if (reviewRequired && authoringClientActionChangesSource(values.type) && values.type !== 'source.flush') throw Object.assign(new Error('authoring-review-required'), { status: 409 })
@@ -79,7 +84,9 @@ const editorAction: ToolSpec = {
       }
       const { title, sectionCount, offset, entries, nextOffset } = result.result
       const { revision, editing, position } = result.snapshot
-      return { live: true, revision, dirty: editing.dirty, title, sectionCount, position, offset, entries, nextOffset }
+      const { type, ...filters } = action
+      const next = nextOffset === undefined ? undefined : { ...filters, offset: nextOffset, revision, connectionId: client.connectionId }
+      return { live: true, revision, dirty: editing.dirty, title, sectionCount, position, offset, entries, next }
     }
     if (call.args.details) return result
     return editorResult(result, { document, ...query })
@@ -88,14 +95,14 @@ const editorAction: ToolSpec = {
 export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
   editorAction,
   { name: 'read_editor_document', kind: 'read', structured: true, workspace: 'author', access: 'bound-editor',
-    description: 'Read the current editor content including unsaved changes. No filter lists pages. Select a page by section (1-based) or sectionId, a step by stepId (includes visible script), or a block by blockId. Effective component fields follow the selected step or the current/last one on the page. Pass nextOffset as offset with the same revision and filters for more entries.',
+    description: 'Read the current editor content including unsaved changes. No filter lists pages. Select a page by section (1-based) or sectionId, a step by stepId (includes visible script), or a block by blockId. Effective component fields follow the selected step or the current/last one on the page. For more entries, pass the returned next fields unchanged in the same editor.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['clientId'], properties: {
       document: documentProperty, clientId: { type: 'string', minLength: 1, maxLength: 80 },
-      ...EDITOR_DOCUMENT_QUERY, revision: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+      ...EDITOR_DOCUMENT_READ,
     } },
     run(call) {
-      const { document, clientId, revision, ...query } = call.args
-      return editorAction.run({ ...call, args: { document, clientId, revision, action: { ...query, type: 'document.read' } } })
+      const { document, clientId, revision, connectionId, ...query } = call.args
+      return editorAction.run({ ...call, args: { document, clientId, revision, connectionId, action: { ...query, type: 'document.read' } } })
     } },
   { name: 'stream_pages', kind: 'operate', structured: true, workspace: 'author',
     description: 'Edit pages and components directly in the open document. Start new pages with page, animate with step and revise with component.update. A bound Studio assistant can address existing pages directly. External callers can only update pages in their own stream. Keep streamId and use each acknowledged nextOffset. Read pending refs without resending. Set done:true on the last batch to save accumulated edits in one undoable transaction. Interrupted or idle streams can autosave. Only saved:true confirms saving. sourceCurrent indicates whether this saved revision still matches disk.',

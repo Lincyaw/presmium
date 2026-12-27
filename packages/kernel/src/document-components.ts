@@ -4,7 +4,7 @@ import { resolveBlockStep, stepVisuals } from './steps.ts'
 import { componentBinding } from './renderer-components.ts'
 import { validateDocument } from './document.ts'
 import { documentBlockSection } from './document-places.ts'
-import { isFigureDefinition } from './document-figure.ts'
+import { editableFigureDefinition, isFigureDefinition } from './document-figure.ts'
 import { parameterAccessReader } from './parameters.ts'
 import { DOCUMENT_PARAMETER_MAX_CHANGES, DOCUMENT_PARAMETER_MAX_PATH_DEPTH } from './contracts/authoring-actions.ts'
 import type { DocumentComponentAction, DocumentComponentEffect, DocumentParameterChange } from './contracts/authoring-actions.ts'
@@ -69,7 +69,10 @@ export function patchParameters(source: JsonObject, changes: readonly DocumentPa
     const key = path.at(-1)!
     if (!parent || typeof parent !== 'object') return fail(422, 'component-parameter-parent-type', { index, path })
     if (Array.isArray(parent) && (!/^(0|[1-9][0-9]*)$/.test(key) || !Number.isSafeInteger(Number(key)) || Number(key) > parent.length)) return fail(422, 'component-parameter-array-index', { index, path })
-    if (change.op === 'remove' && !own(parent, key)) return fail(404, 'component-parameter-path-missing', { index, path })
+    if (change.op === 'remove' && !own(parent, key)) {
+      if (unmatched && !Array.isArray(parent)) continue
+      return fail(404, 'component-parameter-path-missing', { index, path })
+    }
     const operation: Operation = change.op === 'remove' ? { op: 'remove', path: pointer(path) }
       : { op: Array.isArray(parent) && own(parent, key) ? 'replace' : 'add', path: pointer(path), value: structuredClone(change.value) }
     try { applyPatch(value, [operation], true, true, true) }
@@ -250,6 +253,9 @@ export function applyDocumentComponentAction(source: PresmiumDocument, action: D
       else step.visuals.push({ blockId: block.id, visible: effective.visual?.visible ?? false, parameters: local })
     }
     if (isFigureDefinition(content.definitions[block.definitionId])) preserveChildPictures(source, content, block, action.stepId)
+  }
+  if (action.type === 'component.parameters.patch' || action.type === 'component.step-parameters.patch') {
+    content.definitions[block.definitionId] = editableFigureDefinition(content.definitions[block.definitionId]!)
   }
   const checked = validateDocument(content)
   if (!checked.document) return fail(422, 'component-parameters-invalid', { issueCount: checked.issues.length, issues: checked.issues.slice(0, 3).map(issue => ({ code: issue.code.slice(0, 64), path: issue.path.slice(0, 160), message: issue.message.slice(0, 160), severity: issue.severity })) })

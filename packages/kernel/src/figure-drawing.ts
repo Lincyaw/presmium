@@ -35,16 +35,26 @@ export function figureLine(from: FigureNode, to: FigureNode) {
   return { x1: from.x + ux * start, y1: from.y + uy * start, x2: to.x - ux * end, y2: to.y - uy * end, ux, uy, length: length - start - end }
 }
 
-function connector(id: string, edge: FigureEdge, nodes: FigureParameters['nodes']) {
+type FramePart<T> = T & { opacity?: number }
+
+function connector(id: string, edge: FramePart<FigureEdge>, nodes: FigureParameters['nodes']) {
   const line = figureLine(nodes[edge.from]!, nodes[edge.to]!)
   if (!line) return null
   const { x1, y1, x2, y2, ux, uy, length } = line
   const color = documentColorToken(edge.color ?? 'muted', 'text')
   const cap = edge.arrow === false ? 0 : Math.min(15, length / 2)
   const x = x2 - ux * cap, y = y2 - uy * cap
-  return svg('g', { 'data-edge': id },
+  return svg('g', { 'data-edge': id, opacity: edge.opacity },
     svg('line', { x1, y1, x2: x, y2: y, stroke: color, strokeWidth: 3, strokeLinecap: 'round', strokeDasharray: edge.dashed ? '9 8' : undefined }),
     cap > 0 && svg('path', { fill: color, d: `M${x2} ${y2}L${x - uy * cap / 2} ${y + ux * cap / 2}L${x + uy * cap / 2} ${y - ux * cap / 2}Z` }))
+}
+
+/** Opacity belongs only to the transition. Retain departing nodes until their edges fade out. */
+function fade<T extends object>(from: Record<string, T>, to: Record<string, T>, t: number) {
+  const parts: Record<string, FramePart<T>> = { ...to }
+  for (const [id, part] of Object.entries(from)) if (!Object.hasOwn(to, id)) parts[id] = { ...part, opacity: 1 - t }
+  for (const [id, part] of Object.entries(to)) if (!Object.hasOwn(from, id)) parts[id] = { ...part, opacity: t }
+  return parts
 }
 
 /**
@@ -76,7 +86,7 @@ export function figureFrame(from: FigureParameters, to: FigureParameters, progre
     }
     return [id, { ...(progress < .5 ? start : end), x, y, width, height, fontSize: mix(start.fontSize ?? FIGURE_FONT.initial, end.fontSize ?? FIGURE_FONT.initial) }]
   }))
-  return { ...to, nodes }
+  return { ...to, nodes: fade(from.nodes, nodes, t), edges: fade(from.edges, to.edges, t) }
 }
 
 /** A numbered character is a regular editable shape, including when exported as a still. */
@@ -98,16 +108,51 @@ function actor(node: FigureNode) {
     svg('path', { d: 'M45 44 Q50 50 55 44', stroke: ink, strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' }))
 }
 
+function person({ width, height, color = 'accent' }: FigureNode, paint: FigureElement['properties']) {
+  const unit = Math.min(width, height * .76)
+  const ink = documentColorToken(color, 'text')
+  return svg('g', { transform: `translate(0 ${-height * .15}) scale(${unit / 100})` },
+    svg('ellipse', { ...paint, fill: ink, cy: -22, rx: 19, ry: 20 }),
+    svg('path', { ...paint, fill: ink, d: 'M-43 39 Q-42 7 -13 5 L0 20 L13 5 Q42 7 43 39 Q43 43 39 43 H-39 Q-43 43 -43 39Z' }))
+}
+
+function seat({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, arm = x * .77, top = y * .08, cushion = y * .46
+  const radius = Math.min(x, y) * .26
+  return svg('g', {},
+    svg('rect', { ...paint, x: -arm, y: -y, width: arm * 2, height: y + cushion, rx: radius }),
+    svg('rect', { ...paint, x: -x, y: cushion, width, height: y - cushion, rx: radius / 2 }),
+    ...[-1, 1].map(side => svg('rect', { ...paint, x: side < 0 ? -x : arm, y: top, width: x - arm, height: y - top, rx: radius / 2 })))
+}
+
+function ticket({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, stub = x * .6, r = Math.min(width * .06, height * .12)
+  return svg('g', {},
+    svg('path', { ...paint, d: `M${-x} ${-y}H${stub - r}a${r} ${r} 0 0 0 ${2 * r} 0H${x}V${y}H${stub + r}a${r} ${r} 0 0 0 ${-2 * r} 0H${-x}Z` }),
+    svg('line', { x1: stub, x2: stub, y1: -y + r, y2: y - r, stroke: paint.stroke, strokeWidth: 2, strokeDasharray: '5 4' }))
+}
+
+function database({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, rim = height * .12, top = rim - y
+  return svg('g', {},
+    svg('path', { ...paint, d: `M${-x} ${top}V${-top}a${x} ${rim} 0 0 0 ${width} 0V${top}Z` }),
+    svg('ellipse', { ...paint, cy: top, rx: x, ry: rim }))
+}
+
 interface Shape {
   boundary(x: number, y: number): number
   draw(node: FigureNode, paint: FigureElement['properties']): FigureElement | null
-  label: { width: number, height: number, dy?: number, fill?: (ink: string) => string }
+  label: { width: number, height: number, dx?: number, dy?: number, fill?: (ink: string) => string }
 }
 const box = (x: number, y: number) => 1 / Math.max(Math.abs(x), Math.abs(y))
 const oval = (x: number, y: number) => 1 / Math.hypot(x, y)
 
 /** A shape owns its silhouette, connector boundary and usable label area in all renderers. */
 const shapes: Record<FigureNode['type'], Shape> = {
+  person: { boundary: oval, draw: person, label: { width: 1, height: .28, dy: .34 } },
+  seat: { boundary: box, draw: seat, label: { width: .73, height: .62, dy: -.135 } },
+  ticket: { boundary: box, draw: ticket, label: { width: .76, height: .86, dx: -.1 } },
+  database: { boundary: box, draw: database, label: { width: .94, height: .61, dy: .06 } },
   actor: { boundary: oval, draw: actor, label: { width: .81, height: .39, dy: .205, fill: () => 'var(--pm-color-film-ink)' } },
   text: { boundary: box, draw: () => null, label: { width: 1, height: 1, fill: ink => ink } },
   ellipse: { boundary: oval, label: { width: .8, height: .8 },
@@ -120,7 +165,7 @@ const shapes: Record<FigureNode['type'], Shape> = {
     draw: ({ width, height }, paint) => svg('path', { ...paint, d: `M${-width / 2} ${-height / 2}L${width / 2} ${-height / 3}V${height / 3}L${-width / 2} ${height / 2}Z` }) },
 }
 
-function shapeObject(id: string, node: FigureNode) {
+function shapeObject(id: string, node: FramePart<FigureNode>) {
   const { type, label, width, height, x, y, border, color = 'accent' } = node
   const { draw, label: fit } = shapes[type]
   const ink = documentColorToken(color, 'text')
@@ -129,10 +174,10 @@ function shapeObject(id: string, node: FigureNode) {
   const lines = label.split('\n')
   const size = Math.min(node.fontSize ?? FIGURE_FONT.initial, (height - 4) * fit.height / ((lines.length - 1) * 1.2 + 1))
   const space = (width - 8) * fit.width
-  return svg('g', { 'data-object': id, transform: `translate(${x} ${y})` }, shape,
+  return svg('g', { 'data-object': id, opacity: node.opacity, transform: `translate(${x} ${y})` }, shape,
     ...lines.map((text, i) => {
       const units = Array.from(text).reduce((n, char) => n + (char.codePointAt(0)! > 255 ? 1 : .62), 0)
-      return svg('text', { x: 0, y: height * (fit.dy ?? 0) + size * (.34 + (i - (lines.length - 1) / 2) * 1.2), textAnchor: 'middle',
+      return svg('text', { x: width * (fit.dx ?? 0), y: height * (fit.dy ?? 0) + size * (.34 + (i - (lines.length - 1) / 2) * 1.2), textAnchor: 'middle',
         fill: fit.fill?.(ink) ?? 'var(--pm-color-ink)', fontSize: size, fontWeight: 600,
         textLength: units * size > space ? space : undefined, lengthAdjust: 'spacingAndGlyphs', xmlSpace: 'preserve' }, text)
     }))

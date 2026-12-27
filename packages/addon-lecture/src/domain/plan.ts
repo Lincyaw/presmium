@@ -1,5 +1,5 @@
-import { irBlocks, pageBuilds, parseDuration } from '@lincyaw/kernel'
-import type { CodeNode, IRBlock, IRDocument, IRSection, RecordedRun, SourcePos, SpeechVoice, TimeRange, VoiceTarget, WordSpan } from '@lincyaw/kernel'
+import { DOCUMENT_PAGE_DEFAULT_TIMING, irBlocks, pageBuilds, parseDuration } from '@lincyaw/kernel'
+import type { CodeNode, IRBlock, IRDocument, IRSection, RecordedRun, SourcePos, SpeechVoice, StepProduction, TimeRange, VoiceTarget, WordSpan } from '@lincyaw/kernel'
 import { narrationVoice } from './config.ts'
 import { blockKey, codeLineCount, lastNamedLine } from './drift.ts'
 import type { CueCommand, CueMark, SpokenText } from './narration.ts'
@@ -266,10 +266,12 @@ export function plannedAnimations(section: IRSection): PlannedAnimation[] {
 }
 
 /** Scenes follow simultaneous TTS; fixed animations and explicit Production minimum holds remain hard limits. */
-function stepHolds(section: IRSection, doc: IRDocument, paragraphs: readonly PlannedParagraph[]): number[] {
+function stepTiming(section: IRSection, doc: IRDocument, settings: StepProduction[], paragraphs: PlannedParagraph[], leftOut: number[]) {
   const holds = Array.from({ length: section.steps + 1 }, () => 0)
   // A next cue owns the timing of a continuous narration across steps; don't reinterpret it as independent clips.
   const continuous = paragraphs.some(paragraph => paragraph.pieces.some(piece => piece.cues.some(cue => cue.name === 'next')))
+  if (!continuous && doc.config.renderers.lecture?.gap === undefined && !settings.some(setting => setting.voiceSource?.type === 'recording')
+    && !doc.production?.mediaClips.some(clip => section.stepIds?.includes(clip.attachment.stepId))) readingTimes(section, settings, leftOut, paragraphs)
   const paced = new Set(continuous ? [] : holds.flatMap((_, step) => {
     const own = paragraphs.filter(paragraph => paragraph.step === step)
     return own.length && own.every(paragraph => paragraph.sourceKind === 'tts' && paragraph.voice && !paragraph.voiceIssue && paragraph.mode !== 'after')
@@ -279,11 +281,35 @@ function stepHolds(section: IRSection, doc: IRDocument, paragraphs: readonly Pla
     if (animation.voicePaced && paced.has(animation.step)) continue
     holds[animation.step] = Math.max(holds[animation.step]!, animation.durationMs ?? 0)
   }
-  for (const [step, id] of (section.stepIds ?? []).entries()) {
-    const production = { ...doc.production?.defaults, ...doc.production?.sectionOverrides?.[section.id], ...doc.production?.stepOverrides[id] }
+  for (const [step, production] of settings.entries()) {
     holds[step] = Math.max(holds[step] ?? 0, production.minimumHoldMs ?? 0)
   }
-  return holds
+  const trailingPauseMs = settings.some(value => value.trailingPauseMs !== undefined) ? settings.map(value => value.trailingPauseMs ?? DOCUMENT_PAGE_DEFAULT_TIMING.trailingPauseMs) : undefined
+  return { holds, ...trailingPauseMs ? { trailingPauseMs } : {} }
+}
+
+/** Silent steps need time to read the result after the last transition. Count the same stops as manual slides. */
+function readingTimes(section: IRSection, settings: StepProduction[], leftOut: readonly number[], paragraphs: readonly PlannedParagraph[]) {
+  const scripted = new Set(paragraphs.map(paragraph => paragraph.step))
+  if (scripted.size === settings.length) return
+  const played = settings.flatMap((_, index) => leftOut.includes(index) ? [] : [index])
+  const builds = pageBuilds(section)
+  const { trailingPauseMs } = DOCUMENT_PAGE_DEFAULT_TIMING
+  const reading = 1500
+  // Introducing a trailing pause anywhere switches the entire page from overlapping gaps to additive ones.
+  const separatePauses = settings.some(value => value.trailingPauseMs !== undefined) || !scripted.size && settings.every(value => value.minimumHoldMs === undefined)
+  for (const step of played) {
+    const timing = settings[step]!
+    if (scripted.has(step) || timing.minimumHoldMs !== undefined || timing.trailingPauseMs !== undefined) continue
+    const extra = builds[step]!.last
+    const opening = step === played[0] ? 500 : 0
+    const ending = step === played.at(-1) ? reading : 0
+    const single = played.length === 1 && !extra
+    const hold = single ? DOCUMENT_PAGE_DEFAULT_TIMING.minimumHoldMs : (extra + 1) * reading + opening - trailingPauseMs
+    const pause = single ? trailingPauseMs : trailingPauseMs + ending
+    timing.minimumHoldMs = separatePauses ? hold : hold + pause
+    if (separatePauses) timing.trailingPauseMs = pause
+  }
 }
 
 /**
@@ -319,7 +345,6 @@ export function lecturePlan(doc: IRDocument): LecturePlan {
     }
     paragraphs.sort((a, b) => a.step - b.step)
     const settings = (section.stepIds ?? []).map(id => ({ ...doc.production?.defaults, ...doc.production?.sectionOverrides?.[section.id], ...doc.production?.stepOverrides[id] }))
-    const trailingPauseMs = settings.some(value => value.trailingPauseMs !== undefined) ? settings.map(value => value.trailingPauseMs ?? 500) : undefined
     const recordings: PlannedRecording[] = settings.flatMap((setting, step) => {
       if (setting.voiceSource?.type !== 'recording') return []
       const own = paragraphs.filter(paragraph => paragraph.step === step), cues: PlannedCue[] = []
@@ -341,7 +366,7 @@ export function lecturePlan(doc: IRDocument): LecturePlan {
     // A step a `{cue}next` enters is voiced by the narration before it, so it stays in the lecture like a step with its own.
     const entered = otherForms.size ? nextEntered(section.steps, paragraphs, new Set(recordings.map(recording => recording.step))) : new Set<number>()
     const leftOut = (section.stepIds ?? []).flatMap((id, step) => otherForms.has(id) && !entered.has(step) && !paragraphs.some(paragraph => paragraph.step === step) && !recordings.some(recording => recording.step === step) && !doc.production?.mediaClips.some(clip => clip.attachment.stepId === id) ? [step] : [])
-    return { id: section.id, title: section.title, steps: section.steps, from: 'narration', paragraphs, recordings, holds: stepHolds(section, doc, paragraphs), ...trailingPauseMs ? { trailingPauseMs } : {}, ...leftOut.length ? { leftOut } : {}, webStep: webSteps(section) }
+    return { id: section.id, title: section.title, steps: section.steps, from: 'narration', paragraphs, recordings, ...stepTiming(section, doc, settings, paragraphs, leftOut), ...leftOut.length ? { leftOut } : {}, webStep: webSteps(section) }
   })
   let n = 0
   for (const section of sections) {

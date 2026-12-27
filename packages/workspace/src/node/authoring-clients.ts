@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID, createHash } from 'node:crypto'
-import { AUTHORING_CLIENT_ACK_MAX_BYTES, AUTHORING_CLIENT_MAX_CLIENTS, AUTHORING_CLIENT_MAX_REQUESTS, AUTHORING_CLIENT_MAX_REQUEST_CHARS, AUTHORING_CLIENT_MAX_RESPONSE_CHARS, AUTHORING_CLIENT_REQUEST_TIMEOUT_MS, authoringClientActionChangesSource, authoringClientActionMutatesDraft, authoringClientActionUsesLocalDraft, authoringClientResultFits, DOCUMENT_ENTRY, fnv1a64, hasRole, isRecord, jsonResponse, problemResponse, pushStream, sseResponse } from '@lincyaw/kernel'
+import { AUTHORING_CLIENT_ACK_MAX_BYTES, AUTHORING_CLIENT_MAX_CLIENTS, AUTHORING_CLIENT_MAX_REQUESTS, AUTHORING_CLIENT_MAX_REQUEST_CHARS, AUTHORING_CLIENT_MAX_RESPONSE_CHARS, AUTHORING_CLIENT_REQUEST_TIMEOUT_MS, authoringClientActionChangesSource, authoringClientActionMutatesDraft, authoringClientActionUsesLocalDraft, authoringClientResultFits, DOCUMENT_ENTRY, DOCUMENT_READ_MAX_ENTRIES, fnv1a64, hasRole, isRecord, jsonResponse, problemResponse, pushStream, sseResponse } from '@lincyaw/kernel'
 import type { AuthoringClientAcknowledgement, AuthoringClientConnection, AuthoringClientDescriptor, AuthoringClientEvent, AuthoringClientLease, AuthoringClientOpen, AuthoringClientReport, AuthoringClientRequest, AuthoringClientRequestResult, AuthoringClients, CanonicalSource, Member, PushStream, Route } from '@lincyaw/kernel'
 import { validateAuthoringClientAcknowledgement, validateAuthoringClientLease, validateAuthoringClientOpen, validateAuthoringClientQuery, validateAuthoringClientReport, validateAuthoringClientRequest, validateAuthoringClientRequestQuery } from '@lincyaw/kernel/node'
 import { readAuthoringDocument } from './document-editor.ts'
@@ -29,7 +29,7 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
   const current = (document: string, member: Member) => {
     authorize(document, member)
     const opened = readAuthoringDocument(editor, { document, member })
-    return { documentId: opened.content.id, version: opened.source.version, fingerprint: fnv1a64(opened.source.content) }
+    return { documentId: opened.content.id, version: opened.source.version, fingerprint: fnv1a64(opened.source.content), content: opened.content }
   }
   const connection = (document: string, lease: AuthoringClientLease, member: Member) => {
     authorize(document, member)
@@ -59,9 +59,7 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
     // Background backup cleanup can advance the client revision without changing the saved document.
     const current = Boolean((sourceCurrent || action.type === 'document.read') && snapshot && client?.value.connected && client.value.epoch === value.epoch && client.value.connectionId === value.connectionId
       && client.value.snapshot.revision === snapshot.revision && sameSource(client.value.snapshot.source, snapshot.source))
-    const pageStream = action.type === 'pages.stream' && value.state === 'done'
-      ? { streamId: action.streamId, nextOffset: action.offset + action.operations.length, saved: action.done, ...action.done ? { sourceCurrent } : {} } : undefined
-    return structuredClone({ ...value, current, ...pageStream ? { pageStream } : {} })
+    return structuredClone({ ...value, current, ...value.pageStream?.saved ? { pageStream: { ...value.pageStream, sourceCurrent } } : {} })
   }
   const report = (client: Client, value: AuthoringClientReport, signature: string) => {
     if (value.sequence < client.sequence || value.sequence === client.sequence && client.lastSignature !== signature) throw new RequestError(409, 'client-report-superseded')
@@ -199,10 +197,22 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
     const actual = !localDraft && (ack.state === 'executing' || ack.state === 'done') ? current(document, member) : undefined
     if (ack.state === 'executing' && (ack.snapshot.revision !== pending.request.expectedClientState.revision || !localDraft && (!actual || !sameSource(actual, pending.request.source)))) throw new RequestError(409, 'client-state-changed')
     if (ack.state === 'done' && !localDraft && (!actual || !sameSource(actual, ack.snapshot.source))) throw new RequestError(409, 'client-source-changed')
+    let pageStream: AuthoringClientRequestResult['pageStream']
     if (action.type === 'pages.stream' && ack.state === 'done') {
       if (ack.error || ack.snapshot.revision <= pending.request.expectedClientState.revision) throw new RequestError(409, 'client-state-changed')
       const { dirty, saving, conflicted } = ack.snapshot.editing
       if (action.done && (dirty || saving || conflicted)) throw new RequestError(409, 'client-source-not-saved')
+      pageStream = { streamId: action.streamId, nextOffset: action.offset + action.operations.length, saved: action.done }
+      // Count the exact revision verified above, even when this receipt is read again after a later edit.
+      if (action.done && actual) {
+        const { sectionOrder, sections } = actual.content
+        pageStream.summary = {
+          pageCount: sectionOrder.length,
+          stepCount: sectionOrder.reduce((sum, id) => sum + sections[id]!.stepOrder.length, 0),
+          stepsPerPage: sectionOrder.slice(0, DOCUMENT_READ_MAX_ENTRIES).map(id => sections[id]!.stepOrder.length),
+          ...sectionOrder.length > DOCUMENT_READ_MAX_ENTRIES ? { truncated: true } : {},
+        }
+      }
     }
     const family = action.type === 'document.read' ? 'document' : action.type.startsWith('production-drafts.') ? 'production' : action.type.startsWith('body-drafts.') ? 'body' : action.type.startsWith('comment-drafts.') ? 'comment' : action.type.startsWith('component-drafts.') ? 'component' : undefined
     if (ack.result && (!family || ack.state !== 'done' || ack.result.type !== action.type || ack.result.family !== family)) throw new RequestError(400, 'client-result-invalid')
@@ -244,7 +254,8 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
 
     }
     report(client, ack, digest(ack))
-    pending.value = { ...pending.value, observedAt: new Date().toISOString(), snapshot: structuredClone(ack.snapshot), verification: 'browser-acknowledged', ...ack.error ? { error: structuredClone(ack.error) } : {}, ...ack.result ? { result: structuredClone(ack.result) } : {} }
+    pending.value = { ...pending.value, observedAt: new Date().toISOString(), snapshot: structuredClone(ack.snapshot), verification: 'browser-acknowledged',
+      ...pageStream ? { pageStream } : {}, ...ack.error ? { error: structuredClone(ack.error) } : {}, ...ack.result ? { result: structuredClone(ack.result) } : {} }
     if (ack.state === 'executing') pending.value.state = 'executing'
     else finish(pending, ack.state)
     return { accepted: true }

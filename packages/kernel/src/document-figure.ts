@@ -8,7 +8,9 @@ import type { Definition, JsonObject, PresmiumDocument } from './contracts/docum
 
 /** SVG user units, with (x, y) at the centre of the object. */
 export const FIGURE_SIZE = { width: 960, height: 432 } as const
-export const FIGURE_SHAPES = ['rect', 'ellipse', 'diamond', 'trapezoid', 'text', 'actor'] as const
+const primitives = ['rect', 'ellipse', 'diamond', 'trapezoid', 'text'] as const
+export const FIGURE_SYMBOLS = ['person', 'seat', 'ticket', 'database', 'actor'] as const
+export const FIGURE_SHAPES = [...primitives, ...FIGURE_SYMBOLS] as const
 export const FIGURE_BORDERS = ['solid', 'dashed', 'none'] as const
 export const FIGURE_FONT = { min: 8, max: 96, initial: 26 } as const
 export const FIGURE_MIN_SIZE = 24
@@ -46,16 +48,30 @@ export const FIGURE_EDGES = {
     properties: { from: FIGURE_ID, to: FIGURE_ID, color, dashed: { type: 'boolean' }, arrow: { type: 'boolean' } },
   },
 } satisfies Schema
-const schema: JsonObject = {
+const schema = {
   type: 'object', required: ['name', 'title'],
   properties: {
     name: { type: 'string', minLength: 1 }, title: { type: 'string' },
     nodes: FIGURE_NODES, edges: FIGURE_EDGES,
   },
-}
+} satisfies JsonObject
+
+const builtin = {
+  kind: 'figure', schemaVersion: 1, implementation: { type: 'plugin', plugin: 'presmium.figure', name: 'PmFigure' },
+  parameterSchema: schema, states: [],
+} satisfies Omit<Definition, 'id'>
 
 export function figureDefinition(id: string): Definition {
-  return { id, kind: 'figure', schemaVersion: 1, implementation: { type: 'plugin', plugin: 'presmium.figure', name: 'PmFigure' }, parameterSchema: structuredClone(schema), states: [] }
+  return { id, ...structuredClone(builtin) }
+}
+
+const basic = structuredClone(builtin)
+basic.parameterSchema.properties.nodes.additionalProperties.properties.type.enum = [...primitives, 'actor']
+
+/** Only the exact built-in definition can gain symbols on edit. Custom palettes and annotations stay authoritative. */
+export function editableFigureDefinition(value: Definition): Definition {
+  if (!isFigureDefinition(value) || jsonPatch.compare({ ...basic, id: value.id }, value).length) return value
+  return figureDefinition(value.id)
 }
 
 // Match the complete built-in contract. A saved definition may predate a shape or include custom data.

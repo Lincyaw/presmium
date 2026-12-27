@@ -2,7 +2,7 @@ import type { Schema } from '@cfworker/json-schema'
 import { parameterChangesSchema } from './authoring-actions.ts'
 import type { DocumentParameterChange } from './authoring-actions.ts'
 import type { JsonObject, Layout } from './document.ts'
-import type { FigureNode, FigurePicture } from '../document-figure.ts'
+import type { FigureEdge, FigureNode, FigurePicture } from '../document-figure.ts'
 import { DOCUMENT_ID_SCHEMA as target } from '../document-schema.ts'
 import { FIGURE_EDGES, FIGURE_ID, FIGURE_NODES } from '../document-figure.ts'
 
@@ -23,9 +23,10 @@ export type PageInstruction =
   | { op: 'code', id: string, language: string, text: string }
   | { op: 'image', id: string, assetId: string, alt: string }
   | { op: 'component', id: string, definitionId: string, parameters: JsonObject, state?: string | null, fromBlockId?: string, fromStepId?: string }
-  | { op: 'figure', id: string, title: string, nodes: FigurePicture['nodes'], edges?: FigurePicture['edges'] }
+  | { op: 'figure', id: string, title?: string, nodes: FigurePicture['nodes'], edges?: FigurePicture['edges'] }
   | { op: 'step', id: string, title: string, hide?: string[], show?: string[], states?: Record<string, string | null>,
-      parameters?: Record<string, JsonObject>, changes?: Record<string, Record<string, Partial<FigureNode>>> }
+      parameters?: Record<string, JsonObject>, changes?: Record<string, Record<string, Partial<FigureNode>>>,
+      edges?: Record<string, Record<string, FigureEdge | null>> }
   | { op: 'component.update', blockId: string, stepId?: string, parameters?: JsonObject, state?: string | null, changes?: DocumentParameterChange[] }
   | { op: 'node.update', blockId: string, nodeId: string, changes: Partial<FigureNode> }
 
@@ -37,10 +38,10 @@ const parameters: Schema = { type: 'object', description: 'Public component para
 const ids: Schema = { type: 'array', items: target, minItems: 1, uniqueItems: true }
 const patch = { ...FIGURE_NODES.additionalProperties, required: [], minProperties: 1 }
 const byId = (values: Schema, key = target): Schema => ({ type: 'object', minProperties: 1, propertyNames: key, additionalProperties: values })
-const operation = (op: PageInstruction['op'], fields: Record<string, Schema>, required = Object.keys(fields)): Schema =>
-  ({ type: 'object', properties: { op: { const: op }, ...fields }, required: ['op', ...required], additionalProperties: false })
+const operation = (op: PageInstruction['op'], fields: Record<string, Schema>, required = Object.keys(fields)) =>
+  ({ type: 'object', properties: { op: { const: op }, ...fields }, required: ['op', ...required], additionalProperties: false } satisfies Schema)
 
-export const PAGE_INSTRUCTIONS: Schema = {
+const instructions = {
   type: 'array', minItems: 1, maxItems: PAGE_BATCH_LIMIT,
   description: 'Use unique IDs. Each page starts with a step. A step copies the last picture, then applies states and parameters by component block ID. Updates target this stream’s pages. Only the bound assistant can edit earlier pages or rename the document. page.select opens a page at its last step for additions. Targeted updates never move the insertion point.',
   items: { oneOf: [
@@ -63,8 +64,14 @@ export const PAGE_INSTRUCTIONS: Schema = {
     { ...operation('component.update', { blockId: target, stepId: { ...target, description: 'Omit to edit the instance across all steps of its page.' },
         parameters: { ...parameters, minProperties: 1 }, changes: { ...parameterChangesSchema({}), description: 'Use path changes instead of parameters for nested fields.' }, state }, ['blockId']),
       anyOf: ['parameters', 'changes', 'state'].map(key => ({ required: [key] })), not: { required: ['parameters', 'changes'] } },
-    operation('figure', { id, title, nodes: FIGURE_NODES, edges: FIGURE_EDGES }, ['id', 'title', 'nodes']),
-    operation('step', { id, title, hide: ids, show: ids, states: byId(state), parameters: byId(parameters), changes: { ...byId(byId(patch, id)), description: 'Figure shortcut. Map block IDs to node IDs to changed fields.' } }, ['id', 'title']),
+    operation('figure', { id, title: { ...title, description: 'Accessible description. Defaults to the current page title.' }, nodes: FIGURE_NODES, edges: FIGURE_EDGES }, ['id', 'nodes']),
+    operation('step', { id, title, hide: ids, show: ids, states: byId(state), parameters: byId(parameters),
+      changes: { ...byId(byId(patch, id)), description: 'Figure block ID → node ID → changed fields. New nodes require type, x, y, width, height and label.' },
+      edges: { ...byId(byId({ anyOf: [FIGURE_EDGES.additionalProperties, { type: 'null' }] }, id)), description: 'Figure block ID → edge ID → full edge {from,to,...} to add or replace, or null to remove. Other edges persist.' },
+    }, ['id', 'title']),
     operation('node.update', { blockId: target, nodeId: id, changes: patch }),
   ] },
-}
+} satisfies Schema
+
+export const PAGE_INSTRUCTIONS: Schema = instructions
+export const PAGE_OPERATIONS: readonly string[] = instructions.items.oneOf.map(branch => branch.properties.op.const)

@@ -12,6 +12,15 @@ export const inject = ['presmium', 'tools']
 export const PREFIX = 'presmium__'
 export const isCandidateTool = (tool: ListedTool): boolean => tool.workspace === 'candidate'
 
+// Only these rejections occur before a batch touches the editor. An uncertain write must never be repeated.
+const correction = new Map([
+  ['stream-node-incomplete', 'Use an existing node ID, or supply type, x, y, width, height and label for a new node.'],
+  ['stream-edge-missing', 'Remove only an existing edge ID. Use {from,to} to add a connection.'],
+  ['stream-figure-invalid', 'Check node bounds and that each edge connects two different nodes in this figure.'],
+  ['stream-block-missing', 'Use the figure block ID as the outer key for step.changes and step.edges.'],
+  ['page-id-collision', 'Give each new page, block and step a unique ID. Continue a page with step without repeating page.'],
+])
+
 export async function resolvePresmiumCall(binding: DocumentBinding | undefined, exec: Pick<DshToolExecution, 'name' | 'arguments' | 'agent'>) {
   if (!binding || !exec.name.startsWith(PREFIX)) throw new Error('operation-unavailable')
   const operation = exec.name.slice(PREFIX.length)
@@ -144,6 +153,11 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
       finally { await fixed?.native?.close() }
       if (result.isError) throw new Error(result.text)
       const receipt = result.structured, editor = binding.editor
+      if (author && target.tool.name === 'stream_pages' && receipt?.state === 'failed' && receipt.acknowledged === false) {
+        const code = isRecord(receipt.error) ? receipt.error.code : undefined
+        const hint = typeof code === 'string' && correction.get(code)
+        if (hint) throw new Error(`${code}: Batch rejected. ${hint}`)
+      }
       if (target.tool.name === 'stream_pages' && editor?.clientId && editor.clientId === argumentsToSend.clientId
         && receipt?.acknowledged && typeof receipt.streamId === 'string' && typeof receipt.nextOffset === 'number'
         && Array.isArray(argumentsToSend.operations)) {
@@ -155,12 +169,18 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
           else if (op.blockId) targets.push({ block: op.blockId, node: op.nodeId, step: op.stepId })
           else if (op.stepId) targets.push({ step: op.stepId })
           else if (op.op === 'page') targets.push({ page: op.id, step: op.firstStepId })
-          else if (op.op === 'step') targets.push({ step: op.id })
+          else if (op.op === 'step') {
+            targets.push({ step: op.id })
+            for (const block of new Set([...Object.keys(op.changes ?? {}), ...Object.keys(op.edges ?? {})])) {
+              targets.push({ block, step: op.id, nodes: Object.keys(op.changes?.[block] ?? {}).slice(0, 32),
+                edges: Object.keys(op.edges?.[block] ?? {}).filter(id => op.edges[block][id] !== null).slice(0, 32) })
+            }
+          }
           else if (op.id) targets.push({ block: op.id,
             nodes: op.nodes && Object.keys(op.nodes).slice(0, 32), edges: op.edges && Object.keys(op.edges).slice(0, 32) })
         }
         editor.stream = { streamId: receipt.streamId, nextOffset: receipt.nextOffset, targets: targets.slice(-12) }
-        if (author) return JSON.stringify({ acknowledged: true, saved: receipt.saved, sourceCurrent: receipt.sourceCurrent })
+        if (author) return JSON.stringify({ acknowledged: true, saved: receipt.saved, sourceCurrent: receipt.sourceCurrent, summary: receipt.summary })
       }
       if (ordinaryMedia) return JSON.stringify(mediaResult(target.tool.name, result.structured ?? JSON.parse(result.text), target.arguments))
       if (result.images.length > 0) prepared.set(exec.token, [...result.text ? [{ type: 'text' as const, text: result.text }] : [], ...await imageBlocks(ctx, tool.name, result.images, exec)])

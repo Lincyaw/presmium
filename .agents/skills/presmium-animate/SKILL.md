@@ -7,9 +7,9 @@ description: "Choose, storyboard, implement and review Presmium motion in index.
 
 Use the [visual writing checks](../presmium-author/references/writing.md#let-the-layout-tell-the-story). Keep one object in view while its state changes. Remove written explanations when the movement already shows the change.
 
-When revising saved content, read the latest brief, the document's `index.pmd` and relevant project code first.
+Outside the connected editor, begin a revision by reading the latest brief, the document’s `index.pmd` and relevant project code.
 
-With the compact Studio document tools, send only `presmium__run({operations:[...],done:true})`, with `done:false` on intermediate batches. The host supplies the stream ID and offset. Query templates with `presmium__find({variant:"method"})` and read live pages with `presmium__read({section:2})`.
+With the [compact Studio tools](references/studio.md), send the first picture before further steps. Use `presmium__run({operations:[...],done:true})`, with `done:false` on intermediate batches. The host supplies the stream ID and offset. Query templates with `presmium__find({variant:"method"})` and read live pages with `presmium__read({section:2})`.
 
 With the full MCP tool set, [stream pages into the document](../presmium-author/references/assistance.md#streaming-pages) using `run document/stream`. For self-contained requests call stream first, skipping file and window inspection, shell commands and further skill discovery. Show the first composition promptly with `page` and `component`. Use an existing definition or `presmium.figure` for editable nodes. Append `step` instructions to move the same objects and `page` instructions for the rest of a talk. Use `fromBlockId` with the matching definition to reuse an existing instance and override only its public parameters. The last batch saves the turn automatically. Continue with the same stream ID for revisions.
 
