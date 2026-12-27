@@ -108,7 +108,7 @@ export function connectAuthoringClient(workbench: Workbench, clientId = randomUU
       } : undefined)
     } catch (error) {
       const result = snapshot()
-      const code = error instanceof Error && (/^(client|production)-[a-z-]{1,100}$/.test(error.message) || request.action.type === 'pages.append' && /^(stream-[a-z-]{1,100}|page-id-collision|component-parameter-[a-z-]{1,64})$/.test(error.message)) ? error.message : 'client-action-not-verified'
+      const code = error instanceof Error && (/^(client|production)-[a-z-]{1,100}$/.test(error.message) || request.action.type === 'pages.stream' && /^(stream-[a-z-]{1,100}|page-id-collision|component-parameter-[a-z-]{1,64})$/.test(error.message)) ? error.message : 'client-action-not-verified'
       if (attached === owner && owner.connectionId === connectionId && result) await send(owner, connectionId, result, { requestId: request.requestId, state: 'failed', error: { code } }).catch(() => {})
     } finally { clearTimeout(timeout); if (active === task) active = undefined }
   }

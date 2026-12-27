@@ -18,6 +18,12 @@ installed dependencies and extra bundles; write unchanged manifests and dependen
 Default local UI listeners remember each canonical workspace's last successful port, falling back to 4320
 and then an available port; explicit listener options retain their semantics.
 
+The desktop sidecar starts the complete Studio in the main Tauri window. The document and conversation
+share one Workbench and one authoring client. Keep the tokenized IPv4 loopback launch URL private and
+preserve the parent pipe for shutdown. The desktop-only profile route selects the SQLite store by the
+workspace server’s canonical root. Verify that reopening the workspace restores the document and step,
+that switching workspaces isolates drafts and sessions, and that opening the assistant keeps the same window.
+
 The printed URL signals backend readiness. Inject the product startup layer through public `tapIndex`,
 with same-origin external assets. Release it only when the document list has loaded or reached a
 retryable failure; loading an AI session is independent. The fallback layout starts that read even before
@@ -286,6 +292,9 @@ IDs (`AgentAnswer`). Verify against `packages/dsh/src/node/fake-collector.ts`.
 
 - The top bar holds the logo and the path; on the right, AI assistant, More, Settings and Help. New and
   History sit at the top of the chat column; New uses `uiWorkspace.startSession`, never a simulated click.
+- Keep a single composer below the document or inside the open conversation. Show formatted replies only
+  in the conversation. It shares the right rail with the outline, references and comments. Measure room for
+  the rail before splitting the document, and stack the conversation below the document on narrow screens.
 - Content shows the page list and body; Sequence the final-frame preview, page timeline and step properties;
   Present a clean canvas. The web preview shows only the paper (`PreviewSheet` in
   `packages/web/src/app/page-app.ts`), never the site navigation.

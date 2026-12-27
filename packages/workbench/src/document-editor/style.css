@@ -58,6 +58,14 @@
 .pm-document-editor .bn-block-content[data-content-type='presmiumAtom'] > * { flex: 1; width: 100%; min-width: 0; }
 .pm-document-editor__fallback { display: grid; gap: var(--pm-space-2); min-width: 0; }
 .pm-document-editor__fallback p { margin: 0; white-space: pre-wrap; }
+/* Keep the controls in the tab order and reserve their height while reading. */
+.pm-document-editor .pm-ui-block-preview__header { transition: opacity var(--pm-duration-fast); }
+.pm-document-editor .pm-ui-block-preview[data-status="ready"]:not(
+  :hover, :focus-within, :active, .ProseMirror-focused .ProseMirror-selectednode *
+) > .pm-ui-block-preview__header {
+  opacity: 0;
+  pointer-events: none;
+}
 .pm-document-editor__comment-tools { position: sticky; top: var(--pm-space-2); z-index: var(--pm-z-site-header); width: fit-content; margin-inline-start: var(--pm-space-5); }
 
 .pm-document-place-comment__trigger { display: inline-flex; align-items: center; gap: var(--pm-space-1); }

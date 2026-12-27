@@ -5,7 +5,6 @@ import type { AuthoringClients, AuthoringClientDescriptor, AuthoringClientAction
 import type { Call, ToolSpec } from './mcp.ts'
 import { AUTHORING_WINDOW_ACTION_SCHEMA, AUTHORING_WINDOW_HANDLE_SCHEMA } from '@lincyaw/kernel'
 import type { AuthoringWindowAction, AuthoringWindowReference } from '@lincyaw/kernel'
-import { continuePagePreview, takePagePreviewApproval } from './page-preview-approval.ts'
 import { executeWindowAction, windowActionType, windowResult, windowService } from './window-actions.ts'
 
 const documentProperty = { type: 'string', maxLength: 200, description: 'Served document directory; empty string means the root document.' }
@@ -56,11 +55,7 @@ const editorAction: ToolSpec = {
     const request = { clientId: client.clientId, epoch: client.epoch, requestId: randomUUID(), source, expectedClientState: { connectionId: client.connectionId, revision: client.snapshot.revision }, action }
     if (!validateAuthoringClientRequest(request) || !client.snapshot.actions.includes(action.type)) throw Object.assign(new Error('client-action-unavailable'), { status: 409 })
     const lang = (await call.host.documents()).find(item => item.dir === document)?.lang ?? 'zh-CN'
-    const preview = action.type === 'pages.append' && call.caller.authoringConfirmed && call.host.approval?.('operate') === 'ask'
-      ? JSON.stringify([call.caller.member.id, document, source.version, client.clientId, client.epoch, client.connectionId, action.streamId]) : undefined
-    if (!preview || action.type !== 'pages.append' || !takePagePreviewApproval(own, preview, action.offset)) {
-      await call.approve('operate', messages => messages.authoringClientAction(action.type), { lang })
-    }
+    await call.approve('operate', messages => messages.authoringClientAction(action.type, action.type === 'pages.stream' && action.done), { lang })
     call.signal.throwIfAborted()
     let result = await own.request(document, request, call.caller.member)
     const query = { clientId: client.clientId, epoch: client.epoch, requestId: request.requestId }, deadline = Date.now() + 1500
@@ -69,21 +64,17 @@ const editorAction: ToolSpec = {
       result = await own.get(document, query, call.caller.member)
     }
     if (call.args.details) return result
-    const receipt = editorResult(result, { document, ...query })
-    if (values.type !== 'pages.append' || !receipt.acknowledged || receipt.state !== 'done') return receipt
-    const progress = { ...receipt, streamId: values.streamId, nextOffset: values.offset + values.operations.length }
-    if (preview) continuePagePreview(own, preview, values.done, progress)
-    return progress
+    return editorResult(result, { document, ...query })
   }),
 }
 export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
   editorAction,
   { name: 'stream_pages', kind: 'operate', structured: true, workspace: 'author',
-    description: 'Append pages and components to a local draft. Animate with step and correct with component.update. Begin with page at offset 0. Keep streamId and use nextOffset after each confirmed batch. Read pending refs without resending. Set done on the last batch. Only the author can insert the result.',
+    description: 'Edit pages and components directly in the open document. Begin with page at offset 0, animate with step and revise with component.update. Keep streamId and use each acknowledged nextOffset. Read pending refs without resending. Set done:true on the last batch to save accumulated edits in one undoable transaction. Interrupted or idle streams can autosave. Only saved:true confirms saving. sourceCurrent indicates whether this saved revision still matches disk.',
     inputSchema: { ...PAGE_STREAM_INPUT_SCHEMA, properties: { document: documentProperty, clientId: { type: 'string', maxLength: 80 }, ...PAGE_STREAM_INPUT_SCHEMA.properties } },
     run(call) {
       const { document, clientId, streamId, offset, operations, done } = call.args
-      return editorAction.run({ ...call, args: { document, clientId, action: { type: 'pages.append', streamId, offset, operations, done } } })
+      return editorAction.run({ ...call, args: { document, clientId, action: { type: 'pages.stream', streamId, offset, operations, done } } })
     } },
   { name: 'cancel_authoring_client_request', kind: 'operate', structured: true, workspace: 'author',
     description: 'Requests cancellation using the exact returned request reference; window requests need only handle. It cannot run another browser action or cancel another member’s request. Returns cancellationRequested until a real browser acknowledgement or expiry; this does not claim a saved transaction was rolled back. Repeated cancellation never re-executes the action.',
@@ -119,7 +110,7 @@ export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
       const document = await call.document(), request = call.args.request
       if (!validateAuthoringClientRequest(request)) throw Object.assign(new Error('client-request-invalid'), { status: 400 })
       const lang = (await call.host.documents()).find(item => item.dir === document)?.lang ?? 'zh-CN'
-      await call.approve('operate', messages => messages.authoringClientAction(request.action.type), { lang })
+      await call.approve('operate', messages => messages.authoringClientAction(request.action.type, request.action.type === 'pages.stream' && request.action.done), { lang })
       call.signal.throwIfAborted()
       return service(call).request(document, request, call.caller.member)
     }) },
@@ -129,7 +120,7 @@ export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
       if (isWindowQuery(call)) return windowResult(await windowService(call).get(windowQuery(call), call.caller.member))
       const document = await call.document(), reference = query(call) as { clientId: string, epoch: string, requestId: string }
       const result = await service(call).get(document, reference, call.caller.member)
-      return call.args.details || call.caller.confirmed ? result : editorResult(result, { document, ...reference })
+      return call.args.details || call.caller.confirmed && result.action !== 'pages.stream' ? result : editorResult(result, { document, ...reference })
     }) },
 ]
 
@@ -144,15 +135,17 @@ function businessActionSchema() {
   return schema
 }
 function editorResult(result: AuthoringClientRequestResult, request: { document: string, clientId: string, epoch: string, requestId: string }) {
+  const receipt = { state: result.state, ...result.cancellationRequested ? { cancellationRequested: true } : {},
+    ...result.error ? { error: result.error } : {}, ...['sent', 'executing'].includes(result.state) ? { request } : {} }
+  const acknowledged = result.verification === 'browser-acknowledged'
+  if (result.action === 'pages.stream') return { ...receipt, acknowledged: acknowledged && result.state === 'done', ...result.pageStream }
   const action = result.result?.type === 'comment-drafts.restore'
     ? { type: result.result.type, family: result.result.family, restored: result.result.restored, targetState: result.result.targetState }
     : result.result?.type === 'comment-drafts.discard' ? { type: result.result.type, family: result.result.family, discarded: result.result.discarded }
     : result.result
-  return { state: result.state, acknowledged: result.verification === 'browser-acknowledged', current: result.current,
-    ...result.cancellationRequested ? { cancellationRequested: true } : {},
+  return { ...receipt, acknowledged, current: result.current,
     ...result.snapshot?.mode ? { mode: result.snapshot.mode } : {},
     ...result.snapshot?.recording ? { recording: { phase: result.snapshot.recording.phase, ...result.snapshot.recording.candidate?.assetId ? { assetId: result.snapshot.recording.candidate.assetId } : {}, ...result.snapshot.recording.error ? { error: result.snapshot.recording.error } : {} } } : {},
     ...result.snapshot?.position ? { position: result.snapshot.position } : {},
-    ...action ? { result: action } : {}, ...result.error ? { error: result.error } : {},
-    ...['sent', 'executing'].includes(result.state) ? { request } : {} }
+    ...action ? { result: action } : {} }
 }

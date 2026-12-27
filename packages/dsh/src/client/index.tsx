@@ -1,6 +1,6 @@
 import { openAppSettings, registerSettingsLauncher } from './settings-launcher.tsx'
 import { defineStore } from '@deepseek-ai/dsh-client-store'
-import { connectAgentActivity, connectAuthoringClient, connectAuthoringWindow, localeOf, Workbench, workspaceClient } from '@lincyaw/workbench'
+import { connectAgentActivity, connectAuthoringClient, connectAuthoringWindow, localeOf, setDraftStorage, Workbench, workspaceClient } from '@lincyaw/workbench'
 import type { Locale } from '@lincyaw/workbench'
 import { workspaceSubscriptions } from './workspace-events.ts'
 import { MATH_EDITOR_ROUTE } from '../math-editor.ts'
@@ -12,6 +12,8 @@ import { CLIENT_ID, isBootEntryLoaded, ROOT_CHILDREN, UI_LAYOUT, UI_SIDEBAR } fr
 import { editorClientId, syncDocumentContext } from './document-context.ts'
 import { FALLBACK_PANEL, registerFallbackLayout } from './fallback.tsx'
 import { layoutSpec, LayoutController } from './layout.ts'
+import { desktopDrafts, openDesktopProfile, rememberPreference } from './desktop-profile.ts'
+import { DESKTOP_MESSAGES } from './desktop-messages.ts'
 import { connectLaunchTarget } from './launch-target.ts'
 import { CLIENT_MESSAGES } from './messages.ts'
 import { registerNavigationShell } from './navigation-shell.tsx'
@@ -23,7 +25,7 @@ import { registerAgentTurn } from './agent-turn.ts'
 import { registerAssistantSetup } from './assistant-setup.tsx'
 import { registerModelSetup } from './model-setup.tsx'
 import { rootLayoutFor } from './studio-layout.tsx'
-import { beginRootReload, restoreRootReturnPoint, saveRootReturnPoint } from './root-reload.ts'
+import { beginRootReload, readOpenDocument, restoreRootReturnPoint, saveRootReturnPoint } from './root-reload.ts'
 import { registerSourceLinks } from './source-links.tsx'
 import { registerWorkbenchKeys } from './workbench-keys.ts'
 import { runtimeDiagnostics } from './runtime-diagnostics.tsx'
@@ -48,6 +50,8 @@ export function apply(ctx: DshClientContext): void {
     update()
     return inner.workspaces.list.subscribe(update)
   }, 'presmium: workspace list'))
+  const desktop = (window as Window & { presmiumDesktopReady?: Promise<void> }).presmiumDesktopReady
+  if (desktop) setDraftStorage(desktopDrafts)
   const workbench = new Workbench({ client: workspaceClient('api/presmium/', workspaceSubscriptions(ctx)), locale: workbenchLocale(ctx.locale.getLocale().active) })
   workbench.client.openSpeechSettings = openSpeechSettings
   workbench.client.mathEditor = new URL(MATH_EDITOR_ROUTE, document.baseURI).href
@@ -107,7 +111,7 @@ export function apply(ctx: DshClientContext): void {
         const workspace = dshWorkspaces.getSnapshot().items.find(item => root && isSamePath(item.path, root))
         if (workspace) (await uiWorkspace).startSession(workspace.workspaceId)
       }
-      registerNavigationShell(ctx, workbench, instance, globalPanels, newChat)
+      registerNavigationShell(ctx, workbench, instance, globalPanels)
       const store = { ...handle, create: () => instance }
       const mainKeys = () => ctx.slots.entries('main').flatMap(entry => (entry.options.key === undefined ? [] : [entry.options.key]))
       const layout = new LayoutController(instance.actions, id => mainKeys().includes(id), {
@@ -162,7 +166,24 @@ export function apply(ctx: DshClientContext): void {
   registerAuthorSettings(ctx)
   registerSettingsLauncher(ctx, workbench)
   registerSpeechSettings(ctx, workbench)
-  ctx.inject(['layout'], inner => inner.effect(() => connectLaunchTarget(workbench,
-    () => nativeLayout ? () => {} : restoreRootReturnPoint(workbench, reload.point),
-    () => showEditor(inner.layout), () => showAssistant(), undefined, accept), 'presmium: launch target and root return point'))
+  ctx.inject(['layout'], inner => inner.effect(() => {
+    const connect = (workspaceId?: string) => {
+      const address = workspaceId ? { key: `presmium.desktop.document.v1:${workspaceId}`, remember: rememberPreference } : undefined
+      const restore = () => address ? restoreRootReturnPoint(workbench, readOpenDocument(address.key), address)
+        : nativeLayout ? () => {} : restoreRootReturnPoint(workbench, reload.point)
+      return connectLaunchTarget(workbench, restore, () => showEditor(inner.layout), () => showAssistant(), address, accept)
+    }
+    if (!desktop) return connect()
+    let disposed = false, close: (() => void) | undefined
+    const navigation = workbench.documentNavigationVersion
+    void desktop.then(() => openDesktopProfile()).then(profile => {
+      if (disposed || !profile) return
+      workbench.tree.scopeRecent(profile.workspaceId, rememberPreference)
+      if (profile.incomplete) workbench.tree.toast(DESKTOP_MESSAGES[workbench.state.locale].recoveryPending, 'danger')
+      if (navigation === workbench.documentNavigationVersion) close = connect(profile.workspaceId)
+    }).catch(() => {
+      if (!disposed) workbench.tree.toast(DESKTOP_MESSAGES[workbench.state.locale].loadFailed, 'danger')
+    })
+    return () => { disposed = true; close?.() }
+  }, 'presmium: launch target and root return point'))
 }

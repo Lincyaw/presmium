@@ -3,7 +3,9 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { IncomingMessage } from 'node:http'
-import { previousWebViewPorts } from './legacy.ts'
+import { createHash } from 'node:crypto'
+import { previousWebViewPorts, recoverOrigins } from './desktop-legacy.ts'
+import type { DshContext } from './dsh-types.ts'
 
 const home = join(process.env.XDG_STATE_HOME || join(homedir(), '.local', 'state'), 'presmium', 'studio')
 const MAX_INPUT = 64 << 20
@@ -18,7 +20,7 @@ function revision(value: string): number {
 }
 
 /** Local app data only. Neither the workspace nor the network address owns an editor's backups. */
-export function desktopProfile(workspaceId: string, editorPort: number) {
+function desktopProfile(workspaceId: string, editorPort: number) {
   const dir = join(home, 'desktop')
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   const file = join(dir, `${workspaceId}.sqlite`)
@@ -78,8 +80,8 @@ export function desktopProfile(workspaceId: string, editorPort: number) {
     } catch (error) { db.exec('ROLLBACK'); throw error }
   }
 
-  async function handle(request: IncomingMessage, importing?: string) {
-    const buffers: Buffer[] = []
+  async function handle(request: IncomingMessage | AsyncIterable<Uint8Array>, importing?: string) {
+    const buffers: Uint8Array[] = []
     let size = 0
     for await (const chunk of request) {
       size += chunk.length
@@ -165,4 +167,35 @@ export function desktopProfile(workspaceId: string, editorPort: number) {
     preferences: () => db.prepare('SELECT rowid AS version,key,value FROM preferences').all(),
     close: () => db.close(),
   }
+}
+
+/** Only the desktop launcher enables this owner route. The open workspace, never request data, selects the database. */
+export function registerDesktopProfile(ctx: DshContext, script: string) {
+  let profile: ReturnType<typeof desktopProfile> | undefined
+  let recovery: ReturnType<typeof recoverOrigins> | undefined
+  ctx.effect(() => () => { profile?.close(); void recovery?.then(pages => pages.close()) })
+  ctx.connection.fetch.register({
+    path: '/api/presmium/desktop-profile', methods: ['GET', 'POST'], requestBody: 'buffered',
+    async fetch(request) {
+      const host = request.headers.get('host') ?? new URL(request.url).host
+      const origin = 'http://' + host
+      const from = request.headers.get('origin'), site = request.headers.get('sec-fetch-site')
+      if (!/^127\.0\.0\.1:\d+$/.test(host) || (from || request.method === 'POST') && from !== origin
+        || site && site !== 'same-origin' && site !== 'none') return new Response(null, { status: 403 })
+      const { root } = await ctx.presmium.server.ready
+      const workspaceId = createHash('sha256').update(root).digest('hex').slice(0, 32)
+      profile ??= desktopProfile(workspaceId, Number(new URL(origin).port))
+      const json = (value: unknown) => Response.json(value, { headers: { 'cache-control': 'no-store' } })
+      if (request.method === 'GET') {
+        let recover: string | undefined
+        if (!recovery && profile.pending.size) {
+          recovery = recoverOrigins(profile.pending, origin, readFileSync(script, 'utf8'), root, workspaceId, profile.handle)
+          recover = (await recovery).start()
+        } else if (recovery) (await recovery).close()
+        return json({ root, workspaceId, recover, migrate: profile.pending.has(origin), incomplete: profile.pending.size > 0, preferences: profile.preferences() })
+      }
+      if (!request.body || request.headers.get('content-type')?.split(';')[0] !== 'application/json') return new Response(null, { status: 415 })
+      return json(await profile.handle(request.body))
+    },
+  })
 }

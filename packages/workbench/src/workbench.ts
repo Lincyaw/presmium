@@ -259,6 +259,7 @@ export class Workbench {
       sourceCurrent: binding => this.#productionSourceCurrent(binding) })
     this.editing = new DocumentEditing({ store, readOnly: () => this.client.capabilities?.readOnly === true, session: this.#documentSession, scope: () => this.#documentScope,
       flush: signal => this.flushPendingEdits(signal), goToSection: section => this.goToSection(section),
+      showStep: (section, step) => this.#showDocumentStep(section, step),
       rememberStep: (directory, section, step) => { this.#selectedSteps.set(`${directory}\0${section}`, step) },
       canAskAnimation: () => this.#drafters.size > 0, askAnimation: place => this.draftAnimation(place) })
     this.tree = new DocumentTreeActions({ client: this.client, store, open: (dir, focus) => this.openDocument(dir, focus ? { focus } : {}), reveal: (section, block, query) => this.#revealInDocument(section, block, query) })
@@ -422,6 +423,10 @@ export class Workbench {
   setAgentFollowing(following: boolean): void { this.#set({ agentFollowing: following }) }
   setAgentTurn(turn: import('./workbench-state.ts').AgentTurnState): void {
     if (this.#state.agentTurn === turn) return
+    // Keep completed batches if generation stops before its final tool call.
+    if (this.#state.agentTurn === 'running' && turn !== 'running' && this.#documentSession.streamingPages) {
+      void this.#documentSession.flush().catch(error => this.documentError(error))
+    }
     const fresh = turn === 'running' && !this.#state.review
     const writing = this.#state.materialWriting
     const interrupted = writing?.stage === 'sent' && (turn === 'cancelled' || turn === 'failed') && !this.#state.review
@@ -1622,6 +1627,11 @@ export class Workbench {
     this.#documentStep(sectionId, stepId, false)
   }
 
+  #showDocumentStep(section: string, step: string): void {
+    this.pauseDocumentStep(section, step)
+    this.goToSection(section)
+  }
+
   /** An author freezes this target even when its step has not changed. */
   pauseDocumentStep(sectionId: string, stepId: string): void {
     this.#interruptProductionNavigation()
@@ -1709,8 +1719,18 @@ export class Workbench {
       if (!current()) return false
       await this.#history.read(document)
       if (!current()) return false
+      const source = this.#state.authoring
+      const target = source?.identity ? this.#state.pageStreams?.get(source.identity)?.target : undefined
+      const restorePage = target && action === 'redo' && !source?.content?.sections[target.section]
+      const position = this.#state.position
       const done = await this.#timed(`history.${action}`, revision ? { 'presmium.revision': revision } : {}, () => action === 'revert' ? this.#history.revert(revision!) : this.#history[action](), done => done ? 'done' : 'refused')
       if (done && current()) await this.#documentSession.refresh(document)
+      if (done && current() && target && this.#state.webView === 'document' && this.#state.authoring?.identity === source?.identity) {
+        const order = this.#state.authoring?.content?.sections[target.section]?.stepOrder
+        if (order?.includes(target.step) && (restorePage || position?.section === target.section)) {
+          this.#showDocumentStep(target.section, target.step)
+        }
+      }
       return done
     } catch {
       if (current()) this.#set({ historyFailure: this.#messages.historyPendingSave })

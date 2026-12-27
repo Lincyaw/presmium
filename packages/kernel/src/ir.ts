@@ -57,8 +57,8 @@ export interface IRDocument {
     execute?: ExecuteConfig
     translations?: Record<string, string>
   }
-  /** Workbench-only templates for unplaced components. Omitted from published and portable IR. */
-  componentTemplates?: Record<string, ComponentNode>
+  /** Workbench-only templates and the local blocks using each definition. Omitted from published and portable IR. */
+  componentTemplates?: Record<string, ComponentTemplate>
   sections: IRSection[]
   diagnostics: Finding[]
   production?: import('./contracts/document.ts').Production
@@ -173,6 +173,10 @@ export interface ComponentNode {
   durations?: number[]
   /** The authored code that defines this component instance, when supplied by its plugin. */
   definition?: { file: string, language: string, exportName?: string, kind: string }
+}
+
+export interface ComponentTemplate extends ComponentNode {
+  blockIds: string[]
 }
 
 export interface PresmiumRoleNode extends MdastNode {

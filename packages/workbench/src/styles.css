@@ -2,7 +2,6 @@
 @import '@blocknote/mantine/style.css';
 @import './document-editor/style.css';
 @import './document-editor/figure.css';
-@import './page-draft.css';
 @import './step-production.css';
 @import './component-properties.css';
 @import './caption-timing.css';
@@ -950,6 +949,8 @@
 .pmw-voice__status .pmw-job__progress { flex: 1; min-width: 0; }
 .pmw-voice__steps { display: flex; flex-wrap: wrap; gap: var(--pm-space-1); }
 .pmw-voice__sample { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pmw-document__composer { max-height: 46%; overflow: auto; flex: none; }
+.pmw-document__composer:not(:has(> :not([hidden]))) { display: none; }
 .pmw-document__main > .pmw-preview { flex: 1; height: auto; }
 .pmw-step-timeline { display: flex; flex: none; flex-direction: column; gap: var(--pm-space-2); padding: var(--pm-space-3); border-top: var(--pm-size-hairline) solid var(--pm-color-line); }
 .pmw-step-timeline__heading { display: flex; justify-content: space-between; gap: var(--pm-space-3); color: var(--pm-color-muted); font-size: var(--pm-text-xs); }

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { irBlocks, mapHtmlUrls, NON_FILE_URL, publishedUrl, withPublishedAssets } from '@lincyaw/kernel'
-import type { ComponentNode, DocumentLink, IRBlock, IRDocument, IRSection, LocalAsset, MdastNode, RenderContext, SourcePos } from '@lincyaw/kernel'
+import type { ComponentTemplate, DocumentLink, IRBlock, IRDocument, IRSection, LocalAsset, MdastNode, RenderContext, SourcePos } from '@lincyaw/kernel'
 import { copyPublished, fileVersion } from '@lincyaw/kernel/node'
 import katex from 'katex'
 import type { AppConfig } from '../domain/index.ts'
@@ -197,9 +197,10 @@ export function publishedFile(ctx: RenderContext, publicDir: string, base: strin
   return publishedUrl(asset, url, { prefix: `${base}${MEDIA}/` })
 }
 
-/** A draft may reuse only the template and files of this document. The parent never supplies file paths to the server. */
-export function publishedComponent(doc: IRDocument, id: string, template: ComponentNode, ctx: RenderContext, publicDir: string, base: string): AppConfig['draftComponent'] {
-  const { definition: _file, fallback: _fallback, ...node } = template
+/** The parent may reuse only the template and files of this definition in the current document. */
+export function publishedComponent(doc: IRDocument, id: string, template: ComponentTemplate, ctx: RenderContext, publicDir: string, base: string): AppConfig['draftComponent'] {
+  const { definition: _file, fallback: _fallback, blockIds, ...node } = template
+  const instances = new Set(blockIds)
   const allowed = new Map<string, Map<string, string>>()
   const collect = (assets?: Record<string, string>) => {
     for (const [path, url] of Object.entries(assets ?? {})) {
@@ -212,7 +213,7 @@ export function publishedComponent(doc: IRDocument, id: string, template: Compon
   }
   collect(template.assets)
   for (const section of doc.sections) for (const entry of irBlocks(section.blocks)) {
-    if (entry.source.file !== doc.meta.entry || entry.node.type !== 'component' || entry.node.name !== node.name || entry.node.plugin !== node.plugin) continue
+    if (!instances.has(entry.id) || entry.source.file !== doc.meta.entry || entry.node.type !== 'component' || entry.node.name !== node.name || entry.node.plugin !== node.plugin) continue
     collect(entry.node.assets)
     for (const state of entry.stepStates ?? []) collect(state.assets)
   }

@@ -4,64 +4,30 @@ import { PAGE_INSTRUCTIONS, PAGE_TRANSITION_MS } from './contracts/page-stream.t
 import type { DocumentParameterChange } from './contracts/authoring-actions.ts'
 import type { PageInstruction } from './contracts/page-stream.ts'
 import { componentBinding } from './renderer-components.ts'
-import { resolveBlockStep } from './steps.ts'
+import { resolveBlockStep, stepVisuals } from './steps.ts'
 import { componentSchemas, effectiveComponentParameters, guardParameterMutation, parameterOverrides, patchParameters } from './document-components.ts'
 import { ensureFigureDefinition, isFigureDefinition } from './document-figure.ts'
 import type { FigurePicture } from './document-figure.ts'
-import { DOCUMENT_PAGE_DEFAULT_TIMING, documentIds, pageContents } from './document-pages.ts'
+import { DOCUMENT_PAGE_DEFAULT_TIMING, documentIds } from './document-pages.ts'
+import { documentBlockSection } from './document-places.ts'
 import { validateDocument } from './document.ts'
 import { randomUUID } from './random-uuid.ts'
 
-/** Draft pages use native sections, blocks and steps throughout preview and insertion. */
-export type PageDraft = Pick<PresmiumDocument, 'sectionOrder' | 'sections' | 'steps' | 'blocks' | 'definitions' | 'narrations'>
 const batch = new Validator(PAGE_INSTRUCTIONS, '2020-12', false)
 
-function joinPages(source: PresmiumDocument, draft: PageDraft): PresmiumDocument {
-  for (const table of ['sections', 'steps', 'blocks', 'definitions', 'narrations'] as const) {
-    if (Object.keys(draft[table]).some(id => Object.hasOwn(source[table], id))) throw new Error('page-id-collision')
-  }
-  return { ...source, sectionOrder: [...source.sectionOrder, ...draft.sectionOrder],
-    sections: { ...source.sections, ...draft.sections }, steps: { ...source.steps, ...draft.steps },
-    blocks: { ...source.blocks, ...draft.blocks }, definitions: { ...source.definitions, ...draft.definitions },
-    narrations: { ...source.narrations, ...draft.narrations } }
+/** Only a newly created step may need timing. Respect even zero-valued page and document settings. */
+function setStepTiming(document: PresmiumDocument, step: Step, inherited?: DocumentDefaults) {
+  const { production } = document
+  const defaults = { ...inherited?.production?.defaults, ...production.defaults, ...production.sectionOverrides?.[step.sectionId] }
+  const first = document.sections[step.sectionId]!.stepOrder[0] === step.id
+  const timing: StepProduction = {}
+  if (defaults.minimumHoldMs === undefined) timing.minimumHoldMs = first ? DOCUMENT_PAGE_DEFAULT_TIMING.minimumHoldMs : PAGE_TRANSITION_MS
+  if (defaults.trailingPauseMs === undefined) timing.trailingPauseMs = first ? DOCUMENT_PAGE_DEFAULT_TIMING.trailingPauseMs : PAGE_TRANSITION_MS
+  if (Object.keys(timing).length) production.stepOverrides[step.id] = timing
 }
 
-/** Give silent pages time on screen while respecting document, ancestor and workspace timing defaults. */
-export function withDraftPages(source: PresmiumDocument, draft: PageDraft, inherited?: DocumentDefaults): PresmiumDocument {
-  const document = joinPages(source, draft)
-  const defaults = { ...inherited?.production?.defaults, ...source.production.defaults }
-  const stepOverrides = { ...source.production.stepOverrides }
-  for (const section of Object.values(draft.sections)) for (const [index, id] of section.stepOrder.entries()) {
-    const timing: StepProduction = {}
-    if (defaults.minimumHoldMs === undefined) timing.minimumHoldMs = index === 0 ? DOCUMENT_PAGE_DEFAULT_TIMING.minimumHoldMs : PAGE_TRANSITION_MS
-    if (defaults.trailingPauseMs === undefined) timing.trailingPauseMs = index === 0 ? DOCUMENT_PAGE_DEFAULT_TIMING.trailingPauseMs : PAGE_TRANSITION_MS
-    if (Object.keys(timing).length) stepOverrides[id] = timing
-  }
-  document.production = { ...source.production, stepOverrides }
-  if (!validateDocument(document).document) throw new Error('stream-document-invalid')
-  return document
-}
-
-// Closed pages do not need to be revalidated on each new frame. Include every dependency of touched pages.
-function validatePages(source: PresmiumDocument, draft: PageDraft, touched: Set<string>) {
-  const pages: PresmiumDocument = {
-    id: source.id, schemaVersion: source.schemaVersion, placement: source.placement, metadata: { title: source.metadata.title },
-    sectionOrder: [...touched], sections: {}, blocks: {}, steps: {}, narrations: {}, assets: {}, definitions: {},
-    production: { defaults: {}, stepOverrides: {}, mediaClips: [] },
-  }
-  for (const sectionId of touched) {
-    const section = pages.sections[sectionId] = draft.sections[sectionId]!
-    for (const id of pageContents(draft, sectionId)) {
-      const block = pages.blocks[id] = draft.blocks[id]!
-      if (block.type === 'component') pages.definitions[block.definitionId] = draft.definitions[block.definitionId] ?? source.definitions[block.definitionId]!
-      if (block.type === 'image' && block.assetId && Object.hasOwn(source.assets, block.assetId)) pages.assets[block.assetId] = source.assets[block.assetId]!
-    }
-    for (const id of section.stepOrder) {
-      const step = pages.steps[id] = draft.steps[id]!
-      for (const key of step.narrationIds) pages.narrations[key] = draft.narrations[key]!
-    }
-  }
-  const issue = validateDocument(pages).issues.find(value => value.severity === 'error')
+function validateStream(document: PresmiumDocument) {
+  const issue = validateDocument(document).issues.find(value => value.severity === 'error')
   if (!issue) return
   if (issue.code === 'figure.invalid') throw new Error('stream-figure-invalid')
   if (issue.code === 'asset.kind' || issue.code === 'reference.missing' && issue.path.endsWith('/assetId')) throw new Error('stream-asset-invalid')
@@ -70,24 +36,18 @@ function validatePages(source: PresmiumDocument, draft: PageDraft, touched: Set<
   throw new Error('stream-document-invalid')
 }
 
-function pageChildren(draft: PageDraft, page: Section): string[] {
-  const first = draft.blocks[page.children[0]!]
-  return first?.type === 'container' ? first.children : page.children
-}
-
 type ComponentUpdate = Extract<PageInstruction, { op: 'component.update' }>
 
-function definitionOf(source: PresmiumDocument, draft: PageDraft, id: string): Definition {
-  if (Object.hasOwn(draft.definitions, id)) return draft.definitions[id]!
-  if (Object.hasOwn(source.definitions, id)) return source.definitions[id]!
-  if (id === 'presmium.figure') return ensureFigureDefinition(draft, source)
+function definitionOf(document: PresmiumDocument, id: string): Definition {
+  if (Object.hasOwn(document.definitions, id)) return document.definitions[id]!
+  if (id === 'presmium.figure') return ensureFigureDefinition(document)
   throw new Error('stream-definition-missing')
 }
 
-function instance(source: PresmiumDocument, draft: PageDraft, id: string) {
-  const block = draft.blocks[id]
+function instance(document: PresmiumDocument, id: string) {
+  const block = document.blocks[id]
   if (block?.type !== 'component') throw new Error('stream-component-missing')
-  return { block, definition: definitionOf(source, draft, block.definitionId) }
+  return { block, definition: definitionOf(document, block.definitionId) }
 }
 
 function checkComponentInput(definition: Definition, state: string | undefined, parameters: JsonObject) {
@@ -95,15 +55,15 @@ function checkComponentInput(definition: Definition, state: string | undefined, 
   if (definition.kind === 'scene' && definition.implementation.type === 'file' && Object.hasOwn(parameters, 'scene')) throw new Error('component-parameter-not-public')
 }
 
-function instantiate(source: PresmiumDocument, draft: PageDraft, instruction: Extract<PageInstruction, { op: 'component' }>) {
+function instantiate(document: PresmiumDocument, instruction: Extract<PageInstruction, { op: 'component' }>) {
   const { id, fromBlockId, fromStepId } = instruction
-  const definition = definitionOf(source, draft, instruction.definitionId)
-  if (!componentBinding(source.id, definition)) throw new Error('stream-definition-unsupported')
+  const definition = definitionOf(document, instruction.definitionId)
+  if (!componentBinding(document.id, definition)) throw new Error('stream-definition-unsupported')
   let baseline: JsonObject = {}, visual: VisualState | undefined
   if (fromBlockId) {
-    const original = source.blocks[fromBlockId]
+    const original = document.blocks[fromBlockId]
     if (original?.type !== 'component' || original.definitionId !== definition.id) throw new Error('stream-template-invalid')
-    visual = fromStepId ? effectiveComponentParameters(source, fromBlockId, fromStepId).visual : undefined
+    visual = fromStepId ? effectiveComponentParameters(document, fromBlockId, fromStepId).visual : undefined
     baseline = structuredClone(resolveBlockStep(original, definition, visual, 0).parameters)
   }
   const state = instruction.state === undefined ? visual?.state : instruction.state ?? undefined
@@ -119,24 +79,26 @@ function changedParameters(before: JsonObject, update: ComponentUpdate, unmatche
 }
 
 /** A global edit updates both the base and any step that overrides an affected field. */
-function changeVisual(block: ComponentBlock, definition: Definition, visual: VisualState, update: ComponentUpdate, base?: JsonObject, unmatched?: Set<DocumentParameterChange>): VisualState {
-  const next = { ...visual }
+function changeVisual(block: ComponentBlock, definition: Definition, visual: VisualState, update: ComponentUpdate, base?: JsonObject, unmatched?: Set<DocumentParameterChange>, local = visual): VisualState {
+  const next = { ...local }
   if (update.state === null) delete next.state
   else if (update.state !== undefined) next.state = update.state
   const before = resolveBlockStep(block, definition, visual, 0).parameters
   const after = changedParameters(before, update, unmatched)
-  checkComponentInput(definition, next.state, after)
+  const state = update.state === undefined ? visual.state : next.state
+  checkComponentInput(definition, state, after)
   if (!update.parameters && !update.changes) return next
-  guardParameterMutation(before, after, componentSchemas(definition, visual), componentSchemas(definition, next), false, update.changes)
+  guardParameterMutation(before, after, componentSchemas(definition, visual), componentSchemas(definition, { ...next, state }), false, update.changes)
   const fields = update.changes?.map(change => change.path[0]!) ?? Object.keys(update.parameters!)
-  const keys = base ? fields.filter(key => Object.hasOwn(visual.parameters ?? {}, key)) : fields
-  if (keys.length) next.parameters = parameterOverrides(visual.parameters, base ?? block.parameters, after, keys)
+  const keys = base ? fields.filter(key => Object.hasOwn(local.parameters ?? {}, key)) : fields
+  if (keys.length) next.parameters = parameterOverrides(local.parameters, base ?? block.parameters, after, keys)
   return next
 }
 
-function addStep(source: PresmiumDocument, draft: PageDraft, previous: Step, change: Extract<PageInstruction, { op: 'step' }>) {
-  const { id, title } = change, section = draft.sections[previous.sectionId]!
-  const visuals = new Map(previous.visuals.map(visual => [visual.blockId, { ...visual }]))
+function addStep(document: PresmiumDocument, previous: Step, change: Extract<PageInstruction, { op: 'step' }>) {
+  const { id, title } = change, section = document.sections[previous.sectionId]!
+  const picture = previous.inherits ? [...stepVisuals(document.steps)(previous.id).values()] : previous.visuals
+  const visuals = new Map(picture.map(visual => [visual.blockId, { ...visual }]))
   const target = (blockId: string) => {
     const visual = visuals.get(blockId)
     if (!visual) throw new Error('stream-block-missing')
@@ -150,7 +112,7 @@ function addStep(source: PresmiumDocument, draft: PageDraft, previous: Step, cha
   const { states = {}, parameters = {}, changes = {} } = change
   for (const blockId of new Set([...Object.keys(states), ...Object.keys(parameters), ...Object.keys(changes)])) {
     const visual = target(blockId)
-    const { block, definition } = instance(source, draft, blockId)
+    const { block, definition } = instance(document, blockId)
     const update: ComponentUpdate = { op: 'component.update', blockId }
     if (Object.hasOwn(states, blockId)) update.state = states[blockId]
     if (Object.hasOwn(parameters, blockId)) update.parameters = parameters[blockId]
@@ -167,58 +129,97 @@ function addStep(source: PresmiumDocument, draft: PageDraft, previous: Step, cha
     }
     visuals.set(blockId, changeVisual(block, definition, visual, update))
   }
-  draft.steps[id] = { id, sectionId: section.id, title, visuals: [...visuals.values()], narrationIds: [] }
+  document.steps[id] = { id, sectionId: section.id, title, visuals: [...visuals.values()], narrationIds: [] }
   section.stepOrder.push(id)
+  return document.steps[id]
 }
 
-function updateComponent(source: PresmiumDocument, draft: PageDraft, update: ComponentUpdate) {
+/** A single-frame edit pins the old values on direct inheritors, leaving the rest of the chain intact. */
+function changeFrame(document: PresmiumDocument, page: Section, block: ComponentBlock, definition: Definition, stepId: string, update: ComponentUpdate) {
+  if (!page.stepOrder.includes(stepId)) throw new Error('stream-step-missing')
+  const picture = stepVisuals({ ...document.steps })
+  const before = picture(stepId).get(block.id)
+  if (!before) throw new Error('stream-block-missing')
+  const after = changeVisual(block, definition, before, update)
+  const fields = update.changes?.map(change => change.path[0]!) ?? Object.keys(update.parameters ?? {})
+  for (const id of page.stepOrder) {
+    const step = document.steps[id]!
+    if (id !== stepId && step.inherits !== stepId) continue
+    const current = step.visuals.find(value => value.blockId === block.id)
+    const keys = id === stepId ? fields : fields.filter(key => !Object.hasOwn(current?.parameters ?? {}, key))
+    const state = update.state !== undefined && (id === stepId || current?.state === undefined)
+    if (!keys.length && !state) continue
+    const desired = id === stepId ? after : picture(id).get(block.id)!
+    const parent = id === stepId ? picture(step.inherits).get(block.id) : after
+    const parameters = { ...block.parameters, ...desired.parameters }
+    // An absent field cannot mask an inherited value. Only that frame needs a complete picture.
+    if (state && desired.state === undefined && parent?.state !== undefined
+      || keys.some(key => !Object.hasOwn(parameters, key) && Object.hasOwn(parent?.parameters ?? {}, key))) {
+      const { inherits, ...frame } = step
+      document.steps[id] = { ...frame, visuals: [...picture(id).values()].map(value => value.blockId === block.id ? desired : value) }
+      continue
+    }
+    const next: VisualState = current ? { ...current } : { blockId: block.id, visible: desired.visible }
+    if (state && desired.state === undefined) delete next.state
+    else if (state) next.state = desired.state
+    if (keys.length) next.parameters = parameterOverrides(current?.parameters, block.parameters, parameters, keys)
+    const visuals = current ? step.visuals.map(value => value === current ? next : value) : [...step.visuals, next]
+    document.steps[id] = { ...step, visuals }
+  }
+}
+
+function updateComponent(document: PresmiumDocument, sectionIds: ReadonlySet<string>, update: ComponentUpdate) {
   const { blockId, stepId } = update
-  const page = Object.values(draft.sections).find(value => pageChildren(draft, value).includes(blockId))
-  if (!page) throw new Error('stream-block-missing')
-  const { block, definition } = instance(source, draft, blockId)
-  const unmatched = stepId === undefined && update.changes ? new Set(update.changes) : undefined
-  const base = stepId === undefined && (update.changes || update.parameters) ? changedParameters(block.parameters, update, unmatched) : undefined
+  const sectionId = documentBlockSection(document, blockId)
+  if (!sectionId || !sectionIds.has(sectionId)) throw new Error('stream-block-missing')
+  const page = document.sections[sectionId]!
+  const { block, definition } = instance(document, blockId)
+  if (stepId !== undefined) return changeFrame(document, page, block, definition, stepId, update)
+  const unmatched = update.changes ? new Set(update.changes) : undefined
+  const base = update.changes || update.parameters ? changedParameters(block.parameters, update, unmatched) : undefined
   if (base) {
     const schemas = componentSchemas(definition)
     guardParameterMutation(block.parameters, base, schemas, schemas, false, update.changes)
-    draft.blocks[blockId] = { ...block, parameters: base }
+    document.blocks[blockId] = { ...block, parameters: base }
   }
-  if (stepId !== undefined && !page.stepOrder.includes(stepId)) throw new Error('stream-step-missing')
-  for (const id of stepId ? [stepId] : page.stepOrder) {
-    const step = draft.steps[id]!
+  const picture = stepVisuals({ ...document.steps })
+  for (const id of page.stepOrder) {
+    const step = document.steps[id]!
     const index = step.visuals.findIndex(value => value.blockId === blockId)
-    if (index < 0) {
-      if (stepId) throw new Error('stream-block-missing')
-      continue
-    }
+    if (index < 0) continue
     const visuals = [...step.visuals]
-    visuals[index] = changeVisual(block, definition, visuals[index]!, update, base, unmatched)
-    draft.steps[id] = { ...step, visuals }
+    const visual = step.inherits ? picture(id).get(blockId)! : visuals[index]!
+    visuals[index] = changeVisual(block, definition, visual, update, base, unmatched, visuals[index])
+    document.steps[id] = { ...step, visuals }
   }
   if (unmatched?.size) throw new Error('component-parameter-path-missing')
-  return page
 }
 
-function expandInstruction(source: PresmiumDocument, draft: PageDraft, input: PageInstruction): Exclude<PageInstruction, { op: 'figure' | 'node.update' }> {
+function expandInstruction(document: PresmiumDocument, input: PageInstruction): Exclude<PageInstruction, { op: 'figure' | 'node.update' }> {
   if (input.op === 'figure') {
     const { id, title, nodes, edges = {} } = input
-    return { op: 'component', id, definitionId: ensureFigureDefinition(draft, source).id, parameters: { name: id, title, nodes, edges } }
+    return { op: 'component', id, definitionId: ensureFigureDefinition(document).id, parameters: { name: id, title, nodes, edges } }
   }
   if (input.op === 'node.update') {
     const { blockId, nodeId } = input
-    if (!isFigureDefinition(instance(source, draft, blockId).definition)) throw new Error('stream-figure-missing')
+    if (!isFigureDefinition(instance(document, blockId).definition)) throw new Error('stream-figure-missing')
     return { op: 'component.update', blockId, changes: Object.entries(input.changes).map(([key, value]) =>
       ({ op: 'set' as const, path: ['nodes', nodeId, key], value })) }
   }
   return input
 }
 
-function addBlock(source: PresmiumDocument, draft: PageDraft, page: Section, step: Step,
+function addBlock(document: PresmiumDocument, page: Section, step: Step,
   instruction: Exclude<PageInstruction, { op: 'step' | 'script' | 'node.update' | 'component.update' | 'figure' | 'page' }>) {
   const { id } = instruction
   const add = (block: DocumentBlock, overrides?: Partial<VisualState>) => {
-    draft.blocks[id] = block
-    pageChildren(draft, page).push(id)
+    document.blocks[id] = block
+    const first = page.children.length === 1 ? document.blocks[page.children[0]!] : undefined
+    if (page.layout.type === 'columns' && first?.type === 'container' && first.layout === 'columns') {
+      const widths = first.properties.columnWidths
+      const properties = widths ? { ...first.properties, columnWidths: [...widths, 1] } : first.properties
+      document.blocks[first.id] = { ...first, properties, children: [...first.children, id] }
+    } else page.children.push(id)
     step.visuals.push({ blockId: id, visible: true, ...overrides })
   }
   switch (instruction.op) {
@@ -229,29 +230,31 @@ function addBlock(source: PresmiumDocument, draft: PageDraft, page: Section, ste
     case 'code': add({ id, type: 'code', language: instruction.language, value: instruction.text }); break
     case 'image': add({ id, type: 'image', assetId: instruction.assetId, alt: instruction.alt }); break
     case 'component': {
-      const { block, state } = instantiate(source, draft, instruction)
+      const { block, state } = instantiate(document, instruction)
       add(block, state ? { state } : undefined)
       break
     }
   }
 }
 
-/** Copy the open page and step only. Earlier snapshots are immutable, including on a rejected batch. */
-export function appendPageInstructions(source: PresmiumDocument, prior: PageDraft | undefined, input: unknown): PageDraft {
+/** Apply one atomic batch to the latest editor snapshot. The caller owns the stream's page IDs in creation order. */
+export function streamDocumentPages(source: PresmiumDocument, sectionIds: readonly string[], input: unknown, inherited?: DocumentDefaults): { document: PresmiumDocument, sectionIds: string[] } {
   if (!batch.validate(input).valid) throw new Error('stream-instruction')
-  const draft: PageDraft = { sectionOrder: [...prior?.sectionOrder ?? []], sections: { ...prior?.sections }, steps: { ...prior?.steps },
-    blocks: { ...prior?.blocks }, definitions: { ...prior?.definitions }, narrations: { ...prior?.narrations } }
-  const last = draft.sectionOrder.at(-1)
-  if (last) {
-    const section = draft.sections[last] = structuredClone(draft.sections[last]!)
-    const first = draft.blocks[section.children[0]!]
-    if (first?.type === 'container') draft.blocks[first.id] = { ...first, children: [...first.children] }
-    const step = draft.steps[section.stepOrder.at(-1)!]!
-    draft.steps[step.id] = { ...step, visuals: [...step.visuals], narrationIds: [...step.narrationIds] }
+  const pages = new Set(sectionIds)
+  if (pages.size !== sectionIds.length || sectionIds.some(id => !Object.hasOwn(source.sections, id))) throw new Error('stream-page-missing')
+  const document = { ...source, sectionOrder: [...source.sectionOrder], sections: { ...source.sections }, steps: { ...source.steps },
+    blocks: { ...source.blocks }, definitions: { ...source.definitions }, narrations: { ...source.narrations },
+    production: { ...source.production, stepOverrides: { ...source.production.stepOverrides } } }
+  const used = documentIds(source)
+  const last = sectionIds.at(-1)
+  let page = last === undefined ? undefined : document.sections[last]
+  if (page) {
+    page = document.sections[page.id] = { ...page, children: [...page.children], stepOrder: [...page.stepOrder] }
+    const step = document.steps[page.stepOrder.at(-1)!]!
+    document.steps[step.id] = { ...step, visuals: [...step.visuals], narrationIds: [...step.narrationIds] }
   }
-  const used = documentIds(prior ? joinPages(source, prior) : source), touched = new Set<string>()
   for (const raw of structuredClone(input) as PageInstruction[]) {
-    const op = expandInstruction(source, draft, raw)
+    const op = expandInstruction(document, raw)
     if ('id' in op) {
       if (used.has(op.id) || op.op === 'page' && used.has(`page:${op.id}`)) throw new Error('page-id-collision')
       used.add(op.id)
@@ -260,29 +263,26 @@ export function appendPageInstructions(source: PresmiumDocument, prior: PageDraf
       const first = op.firstStepId ?? randomUUID(), { id, title } = op
       if (used.has(first)) throw new Error('page-id-collision')
       used.add(first)
-      draft.sectionOrder.push(id)
+      pages.add(id)
+      document.sectionOrder.push(id)
       const columns = op.layout === 'columns' ? randomUUID() : undefined
-      if (columns) draft.blocks[columns] = { id: columns, type: 'container', layout: 'columns', children: [], properties: {} }
-      draft.sections[id] = { id, title, stepOrder: [first], children: columns ? [columns] : [], layout: { type: op.layout ?? 'stack' } }
-      draft.steps[first] = { id: first, sectionId: id, visuals: columns ? [{ blockId: columns, visible: true }] : [], narrationIds: [] }
-      touched.add(id)
-      continue
+      if (columns) document.blocks[columns] = { id: columns, type: 'container', layout: 'columns', children: [], properties: {} }
+      page = document.sections[id] = { id, title, stepOrder: [first], children: columns ? [columns] : [], layout: { type: op.layout ?? 'stack' } }
+      const step = document.steps[first] = { id: first, sectionId: id, visuals: columns ? [{ blockId: columns, visible: true }] : [], narrationIds: [] }
+      setStepTiming(document, step, inherited)
+    } else if (op.op === 'component.update') {
+      updateComponent(document, pages, op)
+    } else {
+      if (!page) throw new Error('stream-page-missing')
+      const step = document.steps[page.stepOrder.at(-1)!]!
+      if (op.op === 'step') setStepTiming(document, addStep(document, step, op), inherited)
+      else if (op.op === 'script') {
+        const id = randomUUID()
+        document.narrations[id] = { id, content: [{ type: 'text', text: op.text }] }
+        step.narrationIds.push(id)
+      } else addBlock(document, page, step, op)
     }
-    if (op.op === 'component.update') {
-      touched.add(updateComponent(source, draft, op).id)
-      continue
-    }
-    const page = draft.sections[draft.sectionOrder.at(-1)!]
-    if (!page) throw new Error('stream-page-missing')
-    touched.add(page.id)
-    const step = draft.steps[page.stepOrder.at(-1)!]!
-    if (op.op === 'step') addStep(source, draft, step, op)
-    else if (op.op === 'script') {
-      const id = randomUUID()
-      draft.narrations[id] = { id, content: [{ type: 'text', text: op.text }] }
-      step.narrationIds.push(id)
-    } else addBlock(source, draft, page, step, op)
   }
-  validatePages(source, draft, touched)
-  return draft
+  validateStream(document)
+  return { document, sectionIds: [...pages] }
 }

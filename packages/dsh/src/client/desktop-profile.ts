@@ -51,14 +51,27 @@ async function flushPreferences() {
 
 interface Profile {
   root: string
+  workspaceId: string
+  recover?: string
   migrate: boolean
   incomplete: boolean
   preferences: Preference[]
 }
 
 /** An unavailable legacy store must not block editing or be recorded as successfully imported. */
-export async function restoreProfile(workspaceId: string) {
-  let state = await profile<Profile>()
+export async function openDesktopProfile() {
+  const initial = await profile<Profile>()
+  if (initial.recover) {
+    const url = new URL(initial.recover)
+    if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.pathname.startsWith('/recover/')) throw new Error('invalid-recovery-address')
+    location.replace(url.href)
+    return
+  }
+  return { workspaceId: initial.workspaceId, incomplete: await restoreProfile(initial.workspaceId, initial) }
+}
+
+export async function restoreProfile(workspaceId: string, initial?: Profile) {
+  let state = initial ?? await profile<Profile>()
   if (state.migrate) {
     try {
       await importDrafts(state.root, workspaceId, endpoint)

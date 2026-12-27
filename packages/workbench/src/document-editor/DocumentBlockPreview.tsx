@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import type { BlockPreviewCommand } from '@lincyaw/kernel'
-import { isFigureDefinition, toBlockPreviewPlaybackCancelled, toBlockPreviewPlaybackRequest, toBlockPreviewPosition } from '@lincyaw/kernel'
+import type { BlockPreviewCommand, ComponentPreview } from '@lincyaw/kernel'
+import { isFigureDefinition, readDocumentFigure, resolveBlockStep, resolveBlockSteps, stepVisuals, toBlockPreviewPlaybackCancelled, toBlockPreviewPlaybackRequest, toBlockPreviewPosition } from '@lincyaw/kernel'
+import { FigureSvg } from '@lincyaw/viewer/figure'
 import { PmButton, PmIconButton, PmIcon, PmSkeleton } from '../components.tsx'
 import { FIGURE_MESSAGES } from './figure-messages.ts'
 import { useWorkbench, useWorkbenchState } from '../context.tsx'
@@ -14,7 +15,7 @@ import { ComponentPropertiesDialog } from './ComponentPropertiesDialog.tsx'
 import { PlaceCommentButton } from './PlaceComment.tsx'
 import { COMPONENT_PROPERTY_MESSAGES } from '../component-property-messages.ts'
 
-interface Snapshot { address: string, revision: string }
+interface Snapshot { address: string, revision: string, definitionId?: string }
 // `preparing`: the server is still building what the preview needs; it is asked again until ready.
 interface PreviewState { snapshot?: Snapshot, status: 'idle' | 'loading' | 'preparing' | 'ready' | 'failed', failure?: 'build' | 'display' }
 /** A read-only runtime is a custom native block, independent from the document's editable JSON and selection. */
@@ -84,7 +85,21 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false, deferR
   }, [])
   const [loadedVersion, setLoadedVersion] = useState<string>()
   const [loadedProject, setLoadedProject] = useState(0), [loadedAttempt, setLoadedAttempt] = useState(0)
-  const enabled = visible && documentView
+  // Until this turn is saved its new block IDs do not exist in the compiled snapshot.
+  const streaming = useWorkbenchState(state => {
+    const stream = source?.identity && state.pageStreams?.get(source.identity)
+    return Boolean(sectionId && stream && !stream.done && stream.sectionIds.includes(sectionId))
+  })
+  // Single-frame diagrams do not need a build. Once saved, animated figures use normal document playback.
+  const direct = isFigureDefinition(definition) && (streaming || section?.stepOrder.length === 1)
+  const figure = useMemo(() => {
+    if (!direct || !source?.content || block?.type !== 'component') return
+    const visual = stepVisuals(source.content.steps)(stepId).get(blockId)
+    const state = resolveBlockStep(block, definition, visual, stepIndex)
+    return state.visible ? readDocumentFigure(state.parameters) : undefined
+  }, [direct, source?.content, block, definition, stepId, stepIndex, blockId])
+  const template = streaming && block?.type === 'component' ? block.definitionId : undefined
+  const enabled = visible && documentView && !direct && (!streaming || !!template)
   useEffect(() => {
     const element = root.current
     if (!element) return
@@ -102,12 +117,13 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false, deferR
     const preparing = () => { if (current) setState(before => (before.status === 'loading' ? { ...before, status: 'preparing' } : before)) }
     void prepareDocumentPreview(workbench.client, { directory, version, fingerprint: source.fingerprint, project: source.projectRevision ?? 0 }, attempt !== loadedAttempt, preparing).then(snapshot => {
       if (!current) return
-      setState({ snapshot, status: 'loading' }); setLoadedVersion(version); setLoadedProject(source.projectRevision ?? 0); setLoadedAttempt(attempt)
+      setState({ snapshot: { ...snapshot, definitionId: template }, status: 'loading' }); setLoadedVersion(version); setLoadedProject(source.projectRevision ?? 0); setLoadedAttempt(attempt)
     }, () => { if (current) fail('build') })
     return () => { current = false }
-  }, [enabled, deferRefresh, directory, source?.version, source?.fingerprint, source?.projectRevision, attempt, workbench, fail])
+  }, [enabled, template, deferRefresh, directory, source?.version, source?.fingerprint, source?.projectRevision, attempt, workbench, fail])
   const address = state.snapshot ? new URL(state.snapshot.address) : undefined
   address?.searchParams.set('presmium-block', blockId)
+  if (state.snapshot?.definitionId) address?.searchParams.set('presmium-definition', state.snapshot.definitionId)
   address?.searchParams.set('presmium-appearance', dark ? 'dark' : 'light')
   // A saved version changes only the runtime frame; it never resets the native editor.
   address?.searchParams.set('presmium-block-version', loadedVersion ?? '')
@@ -116,6 +132,13 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false, deferR
   const initialStep = useMemo(() => stepId, [address?.href, enabled])
   if (initialStep) address?.searchParams.set('presmium-block-step', initialStep)
   const src = address?.href, origin = address?.origin
+  const instance = useMemo<ComponentPreview | undefined>(() => {
+    if (!state.snapshot?.definitionId || directory === undefined || !source?.content || !section || block?.type !== 'component') return
+    const visuals = stepVisuals(source.content.steps)
+    const states = resolveBlockSteps(block, definition, section.stepOrder.map(id => visuals(id).get(blockId)))
+    return { type: 'presmium:component-preview', document: directory, blockId, revision: state.snapshot.revision,
+      definitionId: block.definitionId, sectionId: section.id, title: section.title, stepIds: section.stepOrder, states, parameters: block.parameters }
+  }, [state.snapshot, directory, source?.content, section, block, definition, blockId])
   const command = useCallback((action: 'seek' | 'pause' | 'anchor', at?: 'start' | 'end', token = navigation, anchor?: string) => {
     if (!origin || !state.snapshot || !sectionId || !stepId) return
     const value: BlockPreviewCommand = { type: 'presmium:block-preview-command', action, anchor, document: directory ?? '', blockId, revision: state.snapshot.revision, sectionId, stepId, navigation: token, ...at ? { at } : {} }
@@ -213,6 +236,10 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false, deferR
         }
         return
       }
+      if (instance && value.status === 'ready' && !value.rendered) {
+        frame.current?.contentWindow?.postMessage(instance, origin)
+        return
+      }
       if (typeof value.height === 'number' && Number.isFinite(value.height)) setHeight(Math.max(1, Math.min(value.height, 4096)))
       if (value.status === 'failed') fail('display')
       else if (value.status === 'ready') {
@@ -222,17 +249,17 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false, deferR
     }
     window.addEventListener('message', listener)
     return () => { window.removeEventListener('message', listener) }
-  }, [src, origin, enabled, state.snapshot?.revision, blockId, directory, loadedVersion, loadedProject, workbench, fail])
+  }, [src, origin, enabled, instance, state.snapshot?.revision, blockId, directory, loadedVersion, loadedProject, workbench, fail])
   useEffect(() => {
     if (!src || !enabled || !exposed || !pageVisible || state.status !== 'loading') return
     const generation = runtimeGeneration.current
     const timeout = setTimeout(() => { if (generation === runtimeGeneration.current && currentState.current.status === 'loading') fail('display') }, 30_000)
     return () => clearTimeout(timeout)
   }, [src, enabled, exposed, pageVisible, state.status, fail])
-  const old = source?.dirty || source?.saving || source?.error || source?.restored || loadedVersion !== source?.version || loadedProject !== (source?.projectRevision ?? 0)
+  const old = !direct && !instance && (source?.dirty || source?.saving || source?.error || source?.restored || loadedVersion !== source?.version || loadedProject !== (source?.projectRevision ?? 0))
   const editableFigure = !synced && source?.identity && stepId && isFigureDefinition(definition) && onEditFigure
   const showHeader = !synced || state.status === 'failed' || old && state.snapshot
-  return <section ref={root} className="pm-ui-block-preview" data-block-preview={blockId} data-status={state.status} data-synced={synced || undefined} contentEditable={false}>
+  return <section ref={root} className="pm-ui-block-preview" data-block-preview={blockId} data-status={figure ? 'ready' : state.status} data-synced={synced || undefined} contentEditable={false}>
     {showHeader && <header className="pm-ui-block-preview__header">
       {editableFigure && <PmButton small icon="edit" data-edit-figure={blockId}
         onClick={() => { pause(); onEditFigure({ identity: source.identity!, blockId, stepId }) }}>{FIGURE_MESSAGES[locale].edit}</PmButton>}
@@ -246,13 +273,14 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false, deferR
           if (sectionId && stepId) workbench.observeDocumentStep(sectionId, stepId)
           setNarrationOpen(value => !value)
         }} />}
-        <PmIconButton small icon="refresh" label={state.status === 'failed' ? t.previewRetry : t.previewRefresh} hint={state.status === 'loading' ? t.previewLoading : state.status === 'preparing' ? p.preparing : state.status === 'failed' ? t.previewRetry : t.previewRefresh}
-          loading={state.status === 'loading' || state.status === 'preparing'} onClick={() => { pause(); if (!source?.fingerprint) void workbench.retryDocument(); setAttempt(value => value + 1) }} disabled={!enabled && state.status !== 'failed'} />
+        {!direct && <PmIconButton small icon="refresh" label={state.status === 'failed' ? t.previewRetry : t.previewRefresh} hint={state.status === 'loading' ? t.previewLoading : state.status === 'preparing' ? p.preparing : state.status === 'failed' ? t.previewRetry : t.previewRefresh}
+          loading={state.status === 'loading' || state.status === 'preparing'} onClick={() => { pause(); if (!source?.fingerprint) void workbench.retryDocument(); setAttempt(value => value + 1) }} disabled={!enabled && state.status !== 'failed'} />}
       </span></header>}
     <div ref={viewport} className="pm-ui-block-preview__viewport" role="region" aria-label={t.previewTitle} tabIndex={enabled && src ? -1 : 0}
-      style={height === undefined ? undefined : { '--pm-block-content-height': `${height}px` } as CSSProperties}
+      style={figure ? { height: 'auto' } : height === undefined ? undefined : { '--pm-block-content-height': `${height}px` } as CSSProperties}
       onKeyDownCapture={event => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) event.stopPropagation() }}>
-      {enabled && src ? <iframe key={src} ref={mountFrame} className="pm-ui-block-preview__frame" src={src} title={t.previewTitle} sandbox="allow-scripts allow-same-origin" onFocus={() => { editingStep.current = undefined }} /> : fallback}
+      {figure ? <FigureSvg figure={figure} />
+        : enabled && src ? <iframe key={src} ref={mountFrame} className="pm-ui-block-preview__frame" src={src} title={t.previewTitle} sandbox="allow-scripts allow-same-origin" onFocus={() => { editingStep.current = undefined }} /> : fallback}
       {enabled && !src && (state.status === 'loading' || state.status === 'preparing') && <div className="pm-ui-block-preview__pending"><PmSkeleton shape="preview" label={state.status === 'preparing' ? p.preparingDetail : t.previewLoading} /></div>}
       {state.status === 'failed' && <p className="pm-ui-block-preview__pending">{state.failure === 'build' ? p.buildFailure : p.displayFailure}</p>}
     </div>

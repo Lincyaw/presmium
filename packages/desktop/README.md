@@ -1,12 +1,12 @@
 # Presmium Studio for the desktop
 
-Presmium Studio as a desktop app for Windows, macOS and Linux, built with [Tauri 2](https://v2.tauri.app). The installer carries its own Node and the complete `@lincyaw/presmium`, so nothing else needs to be installed. The behaviour is specified in `docs/studio.md`, section 11.4.
+Presmium Studio as a desktop app for Windows, macOS and Linux, built with [Tauri 2](https://v2.tauri.app). The installer carries its own Node and the complete `@lincyaw/presmium`, so nothing else needs to be installed. The [workbench maintenance guide](../../.agents/skills/presmium-maintain/references/workbench.md) describes startup and session ownership.
 
 ## Use
 
 On first launch the app prepares an editable copy of the complete example gallery in its local data directory (`gallery-workspace`) and opens it in Studio. The installer includes the documents, scene and component sources, assets and committed narration caches, including the shared animation gallery. No example download or dependency installation is needed. The copy has its own initial Git history; editing and history use the system's Git. Later launches reopen the last workspace and restore the last document if its identity still matches. App updates preserve your example edits. **Workspace → Open Workspace…** switches to your own folder. Closing the main window stops Studio.
 
-The editor and workspace service start in parallel. Editing, search, history and preview work without DeepSeek Harness. **Open AI Assistant in Studio** starts Harness on demand in a separate window using the same workspace service. The assistant opens the saved document without sending a prompt. If it cannot start, continue editing in the original window and retry there.
+The desktop launcher starts Studio directly in the main window. Open **AI Assistant** in the document to chat and see incoming pages in the same editor. You can edit, search and preview without configuring a model. Studio restores the workspace’s document and conversation state on startup.
 
 Studio also watches the app's input pipe (`PRESMIUM_STUDIO_PARENT_PIPE=1`), so closing that pipe requests shutdown, including during startup. macOS forced-quit cleanup is verified with the built app. Windows watchdogs join an owned anonymous Job Object before creating children, so pipe closure, watchdog termination and child exit also end their descendants without targeting unrelated processes. Ordinary terminal launches keep their normal input behaviour.
 

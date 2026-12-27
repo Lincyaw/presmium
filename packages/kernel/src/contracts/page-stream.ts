@@ -35,17 +35,17 @@ const operation = (op: PageInstruction['op'], fields: Record<string, Schema>, re
 
 export const PAGE_INSTRUCTIONS: Schema = {
   type: 'array', minItems: 1, maxItems: PAGE_BATCH_LIMIT,
-  description: 'Use unique IDs. Each page starts with a step. A step copies the last picture, then applies states and parameters by component block ID. Use component.update to correct a draft instance.',
+  description: 'Use unique IDs. Each page starts with a step. A step copies the last picture, then applies states and parameters by component block ID. Use component.update only for instances on pages created in this stream.',
   items: { oneOf: [
     operation('page', { id, title, firstStepId: { ...id, description: 'Give the first step an ID to target it later with component.update.' }, layout: { enum: ['stack', 'columns', 'canvas', 'scrolly'] } }, ['id', 'title']),
     operation('text', { id, text }), operation('math', { id, text }), operation('script', { text }),
     operation('code', { id, language: title, text }),
     operation('image', { id, assetId: title, alt: text }),
     { ...operation('component', { id, definitionId: { ...title, description: 'Existing definition ID or presmium.figure for the built-in editable figure.' },
-        fromBlockId: { ...title, description: 'Use a saved instance of this definition as a template. Supply only public overrides in parameters.' },
+        fromBlockId: { ...title, description: 'Use an existing instance of this definition as a template. Supply only public overrides in parameters.' },
         fromStepId: { ...title, description: 'Take the template parameters and state at this step of its page.' }, parameters, state }, ['id', 'definitionId', 'parameters']),
       if: { required: ['fromStepId'] }, then: { required: ['fromBlockId'] } },
-    { ...operation('component.update', { blockId: id, stepId: { ...id, description: 'Omit to edit the instance across all steps of its draft page.' },
+    { ...operation('component.update', { blockId: id, stepId: { ...id, description: 'Omit to edit the instance across all steps of its page in this stream.' },
         parameters: { ...parameters, minProperties: 1 }, changes: { ...parameterChangesSchema({}), description: 'Use path changes instead of parameters for nested fields.' }, state }, ['blockId']),
       anyOf: ['parameters', 'changes', 'state'].map(key => ({ required: [key] })), not: { required: ['parameters', 'changes'] } },
     operation('figure', { id, title, nodes: FIGURE_NODES, edges: FIGURE_EDGES }, ['id', 'title', 'nodes']),

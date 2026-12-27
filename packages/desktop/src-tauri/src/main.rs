@@ -1,4 +1,4 @@
-// Start the editor alongside WebKit. The editor only launches the assistant on request.
+// The main WebView hosts Studio and the document assistant together.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod messages;
@@ -12,7 +12,7 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
-use tauri::webview::{DownloadEvent, NewWindowResponse};
+use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Manager, RunEvent, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
@@ -23,6 +23,7 @@ const RECENT_LIMIT: usize = 12;
 #[derive(Default)]
 struct Desktop {
     running: Mutex<Option<studio::Running>>,
+    login: Mutex<Option<Url>>,
     opening: tauri::async_runtime::Mutex<()>,
     /// Which start the running Studio came from, so an old one ending does not disturb a newer one.
     generation: AtomicU64,
@@ -87,11 +88,17 @@ fn navigate_studio(app: &AppHandle, workspace: &Path, url: Url) {
     let name = workspace.file_name().map(|name| name.to_string_lossy().to_string()).unwrap_or_default();
     if let Some(window) = main_window(app) {
         let _ = window.set_title(&format!("{name} — {}", messages::current().title));
-        let _ = window.navigate(url);
+        // Establish the local site before Studio's login redirect. WebKit withholds
+        // the Strict session cookie on a redirect chain starting at tauri://localhost.
+        let mut site = url.clone();
+        site.set_query(None);
+        *app.state::<Desktop>().login.lock().unwrap() = Some(url);
+        let _ = window.navigate(site);
     }
 }
 
 fn stop_studio(app: &AppHandle) {
+    app.state::<Desktop>().login.lock().unwrap().take();
     if let Some(running) = app.state::<Desktop>().running.lock().unwrap().take() { running.stop(); }
 }
 
@@ -361,10 +368,17 @@ fn create_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .initialization_script_for_all_frames(include_str!("../../build/ui/scroll.js"))
         .inner_size(1440.0, 900.0)
         .min_inner_size(720.0, 480.0)
+        .on_page_load(|window, payload| {
+            let page = payload.url();
+            if window.label() != MAIN || !matches!(payload.event(), PageLoadEvent::Finished) || page.path() != "/" { return; }
+            let desktop = window.state::<Desktop>();
+            let login = desktop.login.lock().unwrap().take_if(|url| url.origin() == page.origin());
+            if let Some(url) = login {
+                let _ = window.navigate(url);
+            }
+        })
         // Links out of Studio open in the browser; its own pages (presenting, previews) stay in the app.
         .on_new_window(move |url, _features| {
-            // A user gesture must create the assistant window synchronously, before
-            // the local AI service is ready. The blank child gets no native commands.
             if is_loopback(&url) || url.as_str() == "about:blank" {
                 return NewWindowResponse::Allow;
             }

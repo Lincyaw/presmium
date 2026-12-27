@@ -44,9 +44,9 @@ export function apply(ctx: DshContext): void {
       if (tool.kind === 'read') return next()
       try { await preparePresmiumCall(binding, exec, resolved) } catch (error) { return { kind: 'deny', reason: `Presmium: ${errorMessage(error)}` } }
       if (tool.approval === 'allow') return { kind: 'allow' }
-      // Only the local draft in the bound editor. Saving pages is a separate author action.
+      // The bound editor applies validated page instructions with its own permissions and undo history.
       if (tool.name === 'stream_pages' && tool.workspace === 'author' && tool.approval === 'ask'
-        && binding.editorClientId && resolved.arguments.clientId === binding.editorClientId) return { kind: 'allow' }
+        && binding.editor?.clientId && resolved.arguments.clientId === binding.editor?.clientId) return { kind: 'allow' }
       const lang = binding.document.lang
       const title = describeOperation(tool.name, resolved.arguments, lang)
       return { kind: 'ask', reason: `presmium:${tool.kind} ${tool.name}`, displayReason: displayText(`Presmium · ${title}`, lang) }

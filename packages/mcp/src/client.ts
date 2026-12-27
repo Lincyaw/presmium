@@ -268,7 +268,7 @@ export function describeOperation(tool: string, args: Record<string, unknown>, l
   const m = MCP_MESSAGES[deckLocale(lang)]
   const text = (value: unknown) => (typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '')
   switch (tool) {
-    case 'stream_pages': return m.authoringClientAction('pages.append')
+    case 'stream_pages': return m.authoringClientAction('pages.stream', args.done === true)
     case 'navigate': return m.navigate(text(args.section), typeof args.step === 'number' ? args.step : 0)
     case 'run_code': return m.run(text(args.section), text(args.block))
     case 'build': return m.build(m.renderers(Array.isArray(args.to) ? args.to.map(text) : []))

@@ -73,6 +73,7 @@ export function DocumentStepNarration({ blockId, sectionId, stepId, expanded, ad
   const index = section.stepOrder.indexOf(stepId), ids = step.narrationIds
   const label = t.narrationStep(index + 1, section.stepOrder.length, step.title ?? ''), fieldLabel = advanced ? t.stepNarration : t.stepCaptions
   const text = ids.map(id => narrationDisplay(document.narrations[id]?.content ?? [])).filter(Boolean).join('\n')
+  if (blockId && section.stepOrder.length === 1 && !expanded && !text && !step.title && !activity) return null
   const navigate = (offset: number) => {
     const id = section.stepOrder[index + offset]
     if (id) { onPause(); workbench.selectDocumentStep(sectionId, id) }

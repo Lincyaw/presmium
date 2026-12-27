@@ -54,8 +54,14 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
   }
   const readResult = (pending: Pending, actual?: CanonicalSource): AuthoringClientRequestResult => {
     const client = clients.get(clientKey(pending.member, pending.request.clientId)), value = pending.value
-    return structuredClone({ ...value, current: Boolean(client?.value.connected && client.value.epoch === value.epoch && client.value.connectionId === value.connectionId
-      && value.snapshot && actual && sameSource(actual, value.snapshot.source) && client.value.snapshot.revision === value.snapshot.revision && sameSource(client.value.snapshot.source, value.snapshot.source)) })
+    const action = pending.request.action, snapshot = value.snapshot
+    const sourceCurrent = Boolean(snapshot && actual && sameSource(actual, snapshot.source))
+    // Background backup cleanup can advance the client revision without changing the saved document.
+    const current = Boolean(sourceCurrent && snapshot && client?.value.connected && client.value.epoch === value.epoch && client.value.connectionId === value.connectionId
+      && client.value.snapshot.revision === snapshot.revision && sameSource(client.value.snapshot.source, snapshot.source))
+    const pageStream = action.type === 'pages.stream' && value.state === 'done'
+      ? { streamId: action.streamId, nextOffset: action.offset + action.operations.length, saved: action.done, ...action.done ? { sourceCurrent } : {} } : undefined
+    return structuredClone({ ...value, current, ...pageStream ? { pageStream } : {} })
   }
   const report = (client: Client, value: AuthoringClientReport, signature: string) => {
     if (value.sequence < client.sequence || value.sequence === client.sequence && client.lastSignature !== signature) throw new RequestError(409, 'client-report-superseded')
@@ -173,12 +179,21 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
     if (pending && Date.now() >= Date.parse(pending.value.expiresAt)) finish(pending, 'expired', 'client-request-timeout')
     if (!pending || terminal(pending) || pending.request.expectedClientState.connectionId !== lease.connectionId) throw new RequestError(409, 'client-request-expired')
     if (ack.state === 'executing' && pending.value.state !== 'sent' || ack.state === 'done' && pending.value.state !== 'executing') throw new RequestError(409, 'client-ack-state-invalid')
-    if ((ack.state === 'executing' || ack.state === 'done') && !sameSource(ack.snapshot.source, pending.request.source) && !(ack.state === 'executing' && pending.request.action.type === 'body-drafts.retry' && ack.snapshot.source.documentId === pending.request.source.documentId) && !(ack.state === 'done' && (authoringClientActionChangesSource(pending.request.action.type) || authoringClientActionUsesLocalDraft(pending.request.action.type)) && ack.snapshot.source.documentId === pending.request.source.documentId)) throw new RequestError(409, 'client-source-changed')
-    const localDraft = authoringClientActionUsesLocalDraft(pending.request.action.type)
+    const action = pending.request.action
+    const localDraft = authoringClientActionUsesLocalDraft(action.type)
+    const writesSource = action.type === 'pages.stream' ? action.done : authoringClientActionChangesSource(action.type)
+    if ((ack.state === 'executing' || ack.state === 'done') && !sameSource(ack.snapshot.source, pending.request.source)) {
+      const canChange = ack.state === 'executing' ? action.type === 'body-drafts.retry' : writesSource || localDraft
+      if (!canChange || ack.snapshot.source.documentId !== pending.request.source.documentId) throw new RequestError(409, 'client-source-changed')
+    }
     const actual = !localDraft && (ack.state === 'executing' || ack.state === 'done') ? current(document, member) : undefined
     if (ack.state === 'executing' && (ack.snapshot.revision !== pending.request.expectedClientState.revision || !localDraft && (!actual || !sameSource(actual, pending.request.source)))) throw new RequestError(409, 'client-state-changed')
     if (ack.state === 'done' && !localDraft && (!actual || !sameSource(actual, ack.snapshot.source))) throw new RequestError(409, 'client-source-changed')
-    const action = pending.request.action
+    if (action.type === 'pages.stream' && ack.state === 'done') {
+      if (ack.error || ack.snapshot.revision <= pending.request.expectedClientState.revision) throw new RequestError(409, 'client-state-changed')
+      const { dirty, saving, conflicted } = ack.snapshot.editing
+      if (action.done && (dirty || saving || conflicted)) throw new RequestError(409, 'client-source-not-saved')
+    }
     const family = action.type.startsWith('production-drafts.') ? 'production' : action.type.startsWith('body-drafts.') ? 'body' : action.type.startsWith('comment-drafts.') ? 'comment' : action.type.startsWith('component-drafts.') ? 'component' : undefined
     if (ack.result && (!family || ack.state !== 'done' || ack.result.type !== action.type || ack.result.family !== family)) throw new RequestError(400, 'client-result-invalid')
     if (family && ack.state === 'done') {

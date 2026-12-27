@@ -14,9 +14,14 @@ import { WORKSPACE_ROUTES } from './server-routes.ts'
 
 /** Fixed inputs owned by one pending invocation, including native resources that need retirement. */
 export interface PreparedBindingCall { signature: string, arguments: Record<string, unknown>, native?: PreparedMcpCall }
+interface EditorSelection {
+  document: string | null
+  clientId?: string
+  stream?: { streamId: string, nextOffset: number, targets: object[] }
+}
 /** The document an agent session works on: an MCP client with a session token for it, its tools and its diagnostics. */
 export interface DocumentBinding {
-  readonly editorClientId?: string
+  readonly editor?: EditorSelection
   agentSessionId: string
   document: DocumentSummary
   dir: string
@@ -206,7 +211,7 @@ export class DocumentBindings {
   readonly #syncing = new Map<string, Promise<DocumentBinding | undefined>>()
   readonly #selectionVersions = new Map<string, number>()
   readonly #selectionListeners = new Map<string, SelectionListener>()
-  readonly #selected = new Map<string, { document: string | null, clientId?: string }>()
+  readonly #selected = new Map<string, EditorSelection>()
   #closed = false
   readonly #candidates = new Map<string, Promise<WorkspaceServerClient>>()
   readonly #parents = new Map<string, string>()
@@ -379,7 +384,7 @@ export class DocumentBindings {
     try {
       const workspaceRoot = (await candidate.ready).root
       const binding: DocumentBinding = { agentSessionId: id, document, dir: resolve(workspaceRoot, document.dir), workspaceRoot, client, authorClient,
-        get editorClientId() { return selections.get(id)?.clientId },
+        get editor() { return selections.get(id) },
         get tools() { return toolChanges.snapshot }, toolChanges, diagnostics }
       await toolChanges.start()
       await diagnostics.start()
@@ -413,7 +418,8 @@ export class DocumentBindings {
     const listener = this.#selectionListeners.get(agentSessionId)
     await listener?.before()
     if (this.#selectionVersions.get(agentSessionId) !== version) return
-    this.#selected.set(agentSessionId, { document, clientId })
+    const previous = this.#selected.get(agentSessionId)
+    if (previous?.document !== document || previous.clientId !== clientId) this.#selected.set(agentSessionId, { document, clientId })
     await listener?.after()
   }
 

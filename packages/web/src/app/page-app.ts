@@ -172,6 +172,8 @@ export function createPageApp(input: PageAppInput): PageApp {
     const doc = useStore(viewer.doc)
     if (!useStore(active)) return null
     if (config.block) {
+      // The placed instance may lag the editor. Wait for the parent's revision-checked frame.
+      if (config.draftComponent && doc === initial) return null
       for (const section of doc.sections) {
         const block = [...irBlocks(section.blocks)].find(block => block.id === config.block)
         if (block) return h(BlockPreview, { block, section, localPreview: !config.draftComponent })

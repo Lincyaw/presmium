@@ -232,8 +232,13 @@ export class Compiler {
     if (this.options.execution?.env === 'serve' && !this.options.audience) {
       doc.componentTemplates = Object.fromEntries(Object.values(run.document.definitions).flatMap(definition => {
         const node = componentTemplate(run.document.id, definition, this.deckDir)
-        return node ? [[definition.id, node]] : []
+        return node ? [[definition.id, { ...node, blockIds: [] }]] : []
       }))
+      for (const block of Object.values(run.document.blocks)) {
+        if (block.type === 'component' && Object.hasOwn(doc.componentTemplates, block.definitionId)) {
+          doc.componentTemplates[block.definitionId]!.blockIds.push(block.id)
+        }
+      }
     }
     applyTranslations(doc, translationFields(headmatter), report)
     // The cover names an image asset; its pages and its site's cards show the asset's file.

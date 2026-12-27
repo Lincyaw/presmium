@@ -3,7 +3,7 @@ import type { DesktopHost, DesktopState } from '@lincyaw/kernel'
 
 // The native command also verifies the exact running Studio origin and the main window.
 // Never expose a bridge to child frames, previews, or external pages.
-if (window === window.top) void connect()
+if (window === window.top) Object.assign(window, { presmiumDesktopReady: connect() })
 
 async function connect(): Promise<void> {
   let snapshot: DesktopState

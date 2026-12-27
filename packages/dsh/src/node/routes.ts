@@ -1,3 +1,4 @@
+import { registerDesktopProfile } from './desktop-profile.ts'
 import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -35,6 +36,7 @@ const PASSED = ['accept', 'content-type', 'presmium-document', 'last-event-id', 
 const RETURNED = ['content-type', 'cache-control', 'content-disposition', 'content-security-policy', 'x-content-type-options', 'cross-origin-resource-policy', 'x-accel-buffering', 'etag', 'retry-after']
 
 export function apply(ctx: DshContext): void {
+  if (process.env.PRESMIUM_DESKTOP_RECOVERY) registerDesktopProfile(ctx, process.env.PRESMIUM_DESKTOP_RECOVERY)
   for (const route of editorRoutes(ctx.presmium.server)) ctx.connection.fetch.register(route)
 }
 

@@ -3267,6 +3267,12 @@
   padding: var(--pm-assistant-inset);
   border-radius: calc(var(--pm-assistant-height) / 2);
 }
+.pm-ui-composer[data-variant="document"] {
+  padding: var(--pm-space-2);
+  border-radius: var(--pm-radius-panel);
+  background: var(--pm-color-surface);
+  box-shadow: var(--pm-shadow-page);
+}
 .pm-ui-composer[hidden], .pm-ui-float[hidden] { display: none; }
 .pm-ui-composer:focus-within { border-color: var(--pm-color-accent-line); }
 .pm-ui-composer > textarea {

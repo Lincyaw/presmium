@@ -54,6 +54,21 @@ const IMMUTABLE_MS = 365 * 24 * 3600_000
 const WAIT_MS = 15_000
 const IGNORED = /(?:^|[\\/])(?:node_modules|\.presmium|\.git|dist)(?:[\\/]|$)/
 
+/** A live instance can become a compiled block between batches. Its definition must still own that block. */
+function validBlockPreview(doc: IRDocument, block?: string, definition?: string) {
+  if (block === undefined) return definition === undefined
+  if (!block) return false
+  const templates = doc.componentTemplates
+  const template = definition && templates && Object.hasOwn(templates, definition) ? templates[definition] : undefined
+  if (definition !== undefined && !template) return false
+  for (const section of doc.sections) for (const placed of irBlocks(section.blocks)) {
+    if (placed.id !== block) continue
+    return !template || template.blockIds.includes(block) && placed.source.file === doc.meta.entry
+      && placed.node.type === 'component' && placed.node.plugin === template.plugin && placed.node.name === template.name
+  }
+  return !!template
+}
+
 /** What a page shows of a document: its pages, or its slides. */
 type Form = 'web' | 'slides'
 
@@ -585,9 +600,7 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     const shown = lang ? translationOf(dir, lang)?.doc : doc
     if (!shown) return plainPage(res, 'missing')
     if (!await currentDocumentBundle(dir, doc)) return void res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' }).end('the compiled document code is not current')
-    const template = definition && shown.componentTemplates && Object.hasOwn(shown.componentTemplates, definition) ? shown.componentTemplates[definition] : undefined
-    const placed = block !== undefined && shown.sections.some(section => [...irBlocks(section.blocks)].some(node => node.id === block))
-    if (definition !== undefined ? !template || !block || placed : block !== undefined && !placed) return void res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('the compiled block does not exist')
+    if (!validBlockPreview(shown, block, definition)) return void res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('the compiled block does not exist')
     const pages = lang ? translationPages(published(dir, shown, lang).doc, webPages(published(dir, doc).doc)) : webPages(published(dir, doc).doc)
     const page = rest === undefined ? undefined : pageAt(pages, rest)
     if (rest !== undefined && !page) return plainPage(res, 'missing')
@@ -596,10 +609,11 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     if (landing) config = landingConfig(config, shown, siteOf(), base, lang)
     if (block !== undefined) {
       config.block = block
-      if (template && definition) {
-        config.draftComponent = publishedComponent(doc, definition, template, options.context(dir, doc), join(options.workDir, 'media', segment(dir)), config.base)
+      config.ir += `&presmium-block=${encodeURIComponent(block)}`
+      if (definition !== undefined) {
+        config.draftComponent = publishedComponent(doc, definition, shown.componentTemplates![definition]!, options.context(dir, doc), join(options.workDir, 'media', segment(dir)), config.base)
         config.ir += `&presmium-definition=${encodeURIComponent(definition)}`
-      } else config.ir += `&presmium-block=${encodeURIComponent(block)}`
+      }
       delete config.events; delete config.source; delete config.search; delete config.serviceWorker
     }
     html(res, 200, config, page && page.title !== shown.meta.title ? `${page.title} | ${shown.meta.title}` : shown.meta.title)
@@ -615,9 +629,8 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     const shown = lang ? translationOf(dir, lang)?.doc : doc
     if (!shown) return void res.writeHead(404).end()
     const block = url.searchParams.get('presmium-block')
-    if (block !== null && !shown.sections.some(section => [...irBlocks(section.blocks)].some(node => node.id === block))) return void res.writeHead(404).end()
     const definition = url.searchParams.get('presmium-definition')
-    if (definition !== null && (!shown.componentTemplates || !Object.hasOwn(shown.componentTemplates, definition))) return void res.writeHead(404).end()
+    if (!validBlockPreview(shown, block ?? undefined, definition ?? undefined)) return void res.writeHead(404).end()
     const answer = published(dir, shown, lang, formOf(url), block !== null || definition !== null)
     const etag = `"${answer.revision}"`
     const headers = { 'ETag': etag, [REVISION_HEADER]: answer.revision, 'Cache-Control': 'no-store' }

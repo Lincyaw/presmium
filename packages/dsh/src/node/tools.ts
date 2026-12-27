@@ -19,7 +19,7 @@ export async function resolvePresmiumCall(binding: DocumentBinding | undefined, 
     throw new Error(`document-out-of-scope: select ${JSON.stringify(target.arguments.document)} in Studio first. Current document: ${JSON.stringify(binding.document.dir)}`)
   }
   if (target.tool.name === 'stream_pages') {
-    const clientId = binding.editorClientId
+    const clientId = binding.editor?.clientId
     if (!clientId || (target.arguments.clientId !== undefined && target.arguments.clientId !== clientId)) throw new Error('editor-context-unavailable')
     return { ...target, arguments: { ...target.arguments, clientId } }
   }
@@ -133,6 +133,20 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
       try { result = target.tool.name === 'clone_voice' ? await fixed!.native!.call(exec.signal) : await (isCandidateTool(target.tool) ? binding.client : binding.authorClient).call(call.name, call.args, exec.signal) }
       finally { await fixed?.native?.close() }
       if (result.isError) throw new Error(result.text)
+      const receipt = result.structured, editor = binding.editor
+      if (target.tool.name === 'stream_pages' && editor?.clientId && editor.clientId === argumentsToSend.clientId
+        && receipt?.acknowledged && typeof receipt.streamId === 'string' && typeof receipt.nextOffset === 'number'
+        && Array.isArray(argumentsToSend.operations)) {
+        // Keep just the recent IDs across turns. The document and all values stay in the editor.
+        const targets = editor.stream?.streamId === receipt.streamId ? editor.stream.targets : []
+        for (const op of argumentsToSend.operations) {
+          if (op.op === 'page') targets.push({ page: op.id, step: op.firstStepId })
+          if (op.op === 'step') targets.push({ step: op.id })
+          if (op.op === 'component' || op.op === 'figure') targets.push({ block: op.id,
+            nodes: op.nodes && Object.keys(op.nodes).slice(0, 32), edges: op.edges && Object.keys(op.edges).slice(0, 32) })
+        }
+        editor.stream = { streamId: receipt.streamId, nextOffset: receipt.nextOffset, targets: targets.slice(-12) }
+      }
       if (ordinaryMedia) return JSON.stringify(mediaResult(target.tool.name, result.structured ?? JSON.parse(result.text), target.arguments))
       if (result.images.length > 0) prepared.set(exec.token, [...result.text ? [{ type: 'text' as const, text: result.text }] : [], ...await imageBlocks(ctx, tool.name, result.images, exec)])
       return result.text

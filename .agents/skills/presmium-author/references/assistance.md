@@ -4,11 +4,11 @@ A connected Studio shows real MCP activity in its existing app bar and highlight
 
 Use **edit page/title** for a page title and **edit document/change** for a batch. Copy the ref from a prior read when intent depends on that version. The action saves through the same transaction and history as the editor. In this guide, **verb type/action** addresses a tool with `ref:{type}`, `action` and the remaining fields in `input`. Use `find({describe:true,ref:{type},verb,action,schema:true})` for its current contract.
 
-## Live page drafts
+## Streaming pages
 
-Use **run document/stream** to draft new pages and animations. In the built-in editor start with stream, omit `clientId` and send each batch directly. Local preview and follow-up changes need no approval. Inspect saved content only to reuse specific existing definitions, assets or references. If a field is unclear, inspect its contract with `find({describe:true,ref:{type:"document"},verb:"run",action:"stream",variant:"step",schema:true})`.
+Use **run document/stream** to add pages and animations directly to the open document. In the built-in editor start with stream, omit `clientId` and send each batch directly. User-requested streaming edits and follow-ups in the bound editor need no extra approval. The user can undo each turn in document history. Inspect saved content only to reuse specific existing definitions, assets or references. If a field is unclear, inspect its contract with `find({describe:true,ref:{type:"document"},verb:"run",action:"stream",variant:"step",schema:true})`.
 
-An external client supplies the document directory in `ref.document`. When several editors are open, use `find({ref:{type:"window",document}})` and pass the intended connected editor’s `clientId` in each input. It must advertise `pages.append`. When external approval is required, a confirmed preview can continue in the same editor until completion or two minutes of inactivity. Show the first composition as soon as it makes sense on screen. For example, send this call using fresh IDs.
+An external client supplies the document directory in `ref.document`. When several editors are open, use `find({ref:{type:"window",document}})` and pass the intended connected editor’s `clientId` in each input. It must advertise `pages.stream`. External clients use workspace write permissions for each batch. If source edits require review, stop and use the regular review workflow. Show the first composition as soon as it makes sense on screen. For example, send this call using fresh IDs.
 
 ```js
 await run({
@@ -36,13 +36,13 @@ await run({
 })
 ```
 
-- Keep one `streamId` of up to 80 ASCII letters, digits, dots or hyphens. Send 1–24 instructions per call, preferably under 3,000 JSON characters. Set `done:true` on the last batch. Continue the same draft at the next offset for a follow-up before insertion or dismissal.
+- Keep one `streamId` of up to 80 ASCII letters, digits, dots or hyphens. Send 1–24 instructions per call, preferably under 3,000 JSON characters. Set `done:true` on the last batch. After a successful save, continue the same stream at the next offset for follow-up changes.
 - Each `page` creates the first step. Include `firstStepId` to address it later. Add `text`, `math`, `code`, `image` or `component` blocks on the current step. Reference existing assets and component definitions. Use `script` for spoken text. Repeat `page` for other slides. Give each page, block and step a document-unique ID.
 - Use `component` with a `definitionId`, public `parameters` and an optional named `state`. Copy the ID and declared states from the document. The built-in `presmium.figure` definition is available in a blank document and reused across pages. The `figure` shortcut creates the same component. See [figure coordinates](../../presmium-figure/SKILL.md#1-editable-figures).
 - To reuse a saved instance, pass its `definitionId`, `fromBlockId` and `parameters:{}`. Add public overrides to `parameters`. An optional `fromStepId` selects the picture and state of a step on that page. This preserves private and read-only values without putting them in a tool call. Use a fresh block ID and a distinct figure name for SVG export. Never set a scene implementation path.
 - A `step` carries forward the last picture. Use `hide` and `show` for block IDs and set `states` or `parameters` by block ID. Each top-level parameter replaces that field. For figures, `changes` takes partial fields by block ID then node ID. Supply either this shortcut or a complete `nodes` map for one component.
 - Use `component.update` to correct the same instance across its steps. Include `stepId` to affect a single step. Supply a declared `state` (or `null` to reset), public `parameters` or nested `changes`. Keep `parameters` and `changes` in separate instructions. For example, `{op:"component.update",blockId:"scene",changes:[{op:"set",path:["nodes","blob","color"],value:"ok"}]}` recolors the character while preserving each pose. The `node.update` shortcut performs the same kind of edit. Across steps, a nested edit applies where its parent object exists. A path with no matching parent is rejected. Never send implementation code, private fields or read-only fields.
-- Briefly describe the result. The author chooses Save to Document. The draft stays local to the editor. Never write the same content to source or report a save on receipt of a preview. For revisions to saved content use the regular authoring actions.
+- Check `saved:true` on the last acknowledged batch. Describe the result briefly. Do not duplicate pages through file edits, request manual insertion or resend a batch after a lost reply.
 
 ## Connecting to Studio
 

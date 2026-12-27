@@ -19,7 +19,6 @@ import type { HistoryRevisionAction } from './HistoryPanel.tsx'
 import { PreviewPanel } from './PreviewPanel.tsx'
 import { ProductionPanel } from './ProductionPanel.tsx'
 import { PRODUCTION_MESSAGES } from '../production-messages.ts'
-import { usePageDraft } from './PageDraft.tsx'
 import { PageRenameDialog } from './PageRenameDialog.tsx'
 import { PageDeleteDialog } from './PageDeleteDialog.tsx'
 import { SourceDocumentPanel } from './SourceDocumentPanel.tsx'
@@ -43,13 +42,18 @@ const hasOpenLayer = () => document.querySelector('[role="dialog"], [role="alert
  * the page (or the slide) on its canvas, the comments or the history, and the status bar. `framed`: the layout around
  * it shows the document's title and the way back to the documents, so the command bar does not.
  */
-export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost, active = true, framed = false, onBack, actions, historyRevisionAction }: { actionHost?: HTMLElement | null, reviewHost?: HTMLElement | null, onFocusMode?(focused: boolean): void, onDraftMode?(active: boolean): void, active?: boolean, framed?: boolean, onBack?(): void, actions?: ReactNode, historyRevisionAction?: HistoryRevisionAction }) {
+export function DocumentView({ railLayout, onComposerHost, dismissAssistant, reviewHost, onFocusMode, actionHost, active = true, framed = false, onBack, actions, historyRevisionAction }: { railLayout?: Pick<ReturnType<typeof useContainerLayout>, 'measured' | 'roomy'>, onComposerHost?(node: HTMLDivElement | null): void, dismissAssistant?(): void, actionHost?: HTMLElement | null, reviewHost?: HTMLElement | null, onFocusMode?(focused: boolean): void, active?: boolean, framed?: boolean, onBack?(): void, actions?: ReactNode, historyRevisionAction?: HistoryRevisionAction }) {
   const workbench = useWorkbench()
   const [writing, setWriting] = useState<string>()
   const documentId = useWorkbenchState(state => state.authoring?.content?.id)
   useEffect(() => { setWriting(undefined) }, [documentId])
   const [exporting, setExporting] = useState(false)
-  const [aside, setAside] = useState<DocumentAside | null>(null)
+  const [selectedAside, setAside] = useState<DocumentAside | null>(null)
+  const aside = dismissAssistant ? null : selectedAside
+  const openAside = (next: DocumentAside) => {
+    dismissAssistant?.()
+    setAside(aside === next ? null : next)
+  }
   const [workspace, setWorkspace] = useState<'document' | 'reading' | 'presentation' | 'production'>('document')
   const presenting = workspace === 'presentation', producing = workspace === 'production', reading = workspace === 'reading'
   const [changingView, setChangingView] = useState(false), [viewFailure, setViewFailure] = useState<string>()
@@ -61,22 +65,22 @@ export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost,
   const tt = useTreeMessages()
   const document = useWorkbenchState(state => state.document)
   const sourceIdentity = useWorkbenchState(state => state.authoring?.identity)
-  const { button: pageButton, panel } = usePageDraft(active && workspace === 'document' && !changingView, sourceIdentity, actionHost)
-  const draft = workspace === 'document' && panel
-  const drafting = Boolean(draft)
+  const history = useDocumentHistory()
   const view = useWorkbenchState(state => state.webView)
   const previousView = useRef({ document, workspace, view, active })
   const currentScope = useRef({ document, active })
   currentScope.current = { document, active }
-  const container = useContainerLayout(), { roomy, narrow } = container
+  const container = useContainerLayout(), { narrow } = container
+  // The assistant borrows the right rail. Decide if the rail fits using the space before that split.
+  const { roomy, measured } = railLayout ?? container
   const previousRoomy = useRef<boolean>()
   // A roomy layout opens with the outline in the right pane; where the pane would cover the page it starts closed.
   useEffect(() => {
-    if (!container.measured) return
+    if (!measured) return
     if (!roomy) setAside(current => isRail(current) ? null : current)
     else if (previousRoomy.current === undefined) setAside(current => current ?? 'outline')
     previousRoomy.current = roomy
-  }, [roomy, container.measured])
+  }, [roomy, measured])
   const navigation = isRail(aside)
   // "Open on the Side" puts another document in the right pane; closing it brings back what the pane showed before.
   const peek = useWorkbenchState(state => state.documentPeek)
@@ -85,7 +89,7 @@ export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost,
     if (peek) setAside(current => { if (current !== 'peek') beforePeek.current = current; return 'peek' })
     else setAside(current => current === 'peek' ? beforePeek.current : current)
   }, [peek])
-  useEffect(() => { if (aside !== 'peek') workbench.tree.closePeek() }, [aside])
+  useEffect(() => { if (selectedAside !== 'peek') workbench.tree.closePeek() }, [selectedAside])
   const compilePresentation = async (ready?: () => void, forReading = false, signal?: AbortSignal, deadline?: number): Promise<void> => {
     if (preparing.current || workbench.getState().isPreparingPresentation) return
     preparing.current = true
@@ -158,12 +162,18 @@ export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost,
     return workbench.registerAuthoringClientControls({ identity: sourceIdentity,
       actions: () => {
         const state = workbench.getState(), source = state.authoring
-        return currentScope.current.active && source?.identity === sourceIdentity && !controls.current.changingView
-          && !source.loading && !source.dirty && !source.saving && !source.composing && !source.restored && !source.error && !isAgentChanging(state)
-          && !state.isCreatingPage && !state.isEditingPage && !state.isHistoryBusy && !state.isHistoryPreparing ? ['view.set'] : []
+        if (!currentScope.current.active || source?.identity !== sourceIdentity || controls.current.changingView) return []
+        const actions: ('view.set' | 'pages.stream')[] = []
+        if (controls.current.workspace === 'document' && workbench.editing.canStreamPages()) actions.push('pages.stream')
+        if (!source.loading && !source.dirty && !source.saving && !source.composing && !source.restored && !source.error && !isAgentChanging(state)
+          && !state.isCreatingPage && !state.isEditingPage && !state.isHistoryBusy && !state.isHistoryPreparing) actions.push('view.set')
+        return actions
       },
       snapshot: () => ({ mode: controls.current.workspace }),
       execute: async (action, _source, signal, deadline) => {
+        if (action.type === 'pages.stream' && controls.current.workspace === 'document' && !controls.current.changingView) {
+          return workbench.editing.appendPages(action, signal)
+        }
         if (action.type !== 'view.set') throw new Error('client-action-unavailable')
         if (preparing.current || controls.current.changingView) throw new Error('client-action-unavailable')
         if (action.view !== controls.current.workspace) {
@@ -220,20 +230,22 @@ export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost,
     }
     const keys = (event: KeyboardEvent) => {
       // A modal editor owns its own history, even while a field is handing focus back to its canvas.
-      if (drafting || event.defaultPrevented || isTyping(event.target) || inDocument(event.target) || !(event.ctrlKey || event.metaKey) || event.altKey || globalThis.document.querySelector('[aria-modal="true"]')) return
+      if (event.defaultPrevented || event.isComposing || inDocument(event.target) || !(event.ctrlKey || event.metaKey) || event.altKey || globalThis.document.querySelector('[aria-modal="true"]')) return
+      const emptyPrompt = event.target instanceof HTMLTextAreaElement && !event.target.value && event.target.closest('.pm-ui-composer')
+      if (isTyping(event.target) && !emptyPrompt) return
       const key = event.key.toLowerCase()
       if (key === 'z' && !event.shiftKey) {
         event.preventDefault()
-        void workbench.undo()
+        if (!history.busy) void workbench.undo()
       } else if ((key === 'z' && event.shiftKey) || key === 'y') {
         event.preventDefault()
-        void workbench.redo()
+        if (!history.busy) void workbench.redo()
       }
     }
     window.addEventListener('keydown', save, true)
     window.addEventListener('keydown', keys)
     return () => { window.removeEventListener('keydown', save, true); window.removeEventListener('keydown', keys) }
-  }, [active, drafting, workbench])
+  }, [active, history.busy, workbench])
   useEffect(() => {
     if (!active || !presenting) return
     // The frame has the keyboard while presenting; when focus is back in the workbench, Esc still leaves.
@@ -248,8 +260,7 @@ export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost,
   useEffect(() => {
     onFocusMode?.(active && (producing || presenting))
   }, [active, producing, presenting, onFocusMode])
-  useEffect(() => { onDraftMode?.(active && drafting) }, [active, drafting, onDraftMode])
-  const toolbar = <DocumentToolbar pageButton={pageButton} embedded={Boolean(actionHost)} narrow={narrow} presentButton={presentButton} framed={framed} onBack={onBack} actions={actions} aside={aside} navigation={navigation} changingView={changingView} onProduction={() => void openProduction()} onRead={() => void compilePresentation(() => {
+  const toolbar = <DocumentToolbar history={history} embedded={Boolean(actionHost)} narrow={narrow} presentButton={presentButton} framed={framed} onBack={onBack} actions={actions} aside={aside} navigation={navigation} changingView={changingView} onProduction={() => void openProduction()} onRead={() => void compilePresentation(() => {
         workbench.setMode('viewing')
         workbench.setWebView('scrolly')
         setWorkspace('reading')
@@ -257,9 +268,9 @@ export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost,
         workbench.setMode('viewing')
         workbench.setWebView('present')
         setWorkspace('presentation')
-      })} onNavigation={() => setAside(current => isRail(current) ? null : 'outline')} onAside={next => next === 'export' ? setExporting(true) : setAside(current => (current === next ? null : next))} />
+      })} onNavigation={() => isRail(aside) ? setAside(null) : openAside('outline')} onAside={next => next === 'export' ? setExporting(true) : openAside(next)} />
   return (
-    <div ref={container.ref} className="pmw-document" data-roomy={roomy || undefined} data-narrow={narrow || undefined} data-workspace={producing ? 'production' : presenting ? 'presentation' : reading ? 'reading' : draft ? 'draft' : 'content'} data-presenting={presenting || undefined} data-aside={aside ?? undefined} data-navigation={navigation || undefined}>
+    <div ref={container.ref} className="pmw-document" data-roomy={roomy || undefined} data-narrow={narrow || undefined} data-workspace={producing ? 'production' : presenting ? 'presentation' : reading ? 'reading' : 'content'} data-presenting={presenting || undefined} data-aside={aside ?? undefined} data-navigation={navigation || undefined}>
       {writing && writing === documentId && <MaterialsDialog documentId={writing} onClose={() => setWriting(undefined)} />}
       {exporting && <ExportPanel onClose={() => setExporting(false)} />}
       {reading && <PmToolbar variant="workspace" className="pmw-toolbar" label={t.commands}>
@@ -270,14 +281,15 @@ export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost,
         <PmToolbarButton asChild><PmIconButton small icon="slides" label={t.present} disabled={changingView} onClick={() => void compilePresentation(() => { workbench.setWebView('present'); setWorkspace('presentation') })} /></PmToolbarButton>
         {actions}
       </PmToolbar>}
-      {!producing && !presenting && !reading && !draft && (actionHost ? createPortal(toolbar, actionHost) : toolbar)}
+      {!producing && !presenting && !reading && (actionHost ? createPortal(toolbar, actionHost) : toolbar)}
       {viewFailure && <PmNotice tone="danger">{viewFailure}</PmNotice>}
-      <DocumentNotices presenting={presenting} reviewHost={reviewHost} showScript={() => { setAside('narration') }} />
+      <DocumentNotices presenting={presenting} reviewHost={reviewHost} showScript={() => openAside('narration')} />
       <div className="pmw-document__body" role="region" aria-label={producing ? PRODUCTION_MESSAGES[workbench.getState().locale].title : presenting ? t.presentationPreview : reading ? t.readDocument : t.documentEditor}>
         <div className="pmw-document__main">
-          {draft}
-          <div className="pmw-document__source" hidden={presenting || producing || reading || Boolean(draft)}><SourceDocumentPanel commentsPortal={commentsPortal} onCommentDraftRestore={() => setAside(current => current === 'comments' ? null : current)} onOpenComments={() => setAside('comments')} after={narrow ? <ReferencesSummary /> : undefined} /></div>{producing && <ProductionPanel actions={actions} active={active} closing={changingView} onClose={() => void exitPresent()} />}<PreviewPanel presentation={presenting} active={active && (presenting || reading)} onPresentationAction={action => { if (action === 'refresh') void compilePresentation(); else void exitPresent() }} /></div>
-        {!presenting && !producing && !reading && !draft && aside && (
+          <div className="pmw-document__source" hidden={presenting || producing || reading}><SourceDocumentPanel commentsPortal={commentsPortal} onCommentDraftRestore={() => setAside(current => current === 'comments' ? null : current)} onOpenComments={() => { dismissAssistant?.(); setAside('comments') }} after={narrow ? <ReferencesSummary /> : undefined} /></div>{producing && <ProductionPanel actions={actions} active={active} closing={changingView} onClose={() => void exitPresent()} />}<PreviewPanel presentation={presenting} active={active && (presenting || reading)} onPresentationAction={action => { if (action === 'refresh') void compilePresentation(); else void exitPresent() }} />
+          {onComposerHost && <div className="pmw-document__composer" ref={onComposerHost} />}
+        </div>
+        {!presenting && !producing && !reading && aside && (
           <aside className="pmw-document__aside pm-ui-block-editor" aria-label={{ outline: tt.outline, references: tt.references, narration: t.documentNarration, comments: t.comments, export: t.exportPane, history: t.versionHistory, peek: tt.peekLabel }[aside]}>
             {isRail(aside) ? <section className="pmw-pane pmw-rail">
               <div className="pmw-rail__header">
@@ -293,7 +305,7 @@ export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost,
           </aside>
         )}
       </div>
-      {!presenting && !producing && !reading && !draft && <StatusBar />}
+      {!presenting && !producing && !reading && <StatusBar />}
     </div>
   )
 }
@@ -437,15 +449,32 @@ function StatusBar() {
   )
 }
 
-function DocumentToolbar({ pageButton, embedded, narrow, presentButton, framed, onBack, actions, aside, navigation, changingView, onProduction, onRead, onPresent, onNavigation, onAside }: { pageButton: ReactNode, embedded: boolean, narrow: boolean, presentButton: RefObject<HTMLButtonElement>, framed: boolean, onBack?(): void, actions?: ReactNode, aside: DocumentAside | null, navigation: boolean, changingView: boolean, onProduction(): void, onRead(): void, onPresent(): void, onNavigation(): void, onAside(aside: DocumentAside): void }) {
+function useDocumentHistory() {
+  const workbench = useWorkbench(), t = useMessages()
+  const history = useWorkbenchState(state => state.history)
+  const editor = useWorkbenchState(state => state.editorHistory)
+  const dirty = useWorkbenchState(state => Boolean(state.authoring?.dirty))
+  const busy = useWorkbenchState(state => {
+    const stream = state.authoring?.identity && state.pageStreams?.get(state.authoring.identity)
+    const changing = isAgentChanging(state) && (!stream || !stream.done || state.review?.changes.length)
+    return Boolean(workbench.client.capabilities?.readOnly || state.isHistoryBusy || state.isHistoryPreparing
+      || state.isCreatingPage || state.isEditingPage || state.authoring?.composing || changing)
+  })
+  const undoDisabled = Boolean(busy || !editor?.undo && (editor?.field || !history?.undo && !dirty))
+  const redoDisabled = Boolean(busy || !editor?.redo && (editor?.field || dirty || !history?.redo))
+  const buttons = <>
+    <PmToolbarButton asChild><PmIconButton small icon="undo" label={t.undo} shortcut={SHORTCUTS.undo} disabled={undoDisabled} onClick={() => void workbench.undo()} /></PmToolbarButton>
+    <PmToolbarButton asChild><PmIconButton small icon="redo" label={t.redo} shortcut={SHORTCUTS.redo} disabled={redoDisabled} onClick={() => void workbench.redo()} /></PmToolbarButton>
+  </>
+  return { busy, undoDisabled, redoDisabled, buttons }
+}
+
+function DocumentToolbar({ history, embedded, narrow, presentButton, framed, onBack, actions, aside, navigation, changingView, onProduction, onRead, onPresent, onNavigation, onAside }: { history: ReturnType<typeof useDocumentHistory>, embedded: boolean, narrow: boolean, presentButton: RefObject<HTMLButtonElement>, framed: boolean, onBack?(): void, actions?: ReactNode, aside: DocumentAside | null, navigation: boolean, changingView: boolean, onProduction(): void, onRead(): void, onPresent(): void, onNavigation(): void, onAside(aside: DocumentAside): void }) {
   const t = useMessages()
   const tt = useTreeMessages()
   const workbench = useWorkbench()
   const p = PRODUCTION_MESSAGES[useWorkbenchState(state => state.locale)]
   const title = useWorkbenchState(state => state.authoring?.content?.metadata.title ?? state.documents?.documents.find(doc => doc.dir === state.document)?.title ?? '')
-  const history = useWorkbenchState(state => state.history)
-  const editorHistory = useWorkbenchState(state => state.editorHistory)
-  const dirty = useWorkbenchState(state => Boolean(state.authoring?.dirty))
   const draftCount = useWorkbenchState(state => state.authoring?.recoveryDrafts?.length ?? 0)
   const draftReadFailure = useWorkbenchState(state => Boolean(state.authoring?.recoveryReadFailure))
   const busy = useWorkbenchState(state => state.isHistoryBusy || state.isHistoryPreparing || Boolean(state.isCreatingPage) || Boolean(state.isEditingPage || state.authoring?.composing) || isAgentChanging(state))
@@ -455,9 +484,8 @@ function DocumentToolbar({ pageButton, embedded, narrow, presentButton, framed, 
   const openComments = useWorkbenchState(state => Object.values(state.authoring?.content?.comments ?? {}).filter(comment => !comment.resolved && !comment.deletedAt).length)
   const hasStep = useWorkbenchState(state => !state.authoring?.loading && Boolean(state.authoring?.content?.sectionOrder.length))
   const capabilities = workbench.client.capabilities
-  const compactCommands = embedded || (narrow && !framed)
-  const undoDisabled = Boolean(capabilities?.readOnly || !editorHistory?.undo && (editorHistory?.field || !history?.undo && !dirty) || busy)
-  const redoDisabled = Boolean(capabilities?.readOnly || !editorHistory?.redo && (editorHistory?.field || dirty || !history?.redo) || busy)
+  const compactCommands = narrow && (embedded || !framed)
+  const { undoDisabled, redoDisabled } = history
   const commentsLabel = openComments ? `${t.comments} (${openComments})` : t.comments
   const historyLabel = draftReadFailure ? `${t.versionHistory} · ${t.documentDraftUnreadable}` : draftCount ? t.historyWithDrafts(draftCount) : t.versionHistory
   return (
@@ -467,13 +495,9 @@ function DocumentToolbar({ pageButton, embedded, narrow, presentButton, framed, 
         <h1 className="pmw-toolbar__title" title={title}>{title}</h1>
       </div>}
       {!embedded && <PmToolbarButton asChild><PmIconButton small icon="rail" label={tt.rail} aria-pressed={navigation} onClick={onNavigation} /></PmToolbarButton>}
-      {!compactCommands && <>
-        <PmToolbarButton asChild><PmIconButton small icon="undo" label={t.undo} shortcut={SHORTCUTS.undo} disabled={undoDisabled} onClick={() => void workbench.undo()} /></PmToolbarButton>
-        <PmToolbarButton asChild><PmIconButton small icon="redo" label={t.redo} shortcut={SHORTCUTS.redo} disabled={redoDisabled} onClick={() => void workbench.redo()} /></PmToolbarButton>
-      </>}
+      {!compactCommands && history.buttons}
       {(!embedded || !narrow) && <SaveStatus />}
       <span className="pmw-spacer" />
-      {pageButton}
       {!embedded && <PmToolbarButton asChild><PmIconButton small icon="eye" label={t.readDocument} disabled={blocked || changingView} onClick={onRead} /></PmToolbarButton>}
       <PmToolbarButton asChild><PmIconButton ref={presentButton} small icon="slides" label={t.present} hint={preparing || changingView ? t.presentationPreparing : timingDrafts ? t.timingDraftPending : blocked ? t.presentationPending : t.presentHint} loading={preparing || changingView} disabled={blocked || changingView} onClick={onPresent} /></PmToolbarButton>
       {!narrow && capabilities?.production !== false && <PmToolbarButton asChild><PmIconButton small icon="video" label={p.title} loading={changingView} disabled={busy || !hasStep} onClick={onProduction} /></PmToolbarButton>}

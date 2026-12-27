@@ -1,5 +1,5 @@
-import { appendPageInstructions, hasRole, pageContents, withDraftPages, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
-import type { AuthoringClientAction, CanonicalSource, PageDraft, PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
+import { streamDocumentPages, hasRole, pageContents, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
+import type { AuthoringClientAction, PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
 import { SuggestionMenu } from '@blocknote/core/extensions'
 import { undoDepth, redoDepth } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
@@ -17,30 +17,15 @@ import type { DocumentFieldBookmark, DocumentFieldRegistration, DocumentHistoryE
 import { contentText, MESSAGES } from './messages.ts'
 import { effectiveOf } from './effective-settings.ts'
 
-type AppendPages = Extract<AuthoringClientAction, { type: 'pages.append' }>
+type AppendPages = Extract<AuthoringClientAction, { type: 'pages.stream' }>
 
 export interface PageStream {
   identity: string
-  source: CanonicalSource
   streamId: string
   offset: number
-  turn?: { offset: number, start: string, stop?: string }
+  target?: { section: string, step: string }
   done: boolean
-  pages: PageDraft
-  definitions: PresmiumDocument['definitions']
-}
-
-/** A follow-up starts where its first instruction acts. A single correction stays on the affected frame or page. */
-function followUp(previous: PageDraft, pages: PageDraft, { offset, operations, done }: AppendPages): PageStream['turn'] {
-  const first = operations[0]!
-  if (first.op === 'component.update' || first.op === 'node.update') {
-    const section = pages.sectionOrder.find(id => pageContents(pages, id).has(first.blockId))!
-    const order = pages.sections[section]!.stepOrder
-    const frame = first.op === 'component.update' ? first.stepId : undefined
-    return { offset, start: frame ?? order[0]!, stop: done && operations.length === 1 ? frame ?? order.at(-1) : undefined }
-  }
-  const last = previous.sections[previous.sectionOrder.at(-1)!]!
-  return { offset, start: first.op === 'page' ? pages.sections[first.id]!.stepOrder[0]! : first.op === 'step' ? first.id : last.stepOrder.at(-1)! }
+  sectionIds: string[]
 }
 
 interface EditingOptions {
@@ -50,6 +35,7 @@ interface EditingOptions {
   scope(): number
   flush(signal?: AbortSignal): Promise<void>
   goToSection(section: string): void
+  showStep(section: string, step: string): void
   rememberStep(directory: string, section: string, step: number): void
   canAskAnimation(): boolean
   askAnimation(place: DocumentInsertionPlace): boolean
@@ -82,6 +68,10 @@ export class DocumentEditing {
   get generation(): number { return this.#generation }
   get returnPoints(): DocumentReturnPoints { return this.#documentReturnPoints }
   sourceChanged(authoring: DocumentSessionState): void {
+    const stream = authoring.identity && this.#store.state.pageStreams?.get(authoring.identity)
+    if (stream && !stream.done && !authoring.dirty && !authoring.saving && !authoring.loading && !authoring.error) {
+      this.#setStream({ ...stream, done: true })
+    }
     const pending = this.#pendingDocumentField
     if (pending && (pending.field.identity !== authoring.identity || authoring.reset > pending.reset
       || pending.field.blockId !== undefined && !authoring.content?.blocks[pending.field.blockId]
@@ -380,7 +370,7 @@ export class DocumentEditing {
     }
   }
 
-  async #changeDocumentPage(change: (document: PresmiumDocument) => void, expected?: CanonicalSource): Promise<boolean> {
+  async #changeDocumentPage(change: (document: PresmiumDocument) => void): Promise<boolean> {
     const source = this.#store.state.authoring, directory = this.#store.state.document
     if (!source?.content || directory === undefined || isAgentChanging(this.#store.state)) return false
     const scope = this.#options.scope(), identity = source.identity, documentId = source.content.id
@@ -408,62 +398,56 @@ export class DocumentEditing {
         const state = editor.prosemirrorState, anchor = nativeTextPoint(editor, state.selection.anchor), head = nativeTextPoint(editor, state.selection.head)
         if (anchor && head) this.#pendingDocumentSelection = { documentId: document.id, anchor, head, focused: editor.prosemirrorView.hasFocus() }
       }
-      if (expected && identity) await this.#session.insertPages(identity, expected, document)
-      else {
-        this.#session.replace(document)
-        await this.#session.flush()
-      }
+      this.#session.replace(document)
+      await this.#session.flush()
       return current()
     } catch (error) { if (current()) this.#store.set({ pageEditFailure: this.#pageEditMessage(errorMessage(error)) }); return false }
     finally { if (current()) this.#store.set({ isEditingPage: false }) }
   }
-  /** A stream is attached to exactly one saved revision. Receiving a batch never writes to the editor. */
-  canDraftPages(): boolean {
+
+  canStreamPages(): boolean {
     const state = this.#store.state, source = state.authoring
     if (this.#options.readOnly() || !source?.identity || !source.content || !source.version || !source.fingerprint
-      || source.member && !hasRole(source.member, 'editor') || source.loading || source.dirty || source.saving
-      || source.composing || source.restored || source.error || source.recovering || state.hasDocumentTimingDrafts
-      || state.isCreatingPage || state.isHistoryBusy || state.isHistoryPreparing || state.mode !== 'editing') return false
-    const saved = this.#session.canonicalSource(), stream = state.pageStreams?.get(source.identity)
+      || source.member && !hasRole(source.member, 'editor') || source.loading || source.dirty && !this.#session.streamingPages
+      || source.saving || source.composing || source.restored || source.error || source.recovering || state.hasDocumentTimingDrafts
+      || state.review?.changes.length || state.isCreatingPage || state.isEditingPage || state.isHistoryBusy || state.isHistoryPreparing || state.mode !== 'editing') return false
+    const saved = this.#session.canonicalSource()
     return saved?.documentId === source.content.id && saved.version === source.version && saved.fingerprint === source.fingerprint
-      && (!stream || stream.source.version === source.version && stream.source.fingerprint === source.fingerprint)
   }
 
-  #setStream(identity: string, stream?: PageStream): void {
-    const pageStreams = new Map(this.#store.state.pageStreams)
-    if (stream) pageStreams.set(identity, stream)
-    else pageStreams.delete(identity)
-    this.#store.set({ pageStreams, pageStreamRevision: (this.#store.state.pageStreamRevision ?? 0) + 1 })
+  #setStream(stream: PageStream): void {
+    const state = this.#store.state, pageStreams = new Map(state.pageStreams)
+    pageStreams.set(stream.identity, stream)
+    this.#store.set({ pageStreams, pageStreamRevision: (state.pageStreamRevision ?? 0) + 1, pageEditFailure: undefined })
   }
 
-  appendPages(action: AppendPages): void {
-    const state = this.#store.state, identity = state.authoring?.identity
-    if (!identity || !this.canDraftPages() || state.isEditingPage) throw new Error('client-action-unavailable')
-    const previous = state.pageStreams?.get(identity)
-    if (previous && previous.streamId !== action.streamId) throw new Error('stream-already-open')
+  async appendPages(action: AppendPages, signal: AbortSignal): Promise<void> {
+    signal.throwIfAborted()
+    const state = this.#store.state, source = state.authoring, identity = source?.identity
+    if (!identity || !source.content || !this.canStreamPages()) throw new Error('client-action-unavailable')
+    const current = state.pageStreams?.get(identity)
+    const previous = current?.streamId === action.streamId ? current : undefined
+    if (this.#session.streamingPages && !previous) throw new Error('stream-already-open')
     if ((previous?.offset ?? 0) !== action.offset) throw new Error('stream-offset')
-    const pages = appendPageInstructions(state.authoring!.content!, previous?.pages, action.operations)
-    const turn = previous?.done ? followUp(previous.pages, pages, action) : previous?.turn
-    this.#setStream(identity, { identity, turn, source: this.#session.canonicalSource()!, streamId: action.streamId,
-      offset: action.offset + action.operations.length, done: action.done, pages, definitions: state.authoring!.content!.definitions })
-  }
-
-  discardPages(stream: PageStream): void {
-    const state = this.#store.state
-    if (!state.isEditingPage && state.pageStreams?.get(stream.identity) === stream) this.#setStream(stream.identity)
-  }
-
-  async insertPages(stream: PageStream): Promise<void> {
-    const { identity, pages } = stream
-    if (this.#store.state.isEditingPage || !this.canDraftPages()) return
-    const saved = await this.#changeDocumentPage(document => {
-      const state = this.#store.state
-      if (state.authoring?.identity !== identity || state.pageStreams?.get(identity) !== stream || !this.canDraftPages() || isAgentChanging(state)) throw new Error('page-context-changed')
-      Object.assign(document, withDraftPages(document, pages, state.authoring?.inherited))
-    }, stream.source)
-    if (!saved || this.#store.state.pageStreams?.get(identity) !== stream) return
-    this.#setStream(identity)
-    this.#options.goToSection(pages.sectionOrder[0]!)
+    // Undo can remove earlier generated pages. Never resurrect them from a cached copy.
+    const retained = previous?.sectionIds.filter(id => Object.hasOwn(source.content!.sections, id)) ?? []
+    const { document, sectionIds } = streamDocumentPages(source.content, retained, action.operations, source.inherited)
+    // Follow this turn until the reader selects a different page or frame.
+    const cursor = state.position, last = previous?.target
+    const following = !previous || previous.done || last && cursor?.section === last.section
+      && source.content.sections[last.section]?.stepOrder[cursor.step] === last.step
+    const op = action.operations.at(-1)!
+    const update = op.op === 'component.update' || op.op === 'node.update' ? op : undefined
+    const section = update ? sectionIds.find(id => pageContents(document, id).has(update.blockId))! : sectionIds.at(-1)!
+    const order = document.sections[section]!.stepOrder
+    const step = op.op === 'component.update' && op.stepId ? op.stepId
+      : update && cursor?.section === section ? order[cursor.step] ?? order[0]! : order.at(-1)!
+    const target = following ? { section, step } : undefined
+    this.activateHistory(undefined)
+    this.#session.streamPages(document)
+    this.#setStream({ identity, target, streamId: action.streamId, offset: action.offset + action.operations.length, done: false, sectionIds })
+    if (target) this.#options.showStep(section, step)
+    if (action.done) await this.#session.flush(signal)
   }
 
   renamePage(section: string, title: string): Promise<boolean> {

@@ -42,6 +42,7 @@ interface Slot {
   read: number
   compositions: Set<string>
   input: number
+  pageInput?: number
   baseHash: string
   baseContent: PresmiumDocument
   storage: string
@@ -64,6 +65,9 @@ interface Slot {
   projectObservation?: string
   saveWaiters?: Set<() => void>
 }
+
+// A dropped connection must not leave an otherwise complete edit waiting indefinitely.
+const PAGE_STREAM_IDLE_MS = 120_000
 
 const serialize = (value: unknown) => JSON.stringify(value, (_, entry) => entry && typeof entry === 'object' && !Array.isArray(entry) ? Object.fromEntries(Object.entries(entry).sort(([a], [b]) => a.localeCompare(b))) : entry)
 const sameSource = (a: CanonicalSource | undefined, b: CanonicalSource) => a?.documentId === b.documentId && a.version === b.version && a.fingerprint === b.fingerprint
@@ -328,6 +332,9 @@ export class DocumentSession {
         slot.baseHash = remoteHash
         slot.pendingHash = undefined
         slot.state = { ...slot.state, version: answer.version, fingerprint: answer.fingerprint, dirty: !same, error: undefined, issues: answer.issues }
+      } else if (slot.pageInput === input) {
+        // A structural stream cannot merge a reordered or removed page into a different revision.
+        throw new WorkspaceServerError(409, { error: 'document-version-changed' })
       } else if (remoteHash === slot.pendingHash) {
         slot.baseHash = remoteHash; slot.pendingHash = undefined
         slot.state = { ...slot.state, version: answer.version, fingerprint: answer.fingerprint, error: undefined, issues: answer.issues }
@@ -361,7 +368,7 @@ export class DocumentSession {
   #schedule(slot: Slot): void {
     clearTimeout(slot.timer)
     slot.timer = undefined
-    if (slot.state.dirty && !slot.state.restored && !slot.state.error && !slot.state.composing) slot.timer = setTimeout(() => { slot.timer = undefined; void this.#save(slot) }, 600)
+    if (slot.state.dirty && !slot.state.restored && !slot.state.error && !slot.state.composing) slot.timer = setTimeout(() => { slot.timer = undefined; void this.#save(slot) }, slot.pageInput === slot.input ? PAGE_STREAM_IDLE_MS : 600)
   }
 
   replace(content: PresmiumDocument): void {
@@ -477,21 +484,20 @@ export class DocumentSession {
     return true
   }
 
-  /** Structural inserts must not enter the autosave rebase loop if someone else added a page first. */
-  async insertPages(identity: string, source: CanonicalSource, replacement: PresmiumDocument): Promise<void> {
-    const directory = this.#active
-    if (directory === undefined || !sameSource(this.canonicalSource(), source)) throw new Error('page-context-changed')
-    const expected = serialize(replacement)
-    try {
-      await this.commitExternal({ identity, version: source.version },
-        (_before, signal) => this.#client.changeDocument(directory, { id: randomUUID(), baseDocumentVersion: source.version, replacement }, signal),
-        (before, answer, current) => serialize(before) === serialize(current) && serialize(answer.content) === expected ? answer.content : undefined)
-    } catch (error) {
-      // A lost acknowledgement can already have been reconciled by commitExternal's independent read.
-      const state = this.#slots.get(directory)?.state
-      if (this.#active !== directory || state?.identity !== identity || state.version === source.version || state.dirty || state.error
-        || state.composing || state.restored || serialize(state.content) !== expected) throw error
-    }
+  get streamingPages(): boolean {
+    const slot = this.#active === undefined ? undefined : this.#slots.get(this.#active)
+    return !!slot && slot.state.dirty && slot.pageInput === slot.input
+  }
+
+  /** Each batch is a real editor revision with the normal recovery backup. Only the turn boundary flushes it. */
+  streamPages(content: PresmiumDocument): void {
+    const slot = this.#active === undefined ? undefined : this.#slots.get(this.#active)
+    if (!slot || this.#readOnly(slot) || content.id !== slot.state.content?.id || slot.flight || slot.assetFlight
+      || slot.state.dirty && !this.streamingPages) throw new Error('client-state-changed')
+    slot.pageInput = ++slot.input
+    slot.state = { ...slot.state, content, reset: slot.state.reset + 1, dirty: true }
+    this.#persist(slot); this.#emit(slot)
+    this.#schedule(slot)
   }
 
   /** Reconcile an external source transaction without replacing later native input. */
