@@ -35,9 +35,7 @@ On the challenge slide, focus one part of the example at a time and pair it with
 
 ## Mark a change in the argument
 
-Use an occasional inline prefix when a reader needs help recognizing a transition. CodeLift moves from a pandas example to “Motivation: training needs a reward for partial progress”. The next two pages introduce Challenges and Methodology. These consecutive cues mark distinct turns in the argument. Leave most titles plain.
-
-In [the shared header](../../../packages/addon-motion/src/client/paper/paper-header.ts), pass `sectionCue: 'Motivation'` and `title: 'training needs a reward for partial progress'`. The cue stays fixed while the title changes. Check the title on one line alongside the venue. Remove the cue if the heading already makes the change clear.
+Let the heading carry the change of argument. In CodeLift, “Training needs a reward for partial progress” states the problem. “CodeLift rewards patches and intermediate edits” introduces the mechanism. In [the shared header](../../../packages/addon-motion/src/client/paper/paper-header.ts), set the claim in `title` and omit `sectionCue`. Keep verified venue information on the cover. Check the [visual hierarchy](../../../.agents/skills/presmium-author/references/writing.md#let-the-layout-tell-the-story) at each stop.
 
 ## Decide what each click should reveal
 

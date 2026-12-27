@@ -5,6 +5,8 @@ description: "Choose, storyboard, implement and review Presmium motion in index.
 
 # Teaching with animation
 
+Use the [visual writing checks](../presmium-author/references/writing.md#let-the-layout-tell-the-story). Keep one object in view while its state changes. Remove written explanations when the movement already shows the change.
+
 When revising saved content, read the latest brief, the document's `index.pmd` and relevant project code first.
 
 With the compact Studio document tools, send only `presmium__run({operations:[...],done:true})`, with `done:false` on intermediate batches. The host supplies the stream ID and offset. Query templates with `presmium__find({variant:"method"})` and read live pages with `presmium__read({section:2})`.

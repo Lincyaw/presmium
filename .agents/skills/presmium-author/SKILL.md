@@ -26,13 +26,17 @@ Terms used throughout:
 | Form | What the document is built into, by renderer id: `web` (reading page), `notebook`, `slides` (presentation), `lecture` (narrated video from the slides). `metadata.renderers` lists the forms a document builds; a new document lists all four |
 | Presenter View | The presenter's window while presenting slides: current and next slide, the narration as notes |
 
+## Visual writing
+
+**Let the layout tell the story.** Start with the reader's situation and one focus per frame. Show a relationship through position, size, spacing or motion. Show choices and their effects in place. Use the supplied reference images and the subject's own visual language. Remove duplicate prose, title tags, nested frames and decorative effects. Keep essential labels, verified numbers, units and accessible descriptions. Use the [18 visual checks](references/writing.md#let-the-layout-tell-the-story) for figures, reading pages, slides and animations.
+
 ## Core principle for slides
 
 Start with the audience's knowledge and the problem they recognize. Give each slide one complete argument. Build its evidence in meaningful steps on the same canvas. Make the final comparison understandable in silence. Read the final headings as a short abstract. Save questions and transitions for the speaker.
 
 **Give each explanation a distinct job.** Let the figure, motion or highlight show the change. A click can add no words. Add a short local explanation only for a gap the audience would otherwise miss. Before delivery run the [deletion test](references/writing.md#deletion-test) at every stop, first in silence and then with captions.
 
-Align content headings left. Prefer one short active statement without terminal punctuation. Preserve official titles and quoted study questions. At a major turn, an occasional inline cue such as `Motivation:` can help readers place the claim. Keep most titles unprefixed and leave the following pages in that section untagged. Omit subtitles unless the picture needs context. Put conditions beside the relevant evidence. Avoid fine print, branding, decorative dividers and quotation bars. Vary the layout and the operation on every neighboring pair. See [slide writing](references/writing.md#5-the-presentation-version).
+Align content headings left. Prefer one short active statement without terminal punctuation. Preserve official titles and quoted study questions. Let the claim itself signal a change of subject. Omit subtitles unless the picture needs context. Put conditions beside the relevant evidence. Avoid fine print, branding, decorative dividers and quotation bars. Vary the layout and the operation on every neighboring pair. See [slide writing](references/writing.md#5-the-presentation-version).
 
 **For a paper talk, start with [Research slides](references/research-slides.md).** Trace the reasoning in the abstract and introduction in `storyboard.md` before choosing cases, headings or motion. Show why a baseline is useful before exposing its limit. Keep a case across related steps and pair each observation with evidence for its scope. [Check the order](references/research-slides.md#check-the-order-of-the-argument) in both the plan and the rendered opening. After the illustrated cover and a brief opening, give the task and success criterion their own slide. Make the challenges explicit, show why current practice falls short and explain the central insight. By the first half of the talk, the audience should be able to define the contribution in one sentence and explain how its parts work together. Check this before going into details. Spend scarce time on that understanding first.
 

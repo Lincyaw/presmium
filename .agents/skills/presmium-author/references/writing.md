@@ -21,6 +21,33 @@ Establish these points from the brief, the conversation and the existing project
 
 Every sentence, label, example, figure and page has a reason to exist: it changes what the audience understands, how they judge something, or what they can do. Content whose removal changes none of these is deleted. Layout, narrative and polish serve this rule and never override it. This applies to both versions.
 
+### Let the layout tell the story
+
+Use these checks when composing a document, figure, animation or slide. First decide what the audience should notice or be able to do. Cover the explanatory prose and read the picture. If the relationship disappears, change the arrangement first. Preserve the evidence, accessible descriptions and the context a reader needs to understand the page independently.
+
+| # | Decision | Check the result |
+|---|---|---|
+| 01 | Cut duplicate explanations. | Cover the caption, then the heading. Keep each fact where it does the most work. The page heading and figure title should have distinct jobs when visible together. |
+| 02 | Strip labels from headings. | Start with the claim. Omit section prefixes, eyebrow text, category chips and decorative corner tags. Preserve an official title or exact wording the author requests. |
+| 03 | Show relationships in the layout. | Align alternatives on a common baseline, group causes with their effects, and follow the same object along a process. Use arrows only for direction or dependency. |
+| 04 | Draw the evidence. | Use an annotated detail for location, a slope for change, or a moving object for a transformation. Keep enough words to resolve ambiguity. |
+| 05 | Make choices visible. | When there is a choice, show the alternatives in place. Mark the selection and show its consequence. Keep names and keyboard access for interactive controls. |
+| 06 | Give each frame one focus. | Ask what the viewer should see first. Let one object, contrast or change dominate. Retain the context needed to interpret it. |
+| 07 | Reserve callouts for information that changes the reading. | Mark an exception, changed condition or selected state. Keep essential names, units, scales, comparison groups and accessible labels. |
+| 08 | Remove nested frames. | Try proximity and alignment before adding borders. Keep a boundary only when it conveys containment or an interaction. |
+| 09 | Size by importance. | Give the main evidence more space than its supporting detail. Use equal areas for comparable peers when unequal sizes would imply a difference. |
+| 10 | Reflect the subject. | Reuse the product's real objects, proportions, interactions and visual conventions. In a paper talk, preserve the semantics of the source figures. |
+| 11 | Remove decorative shadows. | A shadow should clarify depth, overlap or an active layer. Check whether the grouping survives without it. |
+| 12 | Write from the reader's situation. | Name the conflict they face, the change they will see or the decision they need to make. Replace generic feature claims with the concrete case. |
+| 13 | Drop decorative gradients and glow. | Use position, contrast and solid color to guide attention. Preserve a calibrated color scale when it encodes data. |
+| 14 | Remove decorative emoji. | A symbol should identify something or communicate a state. Keep a text equivalent for meaningful icons. |
+| 15 | Remove invented numbers. | Trace each measurement to supplied or verified evidence. Check derived values and units. Omit missing values or ask when essential. Never promote template data into a result. |
+| 16 | Keep corners restrained. | Follow the product's radius scale and the object's shape. Avoid turning headings, labels and content into pills. |
+| 17 | Space by relationship. | Keep a label close to its object and leave more room between groups. Preserve regular intervals on axes, aligned rows and time scales. |
+| 18 | Use visual references. | When the author provides a preferred image, identify its hierarchy, alignment, spacing and emphasis. Adapt those choices to the new evidence. If none is supplied, use the project's visual language and proceed. |
+
+For example, a viewer judging a wheel location can compare a marked wheel on a vehicle diagram with the conflicting subtitle beside it. Keep that same frame during the next step and cover just the misleading words. The viewer can now see what evidence remains. A diagram used for orientation must stay distinguishable from a recorded frame.
+
 ### Organize around the claim
 
 - **Order by how the audience comes to understand**, not by how the work was done, what was tried first or the history of the field. The reader needs the current state; how it was reached stays out unless the path itself is the lesson.
@@ -149,7 +176,7 @@ The reading version is a book chapter. A reader alone must understand it without
 Turn the argument into headings before choosing a layout. Read them in order as a short abstract. In a research talk, the opening sequence should establish the problem, the challenges and what the authors contributed. A sequence of facts about individual examples can leave all three implicit. For each heading, identify the visible evidence that lets a viewer verify it. Narrow the claim if the figure supports less.
 
 - **Heading.** Align the heading to the left margin of the content and keep that anchor across slides. Prefer one line, a concrete subject and an active verb. Use a short statement without terminal punctuation. Move rhetorical questions, suspense and transitions into the spoken script. Preserve punctuation in official paper titles and questions reproduced as study material.
-- **Occasional section cues.** A short academic term such as `Background`, `Motivation`, `Methodology` or `Results` can orient the reader at a real change in the argument. Join it to the statement with a colon on the same line. Omit it when the claim already signals the transition. Keep most headings plain. Distinct cues can mark adjacent turns such as Motivation, Challenges and Methodology. Use plain headings for the rest of each section. Remove the cue mentally and check that the claim still stands on its own. See [research titles](research-slides.md#use-section-cues-sparingly).
+- **Heading and figure.** Read the claim on its own. Leave out section labels. Where the editor shows both titles, use the page heading for the takeaway and the figure heading to identify the evidence. Check the presentation separately, since a full-slide figure can supply the only visible heading. See [research titles](research-slides.md#let-the-claim-mark-the-transition).
 - **Supporting text.** Omit the subtitle by default. Delete it if a viewer can still interpret the slide. If context is essential, keep just that context. Put units and any sample sizes or conditions needed to interpret a measurement beside it. Reserve secondary details for the script. Keep explanations near the relevant object and avoid repeating the heading.
 - **Sequence.** State the conclusion and reveal supporting evidence, or begin with an observation and change the heading as the decisive evidence appears. In the second case, going back restores the observation and its evidence together.
 

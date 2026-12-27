@@ -92,24 +92,22 @@ In VisualTrust, keep the same wheel in view. “No claim” means there is no ad
 
 ### Close the argument
 
-Give the last slide a declarative takeaway, optionally with an inline Conclusion cue. Recall the problem in the terms of the opening, show what the authors did, state the result with its essential comparison or denominator, and connect one remaining limitation to a specific next investigation. Distinguish a proposed test from a measured finding. Use the paper's limitations or a clearly identified open question. Avoid inventing plans for the authors.
+Give the last slide a declarative takeaway. Recall the problem in the terms of the opening, show what the authors did, state the result with its essential comparison or denominator, and connect one remaining limitation to a specific next investigation. Distinguish a proposed test from a measured finding. Use the paper's limitations or a clearly identified open question. Avoid inventing plans for the authors.
 
 For a four-part conclusion, choose a specific visual from earlier in the talk for each part. Bring back the opening case, a decisive method step and the relevant chart. For the outlook, change one condition in a familiar example and make its untested status clear. Show each visual at reading size. As attention moves on, retire the detailed explanation and shrink that same figure into its place in the overview. Finish with all four figures and a short takeaway beside each. A row of icons above four paragraphs loses the connection to the earlier evidence.
 
 In VisualTrust, the missing wheel recalls the problem. The masked exercise video shows how DEAR changes the evidence. The paired accuracy bars give the result. The alarm returns with a proposed caption that gets one fact right and another wrong. See [click-driven conclusions](../../presmium-animate/references/clicks.md#teach-new-terms-and-bring-the-argument-back-together). Check whether someone arriving on the last frame can explain what changed, why it matters and what remains unknown.
 
-### Use section cues sparingly
+### Let the claim mark the transition
 
-Add a brief academic cue at the start of a title when it helps a reader notice the shift from an opening case to the purpose of the research, from a diagnosis to the method, or from the method to its evaluation. Choose a term that describes the role of that specific slide. Use `Background` for necessary context and `Motivation` for the reason to pursue the work. Keep the cue inline with the claim, at the same baseline and size. An internal colon separates them. Keep the title free of terminal punctuation.
+Read the headings in order. A change in subject or verb can move the audience from the problem to the method and result. Skip category prefixes and tags. For example, the CodeLift sequence can read as follows.
 
-Possible headings at different turns in the CodeLift plan include the following.
+- Training needs a reward for partial progress
+- Three imbalances distort pass-rate rewards
+- CodeLift rewards patches and intermediate edits
+- CodeLift improves solve rates across attempt budgets
 
-- Motivation: training needs a reward for partial progress
-- Challenges: three imbalances distort pass-rate rewards
-- Methodology: CodeLift rewards patches and intermediate edits
-- Results: CodeLift improves solve rates across attempt budgets
-
-Distinct cues can appear on successive slides when each marks a real turn, as in Motivation → Challenges → Methodology. Use plain headings within each section and on most slides. Keep a cue fixed if the claim changes in place. Check the whole title strip in sequence. Remove any cue that adds no orientation, crowds the venue or forces smaller supporting text. The paper kit accepts an optional `sectionCue` without a colon and a separate `title` for the statement.
+Apply the [visual checks](writing.md#let-the-layout-tell-the-story) to the rendered evidence too. In VisualTrust, place the wheel evidence beside the conflicting words. Keep the frame still while masking the words. Use aligned pairs for the reported changes in accuracy. Preserve the metric, conditions and units.
 
 ## 2. Design the components before the pages
 
@@ -120,7 +118,7 @@ Prefer the original figure when its shape, scale, tails or comparisons carry the
 - Share the shapes, chart scales, palette, type scale, highlights and data across scenes. Keep paper-specific details in the paper's own modules. Make reusable variants accept labels, roles and values through parameters.
 - Derive a palette from the subject and figures. Give each color a stable meaning and a second cue such as shape, text or line style. Check light and dark backgrounds. A previous talk's blue accent carries no special status.
 - Use the kit's type hierarchy consistently. In the paper kit use `--pm-font-site` for headings, `--pm-font-sans` for explanatory text and labels, and `--pm-font-mono` for code. Align comparable numbers with tabular figures. Enlarge a detail or simplify a view if it requires tiny text.
-- Start with a dedicated cover. Verify the official title, author order, author-to-affiliation mapping and institutions. Exclude template placeholders and never guess missing identities. Draw one original abstract illustration of this paper's mechanism or tension. Borrow the level of abstraction from a reference and design the composition anew. Place a confirmed venue and year in the shared upper-right header. Leave the upper left free of branding. Begin the first content slide with the problem.
+- Start with a dedicated cover. Verify the official title, author order, author-to-affiliation mapping and institutions. Exclude template placeholders and never guess missing identities. Draw one original abstract illustration of this paper's mechanism or tension. Borrow the level of abstraction from a reference and design the composition anew. Keep a confirmed venue and year on the cover. Leave the upper left free of branding. Begin the first content slide with the problem.
 
 ## 3. Plan each canvas
 

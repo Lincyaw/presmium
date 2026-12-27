@@ -5,6 +5,8 @@ description: "Draw and revise editable static/step-built figures in Presmium Stu
 
 # Step-built SVG figures
 
+Use the [visual writing checks](../presmium-author/references/writing.md#let-the-layout-tell-the-story). Show structure with proximity and alignment. Use boundaries only for meaningful containment and reserve callouts for the decisive difference.
+
 Use the built-in **PmFigure** for diagrams people will edit in Studio. Each displayed step has its own still picture. The web page, slides and standalone SVG exports share the drawing. A notebook embeds the last visible picture as an SVG attachment. For motion design and timelines see `presmium-animate`. For a bespoke drawing that needs curves, image assets or a charting library, see [Custom SVG](#2-custom-svg).
 
 For a new animated diagram in a connected editor, [stream a page into the document](../presmium-author/references/assistance.md#streaming-pages) with `run document/stream`. Start with `page` and `component` using `definitionId:"presmium.figure"` and parameters `name`, `title`, `nodes` and optional `edges`. The `figure` shortcut supplies the name from the block ID. Send `step` with changed node properties. Revise a generated step with `component.update`. Each step preserves the shape IDs and produces an editable picture. End the turn with `done:true` to save it as one undoable change.
