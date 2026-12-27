@@ -5,6 +5,8 @@ import type { CatalogCall } from '@lincyaw/mcp/client'
 import { isInside } from '@lincyaw/kernel/node'
 import { describeOperation } from '@lincyaw/mcp/client'
 import type { DshContext, DshPreDecision, DshToolExecution } from './dsh-types.ts'
+import { rejectedBatchHint } from './document-tools.ts'
+import { isDocumentAuthor } from './authoring-tools.ts'
 import { PREFIX, preparePresmiumCall, resolvePresmiumCall } from './tools.ts'
 
 export const name = 'presmium-policy'
@@ -36,6 +38,9 @@ export function apply(ctx: DshContext): void {
       let resolved: CatalogCall
       try { resolved = await resolvePresmiumCall(binding, exec) } catch (error) {
         const message = errorMessage(error)
+        if (message === 'operation-arguments-invalid' && exec.name === PREFIX + 'run' && exec.agent && isDocumentAuthor(exec.agent, binding)) {
+          return { kind: 'deny', reason: `Presmium: ${message}${await rejectedBatchHint(exec.arguments)}` }
+        }
         const hint = message === 'object-id-unexpected' ? ' Use ref.document for a directory, e.g. ' + JSON.stringify({ type: 'document', document: binding?.document.dir }) : ''
         return { kind: 'deny', reason: `Presmium: ${message}${hint}` }
       }

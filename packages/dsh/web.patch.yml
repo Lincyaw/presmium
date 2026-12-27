@@ -64,7 +64,7 @@
 # The editor waits for the first operation to draw. Explicit model selections still override this adapter default.
 - id: llm-deepseek
   config:
-    reasoningEffort: low
+    reasoningEffort: 'off'
 - id: web-search-deepseek
   disabled: true
 - id: ui-settings-web-search

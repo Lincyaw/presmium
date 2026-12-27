@@ -7,7 +7,7 @@ import { MOTION_PACKAGE, paperDefinition, paperName, paperScene } from './paper.
 import { componentBinding } from './renderer-components.ts'
 import { resolveBlockStep, stepVisuals } from './steps.ts'
 import { componentSchemas, effectiveComponentParameters, guardParameterMutation, parameterOverrides, patchParameters } from './document-components.ts'
-import { editableFigureDefinition, ensureFigureDefinition, FIGURE_NODES, isFigureDefinition } from './document-figure.ts'
+import { editableFigureDefinition, ensureFigureDefinition, FIGURE_NODES, FIGURE_SIZE, isFigureDefinition } from './document-figure.ts'
 import type { FigurePicture } from './document-figure.ts'
 import { documentIds, documentPageDefaults, followFirstPageTitle } from './document-pages.ts'
 import { replaceStepNarrationText } from './document-narrations.ts'
@@ -99,7 +99,52 @@ function changeVisual(block: ComponentBlock, definition: Definition, visual: Vis
   return next
 }
 
-function addStep(document: PresmiumDocument, previous: Step, change: Extract<PageInstruction, { op: 'step' }>) {
+// Fit only newly placed objects in the assistant's picture. Stationary objects and explicit edits keep their coordinates.
+function placeNodes(nodes: FigurePicture['nodes'], before: FigurePicture['nodes'] = {}) {
+  const moving = Object.entries(nodes).filter(([id, node]) => {
+    const old = before[id]
+    return !old || old.x !== node.x || old.y !== node.y || old.width !== node.width || old.height !== node.height
+  })
+  const fixed = new Set(Object.values(nodes))
+  for (const [, node] of moving) fixed.delete(node)
+  for (const [id, node] of moving) {
+    const w = node.width / 2, h = node.height / 2
+    const x = Math.max(w, Math.min(node.x, FIGURE_SIZE.width - w))
+    const y = Math.max(h, Math.min(node.y, FIGURE_SIZE.height - h))
+    let best = { ...node, x, y }, distance = Infinity
+    const tryPosition = (cx: number, cy: number) => {
+      const d = (cx - x) ** 2 + (cy - y) ** 2
+      if (d >= distance || cx < w || cy < h || cx + w > FIGURE_SIZE.width || cy + h > FIGURE_SIZE.height) return
+      for (const other of fixed) {
+        if (Math.abs(other.x - cx) < w + other.width / 2 && Math.abs(other.y - cy) < h + other.height / 2) return
+      }
+      distance = d
+      best = { ...node, x: cx, y: cy }
+    }
+    tryPosition(x, y)
+    if (distance > 0) {
+      // Keep a row or column aligned, leaving room for a short connector where possible.
+      const side = x > FIGURE_SIZE.width / 2 ? FIGURE_SIZE.width - w : w
+      for (const gap of [24, 0]) {
+        for (const other of fixed) {
+          const dx = w + other.width / 2 + gap, dy = h + other.height / 2 + gap
+          tryPosition(x, other.y - dy)
+          tryPosition(x, other.y + dy)
+          tryPosition(other.x + dx, y)
+          tryPosition(other.x - dx, y)
+          // A narrow side channel can require both a horizontal and a vertical correction.
+          tryPosition(side, other.y - dy)
+          tryPosition(side, other.y + dy)
+        }
+        if (Number.isFinite(distance)) break
+      }
+    }
+    nodes[id] = best
+    fixed.add(best)
+  }
+}
+
+function addStep(document: PresmiumDocument, previous: Step, change: Extract<PageInstruction, { op: 'step' }>, scope: 'stream' | 'document') {
   const { id, title } = change, section = document.sections[previous.sectionId]!
   const picture = previous.inherits ? [...stepVisuals(document.steps)(previous.id).values()] : previous.visuals
   const visuals = new Map(picture.map(visual => [visual.blockId, { ...visual }]))
@@ -127,11 +172,13 @@ function addStep(document: PresmiumDocument, previous: Step, change: Extract<Pag
       const current = resolveBlockStep(block, definition, visual, 0).parameters
       if (nodeChanges) {
         if (update.parameters?.nodes !== undefined) throw new Error('stream-parameters-invalid')
-        const nodes = { ...current.nodes as FigurePicture['nodes'] }
+        const before = current.nodes as FigurePicture['nodes']
+        const nodes = { ...before }
         for (const [id, fields] of Object.entries(nodeChanges)) {
           if (!Object.hasOwn(nodes, id) && FIGURE_NODES.additionalProperties.required.some(key => !Object.hasOwn(fields, key))) throw new Error('stream-node-incomplete')
           nodes[id] = { ...nodes[id]!, ...fields }
         }
+        if (scope === 'document') placeNodes(nodes, before)
         update.parameters = { ...update.parameters, nodes }
       }
       if (edgeChanges) {
@@ -405,13 +452,14 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
     const current = pageAt(open)
     const page = document.sections[current.id] = { ...current, children: [...current.children], stepOrder: [...current.stepOrder] }
     const step = document.steps[page.stepOrder.at(-1)!]!
-    if (raw.op === 'step') addStep(document, step, raw)
+    if (raw.op === 'step') addStep(document, step, raw, scope)
     else if (raw.op === 'script') {
       const id = randomUUID()
       document.narrations[id] = { id, content: [{ type: 'text', text: raw.text }] }
       document.steps[step.id] = { ...step, narrationIds: [...step.narrationIds, id] }
     } else {
       const frame = document.steps[step.id] = { ...step, visuals: [...step.visuals] }
+      if (scope === 'document' && raw.op === 'figure') placeNodes(raw.nodes)
       addBlock(document, page, frame, raw)
     }
     target = { section: page.id, step: page.stepOrder.at(-1) }

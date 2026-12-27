@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { EDITOR_DOCUMENT_READ, isRecord, PAGE_BATCH_LIMIT, PAGE_OPERATIONS, PAPER_PREFIX, PAPER_TEMPLATES, paperName } from '@lincyaw/kernel'
+import { EDITOR_DOCUMENT_READ, FIGURE_EDGES, isRecord, PAGE_BATCH_LIMIT, PAGE_INSTRUCTIONS, PAGE_OPERATIONS, PAPER_PREFIX, PAPER_TEMPLATES, paperName } from '@lincyaw/kernel'
 import { describeObjects, resolveCatalogCall, validateArguments } from '@lincyaw/mcp/client'
 import type { ListedTool } from '@lincyaw/mcp/client'
 import type { DocumentBinding } from './bindings.ts'
@@ -10,6 +10,27 @@ const skill = {
   input: { type: 'object', description: 'Skill only. Default: short Studio guide where available. For a specific file pass path (e.g. SKILL.md) and optional offset. Use details:true with find to list files.' },
 }
 const studioGuides = new Set(['presmium-author', 'presmium-animate', 'presmium-figure'])
+export const edgeGuide = `figure.edges[edgeId] is flat. Only step.edges[figureId][edgeId] nests by figure. Edge fields: ${Object.keys(FIGURE_EDGES.additionalProperties.properties).join(', ')}. Put labels on nodes.`
+
+// The union reports unrelated variants first. Diagnose only a rejected batch against its selected operations.
+export async function rejectedBatchHint(args: unknown): Promise<string> {
+  const batch = ' No changes from this call.'
+  if (!isRecord(args) || !Array.isArray(args.operations) || !isRecord(PAGE_INSTRUCTIONS.items)) return batch
+  for (const [index, op] of args.operations.entries()) {
+    const at = `${batch} operations[${index}]`
+    if (!isRecord(op) || typeof op.op !== 'string' || !PAGE_OPERATIONS.includes(op.op)) return `${at} needs an op from presmium__find({}).`
+    const schema = PAGE_INSTRUCTIONS.items.oneOf?.[PAGE_OPERATIONS.indexOf(op.op)]
+    if (!isRecord(schema)) continue
+    try { await validateArguments(schema, op) } catch (error) {
+      if (!isRecord(error) || !isRecord(error.detail) || !Array.isArray(error.detail.issues)) throw error
+      const issue = String(error.detail.issues[0]).split(', data')[0]!
+      const hint = issue.includes('/edges/') ? edgeGuide : `See presmium__find({variant:"${op.op}",schema:true}).`
+      return `${at} (${op.op}): ${issue}. ${hint} Correct the batch and resend it together.`
+    }
+  }
+  return `${batch} Use 1–${PAGE_BATCH_LIMIT} operations and a boolean done.`
+}
+
 const documentCatalog: ListedTool[] = [
   {
     name: 'find', kind: 'read',
@@ -25,9 +46,9 @@ const documentCatalog: ListedTool[] = [
   },
   {
     name: 'run', kind: 'operate',
-    description: 'Draw immediately in the open document. For animation, send page + figure with the first picture alone and done:false, then append step batches to that page. Each call renders in place. Send done:true on the last nonempty batch. Stop after saved:true.',
+    description: 'Draw directly in this document. For EACH animated page, send page + figure with only the starting objects. Append step operations to introduce the events and results in order. Continue with the next page without reading back.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {
-      operations: { type: 'array', minItems: 1, maxItems: PAGE_BATCH_LIMIT, items: { type: 'object' } }, done: { type: 'boolean' },
+      operations: { type: 'array', minItems: 1, maxItems: PAGE_BATCH_LIMIT, items: { type: 'object' } }, done: { type: 'boolean', description: 'True only for the last batch of the LAST requested page. False if any page or step remains. Stop after saved:true.' },
     }, required: ['operations', 'done'] },
   },
 ]
