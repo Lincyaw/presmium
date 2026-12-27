@@ -6,7 +6,7 @@ import { isRecord } from './errors.ts'
 import { captionSourceFingerprint, captionTimingProblem, stepCaptionText } from './document-caption-timings.ts'
 import { validateDocumentParameters } from './parameters.ts'
 import { PAPER_PREFIX, PAPER_TEMPLATES, paperName, paperScene, validPaperParameters } from './paper.ts'
-import { isFigureDefinition, readDocumentFigure } from './document-figure.ts'
+import { isFigureDefinition, readDocumentFigure, upgradeDocumentFigures } from './document-figure.ts'
 import { DOCUMENT_SCHEMA_VERSION, isDocumentPlaceAnchor } from './contracts/document.ts'
 import { documentBlockSection } from './document-places.ts'
 import type { Definition, JsonObject, DocumentIssue, DocumentValidation, InlineNode, RichTextNode, PresmiumDocument } from './contracts/document.ts'
@@ -56,7 +56,7 @@ export function validateDocument(value: unknown): DocumentValidation {
     for (const error of checked.errors.slice(0, 100)) issue(error.instanceLocation.replace(/^#/, ''), `schema.${error.keyword}`, error.error)
     return { issues }
   }
-  const doc = value as PresmiumDocument
+  const doc = upgradeDocumentFigures(value as PresmiumDocument)
   const lectureRenderer = doc.metadata.renderers?.lecture
   if (isRecord(lectureRenderer) && own(lectureRenderer, 'script')) issue('/metadata/renderers/lecture/script', 'narration.external-source', 'External lecture scripts are not supported. Author narration in index.pmd narrations and bind it through each step narrationIds.')
   const titleTargets = new Map(Object.keys(doc.sections).map(id => [`page:${id}`, id]))

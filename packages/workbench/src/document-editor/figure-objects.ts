@@ -7,7 +7,8 @@ export type ChangeFigure = (update: (figure: FigureParameters) => FigureParamete
 
 export const shapeIcons = {
   rect: 'rectangle', ellipse: 'ellipse', diamond: 'diamond', trapezoid: 'polygon', text: 'text',
-  person: 'account', seat: 'seat', ticket: 'ticket', database: 'database', actor: 'people',
+  person: 'account', client: 'client', gateway: 'gateway', service: 'service', queue: 'queue', cache: 'cache',
+  database: 'database', repository: 'repository', artifact: 'artifact', seat: 'seat', ticket: 'ticket',
 } as const satisfies Record<FigureNode['type'], IconName>
 
 export function bound(value: number, min: number, max: number) {

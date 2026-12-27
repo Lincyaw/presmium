@@ -44,14 +44,14 @@ Studio 中 DeepSeek 适配器的默认推理强度为 Off，优先直接生成�
   "ref": {"type": "document", "document": ""},
   "action": "stream",
   "input": {
-    "streamId": "relay",
+    "streamId": "build-1",
     "offset": 0,
     "operations": [
-      {"op": "page", "id": "handoff", "title": "两名队员交换位置"},
-      {"op": "figure", "id": "runners", "title": "接力", "nodes": {
-        "left": {"type": "actor", "x": 290, "y": 216, "width": 140, "height": 152, "label": "1", "color": "ok"},
-        "right": {"type": "actor", "x": 670, "y": 216, "width": 140, "height": 152, "label": "2", "color": "warn"}
-      }}
+      {"op": "page", "id": "build", "title": "代码提交触发构建"},
+      {"op": "figure", "id": "pipeline", "nodes": {
+        "repo": {"type": "repository", "x": 160, "y": 216, "width": 190, "height": 112, "label": "代码仓库"},
+        "ci": {"type": "service", "x": 480, "y": 216, "width": 184, "height": 96, "label": "CI 服务"}
+      }, "edges": {"push": {"from": "repo", "to": "ci", "dashed": true}}}
     ],
     "done": false
   }
@@ -63,10 +63,12 @@ Studio 中 DeepSeek 适配器的默认推理强度为 Off，优先直接生成�
   "ref": {"type": "document", "document": ""},
   "action": "stream",
   "input": {
-    "streamId": "relay",
+    "streamId": "build-1",
     "offset": 2,
     "operations": [
-      {"op": "step", "id": "exchange", "title": "交换完成", "changes": {"runners": {"left": {"x": 670}, "right": {"x": 290}}}}
+      {"op": "step", "id": "publish", "title": "构建产物就绪",
+       "changes": {"pipeline": {"bundle": {"type": "artifact", "x": 800, "y": 216, "width": 176, "height": 130, "label": "发布包", "color": "ok"}}},
+       "edges": {"pipeline": {"output": {"from": "ci", "to": "bundle"}}}}
     ],
     "done": true
   }
@@ -90,7 +92,18 @@ Studio 中 DeepSeek 适配器的默认推理强度为 Off，优先直接生成�
 
 ### 复用组件与修改画面
 
-图形使用稳定的对象 ID。`person`、`seat`、`ticket`、`database` 分别表示人物、座位、票据和数据存储。`actor` 用于卡通角色。连接线随端点移动。节点和连线可以在同一步加入，先前的画面保持原状。
+图形使用稳定的对象 ID，连线跟随端点移动。节点和连线可以在同一步加入，先前的画面保持原状。
+
+| 图形 | 表达的概念 |
+| --- | --- |
+| `person`、`client` | 人和他操作的软件客户端 |
+| `gateway`、`service` | 请求入口、服务或执行任务的模块 |
+| `queue`、`cache`、`database` | 等待消费的消息、可重建的缓存、持久化记录 |
+| `repository`、`artifact` | 源码仓库、编译或分析产物 |
+| `rect`、`ellipse`、`diamond`、`trapezoid`、`text` | 基本形状、判断条件和文字 |
+| `seat`、`ticket` | 选座动画中的座位和票据 |
+
+架构图用实线表示同步调用、虚线表示异步事件。先呈现触发端，再沿调用顺序引入对象。节点上写具体模块名称，代码变更、实验对比和统计图优先使用相应的论文组件。
 
 例如，第一批用 `page` 和 `figure` 画好名为 `flow` 的图和其中的 `service` 节点。第二批可以直接在末步添加记录和连线。已有节点只需提供变化的属性。新节点需要完整的类型、位置、尺寸和标签。再下一步用同名连接替换路径，或把值设为 `null` 移除连接。
 

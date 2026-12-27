@@ -353,7 +353,18 @@
                     "ellipse",
                     "diamond",
                     "trapezoid",
-                    "text"
+                    "text",
+                    "person",
+                    "client",
+                    "gateway",
+                    "service",
+                    "queue",
+                    "cache",
+                    "database",
+                    "repository",
+                    "artifact",
+                    "seat",
+                    "ticket"
                   ]
                 },
                 "x": {

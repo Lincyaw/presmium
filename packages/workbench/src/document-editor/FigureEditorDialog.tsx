@@ -1,7 +1,7 @@
 import { useContext, useEffect, useReducer, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { designLength } from '@lincyaw/design'
-import { editableFigureDefinition, FIGURE_SHAPES, FIGURE_SYMBOLS, isRecord, randomUUID } from '@lincyaw/kernel'
+import { FIGURE_SHAPES, FIGURE_SYMBOLS, isRecord, randomUUID } from '@lincyaw/kernel'
 import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
 import { useContainerLayout } from '../container-layout.ts'
 import {
@@ -82,7 +82,7 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   const { current, revision, status } = session
   const block = source?.content?.blocks[blockId]
   const definition = block?.type === 'component' ? source?.content?.definitions[block.definitionId] : undefined
-  const shapes = availableShapes(definition && editableFigureDefinition(definition).parameterSchema)
+  const shapes = availableShapes(definition?.parameterSchema)
   const symbols = FIGURE_SYMBOLS.filter(type => shapes.includes(type))
   const buttons = symbols.length > 1 ? shapes.filter(type => !symbols.some(symbol => type === symbol)) : shapes
   const stale = status === 'changed' || status !== 'saving' && (revision.version !== source?.version || revision.fingerprint !== source.fingerprint)
@@ -103,7 +103,7 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   }
   const add = (type: FigureNode['type'], original?: FigureNode) => {
     const id = randomUUID()
-    const upright = type === 'actor' || type === 'person' || type === 'seat'
+    const upright = type === 'person' || type === 'seat'
     const item = original ?? { type, label: t.shapes[type], x: 480, y: 216, width: upright ? 110 : 176, height: upright ? 120 : type === 'text' ? 56 : 96 }
     edit(value => withNodeAdded(value, id, placeNode(value.nodes, item, Boolean(original))))
     setConnecting(false)

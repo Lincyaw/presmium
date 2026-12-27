@@ -7,7 +7,7 @@ import { MOTION_PACKAGE, paperDefinition, paperName, paperScene } from './paper.
 import { componentBinding } from './renderer-components.ts'
 import { resolveBlockStep, stepVisuals } from './steps.ts'
 import { componentSchemas, effectiveComponentParameters, guardParameterMutation, parameterOverrides, patchParameters } from './document-components.ts'
-import { editableFigureDefinition, ensureFigureDefinition, FIGURE_NODES, FIGURE_SIZE, isFigureDefinition } from './document-figure.ts'
+import { ensureFigureDefinition, FIGURE_NODES, FIGURE_SIZE, isFigureDefinition } from './document-figure.ts'
 import type { FigurePicture } from './document-figure.ts'
 import { documentIds, documentPageDefaults, followFirstPageTitle } from './document-pages.ts'
 import { replaceStepNarrationText } from './document-narrations.ts'
@@ -34,7 +34,7 @@ function definitionOf(document: PresmiumDocument, id: string): Definition {
   if (Object.hasOwn(document.definitions, id)) {
     const existing = document.definitions[id]!
     if (name && paperScene(existing) !== id) throw new Error('page-id-collision')
-    return document.definitions[id] = editableFigureDefinition(existing)
+    return existing
   }
   if (name) {
     const plugins = document.metadata.plugins ?? []

@@ -89,23 +89,52 @@ export function figureFrame(from: FigureParameters, to: FigureParameters, progre
   return { ...to, nodes: fade(from.nodes, nodes, t), edges: fade(from.edges, to.edges, t) }
 }
 
-/** A numbered character is a regular editable shape, including when exported as a still. */
-function actor(node: FigureNode) {
-  const { width, height, color = 'accent', border } = node
-  const ink = 'var(--pm-color-film-ink)', light = 'var(--pm-color-film-paper)'
-  const body = 'M2 78 Q3 6 49 3 Q94 0 98 78 Q99 99 74 99 H26 Q1 99 2 78Z'
-  return svg('g', { transform: `translate(${-width / 2} ${-height / 2}) scale(${width / 100} ${height / 100})` },
-    svg('path', { d: body, fill: `var(--pm-color-actor-${color})`, stroke: border === 'none' ? 'none' : documentColorToken(color, 'text'),
-      strokeDasharray: border === 'dashed' ? '6 5' : undefined, strokeWidth: 1.5 }),
-    svg('path', { d: 'M4 80 Q15 97 55 92 Q96 90 90 47 Q112 99 74 98 H26 Q4 98 4 80Z', fill: ink, opacity: .12 }),
-    svg('path', { d: 'M9 56 Q21 -16 71 13 Q34 11 9 56Z', fill: light, opacity: .35 }),
-    svg('ellipse', { cx: 32, cy: 18, rx: 9, ry: 3.8, fill: light, opacity: .86, transform: 'rotate(-34 32 18)' }),
-    svg('ellipse', { cx: 22, cy: 28, rx: 2.4, ry: 2.3, fill: light, opacity: .62 }),
-    ...[-1, 1].map(side => svg('g', { transform: `translate(${50 + 14 * side} 39)` },
-      svg('ellipse', { rx: 4, ry: 6, fill: ink }),
-      svg('ellipse', { cx: -1, cy: -2, rx: 1.4, ry: 1.4, fill: light }),
-      svg('ellipse', { cx: side * 10, cy: 6, rx: 5, ry: 2.4, fill: 'var(--pm-color-danger)', opacity: .38 }))),
-    svg('path', { d: 'M45 44 Q50 50 55 44', stroke: ink, strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' }))
+function client({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, bar = height * .23, r = Math.min(bar / 7, width / 36)
+  return svg('g', {},
+    svg('rect', { ...paint, x: -x, y: -y, width, height, rx: Math.min(7, bar / 2) }),
+    svg('path', { d: `M${-x} ${bar - y}h${width}`, stroke: paint.stroke, strokeWidth: 2 }),
+    ...[3, 6, 9].map(i => svg('ellipse', { cx: -x + r * i, cy: bar / 2 - y, rx: r, ry: r, fill: paint.stroke })))
+}
+
+function gateway({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, notch = width * .14
+  return svg('path', { ...paint, d: `M${-x} 0L${notch - x} ${-y}H${x - notch}L${x} 0L${x - notch} ${y}H${notch - x}Z` })
+}
+
+// UML component notation leaves two ports on the left and keeps the name clear of them.
+function service({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, tab = width * .14
+  return svg('g', {},
+    svg('rect', { ...paint, x: tab / 2 - x, y: -y, width: width - tab / 2, height, rx: 3 }),
+    ...[-.3, .12].map(offset => svg('rect', { ...paint, x: -x, y: height * offset, width: tab, height: height * .18, rx: 1 })))
+}
+
+function queue({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height * .32
+  return svg('g', {},
+    svg('rect', { ...paint, x: -x, y: -y, width, height: y * 2, rx: 4 }),
+    ...[-.4, -.3, .3, .4].map(part => svg('path', { d: `M${width * part} ${-y}v${y * 2}`, stroke: paint.stroke, strokeWidth: 2 })))
+}
+
+function cache({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, h = height * .76
+  return svg('g', {},
+    ...[2, 1, 0].map(i => svg('rect', { ...paint, x: -x + i * width * .045, y: -y + i * height * .12, width: width * (1 - i * .09), height: h, rx: 5 })))
+}
+
+function repository({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, top = -height * .32
+  return svg('g', {},
+    svg('path', { ...paint, d: `M${-x} ${y}V${-y}H${-x * .35}L${-x * .12} ${top}H${x}V${y}Z` }),
+    svg('path', { stroke: paint.stroke, strokeWidth: 2, d: `M${-x} ${top}H${-x * .12}` }))
+}
+
+function artifact({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, fold = Math.min(width * .21, height * .28)
+  return svg('g', {},
+    svg('path', { ...paint, d: `M${-x} ${-y}H${x - fold}L${x} ${fold - y}V${y}H${-x}Z` }),
+    svg('path', { ...paint, d: `M${x - fold} ${-y}v${fold}h${fold}Z` }))
 }
 
 function person({ width, height, color = 'accent' }: FigureNode, paint: FigureElement['properties']) {
@@ -153,7 +182,13 @@ const shapes: Record<FigureNode['type'], Shape> = {
   seat: { boundary: box, draw: seat, label: { width: .73, height: .62, dy: -.135 } },
   ticket: { boundary: box, draw: ticket, label: { width: .76, height: .86, dx: -.1 } },
   database: { boundary: box, draw: database, label: { width: .94, height: .61, dy: .06 } },
-  actor: { boundary: oval, draw: actor, label: { width: .81, height: .39, dy: .205, fill: () => 'var(--pm-color-film-ink)' } },
+  client: { boundary: box, draw: client, label: { width: .92, height: .69, dy: .115 } },
+  gateway: { boundary: (x, y) => 1 / Math.max(Math.abs(y), Math.abs(x) + .28 * Math.abs(y)), draw: gateway, label: { width: .73, height: .76 } },
+  service: { boundary: box, draw: service, label: { width: .8, height: .9, dx: .06 } },
+  queue: { boundary: (x, y) => box(x, y / .64), draw: queue, label: { width: .58, height: .57 } },
+  cache: { boundary: box, draw: cache, label: { width: .9, height: .69, dy: -.12 } },
+  repository: { boundary: box, draw: repository, label: { width: .92, height: .74, dy: .09 } },
+  artifact: { boundary: box, draw: artifact, label: { width: .9, height: .64, dy: .1 } },
   text: { boundary: box, draw: () => null, label: { width: 1, height: 1, fill: ink => ink } },
   ellipse: { boundary: oval, label: { width: .8, height: .8 },
     draw: ({ width, height }, paint) => svg('ellipse', { ...paint, rx: width / 2, ry: height / 2 }) },

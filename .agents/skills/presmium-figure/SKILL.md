@@ -33,7 +33,7 @@ For manual editing of `index.pmd` outside Studio, read the [complete three-step 
 }
 ```
 
-- Use stable keys for the same objects across pictures. The 960 × 432 canvas uses centre coordinates. Keep every object inside it. The minimum width and height are 24. Shapes are `rect`, `ellipse`, `diamond`, `trapezoid`, `text` and `actor` (a character). Use line breaks in labels. Optional `fontSize` is 8–96, default 26. Set `border` to `solid`, `dashed` or `none`.
+- Use stable keys for the same objects across pictures. The 960 × 432 canvas uses centre coordinates. Keep every object inside it. The minimum width and height are 24. Use `rect`, `ellipse`, `diamond`, `trapezoid` and `text` for generic diagrams. For software systems use `person`, `client`, `gateway`, `service`, `queue`, `cache`, `database`, `repository` and `artifact`. The animation props `seat` and `ticket` depict physical objects. Use line breaks in labels. Optional `fontSize` is 8–96, default 26. Set `border` to `solid`, `dashed` or `none`.
 - Choose `accent`, `muted`, `ok`, `warn` or `danger` for `color` on a node or edge. Each edge connects two distinct existing object IDs. Endpoints follow the shapes. Arrows are on by default. Set `arrow` to false for a line or `dashed` to true for dashes. Remove attached edges with a deleted object.
 - People and AI edit the **same fields**. Read the latest step and preserve manual placements, styles, other pictures and any motion code outside the requested change. Keep all data in `index.pmd`. Do not generate an extra layout file, an edit overlay, or a static fallback for this component.
 - With MCP, read the step and pass its source back with the change. For example, to change only the encoder label in the bundled example, use

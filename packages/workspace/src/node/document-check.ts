@@ -1,4 +1,4 @@
-import { validateDocument } from '@lincyaw/kernel'
+import { upgradeDocumentFigures, validateDocument } from '@lincyaw/kernel'
 import type { DocumentIssue, PresmiumDocument } from '@lincyaw/kernel'
 
 /** How many recently checked document texts are remembered. */
@@ -30,7 +30,7 @@ export function checkDocumentText(content: string): { document?: PresmiumDocumen
   const known = remembered.get(text)
   if (known) {
     remember(text, known.valid, known.issues)
-    return { ...known.valid ? { document: value as PresmiumDocument } : {}, issues: known.issues.map(issue => ({ ...issue })) }
+    return { ...known.valid ? { document: upgradeDocumentFigures(value as PresmiumDocument) } : {}, issues: known.issues.map(issue => ({ ...issue })) }
   }
   const checked = validateDocument(value)
   remember(text, Boolean(checked.document), checked.issues.map(issue => ({ ...issue })))

@@ -15,12 +15,11 @@ An external client supplies the document directory in `ref.document`. When sever
 ```js
 await run({
   ref: { type: "document" }, action: "stream",
-  input: { streamId: "jump-1", offset: 0, done: false, operations: [
-    { op: "page", id: "jump", title: "A jump in three poses" },
-    { op: "component", id: "scene", definitionId: "presmium.figure", parameters: {
-      name: "scene", title: "Landing across a gap", nodes: {
-        blob: { type: "actor", x: 120, y: 330, width: 96, height: 96, label: "", color: "accent" }
-      }
+  input: { streamId: "build-1", offset: 0, done: false, operations: [
+    { op: "page", id: "build", title: "CI builds the package from a commit" },
+    { op: "figure", id: "pipeline", nodes: {
+      repo: { type: "repository", x: 150, y: 216, width: 200, height: 112, label: "Source" },
+      ci: { type: "service", x: 480, y: 216, width: 190, height: 96, label: "CI runner" }
     } }
   ] }
 })
@@ -31,9 +30,12 @@ Wait for `state:"done"` and `acknowledged:true`. Use `nextOffset`, the count of 
 ```js
 await run({
   ref: { type: "document" }, action: "stream",
-  input: { streamId: "jump-1", offset: 2, done: true, operations: [
-    { op: "step", id: "rise", title: "Rise", changes: { scene: { blob: { x: 480, y: 90 } } } },
-    { op: "step", id: "land", title: "Land", changes: { scene: { blob: { x: 840, y: 340, width: 112, height: 76 } } } }
+  input: { streamId: "build-1", offset: 2, done: true, operations: [
+    { op: "step", id: "trigger", title: "Push triggers CI",
+      edges: { pipeline: { push: { from: "repo", to: "ci", dashed: true } } } },
+    { op: "step", id: "package", title: "Produce the package",
+      changes: { pipeline: { output: { type: "artifact", x: 810, y: 216, width: 178, height: 134, label: "Package", color: "ok" } } },
+      edges: { pipeline: { write: { from: "ci", to: "output" } } } }
   ] }
 })
 ```
@@ -44,7 +46,7 @@ await run({
 - For paper slides send one page with its component per batch. Use `presmium.paper.cover`, `problem`, `method`, `evidence` and `conclusion` under the same prefix. For specialized diagrams discover the catalogue through `find({describe:true,ref:{type:"document"},verb:"run",action:"stream",variant:"component"})`. Set `variant` to the full template ID for an example and valid states, plus `schema:true` for fields. Use the paper’s own data. Omitting the state saves the full picture. Manual slides reveal one animation state per click. Playback, video preview and export advance through the same states automatically within the authored timing. Use an initial state and explicit `step.states` for individually editable steps, timing or narration. The editor registers each used definition. Keep scene code out of the document.
 - To reuse a saved instance, pass its `definitionId`, `fromBlockId` and `parameters:{}`. Add public overrides to `parameters`. An optional `fromStepId` selects the picture and state of a step on that page. This preserves private and read-only values without putting them in a tool call. Use a fresh block ID and a distinct figure name for SVG export. Never set a scene implementation path.
 - A `step` carries forward the last picture. Use `hide` and `show` for block IDs and set `states` or `parameters` by block ID. Each top-level parameter replaces that field. For figures, `changes` takes partial fields by block ID then node ID. Add new nodes with all required fields. Pass `edges` by block ID then connection ID with a complete `{from,to}` connection or `null` to remove it. Keep these shortcuts separate from complete `nodes` and `edges` maps in `parameters`.
-- Use `component.update` to correct the same instance across its steps. Include `stepId` to affect a single step. Supply a declared `state` (or `null` to reset), public `parameters` or nested `changes`. Keep `parameters` and `changes` in separate instructions. For example, `{op:"component.update",blockId:"scene",changes:[{op:"set",path:["nodes","blob","color"],value:"ok"}]}` recolors the character while preserving each pose. The `node.update` shortcut performs the same kind of edit. Across steps, a nested edit applies where its parent object exists. A path with no matching parent is rejected. Never send implementation code, private fields or read-only fields.
+- Use `component.update` to correct the same instance across its steps. Include `stepId` to affect a single step. Supply a declared `state` (or `null` to reset), public `parameters` or nested `changes`. Keep `parameters` and `changes` in separate instructions. For example, `{op:"component.update",blockId:"pipeline",changes:[{op:"set",path:["nodes","ci","color"],value:"ok"}]}` recolors the CI runner while preserving each connection. The `node.update` shortcut performs the same kind of edit. Across steps, a nested edit applies where its parent object exists. A path with no matching parent is rejected. Never send implementation code, private fields or read-only fields.
 - Check `saved:true` on the last acknowledged batch. Describe the result briefly. Do not duplicate pages through file edits, request manual insertion or resend a batch after a lost reply.
 
 ## Connecting to Studio

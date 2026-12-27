@@ -30,9 +30,9 @@ export function initialPicture(document: PresmiumDocument, original: string, sec
   const labels = messages(document).initial
   return {
     nodes: {
-      input: { type: 'rect', label: labels[0]!, x: 160, y: 216, width: 192, height: 96, color: 'muted' },
-      process: { type: 'rect', label: labels[1]!, x: 480, y: 216, width: 208, height: 112, color: 'accent' },
-      output: { type: 'ellipse', label: labels[2]!, x: 800, y: 216, width: 192, height: 112, color: 'ok' },
+      input: { type: 'client', label: labels[0]!, x: 160, y: 216, width: 192, height: 96, color: 'muted' },
+      process: { type: 'service', label: labels[1]!, x: 480, y: 216, width: 208, height: 112, color: 'accent' },
+      output: { type: 'database', label: labels[2]!, x: 800, y: 216, width: 192, height: 112, color: 'ok' },
     },
     edges: { first: { from: 'input', to: 'process' }, second: { from: 'process', to: 'output' } },
   }

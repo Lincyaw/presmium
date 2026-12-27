@@ -3,13 +3,14 @@ import type { Schema } from '@cfworker/json-schema'
 import jsonPatch from 'fast-json-patch'
 import { DOCUMENT_COLOR_NAMES } from './document-colors.ts'
 import type { DocumentColorName } from './document-colors.ts'
+import { isRecord } from './errors.ts'
 import { randomUUID } from './random-uuid.ts'
 import type { Definition, JsonObject, PresmiumDocument } from './contracts/document.ts'
 
 /** SVG user units, with (x, y) at the centre of the object. */
 export const FIGURE_SIZE = { width: 960, height: 432 } as const
 const primitives = ['rect', 'ellipse', 'diamond', 'trapezoid', 'text'] as const
-export const FIGURE_SYMBOLS = ['person', 'seat', 'ticket', 'database', 'actor'] as const
+export const FIGURE_SYMBOLS = ['person', 'client', 'gateway', 'service', 'queue', 'cache', 'database', 'repository', 'artifact', 'seat', 'ticket'] as const
 export const FIGURE_SHAPES = [...primitives, ...FIGURE_SYMBOLS] as const
 export const FIGURE_BORDERS = ['solid', 'dashed', 'none'] as const
 export const FIGURE_FONT = { min: 8, max: 96, initial: 26 } as const
@@ -65,13 +66,40 @@ export function figureDefinition(id: string): Definition {
   return { id, ...structuredClone(builtin) }
 }
 
-const basic = structuredClone(builtin)
-basic.parameterSchema.properties.nodes.additionalProperties.properties.type.enum = [...primitives, 'actor']
+// Only upgrade exact, previously shipped definitions. A custom palette or schema stays authoritative.
+const previousFigures = [[], ['person', 'seat', 'ticket', 'database']].map(symbols => {
+  const previous = structuredClone(builtin)
+  const types: { enum: string[] } = previous.parameterSchema.properties.nodes.additionalProperties.properties.type
+  types.enum = [...primitives, ...symbols, 'actor']
+  return previous
+})
 
-/** Only the exact built-in definition can gain symbols on edit. Custom palettes and annotations stay authoritative. */
-export function editableFigureDefinition(value: Definition): Definition {
-  if (!isFigureDefinition(value) || jsonPatch.compare({ ...basic, id: value.id }, value).length) return value
-  return figureDefinition(value.id)
+export function upgradeDocumentFigures(source: PresmiumDocument): PresmiumDocument {
+  const ids = new Set(Object.keys(source.definitions).filter(id => {
+    const definition = source.definitions[id]!
+    return isFigureDefinition(definition) && previousFigures.some(old => !jsonPatch.compare({ ...old, id }, definition).length)
+  }))
+  if (!ids.size) return source
+  const document = structuredClone(source)
+  const blocks = new Set<string>()
+  const upgrade = (parameters?: JsonObject) => {
+    if (!isRecord(parameters?.nodes)) return
+    for (const node of Object.values(parameters.nodes)) {
+      if (isRecord(node) && node.type === 'actor') {
+        node.type = typeof node.label === 'string' && node.label.trim() && !/^[-+]?\d+(?:\.\d+)?$/.test(node.label.trim()) ? 'person' : 'ellipse'
+      }
+    }
+  }
+  for (const id of ids) document.definitions[id] = figureDefinition(id)
+  for (const block of Object.values(document.blocks)) {
+    if (block.type !== 'component' || !ids.has(block.definitionId)) continue
+    blocks.add(block.id)
+    upgrade(block.parameters)
+  }
+  for (const step of Object.values(document.steps)) {
+    for (const visual of step.visuals) if (blocks.has(visual.blockId)) upgrade(visual.parameters)
+  }
+  return document
 }
 
 // Match the complete built-in contract. A saved definition may predate a shape or include custom data.
