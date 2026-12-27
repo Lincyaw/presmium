@@ -1,10 +1,11 @@
-import { AUTHORING_CLIENT_MAX_CLIENTS, AUTHORING_CLIENT_MAX_REQUEST_CHARS, AUTHORING_CLIENT_MAX_RESPONSE_CHARS, AUTHORING_CLIENT_ACTION_SCHEMA, AUTHORING_CLIENT_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_SCHEMA, authoringClientActionChangesSource } from '@lincyaw/kernel'
+import { AUTHORING_CLIENT_MAX_CLIENTS, AUTHORING_CLIENT_MAX_REQUEST_CHARS, AUTHORING_CLIENT_MAX_RESPONSE_CHARS, AUTHORING_CLIENT_ACTION_SCHEMA, PAGE_STREAM_INPUT_SCHEMA, AUTHORING_CLIENT_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_SCHEMA, authoringClientActionChangesSource } from '@lincyaw/kernel'
 import { randomUUID } from 'node:crypto'
 import { validateAuthoringClientRequest } from '@lincyaw/kernel/node'
 import type { AuthoringClients, AuthoringClientDescriptor, AuthoringClientAction, AuthoringClientRequestResult } from '@lincyaw/kernel'
 import type { Call, ToolSpec } from './mcp.ts'
 import { AUTHORING_WINDOW_ACTION_SCHEMA, AUTHORING_WINDOW_HANDLE_SCHEMA } from '@lincyaw/kernel'
 import type { AuthoringWindowAction, AuthoringWindowReference } from '@lincyaw/kernel'
+import { continuePagePreview, takePagePreviewApproval } from './page-preview-approval.ts'
 import { executeWindowAction, windowActionType, windowResult, windowService } from './window-actions.ts'
 
 const documentProperty = { type: 'string', maxLength: 200, description: 'Served document directory; empty string means the root document.' }
@@ -27,45 +28,63 @@ async function bounded(call: Call, run: () => Promise<unknown>) {
   if (JSON.stringify(answer, null, 2).length > AUTHORING_CLIENT_MAX_RESPONSE_CHARS) throw Object.assign(new Error('client-response-too-large'), { status: 413 })
   return answer
 }
-export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
-  { name: 'editor_action', kind: 'operate', structured: true, audience: 'external', workspace: 'author',
-    description: 'Requests one advertised browser action and waits briefly for its acknowledgement. Client source, connection, revision and playback binding are supplied internally. Comment draft restore needs only its draft reference; the client selects one native target and preserves current input. Advanced composerId/expectedCurrent must be supplied together. window.read, document.open and document.close control the root window, including home, through an unbound external owner connection; omit the top-level document for these actions. Omit clientId only when exactly one connected editor exists. A pending result is not completion; inspect its returned request reference without resending.',
-    inputSchema: { type: 'object', additionalProperties: false, properties: { document: documentProperty, clientId: { type: 'string', maxLength: 80 }, action: businessActionSchema(), details: { type: 'boolean' } }, required: ['action'] },
-    run: call => bounded(call, async () => {
-      if (windowActionType((call.args.action as AuthoringWindowAction).type)) return executeWindowAction(call, call.args.action as AuthoringWindowAction)
-      const document = await call.document(), own = service(call)
-      const clients: AuthoringClientDescriptor[] = []
-      let after: string | undefined
-      let reviewRequired = false
-      for (let page = 0; page < AUTHORING_CLIENT_MAX_CLIENTS; page++) {
-        const report = await own.list(document, { ...typeof call.args.clientId === 'string' ? { clientId: call.args.clientId } : {}, ...after ? { after } : {} }, call.caller.member)
-        clients.push(...report.clients.filter(client => client.connected))
-        reviewRequired ||= report.unavailable.includes('source-writes-require-review')
-        after = report.nextAfter
-        if (!after) break
-      }
-      if (clients.length !== 1 || after) throw Object.assign(new Error('editor-context-unavailable'), { status: 409 })
-      const client = clients[0]!, values = call.args.action as AuthoringClientAction
-      if (client.pendingRequest) throw Object.assign(new Error('client-busy'), { status: 409, detail: { request: { document, clientId: client.clientId, epoch: client.epoch, requestId: client.pendingRequest.requestId } } })
-      if (reviewRequired && authoringClientActionChangesSource(values.type) && values.type !== 'source.flush') throw Object.assign(new Error('authoring-review-required'), { status: 409 })
-      const action = { ...values, ...['playback.play', 'playback.seek', 'playback.rate'].includes(values.type) ? { binding: client.snapshot.binding } : {} } as AuthoringClientAction
-      const saved = values.type === 'body-drafts.retry' ? await call.host.authoring?.read(document, call.caller.member) : undefined
-      if (values.type === 'body-drafts.retry' && !saved) throw Object.assign(new Error('authoring-host-unavailable'), { status: 503 })
-      const source = saved ? { documentId: saved.content.id, version: saved.version, fingerprint: saved.fingerprint } : client.snapshot.source
-      const request = { clientId: client.clientId, epoch: client.epoch, requestId: randomUUID(), source, expectedClientState: { connectionId: client.connectionId, revision: client.snapshot.revision }, action }
-      if (!validateAuthoringClientRequest(request) || !client.snapshot.actions.includes(action.type)) throw Object.assign(new Error('client-action-unavailable'), { status: 409 })
-      const lang = (await call.host.documents()).find(item => item.dir === document)?.lang ?? 'zh-CN'
+const editorAction: ToolSpec = {
+  name: 'editor_action', kind: 'operate', structured: true, audience: 'external', workspace: 'author',
+  description: 'Requests one advertised browser action and waits briefly for its acknowledgement. Client source, connection, revision and playback binding are supplied internally. Comment draft restore needs only its draft reference; the client selects one native target and preserves current input. Advanced composerId/expectedCurrent must be supplied together. window.read, document.open and document.close control the root window, including home, through an unbound external owner connection; omit the top-level document for these actions. Omit clientId only when exactly one connected editor exists. A pending result is not completion; inspect its returned request reference without resending.',
+  inputSchema: { type: 'object', additionalProperties: false, properties: { document: documentProperty, clientId: { type: 'string', maxLength: 80 }, action: businessActionSchema(), details: { type: 'boolean' } }, required: ['action'] },
+  run: call => bounded(call, async () => {
+    if (windowActionType((call.args.action as AuthoringWindowAction).type)) return executeWindowAction(call, call.args.action as AuthoringWindowAction)
+    const document = await call.document(), own = service(call)
+    const clients: AuthoringClientDescriptor[] = []
+    let after: string | undefined
+    let reviewRequired = false
+    for (let page = 0; page < AUTHORING_CLIENT_MAX_CLIENTS; page++) {
+      const report = await own.list(document, { ...typeof call.args.clientId === 'string' ? { clientId: call.args.clientId } : {}, ...after ? { after } : {} }, call.caller.member)
+      clients.push(...report.clients.filter(client => client.connected))
+      reviewRequired ||= report.unavailable.includes('source-writes-require-review')
+      after = report.nextAfter
+      if (!after) break
+    }
+    if (clients.length !== 1 || after) throw Object.assign(new Error('editor-context-unavailable'), { status: 409 })
+    const client = clients[0]!, values = call.args.action as AuthoringClientAction
+    if (client.pendingRequest) throw Object.assign(new Error('client-busy'), { status: 409, detail: { request: { document, clientId: client.clientId, epoch: client.epoch, requestId: client.pendingRequest.requestId } } })
+    if (reviewRequired && authoringClientActionChangesSource(values.type) && values.type !== 'source.flush') throw Object.assign(new Error('authoring-review-required'), { status: 409 })
+    const action = { ...values, ...['playback.play', 'playback.seek', 'playback.rate'].includes(values.type) ? { binding: client.snapshot.binding } : {} } as AuthoringClientAction
+    const saved = values.type === 'body-drafts.retry' ? await call.host.authoring?.read(document, call.caller.member) : undefined
+    if (values.type === 'body-drafts.retry' && !saved) throw Object.assign(new Error('authoring-host-unavailable'), { status: 503 })
+    const source = saved ? { documentId: saved.content.id, version: saved.version, fingerprint: saved.fingerprint } : client.snapshot.source
+    const request = { clientId: client.clientId, epoch: client.epoch, requestId: randomUUID(), source, expectedClientState: { connectionId: client.connectionId, revision: client.snapshot.revision }, action }
+    if (!validateAuthoringClientRequest(request) || !client.snapshot.actions.includes(action.type)) throw Object.assign(new Error('client-action-unavailable'), { status: 409 })
+    const lang = (await call.host.documents()).find(item => item.dir === document)?.lang ?? 'zh-CN'
+    const preview = action.type === 'pages.append' && call.caller.authoringConfirmed && call.host.approval?.('operate') === 'ask'
+      ? JSON.stringify([call.caller.member.id, document, source.version, client.clientId, client.epoch, client.connectionId, action.streamId]) : undefined
+    if (!preview || action.type !== 'pages.append' || !takePagePreviewApproval(own, preview, action.offset)) {
       await call.approve('operate', messages => messages.authoringClientAction(action.type), { lang })
-      call.signal.throwIfAborted()
-      let result = await own.request(document, request, call.caller.member)
-      const query = { clientId: client.clientId, epoch: client.epoch, requestId: request.requestId }, deadline = Date.now() + 1500
-      while (['sent', 'executing'].includes(result.state) && Date.now() < deadline && !call.signal.aborted) {
-        await new Promise(resolve => setTimeout(resolve, 40))
-        result = await own.get(document, query, call.caller.member)
-      }
-      if (call.args.details) return result
-      return editorResult(result, { document, ...query })
-    }) },
+    }
+    call.signal.throwIfAborted()
+    let result = await own.request(document, request, call.caller.member)
+    const query = { clientId: client.clientId, epoch: client.epoch, requestId: request.requestId }, deadline = Date.now() + 1500
+    while (['sent', 'executing'].includes(result.state) && Date.now() < deadline && !call.signal.aborted) {
+      await new Promise(resolve => setTimeout(resolve, 40))
+      result = await own.get(document, query, call.caller.member)
+    }
+    if (call.args.details) return result
+    const receipt = editorResult(result, { document, ...query })
+    if (values.type !== 'pages.append' || !receipt.acknowledged || receipt.state !== 'done') return receipt
+    const progress = { ...receipt, streamId: values.streamId, nextOffset: values.offset + values.operations.length }
+    if (preview) continuePagePreview(own, preview, values.done, progress)
+    return progress
+  }),
+}
+export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
+  editorAction,
+  { name: 'stream_pages', kind: 'operate', structured: true, workspace: 'author',
+    description: 'Append one batch of pages, blocks and animation steps to a local editor draft. Begin with page at offset 0. Keep streamId and use nextOffset after each confirmed batch. Read pending refs without resending. Set done on the last batch. Only the author can insert the result.',
+    inputSchema: { ...PAGE_STREAM_INPUT_SCHEMA, properties: { document: documentProperty, clientId: { type: 'string', maxLength: 80 }, ...PAGE_STREAM_INPUT_SCHEMA.properties } },
+    run(call) {
+      const { document, clientId, streamId, offset, operations, done } = call.args
+      return editorAction.run({ ...call, args: { document, clientId, action: { type: 'pages.append', streamId, offset, operations, done } } })
+    } },
   { name: 'cancel_authoring_client_request', kind: 'operate', structured: true, workspace: 'author',
     description: 'Requests cancellation using the exact returned request reference; window requests need only handle. It cannot run another browser action or cancel another member’s request. Returns cancellationRequested until a real browser acknowledgement or expiry; this does not claim a saved transaction was rolled back. Repeated cancellation never re-executes the action.',
     inputSchema: requestReadSchema(),

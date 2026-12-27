@@ -69,7 +69,7 @@ export function moveDocumentPage(source: PresmiumDocument, section: string, befo
   return document
 }
 
-export function pageContents(document: PresmiumDocument, section: string): Set<string> {
+export function pageContents(document: Pick<PresmiumDocument, 'sections' | 'blocks'>, section: string): Set<string> {
   const ids = new Set<string>()
   const visit = (id: string) => { if (ids.has(id)) return; ids.add(id); const block = document.blocks[id]; if (block?.type === 'container' || block?.type === 'component') block.children?.forEach(visit) }
   document.sections[section]?.children.forEach(visit)
@@ -216,7 +216,7 @@ export function duplicateDocumentPage(source: PresmiumDocument, section: string,
 }
 
 /** Collect declared identities only; arbitrary plugin data and discussion metadata are opaque. */
-function documentIds(document: PresmiumDocument): Set<string> {
+export function documentIds(document: PresmiumDocument): Set<string> {
   const ids = new Set([document.id, ...Object.keys(document.sections), ...Object.keys(document.blocks), ...Object.keys(document.steps), ...Object.keys(document.narrations), ...Object.keys(document.assets), ...Object.keys(document.definitions)])
   const rich = (node: RichTextNode | ListItemNode | TableRowNode | TableCellNode): void => {
     ids.add(node.id)

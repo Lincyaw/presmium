@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import type { IconName } from '@lincyaw/design'
-import { DOCUMENT_COLOR_NAMES, documentColorToken, FIGURE_BORDERS, FIGURE_FONT, FIGURE_MIN_SIZE, FIGURE_SHAPES, FIGURE_SIZE } from '@lincyaw/kernel'
+import { DOCUMENT_COLOR_NAMES, documentColorToken, FIGURE_BORDERS, FIGURE_FONT, FIGURE_MIN_SIZE, FIGURE_SIZE } from '@lincyaw/kernel'
 import type { DocumentColorName, FigureEdge, FigureNode, FigureParameters } from '@lincyaw/kernel'
 import { PmButton, PmChoiceSelect, PmField, PmIcon, PmInput, PmSegmented, PmTextarea, PmTooltip } from '../components.tsx'
 import { bound, fitNode, shapeIcons, withNode } from './figure-objects.ts'
@@ -14,7 +14,7 @@ function Group({ title, icon, children }: { title: string, icon: IconName, child
   </section>
 }
 
-function ColorField({ value, onChange, t }: { value: DocumentColorName, onChange(color: DocumentColorName): void, t: FigureMessages }) {
+export function ColorField({ value, onChange, t }: { value: DocumentColorName, onChange(color: DocumentColorName): void, t: FigureMessages }) {
   return <PmField label={t.color} group density="compact">
     <div className="pmw-figure__colors">
       {DOCUMENT_COLOR_NAMES.map(name => <PmTooltip key={name} label={t.colors[name]}>
@@ -29,7 +29,7 @@ function ColorField({ value, onChange, t }: { value: DocumentColorName, onChange
   </PmField>
 }
 
-function NumberField({ label, value, min, max, onChange }: { label: string, value: number, min: number, max: number, onChange(next: number): void }) {
+export function NumberField({ label, value, min, max, onChange }: { label: string, value: number, min: number, max: number, onChange(next: number): void }) {
   return <PmInput key={value} label={label} type="number" min={min} max={max} step="any" defaultValue={value}
     onBlur={event => {
       const field = event.currentTarget
@@ -39,8 +39,8 @@ function NumberField({ label, value, min, max, onChange }: { label: string, valu
     }} />
 }
 
-export function FigureInspector({ figure, selection, edit, t, labelRef, previewText }: {
-  figure: FigureParameters, selection: FigureSelection, edit: ChangeFigure, t: FigureMessages
+export function FigureInspector({ shapes, figure, selection, edit, t, labelRef, previewText }: {
+  shapes: readonly FigureNode['type'][], figure: FigureParameters, selection: FigureSelection, edit: ChangeFigure, t: FigureMessages
   labelRef: Ref<HTMLTextAreaElement>, previewText(value?: string): void
 }) {
   const { id, kind } = selection
@@ -78,7 +78,7 @@ export function FigureInspector({ figure, selection, edit, t, labelRef, previewT
         onBlur={event => { patch({ label: event.target.value }); previewText() }} />
       <div className="pmw-figure__fields" data-shape-fields="">
         <PmChoiceSelect density="compact" label={t.shape} value={node.type} onValueChange={next => patch({ type: next as FigureNode['type'] })}
-          choices={FIGURE_SHAPES.map(type => ({ value: type, label: t.shapes[type], icon: shapeIcons[type] }))} />
+          choices={shapes.map(type => ({ value: type, label: t.shapes[type], icon: shapeIcons[type] }))} />
         <NumberField label={t.font} value={node.fontSize ?? FIGURE_FONT.initial} min={FIGURE_FONT.min} max={FIGURE_FONT.max} onChange={fontSize => patch({ fontSize })} />
       </div>
     </section>

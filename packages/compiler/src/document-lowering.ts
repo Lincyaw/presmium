@@ -1,4 +1,4 @@
-import { blockFirstText, blockSubtree, captionSourceFingerprint, DEFAULT_LANG, documentBlockSection, documentColorValue, finalVisuals, isRecord, referenceTargetTitle, voiceTarget } from '@lincyaw/kernel'
+import { blockFirstText, blockSubtree, captionSourceFingerprint, DEFAULT_LANG, documentBlockSection, documentColorValue, finalVisuals, isRecord, referenceTargetTitle, stepVisuals, voiceTarget } from '@lincyaw/kernel'
 import type { CodeNode, ComponentNode, DocumentBlock, EmbedBlock, ReferenceNode, Finding, InlineNode, IRBlock, IRSection, JsonObject, MdastNode, NarrationNode, RichTextNode, SourcePos, PresmiumDocument, TextStyle, VisualState } from '@lincyaw/kernel'
 import { dirname, relative, resolve, sep } from 'node:path'
 import type { DocumentLinks } from './document-links.ts'
@@ -31,16 +31,7 @@ interface InlineContext { doc: PresmiumDocument, entry: string, links?: Document
 export function lowerDocument(doc: PresmiumDocument, entry: string, deckDir: string, report: (finding: Finding) => void, watch: (...files: string[]) => void, stored: PresmiumDocument = doc, links?: DocumentLinks): IRSection[] {
   const english = (doc.metadata.lang ?? DEFAULT_LANG).startsWith('en')
   const context: LoweringContext = { doc, entry, deckDir, english, report, watch, ...links ? { links } : {}, chain: [] }
-  const resolved = new Map<string, Map<string, VisualState>>()
-  const visuals = (id: string): Map<string, VisualState> => {
-    const known = resolved.get(id)
-    if (known) return known
-    const step = doc.steps[id]!
-    const result = step.inherits ? new Map(visuals(step.inherits)) : new Map<string, VisualState>()
-    for (const visual of step.visuals) result.set(visual.blockId, { ...result.get(visual.blockId), ...visual, parameters: { ...result.get(visual.blockId)?.parameters, ...visual.parameters } })
-    resolved.set(id, result)
-    return result
-  }
+  const visuals = stepVisuals(doc.steps)
   return doc.sectionOrder.map((sectionId, index) => {
     const section = doc.sections[sectionId]!
     const states = section.stepOrder.map(visuals)
@@ -73,7 +64,7 @@ export function lowerDocument(doc: PresmiumDocument, entry: string, deckDir: str
  * Lowers blocks of `c.doc` against the steps of the page being built: `states` holds each step's visual state per block
  * (of `c.doc`), `stepIds` the page's steps, `idOf` the ID a block has in the output (namespaced inside a synced block).
  */
-function blockLowerer(c: LoweringContext, states: Map<string, VisualState>[], stepIds: string[], idOf: (id: string) => string): (id: string) => IRBlock {
+function blockLowerer(c: LoweringContext, states: ReadonlyMap<string, VisualState>[], stepIds: string[], idOf: (id: string) => string): (id: string) => IRBlock {
   const { doc } = c
   const lower = (id: string): IRBlock => {
     const block = doc.blocks[id]!

@@ -1,5 +1,5 @@
 import { errorMessage, isRecord } from '@lincyaw/kernel'
-import { objectTools, isOrdinaryMediaCall, mediaResult, prepareMediaArguments, operationCall, validateArguments, describeObjects, resolveCatalogCall } from '@lincyaw/mcp/client'
+import { continuePagePreview, objectTools, isOrdinaryMediaCall, mediaResult, prepareMediaArguments, operationCall, validateArguments, describeObjects, resolveCatalogCall } from '@lincyaw/mcp/client'
 import type { CalledImage, CatalogCall, ListedTool } from '@lincyaw/mcp/client'
 import type { DshAgent, DshAttachments, DshContentBlock, DshContext, DshImageMediaType, DshLlm, DshToolDefinition, DshToolExecution } from './dsh-types.ts'
 import type { DocumentBinding, PreparedBindingCall } from './bindings.ts'
@@ -18,7 +18,20 @@ export async function resolvePresmiumCall(binding: DocumentBinding | undefined, 
     && !['get_document_preview', 'get_backlinks'].includes(target.tool.name)) {
     throw new Error(`document-out-of-scope: select ${JSON.stringify(target.arguments.document)} in Studio first. Current document: ${JSON.stringify(binding.document.dir)}`)
   }
+  if (target.tool.name === 'stream_pages') {
+    const clientId = binding.editorClientId
+    if (!clientId || (target.arguments.clientId !== undefined && target.arguments.clientId !== clientId)) throw new Error('editor-context-unavailable')
+    return { ...target, arguments: { ...target.arguments, clientId } }
+  }
   return target
+}
+
+export function pagePreviewScope(target: CatalogCall): string {
+  return JSON.stringify([target.arguments.clientId, target.arguments.streamId])
+}
+
+function needsPreparation(target: CatalogCall): boolean {
+  return target.tool.name === 'stream_pages' || target.tool.name === 'clone_voice' || isOrdinaryMediaCall(target.tool.name, target.arguments)
 }
 
 export async function preparePresmiumCall(binding: DocumentBinding, exec: DshToolExecution, target: CatalogCall) {
@@ -27,7 +40,7 @@ export async function preparePresmiumCall(binding: DocumentBinding, exec: DshToo
     if (result.isError) throw new Error(result.text)
     return
   }
-  if (target.discovery || !isOrdinaryMediaCall(target.tool.name, target.arguments) && target.tool.name !== 'clone_voice') return
+  if (target.discovery || !needsPreparation(target)) return
   if (!isRecord(exec.arguments)) throw new Error('operation-arguments-invalid')
   const preparedCalls = binding.preparedCalls ??= new Map()
   const signature = JSON.stringify([target.tool, target.arguments]), previous = preparedCalls.get(exec.token)
@@ -36,6 +49,11 @@ export async function preparePresmiumCall(binding: DocumentBinding, exec: DshToo
     return
   }
   if (preparedCalls.size >= 64) throw new Error('operation-preparation-busy')
+  if (target.tool.name === 'stream_pages') {
+    // Pin the editor selected at approval even if the same document is open in two windows.
+    preparedCalls.set(exec.token, { signature, arguments: target.arguments })
+    return
+  }
   const client = isCandidateTool(target.tool) ? binding.client : binding.authorClient
   if (target.tool.name === 'clone_voice') {
     const native = await client.prepareVoiceClone(target.arguments, exec.signal)
@@ -102,10 +120,9 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
       const target = await resolvePresmiumCall(binding, { name: PREFIX + tool.name, arguments: args })
       if (target.discovery) return JSON.stringify(describeObjects(binding.registeredTools ?? binding.tools, target.arguments))
       const ordinaryMedia = isOrdinaryMediaCall(target.tool.name, target.arguments)
-      const needsPreparation = ordinaryMedia || target.tool.name === 'clone_voice'
       let argumentsToSend = target.arguments
       let fixed: PreparedBindingCall | undefined
-      if (needsPreparation) {
+      if (needsPreparation(target)) {
         const prepared = binding.preparedCalls?.get(exec.token)
         binding.preparedCalls?.delete(exec.token)
         if (!prepared || prepared.signature !== JSON.stringify([target.tool, target.arguments]) || target.tool.name === 'clone_voice' && !prepared.native) {
@@ -120,6 +137,9 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
       try { result = target.tool.name === 'clone_voice' ? await fixed!.native!.call(exec.signal) : await (isCandidateTool(target.tool) ? binding.client : binding.authorClient).call(call.name, call.args, exec.signal) }
       finally { await fixed?.native?.close() }
       if (result.isError) throw new Error(result.text)
+      if (target.tool.name === 'stream_pages' && target.tool.approval === 'ask') {
+        continuePagePreview(binding, pagePreviewScope(target), target.arguments.done, result.structured)
+      }
       if (ordinaryMedia) return JSON.stringify(mediaResult(target.tool.name, result.structured ?? JSON.parse(result.text), target.arguments))
       if (result.images.length > 0) prepared.set(exec.token, [...result.text ? [{ type: 'text' as const, text: result.text }] : [], ...await imageBlocks(ctx, tool.name, result.images, exec)])
       return result.text

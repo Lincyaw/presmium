@@ -4,6 +4,43 @@ A connected Studio shows real MCP activity in its existing app bar and highlight
 
 Use **edit page/title** for a page title and **edit document/change** for a batch. Copy the ref from a prior read when intent depends on that version. The action saves through the same transaction and history as the editor. In this guide, **verb type/action** addresses a tool with `ref:{type}`, `action` and the remaining fields in `input`. Use `find({describe:true,ref:{type},verb,action,schema:true})` for its current contract.
 
+## Live page drafts
+
+Use **run document/stream** to draft new pages and animations while the author watches. Read the latest document for context, existing IDs, definitions and assets. Confirm availability with `find({describe:true,ref:{type:"document"},verb:"run",action:"stream"})`. Add `schema:true` for the full contract or `variant:"step"` to inspect one instruction. In the built-in conversation, omit `clientId`. In an external client, copy the document directory into `ref.document`. When several editors are open, use `find({ref:{type:"window",document}})` and pass the intended connected editor’s `clientId` in each input. It must advertise `pages.append`.
+
+When approval is required, a confirmed preview can continue in the same editor until completion or two minutes of inactivity. Show the first composition as soon as it makes sense on screen. For example, send this call using fresh IDs.
+
+```js
+await run({
+  ref: { type: "document" }, action: "stream",
+  input: { streamId: "jump-1", offset: 0, done: false, operations: [
+    { op: "page", id: "jump", title: "A jump in three poses" },
+    { op: "figure", id: "scene", title: "Landing across a gap", nodes: {
+      blob: { type: "actor", x: 120, y: 330, width: 96, height: 96, label: "", color: "accent" }
+    } }
+  ] }
+})
+```
+
+Wait for `state:"done"` and `acknowledged:true`. Use `nextOffset`, the count of accepted instructions. If the call returns a pending `ref`, read it until the editor acknowledges the batch. If that final receipt omits `nextOffset`, use `offset + operations.length` once. Stop on a stale, lost or rejected receipt and inspect the editor before sending anything else. Never resend blindly or run batches in parallel.
+
+```js
+await run({
+  ref: { type: "document" }, action: "stream",
+  input: { streamId: "jump-1", offset: 2, done: true, operations: [
+    { op: "step", id: "rise", title: "Rise", changes: { scene: { blob: { x: 480, y: 90 } } } },
+    { op: "step", id: "land", title: "Land", changes: { scene: { blob: { x: 840, y: 340, width: 112, height: 76 } } } }
+  ] }
+})
+```
+
+- Keep one `streamId` of up to 80 ASCII letters, digits, dots or hyphens. Send 1–24 instructions per call, preferably under 3,000 JSON characters. Set `done:true` on the last batch. Continue the same draft at the next offset for a follow-up before insertion or dismissal.
+- Each `page` creates the first step. Add `text`, `math`, `code`, `image`, `figure` or `component` blocks on the current step. Reference existing assets and component definitions. Use `script` for spoken text. Repeat `page` for other slides. Give each page, block and step a document-unique ID.
+- A `step` carries forward the last picture. Use `hide` and `show` for block IDs, `states` and `parameters` for existing components, and `changes` for nodes keyed by figure block ID then node ID. Use [the figure coordinate system](../../presmium-figure/SKILL.md#1-editable-figures). Reserve `node.update` for applying the same correction to every step of a draft figure.
+- Tell the author what appeared and leave insertion to them. The draft stays local to the editor. Never write the same content to source or report a save on receipt of a preview. For revisions to saved content use the regular authoring actions.
+
+## Connecting to Studio
+
 Native stdio is the default for local AI tools. For an external HTTP MCP client, use the Streamable HTTP URL and token-file path printed by Studio. Read a service-state JSON file's `token` field, or a plain token file as its credential, and send `Authorization: Bearer <token>`. When Studio starts its own workspace service, the default URL is `http://127.0.0.1:4321/mcp`, preserved with its token for the same launch directory across restarts and upgrades. A Studio borrowing an existing workspace service retains that service's URL and credential. With `--host 0.0.0.0`, use the printed network MCP URL from other machines. When another workspace holds port 4321, Studio can use a free port and prints that its MCP address differs; use an explicit `--preview-port` for a fixed address.
 
 For stdio clients, configure `presmium mcp <absolute-workspace-or-document-path>` once. An explicit path keeps the target independent of the client's working directory; the generated project configuration may instead use the project as its working directory. The command finds the nearest enclosing `presmium.workspace.yaml`, or serves the document directory when there is none. It reuses Studio or `presmium serve` for that workspace, or starts the workspace service using its own Presmium installation. Initialization waits for that service, so the first tool catalog has workspace authoring and captures. Use the connected native MCP tools directly.

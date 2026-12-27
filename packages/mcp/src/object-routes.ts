@@ -18,6 +18,7 @@ function object(type: string, actions: Partial<Record<Verb, Record<string, strin
 }
 
 object('document', {
+  run: { stream: 'stream_pages' },
   find: { list: 'list_documents', search: 'search_documents' },
   read: { get: 'get_document_outline', full: 'get_document', field: 'read_document_part', capabilities: 'get_authoring_capabilities' },
   edit: { previewSplit: 'preview_document_split', split: 'split_document', change: 'edit_document', title: 'edit_document', preview: 'plan_document_change', apply: 'apply_document_change' },

@@ -1,5 +1,5 @@
-import { duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
-import type { PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
+import { appendPageInstructions, hasRole, withDraftPages, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
+import type { AuthoringClientAction, CanonicalSource, PageDraft, PageInstruction, PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
 import { SuggestionMenu } from '@blocknote/core/extensions'
 import { undoDepth, redoDepth } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
@@ -17,7 +17,21 @@ import type { DocumentFieldBookmark, DocumentFieldRegistration, DocumentHistoryE
 import { contentText, MESSAGES } from './messages.ts'
 import { effectiveOf } from './effective-settings.ts'
 
+type AppendPages = Extract<AuthoringClientAction, { type: 'pages.append' }>
+
+export interface PageStream {
+  identity: string
+  source: CanonicalSource
+  streamId: string
+  offset: number
+  done: boolean
+  sealed?: true
+  pages: PageDraft
+  sample?: AppendPages[]
+}
+
 interface EditingOptions {
+  readOnly(): boolean
   store: WorkbenchStore
   session: DocumentSession
   scope(): number
@@ -353,7 +367,7 @@ export class DocumentEditing {
     }
   }
 
-  async #changeDocumentPage(change: (document: PresmiumDocument) => void): Promise<boolean> {
+  async #changeDocumentPage(change: (document: PresmiumDocument) => void, expected?: CanonicalSource): Promise<boolean> {
     const source = this.#store.state.authoring, directory = this.#store.state.document
     if (!source?.content || directory === undefined || isAgentChanging(this.#store.state)) return false
     const scope = this.#options.scope(), identity = source.identity, documentId = source.content.id
@@ -381,12 +395,77 @@ export class DocumentEditing {
         const state = editor.prosemirrorState, anchor = nativeTextPoint(editor, state.selection.anchor), head = nativeTextPoint(editor, state.selection.head)
         if (anchor && head) this.#pendingDocumentSelection = { documentId: document.id, anchor, head, focused: editor.prosemirrorView.hasFocus() }
       }
-      this.#session.replace(document)
-      await this.#session.flush()
+      if (expected && identity) await this.#session.insertPages(identity, expected, document)
+      else {
+        this.#session.replace(document)
+        await this.#session.flush()
+      }
       return current()
     } catch (error) { if (current()) this.#store.set({ pageEditFailure: this.#pageEditMessage(errorMessage(error)) }); return false }
     finally { if (current()) this.#store.set({ isEditingPage: false }) }
   }
+  /** A stream is attached to exactly one saved revision. Receiving a batch never writes to the editor. */
+  canDraftPages(): boolean {
+    const state = this.#store.state, source = state.authoring
+    if (this.#options.readOnly() || !source?.identity || !source.content || !source.version || !source.fingerprint
+      || source.member && !hasRole(source.member, 'editor') || source.loading || source.dirty || source.saving
+      || source.composing || source.restored || source.error || source.recovering || state.hasDocumentTimingDrafts
+      || state.isCreatingPage || state.isHistoryBusy || state.isHistoryPreparing || state.mode !== 'editing') return false
+    const saved = this.#session.canonicalSource(), stream = state.pageStreams?.get(source.identity)
+    return saved?.documentId === source.content.id && saved.version === source.version && saved.fingerprint === source.fingerprint
+      && (!stream || stream.source.version === source.version && stream.source.fingerprint === source.fingerprint)
+  }
+
+  #setStream(identity: string, stream?: PageStream): void {
+    const pageStreams = new Map(this.#store.state.pageStreams)
+    if (stream) pageStreams.set(identity, stream)
+    else pageStreams.delete(identity)
+    this.#store.set({ pageStreams, pageStreamRevision: (this.#store.state.pageStreamRevision ?? 0) + 1 })
+  }
+
+  appendPages(action: AppendPages, sample?: AppendPages[]): void {
+    const state = this.#store.state, identity = state.authoring?.identity
+    if (!identity || !this.canDraftPages() || state.isEditingPage) throw new Error('client-action-unavailable')
+    const previous = state.pageStreams?.get(identity)
+    if (previous?.sealed) throw new Error('stream-closed')
+    if (previous && previous.streamId !== action.streamId) throw new Error('stream-already-open')
+    if ((previous?.offset ?? 0) !== action.offset) throw new Error('stream-offset')
+    const pages = appendPageInstructions(state.authoring!.content!, previous?.pages, action.operations)
+    this.#setStream(identity, { identity, source: this.#session.canonicalSource()!, streamId: action.streamId,
+      offset: action.offset + action.operations.length, done: action.done, pages, sample })
+  }
+
+  editPageNode(stream: PageStream, edit: Extract<PageInstruction, { op: 'node.update' }>): void {
+    const state = this.#store.state
+    if (!this.canDraftPages() || state.isEditingPage || state.authoring?.identity !== stream.identity || state.pageStreams?.get(stream.identity) !== stream) return
+    // A local edit is a native figure change. Subsequent steps inherit it without consuming a sender offset.
+    this.#setStream(stream.identity, { ...stream, pages: appendPageInstructions(state.authoring.content!, stream.pages, [edit]) })
+  }
+
+  /** A sender's done flag allows another chat turn. Only an explicit user stop closes the stream. */
+  finishPages(stream: PageStream): void {
+    const state = this.#store.state
+    if (!state.isEditingPage && state.pageStreams?.get(stream.identity) === stream) this.#setStream(stream.identity, { ...stream, sample: undefined, done: true, sealed: true })
+  }
+
+  discardPages(stream: PageStream): void {
+    const state = this.#store.state
+    if (!state.isEditingPage && state.pageStreams?.get(stream.identity) === stream) this.#setStream(stream.identity)
+  }
+
+  async insertPages(stream: PageStream): Promise<void> {
+    const { identity, pages } = stream
+    if (!stream.done || this.#store.state.isEditingPage || !this.canDraftPages()) return
+    const saved = await this.#changeDocumentPage(document => {
+      const state = this.#store.state
+      if (state.authoring?.identity !== identity || state.pageStreams?.get(identity) !== stream || !this.canDraftPages() || isAgentChanging(state)) throw new Error('page-context-changed')
+      Object.assign(document, withDraftPages(document, pages, state.authoring?.inherited))
+    }, stream.source)
+    if (!saved || this.#store.state.pageStreams?.get(identity) !== stream) return
+    this.#setStream(identity)
+    this.#options.goToSection(pages.sectionOrder[0]!)
+  }
+
   renamePage(section: string, title: string): Promise<boolean> {
     return this.#changeDocumentPage(document => { Object.assign(document, renameDocumentPage(document, section, title)) })
   }

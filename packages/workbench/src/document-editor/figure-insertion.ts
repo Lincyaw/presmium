@@ -1,4 +1,4 @@
-import { effectiveComponentParameters, figureDefinition, fnv1a64, randomUUID, readDocumentFigure } from '@lincyaw/kernel'
+import { effectiveComponentParameters, ensureFigureDefinition, fnv1a64, randomUUID, readDocumentFigure } from '@lincyaw/kernel'
 import type { ComponentBlock, FigurePicture, PresmiumDocument } from '@lincyaw/kernel'
 import { FIGURE_MESSAGES } from './figure-messages.ts'
 import type { DocumentEditorInput, NativeDocumentEditor } from './schema.tsx'
@@ -15,11 +15,8 @@ const messages = (document: PresmiumDocument) => FIGURE_MESSAGES[document.metada
 export const figureName = (id: string) => 'figure-' + fnv1a64(id)
 
 export function newFigureBlock(document: PresmiumDocument, id: string): ComponentBlock {
-  const definition = figureDefinition(randomUUID())
-  const signature = ({ id: _, ...fields }: typeof definition) => JSON.stringify(fields)
-  const previous = Object.values(document.definitions).find(item => signature(item) === signature(definition))
-  if (!previous) document.definitions[definition.id] = definition
-  return { id, type: 'component', definitionId: previous?.id ?? definition.id, parameters: { name: figureName(id), title: messages(document).name } }
+  const definition = ensureFigureDefinition(document)
+  return { id, type: 'component', definitionId: definition.id, parameters: { name: figureName(id), title: messages(document).name } }
 }
 
 /** Seed a real picture at each step. A moved or duplicated figure keeps its pictures by step position. */

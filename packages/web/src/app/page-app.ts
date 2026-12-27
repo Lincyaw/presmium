@@ -77,10 +77,9 @@ function PreviewSheet({ viewer, presentation }: { viewer: Viewer, presentation: 
 function Measured({ done }: { done: () => void }) { useEffect(() => done(), [done]); return null }
 
 function slideIcon() {
-  return h('svg', { 'className': 'pm-ui-icon', 'viewBox': '0 0 24 24', 'aria-hidden': 'true', 'fill': 'none', 'stroke': 'currentColor', 'strokeWidth': 2, 'strokeLinecap': 'round', 'strokeLinejoin': 'round' }, [
+  return h('svg', { 'className': 'pm-ui-icon', 'viewBox': '0 0 24 24', 'aria-hidden': 'true', 'fill': 'none', 'stroke': 'currentColor', 'strokeWidth': 2, 'strokeLinecap': 'round', 'strokeLinejoin': 'round' },
     h('rect', { x: 2, y: 3, width: 20, height: 14, rx: 2 }),
-    h('path', { d: 'M8 21h8M12 17v4' }),
-  ])
+    h('path', { d: 'M8 21h8M12 17v4' }))
 }
 
 /** Where the document's slides are, when it has them: the address it names, or the `slides/` beside its web form. */
@@ -146,7 +145,7 @@ export function createPageApp(input: PageAppInput): PageApp {
           'title': t.openInSlides,
           'aria-label': t.openInSlides,
           'data-label': t.slides,
-        }, [slideIcon()])
+        }, slideIcon())
       : undefined,
     diagnostics: config.events !== undefined,
     navigate: embedded || config.block ? undefined : position => router!.turnTo(position, viewer.restoring.getSnapshot()),

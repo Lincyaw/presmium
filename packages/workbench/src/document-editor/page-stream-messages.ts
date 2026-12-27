@@ -1,0 +1,26 @@
+export const PAGE_STREAM_MESSAGES = {
+  'zh-CN': {
+    sample: '试用逐页生成', hint: '播放一个两页的果冻排序示例，或在对话中描述想做的页面。', draft: '页面草稿',
+    waiting: '接收中', finish: '结束接收', finishHint: '保留已收到的页面，停止追加内容。', ready: '待插入', insert: '插入文稿', discard: '放弃草稿', confirm: '确认放弃', cancel: '取消',
+    discardHint: '放弃这份草稿及其修改？', back: '返回文稿', pending: '请等助手完成修改，再插入草稿。',
+    outdated: '原文已变动或暂时不可编辑。为保护已有修改，草稿暂停写入。',
+    page: (index: number, total: number) => '第 ' + index + ' / ' + total + ' 页',
+    play: '播放', pause: '暂停', replay: '重播', seek: '跳转到步骤', editHint: '点击图形对象可修改所有步骤的样式。',
+    global: '应用到所有步骤', component: (name: string) => '插入后可演示组件 ' + name,
+    intro: '果冻排队，谁站左边？', rule: '只看相邻的两颗。如果左边的数字更大，就让它们交换位置。',
+    before: '左边更大', after: '小的在左边', lineup: '六颗果冻的冒泡排序', start: '从左往右，每轮把最大的送到队尾。',
+    swap: (a: number, b: number) => a + ' 比 ' + b + ' 大，交换位置', sorted: '排好了。从左到右，数字依次变大。',
+  },
+  en: {
+    sample: 'Try Generating Pages', hint: 'Watch a two-page sorting example or describe your own pages in the conversation.', draft: 'Page Draft',
+    waiting: 'Receiving', finish: 'Stop Receiving', finishHint: 'Keep the current pages and stop accepting additions.', ready: 'Ready', insert: 'Insert Pages', discard: 'Discard Draft', confirm: 'Discard', cancel: 'Cancel',
+    discardHint: 'Discard this draft and its edits?', back: 'Back to Document', pending: 'Wait for the assistant to finish editing before inserting.',
+    outdated: 'The document changed or is unavailable. This draft is paused to protect your edits.',
+    page: (index: number, total: number) => 'Page ' + index + ' of ' + total,
+    play: 'Play', pause: 'Pause', replay: 'Replay', seek: 'Go to Step', editHint: 'Select a shape to restyle it across steps.',
+    global: 'All steps', component: (name: string) => 'Insert pages to present component ' + name,
+    intro: 'Which jelly goes on the left?', rule: 'Compare two neighbors. If the number on the left is larger, swap them.',
+    before: 'Larger on the left', after: 'Smaller on the left', lineup: 'Bubble sort with six jellies', start: 'Each pass moves the largest remaining number to the right.',
+    swap: (a: number, b: number) => a + ' is larger than ' + b + '. Swap them.', sorted: 'All sorted. The numbers increase from left to right.',
+  },
+}

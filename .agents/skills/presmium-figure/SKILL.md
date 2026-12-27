@@ -5,7 +5,9 @@ description: "Draw and revise editable static/step-built figures in Presmium Stu
 
 # Step-built SVG figures
 
-Use the built-in **PmFigure** for diagrams people will edit in Studio. Each displayed step has its own still picture. The web page, slides and standalone SVG exports share the drawing. A notebook embeds the last visible picture as an SVG attachment. For motion between states or a timeline use `presmium-animate`. For a bespoke drawing that needs curves, image assets or a charting library, see [Custom SVG](#2-custom-svg).
+Use the built-in **PmFigure** for diagrams people will edit in Studio. Each displayed step has its own still picture. The web page, slides and standalone SVG exports share the drawing. A notebook embeds the last visible picture as an SVG attachment. For motion design and timelines see `presmium-animate`. For a bespoke drawing that needs curves, image assets or a charting library, see [Custom SVG](#2-custom-svg).
+
+For a new animated diagram in a connected editor, [stream a page draft](../presmium-author/references/assistance.md#live-page-drafts) with `run document/stream`. Start with `page` and `figure`, then send `step` with changed node properties. Each step preserves the shape IDs and produces an editable picture. The author decides when to insert the pages.
 
 ## 1. Editable figures
 
@@ -27,7 +29,7 @@ For a new figure in a document, read the [complete three-step example](reference
 }
 ```
 
-- Use stable keys for the same objects across pictures. The 960 × 432 canvas uses centre coordinates. Keep every object inside it. The minimum width and height are 24. Shapes are `rect`, `ellipse`, `diamond`, `trapezoid` and `text`. Use line breaks in labels. Optional `fontSize` is 8–96, default 26. Set `border` to `solid`, `dashed` or `none`.
+- Use stable keys for the same objects across pictures. The 960 × 432 canvas uses centre coordinates. Keep every object inside it. The minimum width and height are 24. Shapes are `rect`, `ellipse`, `diamond`, `trapezoid`, `text` and `actor` (a character). Use line breaks in labels. Optional `fontSize` is 8–96, default 26. Set `border` to `solid`, `dashed` or `none`.
 - Choose `accent`, `muted`, `ok`, `warn` or `danger` for `color` on a node or edge. Each edge connects two distinct existing object IDs. Endpoints follow the shapes. Arrows are on by default. Set `arrow` to false for a line or `dashed` to true for dashes. Remove attached edges with a deleted object.
 - People and AI edit the **same fields**. Read the latest step and preserve manual placements, styles, other pictures and any motion code outside the requested change. Keep all data in `index.pmd`. Do not generate an extra layout file, an edit overlay, or a static fallback for this component.
 - With MCP, read the step and pass its source back with the change. For example, to change only the encoder label in the bundled example, use

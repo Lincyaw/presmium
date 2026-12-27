@@ -14,6 +14,8 @@ export function StepScope({ at, until, states, step, localPreview, children }: {
 }
 export interface StepScope {
   readonly at: number
+  /** Preceding page step, even when both steps select the same local component state. */
+  readonly previous?: Pick<States[number], 'state' | 'parameters'>
   readonly state?: string
   readonly parameters?: Record<string, unknown>
   /** A standalone reading widget keeps its local controls while selecting finite teaching steps. */
@@ -27,7 +29,8 @@ export interface StepScope {
 export function useStepScope(): StepScope {
   const { from, states, current, localPreview } = useContext(STEP_SCOPE)
   const selected = states && stateAt(states, current ?? Infinity)
-  return { at: from, state: selected?.state, parameters: selected?.parameters, localPreview,
+  const previous = current !== undefined && current > 0 ? states?.[current - 1] : undefined
+  return { at: from, previous: previous?.visible && selected?.visible ? previous : undefined, state: selected?.state, parameters: selected?.parameters, localPreview,
     localStepAt: k => !Number.isFinite(k) ? k : states ? stateAt(states, k)?.localStep ?? 0 : k - from,
     step: k => states ? states.findIndex(value => value.visible && value.localStep === k) : from + k,
     stateAt: k => states?.find(value => value.visible && value.localStep === k) }

@@ -1,3 +1,4 @@
+import { stepVisuals } from './steps.ts'
 import { Validator } from '@cfworker/json-schema'
 import { DOCUMENT_JSON_SCHEMA } from './document-schema.ts'
 import validStructure, { schema as compiledSchema } from './document-validator.ts'
@@ -202,14 +203,7 @@ export function validateDocument(value: unknown): DocumentValidation {
       states.add(state.id)
     }
   }
-  const effectiveVisuals = (id: string, visiting = new Set<string>()): Map<string, PresmiumDocument['steps'][string]['visuals'][number]> => {
-    if (visiting.has(id) || !own(doc.steps, id)) return new Map()
-    visiting.add(id)
-    const step = doc.steps[id]!
-    const result = step.inherits ? effectiveVisuals(step.inherits, visiting) : new Map<string, PresmiumDocument['steps'][string]['visuals'][number]>()
-    for (const visual of step.visuals) result.set(visual.blockId, { ...result.get(visual.blockId), ...visual, parameters: { ...result.get(visual.blockId)?.parameters, ...visual.parameters } })
-    return result
-  }
+  const effectiveVisuals = stepVisuals(doc.steps)
   const orderedSteps = new Set<string>()
   for (const [id, section] of Object.entries(doc.sections)) for (const [index, stepId] of section.stepOrder.entries()) {
     const path = at('/sections', id) + `/stepOrder/${index}`
@@ -221,14 +215,14 @@ export function validateDocument(value: unknown): DocumentValidation {
     const path = at('/steps', id)
     if (!orderedSteps.has(id)) issue(path, 'step.orphan', 'Every step must appear in its section stepOrder.')
     reference(doc.sections, step.sectionId, `${path}/sectionId`, 'section')
-    const visuals = new Set<string>()
+    const visuals = new Set<string>(), effective = effectiveVisuals(id)
     for (const [index, visual] of step.visuals.entries()) {
       const location = `${path}/visuals/${index}`
       if (visuals.has(visual.blockId)) issue(`${location}/blockId`, 'visual.duplicate', 'A step has one override per block.')
       visuals.add(visual.blockId)
       if (!reference(doc.blocks, visual.blockId, `${location}/blockId`, 'block')) continue
       if (sectionOf.get(visual.blockId) !== step.sectionId) issue(`${location}/blockId`, 'visual.section', 'Visual state must target a block owned by the same section.')
-      const actual = effectiveVisuals(id).get(visual.blockId)!
+      const actual = effective.get(visual.blockId)!
       const block = doc.blocks[visual.blockId]!
       if (block.type === 'component') {
         const definition = doc.definitions[block.definitionId]

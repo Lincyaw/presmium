@@ -1,5 +1,9 @@
+import { randomUUID } from '@lincyaw/kernel'
 import { selectedDocument } from '@lincyaw/workbench'
 import type { Workbench } from '@lincyaw/workbench'
+
+// Desktop can show one document in both the original window and its assistant.
+export const editorClientId = randomUUID()
 
 /** The agent session the main view shows. */
 export function mainViewAgentSession<T extends { retainedBy: { mainView?: number } }>(byId: Record<string, T>): T | undefined {
@@ -11,7 +15,7 @@ export function postDocumentContext(agentSessionId: string, document: string | n
   // Relative to the page: Studio may be served below a path (`--public-url`).
   return fetch('api/presmium/context', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ session: agentSessionId, document }), ...signal ? { signal } : {},
+    body: JSON.stringify({ session: agentSessionId, document, clientId: editorClientId }), ...signal ? { signal } : {},
   })
 }
 

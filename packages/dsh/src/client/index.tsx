@@ -9,7 +9,7 @@ import { registerSpeechSettings } from './speech-settings.tsx'
 import { openSpeechSettings } from './settings-opener.ts'
 import { registerBrand } from './brand.tsx'
 import { CLIENT_ID, isBootEntryLoaded, ROOT_CHILDREN, UI_LAYOUT, UI_SIDEBAR } from './contract.ts'
-import { syncDocumentContext } from './document-context.ts'
+import { editorClientId, syncDocumentContext } from './document-context.ts'
 import { FALLBACK_PANEL, registerFallbackLayout } from './fallback.tsx'
 import { layoutSpec, LayoutController } from './layout.ts'
 import { connectLaunchTarget } from './launch-target.ts'
@@ -51,7 +51,7 @@ export function apply(ctx: DshClientContext): void {
   const workbench = new Workbench({ client: workspaceClient('api/presmium/', workspaceSubscriptions(ctx)), locale: workbenchLocale(ctx.locale.getLocale().active) })
   workbench.client.openSpeechSettings = openSpeechSettings
   workbench.client.mathEditor = new URL(MATH_EDITOR_ROUTE, document.baseURI).href
-  ctx.effect(() => connectAuthoringClient(workbench), 'presmium: authoring client control')
+  ctx.effect(() => connectAuthoringClient(workbench, editorClientId), 'presmium: authoring client control')
   ctx.effect(() => connectAuthoringWindow(workbench), 'presmium: authoring window control')
   ctx.effect(() => connectAgentActivity(workbench), 'presmium: agent activity')
   const dockServices = createObservable<DshClientContext | undefined>(undefined)

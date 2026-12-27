@@ -2,6 +2,7 @@
 @import '@blocknote/mantine/style.css';
 @import './document-editor/style.css';
 @import './document-editor/figure.css';
+@import './page-draft.css';
 @import './step-production.css';
 @import './component-properties.css';
 @import './caption-timing.css';

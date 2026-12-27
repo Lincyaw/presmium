@@ -1,5 +1,6 @@
 import jsonPatch from 'fast-json-patch'
 import type { Operation } from 'fast-json-patch'
+import { mergeVisual } from './steps.ts'
 import { validateDocument } from './document.ts'
 import { documentBlockSection } from './document-places.ts'
 import { isFigureDefinition } from './document-figure.ts'
@@ -47,12 +48,12 @@ export function effectiveComponentParameters(document: PresmiumDocument, blockId
   let id: string | undefined = stepId
   while (id !== undefined) {
     if (seen.has(id)) return fail(422, 'component-step-cycle', { stepId })
-    seen.add(id); chain.unshift(id); id = stepOf(document, id, sectionId).inherits
+    seen.add(id); chain.push(id); id = stepOf(document, id, sectionId).inherits
   }
   let visual: VisualState | undefined
-  for (const id of chain) {
+  for (const id of chain.reverse()) {
     const value = document.steps[id]!.visuals.find(value => value.blockId === blockId)
-    if (value) visual = { ...visual, ...structuredClone(value), parameters: { ...visual?.parameters, ...value.parameters } }
+    if (value) visual = mergeVisual(visual, structuredClone(value))
   }
   const ownParameters = target.visuals.find(value => value.blockId === blockId)?.parameters
   return { parameters: { ...structuredClone(block.parameters), ...structuredClone(visual?.parameters ?? {}) }, ...visual ? { visual } : {}, ...ownParameters !== undefined ? { ownParameters: structuredClone(ownParameters) } : {} }
@@ -85,7 +86,7 @@ function patchParameters(source: JsonObject, changes: readonly DocumentParameter
 type ParameterValue = JsonValue | typeof absentParameter
 const absentParameter = Symbol('absent-parameter')
 /** Annotation checks complement JSON Schema validity; they do not interpret schema branches or references. */
-function guardParameterMutation(before: JsonObject, after: JsonObject, beforeSchemas: readonly JsonSchema[], afterSchemas: readonly JsonSchema[], newDefinition = false, changes: readonly DocumentParameterChange[] = [], restoring = false): void {
+export function guardParameterMutation(before: JsonObject, after: JsonObject, beforeSchemas: readonly JsonSchema[], afterSchemas: readonly JsonSchema[], newDefinition = false, changes: readonly DocumentParameterChange[] = [], restoring = false): void {
   let visited = 0
   const location = (path: string[]) => ({ path: path.slice(0, 8).map(part => part.slice(0, 80)), ...path.length > 8 || path.some(part => part.length > 80) ? { pathTruncated: true } : {} })
   const inspect = (schemas: readonly JsonSchema[], value: JsonObject, path: string[], publicRequired: boolean) => {
@@ -172,7 +173,7 @@ function guardParameterMutation(before: JsonObject, after: JsonObject, beforeSch
   for (const key of changed) walk(own(before, key) ? before[key]! : absentParameter, own(after, key) ? after[key]! : absentParameter, [key])
 }
 
-function componentSchemas(definition: Definition, visual?: VisualState): JsonSchema[] {
+export function componentSchemas(definition: Definition, visual?: VisualState): JsonSchema[] {
   const state = visual?.state ? definition.states.find(state => state.id === visual.state)?.parameterSchema : undefined
   return [definition.parameterSchema, ...state === undefined ? [] : [state]]
 }

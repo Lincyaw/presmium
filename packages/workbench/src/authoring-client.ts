@@ -10,10 +10,9 @@ const signature = (value: AuthoringClientSnapshot) => JSON.stringify({ ...value,
 type Attachment = { directory: string, identity: string, epoch: string, channel: AuthoringClientChannel, connectionId?: string }
 
 /** One logical reader on Studio's shared authenticated socket; no extra browser SSE or polling timer. */
-export function connectAuthoringClient(workbench: Workbench): () => void {
+export function connectAuthoringClient(workbench: Workbench, clientId = randomUUID()): () => void {
   const open = workbench.client.openAuthoringClient
   if (!open) return () => {}
-  const clientId = randomUUID()
   let closed = false, revision = 0, sequence = 0
   let attached: Attachment | undefined
   let lastSignature: string | undefined, lastContent: object | undefined
@@ -109,7 +108,7 @@ export function connectAuthoringClient(workbench: Workbench): () => void {
       } : undefined)
     } catch (error) {
       const result = snapshot()
-      const code = error instanceof Error && /^(client|production)-[a-z-]{1,100}$/.test(error.message) ? error.message : 'client-action-not-verified'
+      const code = error instanceof Error && (/^(client|production)-[a-z-]{1,100}$/.test(error.message) || request.action.type === 'pages.append' && /^(stream-[a-z-]{1,100}|page-id-collision|component-parameter-(not-public|read-only|access-unavailable|array-change-unavailable))$/.test(error.message)) ? error.message : 'client-action-not-verified'
       if (attached === owner && owner.connectionId === connectionId && result) await send(owner, connectionId, result, { requestId: request.requestId, state: 'failed', error: { code } }).catch(() => {})
     } finally { clearTimeout(timeout); if (active === task) active = undefined }
   }

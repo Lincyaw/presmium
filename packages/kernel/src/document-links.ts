@@ -1,3 +1,4 @@
+import { stepVisuals } from './steps.ts'
 import { randomUUID } from './random-uuid.ts'
 import { documentBlockSection } from './document-places.ts'
 import type { BlockId, Definition, DocumentBlock, DocumentId, InlineNode, PresmiumDocument, ReferenceNode, ReferenceTarget, RichTextNode, SectionId, VisualState } from './contracts/document.ts'
@@ -198,16 +199,7 @@ export function blockSubtree(doc: PresmiumDocument, id: BlockId): Record<BlockId
 export function finalVisuals(doc: PresmiumDocument, section: SectionId | undefined): Map<BlockId, VisualState> {
   const out = new Map<BlockId, VisualState>()
   const order = section !== undefined ? doc.sections[section]?.stepOrder ?? [] : []
-  const cache = new Map<string, Map<BlockId, VisualState>>()
-  const at = (stepId: string, guard = 0): Map<BlockId, VisualState> => {
-    const known = cache.get(stepId)
-    if (known) return known
-    const step = doc.steps[stepId]
-    const result = step?.inherits && guard < 64 ? new Map(at(step.inherits, guard + 1)) : new Map<BlockId, VisualState>()
-    for (const visual of step?.visuals ?? []) result.set(visual.blockId, { ...result.get(visual.blockId), ...visual, parameters: { ...result.get(visual.blockId)?.parameters, ...visual.parameters } })
-    cache.set(stepId, result)
-    return result
-  }
+  const at = stepVisuals(doc.steps)
   for (const stepId of order) for (const [id, visual] of at(stepId)) if (visual.visible) out.set(id, visual)
   return out
 }

@@ -52,6 +52,11 @@ function useMathPreview(source: string, display: boolean): { preview?: ReactNode
   }
 }
 
+export function ReadOnlyMath({ value, display = false }: { value: string, display?: boolean }) {
+  const { preview, error } = useMathPreview(value, display)
+  return !error && preview ? preview : <code>{value}</code>
+}
+
 /** A typed formula block: its TeX is the block's plain content, edited in BlockNote's source popup. */
 export const mathBlock = createReactBlockSpec({
   type: 'presmiumMath',

@@ -33,10 +33,11 @@ export function apply(ctx: DshContext & { webServer: WebServer, presmiumTelemetr
   ctx.connection.fetch.register({
     path: '/api/presmium/context', methods: ['POST'], requestBody: 'buffered',
     async fetch(request) {
-      const body = await request.json().catch(() => null) as { session?: unknown, document?: unknown } | null
+      const body = await request.json().catch(() => null) as { session?: unknown, document?: unknown, clientId?: unknown } | null
       if (!body || typeof body.session !== 'string' || !body.session || (body.document !== null && typeof body.document !== 'string')) return new Response('Invalid context', { status: 400 })
+      if (body.clientId !== undefined && (typeof body.clientId !== 'string' || !/^[a-zA-Z0-9.-]{1,80}$/.test(body.clientId))) return new Response('Invalid context', { status: 400 })
       try {
-        await ctx.presmium.bindings.selectDocument(body.session, body.document)
+        await ctx.presmium.bindings.selectDocument(body.session, body.document, body.clientId)
         return Response.json({ session: body.session, document: body.document })
       } catch {
         return new Response('Unknown document', { status: 400 })

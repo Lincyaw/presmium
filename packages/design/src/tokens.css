@@ -320,6 +320,12 @@
   --pm-color-site-ambient-1: rgb(214 222 255 / 95%);
   --pm-color-site-ambient-2: rgb(211 239 234 / 85%);
   --pm-color-site-ambient-3: rgb(239 230 255 / 60%);
+  /* Figure characters use a light body with the same ink on both backgrounds. */
+  --pm-color-actor-accent: #80beff;
+  --pm-color-actor-ok: #69e0b8;
+  --pm-color-actor-danger: #ff91aa;
+  --pm-color-actor-warn: #ffca68;
+  --pm-color-actor-muted: #bbc3d5;
   /* A fixed photographic palette for authored product films, like colours in a photograph. */
   --pm-color-film-paper: #f5f5f7;
   --pm-color-film-ink: #111113;

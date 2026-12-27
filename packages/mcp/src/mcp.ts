@@ -485,6 +485,7 @@ function hostSupports(host: McpHost, name: string): boolean {
     case 'capture_reading':
     case 'capture_overview': return Boolean(host.capture)
     case 'get_authoring_clients':
+    case 'stream_pages':
     case 'editor_action':
     case 'request_authoring_client':
     case 'get_authoring_client_request': return Boolean(host.authoringClients)
@@ -645,7 +646,7 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
   const execute = async (tool: ToolSpec | AgentTool, args: Args, signal: AbortSignal, shown = true): Promise<CallToolResult> => {
     const activity = shown ? host.agentActivity : undefined
     const spec = builtIn.find(known => known === tool)
-    const contextual = ['get_context', 'edit_narration', 'rename_page', 'editor_action'].includes(tool.name)
+    const contextual = ['get_context', 'edit_narration', 'rename_page', 'editor_action', 'stream_pages'].includes(tool.name)
     const own = call(args, signal, spec ? directAuthoring(spec, args) : false, contextual)
     const lang = spec && SKILL_TOOLS.includes(spec) ? undefined : async () => { const dir = await own.document(); return (await host.documents()).find(doc => doc.dir === dir)?.lang }
     return toolResult(() => operation(async () => {

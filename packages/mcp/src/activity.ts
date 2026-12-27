@@ -30,7 +30,7 @@ export function activityOperation(name: string, read: boolean): AgentActivityOpe
   if (name === 'edit_narration') return 'edit'
   if (/voice|speech|narration/.test(name)) return 'voice'
   if (/build|compile|export/.test(name)) return 'build'
-  if (/capture|preview/.test(name)) return 'preview'
+  if (/capture|preview|stream_pages/.test(name)) return 'preview'
   if (/navigate|editor_action/.test(name)) return 'navigate'
   if (/project|workspace/.test(name)) return 'workspace'
   return 'edit'

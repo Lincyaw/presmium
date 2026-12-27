@@ -11,6 +11,7 @@ import { useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx
 import type { DocumentTreeMessages } from '../tree-messages.ts'
 import type { Workbench } from '../workbench.ts'
 import type { NativeDocumentEditor } from './schema.tsx'
+import { ReadOnlyMath } from './math.tsx'
 import { inlineSlashItem } from './authoring.tsx'
 import { DocumentBlockPreview } from './DocumentBlockPreview.tsx'
 import { hasBlockPreview } from './projection.ts'
@@ -101,7 +102,7 @@ function inlineView(nodes: readonly InlineNode[], view: ReadOnlyBlocks, key = ''
       return <span key={id}>{content}</span>
     }
     if (node.type === 'break') return <br key={id} />
-    if (node.type === 'math') return <code key={id}>{node.value}</code>
+    if (node.type === 'math') return <ReadOnlyMath key={id} value={node.value} />
     if (node.type === 'link') return <span key={id} className="pm-document-editor__synced-link">{inlineView(node.children, view, `${id}-`)}</span>
     if (node.type === 'reference') {
       const title = node.label ?? view.title?.(node.target) ?? node.fallback
@@ -120,7 +121,7 @@ function richView(nodes: readonly RichTextNode[], view: ReadOnlyBlocks): ReactNo
     if (node.type === 'list') { const List = node.ordered ? 'ol' : 'ul'; return <List key={node.id}>{node.children.map(item => <li key={item.id}>{richView(item.children, view)}</li>)}</List> }
     if (node.type === 'blockquote') return <blockquote key={node.id}>{richView(node.children, view)}</blockquote>
     if (node.type === 'code') return <pre key={node.id}><code>{node.value}</code></pre>
-    if (node.type === 'math') return <pre key={node.id}><code>{node.value}</code></pre>
+    if (node.type === 'math') return <ReadOnlyMath key={node.id} value={node.value} display />
     if (node.type === 'table') return <table key={node.id}><tbody>{node.children.map(row => <tr key={row.id}>{row.children.map(cell => <td key={cell.id}>{inlineView(cell.children, view)}</td>)}</tr>)}</tbody></table>
     return <div key={node.id}>{richView(node.fallback, view)}</div>
   })

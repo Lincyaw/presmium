@@ -7,6 +7,8 @@ description: "Write, import, revise and present a Presmium index.pmd document. U
 
 A **document** is a folder with one editable source, `index.pmd`. The compiler derives the reading version (web and optionally notebook) and presentation version (slides and optionally narrated lecture). Keep all content in that source.
 
+For new pages or animation requested in a connected editor, [stream a page draft](references/assistance.md#live-page-drafts) with `run document/stream`. Show the first composition, then append steps and further pages to the same draft. The author inserts it after review. Use regular editing actions for changes to saved pages.
+
 Read the latest saved document before editing. Keep titles, blocks, steps, narration, parameters, comments and production settings there. Scripts can scaffold new documents or submit explicit versioned edits via author actions. Never regenerate an existing document from page descriptions. Without a service, one coordinator edits the latest source and preserves unrelated fields.
 
 A **workspace** has `presmium.workspace.yaml`. Its documents form a tree by `placement` and inherit parent and workspace defaults. See [document format](references/document.md). Open the editor with `presmium studio`.

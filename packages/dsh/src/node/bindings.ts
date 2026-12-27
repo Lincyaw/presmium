@@ -16,6 +16,7 @@ import { WORKSPACE_ROUTES } from './server-routes.ts'
 export interface PreparedBindingCall { signature: string, arguments: Record<string, unknown>, native?: PreparedMcpCall }
 /** The document an agent session works on: an MCP client with a session token for it, its tools and its diagnostics. */
 export interface DocumentBinding {
+  readonly editorClientId?: string
   agentSessionId: string
   document: DocumentSummary
   dir: string
@@ -205,7 +206,7 @@ export class DocumentBindings {
   readonly #syncing = new Map<string, Promise<DocumentBinding | undefined>>()
   readonly #selectionVersions = new Map<string, number>()
   readonly #selectionListeners = new Map<string, SelectionListener>()
-  readonly #selected = new Map<string, string | null>()
+  readonly #selected = new Map<string, { document: string | null, clientId?: string }>()
   #closed = false
   readonly #candidates = new Map<string, Promise<WorkspaceServerClient>>()
   readonly #parents = new Map<string, string>()
@@ -354,9 +355,10 @@ export class DocumentBindings {
     const id = agent.session.id
     const documents = await this.#server.readDocuments()
     const origin = agent.session.header as { origin?: string, parentSession?: string } | undefined
-    const selected = this.#selected.has(id) ? this.#selected.get(id)
-      : origin?.origin === 'side' && origin.parentSession ? this.#selected.get(origin.parentSession) : undefined
-    if (origin?.origin === 'side' && selected !== undefined) this.#selected.set(id, selected)
+    const selections = this.#selected
+    const selection = selections.get(id) ?? (origin?.origin === 'side' && origin.parentSession ? selections.get(origin.parentSession) : undefined)
+    if (origin?.origin === 'side' && selection) selections.set(id, selection)
+    const selected = selection?.document
     const cwd = this.workingDirectoryOf(agent)
     if (!this.candidateRootOf(agent) && !isInside(cwd, root)) return undefined
     const document = selected === undefined ? documentAt(root, agent.session.header?.cwd ?? root, documents) ?? (documents.length === 1 ? documents[0] : undefined) : documents.find(doc => doc.dir === selected)
@@ -376,7 +378,9 @@ export class DocumentBindings {
     const toolChanges = new BindingTools(client, this.#log)
     try {
       const workspaceRoot = (await candidate.ready).root
-      const binding: DocumentBinding = { agentSessionId: id, document, dir: resolve(workspaceRoot, document.dir), workspaceRoot, client, authorClient, get tools() { return toolChanges.snapshot }, toolChanges, diagnostics }
+      const binding: DocumentBinding = { agentSessionId: id, document, dir: resolve(workspaceRoot, document.dir), workspaceRoot, client, authorClient,
+        get editorClientId() { return selections.get(id)?.clientId },
+        get tools() { return toolChanges.snapshot }, toolChanges, diagnostics }
       await toolChanges.start()
       await diagnostics.start()
       if (current()) {
@@ -394,7 +398,7 @@ export class DocumentBindings {
     return undefined
   }
 
-  async selectDocument(agentSessionId: string, document: string | null): Promise<void> {
+  async selectDocument(agentSessionId: string, document: string | null, clientId?: string): Promise<void> {
     const version = (this.#selectionVersions.get(agentSessionId) ?? 0) + 1
     this.#selectionVersions.set(agentSessionId, version)
     if (document !== null) {
@@ -409,7 +413,7 @@ export class DocumentBindings {
     const listener = this.#selectionListeners.get(agentSessionId)
     await listener?.before()
     if (this.#selectionVersions.get(agentSessionId) !== version) return
-    this.#selected.set(agentSessionId, document)
+    this.#selected.set(agentSessionId, { document, clientId })
     await listener?.after()
   }
 
@@ -431,7 +435,7 @@ export class DocumentBindings {
 
   async #syncBinding(agent: DshAgent): Promise<DocumentBinding | undefined> {
     const id = agent.session.id
-    const selected = this.#selected.get(id)
+    const selected = this.#selected.get(id)?.document
     const current = await this.bind(agent)
     if (!current?.diagnostics.error && (selected === undefined || current?.document.dir === selected || (!current && selected === null))) return current
     await this.unbind(id, false)

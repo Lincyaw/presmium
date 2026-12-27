@@ -1,4 +1,5 @@
 import type { CanonicalSource, DiagnosticSnapshot, DocumentsAnswer, FocusReport, IrAnswer, JobsAnswer, PreviewAnchor, PreviewAnswer, PreviewCommand, PreviewPoint, PreviewPosition, PreviewRect, PreviewRenderer, ProductionPlan, ProductionPlaybackState, ReviewSnapshot, RevisionsAnswer, UncommittedFile, VoiceoverJob } from '@lincyaw/kernel'
+import type { PageStream } from './document-editing.ts'
 import type { DocumentSessionState } from './document-session.ts'
 import type { Locale } from './messages.ts'
 
@@ -79,6 +80,8 @@ export interface WorkbenchState {
   agentFollowing?: boolean
   locale: Locale
   authoring?: DocumentSessionState
+  pageStreams?: ReadonlyMap<string, PageStream>
+  pageStreamRevision?: number
   /** Unaccepted numeric form input is retained separately from saved canonical timing. */
   hasDocumentTimingDrafts?: boolean
   documentTimingDraftStorageFailure?: boolean

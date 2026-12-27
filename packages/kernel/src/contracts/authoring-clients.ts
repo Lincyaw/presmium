@@ -1,4 +1,6 @@
 import type { Schema } from '@cfworker/json-schema'
+import { PAGE_INSTRUCTIONS } from './page-stream.ts'
+import type { PageInstruction } from './page-stream.ts'
 import type { CanonicalSource } from '../ir.ts'
 import type { Member } from './server.ts'
 import type { ProductionBinding, ProductionPlaybackState } from './production.ts'
@@ -12,15 +14,16 @@ export const AUTHORING_CLIENT_MAX_REQUESTS = 64
 export const AUTHORING_CLIENT_REQUEST_TIMEOUT_MS = 30000
 export const AUTHORING_CLIENT_ACK_MAX_BYTES = 32768
 export const AUTHORING_CLIENT_EVENT_MAX_BYTES = 8 << 10
-export const AUTHORING_CLIENT_ACTIONS = ['state.read', 'source.flush', 'preview.prepare', 'view.set', 'native-history.undo', 'native-history.redo', 'recording.start', 'recording.stop', 'recording.cancel', 'recording.discard', 'recording.save', 'recording.listen', 'recording.pause', 'comment-drafts.inspect', 'comment-drafts.read', 'comment-drafts.restore', 'comment-drafts.discard', 'body-drafts.inspect', 'body-drafts.read', 'body-drafts.restore', 'body-drafts.discard', 'body-drafts.retry', 'component-drafts.inspect', 'component-drafts.read', 'component-drafts.restore', 'component-drafts.discard', 'production-drafts.inspect', 'production-drafts.read', 'production-drafts.discard', 'playback.pause', 'position.step', 'playback.play', 'playback.seek', 'playback.rate'] as const
+export const AUTHORING_CLIENT_ACTIONS = ['pages.append', 'state.read', 'source.flush', 'preview.prepare', 'view.set', 'native-history.undo', 'native-history.redo', 'recording.start', 'recording.stop', 'recording.cancel', 'recording.discard', 'recording.save', 'recording.listen', 'recording.pause', 'comment-drafts.inspect', 'comment-drafts.read', 'comment-drafts.restore', 'comment-drafts.discard', 'body-drafts.inspect', 'body-drafts.read', 'body-drafts.restore', 'body-drafts.discard', 'body-drafts.retry', 'component-drafts.inspect', 'component-drafts.read', 'component-drafts.restore', 'component-drafts.discard', 'production-drafts.inspect', 'production-drafts.read', 'production-drafts.discard', 'playback.pause', 'position.step', 'playback.play', 'playback.seek', 'playback.rate'] as const
 export type AuthoringClientActionType = typeof AUTHORING_CLIENT_ACTIONS[number]
 export type AuthoringClientView = 'document' | 'reading' | 'presentation' | 'production'
 /** Browser-owned actions that may write the saved source of the same document. */
 export const authoringClientActionChangesSource = (type: AuthoringClientActionType): boolean => ['source.flush', 'native-history.undo', 'native-history.redo', 'recording.save', 'body-drafts.retry'].includes(type)
 /** Local backup operations retain lease/input checks without requiring a readable current source. */
 export const authoringClientActionUsesLocalDraft = (type: AuthoringClientActionType): boolean => ['body-drafts.inspect', 'body-drafts.read', 'body-drafts.restore', 'body-drafts.discard', 'production-drafts.inspect', 'production-drafts.read', 'comment-drafts.inspect', 'comment-drafts.read'].includes(type)
-export const authoringClientActionMutatesDraft = (type: AuthoringClientActionType): boolean => ['production-drafts.discard', 'comment-drafts.restore', 'comment-drafts.discard', 'component-drafts.restore', 'component-drafts.discard', 'body-drafts.restore', 'body-drafts.discard', 'body-drafts.retry'].includes(type)
+export const authoringClientActionMutatesDraft = (type: AuthoringClientActionType): boolean => ['pages.append', 'production-drafts.discard', 'comment-drafts.restore', 'comment-drafts.discard', 'component-drafts.restore', 'component-drafts.discard', 'body-drafts.restore', 'body-drafts.discard', 'body-drafts.retry'].includes(type)
 export type AuthoringClientAction =
+  | { type: 'pages.append', streamId: string, offset: number, operations: PageInstruction[], done: boolean }
   | { type: 'state.read' }
   | { type: 'source.flush' }
   | { type: 'preview.prepare' }
@@ -266,7 +269,11 @@ export const AUTHORING_CLIENT_SNAPSHOT_SCHEMA: Schema = object({
   actions: { type: 'array', items: { enum: [...AUTHORING_CLIENT_ACTIONS] }, maxItems: AUTHORING_CLIENT_ACTIONS.length, uniqueItems: true }, unsubmittedContent: { const: 'not-inspected' },
 }, ['revision', 'source', 'view', 'editing', 'interaction', 'actions', 'unsubmittedContent'])
 const action = (type: string, properties: Record<string, Schema> = {}): Schema => object({ type: { const: type }, ...properties })
+const pageStream = { streamId: id, offset: integer, operations: PAGE_INSTRUCTIONS, done: bool }
+export const PAGE_STREAM_INPUT_SCHEMA = object(pageStream)
 export const AUTHORING_CLIENT_ACTION_SCHEMA: Schema = { oneOf: [
+  { ...action('pages.append', pageStream),
+    description: 'Append an atomic batch to the open editor’s page draft. Begin with page at offset 0, keep streamId and count accepted operations. Set done on the last batch. Only the author can insert the draft.' },
   action('state.read'), action('source.flush'), action('preview.prepare'), action('playback.pause'), action('position.step', { sectionId: entity, stepId: entity }),
   action('view.set', { view: { enum: ['document', 'reading', 'presentation', 'production'] } }),
   ...['native-history.undo', 'native-history.redo', 'recording.start', 'recording.stop', 'recording.cancel', 'recording.save', 'recording.listen', 'recording.pause'].map(type => action(type)),

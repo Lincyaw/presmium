@@ -5,7 +5,7 @@ import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
 export type FigureSelection = { kind: 'node' | 'edge', id: string }
 export type ChangeFigure = (update: (figure: FigureParameters) => FigureParameters) => void
 
-export const shapeIcons = { rect: 'rectangle', ellipse: 'ellipse', diamond: 'diamond', trapezoid: 'polygon', text: 'text' } as const satisfies Record<FigureNode['type'], IconName>
+export const shapeIcons = { actor: 'people', rect: 'rectangle', ellipse: 'ellipse', diamond: 'diamond', trapezoid: 'polygon', text: 'text' } as const satisfies Record<FigureNode['type'], IconName>
 
 export function bound(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))

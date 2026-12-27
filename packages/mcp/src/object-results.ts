@@ -29,6 +29,7 @@ export function objectResult(operation: string, args: Args, result: unknown, doc
     case 'plan_authoring_action': return withPlan(operation === 'plan_authoring_action' ? 'authoring' : 'page', operation === 'plan_page_duplication' ? 'copy' : 'apply',
       { planId: result.planId, source: result.source, digest: result.digest })
     case 'plan_transcription_adoption': return result.planId ? withPlan('transcript', 'adopt', { planId: result.planId, source: result.source, candidate: result.candidate, draftRevision: result.draftRevision }) : result
+    case 'stream_pages':
     case 'editor_action':
     case 'get_authoring_client_request':
       return isRecord(result.request) ? { ...result, ref: { type: 'windowRequest', request: result.request } } : result

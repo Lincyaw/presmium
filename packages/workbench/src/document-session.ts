@@ -1,4 +1,4 @@
-import { documentCommentTargets, hasRole, isRecord, randomUUID, validateDocument } from '@lincyaw/kernel'
+import { documentCommentTargets, hasRole, isRecord, randomUUID, stepVisuals, validateDocument } from '@lincyaw/kernel'
 import type { CanonicalSource, ClientBodyDraftReference, DocumentAnswer, DocumentChangeAnswer, DocumentImageImportAnswer, DocumentIssue, Member, PresmiumDocument, DocumentDefaults, SettingOrigins } from '@lincyaw/kernel'
 import { WorkspaceServerError } from './workspace-client.ts'
 import type { WorkspaceClient } from './workspace-client.ts'
@@ -70,18 +70,7 @@ const sameSource = (a: CanonicalSource | undefined, b: CanonicalSource) => a?.do
 /** Non-body authoring changes keep native selection, comment drafts and body history. */
 function keepsEditorContent(before: PresmiumDocument, after: PresmiumDocument): boolean {
   const editing = ({ assets: _assets, production: _production, comments: _comments, definitions: _definitions, ...document }: PresmiumDocument) => {
-    const resolved = new Map<string, Map<string, { blockId: string, visible: boolean, state?: string }>>()
-    const visiting = new Set<string>()
-    const visuals = (id?: string): Map<string, { blockId: string, visible: boolean, state?: string }> => {
-      if (!id || !document.steps[id] || visiting.has(id)) return new Map()
-      const known = resolved.get(id)
-      if (known) return known
-      visiting.add(id)
-      const step = document.steps[id]!, result = new Map(visuals(step.inherits))
-      for (const { parameters: _parameters, ...visual } of step.visuals) result.set(visual.blockId, { ...result.get(visual.blockId), ...visual })
-      visiting.delete(id); resolved.set(id, result)
-      return result
-    }
+    const visuals = stepVisuals(document.steps)
     return { ...document,
     blocks: Object.fromEntries(Object.entries(document.blocks).map(([id, block]) => {
       if (block.type !== 'component') return [id, block]
@@ -482,9 +471,27 @@ export class DocumentSession {
     slot.baseContent = structuredClone(answer.content)
     slot.pendingHash = undefined
     slot.observedSource = this.#source(answer)
-    slot.state = { ...slot.state, content: structuredClone(checked.document), version: answer.version, fingerprint: answer.fingerprint,
+    const reset = slot.state.reset + (keepsEditorContent(slot.state.content!, checked.document) ? 0 : 1)
+    slot.state = { ...slot.state, reset, content: structuredClone(checked.document), version: answer.version, fingerprint: answer.fingerprint,
       dirty: slot.input !== input || slot.state.composing || serialize(content) !== serialize(answer.content), error: undefined, issues: answer.issues }
     return true
+  }
+
+  /** Structural inserts must not enter the autosave rebase loop if someone else added a page first. */
+  async insertPages(identity: string, source: CanonicalSource, replacement: PresmiumDocument): Promise<void> {
+    const directory = this.#active
+    if (directory === undefined || !sameSource(this.canonicalSource(), source)) throw new Error('page-context-changed')
+    const expected = serialize(replacement)
+    try {
+      await this.commitExternal({ identity, version: source.version },
+        (_before, signal) => this.#client.changeDocument(directory, { id: randomUUID(), baseDocumentVersion: source.version, replacement }, signal),
+        (before, answer, current) => serialize(before) === serialize(current) && serialize(answer.content) === expected ? answer.content : undefined)
+    } catch (error) {
+      // A lost acknowledgement can already have been reconciled by commitExternal's independent read.
+      const state = this.#slots.get(directory)?.state
+      if (this.#active !== directory || state?.identity !== identity || state.version === source.version || state.dirty || state.error
+        || state.composing || state.restored || serialize(state.content) !== expected) throw error
+    }
   }
 
   /** Reconcile an external source transaction without replacing later native input. */

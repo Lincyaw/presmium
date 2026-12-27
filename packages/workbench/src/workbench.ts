@@ -257,7 +257,7 @@ export class Workbench {
       scope: () => this.#documentScope, document: identity => this.getDocument(identity), flush: signal => this.flushPendingEdits(signal),
       pause: () => this.pausePlayback(), stopAuditions: () => this.stopAuditions(), stopPreviewOutputs: () => this.#playback.stopPreviewOutputs(),
       sourceCurrent: binding => this.#productionSourceCurrent(binding) })
-    this.editing = new DocumentEditing({ store, session: this.#documentSession, scope: () => this.#documentScope,
+    this.editing = new DocumentEditing({ store, readOnly: () => this.client.capabilities?.readOnly === true, session: this.#documentSession, scope: () => this.#documentScope,
       flush: signal => this.flushPendingEdits(signal), goToSection: section => this.goToSection(section),
       rememberStep: (directory, section, step) => { this.#selectedSteps.set(`${directory}\0${section}`, step) },
       canAskAnimation: () => this.#drafters.size > 0, askAnimation: place => this.draftAnimation(place) })
@@ -312,7 +312,7 @@ export class Workbench {
   /** Only counters enter passive client state; no new form payload is exposed to MCP. */
   authoringDraftRevision(): string {
     const source = this.#state.authoring
-    return JSON.stringify([this.#documentSession.bodyDraftRevision(), this.authoringCommentDraftRevision(), source?.identity && source.member?.id ? this.#componentPropertyDrafts.revision(source.identity, source.member.id) : 0, this.production.draftRevision, this.#clientControlRevision])
+    return JSON.stringify([this.#state.pageStreamRevision, this.#documentSession.bodyDraftRevision(), this.authoringCommentDraftRevision(), source?.identity && source.member?.id ? this.#componentPropertyDrafts.revision(source.identity, source.member.id) : 0, this.production.draftRevision, this.#clientControlRevision])
   }
   subscribeAuthoringDraftChanges(listener: () => void): () => void {
     const comments = this.#commentDrafts.subscribe(listener), properties = this.#componentPropertyDrafts.subscribe(listener)

@@ -1,7 +1,7 @@
 import { useContext, useEffect, useReducer, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { designLength } from '@lincyaw/design'
-import { FIGURE_SHAPES, randomUUID } from '@lincyaw/kernel'
+import { FIGURE_SHAPES, isRecord, randomUUID } from '@lincyaw/kernel'
 import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
 import { useContainerLayout } from '../container-layout.ts'
 import {
@@ -19,6 +19,17 @@ import { FigureInspector } from './FigureInspector.tsx'
 import { FigureNavigation } from './FigureNavigation.tsx'
 
 const zoomLevels = [50, 75, 100, 125, 150, 200, 300]
+
+// A saved figure can restrict its node types. Leave that contract and its custom fields intact.
+function availableShapes(schema: unknown) {
+  let field = schema
+  for (const key of ['properties', 'nodes', 'additionalProperties', 'properties', 'type', 'enum']) {
+    if (!isRecord(field)) return FIGURE_SHAPES
+    field = field[key]
+  }
+  const allowed = field
+  return Array.isArray(allowed) ? FIGURE_SHAPES.filter(type => allowed.includes(type)) : FIGURE_SHAPES
+}
 
 function firstNode(figure: FigureParameters): FigureSelection | undefined {
   const id = Object.keys(figure.nodes)[0]
@@ -69,6 +80,8 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   </PmModalLayer>
 
   const { current, revision, status } = session
+  const block = source?.content?.blocks[blockId]
+  const shapes = availableShapes(block?.type === 'component' ? source?.content?.definitions[block.definitionId]?.parameterSchema : undefined)
   const stale = status === 'changed' || status !== 'saving' && (revision.version !== source?.version || revision.fingerprint !== source.fingerprint)
   const disabled = stale || readOnly || closing || status === 'failure'
   const edit: ChangeFigure = update => { if (!disabled) session.edit(update) }
@@ -87,7 +100,7 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   }
   const add = (type: FigureNode['type'], original?: FigureNode) => {
     const id = randomUUID()
-    const item = original ?? { type, label: t.shapes[type], x: 480, y: 216, width: 176, height: type === 'text' ? 56 : 96 }
+    const item = original ?? { type, label: t.shapes[type], x: 480, y: 216, width: type === 'actor' ? 110 : 176, height: type === 'actor' ? 120 : type === 'text' ? 56 : 96 }
     edit(value => withNodeAdded(value, id, placeNode(value.nodes, item, Boolean(original))))
     setConnecting(false)
     setSelection({ kind: 'node', id })
@@ -182,7 +195,7 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
                 </PmPopover>}
                 {layout.roomy && <><PmToolbarButton asChild><PmIconButton icon="select" label={t.select} aria-pressed={!connecting} disabled={locked} onClick={() => setConnecting(false)} /></PmToolbarButton>
                   <span className="pm-ui-toolbar__separator" aria-hidden="true" /></>}
-                {FIGURE_SHAPES.map(type => <PmToolbarButton asChild key={type}>
+                {shapes.map(type => <PmToolbarButton asChild key={type}>
                   <PmIconButton icon={shapeIcons[type]} label={t.insert[type]} disabled={locked} onClick={() => add(type)} />
                 </PmToolbarButton>)}
                 {layout.roomy && <span className="pm-ui-toolbar__separator" aria-hidden="true" />}
@@ -227,7 +240,7 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
                   selectedRef.current?.focus({ preventScroll: true })
                 }
               }}>
-                {selected ? <FigureInspector key={current.id + ':' + selected.kind + ':' + selected.id} figure={figure} selection={selected} edit={edit} t={t} labelRef={labelRef} previewText={setText} />
+                {selected ? <FigureInspector shapes={shapes} key={current.id + ':' + selected.kind + ':' + selected.id} figure={figure} selection={selected} edit={edit} t={t} labelRef={labelRef} previewText={setText} />
                   : <PmEmpty icon="select" title={t.choose}>{t.selectHelp}</PmEmpty>}
               </fieldset>
             </div>

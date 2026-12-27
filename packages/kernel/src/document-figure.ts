@@ -1,12 +1,14 @@
 import { Validator } from '@cfworker/json-schema'
 import type { Schema } from '@cfworker/json-schema'
+import jsonPatch from 'fast-json-patch'
 import { DOCUMENT_COLOR_NAMES } from './document-colors.ts'
 import type { DocumentColorName } from './document-colors.ts'
-import type { Definition, JsonObject } from './contracts/document.ts'
+import { randomUUID } from './random-uuid.ts'
+import type { Definition, JsonObject, PresmiumDocument } from './contracts/document.ts'
 
 /** SVG user units, with (x, y) at the centre of the object. */
 export const FIGURE_SIZE = { width: 960, height: 432 } as const
-export const FIGURE_SHAPES = ['rect', 'ellipse', 'diamond', 'trapezoid', 'text'] as const
+export const FIGURE_SHAPES = ['rect', 'ellipse', 'diamond', 'trapezoid', 'text', 'actor'] as const
 export const FIGURE_BORDERS = ['solid', 'dashed', 'none'] as const
 export const FIGURE_FONT = { min: 8, max: 96, initial: 26 } as const
 export const FIGURE_MIN_SIZE = 24
@@ -25,27 +27,47 @@ export type FigureEdge = { from: string, to: string, color?: DocumentColorName, 
 export type FigurePicture = { nodes: Record<string, FigureNode>, edges: Record<string, FigureEdge> }
 export type FigureParameters = FigurePicture & { name: string, title: string }
 
-const id = { type: 'string', pattern: '^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$', not: { enum: ['constructor', 'prototype'] } }
+export const FIGURE_ID = { type: 'string', pattern: '^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$', not: { enum: ['constructor', 'prototype'] } } satisfies Schema
 const color = { enum: [...DOCUMENT_COLOR_NAMES] }
-const range = (minimum: number, maximum: number) => ({ type: 'number', minimum, maximum })
-const objects = (required: string[], properties: JsonObject) => ({
-  type: 'object', propertyNames: id, additionalProperties: { type: 'object', required, properties, additionalProperties: false },
-})
+const range = (minimum: number, maximum: number) => ({ type: 'number' as const, minimum, maximum })
+export const FIGURE_NODES = {
+  type: 'object', propertyNames: FIGURE_ID, additionalProperties: {
+    type: 'object', required: ['type', 'x', 'y', 'width', 'height', 'label'], additionalProperties: false,
+    properties: {
+      type: { enum: [...FIGURE_SHAPES] }, x: range(0, FIGURE_SIZE.width), y: range(0, FIGURE_SIZE.height),
+      width: range(FIGURE_MIN_SIZE, FIGURE_SIZE.width), height: range(FIGURE_MIN_SIZE, FIGURE_SIZE.height),
+      label: { type: 'string' }, fontSize: range(FIGURE_FONT.min, FIGURE_FONT.max), color, border: { enum: [...FIGURE_BORDERS] },
+    },
+  },
+} satisfies Schema
+export const FIGURE_EDGES = {
+  type: 'object', propertyNames: FIGURE_ID, additionalProperties: {
+    type: 'object', required: ['from', 'to'], additionalProperties: false,
+    properties: { from: FIGURE_ID, to: FIGURE_ID, color, dashed: { type: 'boolean' }, arrow: { type: 'boolean' } },
+  },
+} satisfies Schema
 const schema: JsonObject = {
   type: 'object', required: ['name', 'title'],
   properties: {
     name: { type: 'string', minLength: 1 }, title: { type: 'string' },
-    nodes: objects(['type', 'x', 'y', 'width', 'height', 'label'], {
-      type: { enum: [...FIGURE_SHAPES] }, x: range(0, FIGURE_SIZE.width), y: range(0, FIGURE_SIZE.height),
-      width: range(FIGURE_MIN_SIZE, FIGURE_SIZE.width), height: range(FIGURE_MIN_SIZE, FIGURE_SIZE.height),
-      label: { type: 'string' }, fontSize: range(FIGURE_FONT.min, FIGURE_FONT.max), color, border: { enum: [...FIGURE_BORDERS] },
-    }),
-    edges: objects(['from', 'to'], { from: id, to: id, color, dashed: { type: 'boolean' }, arrow: { type: 'boolean' } }),
+    nodes: FIGURE_NODES, edges: FIGURE_EDGES,
   },
 }
 
 export function figureDefinition(id: string): Definition {
   return { id, kind: 'figure', schemaVersion: 1, implementation: { type: 'plugin', plugin: 'presmium.figure', name: 'PmFigure' }, parameterSchema: structuredClone(schema), states: [] }
+}
+
+// Match the complete built-in contract. A saved definition may predate a shape or include custom data.
+export function ensureFigureDefinition(document: Pick<PresmiumDocument, 'definitions'>, source?: Pick<PresmiumDocument, 'definitions'>): Definition {
+  const definition = figureDefinition(randomUUID())
+  for (const table of [document.definitions, source?.definitions]) {
+    const match = table && Object.values(table).find(value =>
+      isFigureDefinition(value) && !jsonPatch.compare({ ...definition, id: value.id }, value).length)
+    if (match) return match
+  }
+  document.definitions[definition.id] = definition
+  return definition
 }
 
 export function isFigureDefinition(value: Definition | undefined): boolean {
