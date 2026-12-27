@@ -10,6 +10,7 @@ export { DOCUMENT_COLOR_NAMES, documentColorToken, documentColorValue } from './
 export type { DocumentColorKind, DocumentColorName } from './document-colors.ts'
 export * from './document-figure.ts'
 export * from './page-stream.ts'
+export * from './paper.ts'
 export { figureDrawing, figureLine, figureFrame } from './figure-drawing.ts'
 export type { FigureElement } from './figure-drawing.ts'
 export { applyDocumentCommentAction, degradeDocumentCommentAnchor, isDocumentTextLink, documentCommentTargets, validateDocumentCommentAnchor, DocumentCommentError } from './document-comments.ts'

@@ -3,12 +3,13 @@ import type { ComponentBlock, Definition, DocumentBlock, DocumentDefaults, JsonO
 import { PAGE_INSTRUCTIONS, PAGE_TRANSITION_MS } from './contracts/page-stream.ts'
 import type { DocumentParameterChange } from './contracts/authoring-actions.ts'
 import type { PageInstruction } from './contracts/page-stream.ts'
+import { MOTION_PACKAGE, paperDefinition, paperName, paperScene } from './paper.ts'
 import { componentBinding } from './renderer-components.ts'
 import { resolveBlockStep, stepVisuals } from './steps.ts'
 import { componentSchemas, effectiveComponentParameters, guardParameterMutation, parameterOverrides, patchParameters } from './document-components.ts'
 import { ensureFigureDefinition, isFigureDefinition } from './document-figure.ts'
 import type { FigurePicture } from './document-figure.ts'
-import { DOCUMENT_PAGE_DEFAULT_TIMING, documentIds } from './document-pages.ts'
+import { DOCUMENT_PAGE_DEFAULT_TIMING, documentIds, documentPageDefaults } from './document-pages.ts'
 import { documentBlockSection } from './document-places.ts'
 import { validateDocument } from './document.ts'
 import { randomUUID } from './random-uuid.ts'
@@ -39,7 +40,17 @@ function validateStream(document: PresmiumDocument) {
 type ComponentUpdate = Extract<PageInstruction, { op: 'component.update' }>
 
 function definitionOf(document: PresmiumDocument, id: string): Definition {
-  if (Object.hasOwn(document.definitions, id)) return document.definitions[id]!
+  const name = paperName(id)
+  if (Object.hasOwn(document.definitions, id)) {
+    const existing = document.definitions[id]!
+    if (name && paperScene(existing) !== id) throw new Error('page-id-collision')
+    return existing
+  }
+  if (name) {
+    const plugins = document.metadata.plugins ?? []
+    if (!plugins.includes(MOTION_PACKAGE)) document.metadata = { ...document.metadata, plugins: [...plugins, MOTION_PACKAGE] }
+    return document.definitions[id] = paperDefinition(name)
+  }
   if (id === 'presmium.figure') return ensureFigureDefinition(document)
   throw new Error('stream-definition-missing')
 }
@@ -66,7 +77,10 @@ function instantiate(document: PresmiumDocument, instruction: Extract<PageInstru
     visual = fromStepId ? effectiveComponentParameters(document, fromBlockId, fromStepId).visual : undefined
     baseline = structuredClone(resolveBlockStep(original, definition, visual, 0).parameters)
   }
-  const state = instruction.state === undefined ? visual?.state : instruction.state ?? undefined
+  // With no requested reveal, deliver the complete picture in a single click.
+  const state = instruction.state === undefined
+    ? visual?.state ?? (paperScene(definition) ? definition.states.at(-1)?.id : undefined)
+    : instruction.state ?? undefined
   const parameters = { ...baseline, ...instruction.parameters }
   checkComponentInput(definition, state, parameters)
   guardParameterMutation(baseline, parameters, fromBlockId ? componentSchemas(definition, visual) : [],
@@ -231,10 +245,23 @@ function addBlock(document: PresmiumDocument, page: Section, step: Step,
     case 'image': add({ id, type: 'image', assetId: instruction.assetId, alt: instruction.alt }); break
     case 'component': {
       const { block, state } = instantiate(document, instruction)
+      if (!page.children.length && page.layout.type === 'stack' && paperScene(document.definitions[block.definitionId]!)) {
+        page.layout = { ...page.layout, renderers: { ...page.layout.renderers, slides: { layout: 'full' } } }
+      }
       add(block, state ? { state } : undefined)
       break
     }
   }
+}
+
+/** Replace only the original, untouched empty page. Preserve a renamed page, notes, timing and comments. */
+function emptyStarter(doc: PresmiumDocument): boolean {
+  if (doc.sectionOrder.length !== 1 || doc.sectionOrder[0] !== 'intro' || doc.comments && Object.keys(doc.comments).length) return false
+  const page = documentPageDefaults({ sectionId: 'intro', stepId: 'intro-step', blockId: 'intro-body', nodeId: 'intro-paragraph' }, doc.metadata.title)
+  return JSON.stringify(doc.sections) === JSON.stringify({ intro: page.section })
+    && JSON.stringify(doc.blocks) === JSON.stringify({ 'intro-body': page.block })
+    && JSON.stringify(doc.steps) === JSON.stringify({ 'intro-step': page.step })
+    && JSON.stringify(doc.production) === JSON.stringify({ defaults: {}, stepOverrides: { 'intro-step': page.timing }, mediaClips: [] })
 }
 
 /** Apply one atomic batch to the latest editor snapshot. The caller owns the stream's page IDs in creation order. */
@@ -245,7 +272,14 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
   const document = { ...source, sectionOrder: [...source.sectionOrder], sections: { ...source.sections }, steps: { ...source.steps },
     blocks: { ...source.blocks }, definitions: { ...source.definitions }, narrations: { ...source.narrations },
     production: { ...source.production, stepOverrides: { ...source.production.stepOverrides } } }
-  const used = documentIds(source)
+  if (!pages.size && (input as PageInstruction[])[0]?.op === 'page' && emptyStarter(source)) {
+    document.sectionOrder = []
+    document.sections = {}
+    document.blocks = {}
+    document.steps = {}
+    document.production.stepOverrides = {}
+  }
+  const used = documentIds(document)
   const last = sectionIds.at(-1)
   let page = last === undefined ? undefined : document.sections[last]
   if (page) {

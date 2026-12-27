@@ -5,10 +5,11 @@ import validStructure, { schema as compiledSchema } from './document-validator.t
 import { isRecord } from './errors.ts'
 import { captionSourceFingerprint, captionTimingProblem, stepCaptionText } from './document-caption-timings.ts'
 import { validateDocumentParameters } from './parameters.ts'
+import { PAPER_PREFIX, PAPER_TEMPLATES, paperName, paperScene, validPaperParameters } from './paper.ts'
 import { isFigureDefinition, readDocumentFigure } from './document-figure.ts'
 import { DOCUMENT_SCHEMA_VERSION, isDocumentPlaceAnchor } from './contracts/document.ts'
 import { documentBlockSection } from './document-places.ts'
-import type { DocumentIssue, DocumentValidation, InlineNode, RichTextNode, PresmiumDocument } from './contracts/document.ts'
+import type { Definition, JsonObject, DocumentIssue, DocumentValidation, InlineNode, RichTextNode, PresmiumDocument } from './contracts/document.ts'
 
 export { DOCUMENT_JSON_SCHEMA } from './document-schema.ts'
 export { DOCUMENT_ENTRY, DOCUMENT_SCHEMA_VERSION } from './contracts/document.ts'
@@ -140,6 +141,12 @@ export function validateDocument(value: unknown): DocumentValidation {
     const result = validateDocumentParameters(value, parameters)
     for (const error of result.issues) issue(path + error.path, result.available ? 'parameters.schema' : 'parameters.schema-unavailable', error.message)
   }
+  const componentParameters = (definition: Definition, parameters: JsonObject, path: string) => {
+    schema(definition.parameterSchema, parameters, path)
+    const scene = paperScene(definition)
+    if (scene && !validPaperParameters(paperName(scene)!, parameters)) issue(path, 'parameters.paper', 'Check the paper component fields, data dimensions and selected indices.')
+    if (isFigureDefinition(definition) && !readDocumentFigure(parameters)) issue(path, 'figure.invalid', 'Check figure geometry and make sure each edge connects two different existing objects.')
+  }
   for (const [id, block] of Object.entries(doc.blocks)) {
     const path = at('/blocks', id)
     if (block.type === 'text') {
@@ -151,8 +158,7 @@ export function validateDocument(value: unknown): DocumentValidation {
     } else if (block.type === 'component') {
       if (reference(doc.definitions, block.definitionId, `${path}/definitionId`, 'definition')) {
         const definition = doc.definitions[block.definitionId]!
-        schema(definition.parameterSchema, block.parameters, `${path}/parameters`)
-        if (isFigureDefinition(definition) && !readDocumentFigure(block.parameters)) issue(`${path}/parameters`, 'figure.invalid', 'Check figure geometry and make sure each edge connects two different existing objects.')
+        componentParameters(definition, block.parameters, `${path}/parameters`)
       }
     } else if (block.type === 'code') {
       if (block.highlight && block.origin?.highlightRegions) issue(`${path}/highlight`, 'code.highlight-owner', 'Choose authored line numbers or tracked source regions, not both.')
@@ -197,6 +203,22 @@ export function validateDocument(value: unknown): DocumentValidation {
     else if (block.type === 'image' && block.caption) inlines(block.caption, `${at('/blocks', id)}/caption`)
   }
   for (const [id, definition] of Object.entries(doc.definitions)) {
+    const scene = paperScene(definition)
+    const binding = definition.data?.template
+    if (id.startsWith(PAPER_PREFIX) && scene !== id
+      || typeof binding === 'string' && binding.startsWith(PAPER_PREFIX) && !scene) {
+      issue(at('/definitions', id), 'definition.invalid', 'Bind the paper template to its registered Presmium motion scene.')
+    }
+    if (scene) {
+      const template = PAPER_TEMPLATES[paperName(scene)!]!
+      const durations = definition.data?.durations
+      if (!Array.isArray(durations) || durations.length !== template.states.length
+        || durations.some(value => typeof value !== 'number' || value < 0 || value > 500)
+        || definition.states.length !== template.states.length
+        || template.states.some((state, index) => definition.states[index]?.id !== state.id)) {
+        issue(at('/definitions', id), 'state.invalid', 'The paper scene needs its declared states in order and one duration per state.')
+      }
+    }
     const states = new Set<string>()
     for (const [index, state] of definition.states.entries()) {
       if (states.has(state.id)) issue(at('/definitions', id) + `/states/${index}/id`, 'state.duplicate', 'Definition state IDs must be unique within the definition.')
@@ -228,8 +250,7 @@ export function validateDocument(value: unknown): DocumentValidation {
         const definition = doc.definitions[block.definitionId]
         if (definition) {
           const parameters = { ...block.parameters, ...actual.parameters }
-          if (actual.parameters) schema(definition.parameterSchema, parameters, `${location}/parameters`)
-          if (isFigureDefinition(definition) && !readDocumentFigure(parameters)) issue(`${location}/parameters`, 'figure.invalid', 'Check figure geometry and make sure each edge connects two different existing objects.')
+          if (actual.parameters) componentParameters(definition, parameters, `${location}/parameters`)
           const state = actual.state === undefined ? undefined : definition.states.find(state => state.id === actual.state)
           if (actual.state !== undefined && !state) issue(`${location}/state`, 'state.missing', 'The component definition does not declare this state.')
           if (state?.parameterSchema) schema(state.parameterSchema, parameters, `${location}/parameters`)

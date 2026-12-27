@@ -1,3 +1,4 @@
+import { scores } from '@lincyaw/addon-motion/paper/outcomes'
 import { at, gold, ink, mark, mid, muted, path, txt } from './paper.ts'
 
 // The same nine tests and their weights drive all three readings of this repair.
@@ -18,12 +19,8 @@ export function requirement(i:number, x:number, y:number) {
   return at(x,y,icon)
 }
 
-export const count = (key:'a'|'b') => suite.reduce((n,r)=>n+(r[key]?r.count:0),0)
-export const reward = (key:'a'|'b') => suite.reduce((n,r)=>n+(r[key]?r.weight:0),0)
-
-export const testCount = suite.reduce((n,r)=>n+r.count,0)
+export const { count, reward, total: testCount, fraction } = scores(suite)
 export const binary = (key:'a'|'b') => Number(count(key)===testCount)
-export const fraction = (key:'a'|'b') => count(key)+' / '+testCount
 
 // Keep the rows, icons and outcomes identical when the task changes from
 // verifying both patches to diagnosing a failure of the scoring rule.

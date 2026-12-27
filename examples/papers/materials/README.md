@@ -37,7 +37,7 @@ On the challenge slide, focus one part of the example at a time and pair it with
 
 Use an occasional inline prefix when a reader needs help recognizing a transition. CodeLift moves from a pandas example to “Motivation: training needs a reward for partial progress”. The next two pages introduce Challenges and Methodology. These consecutive cues mark distinct turns in the argument. Leave most titles plain.
 
-In [the shared header](../kit/paper-header.ts), pass `sectionCue: 'Motivation'` and `title: 'training needs a reward for partial progress'`. The cue stays fixed while the title changes. Check the title on one line alongside the venue. Remove the cue if the heading already makes the change clear.
+In [the shared header](../../../packages/addon-motion/src/client/paper/paper-header.ts), pass `sectionCue: 'Motivation'` and `title: 'training needs a reward for partial progress'`. The cue stays fixed while the title changes. Check the title on one line alongside the venue. Remove the cue if the heading already makes the change clear.
 
 ## Decide what each click should reveal
 
@@ -69,23 +69,25 @@ Slide 11 shows all four steps on one canvas. From the opening gallery, advance o
 
 ## Link the chart to its source
 
-[Slide 8](scenes/research.ts) uses the same measurements in four views. First select the 18-layer row, then the 34-layer row. The [ECharts bars](../kit/templates/echarts.ts) use one zero-based scale. The third stop plots the four measurements. The next click connects the dots in each model column with D3 while the axes hold still. Finally, compare each row using the distance between [paired dots](../kit/templates/dumbbell.ts). A longer line between the two dots indicates a larger difference.
+[Slide 8](scenes/research.ts) uses the same measurements in four views. First select the 18-layer row, then the 34-layer row. The [ECharts bars](../../../packages/addon-motion/src/client/paper/templates/echarts.ts) use one zero-based scale. The third stop plots the four measurements. The next click connects the dots in each model column with D3 while the axes hold still. Finally, compare each row using the distance between [paired dots](../../../packages/addon-motion/src/client/paper/templates/dumbbell.ts). A longer line between the two dots indicates a larger difference.
 
 [Slide 9](scenes/chart-choice.ts) follows an illustrative image classifier. Use a line for equally spaced training checkpoints and a radar chart for conditions on the same scale. The heatmap and Sankey diagram reuse one confusion matrix. Read across the Fox row to find 10 errors in 50 fox images. Follow the blue ribbon into Dog to find those same 10 images among 58 dog predictions.
 
 [Slide 12](scenes/point-views.ts) uses three illustrative point groups. D3 projects their coordinates onto XY and XZ. Three.js then rotates an orthographic camera around the same 96 points. The highlighted cells show why two centers coincide in one projection and differ by four units in depth.
 
-Use [focusFrame](../kit/focus.ts) behind SVG content. Pass two rectangles in the same coordinate system and animate the parent’s `--progress` from 0 to 1. [highlight](../kit/templates/highlight.ts) uses this outline for a process. [table](../kit/templates/table.ts) uses it for rows. Each updates its explanation on the same click.
+Use [focusFrame](../../../packages/addon-motion/src/client/paper/focus.ts) behind SVG content. Pass two rectangles in the same coordinate system and animate the parent’s `--progress` from 0 to 1. [highlight](../../../packages/addon-motion/src/client/paper/templates/highlight.ts) uses this outline for a process. [table](../../../packages/addon-motion/src/client/paper/templates/table.ts) uses it for rows. Each updates its explanation on the same click.
 
-The 34 copyable templates are stored as component definitions with JSON Schema examples in [index.pmd](index.pmd). The command below lists them without adding a catalogue to the presentation.
+Studio and the `material` command share a [template catalogue](../../../packages/kernel/src/paper.ts). Each template provides a parameter schema, editable example values and ordered states. A document stores the definitions it uses. The [tutorial](index.pmd) keeps its own worked examples.
 
 ## Reuse the ECharts, D3 and Three.js examples
 
-For `echarts-line` and `echarts-radar`, supply one percentage per label. For `echarts-heatmap` and `echarts-sankey`, use the same class order on both axes and set `counts[i][j]` to the number of items from class i predicted as class j. Each view highlights the largest off-diagonal count. Ties follow row order, then column order.
+For `echarts-line` and `echarts-radar`, supply one nonnegative value per label. Both default to accuracy in percent. To compare latency, for instance, set `metric` to `Latency` and `unit` to `ms`. If you set `max`, choose a positive number at least as large as every observation.
 
-[The D3 template](../kit/templates/d3.ts) starts with two points, draws both series at the same pace, then moves the table highlight to the last row. Replace the rows, series names, unit and precision. For percentages the changes are expressed in percentage points.
+For `echarts-heatmap` and `echarts-sankey`, use the same class order on both axes and set `counts[i][j]` to the number of items from class i predicted as class j. Each view highlights the largest off-diagonal count. Ties follow row order, then column order.
 
-[The Three.js template](../kit/templates/three.ts) shares slide 12’s renderer. Replace the centers of groups A, B and C to test a new projection. Try matching X and Y for A and B while varying Z. The camera and the depth measurement follow the data. Where WebGL is unavailable, SVG marks follow the same Three.js camera.
+[The D3 template](../../../packages/addon-motion/src/client/paper/templates/d3.ts) starts with two points, draws both series at the same pace, then moves the table highlight to the last row. Replace the rows, series names, unit and precision. For percentages the changes are expressed in percentage points.
+
+[The Three.js template](../../../packages/addon-motion/src/client/paper/templates/three.ts) shares slide 12’s renderer. Replace the centers of groups A, B and C to test a new projection. Try matching X and Y for A and B while varying Z. The camera and the depth measurement follow the data. Where WebGL is unavailable, SVG marks follow the same Three.js camera.
 
 ## Use a template
 
@@ -96,6 +98,7 @@ pnpm material
 pnpm --silent material pipeline
 pnpm --silent material pipeline --schema
 pnpm material --new talk pipeline
+pnpm material --new study cover problem method evidence conclusion
 pnpm material --new results highlight table echarts dumbbell
 pnpm material --new charts d3 three
 pnpm material --new classifier echarts-line echarts-radar echarts-heatmap echarts-sankey
@@ -106,20 +109,42 @@ pnpm exec presmium dev papers/talk
 
 The first command lists names and states. The next two print copyable JSON for an instance and its parameter schema. Each command with `--new` creates a **new** document under `papers/`. Repeating a name creates independent instances. The command never overwrites an existing directory or copies tutorial narration. The new document targets web and slides. Add your own narration and production settings for video.
 
-For the exercise, change the second node’s label from `Evidence` to `Results` in `papers/talk/index.pmd`. Update its accessible description and text fallback. Advance once and check that Question stays fixed while Results and Answer appear together.
+For the exercise, change the second node’s label from `Evidence` to `Results` in `papers/talk/index.pmd`. Update its accessible description in `alt`. Advance once and check that Question stays fixed while Results and Answer appear together.
 
-Edit the instance parameters in Studio or in the new document’s `index.pmd`. Replace the title, sample values, page title, accessible `alt`, and the definition’s text fallback. Keep numerical units explicit. Check the example against the measurements. Keep source lines, footnotes, section numbers and editorial labels off the slides. Explain essential conditions in the main text or narration.
+Edit the instance parameters in Studio or in the new document’s `index.pmd`. Replace the example values and page title. Update the accessible `alt` to describe the new content. Keep numerical units explicit. Check the example against the measurements. Keep source lines, footnotes, section numbers and editorial labels off the slides. Explain essential conditions in the main text or narration.
 
-For an existing paper, reuse a component definition already present or copy the matching definition from the guide’s definitions. Add a component block with its own ID and parameters, then show it in the desired steps using the definition’s state IDs. Use a forwarding file in the paper’s `scenes/` directory, for example `scenes/benchmark.ts`.
+To add a page to an existing paper in Studio, ask the assistant to use a template by name. For example, ask it to compare two success rates, 64% and 76%, using `benchmark`, with a separate click for the second bar. The assistant can send these operations to the open document.
 
-```ts
-export { default } from '../../../kit/templates/benchmark.ts'
+```json
+[
+  { "op": "page", "id": "results", "title": "Success rate" },
+  {
+    "op": "component", "id": "scores", "definitionId": "presmium.paper.benchmark", "state": "baseline",
+    "parameters": {
+      "title": "Success rose by 12 percentage points",
+      "alt": "Success rose from 64% to 76%.",
+      "rows": [{ "label": "Baseline", "value": 64 }, { "label": "New method", "value": 76 }],
+      "unit": "%", "deltaUnit": "pp", "decimals": 0, "max": 100
+    }
+  },
+  { "op": "step", "id": "compare", "title": "Compare", "states": { "scores": "comparison" } }
+]
 ```
+
+A streamed component uses its final state when you omit `state` on a new instance. The CLI creates a step for each declared state. Both resolve the same built-in definition, so a generated paper needs only its `index.pmd`.
 
 ## Choose a scene
 
 | Purpose | Template | Input |
 | --- | --- | --- |
+| Paper cover | `cover` | Full title, authors, affiliations and an optional visual motif |
+| Problem | `problem` | Input, task, success criterion and open question |
+| Method | `method` | Three stages with a label and a detail each |
+| Evidence | `evidence` | Metric and two comparable measurements, with an optional condition and shared scale |
+| Grouped outcomes | `outcomes` | Two candidates and 2–5 groups. Each passed group contributes its count to the raw score and its weight once to the weighted score. |
+| Acceptance decisions | `gate` | 2–4 cases and their decisions, plus two rates for the same population |
+| Sensitivity | `sensitivity` | 2–4 before-and-after pairs, a shared metric, and optional units for the values and changes |
+| Closing overview | `conclusion` | Problem, approach, result and outlook, optionally with the two measurements |
 | Title | `hero` | Short title with an optional line break, icon, 2–4 keywords |
 | Contributions | `contributions` | 2–4 items with an icon, label and concrete result |
 | Headline | `statement` | One question or finding |
@@ -130,8 +155,8 @@ export { default } from '../../../kit/templates/benchmark.ts'
 | Move focus | `highlight` | 3–4 labels, two zero-based indices, before and after explanations |
 | Inspect a table | `table` | 2–4 columns and 2–4 rows of short strings, two row indices and two explanations |
 | ECharts bars | `echarts` | 2–4 nonnegative values, labels, unit, decimal places and optional maximum |
-| ECharts line | `echarts-line` | 4–6 equally spaced epoch labels and integer accuracy percentages |
-| ECharts radar | `echarts-radar` | 4–6 test conditions and integer accuracy percentages on one scale |
+| ECharts line | `echarts-line` | 4–6 ordered labels and nonnegative values |
+| ECharts radar | `echarts-radar` | 4–6 labels and nonnegative values on one scale |
 | ECharts heatmap | `echarts-heatmap` | 2–4 class labels and a square matrix of counts from 0 to 999 |
 | ECharts Sankey | `echarts-sankey` | The same matrix, read from actual to predicted class |
 | D3 line chart | `d3` | 2–4 ordered, equally spaced categories with two measurements each, series names, unit and decimals |
@@ -142,7 +167,7 @@ export { default } from '../../../kit/templates/benchmark.ts'
 | Timeline | `timeline` | 3–5 equally spaced milestones |
 | Equation | `formula` | 2–4 text symbols with operators and labels, including Unicode subscripts |
 | Code change | `diff` | One changed line plus a line above and below |
-| Figure detail | `figure` | A rectangular region in image fractions |
+| Figure detail | `figure` | A rectangular region and an optional graph in normalized coordinates |
 | Percentage | `ratio` | Whole-number percentage and complementary labels. Omit `frame` for a 100-cell grid. Supply a heading, side margin and slot count in `frame` for a slide layout with 65–89% main content. |
 | Composition | `composition` | 2–5 mutually exclusive groups with positive counts |
 | Filtering | `funnel` | 3–5 nonincreasing counts, starting with the full pool |
@@ -155,25 +180,29 @@ export { default } from '../../../kit/templates/benchmark.ts'
 | References | `citation` | Authors, venue and up to three short resource addresses |
 | Motion | `motion` | Two endpoints, a numeric value and a short unit |
 
+For `benchmark` and `echarts`, an explicit `max` must cover every bar. For `evidence` and `conclusion`, use `maximum` for the same purpose.
+
 For `benchmark` and `ablation`, the signed difference is measured in the original scale. Use `unit: "%"` and `deltaUnit: "pp"` for percentage points. The templates do not infer a relative percentage change.
 
-### Use a local image
+### Focus on a graph or image
 
-Replace the forwarding file for `figure` with a call to the factory. Import the image so both web and slides resolve it. Supply the width divided by the height. The default synthetic network is only a specimen.
+The built-in `figure` shows a sample network. To draw your own network, set `graph.nodes` to 2–16 points with `x`, `y` and an optional short `label`. Supply up to 32 edges in `graph.edges`. Each edge connects two distinct zero-based node indices using `from` and `to`. Use the same 0–1 coordinates for the points and camera. The region starts at `region.x`, `region.y` and extends by `region.w`, `region.h`. Keep the entire region inside the unit square.
+
+For an imported image, create a custom file scene such as `scenes/detail.ts` in the paper. Supply the image width divided by its height.
 
 ```ts
 import crop from '../figures/result.png'
-import { figure } from '../../../kit/templates/figure.ts'
+import { figure } from '@lincyaw/addon-motion/paper/templates/figure'
 
 export default figure(crop, 1600 / 900)
 ```
 
-Use `region.x` and `region.y` for the upper left corner and `region.w` and `region.h` for the size. Keep the entire region inside the unit square.
+Give the scene its own definition ID and a file implementation with path `scenes/detail.ts`. Use the same `overview` and `detail` states and region parameters as `figure`. Keep image imports in the scene code.
 
 ## Compose a scene
 
-[Frame](../kit/frame.ts) defines the type scale and clock. Headings use Hanken Grotesk, labels use IBM Plex Sans, code uses IBM Plex Mono, and quotations use Source Serif 4. Short labels keep numbers and units together. Keep the example and its explanation in the upper 88% of the frame. Leave a 2% gap above the bottom 10% reserved for live captions.
+[Frame](../../../packages/addon-motion/src/client/paper/frame.ts) defines the type scale and clock. Headings use Hanken Grotesk, labels use IBM Plex Sans, code uses IBM Plex Mono, and quotations use Source Serif 4. Short labels keep numbers and units together. Keep the example and its explanation in the upper 88% of the frame. Leave a 2% gap above the bottom 10% reserved for live captions.
 
-[Icons](../kit/icons.ts) provides 36 named glyphs. [Atoms](../kit/atoms.ts) provides `chip`, `definitionChip`, `stat` and the timeline operations. [Parts](../kit/parts.ts) adds `node`, `link`, `mark`, `meter` and `delta`. Include `PART_CSS` once when using these in a custom frame. The [two-step stage](../kit/templates/stage.ts) includes it automatically.
+[Icons](../../../packages/addon-motion/src/client/paper/icons.ts) provides 36 named glyphs. [Atoms](../../../packages/addon-motion/src/client/paper/atoms.ts) provides `chip`, `definitionChip`, `stat` and the timeline operations. [Parts](../../../packages/addon-motion/src/client/paper/parts.ts) adds `node`, `link`, `mark`, `meter` and `delta`. Include `PART_CSS` once when using these in a custom frame. The [two-step stage](../../../packages/addon-motion/src/client/paper/templates/stage.ts) includes it automatically.
 
-Establish the input, then change one relationship while keeping a visible anchor. In a two-state template, call `beat(0, selector, from)` and `beat(1, selector, from)` once each. Each call starts at the click and lasts at most 500 ms. Use one shared progress value for a coordinated move or crossfade. Avoid delays, stagger and automatic sequences. Check both directions and the midpoint. [Pipeline](../kit/templates/pipeline.ts) shows how to combine nodes, links, and timing in a single template.
+Establish the input, then change one relationship while keeping a visible anchor. In a two-state template, call `beat(0, selector, from)` and `beat(1, selector, from)` once each. Each call starts at the click and lasts at most 500 ms. Use one shared progress value for a coordinated move or crossfade. Avoid delays, stagger and automatic sequences. Check both directions and the midpoint. [Pipeline](../../../packages/addon-motion/src/client/paper/templates/pipeline.ts) shows how to combine nodes, links, and timing in a single template.

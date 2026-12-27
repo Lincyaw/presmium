@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
-import { ANCHOR_LOCK_PATH, AnchorLock, DEFAULT_LANG, IR_VERSION, PROCESS_SANDBOX, createAnchorResolverRegistry, docBlocks, environmentExecutor, errorMessage, failedRun, fnv1a64, isRecord, productionAssetIds, validateDocument } from '@lincyaw/kernel'
+import { MOTION_PACKAGE, PAPER_TEMPLATES, paperDefinition, ANCHOR_LOCK_PATH, AnchorLock, DEFAULT_LANG, IR_VERSION, PROCESS_SANDBOX, createAnchorResolverRegistry, docBlocks, environmentExecutor, errorMessage, failedRun, fnv1a64, isRecord, productionAssetIds, validateDocument } from '@lincyaw/kernel'
 import { operatorSpeechSecrets, productionAssetFile } from '@lincyaw/kernel/node'
 import type { AnchorResolverRegistry, CanonicalSource, CodeNode, EnvironmentContext, EnvironmentProvider, EnvironmentSpec, ExecuteConfig, Executor, Finding, IRDocument, IRPass, IRSection, NodeServiceContext, PassContext, RunContext, RunRequest, RunResult, ServiceToken, SourceCapabilities, SourceReader, PresmiumDocument, DocumentId } from '@lincyaw/kernel'
 import { audienceDocument, emptyReferences, filterForAudience, scanOutputs, withheld } from './audience.ts'
@@ -21,7 +21,7 @@ import { pluginLogger } from './logging.ts'
 import { NodeServices } from './node-services.ts'
 import { componentTemplate, lowerDocument } from './document-lowering.ts'
 import { DECK_ENTRY, resolveEntry } from './paths.ts'
-import { currentPluginName, DECK_PLUGIN, directoryComponents, isRetiredPlugin, listedPlugins, loadOperatorPlugins, loadPlugins, pluginId } from './plugins.ts'
+import { bundledDir, currentPluginName, DECK_PLUGIN, directoryComponents, isRetiredPlugin, listedPlugins, loadOperatorPlugins, loadPlugins, pluginId } from './plugins.ts'
 import type { LoadedPlugin, PluginProblem, PluginSources } from './plugins.ts'
 import { resolveReferences } from './references.ts'
 import { applyTranslations, translationFields } from './translations.ts'
@@ -230,7 +230,10 @@ export class Compiler {
       productionAssets: Object.fromEntries(productionAssetIds(run.document.production, run.document.sectionOrder.map(id => ({ id, stepIds: run.document.sections[id]!.stepOrder }))).map(id => [id, structuredClone(run.document.assets[id]!)])),
     }
     if (this.options.execution?.env === 'serve' && !this.options.audience) {
-      doc.componentTemplates = Object.fromEntries(Object.values(run.document.definitions).flatMap(definition => {
+      // A first batch can arrive before any paper scene has been saved in this document.
+      const builtins = run.plugins.some(plugin => plugin.name === MOTION_PACKAGE)
+        ? Object.keys(PAPER_TEMPLATES).map(paperDefinition) : []
+      doc.componentTemplates = Object.fromEntries([...builtins, ...Object.values(run.document.definitions)].flatMap(definition => {
         const node = componentTemplate(run.document.id, definition, this.deckDir)
         return node ? [[definition.id, { ...node, blockIds: [] }]] : []
       }))
@@ -320,16 +323,21 @@ export class Compiler {
     }
 
     const listed = stringList(headmatter.plugins)
+    // Use only the installation's bundled plugin for an undeclared preview capability.
+    if (this.options.execution?.env === 'serve' && !this.options.audience
+      && !listedPlugins(listed).includes(MOTION_PACKAGE) && bundledDir(MOTION_PACKAGE, workspace.sources)) {
+      headmatter.plugins = [...listed, MOTION_PACKAGE]
+    }
     // Synced blocks can show components whose plugins only their source documents name: those plugins are loaded for
     // this compile too (and listed in the snapshot's plugins), never written into the document.
     const links = workspaceLinks(treeRoot)
     const needs = embeddedPlugins(document, links)
-    const own = listedPlugins(listed)
+    const own = listedPlugins(stringList(headmatter.plugins))
     const borrowed = new Set(listedPlugins(needs.packages).filter(name => !own.includes(name)))
     const loaded = await this.#loadPlugins([...own, ...borrowed], workspace)
     const plugins = loaded.plugins.filter(plugin => !borrowed.has(plugin.name) || needs.ids.has(pluginId(plugin)))
     const kept = [...borrowed].filter(name => plugins.some(plugin => plugin.name === name))
-    if (kept.length) headmatter.plugins = [...listed, ...kept]
+    if (kept.length) headmatter.plugins = [...stringList(headmatter.plugins), ...kept]
     const problems = loaded.problems.filter(problem => !borrowed.has(problem.name))
     const unprovided = [...needs.ids].filter(id => id !== DECK_PLUGIN && !plugins.some(plugin => pluginId(plugin) === id))
     if (unprovided.length) {

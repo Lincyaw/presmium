@@ -437,6 +437,9 @@ export class Workbench {
   /** Presence never owns drafts or playback. Human input aborts this read-only navigation. */
   async followAgentActivity(activity: import('@lincyaw/kernel').AgentActivity, signal: AbortSignal): Promise<void> {
     const state = this.#state, source = state.authoring
+    // pages.stream follows the accepted block in appendPages. Navigating on its tool activity would
+    // change the editor revision between the request and the acknowledgement for a follow-up edit.
+    if (activity.operation === 'draft') return
     if (activity.document === undefined || !state.agentFollowing || state.mode !== 'editing' || source?.loading || source?.dirty || source?.saving || source?.composing || source?.recovering || source?.restored || source?.error
       || !this.authoringWindowSnapshot(0).actions.includes('document.open')) return
     signal.throwIfAborted()
@@ -1720,15 +1723,21 @@ export class Workbench {
       await this.#history.read(document)
       if (!current()) return false
       const source = this.#state.authoring
-      const target = source?.identity ? this.#state.pageStreams?.get(source.identity)?.target : undefined
+      const stream = source?.identity ? this.#state.pageStreams?.get(source.identity) : undefined
+      const target = stream?.target
       const restorePage = target && action === 'redo' && !source?.content?.sections[target.section]
       const position = this.#state.position
       const done = await this.#timed(`history.${action}`, revision ? { 'presmium.revision': revision } : {}, () => action === 'revert' ? this.#history.revert(revision!) : this.#history[action](), done => done ? 'done' : 'refused')
       if (done && current()) await this.#documentSession.refresh(document)
       if (done && current() && target && this.#state.webView === 'document' && this.#state.authoring?.identity === source?.identity) {
-        const order = this.#state.authoring?.content?.sections[target.section]?.stepOrder
+        const restored = this.#state.authoring?.content
+        const order = restored?.sections[target.section]?.stepOrder
         if (order?.includes(target.step) && (restorePage || position?.section === target.section)) {
           this.#showDocumentStep(target.section, target.step)
+        } else if (action === 'undo' && restored?.sectionOrder.length === 1 && position
+          && stream?.sectionIds.includes(position.section) && !restored.sections[position.section]) {
+          // Undoing a deck built from an empty document restores its only page.
+          this.goToSection(restored.sectionOrder[0]!)
         }
       }
       return done

@@ -1,4 +1,4 @@
-import { blockFirstText, blockSubtree, captionSourceFingerprint, componentBinding, DEFAULT_LANG, documentBlockSection, documentColorValue, finalVisuals, isRecord, referenceTargetTitle, resolveBlockSteps, stepVisuals, voiceTarget } from '@lincyaw/kernel'
+import { paperScene, blockFirstText, blockSubtree, captionSourceFingerprint, componentBinding, DEFAULT_LANG, documentBlockSection, documentColorValue, finalVisuals, isRecord, referenceTargetTitle, resolveBlockSteps, stepVisuals, voiceTarget } from '@lincyaw/kernel'
 import type { CodeNode, ComponentNode, Definition, DocumentBlock, EmbedBlock, ReferenceNode, Finding, InlineNode, IRBlock, IRSection, JsonObject, MdastNode, NarrationNode, RichTextNode, SourcePos, PresmiumDocument, TextStyle, VisualState } from '@lincyaw/kernel'
 import { dirname, relative, resolve, sep } from 'node:path'
 import type { DocumentLinks } from './document-links.ts'
@@ -16,6 +16,8 @@ export function componentTemplate(documentId: string, definition: Definition, de
   if (!binding) return undefined
   const { implementation, data = {} } = definition
   const node: ComponentNode = { type: 'component', ...binding, props: {} }
+  const scene = paperScene(definition)
+  if (scene) node.props.scene = scene
   if (Array.isArray(data.durations) && data.durations.every(value => typeof value === 'number')) node.durations = data.durations
   if (isRecord(data.fallback) && typeof data.fallback.type === 'string') node.fallback = structuredClone(data.fallback) as MdastNode
   if (isRecord(data.assets) && Object.values(data.assets).every(value => typeof value === 'string')) node.assets = { ...data.assets } as Record<string, string>
@@ -130,7 +132,7 @@ function blockLowerer(c: LoweringContext, states: ReadonlyMap<string, VisualStat
           return { type: 'markdown', mdast: root([{ type: 'text', value: definition.id }]) }
         }
         if (node.definition) c.watch(node.definition.file)
-        node.props = { ...block.parameters }
+        node.props = { ...block.parameters, ...node.props }
         if (block.children) node.children = block.children.map(lower)
         return node
       }

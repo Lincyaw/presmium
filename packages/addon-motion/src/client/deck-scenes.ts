@@ -1,3 +1,5 @@
+import type { JsonObject } from '@lincyaw/kernel'
+import { PAPER_TEMPLATES, paperName, validPaperParameters } from '@lincyaw/kernel'
 import scenes from 'virtual:presmium-motion/scenes'
 import type { SceneDefinition } from './scene.ts'
 
@@ -19,6 +21,20 @@ export function preloadScenes(): void {
 
 /** The scene `name` of the deck's `scenes/`; undefined when there is no such file. */
 export async function loadScene(name: string): Promise<SceneDefinition | undefined> {
+  const template = paperName(name)
+  if (template) {
+    const { default: scene } = await import(`./paper/templates/${template}.ts`)
+    if (!isScene(scene)) throw new Error('stream-definition-unsupported')
+    // A live preview can arrive before its document exists on disk. Check the shipped contract here too.
+    return { engine: scene.engine, async create(ctx) {
+      const { scene: _binding, ...parameters } = ctx.parameters
+      const { states } = PAPER_TEMPLATES[template]!
+      if (ctx.durations.length !== states.length || !validPaperParameters(template, parameters as JsonObject)) {
+        throw new Error('stream-parameters-invalid')
+      }
+      return scene.create(ctx)
+    } }
+  }
   const load = scenes[name]
   if (!load) return undefined
   const { default: scene } = await load()

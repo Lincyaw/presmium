@@ -1,4 +1,4 @@
-import { AUTHORING_WINDOW_ACTIONS, DOCUMENT_PAGE_DUPLICATION_SCHEMA, DOCUMENT_PART_QUERY_SCHEMA, isRecord } from '@lincyaw/kernel'
+import { PAPER_PREFIX, PAPER_TEMPLATES, paperName, AUTHORING_WINDOW_ACTIONS, DOCUMENT_PAGE_DUPLICATION_SCHEMA, DOCUMENT_PART_QUERY_SCHEMA, isRecord } from '@lincyaw/kernel'
 import { fromJsonSchema } from '@modelcontextprotocol/server'
 import type { JsonSchemaType } from '@modelcontextprotocol/server'
 import type { ListedTool } from './client.ts'
@@ -17,7 +17,7 @@ const input = { type: 'object', description: 'Fields for this action. Use find w
 const properties = { ref: reference, action: string, input }
 const schema = (fields: Args) => ({ type: 'object', additionalProperties: false, properties: fields })
 const descriptions: Record<Verb, string> = {
-  find: 'Find documents by default, or list objects of ref.type. Use query to search documents. describe:true lists object types or the actions on one type; add verb and action for its input. For document/change and document/stream use variant for one operation or schema:true for full JSON Schema. Reuse returned refs.',
+  find: 'Find documents by default, or list objects of ref.type. Use query to search documents. describe:true lists object types or the actions on one type; add verb and action for its input. For document/change and document/stream use variant for one operation or schema:true for full JSON Schema. For document/stream, variant "component" lists paper templates. Use the returned presmium.paper.* ID as variant for an example and states. Reuse returned refs.',
   read: 'Read one object by ref. For a document use {type:"document",document:"folder"}. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. Discover supported views with find.',
   edit: 'Save a change to ref. Example: {ref:{type:"page",id:1},action:"title",input:{title:"Introduction"}}. Batch content edits with document/change. Use the source in returned refs to pin intent.',
   run: 'Use document/stream to write directly into the open document. Begin with page at offset 0. Add component blocks by definitionId, animate with step, correct with component.update. Keep streamId, use nextOffset, set done:true on the last batch. The last batch automatically saves the turn. Continue using nextOffset to revise. Use build/start for builds. Read the returned job ref for progress; pass the same ref with action cancel to request cancellation. Each action enforces its own approval.',
@@ -170,6 +170,14 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
   let fields = compactSchema(tool.inputSchema)
   const batch = route.operation === 'edit_document' && route.action === 'change'
   const stream = route.operation === 'stream_pages'
+  const paper = stream && typeof args.variant === 'string' && paperName(args.variant)
+  if (paper) {
+    const { parameterSchema: { examples, ...parameters }, states } = PAPER_TEMPLATES[paper]!
+    return { ref, verb: route.verb, action: route.action, permission: tool.kind,
+      example: { op: 'component', id: 'visual', definitionId: args.variant, parameters: examples[0] },
+      states: states.map(state => state.id), ...args.schema ? { parameterSchema: parameters } : {},
+    }
+  }
   const operations = isRecord(fields.properties) ? fields.properties.operations : undefined
   const definition = batch && isRecord(fields.$defs) ? fields.$defs.DocumentOperation : stream && isRecord(operations) ? operations.items : undefined
   if (args.variant && isRecord(definition)) {
@@ -215,8 +223,12 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
     if (stream && args.variant === 'component.update') summary.operations.example = [{ op: 'component.update', blockId: 'diagram', changes: [{ op: 'set', path: ['nodes', 'ball', 'color'], value: 'accent' }] }]
     if (batch && (!args.variant || args.variant === 'setTitle')) summary.operations.example = [{ type: 'setTitle', target: { kind: 'document' }, title: 'Introduction' }]
   }
+  const paperComponents = stream && args.variant === 'component'
+    ? { templates: Object.keys(PAPER_TEMPLATES).map(name => PAPER_PREFIX + name),
+      next: 'Use a template ID as variant for its parameters, example and states. Omit state for the full picture, or pass the first state and advance with step.states.' }
+    : {}
   const full = args.schema || !Object.keys(summary).length && Array.isArray(fields.oneOf)
-  return { ref, verb: route.verb, action: route.action, permission: tool.kind,
+  return { ref, verb: route.verb, action: route.action, permission: tool.kind, ...paperComponents,
     ...needsId ? { requiredRef: ['id'] } : {}, ...full ? { inputSchema: fields } : { input: summary } }
 
 }

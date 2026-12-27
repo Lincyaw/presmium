@@ -1,3 +1,1 @@
-import { chartScene } from './ec-view.ts'
-
-export default chartScene('radar')
+export { default } from '@lincyaw/addon-motion/paper/templates/echarts-radar'

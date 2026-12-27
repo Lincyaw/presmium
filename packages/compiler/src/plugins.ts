@@ -67,7 +67,7 @@ function packageVersion(dir: string): string | undefined {
  */
 export const INSTALLATION_VARIABLE = 'PRESMIUM_INSTALLATION'
 
-function bundledDir(name: string, sources?: PluginSources): string | undefined {
+export function bundledDir(name: string, sources?: PluginSources): string | undefined {
   const bundled = sources?.bundled ?? (process.env[INSTALLATION_VARIABLE] || undefined)
   if (!bundled) return undefined
   return BUNDLED.has(name) || dependsOn(bundled, name) ? findPackageDir(name, bundled) : undefined

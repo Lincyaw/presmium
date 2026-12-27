@@ -41,7 +41,7 @@ export const PAGE_INSTRUCTIONS: Schema = {
     operation('text', { id, text }), operation('math', { id, text }), operation('script', { text }),
     operation('code', { id, language: title, text }),
     operation('image', { id, assetId: title, alt: text }),
-    { ...operation('component', { id, definitionId: { ...title, description: 'Existing definition ID or presmium.figure for the built-in editable figure.' },
+    { ...operation('component', { id, definitionId: { ...title, description: 'Document definition ID, presmium.figure, or a built-in presmium.paper.* ID. Discover with find document/stream variant component.' },
         fromBlockId: { ...title, description: 'Use an existing instance of this definition as a template. Supply only public overrides in parameters.' },
         fromStepId: { ...title, description: 'Take the template parameters and state at this step of its page.' }, parameters, state }, ['id', 'definitionId', 'parameters']),
       if: { required: ['fromStepId'] }, then: { required: ['fromBlockId'] } },

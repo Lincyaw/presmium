@@ -4,7 +4,7 @@
 
 在文稿里选择「用 AI 创作」，输入「画一张订单系统架构图，展示下单、入库和异步通知」。第一批画面到达时，正文里直接出现新增的页面。可以继续说「把通知服务改成短信服务」。页面、图形和文字都保留在原来的编辑器里，生成多页演示也使用同一流程。
 
-每批指令都更新当前文稿的编辑会话。最后一批到达时自动保存，收到确认后进入文稿历史。按 ⌘Z 或点击「撤销」退回本轮修改前，重做可以恢复。生成中断时保留已经收到的有效内容，断开连接长达两分钟时触发自动保存。发生版本冲突时停止写入，保留本地编辑供恢复。每轮都在当前文稿上修改，已经撤销的页面不会从副本恢复。
+首次生成会直接使用新建文稿中原封未动的空白页。已有内容、批注或自定义设置的页面保留，新页追加到文稿末尾。每批指令都更新当前文稿的编辑会话。最后一批到达时自动保存，收到确认后进入文稿历史。按 ⌘Z 或点击「撤销」退回本轮修改前，重做可以恢复。生成中断时保留已经收到的有效内容，断开连接长达两分钟时触发自动保存。发生版本冲突时停止写入，保留本地编辑供恢复。每轮都在当前文稿上修改，已经撤销的页面不会从副本恢复。
 
 ## 批次
 
@@ -57,7 +57,7 @@
 | page | 新页面和首步。可用 firstStepId 命名首步，columns 创建原生分栏容器 |
 | text、math、code、image | 从当前步开始显示的段落、公式、代码和已有图片 |
 | script | 当前步的讲稿 |
-| component | 引用已有定义或内置 presmium.figure。可从已保存实例复用参数和命名状态 |
+| component | 引用已有定义、内置 presmium.figure 或 presmium.paper.*。可从已保存实例复用参数和命名状态 |
 | figure | 创建内置图形组件的简写，节点和连线是组件参数 |
 | step | 从前一步生成独立停帧，成组改变可见性、组件状态、参数和节点 |
 | component.update | 给出 stepId 时仅改指定步骤。省略时对该组件实例的所有已有步骤生效 |
@@ -80,6 +80,27 @@
 ```
 
 复用时用 `fromBlockId` 指定同一定义的原稿实例，若给出 `fromStepId` 则采用该步继承后的参数和状态。只提交公开字段，保留模板中的只读值。`parameters` 替换列出的顶层字段，嵌套修改使用 `changes` 路径，两种写法任选一种。`state: null` 清除命名状态。按路径跨步编辑时，缺少目标对象的画面保持原样，所有步骤都找不到该对象则拒绝整批。
+
+### 论文与研究演示
+
+在空白文稿中也能使用 `presmium.paper.*`。内置助手按页发送，文稿只保存用到的定义和实例数据。工作台按需加载安装包中的动画，无需作者复制模板文件。放映默认使用整页布局。标题、条件、数据、单位和作者信息以要讲的论文为准，目录中的样例值只用于说明格式。
+
+使用 `find({describe:true,ref:{type:"document"},verb:"run",action:"stream",variant:"component"})` 查询可用 ID。把 `variant` 换成 `presmium.paper.evidence` 等具体 ID 即可读取完整样例和状态顺序。加上 `schema:true` 可取参数约束。
+
+```json
+[
+  {"op":"page","id":"results","title":"CodeLift 的首次修复成功率"},
+  {"op":"component","id":"scores","definitionId":"presmium.paper.evidence","state":"baseline","parameters":{
+    "title":"CodeLift 提高了首次修复成功率","metric":"Pass@1","condition":"SWE-bench Verified · 500 个问题",
+    "unit":"%","rows":[{"label":"二元奖励","value":34.63},{"label":"CodeLift","value":38.3}]
+  }},
+  {"op":"step","id":"result","title":"对比两种奖励","states":{"scores":"comparison"}}
+]
+```
+
+新实例省略 `state` 时显示完整画面。逐步讲解时，首帧指定初始状态，再用 `step.states` 推进。按 `blockId` 发送 `component.update` 可在原处改图。步骤、跨字段尺寸、取值范围和表格行列数随每批提交一起校验。
+
+详见[论文组件目录和选择示例](../examples/papers/materials/README.md#choose-a-scene)。
 
 ### 渲染与播放
 

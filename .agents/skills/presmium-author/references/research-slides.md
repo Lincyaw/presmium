@@ -142,7 +142,7 @@ Use [the presentation writing rules](writing.md#5-the-presentation-version) and 
 
 ## 4. Reuse the closest example
 
-In the Presmium repository read `examples/papers/materials/README.md` and the relevant scene in `materials/index.pmd` before implementing. From `examples/papers`, run `pnpm material` to list templates and `pnpm --silent material table --schema` to inspect a template. Reuse `kit/paper-header.ts`, `kit/focus.ts` and the applicable chart or diagram helpers. The directory also contains three worked talks under `papers/`.
+In the editor, use the [streaming instructions](assistance.md) and the bundled `presmium.paper.*` templates. Start from the intended reading task. For example, use `outcomes` for group weights, `gate` for a single case alongside two population rates, and `sensitivity` for paired changes. For work in the Presmium repository read `examples/papers/materials/README.md` and the relevant template in `packages/addon-motion/src/client/paper/templates`. From `examples/papers`, run `pnpm material` to list templates and `pnpm --silent material table --schema` to inspect a template. Reuse `kit/paper-header.ts`, `kit/focus.ts` and the applicable chart or diagram helpers. The directory also contains three worked talks under `papers/`.
 
 | Example | Inspect | Adapt |
 |---|---|---|
