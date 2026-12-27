@@ -399,7 +399,6 @@
    "type": "component",
    "definitionId": "gsap-motion-path--motion-path-scene--definition",
    "parameters": {
-    "scene": "gsap/motion-path",
     "alt": "客户端与服务器之间，请求沿上方的弧线飞去，响应沿下方的弧线返回，最后一串数据包接连发出。"
    }
   },
@@ -456,7 +455,6 @@
    "type": "component",
    "definitionId": "anime-draw-curve--draw-curve-scene--definition",
    "parameters": {
-    "scene": "anime/draw-curve",
     "alt": "坐标轴先画出，随后描出正弦曲线，最后一段高亮沿曲线滑过。"
    }
   },
@@ -513,7 +511,6 @@
    "type": "component",
    "definitionId": "anime-packet-path--packet-path-scene--definition",
    "parameters": {
-    "scene": "anime/packet-path",
     "alt": "一个请求从客户端经过两台路由器到达服务器，响应沿原路返回。"
    }
   },
@@ -570,7 +567,6 @@
    "type": "component",
    "definitionId": "motion-flow--flow-scene--definition",
    "parameters": {
-    "scene": "motion/flow",
     "alt": "一个小神经网络：前向传播的脉冲从输入层流到输出层，梯度再从输出层流回输入层。"
    }
   },
@@ -611,7 +607,6 @@
    "type": "component",
    "definitionId": "remotion-path-draw--path-draw-scene--definition",
    "parameters": {
-    "scene": "remotion/path-draw",
     "alt": "先画出坐标轴和一条曲线，再有一个点沿曲线移动，带着它的切线和斜率。"
    }
   },
@@ -652,7 +647,6 @@
    "type": "component",
    "definitionId": "three-route--route-scene--definition",
    "parameters": {
-    "scene": "three/route",
     "alt": "一次请求的路径：浏览器、网关、服务、缓存与数据库依次出现，管道连起它们，数据包沿管道前进，镜头跟在后面。"
    }
   },
@@ -1463,7 +1457,6 @@
    "type": "component",
    "definitionId": "three-galaxy--galaxy-scene--definition",
    "parameters": {
-    "scene": "three/galaxy",
     "alt": "六万颗星从中心散开，扭成三条旋臂，内圈转得比外圈快，最后镜头倾斜看到星系的侧面。"
    }
   },
@@ -1536,7 +1529,6 @@
    "type": "component",
    "definitionId": "three-materials--materials-scene--definition",
    "parameters": {
-    "scene": "three/materials",
     "alt": "同一个环面结用五种材质并排，一盏灯从左向右划过，最后金属材质的粗糙度逐渐增大。"
    }
   },
@@ -1593,7 +1585,6 @@
    "type": "component",
    "definitionId": "three-shadows--shadows-scene--definition",
    "parameters": {
-    "scene": "three/shadows",
     "alt": "一座小城的楼房升起，太阳从东方升到头顶再落向西方，影子随之转动变长，最后雾气漫上来。"
    }
   },
@@ -2780,7 +2771,7 @@
     {
      "blockId": "gsap-motion-path--motion-path-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "request"
     },
     {
      "blockId": "gsap-motion-path--paragraph-1",
@@ -2806,7 +2797,7 @@
     {
      "blockId": "gsap-motion-path--motion-path-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "response"
     },
     {
      "blockId": "gsap-motion-path--paragraph-1",
@@ -2832,7 +2823,7 @@
     {
      "blockId": "gsap-motion-path--motion-path-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "stream"
     },
     {
      "blockId": "gsap-motion-path--paragraph-1",
@@ -2858,7 +2849,7 @@
     {
      "blockId": "anime-draw-curve--draw-curve-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "axes"
     },
     {
      "blockId": "anime-draw-curve--paragraph-1",
@@ -2884,7 +2875,7 @@
     {
      "blockId": "anime-draw-curve--draw-curve-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "sine"
     },
     {
      "blockId": "anime-draw-curve--paragraph-1",
@@ -2910,7 +2901,7 @@
     {
      "blockId": "anime-draw-curve--draw-curve-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "highlight"
     },
     {
      "blockId": "anime-draw-curve--paragraph-1",
@@ -2936,7 +2927,7 @@
     {
      "blockId": "anime-packet-path--packet-path-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "route"
     },
     {
      "blockId": "anime-packet-path--paragraph-1",
@@ -2962,7 +2953,7 @@
     {
      "blockId": "anime-packet-path--packet-path-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "request"
     },
     {
      "blockId": "anime-packet-path--paragraph-1",
@@ -2988,7 +2979,7 @@
     {
      "blockId": "anime-packet-path--packet-path-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "response"
     },
     {
      "blockId": "anime-packet-path--paragraph-1",
@@ -3014,7 +3005,7 @@
     {
      "blockId": "motion-flow--flow-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "forward"
     },
     {
      "blockId": "motion-flow--paragraph-1",
@@ -3036,7 +3027,7 @@
     {
      "blockId": "motion-flow--flow-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "backward"
     },
     {
      "blockId": "motion-flow--paragraph-1",
@@ -3058,7 +3049,7 @@
     {
      "blockId": "remotion-path-draw--path-draw-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "curve"
     },
     {
      "blockId": "remotion-path-draw--paragraph-1",
@@ -3080,7 +3071,7 @@
     {
      "blockId": "remotion-path-draw--path-draw-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "tangent"
     },
     {
      "blockId": "remotion-path-draw--paragraph-1",
@@ -3102,7 +3093,7 @@
     {
      "blockId": "three-route--route-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "nodes"
     },
     {
      "blockId": "three-route--paragraph-1",
@@ -3132,7 +3123,7 @@
     {
      "blockId": "three-route--route-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "connect"
     },
     {
      "blockId": "three-route--paragraph-1",
@@ -3162,7 +3153,7 @@
     {
      "blockId": "three-route--route-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "follow"
     },
     {
      "blockId": "three-route--paragraph-1",
@@ -3192,7 +3183,7 @@
     {
      "blockId": "three-route--route-scene",
      "visible": true,
-     "state": "legacy-3"
+     "state": "pull-back"
     },
     {
      "blockId": "three-route--paragraph-1",
@@ -3361,7 +3352,7 @@
     {
      "blockId": "three-galaxy--galaxy-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "scatter"
     },
     {
      "blockId": "three-galaxy--paragraph-1",
@@ -3391,7 +3382,7 @@
     {
      "blockId": "three-galaxy--galaxy-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "spiral"
     },
     {
      "blockId": "three-galaxy--paragraph-1",
@@ -3421,7 +3412,7 @@
     {
      "blockId": "three-galaxy--galaxy-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "rotate"
     },
     {
      "blockId": "three-galaxy--paragraph-1",
@@ -3451,7 +3442,7 @@
     {
      "blockId": "three-galaxy--galaxy-scene",
      "visible": true,
-     "state": "legacy-3"
+     "state": "tilt"
     },
     {
      "blockId": "three-galaxy--paragraph-1",
@@ -3481,7 +3472,7 @@
     {
      "blockId": "three-materials--materials-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "materials"
     },
     {
      "blockId": "three-materials--paragraph-1",
@@ -3507,7 +3498,7 @@
     {
      "blockId": "three-materials--materials-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "lighting"
     },
     {
      "blockId": "three-materials--paragraph-1",
@@ -3533,7 +3524,7 @@
     {
      "blockId": "three-materials--materials-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "roughness"
     },
     {
      "blockId": "three-materials--paragraph-1",
@@ -3559,7 +3550,7 @@
     {
      "blockId": "three-shadows--shadows-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "buildings"
     },
     {
      "blockId": "three-shadows--paragraph-1",
@@ -3589,7 +3580,7 @@
     {
      "blockId": "three-shadows--shadows-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "sunrise"
     },
     {
      "blockId": "three-shadows--paragraph-1",
@@ -3619,7 +3610,7 @@
     {
      "blockId": "three-shadows--shadows-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "sunset"
     },
     {
      "blockId": "three-shadows--paragraph-1",
@@ -3649,7 +3640,7 @@
     {
      "blockId": "three-shadows--shadows-scene",
      "visible": true,
-     "state": "legacy-3"
+     "state": "fog"
     },
     {
      "blockId": "three-shadows--paragraph-1",
@@ -4065,21 +4056,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "request"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "response"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "stream"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1600,
@@ -4115,21 +4101,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "axes"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "sine"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "highlight"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1600,
@@ -4165,21 +4146,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "route"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "request"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "response"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      600,
      1800,
@@ -4215,17 +4191,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "forward"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "backward"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1800,
      2000
@@ -4260,17 +4232,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "curve"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "tangent"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      2000
@@ -4305,25 +4273,19 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "nodes"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "connect"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "follow"
     },
     {
-     "id": "legacy-3",
-     "legacyIndex": 3
+     "id": "pull-back"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1400,
@@ -4442,8 +4404,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2000,
      1800,
@@ -4519,8 +4479,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1800,
      1400,
@@ -4556,25 +4514,19 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "scatter"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "spiral"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "rotate"
     },
     {
-     "id": "legacy-3",
-     "legacyIndex": 3
+     "id": "tilt"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1600,
@@ -4611,21 +4563,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "materials"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "lighting"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "roughness"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1800,
@@ -4661,25 +4608,19 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "buildings"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "sunrise"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "sunset"
     },
     {
-     "id": "legacy-3",
-     "legacyIndex": 3
+     "id": "fog"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1600,
@@ -4753,8 +4694,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2400,
      3200,
@@ -4833,8 +4772,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      5000
     ],
@@ -5006,8 +4943,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1200,

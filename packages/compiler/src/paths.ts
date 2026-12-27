@@ -29,6 +29,7 @@ export function portable(value: unknown, from: string, root: string): unknown {
 
 export function relativeIR(doc: IRDocument, deckDir: string, workspaceRoot: string): IRDocument {
   const copy = structuredClone(doc)
+  delete copy.componentTemplates
   const source = (pos: SourcePos) => {
     if (isAbsolute(pos.file)) pos.file = relativePath(deckDir, pos.file)
   }

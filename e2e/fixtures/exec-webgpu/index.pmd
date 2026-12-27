@@ -340,7 +340,7 @@
         {
           "blockId": "shader--add",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": [
@@ -435,14 +435,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     }
   },
   "production": {

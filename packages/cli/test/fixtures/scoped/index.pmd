@@ -114,7 +114,7 @@
         {
           "blockId": "global--fixture-badge-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -126,12 +126,12 @@
         {
           "blockId": "overridden--fixture-badge-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "overridden--fixture-badge-2",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -154,14 +154,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.scoped",
-        "name": "FixtureBadge"
-      }
+      ]
     },
     "overridden--fixture-badge-1--definition": {
       "id": "overridden--fixture-badge-1--definition",
@@ -177,14 +172,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.scoped",
-        "name": "FixtureBadge"
-      }
+      ]
     },
     "overridden--fixture-badge-2--definition": {
       "id": "overridden--fixture-badge-2--definition",
@@ -200,14 +190,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.scoped",
-        "name": "FixtureBadge"
-      }
+      ]
     }
   },
   "production": {

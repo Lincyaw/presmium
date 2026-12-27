@@ -1,3 +1,4 @@
+import type { Schema } from '@cfworker/json-schema'
 import type { DocumentCaptionTimingAction } from '../document-caption-timings.ts'
 import type { DocumentCommentAction, DocumentCommentEffect } from './document-comments.ts'
 import type { JsonValue, VoiceSource } from './document.ts'
@@ -13,6 +14,15 @@ export const DOCUMENT_PARAMETER_MAX_CHANGES = 32
 export const DOCUMENT_PARAMETER_MAX_PATH_DEPTH = 16
 /** Paths belong only to this component's parameters; set replaces an array item or appends at its length. */
 export type DocumentParameterChange = { op: 'set', path: string[], value: JsonValue } | { op: 'remove', path: string[] }
+
+export function parameterChangesSchema(value: Schema): Schema {
+  const path: Schema = { type: 'array', minItems: 1, maxItems: DOCUMENT_PARAMETER_MAX_PATH_DEPTH, items: { type: 'string', maxLength: 200 } }
+  return { type: 'array', minItems: 1, maxItems: DOCUMENT_PARAMETER_MAX_CHANGES, items: { oneOf: [
+    { type: 'object', properties: { op: { const: 'set' }, path, value }, required: ['op', 'path', 'value'], additionalProperties: false },
+    { type: 'object', properties: { op: { const: 'remove' }, path }, required: ['op', 'path'], additionalProperties: false },
+  ] } }
+}
+
 export type DocumentComponentAction =
   | { type: 'component.parameters.patch', blockId: string, changes: DocumentParameterChange[] }
   | { type: 'component.step-parameters.patch', blockId: string, stepId: string, changes: DocumentParameterChange[] }

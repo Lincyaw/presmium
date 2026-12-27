@@ -397,7 +397,6 @@
       "type": "component",
       "definitionId": "results--definition",
       "parameters": {
-        "scene": "results",
         "align": "left",
         "title": "detection rates can hide false alarms",
         "alt": "Faithfulness ranges from 42.3% to 62.9%, below detection by 11.3 to 25.4 points. GPT-5.6-sol detects 81.8% but is faithful on 61.9%. GLM-5.3 reaches 62.9% with fewer false alarms.",
@@ -413,7 +412,6 @@
       "type": "component",
       "definitionId": "gate--definition",
       "parameters": {
-        "scene": "gate",
         "align": "left",
         "title": "Detection alone overstates success",
         "alt": "GPT-5.6-sol rejects the Astropy violation and accepts gold and the valid alternatives. With a gold reference and 80 calls per task, it detects violations on 81.8% of 291 tasks and is faithful on 61.9%.",
@@ -428,7 +426,6 @@
       "type": "component",
       "definitionId": "opening--definition",
       "parameters": {
-        "scene": "opening",
         "align": "left",
         "title": "A test suite can miss a violation",
         "alt": "Both versions pass the existing tests. Astropy should raise TypeError for the number 0. The modified version returns 0 instead.",
@@ -443,7 +440,6 @@
       "type": "component",
       "definitionId": "tests--definition",
       "parameters": {
-        "scene": "tests",
         "align": "left",
         "title": "detection can hide false alarms",
         "alt": "Zero exposes a bad return. Requiring both TypeError and the original wording catches the bug but rejects an imagined valid message. Checking the type alone accepts either message and rejects the return.",
@@ -459,7 +455,6 @@
       "type": "component",
       "definitionId": "task--definition",
       "parameters": {
-        "scene": "task",
         "align": "left",
         "title": "agents build a validation harness",
         "alt": "SpecGuardBench evaluates harnesses on 291 tasks from 13 Python repositories. The agent writes a scenario generator and reusable checks. The Astropy check applies even to the new input 2.5.",
@@ -471,7 +466,6 @@
       "type": "component",
       "definitionId": "bench--definition",
       "parameters": {
-        "scene": "bench",
         "align": "left",
         "title": "A range check misses misplaced bin edges",
         "alt": "For integers 1 to 3 the inner bin edges must be 1.5 and 2.5. A shift of 0.1 leaves the outer limits unchanged. Return-value checks account for 143 of the 291 tasks.",
@@ -486,7 +480,6 @@
       "type": "component",
       "definitionId": "build--definition",
       "parameters": {
-        "scene": "build",
         "align": "left",
         "title": "An edit can break just one of two rules",
         "alt": "From 30 features in 13 Python repositories, the authors build 291 tasks with an alternative for each. Reviewers confirm 49 of 50 violations and 102 of 102 alternatives in an audit.",
@@ -501,7 +494,6 @@
       "type": "component",
       "definitionId": "reference--definition",
       "parameters": {
-        "scene": "reference",
         "align": "left",
         "title": "A faulty reference lowers faithfulness",
         "alt": "Changing the reference from gold to the violating implementation reduces faithfulness by 19–31 percentage points. GLM-5.3 rejects gold on 12% of tasks with the changed reference, up from 0%.",
@@ -516,7 +508,6 @@
       "type": "component",
       "definitionId": "budget--definition",
       "parameters": {
-        "scene": "budget",
         "align": "left",
         "title": "Lifting the limits brings modest gains",
         "alt": "Among four agents, the largest change after retrying capped, unfaithful runs without call or time limits is GLM-5.3’s 11 recovered tasks. Its full-set faithfulness rises from 62.9% to 66.7%.",
@@ -531,7 +522,6 @@
       "type": "component",
       "definitionId": "ending--definition",
       "parameters": {
-        "scene": "ending",
         "align": "left",
         "title": "Checks should follow the written rule",
         "alt": "Accept either TypeError message and reject a numeric return. Even the best 80-call score of 62.9% measures a finite sample of implementations, which can miss other errors."
@@ -542,7 +532,6 @@
       "type": "component",
       "definitionId": "witness--definition",
       "parameters": {
-        "scene": "witness",
         "align": "left",
         "title": "A check can fail even with the right input",
         "alt": "False alarms account for 34–66% of failures with runnable harnesses. Replacing inputs with compatible witness scenarios leaves most replayed misses unresolved for six of the eight agents.",
@@ -557,7 +546,6 @@
       "type": "component",
       "definitionId": "cover--definition",
       "parameters": {
-        "scene": "cover",
         "title": "SpecGuardBench: Can Coding Agents Construct Reliable Validation Harnesses from Natural Language Specifications?",
         "authors": [
           "Zhiqing Zhong",
@@ -584,7 +572,6 @@
       "type": "component",
       "definitionId": "problem--definition",
       "parameters": {
-        "scene": "problem",
         "align": "left",
         "sectionCue": "Problem",
         "title": "agents must test code against a rule",
@@ -604,7 +591,6 @@
       "type": "component",
       "definitionId": "conclusion--definition",
       "parameters": {
-        "scene": "conclusion",
         "align": "left",
         "sectionCue": "Conclusion",
         "title": "checks must also accept valid code",
@@ -1910,9 +1896,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -1950,7 +1933,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -1979,8 +1961,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2016,9 +1996,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2052,7 +2029,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2077,8 +2053,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2113,9 +2087,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2149,7 +2120,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2170,8 +2140,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2205,9 +2173,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2245,7 +2210,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2270,8 +2234,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2306,9 +2268,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2331,7 +2290,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2360,8 +2318,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2397,9 +2353,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2433,7 +2386,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2458,8 +2410,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2494,9 +2444,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2530,7 +2477,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2555,8 +2501,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2591,9 +2535,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2627,7 +2568,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2652,8 +2592,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2688,9 +2626,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2724,7 +2659,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2745,8 +2679,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2780,9 +2712,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2801,7 +2730,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2826,8 +2754,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2862,9 +2788,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "center",
@@ -2898,7 +2821,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2919,8 +2841,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2954,9 +2874,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "title": {
             "type": "string"
           },
@@ -2979,7 +2896,6 @@
           }
         },
         "required": [
-          "scene",
           "title",
           "authors",
           "affiliations",
@@ -2993,8 +2909,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440
         ],
@@ -3026,9 +2940,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "left"
@@ -3070,7 +2981,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -3097,8 +3007,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -3132,9 +3040,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "left"
@@ -3184,7 +3089,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "problem",
@@ -3217,8 +3121,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,

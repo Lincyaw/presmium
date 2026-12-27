@@ -227,7 +227,7 @@
         {
           "blockId": "walk--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "walk--paragraph-2",
@@ -264,7 +264,7 @@
         {
           "blockId": "walk--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "walk--paragraph-2",
@@ -301,7 +301,7 @@
         {
           "blockId": "walk--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "walk--paragraph-2",
@@ -336,7 +336,7 @@
         {
           "blockId": "walk--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "walk--paragraph-2",
@@ -371,7 +371,7 @@
         {
           "blockId": "walk--demo-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "walk--paragraph-2",
@@ -406,7 +406,7 @@
         {
           "blockId": "walk--demo-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "walk--paragraph-2",
@@ -480,26 +480,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     }
   },
   "production": {

@@ -406,7 +406,6 @@
    "type": "component",
    "definitionId": "gsap-emphasis--emphasis-scene--definition",
    "parameters": {
-    "scene": "gsap/emphasis",
     "alt": "三个选项落下弹跳，错误的选项抖动变红，正确的选项跳动变绿，下面画出下划线。"
    }
   },
@@ -479,7 +478,6 @@
    "type": "component",
    "definitionId": "motion-emphasis--emphasis-scene--definition",
    "parameters": {
-    "scene": "motion/emphasis",
     "alt": "一段求平均值的代码：高亮条先框住循环，再移到 return 一行变红并抖动，最后多余的“- 1”弹一下。"
    }
   },
@@ -536,7 +534,6 @@
    "type": "component",
    "definitionId": "motion-blur--blur-scene--definition",
    "parameters": {
-    "scene": "motion/blur",
     "alt": "机器学习的四种范式卡片：先依次出现，再让正在讲的一张清晰放大，其他的模糊变淡。"
    }
   },
@@ -593,7 +590,6 @@
    "type": "component",
    "definitionId": "motion-pulse--pulse-scene--definition",
    "parameters": {
-    "scene": "motion/pulse",
     "alt": "领导者节点跳动四下，然后向外发出一圈圈广播，周围的节点依次响应。"
    }
   },
@@ -634,7 +630,6 @@
    "type": "component",
    "definitionId": "remotion-loop-pulse--loop-pulse-scene--definition",
    "parameters": {
-    "scene": "remotion/loop-pulse",
     "alt": "客户端与服务器之间，请求和响应的小方块来回往返，服务器周围一圈圈脉冲。"
    }
   },
@@ -904,7 +899,6 @@
    "type": "component",
    "definitionId": "mark-pen-annotate--shot--definition",
    "parameters": {
-    "scene": "mark/pen-annotate",
     "alt": "一支马克笔先圈出公式里的 softmax，再划出分母 √dk，最后从左下画箭头指向 V，每次画完在旁边写上说明。"
    }
   },
@@ -1022,7 +1016,6 @@
    "type": "component",
    "definitionId": "mark-keyword-marks--shot--definition",
    "parameters": {
-    "scene": "mark/keyword-marks",
     "alt": "句子“注意力把每个词的表示，变成所有词表示的加权平均”出现，依次划出“每个词”、圈出“所有词”、用荧光笔涂“加权平均”，并连出注释“权重 = softmax(相似度)”。"
    }
   },
@@ -1460,7 +1453,6 @@
    "type": "component",
    "definitionId": "mark-sketch-checklist--shot--definition",
    "parameters": {
-    "scene": "mark/sketch-checklist",
     "alt": "纸卡片上写着“读懂注意力的三步”，标题下划一道线、“三步”被圈出，下面三项依次打勾：算相似度、归一化、加权求和。"
    }
   },
@@ -1526,7 +1518,6 @@
    "type": "component",
    "definitionId": "mark-sketch-flow--shot--definition",
    "parameters": {
-    "scene": "mark/sketch-flow",
     "alt": "一张手绘流程图逐个画出：分词、词向量、注意力 ×6、前馈层、下一个词，箭头先到，方框后画，“注意力 ×6”用强调色并打斜线。"
    }
   },
@@ -2130,7 +2121,6 @@
    "type": "component",
    "definitionId": "mark-callout--shot--definition",
    "parameters": {
-    "scene": "mark/callout",
     "alt": "损失曲线图上，先用手绘椭圆圈出曲线上的小鼓包并打上斜线，标签“学习率预热”带箭头指向它；再用方框框出两条曲线末端的差距，标签“最终损失更低”。"
    }
   },
@@ -2274,7 +2264,6 @@
    "type": "component",
    "definitionId": "mark-speech-bubble--shot--definition",
    "parameters": {
-    "scene": "mark/speech-bubble",
     "alt": "损失曲线图上，手绘气泡的尾巴指向曲线的小鼓包，写着“这个小鼓包是学习率预热”；随后换成指向曲线末端的气泡“训练越久，差距越稳定”。"
    }
   },
@@ -2415,7 +2404,6 @@
    "type": "component",
    "definitionId": "mark-spotlight--shot--definition",
    "parameters": {
-    "scene": "mark/spotlight",
     "alt": "一段注意力代码，画面变暗，只留一块柔边的亮区，依次照亮计算相似度、softmax 和加权求和三行，旁边的标签说明每一行。"
    }
   }
@@ -2439,7 +2427,7 @@
     {
      "blockId": "gsap-emphasis--emphasis-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "options"
     },
     {
      "blockId": "gsap-emphasis--paragraph-1",
@@ -2469,7 +2457,7 @@
     {
      "blockId": "gsap-emphasis--emphasis-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "incorrect"
     },
     {
      "blockId": "gsap-emphasis--paragraph-1",
@@ -2499,7 +2487,7 @@
     {
      "blockId": "gsap-emphasis--emphasis-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "correct"
     },
     {
      "blockId": "gsap-emphasis--paragraph-1",
@@ -2529,7 +2517,7 @@
     {
      "blockId": "gsap-emphasis--emphasis-scene",
      "visible": true,
-     "state": "legacy-3"
+     "state": "underline"
     },
     {
      "blockId": "gsap-emphasis--paragraph-1",
@@ -2559,7 +2547,7 @@
     {
      "blockId": "motion-emphasis--emphasis-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "loop"
     },
     {
      "blockId": "motion-emphasis--paragraph-1",
@@ -2585,7 +2573,7 @@
     {
      "blockId": "motion-emphasis--emphasis-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "return"
     },
     {
      "blockId": "motion-emphasis--paragraph-1",
@@ -2611,7 +2599,7 @@
     {
      "blockId": "motion-emphasis--emphasis-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "off-by-one"
     },
     {
      "blockId": "motion-emphasis--paragraph-1",
@@ -2637,7 +2625,7 @@
     {
      "blockId": "motion-blur--blur-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "cards"
     },
     {
      "blockId": "motion-blur--paragraph-1",
@@ -2663,7 +2651,7 @@
     {
      "blockId": "motion-blur--blur-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "first-focus"
     },
     {
      "blockId": "motion-blur--paragraph-1",
@@ -2689,7 +2677,7 @@
     {
      "blockId": "motion-blur--blur-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "next-focus"
     },
     {
      "blockId": "motion-blur--paragraph-1",
@@ -2715,7 +2703,7 @@
     {
      "blockId": "motion-pulse--pulse-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "heartbeat"
     },
     {
      "blockId": "motion-pulse--paragraph-1",
@@ -2737,7 +2725,7 @@
     {
      "blockId": "motion-pulse--pulse-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "broadcast"
     },
     {
      "blockId": "motion-pulse--paragraph-1",
@@ -2759,7 +2747,7 @@
     {
      "blockId": "remotion-loop-pulse--loop-pulse-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "network"
     },
     {
      "blockId": "remotion-loop-pulse--paragraph-1",
@@ -2781,7 +2769,7 @@
     {
      "blockId": "remotion-loop-pulse--loop-pulse-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "exchange"
     },
     {
      "blockId": "remotion-loop-pulse--paragraph-1",
@@ -3378,25 +3366,19 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "options"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "incorrect"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "correct"
     },
     {
-     "id": "legacy-3",
-     "legacyIndex": 3
+     "id": "underline"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1000,
@@ -3433,21 +3415,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "loop"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "return"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "off-by-one"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      800,
      1300,
@@ -3483,21 +3460,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "cards"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "first-focus"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "next-focus"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      900,
      800,
@@ -3533,17 +3505,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "heartbeat"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "broadcast"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      2300
@@ -3578,17 +3546,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "network"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "exchange"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      600,
      2400
@@ -3718,8 +3682,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2600,
      2200,
@@ -3811,8 +3773,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2400,
      1800,
@@ -3892,8 +3852,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      900,
      2600
@@ -3958,8 +3916,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      3000,
      1300,
@@ -4025,8 +3981,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1100,
      1300,
@@ -4131,8 +4085,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      3800,
      2600
@@ -4267,8 +4219,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2600,
      3200
@@ -4371,8 +4321,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      3000,
      3200
@@ -4474,8 +4422,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2000,
      1800,

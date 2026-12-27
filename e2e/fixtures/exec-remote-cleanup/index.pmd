@@ -108,7 +108,7 @@
         {
           "blockId": "jupyter-生命周期回归--pm-terminal-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -131,13 +131,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.execJupyter",
-        "name": "PmTerminal",
         "fallback": {
           "type": "root",
           "children": [

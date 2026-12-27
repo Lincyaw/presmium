@@ -9,6 +9,7 @@ import { siteShell } from '../../packages/web/src/domain/config.ts'
 import { snapshot as compile } from './snapshot.ts'
 import PmScene from '../../packages/addon-motion/components/PmScene.tsx'
 import PmMarkmap from '../../packages/addon-content/components/PmMarkmap.tsx'
+import { CONTENT_ID, mediaAssets } from '../../packages/addon-content/src/domain/index.ts'
 import PmMedia from '../../packages/addon-content/components/PmMedia.tsx'
 import PmQuiz from '../../packages/addon-classroom/components/PmQuiz.tsx'
 import PmHint from '../../packages/addon-guide/components/PmHint.tsx'
@@ -36,33 +37,29 @@ async function mount({ doc, assets, modules, revision, directory }: Payload) {
   for (const { block } of docBlocks(snapshot)) {
     const node = block.node
     if (node.type !== 'component') continue
-    if (node.name === 'PmMedia') {
-      const { src, poster, still, captions } = node.props
-      const files = node.assets ??= {}
-      for (const [key, file] of Object.entries({ src, poster, still })) if (typeof file === 'string') files[key] = file
-      if (captions && typeof captions === 'object') for (const [lang, file] of Object.entries(captions))
-        if (typeof file === 'string') files['captions.' + lang] = file
-    }
+    const media = node.plugin === CONTENT_ID && node.name === 'PmMedia'
+    if (media) node.assets = mediaAssets(node.props)
     if (node.assets) {
-      const { props } = withPublishedAssets(node, location => urls.get(location) ?? '')
-      const original = node.props
-      node.props = props
+      const publish = (location: string) => urls.get(location) ?? ''
+      const { props } = withPublishedAssets(node, publish)
       for (const state of block.stepStates ?? []) {
         if (!state.parameters) continue
-        for (const key of Object.keys(props)) if (state.parameters[key] === original[key] && props[key] !== original[key])
-          delete state.parameters[key]
+        if (media) {
+          state.assets = mediaAssets(state.parameters)
+          state.parameters = withPublishedAssets({ ...node, props: state.parameters, assets: state.assets }, publish).props
+        } else for (const key of Object.keys(props)) {
+          if (state.parameters[key] === node.props[key] && props[key] !== node.props[key]) delete state.parameters[key]
+        }
       }
+      node.props = props
     }
     if (!node.definition) continue
     const path = node.definition.file.slice(1)
     if (!modules.get(path)) { node.name = 'missing:' + block.id; continue }
     if (node.definition.kind === 'scene') {
-      node.name = 'PmScene'
       node.props.scene = path
-      for (const state of block.stepStates ?? []) if (state.parameters) delete state.parameters.scene
       scenes[path] = async () => load(path)
     } else {
-      node.name = 'project:' + block.id
       try {
         const component = (await load(path))[node.definition.exportName ?? 'default']
         if (component) registerComponent(node.name, component)

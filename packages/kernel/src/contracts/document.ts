@@ -185,14 +185,11 @@ export interface Narration {
 export interface Asset { id: AssetId, kind: 'image' | 'audio' | 'video' | 'file', location: string, title?: string, fingerprint?: string, mediaType?: string }
 export type ImplementationRef =
   | { type: 'file', path: string, exportName?: string, fingerprint?: string }
-  | { type: 'module', specifier: string, exportName?: string }
   | { type: 'plugin', plugin: string, name: string }
 export interface StateDescriptor {
   id: string
   title?: string
   parameterSchema?: JsonSchema
-  /** A migration must retain numerical implementation bindings explicitly, never invent semantic names. */
-  legacyIndex?: number
 }
 export interface Definition {
   id: DefinitionId
@@ -200,6 +197,7 @@ export interface Definition {
   schemaVersion: number
   implementation: ImplementationRef
   parameterSchema: JsonSchema
+  /** Stable state IDs select frames in declaration order. */
   states: StateDescriptor[]
   data?: JsonObject
 }

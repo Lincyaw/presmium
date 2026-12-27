@@ -1,4 +1,4 @@
-import { appendPageInstructions, hasRole, withDraftPages, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
+import { PAGE_BATCH_LIMIT, appendPageInstructions, hasRole, withDraftPages, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
 import type { AuthoringClientAction, CanonicalSource, PageDraft, PageInstruction, PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
 import { SuggestionMenu } from '@blocknote/core/extensions'
 import { undoDepth, redoDepth } from '@tiptap/pm/history'
@@ -27,6 +27,7 @@ export interface PageStream {
   done: boolean
   sealed?: true
   pages: PageDraft
+  definitions: PresmiumDocument['definitions']
   sample?: AppendPages[]
 }
 
@@ -432,14 +433,21 @@ export class DocumentEditing {
     if ((previous?.offset ?? 0) !== action.offset) throw new Error('stream-offset')
     const pages = appendPageInstructions(state.authoring!.content!, previous?.pages, action.operations)
     this.#setStream(identity, { identity, source: this.#session.canonicalSource()!, streamId: action.streamId,
-      offset: action.offset + action.operations.length, done: action.done, pages, sample })
+      offset: action.offset + action.operations.length, done: action.done, pages, definitions: state.authoring!.content!.definitions, sample })
   }
 
-  editPageNode(stream: PageStream, edit: Extract<PageInstruction, { op: 'node.update' }>): void {
-    const state = this.#store.state
-    if (!this.canDraftPages() || state.isEditingPage || state.authoring?.identity !== stream.identity || state.pageStreams?.get(stream.identity) !== stream) return
-    // A local edit is a native figure change. Subsequent steps inherit it without consuming a sender offset.
-    this.#setStream(stream.identity, { ...stream, pages: appendPageInstructions(state.authoring.content!, stream.pages, [edit]) })
+  /** Local component edits and reuse go through the same operation validator without consuming a sender offset. */
+  editDraft(stream: PageStream | undefined, operations: PageInstruction[]): void {
+    const state = this.#store.state, identity = state.authoring?.identity
+    if (!identity || !this.canDraftPages() || state.isEditingPage || state.pageStreams?.get(identity) !== stream) throw new Error('page-context-changed')
+    const content = state.authoring!.content!
+    let pages = stream?.pages
+    for (let index = 0; index < operations.length; index += PAGE_BATCH_LIMIT) {
+      pages = appendPageInstructions(content, pages, operations.slice(index, index + PAGE_BATCH_LIMIT))
+    }
+    if (!pages) return
+    this.#setStream(identity, stream ? { ...stream, pages } : { identity, streamId: randomUUID(), offset: 0, done: true,
+      source: this.#session.canonicalSource()!, definitions: content.definitions, pages })
   }
 
   /** A sender's done flag allows another chat turn. Only an explicit user stop closes the stream. */

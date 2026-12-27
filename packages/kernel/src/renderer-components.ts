@@ -1,5 +1,15 @@
+import type { Definition, DocumentId } from './contracts/document.ts'
 import type { BoundRendererExtension, ComponentNode, IRBlock } from './ir.ts'
 import { withProp } from './props.ts'
+
+/** Renderer keys come only from the definition. Synced documents can reuse the same local IDs. */
+export function componentBinding(documentId: DocumentId, definition: Definition): Pick<ComponentNode, 'plugin' | 'name'> | undefined {
+  const implementation = definition.implementation
+  if (implementation.type === 'plugin') return { plugin: implementation.plugin, name: implementation.name }
+  if (definition.kind === 'scene') return { plugin: 'presmium.motion', name: 'PmScene' }
+  if (definition.kind === 'component') return { plugin: 'deck', name: `presmium-definition:${encodeURIComponent(documentId)}:${encodeURIComponent(definition.id)}` }
+  return undefined
+}
 
 /** The package of the web renderer when a document names none. */
 export const WEB_RENDERER_PACKAGE = '@lincyaw/web'

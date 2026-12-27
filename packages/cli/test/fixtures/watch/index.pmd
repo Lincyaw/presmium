@@ -97,7 +97,7 @@
         {
           "blockId": "问候--sample-anchor-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "问候--paragraph-1",
@@ -106,7 +106,7 @@
         {
           "blockId": "问候--sample-motto-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "问候--paragraph-2",
@@ -155,14 +155,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "sample",
-        "name": "SampleAnchor"
-      }
+      ]
     },
     "问候--sample-motto-1--definition": {
       "id": "问候--sample-motto-1--definition",
@@ -178,14 +173,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "sample",
-        "name": "SampleMotto"
-      }
+      ]
     }
   },
   "production": {

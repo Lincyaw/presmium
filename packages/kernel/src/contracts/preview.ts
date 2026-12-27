@@ -1,3 +1,5 @@
+import type { JsonObject } from './document.ts'
+import type { ResolvedBlockStep } from '../steps.ts'
 import { isRecord } from '../errors.ts'
 import type { ProductionBinding, ProductionPlaybackCommand, ProductionPlaybackState } from './production.ts'
 
@@ -17,6 +19,20 @@ export const PREVIEW_REVISION = 'presmiumRevision'
 
 export const AUTHOR_MARKS_CLASS = 'pm-author-marks'
 
+/** A draft can update values and frames of a server-selected instance, never its executable binding. */
+export interface ComponentPreview {
+  type: 'presmium:component-preview'
+  document: string
+  revision: string
+  blockId: string
+  definitionId: string
+  sectionId: string
+  title: string
+  stepIds: string[]
+  parameters: JsonObject
+  states: ResolvedBlockStep[]
+}
+
 /** Read-only, version-bound control of an individual document widget. */
 export interface BlockPreviewCommand {
   type: 'presmium:block-preview-command'
@@ -31,6 +47,8 @@ export interface BlockPreviewCommand {
   navigation?: string
   /** Omitted and document initial/reload seeks show the completed step; start is an explicit playback boundary. */
   at?: 'start' | 'end'
+  /** Workbench-driven draft animation. The parent owns the only playhead. */
+  progress?: number
 }
 
 export interface BlockPreviewPosition {
@@ -276,6 +294,27 @@ const sourcePart = (value: unknown): value is 'definition' | 'block' => value ==
 const pageId = (value: unknown): value is string => text(value) && /^page-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value)
 const sourceValue = (value: unknown): value is PreviewSource => isRecord(value) && sourcePart(value.part) && bounded(value.path, 4096) && bounded(value.language, 100) && text(value.content) && value.content.length <= MAX_EDITED && bounded(value.version, 200) && request(value.shared) && value.shared > 0
 
+function previewParameters(value: unknown): value is JsonObject {
+  return isRecord(value) && !['dangerouslySetInnerHTML', '__proto__', 'prototype', 'constructor', 'ref'].some(key => Object.hasOwn(value, key))
+}
+
+export function toComponentPreview(value: unknown): ComponentPreview | undefined {
+  if (!isRecord(value) || value.type !== 'presmium:component-preview' || !text(value.document)
+    || !bounded(value.revision, 200) || !bounded(value.blockId, 4096) || !bounded(value.definitionId, 4096)
+    || !bounded(value.sectionId, 4096) || !text(value.title) || !previewParameters(value.parameters)
+    || !Array.isArray(value.stepIds) || !value.stepIds.length || !value.stepIds.every(id => bounded(id, 4096))
+    || !Array.isArray(value.states) || value.states.length !== value.stepIds.length) return undefined
+  const states: ResolvedBlockStep[] = []
+  for (const entry of value.states) {
+    if (!isRecord(entry) || typeof entry.visible !== 'boolean' || typeof entry.localStep !== 'number'
+      || !Number.isSafeInteger(entry.localStep) || entry.localStep < 0 || entry.state !== undefined && !text(entry.state)
+      || !previewParameters(entry.parameters)) return undefined
+    states.push({ visible: entry.visible, localStep: entry.localStep, state: entry.state, parameters: entry.parameters })
+  }
+  return { type: value.type, document: value.document, revision: value.revision, blockId: value.blockId, definitionId: value.definitionId,
+    sectionId: value.sectionId, title: value.title, stepIds: value.stepIds, parameters: value.parameters, states }
+}
+
 export function toBlockPreviewCommand(value: unknown): BlockPreviewCommand | undefined {
   if (!isRecord(value) || value.type !== 'presmium:block-preview-command' || !text(value.document)
     || !text(value.blockId) || !value.blockId || !text(value.revision) || !value.revision
@@ -283,8 +322,9 @@ export function toBlockPreviewCommand(value: unknown): BlockPreviewCommand | und
     || value.action !== 'seek' && value.action !== 'pause' && value.action !== 'sync' && value.action !== 'anchor'
     || value.action === 'anchor' && !bounded(value.anchor, 4096)
     || (value.action === 'pause' ? !optional(value.navigation, value => bounded(value, 200)) : !bounded(value.navigation, 200))
+    || value.progress !== undefined && (typeof value.progress !== 'number' || !(value.progress >= 0 && value.progress <= 1))
     || value.at !== undefined && value.at !== 'start' && value.at !== 'end') return undefined
-  return { type: value.type, document: value.document, blockId: value.blockId, revision: value.revision, sectionId: value.sectionId, stepId: value.stepId, action: value.action, ...value.action === 'anchor' ? { anchor: value.anchor as string } : {}, ...value.navigation !== undefined ? { navigation: value.navigation as string } : {}, ...value.at !== undefined ? { at: value.at } : {} }
+  return { type: value.type, document: value.document, blockId: value.blockId, revision: value.revision, sectionId: value.sectionId, stepId: value.stepId, action: value.action, ...value.action === 'anchor' ? { anchor: value.anchor as string } : {}, ...value.navigation !== undefined ? { navigation: value.navigation as string } : {}, ...value.at !== undefined ? { at: value.at } : {}, ...value.progress !== undefined ? { progress: value.progress } : {} }
 }
 
 export function toBlockPreviewPosition(value: unknown): BlockPreviewPosition | undefined {

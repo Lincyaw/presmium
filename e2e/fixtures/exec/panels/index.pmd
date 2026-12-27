@@ -701,7 +701,7 @@
         {
           "blockId": "exec-panel--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-panel--paragraph-2",
@@ -724,7 +724,7 @@
         {
           "blockId": "exec-params--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-params--paragraph-1",
@@ -773,7 +773,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -795,7 +795,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "trace-1"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -815,7 +815,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "trace-2"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -835,7 +835,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "trace-3"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -855,7 +855,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-4"
+          "state": "trace-4"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -875,7 +875,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-5"
+          "state": "trace-5"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -895,7 +895,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-6"
+          "state": "trace-6"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -915,7 +915,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-7"
+          "state": "trace-7"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -935,7 +935,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-8"
+          "state": "trace-8"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -955,7 +955,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-9"
+          "state": "trace-9"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -975,7 +975,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-10"
+          "state": "trace-10"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -995,7 +995,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-11"
+          "state": "trace-11"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -1015,7 +1015,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-12"
+          "state": "trace-12"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -1035,7 +1035,7 @@
         {
           "blockId": "exec-fallback--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-fallback--paragraph-1",
@@ -1079,7 +1079,7 @@
         {
           "blockId": "exec-steps-declared--pm-step-run-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "exec-steps-declared--paragraph-1",
@@ -1101,7 +1101,7 @@
         {
           "blockId": "exec-steps-declared--pm-step-run-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "trace-1"
         },
         {
           "blockId": "exec-steps-declared--paragraph-1",
@@ -1121,7 +1121,7 @@
         {
           "blockId": "exec-steps-declared--pm-step-run-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "trace-2"
         },
         {
           "blockId": "exec-steps-declared--paragraph-1",
@@ -1141,7 +1141,7 @@
         {
           "blockId": "exec-long--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-long--paragraph-1",
@@ -1252,14 +1252,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "exec-params--pm-run-panel-1--definition": {
       "id": "exec-params--pm-run-panel-1--definition",
@@ -1275,14 +1270,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "exec-steps--pm-step-run-1--definition": {
       "id": "exec-steps--pm-step-run-1--definition",
@@ -1298,62 +1288,45 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "trace-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "trace-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "trace-3"
         },
         {
-          "id": "legacy-4",
-          "legacyIndex": 4
+          "id": "trace-4"
         },
         {
-          "id": "legacy-5",
-          "legacyIndex": 5
+          "id": "trace-5"
         },
         {
-          "id": "legacy-6",
-          "legacyIndex": 6
+          "id": "trace-6"
         },
         {
-          "id": "legacy-7",
-          "legacyIndex": 7
+          "id": "trace-7"
         },
         {
-          "id": "legacy-8",
-          "legacyIndex": 8
+          "id": "trace-8"
         },
         {
-          "id": "legacy-9",
-          "legacyIndex": 9
+          "id": "trace-9"
         },
         {
-          "id": "legacy-10",
-          "legacyIndex": 10
+          "id": "trace-10"
         },
         {
-          "id": "legacy-11",
-          "legacyIndex": 11
+          "id": "trace-11"
         },
         {
-          "id": "legacy-12",
-          "legacyIndex": 12
+          "id": "trace-12"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmStepRun"
-      }
+      ]
     },
     "exec-fallback--pm-run-panel-1--definition": {
       "id": "exec-fallback--pm-run-panel-1--definition",
@@ -1369,14 +1342,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "exec-steps-declared--pm-step-run-1--definition": {
       "id": "exec-steps-declared--pm-step-run-1--definition",
@@ -1392,22 +1360,15 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "trace-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "trace-2"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmStepRun"
-      }
+      ]
     },
     "exec-long--pm-run-panel-1--definition": {
       "id": "exec-long--pm-run-panel-1--definition",
@@ -1423,14 +1384,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     }
   },
   "production": {

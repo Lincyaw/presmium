@@ -683,7 +683,6 @@
       "type": "component",
       "definitionId": "flow-matching--scene--definition",
       "parameters": {
-        "scene": "flow-matching",
         "alt": "flow matching 的时空路径动画"
       }
     }
@@ -993,8 +992,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           11000,
           11000,

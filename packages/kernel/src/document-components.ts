@@ -1,10 +1,11 @@
 import jsonPatch from 'fast-json-patch'
 import type { Operation } from 'fast-json-patch'
-import { mergeVisual } from './steps.ts'
+import { resolveBlockStep, stepVisuals } from './steps.ts'
+import { componentBinding } from './renderer-components.ts'
 import { validateDocument } from './document.ts'
 import { documentBlockSection } from './document-places.ts'
 import { isFigureDefinition } from './document-figure.ts'
-import { documentParameterAccess } from './parameters.ts'
+import { parameterAccessReader } from './parameters.ts'
 import { DOCUMENT_PARAMETER_MAX_CHANGES, DOCUMENT_PARAMETER_MAX_PATH_DEPTH } from './contracts/authoring-actions.ts'
 import type { DocumentComponentAction, DocumentComponentEffect, DocumentParameterChange } from './contracts/authoring-actions.ts'
 import type { ComponentBlock, Definition, JsonObject, JsonSchema, JsonValue, PresmiumDocument, VisualState } from './contracts/document.ts'
@@ -44,30 +45,24 @@ function stepOf(document: PresmiumDocument, stepId: string, sectionId: string) {
 export function effectiveComponentParameters(document: PresmiumDocument, blockId: string, stepId?: string): { parameters: JsonObject, visual?: VisualState, ownParameters?: JsonObject } {
   const block = component(document, blockId)
   if (stepId === undefined) return { parameters: structuredClone(block.parameters) }
-  const sectionId = documentComponentSection(document, blockId), target = stepOf(document, stepId, sectionId), chain: string[] = [], seen = new Set<string>()
-  let id: string | undefined = stepId
-  while (id !== undefined) {
-    if (seen.has(id)) return fail(422, 'component-step-cycle', { stepId })
-    seen.add(id); chain.push(id); id = stepOf(document, id, sectionId).inherits
-  }
-  let visual: VisualState | undefined
-  for (const id of chain.reverse()) {
-    const value = document.steps[id]!.visuals.find(value => value.blockId === blockId)
-    if (value) visual = mergeVisual(visual, structuredClone(value))
-  }
+  const target = stepOf(document, stepId, documentComponentSection(document, blockId))
+  const visual = stepVisuals(document.steps)(stepId).get(blockId)
+  const { parameters } = resolveBlockStep(block, document.definitions[block.definitionId], visual, 0)
   const ownParameters = target.visuals.find(value => value.blockId === blockId)?.parameters
-  return { parameters: { ...structuredClone(block.parameters), ...structuredClone(visual?.parameters ?? {}) }, ...visual ? { visual } : {}, ...ownParameters !== undefined ? { ownParameters: structuredClone(ownParameters) } : {} }
+  return structuredClone({ parameters, ...visual ? { visual } : {}, ...ownParameters !== undefined ? { ownParameters } : {} })
 }
 
 /** Validate domain parameter paths, then delegate actual object/array mutation to the public RFC6902 library. */
-function patchParameters(source: JsonObject, changes: readonly DocumentParameterChange[]): JsonObject {
+export function patchParameters(source: JsonObject, changes: readonly DocumentParameterChange[], unmatched?: Set<DocumentParameterChange>): JsonObject {
   if (!changes.length || changes.length > DOCUMENT_PARAMETER_MAX_CHANGES) return fail(422, 'component-parameter-change-limit', { limits: { maxChanges: DOCUMENT_PARAMETER_MAX_CHANGES } })
   const value = structuredClone(source)
-  for (const [index, change] of changes.entries()) {
+  edits: for (const [index, change] of changes.entries()) {
     const path = change.path
     if (!path.length || path.length > DOCUMENT_PARAMETER_MAX_PATH_DEPTH || path.some(key => typeof key !== 'string' || key.length > 200 || key === '__proto__')) return fail(422, 'component-parameter-path-invalid', { index, limits: { maxPathDepth: DOCUMENT_PARAMETER_MAX_PATH_DEPTH, maxSegmentChars: 200 } })
     let parent: JsonValue = value
     for (const key of path.slice(0, -1)) {
+      // A cross-step edit can address an object present in only some pictures.
+      if (unmatched && parent && typeof parent === 'object' && !Array.isArray(parent) && !own(parent, key)) continue edits
       if (!parent || typeof parent !== 'object' || !own(parent, key) || Array.isArray(parent) && !/^(0|[1-9][0-9]*)$/.test(key)) return fail(404, 'component-parameter-path-missing', { index, path })
       parent = (parent as JsonObject)[key]!
     }
@@ -79,20 +74,34 @@ function patchParameters(source: JsonObject, changes: readonly DocumentParameter
       : { op: Array.isArray(parent) && own(parent, key) ? 'replace' : 'add', path: pointer(path), value: structuredClone(change.value) }
     try { applyPatch(value, [operation], true, true, true) }
     catch (error) { return fail(422, 'component-parameter-path-invalid', { index, path, reason: error instanceof Error ? error.name.slice(0, 80) : 'invalid-patch' }) }
+    unmatched?.delete(change)
   }
   return value
+}
+
+/** A step stores only overrides. Removing an inherited key cannot be represented by an empty override. */
+export function parameterOverrides(current: JsonObject | undefined, lower: JsonObject, patched: JsonObject, keys: Iterable<string>): JsonObject {
+  const local = { ...current }
+  for (const key of keys) {
+    if (!own(patched, key)) {
+      if (own(lower, key)) return fail(422, 'component-parameter-inherited-removal-unavailable', { path: [key], next: 'Reset the current parameter override to restore inheritance, or set a schema-valid value.' })
+      delete local[key]
+    } else Object.defineProperty(local, key, { value: structuredClone(patched[key]), configurable: true, enumerable: true, writable: true })
+  }
+  return local
 }
 
 type ParameterValue = JsonValue | typeof absentParameter
 const absentParameter = Symbol('absent-parameter')
 /** Annotation checks complement JSON Schema validity; they do not interpret schema branches or references. */
 export function guardParameterMutation(before: JsonObject, after: JsonObject, beforeSchemas: readonly JsonSchema[], afterSchemas: readonly JsonSchema[], newDefinition = false, changes: readonly DocumentParameterChange[] = [], restoring = false): void {
+  const accessAt = parameterAccessReader()
   let visited = 0
   const location = (path: string[]) => ({ path: path.slice(0, 8).map(part => part.slice(0, 80)), ...path.length > 8 || path.some(part => part.length > 80) ? { pathTruncated: true } : {} })
   const inspect = (schemas: readonly JsonSchema[], value: JsonObject, path: string[], publicRequired: boolean) => {
     let declared = false
     for (const schema of schemas) {
-      const access = documentParameterAccess(schema, value, path)
+      const access = accessAt(schema, value, path)
       if (!access.available) return fail(422, 'component-parameter-access-unavailable', { ...location(path), reason: access.reason?.slice(0, 120), next: 'Keep the draft and use an explicitly supported public schema path.' })
       if (access.readOnly) return fail(422, 'component-parameter-read-only', location(path))
       declared ||= access.public
@@ -223,6 +232,7 @@ export function applyDocumentComponentAction(source: PresmiumDocument, action: D
   if (action.type === 'component.parameters.patch') block.parameters = patchParameters(block.parameters, action.changes)
   else if (action.type === 'component.definition.use') {
     if (!own(content.definitions, action.definitionId)) return fail(404, 'component-definition-missing', { definitionId: action.definitionId })
+    if (!componentBinding(content.id, content.definitions[action.definitionId]!)) return fail(422, 'component-definition-unsupported', { definitionId: action.definitionId })
     block.definitionId = action.definitionId
     if (action.changes?.length) block.parameters = patchParameters(block.parameters, action.changes)
   } else {
@@ -231,16 +241,11 @@ export function applyDocumentComponentAction(source: PresmiumDocument, action: D
       if (ownVisual) delete ownVisual.parameters
     } else {
       const effective = effectiveComponentParameters(source, block.id, action.stepId), patched = patchParameters(effective.parameters, action.changes)
-      const local = structuredClone(ownVisual?.parameters ?? {}), keys = new Set(action.changes.map(change => change.path[0]!))
+      const keys = new Set(action.changes.map(change => change.path[0]!))
       const inherited = structuredClone(source), inheritedVisual = inherited.steps[action.stepId]!.visuals.find(value => value.blockId === block.id)
       if (inheritedVisual) delete inheritedVisual.parameters
       const lower = effectiveComponentParameters(inherited, block.id, action.stepId).parameters
-      for (const key of keys) {
-        if (!own(patched, key)) {
-          if (own(lower, key)) return fail(422, 'component-parameter-inherited-removal-unavailable', { path: [key], next: 'Reset the current parameter override to restore inheritance, or set a schema-valid value.' })
-          delete local[key]
-        } else Object.defineProperty(local, key, { value: structuredClone(patched[key]), configurable: true, enumerable: true, writable: true })
-      }
+      const local = parameterOverrides(ownVisual?.parameters, lower, patched, keys)
       if (ownVisual) ownVisual.parameters = local
       else step.visuals.push({ blockId: block.id, visible: effective.visual?.visible ?? false, parameters: local })
     }

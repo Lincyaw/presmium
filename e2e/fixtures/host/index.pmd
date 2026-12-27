@@ -621,7 +621,7 @@
         {
           "blockId": "core--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-3",
@@ -634,7 +634,7 @@
         {
           "blockId": "core--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "core--paragraph-5",
@@ -659,7 +659,7 @@
         {
           "blockId": "core--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-10",
@@ -668,7 +668,7 @@
         {
           "blockId": "core--demo-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-11",
@@ -701,7 +701,7 @@
         {
           "blockId": "core--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-3",
@@ -714,7 +714,7 @@
         {
           "blockId": "core--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "core--paragraph-5",
@@ -739,7 +739,7 @@
         {
           "blockId": "core--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-10",
@@ -748,7 +748,7 @@
         {
           "blockId": "core--demo-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-11",
@@ -778,7 +778,7 @@
         {
           "blockId": "core--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-3",
@@ -791,7 +791,7 @@
         {
           "blockId": "core--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "core--paragraph-5",
@@ -816,7 +816,7 @@
         {
           "blockId": "core--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-10",
@@ -825,7 +825,7 @@
         {
           "blockId": "core--demo-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-11",
@@ -855,7 +855,7 @@
         {
           "blockId": "core--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-3",
@@ -868,7 +868,7 @@
         {
           "blockId": "core--demo-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "core--paragraph-5",
@@ -893,7 +893,7 @@
         {
           "blockId": "core--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-10",
@@ -902,7 +902,7 @@
         {
           "blockId": "core--demo-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-11",
@@ -936,7 +936,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -978,7 +978,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -1018,7 +1018,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -1060,7 +1060,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -1102,7 +1102,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -1144,7 +1144,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -1294,14 +1294,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoGreeting"
-      }
+      ]
     },
     "core--demo-stepper-1--definition": {
       "id": "core--demo-stepper-1--definition",
@@ -1317,26 +1312,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     },
     "core--demo-animated-1--definition": {
       "id": "core--demo-animated-1--definition",
@@ -1352,14 +1339,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoAnimated"
-      }
+      ]
     },
     "core--demo-broken-1--definition": {
       "id": "core--demo-broken-1--definition",
@@ -1375,14 +1357,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoBroken"
-      }
+      ]
     },
     "core-scope--demo-stepper-1--definition": {
       "id": "core-scope--demo-stepper-1--definition",
@@ -1398,26 +1375,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     }
   },
   "production": {

@@ -91,7 +91,7 @@ function leftOut(doc: IRDocument, name: string, removed: Removed[]): SourcePos[]
 
 export function audienceDocument(doc: IRDocument, name: string, filled: WeakSet<object>, marks: AudienceMark[] = []): IRDocument {
   const { doc: found, removed } = filterForAudience(doc, name, marks)
-  const view = { ...found, meta: { ...found.meta, audience: name } }
+  const view = { ...found, componentTemplates: undefined, meta: { ...found.meta, audience: name } }
   if (removed.length === 0) return view
   const own = detached(view, filled)
   resolveReferences(own, () => {})

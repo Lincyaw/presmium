@@ -1482,7 +1482,6 @@
       "type": "component",
       "definitionId": "s1-enter--shot--definition",
       "parameters": {
-        "scene": "1s/enter",
         "alt": "三张卡片依次升起：网页、幻灯片、视频。"
       }
     },
@@ -1702,7 +1701,6 @@
       "type": "component",
       "definitionId": "s1-replace--shot--definition",
       "parameters": {
-        "scene": "1s/replace",
         "alt": "状态标签从“草稿”换成“已发布”。"
       }
     },
@@ -1904,7 +1902,6 @@
       "type": "component",
       "definitionId": "s1-swap--shot--definition",
       "parameters": {
-        "scene": "1s/swap",
         "alt": "写着 7 和 3 的两张卡片沿弧线交换位置。"
       }
     },
@@ -2021,7 +2018,6 @@
       "type": "component",
       "definitionId": "s1-loop--shot--definition",
       "parameters": {
-        "scene": "1s/loop",
         "alt": "三个圆点依次跳起的加载动画。"
       }
     },
@@ -2209,7 +2205,6 @@
       "type": "component",
       "definitionId": "s1-type--shot--definition",
       "parameters": {
-        "scene": "1s/type",
         "alt": "终端中敲出命令 pnpm studio。"
       }
     },
@@ -2656,7 +2651,6 @@
       "type": "component",
       "definitionId": "sfx-odometer--shot--definition",
       "parameters": {
-        "scene": "fx/gsap/odometer",
         "alt": "数字像里程表一样滚到 28.4，下方是“BLEU · 英德翻译”。"
       }
     },
@@ -2904,7 +2898,6 @@
       "type": "component",
       "definitionId": "sfx-comet-stroke--shot--definition",
       "parameters": {
-        "scene": "fx/gsap/comet-stroke",
         "alt": "一束光从“文稿”沿连线飞到“网页”，网页亮起。"
       }
     },
@@ -3080,7 +3073,6 @@
       "type": "component",
       "definitionId": "sfx-hinge-lines--shot--definition",
       "parameters": {
-        "scene": "fx/gsap/hinge-lines",
         "alt": "标题“Presmium”与副标题像书页一样翻起，标题被一道光扫成强调色。"
       }
     },
@@ -3292,7 +3284,6 @@
       "type": "component",
       "definitionId": "sfx-morph-anticipation--shot--definition",
       "parameters": {
-        "scene": "fx/gsap/morph-anticipation",
         "alt": "圆形按钮里的播放三角转半圈变成对勾，按钮变成成功色。"
       }
     },
@@ -3468,7 +3459,6 @@
       "type": "component",
       "definitionId": "sfx-neon-trace--shot--definition",
       "parameters": {
-        "scene": "fx/anime/neon-trace",
         "alt": "带光晕的亮头描出 Presmium 标志，播放三角被颜色灌满。"
       }
     },
@@ -3680,7 +3670,6 @@
       "type": "component",
       "definitionId": "sfx-gooey-split--shot--definition",
       "parameters": {
-        "scene": "fx/anime/gooey-split",
         "alt": "一滴液体分成三滴，分别出现网页、幻灯片、视频图标。"
       }
     },
@@ -3892,7 +3881,6 @@
       "type": "component",
       "definitionId": "sfx-shockwave-lens--shot--definition",
       "parameters": {
-        "scene": "fx/anime/shockwave-lens",
         "alt": "指针点在点阵中央，一圈冲击波向四周推开点阵。"
       }
     },
@@ -4176,7 +4164,6 @@
       "type": "component",
       "definitionId": "sfx-submit-burst--shot--definition",
       "parameters": {
-        "scene": "fx/anime/submit-burst",
         "alt": "点击“发布”，按钮变成转圈的圆环，完成后爆出火花，变成“已发布”。"
       }
     },
@@ -4424,7 +4411,6 @@
       "type": "component",
       "definitionId": "sfx-emphasize-marker--shot--definition",
       "parameters": {
-        "scene": "fx/motion/emphasize-marker",
         "alt": "“一份文稿，四种形态”中“四种形态”弹起，身后扫过一道荧光笔。"
       }
     },
@@ -4636,7 +4622,6 @@
       "type": "component",
       "definitionId": "sfx-border-beam--shot--definition",
       "parameters": {
-        "scene": "fx/motion/border-beam",
         "alt": "一道光沿卡片边框绕一圈，卡片随之点亮。"
       }
     },
@@ -4884,7 +4869,6 @@
       "type": "component",
       "definitionId": "sfx-tilt-glare--shot--definition",
       "parameters": {
-        "scene": "fx/motion/tilt-glare",
         "alt": "一张印着 Presmium 标志的卡片被拨动，3D 倾斜并滑过一道反光。"
       }
     },
@@ -5096,7 +5080,6 @@
       "type": "component",
       "definitionId": "sfx-exploded-layers--shot--definition",
       "parameters": {
-        "scene": "fx/motion/exploded-layers",
         "alt": "应用窗口转成等距视角，界面、运行时、IR、存储四层沿深度分开。"
       }
     },
@@ -5308,7 +5291,6 @@
       "type": "component",
       "definitionId": "sfx-threshold-ignite--shot--definition",
       "parameters": {
-        "scene": "fx/d3/threshold-ignite",
         "alt": "七根 BLEU 柱子，“此前最佳”虚线落在 26.36，Transformer 两根柱子高出的部分亮起。"
       }
     },
@@ -5515,7 +5497,6 @@
       "type": "component",
       "definitionId": "sfx-comet-draw--shot--definition",
       "parameters": {
-        "scene": "fx/d3/comet-draw",
         "alt": "一条折线被带光晕的笔头画出，笔头旁的数值随之变化。"
       }
     },
@@ -5727,7 +5708,6 @@
       "type": "component",
       "definitionId": "sfx-bend-into-donut--shot--definition",
       "parameters": {
-        "scene": "fx/d3/bend-into-donut",
         "alt": "五根横条接成一条长条，再弯成环形图。"
       }
     },
@@ -5975,7 +5955,6 @@
       "type": "component",
       "definitionId": "sfx-frontier-push--shot--definition",
       "parameters": {
-        "scene": "fx/d3/frontier-push",
         "alt": "算力与 BLEU 的散点图，Transformer 两个点把前沿向外推，新旧前沿之间打上斜线。"
       }
     },
@@ -6151,7 +6130,6 @@
       "type": "component",
       "definitionId": "sfx-particle-logo--shot--definition",
       "parameters": {
-        "scene": "fx/three/particle-logo",
         "alt": "一万五千个粒子聚成 Presmium 标志，一道高光扫过。"
       }
     },
@@ -6327,7 +6305,6 @@
       "type": "component",
       "definitionId": "sfx-glass-card--shot--definition",
       "parameters": {
-        "scene": "fx/three/glass-card",
         "alt": "一张磨砂玻璃卡从彩色底板上浮起，一道高光滑过卡面。"
       }
     },
@@ -6503,7 +6480,6 @@
       "type": "component",
       "definitionId": "sfx-ai-orb--shot--definition",
       "parameters": {
-        "scene": "fx/three/ai-orb",
         "alt": "一个虹彩液态球起伏鼓包，最后平静成光滑的圆球。"
       }
     },
@@ -6715,7 +6691,6 @@
       "type": "component",
       "definitionId": "sfx-neural-signal--shot--definition",
       "parameters": {
-        "scene": "fx/three/neural-signal",
         "alt": "一道光波逐层穿过一个四层的小网络，输出层一个节点最亮。"
       }
     },
@@ -6927,7 +6902,6 @@
       "type": "component",
       "definitionId": "sfx-pop-burst--shot--definition",
       "parameters": {
-        "scene": "fx/remotion/pop-burst",
         "alt": "“新功能”徽章弹出，周围射出短线和一圈光环。"
       }
     },
@@ -7139,7 +7113,6 @@
       "type": "component",
       "definitionId": "sfx-impact-slam--shot--definition",
       "parameters": {
-        "scene": "fx/remotion/impact-slam",
         "alt": "“10×”从镜头前砸下，画面震动，冲击环和短条迸出。"
       }
     },
@@ -7315,7 +7288,6 @@
       "type": "component",
       "definitionId": "sfx-whip-pan--shot--definition",
       "parameters": {
-        "scene": "fx/remotion/whip-pan",
         "alt": "网页图标的画面甩向一侧，在模糊中切换成视频图标的画面。"
       }
     },
@@ -7527,7 +7499,6 @@
       "type": "component",
       "definitionId": "sfx-device-hero--shot--definition",
       "parameters": {
-        "scene": "fx/remotion/device-hero",
         "alt": "一台平板后仰着从下方升起摆正，屏幕亮起，两道反光扫过。"
       }
     },
@@ -7853,7 +7824,6 @@
       "type": "component",
       "definitionId": "s5-leaderboard--shot--definition",
       "parameters": {
-        "scene": "5s/leaderboard",
         "alt": "FrontierCS 2 通过率榜单：吉祥物跳进右移柱子让出的空位，新柱子 Kimi K3.1 Pro 长到 25，与 GLM 5.3 并列。"
       }
     },
@@ -8065,7 +8035,6 @@
       "type": "component",
       "definitionId": "s5-logo-sting--shot--definition",
       "parameters": {
-        "scene": "5s/logo-sting",
         "alt": "Presmium 标志描出，字标升起，下方是标语。",
         "tagline": "一份文稿，四种形态"
       }
@@ -8201,7 +8170,6 @@
       "type": "component",
       "definitionId": "s5-turntable--shot--definition",
       "parameters": {
-        "scene": "5s/turntable",
         "alt": "悬浮摆动的平板，屏幕上是柱状图，旁边有手机和纸页环绕。"
       }
     },
@@ -8429,7 +8397,6 @@
       "type": "component",
       "definitionId": "s5-feature-click--shot--definition",
       "parameters": {
-        "scene": "5s/feature-click",
         "alt": "指针点击“导出视频”，进度条走满后显示已导出。",
         "caption": "一键出片"
       }
@@ -8642,7 +8609,6 @@
       "type": "component",
       "definitionId": "s5-key-result--shot--definition",
       "parameters": {
-        "scene": "5s/key-result",
         "alt": "英德翻译 BLEU：此前最佳 26.36，Transformer 28.4，提升 2.0。"
       }
     },
@@ -8854,7 +8820,6 @@
       "type": "component",
       "definitionId": "s5-attention--shot--definition",
       "parameters": {
-        "scene": "5s/attention",
         "alt": "句子“小猫没有过马路因为它太累了”中，“它”向每个词连出弧线，最粗的一条指向“小猫”。"
       }
     },
@@ -9025,7 +8990,6 @@
       "type": "component",
       "definitionId": "s5-kinetic--shot--definition",
       "parameters": {
-        "scene": "5s/kinetic",
         "alt": "“一份文稿”弹入，下面依次出现网页、幻灯片、Notebook、视频。"
       }
     },
@@ -9315,7 +9279,6 @@
       "type": "component",
       "definitionId": "s10-problem-solution--shot--definition",
       "parameters": {
-        "scene": "10s/problem-solution",
         "alt": "四个散落的文件改了一个后其余过期；它们合成一份文稿，再派生出网页、幻灯片、Notebook 和视频。"
       }
     },
@@ -9558,7 +9521,6 @@
       "type": "component",
       "definitionId": "s10-method--shot--definition",
       "parameters": {
-        "scene": "10s/method",
         "alt": "Transformer 编码器：输入经嵌入、自注意力、前馈，重复 6 层，得到输出。"
       }
     },
@@ -9806,7 +9768,6 @@
       "type": "component",
       "definitionId": "s10-data-story--shot--definition",
       "parameters": {
-        "scene": "10s/data-story",
         "alt": "散点图：此前模型 BLEU 24.6 到 26.36，Transformer base 27.3、big 28.4，训练算力更低。"
       }
     },
@@ -10106,7 +10067,6 @@
       "type": "component",
       "definitionId": "s10-fourier--shot--definition",
       "parameters": {
-        "scene": "10s/fourier",
         "alt": "一串转动的圆画出 Claude 的标志：从一个圆开始，每轮圆的个数翻倍，误差从 32% 降到 0.6%，最后得到一条带锚点的矢量路径。"
       }
     },
@@ -11060,7 +11020,6 @@
       "type": "component",
       "definitionId": "s30-rnn-chain--shot--definition",
       "parameters": {
-        "scene": "film/rnn-chain",
         "alt": "循环网络逐词读“小猫没有过马路因为它太累了”。"
       }
     },
@@ -11270,7 +11229,6 @@
       "type": "component",
       "definitionId": "s30-cta--shot--definition",
       "parameters": {
-        "scene": "film/cta",
         "alt": "Presmium 标志、命令 pnpm studio 和项目地址。"
       }
     },
@@ -11436,7 +11394,6 @@
       "type": "component",
       "definitionId": "s30-title-card--shot--definition",
       "parameters": {
-        "scene": "film/title-card",
         "alt": "Attention Is All You Need，Vaswani et al.，NeurIPS 2017。"
       }
     },
@@ -13910,8 +13867,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -13949,8 +13904,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -13988,8 +13941,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14027,8 +13978,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14066,8 +14015,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14105,8 +14052,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14144,8 +14089,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14183,8 +14126,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14222,8 +14163,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14261,8 +14200,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14300,8 +14237,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14339,8 +14274,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14378,8 +14311,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2000
         ],
@@ -14417,8 +14348,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14456,8 +14385,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14495,8 +14422,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14534,8 +14459,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500
         ],
@@ -14573,8 +14496,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14612,8 +14533,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14651,8 +14570,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500
         ],
@@ -14690,8 +14607,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500
         ],
@@ -14729,8 +14644,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14768,8 +14681,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14807,8 +14718,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14846,8 +14755,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14885,8 +14792,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14924,8 +14829,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -14963,8 +14866,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -15002,8 +14903,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000
         ],
@@ -15056,8 +14955,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           900,
@@ -15106,8 +15003,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1600,
           1600,
@@ -15147,8 +15042,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           5000
         ],
@@ -15192,8 +15085,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1600,
           1400,
@@ -15242,8 +15133,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1200,
@@ -15293,8 +15182,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1400,
@@ -15341,8 +15228,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1800,
@@ -15394,8 +15279,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2000,
           1500,
@@ -15449,8 +15332,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           2500,
@@ -15504,8 +15385,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           2500,
@@ -15574,8 +15453,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           900,
           1700,
@@ -15628,8 +15505,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           3600,
@@ -15675,8 +15550,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1500,
@@ -15722,8 +15595,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           1500,

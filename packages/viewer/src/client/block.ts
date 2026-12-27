@@ -61,9 +61,9 @@ function BlockViewContent(props: BlockProps) {
 export const BlockView = memo(BlockViewContent)
 
 /** A compiled block's standalone read-only surface, using the same host scope as the full viewer. */
-export function BlockPreview({ block, section }: { block: IRBlock, section: IRSection }) {
+export function BlockPreview({ block, section, localPreview = true }: { block: IRBlock, section: IRSection, localPreview?: boolean }) {
   const viewer = useContext(VIEWER)
   const selected = useStore(viewer?.position)
   const step = selected?.section === section.id && section.stepIds?.[selected.step] ? selected.step : FINAL_STEP
-  return h(SECTION_CONTEXT.Provider, { value: { section, step, view: 'document' } }, h('div', { className: 'pm-document pm-block-preview', 'data-section': section.id }, h(BlockView, { block, section, step, expanded: true, localPreview: true })))
+  return h(SECTION_CONTEXT.Provider, { value: { section, step, view: 'document' } }, h('div', { className: 'pm-document pm-block-preview', 'data-section': section.id }, h(BlockView, { block, section, step, expanded: true, localPreview })))
 }

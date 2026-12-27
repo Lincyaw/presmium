@@ -323,7 +323,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "start"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -340,7 +340,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -349,7 +349,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -379,7 +379,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "start"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -396,7 +396,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -405,7 +405,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -435,7 +435,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "target"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -452,7 +452,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -461,7 +461,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -491,7 +491,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -508,7 +508,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -517,7 +517,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -547,7 +547,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -564,7 +564,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -573,7 +573,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -603,7 +603,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -620,7 +620,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -629,7 +629,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -713,21 +713,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "start"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "target"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "finish"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmCursor",
         "fallback": {
           "type": "root",
           "children": []
@@ -749,13 +744,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmSpotlight",
         "fallback": {
           "type": "root",
           "children": [
@@ -795,13 +787,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmHint",
         "fallback": {
           "type": "root",
           "children": [

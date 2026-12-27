@@ -226,7 +226,7 @@
         {
           "blockId": "merge--pm-predict-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "predict"
         }
       ],
       "narrationIds": [
@@ -256,7 +256,7 @@
         {
           "blockId": "merge--pm-predict-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "reveal"
         }
       ],
       "narrationIds": [
@@ -309,17 +309,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "predict"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "reveal"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmPredict",
         "ownsCode": false,
         "fallback": {
           "type": "root",

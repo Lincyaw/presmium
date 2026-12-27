@@ -748,7 +748,6 @@
    "type": "component",
    "definitionId": "gsap-counter--counter-scene--definition",
    "parameters": {
-    "scene": "gsap/counter",
     "alt": "训练过程中轮数、损失与准确率三个数字一起变化。"
    }
   },
@@ -789,7 +788,6 @@
    "type": "component",
    "definitionId": "anime-param-counter--param-counter-scene--definition",
    "parameters": {
-    "scene": "anime/param-counter",
     "alt": "GPT、GPT-2、GPT-3 的参数量，数字滚动，柱子按对数刻度长高。"
    }
   },
@@ -846,7 +844,6 @@
    "type": "component",
    "definitionId": "motion-counter--counter-scene--definition",
    "parameters": {
-    "scene": "motion/counter",
     "alt": "训练面板上的三个数字：轮数按整数跳，损失下降，准确率上升。"
    }
   },
@@ -887,7 +884,6 @@
    "type": "component",
    "definitionId": "remotion-counter--counter-scene--definition",
    "parameters": {
-    "scene": "remotion/counter",
     "alt": "大号数字从零滚到 GPT-1 的参数量，再滚到 GPT-2、GPT-3，下方的对数刻度条随之变长。"
    }
   },
@@ -944,7 +940,6 @@
    "type": "component",
    "definitionId": "motion-ring--ring-scene--definition",
    "parameters": {
-    "scene": "motion/ring",
     "alt": "一个进度环与四个任务：25%、72%，到 100% 时变成绿色。"
    }
   },
@@ -1353,7 +1348,6 @@
    "type": "component",
    "definitionId": "motion-bars--bars-scene--definition",
    "parameters": {
-    "scene": "motion/bars",
     "alt": "八个月的销量柱状图：柱子依次长出，换成下一年的数据，最高的一根变成强调色。"
    }
   },
@@ -1410,7 +1404,6 @@
    "type": "component",
    "definitionId": "remotion-bar-chart--bar-chart-scene--definition",
    "parameters": {
-    "scene": "remotion/bar-chart",
     "alt": "五个词的 softmax 概率柱依次长出；温度从 1 降到 0.4 后，最高的柱更高，其余变矮。"
    }
   },
@@ -1451,7 +1444,6 @@
    "type": "component",
    "definitionId": "d3-axis-zoom--axis-zoom-scene--definition",
    "parameters": {
-    "scene": "d3/axis-zoom",
     "alt": "九十个点画在线性比例尺上，坐标轴放大到一段区间，再用颜色与半径编码数值。"
    }
   },
@@ -1586,7 +1578,6 @@
    "type": "component",
    "definitionId": "d3-data-join--data-join-scene--definition",
    "parameters": {
-    "scene": "d3/data-join",
     "alt": "字母组成的单词按键连接，保留的字母滑到新位置，新字母落下，删掉的字母掉出。"
    }
   },
@@ -1672,7 +1663,6 @@
    "type": "component",
    "definitionId": "d3-line-draw--line-draw-scene--definition",
    "parameters": {
-    "scene": "d3/line-draw",
     "alt": "时间序列的折线从左到右画出，一条读数线扫过并显示日期与数值，然后折线下的面积填上颜色。"
    }
   },
@@ -1816,7 +1806,6 @@
    "type": "component",
    "definitionId": "d3-bar-race--bar-race-scene--definition",
    "parameters": {
-    "scene": "d3/bar-race",
     "alt": "十种编程语言的条形按年份变化，名次交换时条形上下穿过，横轴跟着最大值伸缩。"
    }
   },
@@ -1905,7 +1894,6 @@
    "type": "component",
    "definitionId": "d3-histogram--histogram-scene--definition",
    "parameters": {
-    "scene": "d3/histogram",
     "alt": "五百个样本逐渐到来，直方图随之长高；箱宽从 2.5 变成 10，最后画出核密度曲线。"
    }
   },
@@ -1988,7 +1976,6 @@
    "type": "component",
    "definitionId": "d3-stack-stream--stack-stream-scene--definition",
    "parameters": {
-    "scene": "d3/stack-stream",
     "alt": "六个研究方向的堆叠面积图一层层长出，再变成上下对称的河流图，最后突出其中一层。"
    }
   },
@@ -2084,7 +2071,6 @@
    "type": "component",
    "definitionId": "d3-pie-arcs--pie-arcs-scene--definition",
    "parameters": {
-    "scene": "d3/pie-arcs",
     "alt": "算力分配的饼图扫开，变成圆角环图，然后换成两年后的数据，每段弧转到新的角度。"
    }
   },
@@ -2180,7 +2166,6 @@
    "type": "component",
    "definitionId": "d3-heatmap-scales--heatmap-scales-scene--definition",
    "parameters": {
-    "scene": "d3/heatmap-scales",
     "alt": "一个二维矩阵的热力图沿对角线填色，再换成以零为中心的红蓝发散色，最后变成七级分级色。"
    }
   },
@@ -2470,7 +2455,6 @@
    "type": "component",
    "definitionId": "dc-chart-story--shot--definition",
    "parameters": {
-    "scene": "dc/chart-story",
     "alt": "柱状图：第 1 到第 4 章测验平均分 62、71、78、86（示意数据），第 4 章以强调色标出 86 分。"
    }
   },
@@ -2495,7 +2479,6 @@
    "type": "component",
    "definitionId": "d3-tree-morph--tree-morph-scene--definition",
    "parameters": {
-    "scene": "d3/tree-morph",
     "alt": "计算机学科的层次一层层长成树，叶子对齐成聚类树，再弯成以根为中心的径向树。"
    }
   },
@@ -2669,7 +2652,6 @@
    "type": "component",
    "definitionId": "d3-treemap-tiling--treemap-tiling-scene--definition",
    "parameters": {
-    "scene": "d3/treemap-tiling",
     "alt": "矩形树图按层长出，从近似正方形的切分换成按层横竖交替的切分，再放大到「机器学习」一组。"
    }
   },
@@ -2765,7 +2747,6 @@
    "type": "component",
    "definitionId": "d3-pack-zoom--pack-zoom-scene--definition",
    "parameters": {
-    "scene": "d3/pack-zoom",
     "alt": "嵌套的圆按层出现，镜头推进「人工智能」，再拉远并推到「系统」。"
    }
   },
@@ -2844,7 +2825,6 @@
    "type": "component",
    "definitionId": "d3-sunburst-zoom--sunburst-zoom-scene--definition",
    "parameters": {
-    "scene": "d3/sunburst-zoom",
     "alt": "层次的环一圈圈扫开，点进「人工智能」后它占满整圈，再退回全图。"
    }
   },
@@ -2927,7 +2907,6 @@
    "type": "component",
    "definitionId": "d3-force-path--force-path-scene--definition",
    "parameters": {
-    "scene": "d3/force-path",
     "alt": "三十四个节点从叶序排列出发，在力的作用下散开稳定，再沿最短路径点亮一条路线。"
    }
   },
@@ -2997,7 +2976,6 @@
    "type": "component",
    "definitionId": "d3-chord--chord-scene--definition",
    "parameters": {
-    "scene": "d3/chord",
     "alt": "五座城市之间的流动画成弦图：外圈的弧扫开，丝带从起点长到终点，再突出上海。"
    }
   },
@@ -3092,7 +3070,6 @@
    "type": "component",
    "definitionId": "d3-voronoi-lloyd--voronoi-lloyd-scene--definition",
    "parameters": {
-    "scene": "d3/voronoi-lloyd",
     "alt": "七十个点连成 Delaunay 三角网，再画出 Voronoi 单元，最后每个点反复移到单元的重心，单元变得均匀。"
    }
   },
@@ -3222,7 +3199,6 @@
    "type": "component",
    "definitionId": "d3-contour-density--contour-density-scene--definition",
    "parameters": {
-    "scene": "d3/contour-density",
     "alt": "三团散点上长出密度等值线，从外圈到内圈依次着色，然后核的带宽从宽变窄，等值线随之分开。"
    }
   },
@@ -3314,7 +3290,6 @@
    "type": "component",
    "definitionId": "d3-quadtree-find--quadtree-find-scene--definition",
    "parameters": {
-    "scene": "d3/quadtree-find",
     "alt": "点逐个加入四叉树，方格不断细分；然后一个探针移动，红线连到它最近的点。"
    }
   },
@@ -3390,7 +3365,6 @@
    "type": "component",
    "definitionId": "d3-globe--globe-scene--definition",
    "parameters": {
-    "scene": "d3/globe",
     "alt": "正射投影的地球带着经纬网转动，一条大圆航线从北京画到伦敦，然后地球展开成等距圆柱投影的平面地图。"
    }
   },
@@ -3680,7 +3654,6 @@
    "type": "component",
    "definitionId": "dc-tile-map--shot--definition",
    "parameters": {
-    "scene": "dc/tile-map",
     "alt": "方格地图：中国 34 个省级行政区的在线课程注册人数（示意数据，万人），广东 98、江苏 86、山东 80 居前三。"
    }
   },
@@ -3849,7 +3822,6 @@
    "type": "component",
    "definitionId": "dc-oscilloscope--shot--definition",
    "parameters": {
-    "scene": "dc/oscilloscope",
     "alt": "示波器：正弦波在 10 × 8 格的屏幕上扫出，频率从 2 Hz 升到 5 Hz，波形变密。"
    }
   },
@@ -4264,7 +4236,6 @@
    "type": "component",
    "definitionId": "pf-figure-tour--shot--definition",
    "parameters": {
-    "scene": "pf/figure-tour",
     "alt": "一张有两个分图的示意图（合成数据）：先整体出现；镜头推近左图，圈出图例中的 frontier；再推近 10²¹ FLOPs 附近，标出计算最优前沿上的点和它的损失 2.33，两条点线引到坐标轴；最后回到左图，按 10¹⁹ 到 10²⁰ 的趋势画出直线外推，它在 10²² 之前碰到图表下边缘，比前沿低。",
     "axes": {
      "x": {
@@ -4383,7 +4354,7 @@
     {
      "blockId": "gsap-counter--counter-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "early-epochs"
     },
     {
      "blockId": "gsap-counter--paragraph-1",
@@ -4405,7 +4376,7 @@
     {
      "blockId": "gsap-counter--counter-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "later-epochs"
     },
     {
      "blockId": "gsap-counter--paragraph-1",
@@ -4427,7 +4398,7 @@
     {
      "blockId": "anime-param-counter--param-counter-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "gpt"
     },
     {
      "blockId": "anime-param-counter--paragraph-1",
@@ -4453,7 +4424,7 @@
     {
      "blockId": "anime-param-counter--param-counter-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "gpt-2"
     },
     {
      "blockId": "anime-param-counter--paragraph-1",
@@ -4479,7 +4450,7 @@
     {
      "blockId": "anime-param-counter--param-counter-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "gpt-3"
     },
     {
      "blockId": "anime-param-counter--paragraph-1",
@@ -4505,7 +4476,7 @@
     {
      "blockId": "motion-counter--counter-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "early-epochs"
     },
     {
      "blockId": "motion-counter--paragraph-1",
@@ -4527,7 +4498,7 @@
     {
      "blockId": "motion-counter--counter-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "later-epochs"
     },
     {
      "blockId": "motion-counter--paragraph-1",
@@ -4549,7 +4520,7 @@
     {
      "blockId": "remotion-counter--counter-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "gpt"
     },
     {
      "blockId": "remotion-counter--paragraph-1",
@@ -4575,7 +4546,7 @@
     {
      "blockId": "remotion-counter--counter-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "gpt-2"
     },
     {
      "blockId": "remotion-counter--paragraph-1",
@@ -4601,7 +4572,7 @@
     {
      "blockId": "remotion-counter--counter-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "gpt-3"
     },
     {
      "blockId": "remotion-counter--paragraph-1",
@@ -4627,7 +4598,7 @@
     {
      "blockId": "motion-ring--ring-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "quarter"
     },
     {
      "blockId": "motion-ring--paragraph-1",
@@ -4653,7 +4624,7 @@
     {
      "blockId": "motion-ring--ring-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "progressing"
     },
     {
      "blockId": "motion-ring--paragraph-1",
@@ -4679,7 +4650,7 @@
     {
      "blockId": "motion-ring--ring-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "complete"
     },
     {
      "blockId": "motion-ring--paragraph-1",
@@ -4764,7 +4735,7 @@
     {
      "blockId": "motion-bars--bars-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "initial-year"
     },
     {
      "blockId": "motion-bars--paragraph-1",
@@ -4790,7 +4761,7 @@
     {
      "blockId": "motion-bars--bars-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "next-year"
     },
     {
      "blockId": "motion-bars--paragraph-1",
@@ -4816,7 +4787,7 @@
     {
      "blockId": "motion-bars--bars-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "highlight"
     },
     {
      "blockId": "motion-bars--paragraph-1",
@@ -4842,7 +4813,7 @@
     {
      "blockId": "remotion-bar-chart--bar-chart-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "probabilities"
     },
     {
      "blockId": "remotion-bar-chart--paragraph-1",
@@ -4864,7 +4835,7 @@
     {
      "blockId": "remotion-bar-chart--bar-chart-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "sharpen"
     },
     {
      "blockId": "remotion-bar-chart--paragraph-1",
@@ -4886,7 +4857,7 @@
     {
      "blockId": "d3-axis-zoom--axis-zoom-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "scatter"
     },
     {
      "blockId": "d3-axis-zoom--paragraph-1",
@@ -4912,7 +4883,7 @@
     {
      "blockId": "d3-axis-zoom--axis-zoom-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "zoom"
     },
     {
      "blockId": "d3-axis-zoom--paragraph-1",
@@ -4938,7 +4909,7 @@
     {
      "blockId": "d3-axis-zoom--axis-zoom-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "encode"
     },
     {
      "blockId": "d3-axis-zoom--paragraph-1",
@@ -4964,7 +4935,7 @@
     {
      "blockId": "d3-data-join--data-join-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "dataviz"
     },
     {
      "blockId": "d3-data-join--paragraph-1",
@@ -4994,7 +4965,7 @@
     {
      "blockId": "d3-data-join--data-join-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "datajoin"
     },
     {
      "blockId": "d3-data-join--paragraph-1",
@@ -5024,7 +4995,7 @@
     {
      "blockId": "d3-data-join--data-join-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "enter"
     },
     {
      "blockId": "d3-data-join--paragraph-1",
@@ -5054,7 +5025,7 @@
     {
      "blockId": "d3-data-join--data-join-scene",
      "visible": true,
-     "state": "legacy-3"
+     "state": "exit"
     },
     {
      "blockId": "d3-data-join--paragraph-1",
@@ -5084,7 +5055,7 @@
     {
      "blockId": "d3-line-draw--line-draw-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "line"
     },
     {
      "blockId": "d3-line-draw--paragraph-1",
@@ -5110,7 +5081,7 @@
     {
      "blockId": "d3-line-draw--line-draw-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "cursor"
     },
     {
      "blockId": "d3-line-draw--paragraph-1",
@@ -5136,7 +5107,7 @@
     {
      "blockId": "d3-line-draw--line-draw-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "area"
     },
     {
      "blockId": "d3-line-draw--paragraph-1",
@@ -5162,7 +5133,7 @@
     {
      "blockId": "d3-bar-race--bar-race-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "year-2018"
     },
     {
      "blockId": "d3-bar-race--paragraph-1",
@@ -5196,7 +5167,7 @@
     {
      "blockId": "d3-bar-race--bar-race-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "year-2020"
     },
     {
      "blockId": "d3-bar-race--paragraph-1",
@@ -5230,7 +5201,7 @@
     {
      "blockId": "d3-bar-race--bar-race-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "year-2022"
     },
     {
      "blockId": "d3-bar-race--paragraph-1",
@@ -5264,7 +5235,7 @@
     {
      "blockId": "d3-bar-race--bar-race-scene",
      "visible": true,
-     "state": "legacy-3"
+     "state": "year-2024"
     },
     {
      "blockId": "d3-bar-race--paragraph-1",
@@ -5298,7 +5269,7 @@
     {
      "blockId": "d3-bar-race--bar-race-scene",
      "visible": true,
-     "state": "legacy-4"
+     "state": "year-2026"
     },
     {
      "blockId": "d3-bar-race--paragraph-1",
@@ -5332,7 +5303,7 @@
     {
      "blockId": "d3-histogram--histogram-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "samples"
     },
     {
      "blockId": "d3-histogram--paragraph-1",
@@ -5358,7 +5329,7 @@
     {
      "blockId": "d3-histogram--histogram-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "wider-bins"
     },
     {
      "blockId": "d3-histogram--paragraph-1",
@@ -5384,7 +5355,7 @@
     {
      "blockId": "d3-histogram--histogram-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "density"
     },
     {
      "blockId": "d3-histogram--paragraph-1",
@@ -5410,7 +5381,7 @@
     {
      "blockId": "d3-stack-stream--stack-stream-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "stack"
     },
     {
      "blockId": "d3-stack-stream--paragraph-1",
@@ -5436,7 +5407,7 @@
     {
      "blockId": "d3-stack-stream--stack-stream-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "stream"
     },
     {
      "blockId": "d3-stack-stream--paragraph-1",
@@ -5462,7 +5433,7 @@
     {
      "blockId": "d3-stack-stream--stack-stream-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "highlight"
     },
     {
      "blockId": "d3-stack-stream--paragraph-1",
@@ -5488,7 +5459,7 @@
     {
      "blockId": "d3-pie-arcs--pie-arcs-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "pie"
     },
     {
      "blockId": "d3-pie-arcs--paragraph-1",
@@ -5514,7 +5485,7 @@
     {
      "blockId": "d3-pie-arcs--pie-arcs-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "donut"
     },
     {
      "blockId": "d3-pie-arcs--paragraph-1",
@@ -5540,7 +5511,7 @@
     {
      "blockId": "d3-pie-arcs--pie-arcs-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "update"
     },
     {
      "blockId": "d3-pie-arcs--paragraph-1",
@@ -5566,7 +5537,7 @@
     {
      "blockId": "d3-heatmap-scales--heatmap-scales-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "sequential"
     },
     {
      "blockId": "d3-heatmap-scales--paragraph-1",
@@ -5592,7 +5563,7 @@
     {
      "blockId": "d3-heatmap-scales--heatmap-scales-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "diverging"
     },
     {
      "blockId": "d3-heatmap-scales--paragraph-1",
@@ -5618,7 +5589,7 @@
     {
      "blockId": "d3-heatmap-scales--heatmap-scales-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "quantized"
     },
     {
      "blockId": "d3-heatmap-scales--paragraph-1",
@@ -5703,7 +5674,7 @@
     {
      "blockId": "d3-tree-morph--tree-morph-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "tree"
     },
     {
      "blockId": "d3-tree-morph--paragraph-1",
@@ -5729,7 +5700,7 @@
     {
      "blockId": "d3-tree-morph--tree-morph-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "cluster"
     },
     {
      "blockId": "d3-tree-morph--paragraph-1",
@@ -5755,7 +5726,7 @@
     {
      "blockId": "d3-tree-morph--tree-morph-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "radial"
     },
     {
      "blockId": "d3-tree-morph--paragraph-1",
@@ -5781,7 +5752,7 @@
     {
      "blockId": "d3-treemap-tiling--treemap-tiling-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "squarify"
     },
     {
      "blockId": "d3-treemap-tiling--paragraph-1",
@@ -5807,7 +5778,7 @@
     {
      "blockId": "d3-treemap-tiling--treemap-tiling-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "slice-dice"
     },
     {
      "blockId": "d3-treemap-tiling--paragraph-1",
@@ -5833,7 +5804,7 @@
     {
      "blockId": "d3-treemap-tiling--treemap-tiling-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "zoom"
     },
     {
      "blockId": "d3-treemap-tiling--paragraph-1",
@@ -5859,7 +5830,7 @@
     {
      "blockId": "d3-pack-zoom--pack-zoom-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "pack"
     },
     {
      "blockId": "d3-pack-zoom--paragraph-1",
@@ -5885,7 +5856,7 @@
     {
      "blockId": "d3-pack-zoom--pack-zoom-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "artificial-intelligence"
     },
     {
      "blockId": "d3-pack-zoom--paragraph-1",
@@ -5911,7 +5882,7 @@
     {
      "blockId": "d3-pack-zoom--pack-zoom-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "systems"
     },
     {
      "blockId": "d3-pack-zoom--paragraph-1",
@@ -5937,7 +5908,7 @@
     {
      "blockId": "d3-sunburst-zoom--sunburst-zoom-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "rings"
     },
     {
      "blockId": "d3-sunburst-zoom--paragraph-1",
@@ -5963,7 +5934,7 @@
     {
      "blockId": "d3-sunburst-zoom--sunburst-zoom-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "zoom-in"
     },
     {
      "blockId": "d3-sunburst-zoom--paragraph-1",
@@ -5989,7 +5960,7 @@
     {
      "blockId": "d3-sunburst-zoom--sunburst-zoom-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "zoom-out"
     },
     {
      "blockId": "d3-sunburst-zoom--paragraph-1",
@@ -6015,7 +5986,7 @@
     {
      "blockId": "d3-force-path--force-path-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "nodes"
     },
     {
      "blockId": "d3-force-path--paragraph-1",
@@ -6041,7 +6012,7 @@
     {
      "blockId": "d3-force-path--force-path-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "settle"
     },
     {
      "blockId": "d3-force-path--paragraph-1",
@@ -6067,7 +6038,7 @@
     {
      "blockId": "d3-force-path--force-path-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "shortest-path"
     },
     {
      "blockId": "d3-force-path--paragraph-1",
@@ -6093,7 +6064,7 @@
     {
      "blockId": "d3-chord--chord-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "groups"
     },
     {
      "blockId": "d3-chord--paragraph-1",
@@ -6119,7 +6090,7 @@
     {
      "blockId": "d3-chord--chord-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "ribbons"
     },
     {
      "blockId": "d3-chord--paragraph-1",
@@ -6145,7 +6116,7 @@
     {
      "blockId": "d3-chord--chord-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "highlight"
     },
     {
      "blockId": "d3-chord--paragraph-1",
@@ -6182,7 +6153,7 @@
     {
      "blockId": "d3-voronoi-lloyd--voronoi-lloyd-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "points"
     },
     {
      "blockId": "d3-voronoi-lloyd--paragraph-1",
@@ -6212,7 +6183,7 @@
     {
      "blockId": "d3-voronoi-lloyd--voronoi-lloyd-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "delaunay"
     },
     {
      "blockId": "d3-voronoi-lloyd--paragraph-1",
@@ -6242,7 +6213,7 @@
     {
      "blockId": "d3-voronoi-lloyd--voronoi-lloyd-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "voronoi"
     },
     {
      "blockId": "d3-voronoi-lloyd--paragraph-1",
@@ -6272,7 +6243,7 @@
     {
      "blockId": "d3-voronoi-lloyd--voronoi-lloyd-scene",
      "visible": true,
-     "state": "legacy-3"
+     "state": "relax"
     },
     {
      "blockId": "d3-voronoi-lloyd--paragraph-1",
@@ -6302,7 +6273,7 @@
     {
      "blockId": "d3-contour-density--contour-density-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "points"
     },
     {
      "blockId": "d3-contour-density--paragraph-1",
@@ -6328,7 +6299,7 @@
     {
      "blockId": "d3-contour-density--contour-density-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "contours"
     },
     {
      "blockId": "d3-contour-density--paragraph-1",
@@ -6354,7 +6325,7 @@
     {
      "blockId": "d3-contour-density--contour-density-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "narrow-bandwidth"
     },
     {
      "blockId": "d3-contour-density--paragraph-1",
@@ -6380,7 +6351,7 @@
     {
      "blockId": "d3-quadtree-find--quadtree-find-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "subdivide"
     },
     {
      "blockId": "d3-quadtree-find--paragraph-1",
@@ -6402,7 +6373,7 @@
     {
      "blockId": "d3-quadtree-find--quadtree-find-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "nearest"
     },
     {
      "blockId": "d3-quadtree-find--paragraph-1",
@@ -6424,7 +6395,7 @@
     {
      "blockId": "d3-globe--globe-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "rotate"
     },
     {
      "blockId": "d3-globe--paragraph-1",
@@ -6450,7 +6421,7 @@
     {
      "blockId": "d3-globe--globe-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "route"
     },
     {
      "blockId": "d3-globe--paragraph-1",
@@ -6476,7 +6447,7 @@
     {
      "blockId": "d3-globe--globe-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "unfold"
     },
     {
      "blockId": "d3-globe--paragraph-1",
@@ -7359,17 +7330,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "early-epochs"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "later-epochs"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1600
@@ -7404,21 +7371,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "gpt"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "gpt-2"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "gpt-3"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1200,
@@ -7454,17 +7416,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "early-epochs"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "later-epochs"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1800
@@ -7499,21 +7457,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "gpt"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "gpt-2"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "gpt-3"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1200,
@@ -7549,21 +7502,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "quarter"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "progressing"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "complete"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1400,
@@ -7647,8 +7595,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      700,
      1500,
@@ -7684,21 +7630,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "initial-year"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "next-year"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "highlight"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1200,
@@ -7734,17 +7675,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "probabilities"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "sharpen"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1200
@@ -7779,21 +7716,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "scatter"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "zoom"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "encode"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1600,
@@ -7829,25 +7761,19 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "dataviz"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "datajoin"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "enter"
     },
     {
-     "id": "legacy-3",
-     "legacyIndex": 3
+     "id": "exit"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1400,
@@ -7884,21 +7810,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "line"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "cursor"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "area"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1800,
@@ -7934,29 +7855,22 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "year-2018"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "year-2020"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "year-2022"
     },
     {
-     "id": "legacy-3",
-     "legacyIndex": 3
+     "id": "year-2024"
     },
     {
-     "id": "legacy-4",
-     "legacyIndex": 4
+     "id": "year-2026"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      800,
      1400,
@@ -7994,21 +7908,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "samples"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "wider-bins"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "density"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2000,
      1200,
@@ -8044,21 +7953,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "stack"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "stream"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "highlight"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1800,
@@ -8094,21 +7998,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "pie"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "donut"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "update"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1000,
@@ -8144,21 +8043,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "sequential"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "diverging"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "quantized"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1200,
@@ -8192,10 +8086,6 @@
    "parameterSchema": {
     "type": "object",
     "properties": {
-     "scene": {
-      "type": "string",
-      "title": "场景文件"
-     },
      "alt": {
       "type": "string",
       "title": "替代文本"
@@ -8255,8 +8145,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1800,
@@ -8292,21 +8180,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "tree"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "cluster"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "radial"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1200,
@@ -8342,21 +8225,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "squarify"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "slice-dice"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "zoom"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1600,
@@ -8392,21 +8270,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "pack"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "artificial-intelligence"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "systems"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1600,
@@ -8442,21 +8315,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "rings"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "zoom-in"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "zoom-out"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1400,
@@ -8492,21 +8360,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "nodes"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "settle"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "shortest-path"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      2000,
@@ -8542,21 +8405,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "groups"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "ribbons"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "highlight"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1600,
@@ -8592,25 +8450,19 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "points"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "delaunay"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "voronoi"
     },
     {
-     "id": "legacy-3",
-     "legacyIndex": 3
+     "id": "relax"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1200,
@@ -8647,21 +8499,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "points"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "contours"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "narrow-bandwidth"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1400,
@@ -8697,17 +8544,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "subdivide"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "nearest"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1800,
      2400
@@ -8742,21 +8585,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "rotate"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "route"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "unfold"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1800,
@@ -8790,10 +8628,6 @@
    "parameterSchema": {
     "type": "object",
     "properties": {
-     "scene": {
-      "type": "string",
-      "title": "场景文件"
-     },
      "alt": {
       "type": "string",
       "title": "替代文本"
@@ -8839,8 +8673,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1500,
      2500,
@@ -8874,10 +8706,6 @@
    "parameterSchema": {
     "type": "object",
     "properties": {
-     "scene": {
-      "type": "string",
-      "title": "场景文件"
-     },
      "alt": {
       "type": "string",
       "title": "替代文本"
@@ -8921,8 +8749,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      2500,
@@ -8956,10 +8782,6 @@
    "parameterSchema": {
     "type": "object",
     "properties": {
-     "scene": {
-      "type": "string",
-      "title": "场景文件"
-     },
      "alt": {
       "type": "string",
       "title": "替代文本"
@@ -9010,8 +8832,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2000,
      2600,

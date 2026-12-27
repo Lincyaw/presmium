@@ -134,7 +134,7 @@
         {
           "blockId": "the-gauge--gauge-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -156,13 +156,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "deck",
-        "name": "Gauge",
         "language": "tsx"
       }
     }

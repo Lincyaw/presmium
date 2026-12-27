@@ -6366,7 +6366,7 @@
         {
           "blockId": "idea-quiz--pm-quiz-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "idea-quiz--paragraph-1",
@@ -6432,7 +6432,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6458,7 +6458,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "trace-1"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6484,7 +6484,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "trace-2"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6508,7 +6508,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "trace-3"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6532,7 +6532,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-4"
+          "state": "trace-4"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6556,7 +6556,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-5"
+          "state": "trace-5"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6580,7 +6580,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-6"
+          "state": "trace-6"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6604,7 +6604,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-7"
+          "state": "trace-7"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6628,7 +6628,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-8"
+          "state": "trace-8"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6652,7 +6652,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-9"
+          "state": "trace-9"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6676,7 +6676,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-10"
+          "state": "trace-10"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6700,7 +6700,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-11"
+          "state": "trace-11"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6724,7 +6724,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-12"
+          "state": "trace-12"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6748,7 +6748,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-13"
+          "state": "trace-13"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6772,7 +6772,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-14"
+          "state": "trace-14"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6796,7 +6796,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-15"
+          "state": "trace-15"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6820,7 +6820,7 @@
         {
           "blockId": "implement-trace--pm-step-run-1",
           "visible": true,
-          "state": "legacy-16"
+          "state": "trace-16"
         },
         {
           "blockId": "implement-trace--paragraph-1",
@@ -6844,7 +6844,7 @@
         {
           "blockId": "implement-merge--pm-exercise-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "implement-merge--paragraph-1",
@@ -6982,7 +6982,7 @@
         {
           "blockId": "implement-run--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "implement-run--paragraph-1",
@@ -7078,7 +7078,7 @@
         {
           "blockId": "encode-playground--pm-cursor-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "start"
         },
         {
           "blockId": "encode-playground--paragraph-2",
@@ -7095,7 +7095,7 @@
         {
           "blockId": "encode-playground--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-5",
@@ -7104,7 +7104,7 @@
         {
           "blockId": "encode-playground--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-6",
@@ -7134,7 +7134,7 @@
         {
           "blockId": "encode-playground--pm-cursor-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "start"
         },
         {
           "blockId": "encode-playground--paragraph-2",
@@ -7151,7 +7151,7 @@
         {
           "blockId": "encode-playground--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-5",
@@ -7160,7 +7160,7 @@
         {
           "blockId": "encode-playground--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-6",
@@ -7190,7 +7190,7 @@
         {
           "blockId": "encode-playground--pm-cursor-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "target"
         },
         {
           "blockId": "encode-playground--paragraph-2",
@@ -7207,7 +7207,7 @@
         {
           "blockId": "encode-playground--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-5",
@@ -7216,7 +7216,7 @@
         {
           "blockId": "encode-playground--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-6",
@@ -7246,7 +7246,7 @@
         {
           "blockId": "encode-playground--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "encode-playground--paragraph-2",
@@ -7263,7 +7263,7 @@
         {
           "blockId": "encode-playground--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-5",
@@ -7272,7 +7272,7 @@
         {
           "blockId": "encode-playground--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-6",
@@ -7302,7 +7302,7 @@
         {
           "blockId": "encode-playground--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "encode-playground--paragraph-2",
@@ -7319,7 +7319,7 @@
         {
           "blockId": "encode-playground--pm-spotlight-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-5",
@@ -7328,7 +7328,7 @@
         {
           "blockId": "encode-playground--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-6",
@@ -7358,7 +7358,7 @@
         {
           "blockId": "encode-playground--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "encode-playground--paragraph-2",
@@ -7375,7 +7375,7 @@
         {
           "blockId": "encode-playground--pm-spotlight-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-5",
@@ -7384,7 +7384,7 @@
         {
           "blockId": "encode-playground--pm-hint-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-playground--paragraph-6",
@@ -7406,7 +7406,7 @@
         {
           "blockId": "encode-run--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-run--paragraph-1",
@@ -7433,7 +7433,7 @@
         {
           "blockId": "encode-quiz--pm-quiz-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "encode-quiz--paragraph-1",
@@ -7499,7 +7499,7 @@
         {
           "blockId": "extend-gpu--gpu-pairs",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "extend-gpu--paragraph-1",
@@ -7569,7 +7569,7 @@
         {
           "blockId": "extend-predict--pm-predict-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "predict"
         },
         {
           "blockId": "extend-predict--paragraph-2",
@@ -7608,7 +7608,7 @@
         {
           "blockId": "extend-predict--pm-predict-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "reveal"
         },
         {
           "blockId": "extend-predict--paragraph-2",
@@ -7686,7 +7686,7 @@
         {
           "blockId": "wrapup-map--pm-markmap-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "wrapup-map--paragraph-1",
@@ -7712,12 +7712,12 @@
         {
           "blockId": "wrapup-feedback--pm-question-box-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "wrapup-feedback--pm-pulse-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "wrapup-feedback--paragraph-1",
@@ -8471,13 +8471,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmQuiz",
         "fallback": {
           "type": "root",
           "children": [
@@ -8539,78 +8536,57 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "trace-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "trace-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "trace-3"
         },
         {
-          "id": "legacy-4",
-          "legacyIndex": 4
+          "id": "trace-4"
         },
         {
-          "id": "legacy-5",
-          "legacyIndex": 5
+          "id": "trace-5"
         },
         {
-          "id": "legacy-6",
-          "legacyIndex": 6
+          "id": "trace-6"
         },
         {
-          "id": "legacy-7",
-          "legacyIndex": 7
+          "id": "trace-7"
         },
         {
-          "id": "legacy-8",
-          "legacyIndex": 8
+          "id": "trace-8"
         },
         {
-          "id": "legacy-9",
-          "legacyIndex": 9
+          "id": "trace-9"
         },
         {
-          "id": "legacy-10",
-          "legacyIndex": 10
+          "id": "trace-10"
         },
         {
-          "id": "legacy-11",
-          "legacyIndex": 11
+          "id": "trace-11"
         },
         {
-          "id": "legacy-12",
-          "legacyIndex": 12
+          "id": "trace-12"
         },
         {
-          "id": "legacy-13",
-          "legacyIndex": 13
+          "id": "trace-13"
         },
         {
-          "id": "legacy-14",
-          "legacyIndex": 14
+          "id": "trace-14"
         },
         {
-          "id": "legacy-15",
-          "legacyIndex": 15
+          "id": "trace-15"
         },
         {
-          "id": "legacy-16",
-          "legacyIndex": 16
+          "id": "trace-16"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmStepRun"
-      }
+      ]
     },
     "implement-merge--pm-exercise-1--definition": {
       "id": "implement-merge--pm-exercise-1--definition",
@@ -8626,13 +8602,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmExercise",
         "fallback": {
           "type": "root",
           "children": [
@@ -8719,14 +8692,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "encode-playground--pm-cursor-1--definition": {
       "id": "encode-playground--pm-cursor-1--definition",
@@ -8742,21 +8710,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "start"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "target"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "finish"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmCursor",
         "fallback": {
           "type": "root",
           "children": []
@@ -8778,13 +8741,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmSpotlight",
         "fallback": {
           "type": "root",
           "children": [
@@ -8824,13 +8784,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmHint",
         "fallback": {
           "type": "root",
           "children": [
@@ -8870,14 +8827,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "encode-quiz--pm-quiz-1--definition": {
       "id": "encode-quiz--pm-quiz-1--definition",
@@ -8893,13 +8845,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmQuiz",
         "fallback": {
           "type": "root",
           "children": [
@@ -8961,14 +8910,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "extend-predict--pm-predict-1--definition": {
       "id": "extend-predict--pm-predict-1--definition",
@@ -8984,17 +8928,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "predict"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "reveal"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmPredict",
         "ownsCode": false,
         "fallback": {
           "type": "root",
@@ -9200,13 +9140,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMarkmap",
         "fallback": {
           "type": "root",
           "children": [
@@ -9584,13 +9521,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmQuestionBox",
         "fallback": {
           "type": "root",
           "children": [
@@ -9639,13 +9573,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmPulse",
         "fallback": {
           "type": "root",
           "children": [

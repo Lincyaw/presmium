@@ -339,8 +339,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "language": "typescript",
         "durations": [
           8728
@@ -393,8 +391,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "language": "typescript",
         "durations": [
           4363
@@ -456,8 +452,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "language": "typescript",
         "durations": [
           16364,
@@ -540,8 +534,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "language": "typescript",
         "durations": [
           6545

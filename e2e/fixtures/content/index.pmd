@@ -1187,7 +1187,7 @@
         {
           "blockId": "content-mindmap--pm-markmap-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-mindmap--paragraph-1",
@@ -1205,17 +1205,17 @@
         {
           "blockId": "content-media--pm-media-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-media--pm-media-2",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-media--pm-media-3",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-media--paragraph-1",
@@ -1292,7 +1292,7 @@
         {
           "blockId": "content-captions--pm-media-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -1304,7 +1304,7 @@
         {
           "blockId": "content-autoplay--pm-media-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -1316,7 +1316,7 @@
         {
           "blockId": "content-media-range--pm-media-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-media-range--paragraph-1",
@@ -1332,7 +1332,7 @@
         {
           "blockId": "content-media-range--pm-media-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-media-range--paragraph-1",
@@ -1432,13 +1432,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMarkmap",
         "fallback": {
           "type": "root",
           "children": [
@@ -1697,13 +1694,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../packages/addon-content/media/clip.webm"
         },
@@ -1743,13 +1737,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../packages/addon-content/media/tone.ogg"
         },
@@ -1789,13 +1780,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../packages/addon-content/media/spinner.gif",
           "still": "../../../packages/addon-content/media/spinner.png"
@@ -1836,13 +1824,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../packages/addon-content/media/clip.webm",
           "poster": "films/poster.png",
@@ -1885,13 +1870,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../packages/addon-content/media/clip.webm"
         },
@@ -1931,13 +1913,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../packages/addon-content/media/clip.webm"
         },

@@ -423,7 +423,6 @@
       "type": "component",
       "definitionId": "book-guide-motivation--scene--definition",
       "parameters": {
-        "scene": "story",
         "variant": "guide-motivation",
         "title": "Why slide agents need worked examples",
         "intro": "An agent can read the design rules and still skip the problem a paper solves.",
@@ -436,7 +435,6 @@
       "type": "component",
       "definitionId": "book-reader-questions--scene--definition",
       "parameters": {
-        "scene": "story",
         "variant": "reader-questions",
         "title": "Start where the reader is",
         "intro": "Start with the first step your reader cannot infer.",
@@ -449,7 +447,6 @@
       "type": "component",
       "definitionId": "book-draw-icon--scene--definition",
       "parameters": {
-        "scene": "language",
         "variant": "draw-icon",
         "title": "Make the icon readable at its final size",
         "intro": "Which details distinguish the paper from the skill when both icons sit beside a label?",
@@ -462,7 +459,6 @@
       "type": "component",
       "definitionId": "book-canvas--scene--definition",
       "parameters": {
-        "scene": "layout",
         "variant": "canvas",
         "title": "Align the evidence and save caption space",
         "intro": "Use spacing to group related items. Keep the bottom 12% clear for captions.",
@@ -475,7 +471,6 @@
       "type": "component",
       "definitionId": "book-layouts--scene--definition",
       "parameters": {
-        "scene": "layout",
         "variant": "layouts",
         "title": "Choose a layout for the question",
         "intro": "Size each figure so the smallest useful detail and its explanation are both legible.",
@@ -488,7 +483,6 @@
       "type": "component",
       "definitionId": "book-type-roles--scene--definition",
       "parameters": {
-        "scene": "typography",
         "variant": "type-roles",
         "title": "Set type and color by role",
         "intro": "Use weight and spacing to group text. The sizes below are percentages of slide width.",
@@ -501,7 +495,6 @@
       "type": "component",
       "definitionId": "book-attention-tile--scene--definition",
       "parameters": {
-        "scene": "attention",
         "variant": "attention-tile",
         "title": "FlashAttention · Follow one block",
         "intro": "Moving scores costs time. Follow one block to see how tiling helps.",
@@ -514,7 +507,6 @@
       "type": "component",
       "definitionId": "book-depth--scene--definition",
       "parameters": {
-        "scene": "research",
         "variant": "depth",
         "title": "ResNet in ECharts and D3",
         "intro": "Do more layers help? Use bars for one depth and lines for the change across depths.",
@@ -527,7 +519,6 @@
       "type": "component",
       "definitionId": "book-motion-choice--scene--definition",
       "parameters": {
-        "scene": "animation",
         "variant": "motion-choice",
         "title": "Choose one action for each click",
         "intro": "One click starts one action. Finish within 0.5 seconds and hold until the next click.",
@@ -540,7 +531,6 @@
       "type": "component",
       "definitionId": "book-ray-pixel--scene--definition",
       "parameters": {
-        "scene": "animation",
         "variant": "ray-pixel",
         "title": "NeRF · Follow a ray to one pixel",
         "intro": "How can a model predict a pixel from a new camera position?",
@@ -553,7 +543,6 @@
       "type": "component",
       "definitionId": "book-rhythm--scene--definition",
       "parameters": {
-        "scene": "layout",
         "variant": "rhythm",
         "title": "Vary the layout and motion between slides",
         "intro": "Never repeat the same layout or animation on consecutive slides.",
@@ -566,7 +555,6 @@
       "type": "component",
       "definitionId": "book-brief-review--scene--definition",
       "parameters": {
-        "scene": "review",
         "variant": "brief-review",
         "title": "Can the reader explain the problem?",
         "intro": "Give the agent a brief. Can a new lab member check its claims without a speaker?",
@@ -579,7 +567,6 @@
       "type": "component",
       "definitionId": "book-residual-shortcut--scene--definition",
       "parameters": {
-        "scene": "shortcut",
         "variant": "residual-shortcut",
         "title": "Choose between D3, Three.js and GSAP",
         "intro": "Which motion explains the idea? Try a trend and a camera turn, then trace a shortcut.",
@@ -592,7 +579,6 @@
       "type": "component",
       "definitionId": "book-point-views--scene--definition",
       "parameters": {
-        "scene": "point-views",
         "variant": "point-views",
         "title": "From D3 to Three.js",
         "intro": "Why do two groups look like one? Turn the plot to see depth.",
@@ -605,7 +591,6 @@
       "type": "component",
       "definitionId": "book-chart-choice--scene--definition",
       "parameters": {
-        "scene": "chart-choice",
         "variant": "chart-choice",
         "title": "Choose an ECharts view for the question",
         "intro": "Follow a sample image classifier from training to error analysis.",
@@ -2147,10 +2132,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2182,7 +2163,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2206,8 +2186,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2241,10 +2219,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2276,7 +2250,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2304,8 +2277,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2340,10 +2311,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2375,7 +2342,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2399,8 +2365,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2434,10 +2398,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2469,7 +2429,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2497,8 +2456,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2533,10 +2490,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2568,7 +2521,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2592,8 +2544,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2627,10 +2577,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2662,7 +2608,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2690,8 +2635,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2726,10 +2669,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2761,7 +2700,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2793,8 +2731,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2830,10 +2766,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2865,7 +2797,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2897,8 +2828,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2934,10 +2863,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -2969,7 +2894,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -2997,8 +2921,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -3033,10 +2955,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -3068,7 +2986,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -3096,8 +3013,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -3132,10 +3047,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -3167,7 +3078,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -3195,8 +3105,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -3231,10 +3139,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -3266,7 +3170,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -3294,8 +3197,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -3330,10 +3231,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -3428,7 +3325,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "hero",
             "alt": "A stack of layers connects the kit’s 34 templates, eight components, 36 icons and seven type sizes.",
             "tone": "accent",
             "title": "Paper\nVisual Kit",
@@ -3453,8 +3349,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -3487,10 +3381,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -3526,7 +3416,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "statement",
             "alt": "A single short question set in display type.",
             "text": "What should the audience remember?",
             "tone": "accent"
@@ -3540,8 +3429,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440
         ],
@@ -3573,10 +3460,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -3608,7 +3491,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "quote",
             "alt": "A motion rule appears in Source Serif 4. It names the trigger and the number of actions.",
             "text": "Each click triggers one action.",
             "tone": "accent"
@@ -3622,8 +3504,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440
         ],
@@ -3655,10 +3535,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -3715,7 +3591,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "spotlight",
             "alt": "The phrase one action is highlighted while the trigger remains visible.",
             "tone": "accent",
             "title": "Highlight one phrase",
@@ -3736,8 +3611,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -3770,10 +3643,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -3851,7 +3720,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "definition",
             "alt": "The first node uses the question icon, the label Question and the detail What changed?",
             "icon": "question",
             "term": "Question",
@@ -3867,8 +3735,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440
         ],
@@ -3900,10 +3766,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -4007,7 +3869,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "contributions",
             "alt": "Four steps lead from an empty frame to a working pipeline slide.",
             "tone": "accent",
             "title": "Build a pipeline slide in four steps",
@@ -4047,8 +3908,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -4081,10 +3940,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -4223,7 +4078,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "contrast",
             "alt": "The input stays in ink while the new evidence and answer use the accent color.",
             "tone": "accent",
             "title": "Guide the eye",
@@ -4253,8 +4107,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -4287,10 +4139,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -4356,7 +4204,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "timeline",
             "alt": "The four milestones are reading, drawing, comparing and verifying the slide.",
             "tone": "accent",
             "title": "From paper to presentation",
@@ -4396,8 +4243,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -4430,10 +4275,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -4535,7 +4376,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "pipeline",
             "alt": "A fixed question node connects to Evidence and Answer with two arrows.",
             "tone": "accent",
             "title": "From question to answer",
@@ -4570,8 +4410,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -4604,10 +4442,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -4670,7 +4504,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "diff",
             "alt": "Removing a 200 ms delay lets the 440 ms movement start as soon as the slide advances.",
             "tone": "accent",
             "title": "Remove the delay",
@@ -4692,8 +4525,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -4726,10 +4557,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -4804,7 +4631,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "figure",
             "alt": "A zoomed view shows the hub that connects three clusters.",
             "tone": "accent",
             "title": "Zoom in without losing context",
@@ -4829,8 +4655,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -4863,10 +4687,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -4932,7 +4752,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "formula",
             "alt": "Subtract the baseline of 64.2 percent from 76.6 percent to obtain 12.4 percentage points.",
             "tone": "accent",
             "title": "Label the terms in an equation",
@@ -4966,8 +4785,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -5000,10 +4817,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -5057,7 +4870,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "metric",
             "alt": "The kit contains 34 reusable scene templates.",
             "value": 34,
             "decimals": 0,
@@ -5074,8 +4886,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440
         ],
@@ -5107,10 +4917,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -5190,7 +4996,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "ratio",
             "alt": "A 16:9 slide has three positions and 6% side margins. The main area takes 88% of the height and captions take the lower 12%.",
             "tone": "accent",
             "title": "Leave room for captions",
@@ -5216,8 +5021,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -5250,10 +5053,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -5321,7 +5120,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "composition",
             "alt": "Of 15 slides, two plan the story, four teach visual design, three show methods and evidence, five teach motion and one reviews the draft.",
             "tone": "accent",
             "title": "How this guide uses 15 slides",
@@ -5362,8 +5160,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -5396,10 +5192,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -5473,7 +5265,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "funnel",
             "alt": "The pool narrows from 12,000 samples to 4,500 after three filters.",
             "tone": "accent",
             "title": "Trace what each filter removes",
@@ -5511,8 +5302,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -5545,10 +5334,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -5629,7 +5414,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "benchmark",
             "alt": "Method B scores 76.6%, up 12.4 percentage points from the 64.2% baseline.",
             "tone": "accent",
             "title": "Compare against a fixed baseline",
@@ -5665,8 +5449,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -5699,10 +5481,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -5789,7 +5567,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "trend",
             "alt": "Two lines trace validation accuracy over five epochs, ending at 66% and 84%.",
             "tone": "accent",
             "title": "Track two series over time",
@@ -5838,8 +5615,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -5872,10 +5647,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -5957,7 +5728,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "tradeoff",
             "alt": "The highlighted point C has a latency of 38 milliseconds and 84% accuracy.",
             "tone": "accent",
             "title": "Weigh accuracy against latency",
@@ -6005,8 +5775,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -6039,10 +5807,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -6141,7 +5905,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "heatmap",
             "alt": "A grid of three models and four tasks highlights the 91% score for Model B on Task B.",
             "tone": "accent",
             "title": "Size the chart to fit the finding",
@@ -6198,8 +5961,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -6232,10 +5993,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -6324,7 +6081,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "ablation",
             "alt": "The full model reaches 84.2%. Removing search reduces the score by 6.4 percentage points.",
             "tone": "accent",
             "title": "Remove one module at a time",
@@ -6362,8 +6118,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -6396,10 +6150,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -6487,7 +6237,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "boundary",
             "alt": "The system keeps visual roles, scales and timing consistent. Each paper supplies its own evidence, units and sources.",
             "tone": "accent",
             "title": "What will you reuse?",
@@ -6521,8 +6270,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -6555,10 +6302,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -6618,7 +6361,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "motion",
             "alt": "A marker moves between two fixed labels in a single 440 millisecond transition.",
             "tone": "accent",
             "title": "One change per click",
@@ -6640,8 +6382,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -6674,10 +6414,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -6751,7 +6487,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "citation",
             "alt": "The storyboard, symbols and slides form the three sources of this tutorial.",
             "tone": "accent",
             "title": "Sources for this guide",
@@ -6785,8 +6520,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -6819,10 +6552,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -6854,7 +6583,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -6890,8 +6618,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -6928,10 +6654,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -7002,7 +6724,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "highlight",
             "tone": "accent",
             "title": "Track the same claim through review",
             "alt": "A single outline travels from the paper to the review step as the explanation changes.",
@@ -7029,8 +6750,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -7063,10 +6782,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -7153,7 +6868,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "table",
             "tone": "accent",
             "title": "ImageNet top-1 error by depth",
             "alt": "The highlighted row moves from 18 to 34 layers. At 34 layers the error rates differ by 3.51 percentage points.",
@@ -7192,8 +6906,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -7226,10 +6938,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -7316,7 +7024,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "echarts",
             "tone": "accent",
             "title": "ImageNet error at 34 layers",
             "alt": "At 34 layers the selected row moves from the plain model to ResNet. The corresponding bars show 28.54% and 25.03% top-1 error.",
@@ -7351,8 +7058,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -7385,10 +7090,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -7476,7 +7177,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "dumbbell",
             "tone": "accent",
             "title": "How does the ImageNet error gap change?",
             "alt": "The table and paired D3 dots show gaps of 0.06 and 3.51 percentage points at 18 and 34 layers.",
@@ -7510,8 +7210,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -7544,10 +7242,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -7579,7 +7273,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -7607,8 +7300,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -7643,10 +7334,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -7721,7 +7408,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "d3",
             "title": "How does depth affect ImageNet error?",
             "alt": "The D3 chart traces error from 18 to 34 layers. Plain networks rise by 0.60 percentage points and ResNet falls by 2.85 percentage points.",
             "rows": [
@@ -7759,8 +7445,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -7794,10 +7478,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "alt": {
             "type": "string",
             "maxLength": 260,
@@ -7853,7 +7533,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "three",
             "title": "Three.js · What does a flat plot hide?",
             "context": "Follow three groups from a D3 scatterplot into a 3D view.",
             "alt": "Groups A and B overlap in XY. Rotate the Three.js camera to see their four-unit separation in Z.",
@@ -7896,8 +7575,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -7932,10 +7609,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -7976,7 +7649,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "echarts-line",
             "title": "ECharts · Learning over time",
             "alt": "Validation accuracy rises from 52% to 81% over four checkpoints. The final ten epochs add three percentage points.",
             "labels": [
@@ -8005,8 +7677,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -8039,10 +7709,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -8083,7 +7749,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "echarts-radar",
             "title": "ECharts · Compare test conditions",
             "alt": "The blur spoke has the lowest accuracy at 62%. All four axes run from zero to one hundred percent.",
             "labels": [
@@ -8112,8 +7777,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -8146,10 +7809,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -8195,7 +7854,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "echarts-heatmap",
             "title": "ECharts · Find classification errors",
             "alt": "In a three-class confusion matrix, ten of fifty fox images were classified as dogs. The outline identifies the largest off-diagonal count.",
             "labels": [
@@ -8234,8 +7892,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -8268,10 +7924,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "title": {
             "type": "string",
             "maxLength": 40,
@@ -8317,7 +7969,6 @@
         "additionalProperties": false,
         "examples": [
           {
-            "scene": "echarts-sankey",
             "title": "ECharts · Trace the predictions",
             "alt": "The highlighted ribbon carries the same ten fox images into the group of fifty-eight dog predictions.",
             "labels": [
@@ -8356,8 +8007,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440
@@ -8390,10 +8039,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string",
-            "readOnly": true
-          },
           "variant": {
             "type": "string",
             "enum": [
@@ -8520,7 +8165,6 @@
           }
         },
         "required": [
-          "scene",
           "variant",
           "title",
           "intro",
@@ -8551,8 +8195,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,

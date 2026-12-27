@@ -977,7 +977,6 @@
    "type": "component",
    "definitionId": "ui-device-frame--shot--definition",
    "parameters": {
-    "scene": "ui/device-frame",
     "alt": "浏览器外框升起，屏幕亮起，显示一页讲义截图；随后从上到下换成幻灯片界面。",
     "image": "screen-lesson.webp",
     "title": "course.example.edu/lesson-3"
@@ -1300,7 +1299,6 @@
    "type": "component",
    "definitionId": "ui-device-splay--shot--definition",
    "parameters": {
-    "scene": "ui/device-splay",
     "alt": "电脑、平板和手机先叠在一起升起，然后平板向左、手机向右展开，下方出现“一份文稿，处处可读”。",
     "desktop": "screen-lesson.webp"
    }
@@ -1640,7 +1638,6 @@
    "type": "component",
    "definitionId": "ui-screen-flow--shot--definition",
    "parameters": {
-    "scene": "ui/screen-flow",
     "alt": "四个手机屏幕排成一行，中间的最大最亮，每一步整排向左移一格，下方说明依次为选一门课、读讲义、看幻灯片、查学习进度。"
    }
   },
@@ -1989,7 +1986,6 @@
    "type": "component",
    "definitionId": "ui-before-after--shot--definition",
    "parameters": {
-    "scene": "ui/before-after",
     "alt": "先显示“之前”的清单界面，一条强调色分割线从右向左擦过露出“之后”的数据面板，再回到中间，左右对比。"
    }
   },
@@ -2364,7 +2360,6 @@
    "type": "component",
    "definitionId": "ui-cursor-zoom--shot--definition",
    "parameters": {
-    "scene": "ui/cursor-zoom",
     "alt": "浏览器里的数据面板，镜头三次推近到指针要点的位置，每次点击后下方出现这一步的说明。"
    }
   },
@@ -2693,7 +2688,6 @@
    "type": "component",
    "definitionId": "ui-settings-toggle--shot--definition",
    "parameters": {
-    "scene": "ui/settings-toggle",
     "alt": "设置卡片中，指针打开“自动保存”开关，下方出现“已开启自动保存”。"
    }
   },
@@ -3042,7 +3036,6 @@
    "type": "component",
    "definitionId": "ui-signup-form--shot--definition",
    "parameters": {
-    "scene": "ui/signup-form",
     "alt": "注册卡片：输入邮箱和密码，指针点“注册”，按钮转圈后变成成功的对勾，下方出现欢迎语。"
    }
   },
@@ -3417,7 +3410,6 @@
    "type": "component",
    "definitionId": "ui-context-menu--shot--definition",
    "parameters": {
-    "scene": "ui/context-menu",
     "alt": "文件窗口里，指针右键“第 3 讲 · 过拟合”，菜单从指尖展开，高亮随指针移到“导出为视频”，点击后文件旁出现“导出中”，下方出现“已加入导出队列”。"
    }
   },
@@ -3717,7 +3709,6 @@
    "type": "component",
    "definitionId": "ui-drag-drop--shot--definition",
    "parameters": {
-    "scene": "ui/drag-drop",
     "alt": "三列任务板，指针抓起“第 3 讲 · 过拟合”，从“录制中”拖到“已发布”，目标列让出位置，计数变化。"
    }
   },
@@ -3856,7 +3847,6 @@
    "type": "component",
    "definitionId": "mark-click-trail--shot--definition",
    "parameters": {
-    "scene": "mark/click-trail",
     "alt": "导出设置面板上，指针依次打开“自动生成字幕”开关、选中“视频”、点击“开始导出”，身后留下虚点轨迹，每次点击留下编号。"
    }
   },
@@ -3956,7 +3946,6 @@
    "type": "component",
    "definitionId": "mark-text-select--shot--definition",
    "parameters": {
-    "scene": "mark/text-select",
     "alt": "讲义文档上，指针变成文本光标，拖选“直接看到其他所有位置”，上方出现格式工具栏，指针点“B”，这几个字变粗。"
    }
   },
@@ -4108,7 +4097,6 @@
    "type": "component",
    "definitionId": "mark-agent-cursor--shot--definition",
    "parameters": {
-    "scene": "mark/agent-cursor",
     "alt": "带“助教”名牌的指针先打出要做的事，再依次点击“插入公式”“生成练习题”“朗读预览”，右侧页面出现公式、三道练习题和语音波形，最后名牌变绿显示“这一页准备好了”。"
    }
   },
@@ -4437,7 +4425,6 @@
    "type": "component",
    "definitionId": "ui-notification-stack--shot--definition",
    "parameters": {
-    "scene": "ui/notification-stack",
     "alt": "四条通知依次从上方落下，旧的被推下去并略微缩小，最后“讲授视频已导出”一条被突出。"
    }
   },
@@ -4750,7 +4737,6 @@
    "type": "component",
    "definitionId": "ui-chat-thread--shot--definition",
    "parameters": {
-    "scene": "ui/chat-thread",
     "alt": "手机上的对话：学生问梯度下降为什么震荡，老师回答学习率太大，学生调小后收敛了。"
    }
   },
@@ -5073,7 +5059,6 @@
    "type": "component",
    "definitionId": "ui-ai-answer--shot--definition",
    "parameters": {
-    "scene": "ui/ai-answer",
     "alt": "通用助手面板：输入“用一句话解释什么是过拟合？”，问题升到上方，三个点闪动后答案一小段一小段地流出来，先灰后黑。"
    }
   },
@@ -5422,7 +5407,6 @@
    "type": "component",
    "definitionId": "ui-onboarding-stepper--shot--definition",
    "parameters": {
-    "scene": "ui/onboarding-stepper",
     "alt": "左侧四个节点的进度轨，右侧卡片依次显示新建讲义、写内容、加动画、导出，每按一次“下一步”轨道走到下一个节点，最后显示“准备好了！”。"
    }
   },
@@ -5735,7 +5719,6 @@
    "type": "component",
    "definitionId": "ui-modal-morph--shot--definition",
    "parameters": {
-    "scene": "ui/modal-morph",
     "alt": "三张讲义卡片，指针点中间一张，它放大成详情面板，其余变淡，面板里出现“12 页 · 4 个动画 · 18 分钟讲授视频”和“打开讲义”按钮。"
    }
   },
@@ -6048,7 +6031,6 @@
    "type": "component",
    "definitionId": "ui-testimonial--shot--definition",
    "parameters": {
-    "scene": "ui/testimonial",
     "alt": "大引号下三行引语逐行升起：“以前备一节课要三天：讲义、幻灯片、视频各做一遍。现在改一处，三样一起更新。”随后出现王老师的头像、姓名和身份，右下角标着“示例评价”。"
    }
   },
@@ -7240,8 +7222,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1800,
@@ -7324,8 +7304,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1000,
@@ -7389,8 +7367,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1800,
      1800,
@@ -7470,8 +7446,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1800,
@@ -7547,8 +7521,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1800,
@@ -7615,8 +7587,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1000,
@@ -7699,8 +7669,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      900,
      1500,
@@ -7783,8 +7751,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1200,
@@ -7855,8 +7821,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      600,
@@ -7956,8 +7920,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1500,
@@ -8014,8 +7976,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2300,
      2600
@@ -8116,8 +8076,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2700,
      2300,
@@ -8180,8 +8138,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      900,
      900,
@@ -8245,8 +8201,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2000,
      1900,
@@ -8315,8 +8269,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2200,
      900,
@@ -8387,8 +8339,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1600,
@@ -8455,8 +8405,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      900,
@@ -8521,8 +8469,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      3200,
      2500

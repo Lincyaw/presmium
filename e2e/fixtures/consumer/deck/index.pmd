@@ -203,7 +203,7 @@
         {
           "blockId": "a-plugin-from-a-tarball--hello-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": [
@@ -287,13 +287,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "acme.hello",
-        "name": "HelloGreeting",
         "fallback": {
           "type": "root",
           "children": [

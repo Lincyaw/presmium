@@ -55,9 +55,9 @@ function page(key, title, stepTitles, scene, params, texts, alt) {
   definitions[did] = {
     id: did, kind: 'scene', schemaVersion: 1, implementation: { type: 'file', path: `scenes/${scene}.ts` }, parameterSchema: { type: 'object' },
     states: stepTitles.map((_, i) => ({ id: `s${i}` })),
-    data: { plugin: 'presmium.motion', name: 'PmScene', durations: stepTitles.map(() => 10000), fallback: fallback(alt), language: 'typescript' },
+    data: { durations: stepTitles.map(() => 10000), fallback: fallback(alt), language: 'typescript' },
   }
-  blocks[bid] = { id: bid, type: 'component', definitionId: did, parameters: { scene, alt, ...params } }
+  blocks[bid] = { id: bid, type: 'component', definitionId: did, parameters: { alt, ...params } }
   const ids = stepTitles.map((stepTitle, i) => {
     const st = `${key}--step-${i}`, nid = `${st}--n0`
     narrations[nid] = { id: nid, content: [text(texts[i])] }

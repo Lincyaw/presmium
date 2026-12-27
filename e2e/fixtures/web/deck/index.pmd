@@ -1778,7 +1778,7 @@
         {
           "blockId": "scrolly--fixture-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1823,7 +1823,7 @@
         {
           "blockId": "scrolly--fixture-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1868,7 +1868,7 @@
         {
           "blockId": "scrolly--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1914,7 +1914,7 @@
         {
           "blockId": "scrolly--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1959,7 +1959,7 @@
         {
           "blockId": "scrolly--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -2006,7 +2006,7 @@
         {
           "blockId": "stepper--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "stepper--paragraph-2",
@@ -2040,7 +2040,7 @@
         {
           "blockId": "stepper--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "stepper--paragraph-2",
@@ -2074,7 +2074,7 @@
         {
           "blockId": "stepper--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "stepper--paragraph-2",
@@ -2108,7 +2108,7 @@
         {
           "blockId": "stepper--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "stepper--paragraph-2",
@@ -2150,7 +2150,7 @@
         {
           "blockId": "steps--fixture-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "steps--paragraph-4",
@@ -2192,7 +2192,7 @@
         {
           "blockId": "steps--fixture-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "steps--paragraph-4",
@@ -2232,7 +2232,7 @@
         {
           "blockId": "steps--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "steps--paragraph-4",
@@ -2274,7 +2274,7 @@
         {
           "blockId": "steps--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "steps--paragraph-4",
@@ -2316,7 +2316,7 @@
         {
           "blockId": "steps--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "steps--paragraph-4",
@@ -2358,7 +2358,7 @@
         {
           "blockId": "steps--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "steps--paragraph-4",
@@ -2396,7 +2396,7 @@
         {
           "blockId": "panel--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "panel--code-1",
@@ -2780,22 +2780,15 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         }
-      ],
-      "data": {
-        "plugin": "fixture.web",
-        "name": "FixtureStepper"
-      }
+      ]
     },
     "stepper--fixture-stepper-1--definition": {
       "id": "stepper--fixture-stepper-1--definition",
@@ -2811,26 +2804,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.web",
-        "name": "FixtureStepper"
-      }
+      ]
     },
     "steps--fixture-stepper-1--definition": {
       "id": "steps--fixture-stepper-1--definition",
@@ -2846,26 +2831,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.web",
-        "name": "FixtureStepper"
-      }
+      ]
     },
     "panel--pm-run-panel-1--definition": {
       "id": "panel--pm-run-panel-1--definition",
@@ -2881,14 +2858,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     }
   },
   "production": {

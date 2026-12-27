@@ -275,7 +275,7 @@
         {
           "blockId": "exec-local--pm-local-env-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-local--paragraph-2",
@@ -338,13 +338,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.execLocal",
-        "name": "PmLocalEnv",
         "fallback": {
           "type": "root",
           "children": [

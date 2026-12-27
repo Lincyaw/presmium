@@ -169,7 +169,7 @@
         {
           "blockId": "reading--pm-contrast-toggle-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "reading--paragraph-2",
@@ -240,14 +240,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.publish",
-        "name": "PmContrastToggle"
-      }
+      ]
     }
   },
   "production": {

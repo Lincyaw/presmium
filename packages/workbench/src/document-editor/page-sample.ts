@@ -15,14 +15,14 @@ export function pageSample(locale: Locale): Extract<AuthoringClientAction, { typ
   const order = [2, 5, 1, 4, 6, 3]
   const x = (i: number) => 105 + 150 * i
   const batches: PageInstruction[][] = [
-    [{ op: 'page', id: randomUUID(), title: t.intro }, { op: 'text', id: randomUUID(), text: t.rule },
-      { op: 'figure', id: pair, title: t.before, nodes: {
+    [{ op: 'page', id: randomUUID(), title: t.intro }, { op: 'script', text: t.rule },
+      { op: 'component', definitionId: 'presmium.figure', id: pair, parameters: { name: pair, title: t.before, nodes: {
         large: jelly(5, 360), small: jelly(1, 600),
         comparison: { type: 'text', x: 480, y: 245, width: 88, height: 96, label: '>', fontSize: 64, color: 'muted' },
-      } }],
+      } } }],
     [{ op: 'step', id: randomUUID(), title: t.after, changes: { [pair]: { large: { x: 600 }, small: { x: 360 }, comparison: { label: '<' } } } }],
     [{ op: 'page', id: randomUUID(), title: t.lineup },
-      { op: 'figure', id: row, title: t.lineup, nodes: Object.fromEntries(order.map((n, i) => [n, jelly(n, x(i))])) },
+      { op: 'component', definitionId: 'presmium.figure', id: row, parameters: { name: row, title: t.lineup, nodes: Object.fromEntries(order.map((n, i) => [n, jelly(n, x(i))])) } },
       { op: 'script', text: t.start }],
   ]
   for (let end = order.length - 1; end > 0; --end) {

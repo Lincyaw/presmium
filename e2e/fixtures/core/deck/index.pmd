@@ -625,7 +625,7 @@
         {
           "blockId": "presmium-fixture-deck-with-a-title-too-long-for-a-phone--fixture-config-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -637,7 +637,7 @@
         {
           "blockId": "global--fixture-config-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -649,7 +649,7 @@
         {
           "blockId": "scoped--fixture-config-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -661,7 +661,7 @@
         {
           "blockId": "shared--fixture-shared-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -673,7 +673,7 @@
         {
           "blockId": "lifecycle--fixture-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "lifecycle--paragraph-1",
@@ -732,7 +732,7 @@
         {
           "blockId": "setup-error--fixture-setup-throws-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -752,7 +752,7 @@
         {
           "blockId": "steps--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "steps--paragraph-3",
@@ -795,7 +795,7 @@
         {
           "blockId": "steps--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "steps--paragraph-3",
@@ -837,7 +837,7 @@
         {
           "blockId": "steps--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "steps--paragraph-3",
@@ -879,7 +879,7 @@
         {
           "blockId": "steps--demo-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "steps--paragraph-3",
@@ -921,7 +921,7 @@
         {
           "blockId": "late-steps--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         }
       ],
       "narrationIds": []
@@ -941,7 +941,7 @@
         {
           "blockId": "late-steps--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         }
       ],
       "narrationIds": []
@@ -961,7 +961,7 @@
         {
           "blockId": "late-steps--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         }
       ],
       "narrationIds": []
@@ -981,7 +981,7 @@
         {
           "blockId": "late-steps--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         }
       ],
       "narrationIds": []
@@ -1001,7 +1001,7 @@
         {
           "blockId": "late-steps--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         }
       ],
       "narrationIds": []
@@ -1021,7 +1021,7 @@
         {
           "blockId": "late-steps--demo-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         }
       ],
       "narrationIds": []
@@ -1033,12 +1033,12 @@
         {
           "blockId": "services--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "services--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -1107,14 +1107,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.core",
-        "name": "FixtureConfig"
-      }
+      ]
     },
     "global--fixture-config-1--definition": {
       "id": "global--fixture-config-1--definition",
@@ -1130,14 +1125,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.core",
-        "name": "FixtureConfig"
-      }
+      ]
     },
     "scoped--fixture-config-1--definition": {
       "id": "scoped--fixture-config-1--definition",
@@ -1153,14 +1143,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.core",
-        "name": "FixtureConfig"
-      }
+      ]
     },
     "shared--fixture-shared-1--definition": {
       "id": "shared--fixture-shared-1--definition",
@@ -1176,14 +1161,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.core",
-        "name": "FixtureShared"
-      }
+      ]
     },
     "lifecycle--fixture-broken-1--definition": {
       "id": "lifecycle--fixture-broken-1--definition",
@@ -1199,14 +1179,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.core",
-        "name": "FixtureBroken"
-      }
+      ]
     },
     "setup-error--fixture-setup-throws-1--definition": {
       "id": "setup-error--fixture-setup-throws-1--definition",
@@ -1222,14 +1197,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.core",
-        "name": "FixtureSetupThrows"
-      }
+      ]
     },
     "steps--demo-stepper-1--definition": {
       "id": "steps--demo-stepper-1--definition",
@@ -1245,26 +1215,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     },
     "late-steps--demo-stepper-1--definition": {
       "id": "late-steps--demo-stepper-1--definition",
@@ -1280,26 +1242,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     },
     "services--demo-greeting-1--definition": {
       "id": "services--demo-greeting-1--definition",
@@ -1315,14 +1269,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoGreeting"
-      }
+      ]
     },
     "services--demo-animated-1--definition": {
       "id": "services--demo-animated-1--definition",
@@ -1338,14 +1287,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoAnimated"
-      }
+      ]
     }
   },
   "production": {

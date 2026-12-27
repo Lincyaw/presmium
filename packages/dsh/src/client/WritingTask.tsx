@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { stepCaptionText } from '@lincyaw/kernel'
+import { componentBinding, stepCaptionText } from '@lincyaw/kernel'
 import type { PresmiumDocument } from '@lincyaw/kernel'
 import { PmButton, PmIcon, useWorkbench, useWorkbenchState } from '@lincyaw/workbench'
 import type { Workbench, WorkbenchState } from '@lincyaw/workbench'
@@ -96,9 +96,7 @@ function animatedPage(doc: PresmiumDocument) {
       const block = doc.blocks[visual.blockId]
       if (!visual.visible || block?.type !== 'component') return false
       const definition = doc.definitions[block.definitionId]
-      if (definition?.kind === 'scene') return true
-      const implementation = definition?.implementation
-      return implementation?.type === 'plugin' && implementation.plugin === 'presmium.motion'
+      return definition && (definition.states.length > 1 || componentBinding(doc.id, definition)?.plugin === 'presmium.motion')
     })))
 }
 

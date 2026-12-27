@@ -15,8 +15,10 @@ await run({
   ref: { type: "document" }, action: "stream",
   input: { streamId: "jump-1", offset: 0, done: false, operations: [
     { op: "page", id: "jump", title: "A jump in three poses" },
-    { op: "figure", id: "scene", title: "Landing across a gap", nodes: {
-      blob: { type: "actor", x: 120, y: 330, width: 96, height: 96, label: "", color: "accent" }
+    { op: "component", id: "scene", definitionId: "presmium.figure", parameters: {
+      name: "scene", title: "Landing across a gap", nodes: {
+        blob: { type: "actor", x: 120, y: 330, width: 96, height: 96, label: "", color: "accent" }
+      }
     } }
   ] }
 })
@@ -35,8 +37,11 @@ await run({
 ```
 
 - Keep one `streamId` of up to 80 ASCII letters, digits, dots or hyphens. Send 1–24 instructions per call, preferably under 3,000 JSON characters. Set `done:true` on the last batch. Continue the same draft at the next offset for a follow-up before insertion or dismissal.
-- Each `page` creates the first step. Add `text`, `math`, `code`, `image`, `figure` or `component` blocks on the current step. Reference existing assets and component definitions. Use `script` for spoken text. Repeat `page` for other slides. Give each page, block and step a document-unique ID.
-- A `step` carries forward the last picture. Use `hide` and `show` for block IDs, `states` and `parameters` for existing components, and `changes` for nodes keyed by figure block ID then node ID. Use [the figure coordinate system](../../presmium-figure/SKILL.md#1-editable-figures). Reserve `node.update` for applying the same correction to every step of a draft figure.
+- Each `page` creates the first step. Include `firstStepId` to address it later. Add `text`, `math`, `code`, `image` or `component` blocks on the current step. Reference existing assets and component definitions. Use `script` for spoken text. Repeat `page` for other slides. Give each page, block and step a document-unique ID.
+- Use `component` with a `definitionId`, public `parameters` and an optional named `state`. Copy the ID and declared states from the document. The built-in `presmium.figure` definition is available in a blank document and reused across pages. The `figure` shortcut creates the same component. See [figure coordinates](../../presmium-figure/SKILL.md#1-editable-figures).
+- To reuse a saved instance, pass its `definitionId`, `fromBlockId` and `parameters:{}`. Add public overrides to `parameters`. An optional `fromStepId` selects the picture and state of a step on that page. This preserves private and read-only values without putting them in a tool call. Use a fresh block ID and a distinct figure name for SVG export. Never set a scene implementation path.
+- A `step` carries forward the last picture. Use `hide` and `show` for block IDs and set `states` or `parameters` by block ID. Each top-level parameter replaces that field. For figures, `changes` takes partial fields by block ID then node ID. Supply either this shortcut or a complete `nodes` map for one component.
+- Use `component.update` to correct the same instance across its steps. Include `stepId` to affect a single step. Supply a declared `state` (or `null` to reset), public `parameters` or nested `changes`. Keep `parameters` and `changes` in separate instructions. For example, `{op:"component.update",blockId:"scene",changes:[{op:"set",path:["nodes","blob","color"],value:"ok"}]}` recolors the character while preserving each pose. The `node.update` shortcut performs the same kind of edit. Across steps, a nested edit applies where its parent object exists. A path with no matching parent is rejected. Never send implementation code, private fields or read-only fields.
 - Tell the author what appeared and leave insertion to them. The draft stays local to the editor. Never write the same content to source or report a save on receipt of a preview. For revisions to saved content use the regular authoring actions.
 
 ## Connecting to Studio

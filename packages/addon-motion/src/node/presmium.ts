@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { deckLocale, docBlocks } from '@lincyaw/kernel'
-import type { PresmiumNodePlugin } from '@lincyaw/kernel'
+import type { IRNode, PresmiumNodePlugin, SourcePos } from '@lincyaw/kernel'
 import { MOTION_ID, MOTION_MESSAGES, SCENES_DIR, STATE_DURATION, stateDuration } from '../domain/index.ts'
 import { deckScenes, sceneName, SCENES_MODULE, scenesModule, SYNCED_SCENES, syncedSceneName } from './scenes.ts'
 
@@ -19,14 +19,11 @@ const plugin: PresmiumNodePlugin = {
     run(doc, ctx) {
       const text = MOTION_MESSAGES[deckLocale(ctx.lang)]
       const synced: Record<string, string> = {}
-      for (const { block } of docBlocks(doc)) {
-        const { node } = block
-        if (node.type !== 'component' || node.definition?.kind !== 'scene'
-          || !['deck', MOTION_ID].includes(node.plugin) || node.name !== 'PmScene' && !node.name.startsWith('presmium-definition:')) continue
-        node.plugin = MOTION_ID
-        node.name = 'PmScene'
-        for (const state of block.stepStates ?? []) if (state.parameters) delete state.parameters.scene
-        const report = (message: string) => ctx.report({ checkId: MOTION_ID, severity: 'error', message, source: block.source })
+      const bind = (node: IRNode, source?: SourcePos) => {
+        if (node.type !== 'component' || node.definition?.kind !== 'scene' || node.plugin !== MOTION_ID) return
+        const report = (message: string) => {
+          if (source) ctx.report({ checkId: MOTION_ID, severity: 'error', message, source })
+        }
         if (node.definition.exportName && node.definition.exportName !== 'default') report(text.defaultExport)
         // A synced block shows a scene of the document it comes from (its ID is `<synced block>~…`, or the synced block's own).
         const other = sceneName(ctx.deckDir, node.definition.file) === undefined ? syncedSceneName(ctx.deckDir, node.definition.file) : undefined
@@ -35,6 +32,8 @@ const plugin: PresmiumNodePlugin = {
         else node.props.scene = scene
         if (other !== undefined) synced[other] = node.definition.file
       }
+      for (const { block } of docBlocks(doc)) bind(block.node, block.source)
+      for (const node of Object.values(doc.componentTemplates ?? {})) bind(node)
       const settings = doc.config.presmium[MOTION_ID]
       if (stateDuration(typeof settings === 'object' && settings !== null ? settings as Record<string, unknown> : undefined) === null)
         ctx.report({ checkId: MOTION_ID, severity: 'warning', message: text.stateDuration(JSON.stringify((settings as Record<string, unknown>)[STATE_DURATION])) })

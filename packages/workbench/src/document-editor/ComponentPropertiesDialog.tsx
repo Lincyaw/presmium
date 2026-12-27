@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { applyDocumentComponentAction, effectiveComponentParameters, isRecord, randomUUID, validateDocumentParameters } from '@lincyaw/kernel'
+import { applyDocumentComponentAction, effectiveComponentParameters, randomUUID } from '@lincyaw/kernel'
 import type { CanonicalSource, DocumentComponentAction, DocumentParameterValidation, JsonObject, PresmiumDocument } from '@lincyaw/kernel'
 import { PmButton, PmDialog, PmNotice, PmSelect } from '../components.tsx'
 import { useWorkbench, useWorkbenchState } from '../context.tsx'
@@ -8,7 +8,7 @@ import { COMPONENT_PROPERTY_MESSAGES } from '../component-property-messages.ts'
 import type { ComponentPropertyMessages } from '../component-property-messages.ts'
 import { componentPropertyAction, componentSource, rebaseComponentPropertyDraft, sameComponentSource } from '../component-properties.ts'
 import type { ComponentPropertyBackup, ComponentPropertyBackupRead, ComponentPropertyDraft, ComponentPropertyTarget } from '../component-property-drafts.ts'
-import { PmSchemaForm, schemaFormPropertyNames } from '../schema-form/PmSchemaForm.tsx'
+import { ComponentParameterFields } from './ComponentParameterFields.tsx'
 import { ComponentMaterials, componentDefinitionLabel } from './ComponentMaterials.tsx'
 
 const subscribeEmpty = () => () => {}, snapshotEmpty = () => 0
@@ -201,7 +201,7 @@ export function ComponentPropertiesDialog({ identity, blockId, stepId, onClose }
   const materialAction: DocumentComponentAction | undefined = material && block?.type === 'component' && material.definitionId !== block.definitionId
     ? { type: 'component.definition.use', blockId, definitionId: material.definitionId } : undefined
   let materialValid = false
-  if (document && materialAction && document.definitions[materialAction.definitionId]?.implementation.type !== 'module') {
+  if (document && materialAction) {
     try { materialValid = applyDocumentComponentAction(document, materialAction).effect.changed } catch { /* Disabled choice carries the compatibility reason. */ }
   }
   const materialStale = Boolean(material && (!canonical || !sameComponentSource(material.source, canonical)))
@@ -211,10 +211,6 @@ export function ComponentPropertiesDialog({ identity, blockId, stepId, onClose }
   let inherited: ReturnType<typeof effectiveComponentParameters> | undefined
   try { if (document && stepId) inherited = effectiveComponentParameters(document, blockId, stepId) } catch { /* The missing source is reported below. */ }
   const stateSchema = scope === 'step' ? definition?.states.find(item => item.id === inherited?.visual?.state)?.parameterSchema : undefined
-  const baseNames = useMemo(() => definition && draft ? schemaFormPropertyNames(definition.parameterSchema, draft.value) : undefined, [definition, draft?.value])
-  const extraValidation = useCallback((value: Parameters<typeof validateDocumentParameters>[1]) => {
-    return stateSchema !== undefined ? validateDocumentParameters(stateSchema, value) : { available: true, valid: true, issues: [] }
-  }, [stateSchema])
   const name = definition ? componentDefinitionLabel(definition) : t.properties
   return <PmDialog open label={page === 'materials' ? t.materials : name} closeLabel={applied ? t.done : t.cancel} onClose={close}
     onCloseAutoFocus={event => { if (locateOnClose.current) event.preventDefault() }}
@@ -248,16 +244,9 @@ export function ComponentPropertiesDialog({ identity, blockId, stepId, onClose }
         {bank?.status(target) === 'session-only' && <PmNotice tone="warn">{t.storage}</PmNotice>}
         {!bank?.canKeep(target) && <PmNotice tone="warn">{t.limit}</PmNotice>}
         {draft.reset && <PmNotice>{t.resetPending}</PmNotice>}
-        <PmSchemaForm key={key} schema={definition.parameterSchema} value={draft.value} locale={locale} label={t.properties} empty={stateSchema !== undefined ? null : t.empty}
-          accessorSchemas={stateSchema !== undefined ? [stateSchema] : undefined}
-          readOnly={!editable || draft.reset} disabled={!bank?.canKeep(target)} extraValidation={scope === 'step' ? extraValidation : undefined}
-          onValidationChange={setValidation} onComposition={composition}
-          onChange={value => { if (isRecord(value)) keep(value as JsonObject) }} />
-        {stateSchema !== undefined && <PmSchemaForm key={`${key}:state`} schema={stateSchema} value={draft.value} locale={locale} label={t.properties} empty={null}
-          accessorSchemas={[definition.parameterSchema]}
-          hideProperties={baseNames?.available ? baseNames.names : undefined} readOnly={!editable || draft.reset} disabled={!bank?.canKeep(target)}
-          onComposition={composition}
-          onChange={value => { if (isRecord(value)) keep(value as JsonObject) }} />}
+        <ComponentParameterFields key={key} definition={definition} value={draft.value} locale={locale} stateSchema={stateSchema}
+          readOnly={!editable || draft.reset} disabled={!bank?.canKeep(target)}
+          onValidationChange={setValidation} onComposition={composition} onChange={keep} />
         <div className="component-properties__actions">
           {scope === 'step' && inherited?.ownParameters !== undefined && <PmButton small disabled={busy} onClick={() => {
             try {

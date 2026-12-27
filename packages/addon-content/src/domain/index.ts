@@ -1,7 +1,7 @@
 export { CONTENT_ID, isCustomElementTag } from './config.ts'
 export { decodeMarkmap, encodeMarkmap, markmapOutline } from './markmap.ts'
 export type { MarkmapData, MarkmapNode } from './markmap.ts'
-export { captionTracks, isRemote, languageName, languageTag, MEDIA_KINDS, MEDIA_OPTIONS, mediaElements, mediaFallback, parseCaptions, videoHtml, youtubeId } from './media.ts'
+export { captionTracks, isRemote, languageName, languageTag, MEDIA_KINDS, MEDIA_OPTIONS, mediaAssets, mediaElements, mediaFallback, parseCaptions, videoHtml, youtubeId } from './media.ts'
 export type { CaptionTrack, MediaElement, MediaKind, MediaOptions } from './media.ts'
 export { MESSAGES } from './messages.ts'
 export type { ContentMessages } from './messages.ts'

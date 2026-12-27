@@ -264,7 +264,6 @@
       "type": "component",
       "definitionId": "one-per-step--one-per-step-scene--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "三个圆点，每一步亮起一个。"
       }
     },
@@ -321,7 +320,6 @@
       "type": "component",
       "definitionId": "fewer--fewer-scene--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "三个圆点，只有两段讲解。"
       }
     },
@@ -362,7 +360,6 @@
       "type": "component",
       "definitionId": "more--more-scene--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "两个圆点，三段讲解。"
       }
     },
@@ -432,7 +429,6 @@
       "type": "component",
       "definitionId": "long--long-scene--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "两个慢慢亮起的圆点。"
       }
     },
@@ -473,7 +469,6 @@
       "type": "component",
       "definitionId": "cue-next--cue-next-scene--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "三个圆点，在一句话里依次亮起。"
       }
     },
@@ -511,7 +506,6 @@
       "type": "component",
       "definitionId": "early--early-scene--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "两个慢点，第一步还没演完就推进。"
       }
     },
@@ -545,7 +539,6 @@
       "type": "component",
       "definitionId": "two-scenes--first--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "前一个场景。"
       }
     },
@@ -586,7 +579,6 @@
       "type": "component",
       "definitionId": "two-scenes--second--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "后一个场景，写了 reveal，在前一个演完之后才开始。"
       }
     },
@@ -627,7 +619,6 @@
       "type": "component",
       "definitionId": "pause--pause-scene--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "两个圆点。"
       }
     },
@@ -705,7 +696,6 @@
       "type": "component",
       "definitionId": "with-code--bubble--definition",
       "parameters": {
-        "scene": "bubble",
         "alt": "5 2 4 1 3 的一趟冒泡：5 与右边的数逐个比较、交换，最后停在末尾。"
       }
     },
@@ -837,7 +827,7 @@
         {
           "blockId": "one-per-step--one-per-step-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "one-per-step--paragraph-1",
@@ -863,7 +853,7 @@
         {
           "blockId": "one-per-step--one-per-step-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "one-per-step--paragraph-1",
@@ -889,7 +879,7 @@
         {
           "blockId": "one-per-step--one-per-step-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "third-dot"
         },
         {
           "blockId": "one-per-step--paragraph-1",
@@ -915,7 +905,7 @@
         {
           "blockId": "fewer--fewer-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "fewer--paragraph-1",
@@ -937,7 +927,7 @@
         {
           "blockId": "fewer--fewer-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "fewer--paragraph-1",
@@ -959,7 +949,7 @@
         {
           "blockId": "fewer--fewer-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "third-dot"
         },
         {
           "blockId": "fewer--paragraph-1",
@@ -979,7 +969,7 @@
         {
           "blockId": "more--more-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "more--paragraph-1",
@@ -1005,7 +995,7 @@
         {
           "blockId": "more--more-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "more--paragraph-1",
@@ -1032,7 +1022,7 @@
         {
           "blockId": "long--long-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "long--paragraph-1",
@@ -1054,7 +1044,7 @@
         {
           "blockId": "long--long-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "long--paragraph-1",
@@ -1076,7 +1066,7 @@
         {
           "blockId": "cue-next--cue-next-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "cue-next--paragraph-1",
@@ -1094,7 +1084,7 @@
         {
           "blockId": "cue-next--cue-next-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "cue-next--paragraph-1",
@@ -1110,7 +1100,7 @@
         {
           "blockId": "cue-next--cue-next-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "third-dot"
         },
         {
           "blockId": "cue-next--paragraph-1",
@@ -1126,7 +1116,7 @@
         {
           "blockId": "early--early-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "early--paragraph-1",
@@ -1144,7 +1134,7 @@
         {
           "blockId": "early--early-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "early--paragraph-1",
@@ -1160,7 +1150,7 @@
         {
           "blockId": "two-scenes--first",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "two-scenes--paragraph-1",
@@ -1173,7 +1163,7 @@
         {
           "blockId": "two-scenes--second",
           "visible": false,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "two-scenes--paragraph-3",
@@ -1195,7 +1185,7 @@
         {
           "blockId": "two-scenes--first",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "two-scenes--paragraph-1",
@@ -1208,7 +1198,7 @@
         {
           "blockId": "two-scenes--second",
           "visible": false,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "two-scenes--paragraph-3",
@@ -1230,7 +1220,7 @@
         {
           "blockId": "two-scenes--first",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "two-scenes--paragraph-1",
@@ -1243,7 +1233,7 @@
         {
           "blockId": "two-scenes--second",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "two-scenes--paragraph-3",
@@ -1265,7 +1255,7 @@
         {
           "blockId": "two-scenes--first",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "two-scenes--paragraph-1",
@@ -1278,7 +1268,7 @@
         {
           "blockId": "two-scenes--second",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "two-scenes--paragraph-3",
@@ -1300,7 +1290,7 @@
         {
           "blockId": "pause--pause-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "first-dot"
         },
         {
           "blockId": "pause--paragraph-1",
@@ -1322,7 +1312,7 @@
         {
           "blockId": "pause--pause-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "second-dot"
         },
         {
           "blockId": "pause--paragraph-1",
@@ -1348,7 +1338,7 @@
         {
           "blockId": "with-code--bubble",
           "visible": true,
-          "state": "legacy-0"
+          "state": "bars"
         },
         {
           "blockId": "with-code--paragraph-1",
@@ -1386,7 +1376,7 @@
         {
           "blockId": "with-code--bubble",
           "visible": true,
-          "state": "legacy-1"
+          "state": "compare"
         },
         {
           "blockId": "with-code--paragraph-1",
@@ -1424,7 +1414,7 @@
         {
           "blockId": "with-code--bubble",
           "visible": true,
-          "state": "legacy-2"
+          "state": "swap-first"
         },
         {
           "blockId": "with-code--paragraph-1",
@@ -1462,7 +1452,7 @@
         {
           "blockId": "with-code--bubble",
           "visible": true,
-          "state": "legacy-3"
+          "state": "swap-next"
         },
         {
           "blockId": "with-code--paragraph-1",
@@ -1500,7 +1490,7 @@
         {
           "blockId": "with-code--bubble",
           "visible": true,
-          "state": "legacy-4"
+          "state": "sorted-tail"
         },
         {
           "blockId": "with-code--paragraph-1",
@@ -1848,21 +1838,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "third-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           800,
@@ -1898,21 +1883,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "third-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           800,
@@ -1948,17 +1928,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           800
@@ -1993,17 +1969,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           3000,
           3000
@@ -2038,21 +2010,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "third-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           600,
           600,
@@ -2088,17 +2055,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2500,
           2500
@@ -2133,17 +2096,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           800
@@ -2178,17 +2137,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           800
@@ -2223,17 +2178,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "first-dot"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "second-dot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           800
@@ -2268,29 +2219,22 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "bars"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "compare"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "swap-first"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "swap-next"
         },
         {
-          "id": "legacy-4",
-          "legacyIndex": 4
+          "id": "sorted-tail"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           800,

@@ -216,7 +216,6 @@
       "type": "component",
       "definitionId": "film--scene--definition",
       "parameters": {
-        "scene": "film",
         "alt": "A coding agent answers \"Can I merge it?\" with five cryptic lines (opaque wording, unclear relation, ambiguous reference, unspecified scope, inconsistent naming), each needing a lookup in the chat history, code search or test records. In 11,472 real sessions 10.6% of replies and 31.3% of sessions are cryptic; 68.3% of cryptic replies contain no opaque wording. Asking for more detail raises the cryptic rate from 14.29% to 19.13%; UnRiddler, which keeps the dialogue's shared state, rewrites the reply clearly and lowers the rate to 9.98% (Table 2)."
       }
     }
@@ -263,8 +262,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           3500,
           5500,

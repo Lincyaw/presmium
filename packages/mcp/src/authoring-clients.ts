@@ -79,7 +79,7 @@ const editorAction: ToolSpec = {
 export const AUTHORING_CLIENT_TOOLS: ToolSpec[] = [
   editorAction,
   { name: 'stream_pages', kind: 'operate', structured: true, workspace: 'author',
-    description: 'Append one batch of pages, blocks and animation steps to a local editor draft. Begin with page at offset 0. Keep streamId and use nextOffset after each confirmed batch. Read pending refs without resending. Set done on the last batch. Only the author can insert the result.',
+    description: 'Append pages and components to a local draft. Animate with step and correct with component.update. Begin with page at offset 0. Keep streamId and use nextOffset after each confirmed batch. Read pending refs without resending. Set done on the last batch. Only the author can insert the result.',
     inputSchema: { ...PAGE_STREAM_INPUT_SCHEMA, properties: { document: documentProperty, clientId: { type: 'string', maxLength: 80 }, ...PAGE_STREAM_INPUT_SCHEMA.properties } },
     run(call) {
       const { document, clientId, streamId, offset, operations, done } = call.args

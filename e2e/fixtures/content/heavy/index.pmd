@@ -256,7 +256,7 @@
         {
           "blockId": "heavy-map--pm-markmap-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "heavy-map--paragraph-1",
@@ -272,7 +272,7 @@
         {
           "blockId": "heavy-map--pm-markmap-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "heavy-map--paragraph-1",
@@ -299,13 +299,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMarkmap",
         "fallback": {
           "type": "root",
           "children": [

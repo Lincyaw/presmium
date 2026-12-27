@@ -20,7 +20,7 @@ const descriptions: Record<Verb, string> = {
   find: 'Find documents by default, or list objects of ref.type. Use query to search documents. describe:true lists object types or the actions on one type; add verb and action for its input. For document/change and document/stream use variant for one operation or schema:true for full JSON Schema. Reuse returned refs.',
   read: 'Read one object by ref. For a document use {type:"document",document:"folder"}. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. Discover supported views with find.',
   edit: 'Save a change to ref. Example: {ref:{type:"page",id:1},action:"title",input:{title:"Introduction"}}. Batch content edits with document/change. Use the source in returned refs to pin intent.',
-  run: 'Use document/stream for live page and animation drafts. Start at offset 0 with a page, send small sequential batches with the same streamId and returned nextOffset, then done:true. Only the author inserts. Use build/start for builds. Read the returned job ref for progress; pass the same ref with action cancel to request cancellation. Each action enforces its own approval.',
+  run: 'Use document/stream for live drafts. Begin with page at offset 0. Add component blocks by definitionId, animate with step, correct with component.update. Keep streamId, use nextOffset, set done:true on the last batch. Only the author inserts. Use build/start for builds. Read the returned job ref for progress; pass the same ref with action cancel to request cancellation. Each action enforces its own approval.',
 }
 const verbs: Verb[] = ['find', 'read', 'edit', 'run']
 const schemas = { find: schema({ ...properties, query: string, describe: { type: 'boolean' }, verb: { enum: verbs }, variant: string, schema: { type: 'boolean' } }),
@@ -211,6 +211,8 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
     const operation = args.variant ? items : definition
     if (isRecord(operation)) summary.operations.items = schemaArguments(operation)
     if (stream && (!args.variant || args.variant === 'page')) summary.operations.example = [{ op: 'page', id: 'opening-1', title: 'Introduction' }]
+    if (stream && args.variant === 'component') summary.operations.example = [{ op: 'component', id: 'diagram', definitionId: 'presmium.figure', parameters: { name: 'diagram', title: 'Start', nodes: { ball: { type: 'ellipse', x: 240, y: 216, width: 80, height: 80, label: '' } } } }]
+    if (stream && args.variant === 'component.update') summary.operations.example = [{ op: 'component.update', blockId: 'diagram', changes: [{ op: 'set', path: ['nodes', 'ball', 'color'], value: 'accent' }] }]
     if (batch && (!args.variant || args.variant === 'setTitle')) summary.operations.example = [{ type: 'setTitle', target: { kind: 'document' }, title: 'Introduction' }]
   }
   const full = args.schema || !Object.keys(summary).length && Array.isArray(fields.oneOf)

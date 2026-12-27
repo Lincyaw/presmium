@@ -57,6 +57,8 @@ export interface IRDocument {
     execute?: ExecuteConfig
     translations?: Record<string, string>
   }
+  /** Workbench-only templates for unplaced components. Omitted from published and portable IR. */
+  componentTemplates?: Record<string, ComponentNode>
   sections: IRSection[]
   diagnostics: Finding[]
   production?: import('./contracts/document.ts').Production
@@ -170,7 +172,7 @@ export interface ComponentNode {
   layer?: 'overlay'
   durations?: number[]
   /** The authored code that defines this component instance, when supplied by its plugin. */
-  definition?: { file: string, language: string, exportName?: string, kind?: string }
+  definition?: { file: string, language: string, exportName?: string, kind: string }
 }
 
 export interface PresmiumRoleNode extends MdastNode {

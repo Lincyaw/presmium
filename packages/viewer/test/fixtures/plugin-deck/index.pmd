@@ -337,7 +337,7 @@
         {
           "blockId": "table--pm-swap-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": [
@@ -353,7 +353,7 @@
         {
           "blockId": "probe--pm-probe-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "probe--paragraph-1",
@@ -379,7 +379,7 @@
         {
           "blockId": "probe--pm-probe-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "probe-1"
         },
         {
           "blockId": "probe--paragraph-1",
@@ -405,7 +405,7 @@
         {
           "blockId": "probe--pm-probe-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "probe-2"
         },
         {
           "blockId": "probe--paragraph-1",
@@ -523,14 +523,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "./plugin",
-        "name": "PmSwap"
-      }
+      ]
     },
     "probe--pm-probe-1--definition": {
       "id": "probe--pm-probe-1--definition",
@@ -546,22 +541,15 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "probe-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "probe-2"
         }
-      ],
-      "data": {
-        "plugin": "./plugin",
-        "name": "PmProbe"
-      }
+      ]
     }
   },
   "production": {

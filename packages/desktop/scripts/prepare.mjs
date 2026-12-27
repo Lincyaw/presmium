@@ -66,6 +66,7 @@ function snapshotFiles(dir) {
 async function runtime() {
   // A missing or stale viewer seed makes the first preview rebuild the app in the user's cache.
   run(process.execPath, [pnpm, '--filter', '@lincyaw/skills', 'run', 'prepack'], root)
+  run(process.execPath, [pnpm, '--filter', 'create-presmium', 'run', 'prepack'], root)
   run(process.execPath, [pnpm, '--filter', '@lincyaw/dsh', 'run', 'prepack'], root)
   run(process.execPath, [pnpm, '--filter', '@lincyaw/presmium', 'run', 'prepack'], root)
   const target = join(out, 'runtime')

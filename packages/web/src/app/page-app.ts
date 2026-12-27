@@ -174,7 +174,7 @@ export function createPageApp(input: PageAppInput): PageApp {
     if (config.block) {
       for (const section of doc.sections) {
         const block = [...irBlocks(section.blocks)].find(block => block.id === config.block)
-        if (block) return h(BlockPreview, { block, section })
+        if (block) return h(BlockPreview, { block, section, localPreview: !config.draftComponent })
       }
       return null
     }

@@ -1,6 +1,6 @@
 export const FIGURE_MESSAGES = {
   'zh-CN': {
-    name: '图形', insertHint: '插入可以逐步编辑的图形', aliases: '图形|流程图|示意图|画图',
+    name: '图形', title: '图形标题', insertHint: '插入可以逐步编辑的图形', aliases: '图形|流程图|示意图|画图',
     initial: ['输入', '处理', '输出'], edit: '编辑图形', scope: '仅当前步骤', zoom: '缩放画布', fit: '适配画布', steps: '步骤',
     back: '返回文稿', done: '完成', tools: '绘图工具', navigation: '步骤与对象', objects: '对象', properties: '对象属性',
     resizeNavigation: '调整步骤栏宽度', resizeProperties: '调整属性栏大小', previous: '上一步', next: '下一步',
@@ -24,7 +24,7 @@ export const FIGURE_MESSAGES = {
     changed: '文稿已在别处修改。为避免覆盖，已暂停保存。请核对修改后重新打开图形。',
   },
   en: {
-    name: 'Figure', insertHint: 'Insert a figure you can edit step by step', aliases: 'figure|flowchart|diagram|draw',
+    name: 'Figure', title: 'Figure title', insertHint: 'Insert a figure you can edit step by step', aliases: 'figure|flowchart|diagram|draw',
     initial: ['Input', 'Process', 'Output'], edit: 'Edit Figure', scope: 'Current step only', zoom: 'Zoom Canvas', fit: 'Fit to Canvas', steps: 'Steps',
     back: 'Back to Document', done: 'Done', tools: 'Drawing Tools', navigation: 'Steps and Objects', objects: 'Objects', properties: 'Object Properties',
     resizeNavigation: 'Resize step panel', resizeProperties: 'Resize properties panel', previous: 'Previous Step', next: 'Next Step',

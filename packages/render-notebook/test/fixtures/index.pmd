@@ -1283,7 +1283,7 @@
         {
           "blockId": "组件--fixture-quiz-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "组件--paragraph-1",
@@ -1296,7 +1296,7 @@
         {
           "blockId": "组件--fixture-chart-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "组件--paragraph-2",
@@ -1305,7 +1305,7 @@
         {
           "blockId": "组件--fixture-canvas-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "组件--paragraph-3",
@@ -1333,7 +1333,7 @@
         {
           "blockId": "图--fixture-clip-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": [
@@ -1536,14 +1536,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.widgets",
-        "name": "FixtureQuiz"
-      }
+      ]
     },
     "组件--fixture-chart-1--definition": {
       "id": "组件--fixture-chart-1--definition",
@@ -1559,13 +1554,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "fixture.widgets",
-        "name": "FixtureChart",
         "fallback": {
           "type": "root",
           "children": [
@@ -1655,14 +1647,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.widgets",
-        "name": "FixtureCanvas"
-      }
+      ]
     },
     "图--fixture-clip-1--definition": {
       "id": "图--fixture-clip-1--definition",
@@ -1678,13 +1665,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "fixture.widgets",
-        "name": "FixtureClip",
         "assets": {
           "src": "figures/clip.webm"
         }

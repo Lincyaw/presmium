@@ -1398,13 +1398,6 @@
     ],
     "knownLimits": [
       {
-        "feature": "module component definitions",
-        "status": "unavailable",
-        "document": "tutorials/publishing",
-        "section": "extension",
-        "reason": "当前编译器明确拒绝 module 实现；使用项目 file 或已注册 plugin。"
-      },
-      {
         "feature": "JupyterHub authentication",
         "status": "reserved",
         "document": "tutorials/code",

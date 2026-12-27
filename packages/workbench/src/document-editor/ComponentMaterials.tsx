@@ -18,15 +18,12 @@ export function ComponentMaterials({ document, blockId, selected, onSelect, onLo
     const counts = new Map<string, number>()
     for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
     return definitions.map((definition, index) => {
-    let reason: string | undefined
-    if (definition.implementation.type === 'module') reason = t.module
-    else {
+      let reason: string | undefined
       try { applyDocumentComponentAction(document, { type: 'component.definition.use', blockId, definitionId: definition.id }) }
       catch { reason = t.incompatible }
-    }
-    const name = names[index]!, duplicate = counts.get(name)! > 1
-    return { value: definition.id, label: duplicate ? `${name} · ${index + 1}` : name, keywords: [definition.kind, definition.id, name], disabled: Boolean(reason),
-      description: reason ?? (current?.type === 'component' && current.definitionId === definition.id ? t.current : undefined) }
+      const name = names[index]!, duplicate = counts.get(name)! > 1
+      return { value: definition.id, label: duplicate ? `${name} · ${index + 1}` : name, keywords: [definition.kind, definition.id, name], disabled: Boolean(reason),
+        description: reason ?? (current?.type === 'component' && current.definitionId === definition.id ? t.current : undefined) }
     })
   }, [document, blockId, current, t])
   const references = useMemo(() => {

@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { stripVTControlCharacters } from 'node:util'
 import { getTsconfig } from 'get-tsconfig'
 import { errorMessage, irBlocks } from '@lincyaw/kernel'
-import type { Finding, IRDocument, PresmiumNodePlugin, RenderContext } from '@lincyaw/kernel'
+import type { Finding, IRDocument, IRNode, PresmiumNodePlugin, RenderContext } from '@lincyaw/kernel'
 import type { InlineConfig, Plugin } from 'vite'
 import { collectBrowserModules, deckPackage, emptyClientModules, isRestartablePackage } from './client-modules.ts'
 import { imageCache, ImageEncoder } from './images.ts'
@@ -58,16 +58,17 @@ export interface DocumentComponent { name: string, file: string, exportName?: st
 /** Own React components are selected by the compiled definition, regardless of their directory. */
 export function documentComponents(doc: IRDocument | undefined): DocumentComponent[] {
   const found = new Map<string, DocumentComponent>()
-  for (const section of doc?.sections ?? []) for (const block of irBlocks(section.blocks)) {
-    const node = block.node
-    if (node.type !== 'component' || node.plugin !== 'deck' || !node.definition) continue
+  const add = (node: IRNode) => {
+    if (node.type !== 'component' || node.plugin !== 'deck' || !node.definition) return
     // Other definition kinds are claimed by their plugins, rather than invoked as React components.
-    if (node.definition.kind !== undefined && node.definition.kind !== 'component') continue
+    if (node.definition.kind !== 'component') return
     const component = { name: node.name, file: node.definition.file, ...node.definition.exportName !== undefined ? { exportName: node.definition.exportName } : {} }
     const known = found.get(component.name)
     if (known && (known.file !== component.file || known.exportName !== component.exportName)) throw new Error(`Document component ${component.name} names multiple implementations.`)
     found.set(component.name, component)
   }
+  for (const section of doc?.sections ?? []) for (const block of irBlocks(section.blocks)) add(block.node)
+  for (const node of Object.values(doc?.componentTemplates ?? {})) add(node)
   return [...found.values()]
 }
 

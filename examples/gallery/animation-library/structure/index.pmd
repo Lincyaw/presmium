@@ -428,7 +428,6 @@
    "type": "component",
    "definitionId": "gsap-stagger-grid--stagger-grid-scene--definition",
    "parameters": {
-    "scene": "gsap/stagger-grid",
     "alt": "六行十列的方格从中心向外依次出现，一道波从左上角扫过，再逐行缩成圆点。"
    }
   },
@@ -524,7 +523,6 @@
    "type": "component",
    "definitionId": "anime-grid-ripple--grid-ripple-scene--definition",
    "parameters": {
-    "scene": "anime/grid-ripple",
     "alt": "十五乘九的网格从中心长出，再从一个格子向外荡开波纹，最后逐行扫过。"
    }
   },
@@ -581,7 +579,6 @@
    "type": "component",
    "definitionId": "motion-stagger--stagger-scene--definition",
    "parameters": {
-    "scene": "motion/ripple",
     "alt": "一句话的词从中间向两边出现；网格从中心泛起一圈圈波纹，再从最后一格开始退回。"
    }
   },
@@ -638,7 +635,6 @@
    "type": "component",
    "definitionId": "remotion-sequence-steps--sequence-steps-scene--definition",
    "parameters": {
-    "scene": "remotion/sequence-steps",
     "alt": "三张卡片“分词”“嵌入”“注意力”依次弹出，箭头连起它们，每张卡片显示自己的局部帧。"
    }
   },
@@ -695,7 +691,6 @@
    "type": "component",
    "definitionId": "remotion-spring-pop--spring-pop-scene--definition",
    "parameters": {
-    "scene": "remotion/spring-pop",
     "alt": "标题 spring() 弹出；四个小球用不同的弹簧参数冲向同一条终点线。"
    }
   },
@@ -736,7 +731,6 @@
    "type": "component",
    "definitionId": "motion-labels--labels-scene--definition",
    "parameters": {
-    "scene": "motion/labels",
     "alt": "编译器的五个阶段依次出现，箭头连接；然后逐个强调，出现说明文字。"
    }
   },
@@ -793,7 +787,6 @@
    "type": "component",
    "definitionId": "gsap-flip-3d--flip-3d-scene--definition",
    "parameters": {
-    "scene": "gsap/flip-3d",
     "alt": "Q、K、V 三张卡片翻到背面显示含义，再叠成三层。"
    }
   },
@@ -850,7 +843,6 @@
    "type": "component",
    "definitionId": "anime-flip-cards--flip-cards-scene--definition",
    "parameters": {
-    "scene": "anime/flip-cards",
     "alt": "三张概念卡片发到桌面，再依次翻面显示解释。"
    }
   },
@@ -891,7 +883,6 @@
    "type": "component",
    "definitionId": "motion-flip--flip-scene--definition",
    "parameters": {
-    "scene": "motion/flip",
     "alt": "三张问答卡片发到桌上，再依次翻面显示答案。"
    }
   },
@@ -932,7 +923,6 @@
    "type": "component",
    "definitionId": "gsap-flip-fit--flip-fit-scene--definition",
    "parameters": {
-    "scene": "gsap/flip-fit",
     "alt": "束搜索：五个候选句子中概率最高的两个依次移入右侧的两个位置。"
    }
   },
@@ -1467,7 +1457,6 @@
    "type": "component",
    "definitionId": "anime-draw-fill--draw-fill-scene--definition",
    "parameters": {
-    "scene": "anime/draw-fill",
     "alt": "处理器五级流水线：五个方框依次描出边框，箭头连起来，再逐级填色。"
    }
   },
@@ -2211,7 +2200,7 @@
     {
      "blockId": "gsap-stagger-grid--stagger-grid-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "grow"
     },
     {
      "blockId": "gsap-stagger-grid--paragraph-1",
@@ -2237,7 +2226,7 @@
     {
      "blockId": "gsap-stagger-grid--stagger-grid-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "diagonal"
     },
     {
      "blockId": "gsap-stagger-grid--paragraph-1",
@@ -2263,7 +2252,7 @@
     {
      "blockId": "gsap-stagger-grid--stagger-grid-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "collapse"
     },
     {
      "blockId": "gsap-stagger-grid--paragraph-1",
@@ -2289,7 +2278,7 @@
     {
      "blockId": "anime-grid-ripple--grid-ripple-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "grow"
     },
     {
      "blockId": "anime-grid-ripple--paragraph-1",
@@ -2315,7 +2304,7 @@
     {
      "blockId": "anime-grid-ripple--grid-ripple-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "ripple"
     },
     {
      "blockId": "anime-grid-ripple--paragraph-1",
@@ -2341,7 +2330,7 @@
     {
      "blockId": "anime-grid-ripple--grid-ripple-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "sweep"
     },
     {
      "blockId": "anime-grid-ripple--paragraph-1",
@@ -2367,7 +2356,7 @@
     {
      "blockId": "motion-stagger--stagger-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "tokens"
     },
     {
      "blockId": "motion-stagger--paragraph-1",
@@ -2393,7 +2382,7 @@
     {
      "blockId": "motion-stagger--stagger-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "wave"
     },
     {
      "blockId": "motion-stagger--paragraph-1",
@@ -2419,7 +2408,7 @@
     {
      "blockId": "motion-stagger--stagger-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "reverse"
     },
     {
      "blockId": "motion-stagger--paragraph-1",
@@ -2445,7 +2434,7 @@
     {
      "blockId": "remotion-sequence-steps--sequence-steps-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "tokenize"
     },
     {
      "blockId": "remotion-sequence-steps--paragraph-1",
@@ -2471,7 +2460,7 @@
     {
      "blockId": "remotion-sequence-steps--sequence-steps-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "embed"
     },
     {
      "blockId": "remotion-sequence-steps--paragraph-1",
@@ -2497,7 +2486,7 @@
     {
      "blockId": "remotion-sequence-steps--sequence-steps-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "attention"
     },
     {
      "blockId": "remotion-sequence-steps--paragraph-1",
@@ -2523,7 +2512,7 @@
     {
      "blockId": "remotion-spring-pop--spring-pop-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "title"
     },
     {
      "blockId": "remotion-spring-pop--paragraph-1",
@@ -2545,7 +2534,7 @@
     {
      "blockId": "remotion-spring-pop--spring-pop-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "race"
     },
     {
      "blockId": "remotion-spring-pop--paragraph-1",
@@ -2567,7 +2556,7 @@
     {
      "blockId": "motion-labels--labels-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "pipeline"
     },
     {
      "blockId": "motion-labels--paragraph-1",
@@ -2589,7 +2578,7 @@
     {
      "blockId": "motion-labels--labels-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "explain"
     },
     {
      "blockId": "motion-labels--paragraph-1",
@@ -2622,7 +2611,7 @@
     {
      "blockId": "gsap-flip-3d--flip-3d-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "cards"
     },
     {
      "blockId": "gsap-flip-3d--paragraph-1",
@@ -2648,7 +2637,7 @@
     {
      "blockId": "gsap-flip-3d--flip-3d-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "flip"
     },
     {
      "blockId": "gsap-flip-3d--paragraph-1",
@@ -2674,7 +2663,7 @@
     {
      "blockId": "gsap-flip-3d--flip-3d-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "stack"
     },
     {
      "blockId": "gsap-flip-3d--paragraph-1",
@@ -2700,7 +2689,7 @@
     {
      "blockId": "anime-flip-cards--flip-cards-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "deal"
     },
     {
      "blockId": "anime-flip-cards--paragraph-1",
@@ -2722,7 +2711,7 @@
     {
      "blockId": "anime-flip-cards--flip-cards-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "flip"
     },
     {
      "blockId": "anime-flip-cards--paragraph-1",
@@ -2744,7 +2733,7 @@
     {
      "blockId": "motion-flip--flip-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "questions"
     },
     {
      "blockId": "motion-flip--paragraph-1",
@@ -2766,7 +2755,7 @@
     {
      "blockId": "motion-flip--flip-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "answers"
     },
     {
      "blockId": "motion-flip--paragraph-1",
@@ -2788,7 +2777,7 @@
     {
      "blockId": "gsap-flip-fit--flip-fit-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "candidates"
     },
     {
      "blockId": "gsap-flip-fit--paragraph-1",
@@ -2814,7 +2803,7 @@
     {
      "blockId": "gsap-flip-fit--flip-fit-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "first-choice"
     },
     {
      "blockId": "gsap-flip-fit--paragraph-1",
@@ -2840,7 +2829,7 @@
     {
      "blockId": "gsap-flip-fit--flip-fit-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "second-choice"
     },
     {
      "blockId": "gsap-flip-fit--paragraph-1",
@@ -2941,7 +2930,7 @@
     {
      "blockId": "anime-draw-fill--draw-fill-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "outline"
     },
     {
      "blockId": "anime-draw-fill--paragraph-1",
@@ -2967,7 +2956,7 @@
     {
      "blockId": "anime-draw-fill--draw-fill-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "link"
     },
     {
      "blockId": "anime-draw-fill--paragraph-1",
@@ -2993,7 +2982,7 @@
     {
      "blockId": "anime-draw-fill--draw-fill-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "fill"
     },
     {
      "blockId": "anime-draw-fill--paragraph-1",
@@ -3447,21 +3436,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "grow"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "diagonal"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "collapse"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1600,
@@ -3497,21 +3481,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "grow"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "ripple"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "sweep"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      900,
      1500,
@@ -3547,21 +3526,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "tokens"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "wave"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "reverse"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      900,
      1300,
@@ -3597,21 +3571,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "tokenize"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "embed"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "attention"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1000,
@@ -3647,17 +3616,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "title"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "race"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1600
@@ -3692,17 +3657,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "pipeline"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "explain"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2200,
      1800
@@ -3737,21 +3698,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "cards"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "flip"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "stack"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1400,
@@ -3787,17 +3743,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "deal"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "flip"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1600
@@ -3832,17 +3784,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "questions"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "answers"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1500
@@ -3877,21 +3825,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "candidates"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "first-choice"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "second-choice"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1200,
@@ -3979,8 +3922,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      2200
@@ -4052,8 +3993,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      2400
@@ -4088,21 +4027,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "outline"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "link"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "fill"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1200,
@@ -4165,8 +4099,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      800,
      3500,
@@ -4233,8 +4165,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      800,
      2400,
@@ -4307,8 +4237,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      700,
      3900,

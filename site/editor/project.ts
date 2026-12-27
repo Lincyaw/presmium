@@ -1,3 +1,4 @@
+import { CONTENT_ID, mediaAssets } from '../../packages/addon-content/src/domain/index.ts'
 import type { PresmiumDocument } from '@lincyaw/kernel'
 import { assetPath } from './workspace.ts'
 import type { Session } from './session.ts'
@@ -68,14 +69,20 @@ export async function media(session: Session, doc: PresmiumDocument) {
     const files = definition.data?.assets
     if (files && typeof files === 'object') for (const file of Object.values(files)) if (typeof file === 'string') locations.add(file)
   }
+  const mediaBlocks = new Set<string>()
+  const addMedia = (parameters: Record<string, unknown>) => {
+    for (const file of Object.values(mediaAssets(parameters))) locations.add(file)
+  }
   for (const block of Object.values(doc.blocks)) {
     if (block.type !== 'component') continue
     const implementation = doc.definitions[block.definitionId]?.implementation
-    if (implementation?.type !== 'plugin' || implementation.name !== 'PmMedia') continue
-    const { src, poster, still, captions } = block.parameters
-    for (const file of [src, poster, still, ...captions && typeof captions === 'object' ? Object.values(captions) : []])
-      if (typeof file === 'string') locations.add(file)
+    if (implementation?.type !== 'plugin' || implementation.plugin !== CONTENT_ID || implementation.name !== 'PmMedia') continue
+    mediaBlocks.add(block.id)
+    addMedia(block.parameters)
   }
+  // Every inherited file occurs once in the base parameters or a step override.
+  for (const step of Object.values(doc.steps)) for (const visual of step.visuals)
+    if (visual.parameters && mediaBlocks.has(visual.blockId)) addMedia(visual.parameters)
   for (const location of locations) {
     try {
       const path = assetPath(session.draft.path, location)

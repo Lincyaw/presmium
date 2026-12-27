@@ -1044,7 +1044,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1089,7 +1089,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1134,7 +1134,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1180,7 +1180,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1225,7 +1225,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -1389,22 +1389,15 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     }
   },
   "production": {

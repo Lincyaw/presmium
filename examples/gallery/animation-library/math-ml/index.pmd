@@ -709,7 +709,6 @@
       "type": "component",
       "definitionId": "anime-taylor-morph--taylor-morph-scene--definition",
       "parameters": {
-        "scene": "anime/taylor-morph",
         "alt": "正弦函数的泰勒多项式逐阶变形，越来越贴近 sin x。"
       }
     },
@@ -782,7 +781,6 @@
       "type": "component",
       "definitionId": "gsap-morph-svg--morph-svg-scene--definition",
       "parameters": {
-        "scene": "gsap/morph-svg",
         "alt": "一条曲线依次变成阶跃函数、sigmoid、tanh 与 ReLU。"
       }
     },
@@ -855,7 +853,6 @@
       "type": "component",
       "definitionId": "three-surfaces--surfaces-scene--definition",
       "parameters": {
-        "scene": "three/surfaces",
         "alt": "同一块网格在马鞍面、碗形曲面与猴鞍面之间连续变形，最后叠上网格线。"
       }
     },
@@ -928,7 +925,6 @@
       "type": "component",
       "definitionId": "three-lathe--lathe-scene--definition",
       "parameters": {
-        "scene": "three/lathe",
         "alt": "一条轮廓线绕竖轴旋转一周扫出花瓶形的旋转体，再用一个平面把前半部分切掉，露出剖面。"
       }
     },
@@ -1001,7 +997,6 @@
       "type": "component",
       "definitionId": "three-hull--hull-scene--definition",
       "parameters": {
-        "scene": "three/hull",
         "alt": "一组三维点，凸包的棱一条条画出，再填上半透明的面，位于凸包顶点上的点变成红色。"
       }
     },
@@ -1058,7 +1053,6 @@
       "type": "component",
       "definitionId": "three-lorenz--lorenz-scene--definition",
       "parameters": {
-        "scene": "three/lorenz",
         "alt": "三维坐标轴上，洛伦兹方程的解从原点附近出发，画出蝴蝶形的吸引子，镜头绕它转半圈。"
       }
     },
@@ -1131,7 +1125,6 @@
       "type": "component",
       "definitionId": "three-projection--projection-scene--definition",
       "parameters": {
-        "scene": "three/projection",
         "alt": "三维空间中的向量 a 与 b：b 绕竖轴转动，点积随之变化；再从 a 的端点垂直落到 b 上，得到投影。"
       }
     },
@@ -1188,7 +1181,6 @@
       "type": "component",
       "definitionId": "three-matrix--matrix-scene--definition",
       "parameters": {
-        "scene": "three/matrix",
         "alt": "一个二阶矩阵作用在平面上：网格、基向量与单位正方形跟着矩阵变形，行列式标在正方形中间。"
       }
     },
@@ -1261,7 +1253,6 @@
       "type": "component",
       "definitionId": "motion-matrix--matrix-scene--definition",
       "parameters": {
-        "scene": "motion/matrix",
         "alt": "一张网格与两个基向量依次缩放、旋转、切变，右边显示对应的矩阵。"
       }
     },
@@ -1334,7 +1325,6 @@
       "type": "component",
       "definitionId": "three-descent--descent-scene--definition",
       "parameters": {
-        "scene": "three/descent",
         "alt": "一张起伏的损失曲面，小球落在山坡上，沿梯度一步步滚到谷底，身后留下轨迹，镜头推近终点。"
       }
     },
@@ -1407,7 +1397,6 @@
       "type": "component",
       "definitionId": "anime-descent-canvas--descent-canvas-scene--definition",
       "parameters": {
-        "scene": "anime/descent-canvas",
         "alt": "狭长山谷形的损失函数等高线上，普通梯度下降来回振荡，带动量的下降更平顺。"
       }
     },
@@ -1464,7 +1453,6 @@
       "type": "component",
       "definitionId": "motion-draw--draw-scene--definition",
       "parameters": {
-        "scene": "motion/draw",
         "alt": "坐标轴先画出，然后训练损失与验证损失曲线从左到右画出，标出提前停止的位置。"
       }
     },
@@ -1521,7 +1509,6 @@
       "type": "component",
       "definitionId": "motion-morph--morph-scene--definition",
       "parameters": {
-        "scene": "motion/morph",
         "alt": "十八个数据点与一条拟合曲线：直线变成恰当的曲线，再变成穿过每个点的波浪线。"
       }
     },
@@ -1578,7 +1565,6 @@
       "type": "component",
       "definitionId": "motion-canvas--canvas-scene--definition",
       "parameters": {
-        "scene": "motion/canvas",
         "alt": "一个狭长山谷的等高线图：梯度下降来回折返地走向最小值，动量法顺着山谷滚下去。"
       }
     },
@@ -1619,7 +1605,6 @@
       "type": "component",
       "definitionId": "anime-nn-sync--nn-sync-scene--definition",
       "parameters": {
-        "scene": "anime/nn-sync",
         "alt": "一个四层的全连接网络，激活一层一层向前传播。"
       }
     },
@@ -1676,7 +1661,6 @@
       "type": "component",
       "definitionId": "anime-attention-heat--attention-heat-scene--definition",
       "parameters": {
-        "scene": "anime/attention-heat",
         "alt": "五个字两两之间的注意力权重，颜色深浅表示大小；加上因果掩码后，每个字只看它之前的字。"
       }
     },
@@ -1717,7 +1701,6 @@
       "type": "component",
       "definitionId": "motion-heatmap--heatmap-scene--definition",
       "parameters": {
-        "scene": "motion/heatmap",
         "alt": "八个词的注意力矩阵：从均匀分布变成局部注意力，再变成带因果遮罩的注意力。"
       }
     },
@@ -1774,7 +1757,6 @@
       "type": "component",
       "definitionId": "gsap-css-vars--css-vars-scene--definition",
       "parameters": {
-        "scene": "gsap/css-vars",
         "alt": "四个类别的 softmax 概率以饼图与条形图显示，温度从 1 变为 0.3 再变为 5。"
       }
     },
@@ -1847,7 +1829,6 @@
       "type": "component",
       "definitionId": "three-clusters--clusters-scene--definition",
       "parameters": {
-        "scene": "three/clusters",
         "alt": "三维空间中的词向量：散开的灰点聚成三团并染色，标出类别，镜头推近其中一团。"
       }
     },
@@ -1920,7 +1901,6 @@
       "type": "component",
       "definitionId": "gsap-seeded--seeded-scene--definition",
       "parameters": {
-        "scene": "gsap/seeded",
         "alt": "六十个点散布在画面上，三个均值交替地分配颜色、移到各自点的中心。"
       }
     },
@@ -2009,7 +1989,6 @@
       "type": "component",
       "definitionId": "anime-kmeans-seeded--kmeans-seeded-scene--definition",
       "parameters": {
-        "scene": "anime/kmeans-seeded",
         "alt": "九十个点按种子随机生成，k 均值聚类迭代两轮。"
       }
     },
@@ -2082,7 +2061,6 @@
       "type": "component",
       "definitionId": "remotion-monte-carlo--monte-carlo-scene--definition",
       "parameters": {
-        "scene": "remotion/monte-carlo",
         "alt": "单位正方形中撒下 600 个随机点，落在四分之一圆内的点着色，右侧实时显示 π 的估计值，最后描出圆弧。"
       }
     },
@@ -2139,7 +2117,6 @@
       "type": "component",
       "definitionId": "gsap-physics--physics-scene--definition",
       "parameters": {
-        "scene": "gsap/physics",
         "alt": "同样的速度以 45°、30° 与 60° 抛出三个球，45° 飞得最远。"
       }
     },
@@ -2479,7 +2456,6 @@
       "type": "component",
       "definitionId": "anime-wave-loop--wave-loop-scene--definition",
       "parameters": {
-        "scene": "anime/wave-loop",
         "alt": "一个点上下振动，随后一排点依次加入，形成向右传播的波。"
       }
     },
@@ -2520,7 +2496,6 @@
       "type": "component",
       "definitionId": "remotion-wobble--wobble-scene--definition",
       "parameters": {
-        "scene": "remotion/wobble",
         "alt": "一张原子晶格在原位轻微振动；温度升高后振幅变大，原子变成红色。"
       }
     },
@@ -2932,7 +2907,7 @@
         {
           "blockId": "anime-taylor-morph--taylor-morph-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "linear"
         },
         {
           "blockId": "anime-taylor-morph--paragraph-1",
@@ -2962,7 +2937,7 @@
         {
           "blockId": "anime-taylor-morph--taylor-morph-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "cubic"
         },
         {
           "blockId": "anime-taylor-morph--paragraph-1",
@@ -2992,7 +2967,7 @@
         {
           "blockId": "anime-taylor-morph--taylor-morph-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "quintic"
         },
         {
           "blockId": "anime-taylor-morph--paragraph-1",
@@ -3022,7 +2997,7 @@
         {
           "blockId": "anime-taylor-morph--taylor-morph-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "ninth-degree"
         },
         {
           "blockId": "anime-taylor-morph--paragraph-1",
@@ -3052,7 +3027,7 @@
         {
           "blockId": "gsap-morph-svg--morph-svg-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "step"
         },
         {
           "blockId": "gsap-morph-svg--paragraph-1",
@@ -3082,7 +3057,7 @@
         {
           "blockId": "gsap-morph-svg--morph-svg-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "sigmoid"
         },
         {
           "blockId": "gsap-morph-svg--paragraph-1",
@@ -3112,7 +3087,7 @@
         {
           "blockId": "gsap-morph-svg--morph-svg-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "tanh"
         },
         {
           "blockId": "gsap-morph-svg--paragraph-1",
@@ -3142,7 +3117,7 @@
         {
           "blockId": "gsap-morph-svg--morph-svg-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "relu"
         },
         {
           "blockId": "gsap-morph-svg--paragraph-1",
@@ -3172,7 +3147,7 @@
         {
           "blockId": "three-surfaces--surfaces-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "saddle"
         },
         {
           "blockId": "three-surfaces--paragraph-1",
@@ -3202,7 +3177,7 @@
         {
           "blockId": "three-surfaces--surfaces-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "bowl"
         },
         {
           "blockId": "three-surfaces--paragraph-1",
@@ -3232,7 +3207,7 @@
         {
           "blockId": "three-surfaces--surfaces-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "monkey-saddle"
         },
         {
           "blockId": "three-surfaces--paragraph-1",
@@ -3262,7 +3237,7 @@
         {
           "blockId": "three-surfaces--surfaces-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "wireframe"
         },
         {
           "blockId": "three-surfaces--paragraph-1",
@@ -3292,7 +3267,7 @@
         {
           "blockId": "three-lathe--lathe-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "profile"
         },
         {
           "blockId": "three-lathe--paragraph-1",
@@ -3322,7 +3297,7 @@
         {
           "blockId": "three-lathe--lathe-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "revolve"
         },
         {
           "blockId": "three-lathe--paragraph-1",
@@ -3352,7 +3327,7 @@
         {
           "blockId": "three-lathe--lathe-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "slice"
         },
         {
           "blockId": "three-lathe--paragraph-1",
@@ -3382,7 +3357,7 @@
         {
           "blockId": "three-lathe--lathe-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "section"
         },
         {
           "blockId": "three-lathe--paragraph-1",
@@ -3412,7 +3387,7 @@
         {
           "blockId": "three-hull--hull-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "points"
         },
         {
           "blockId": "three-hull--paragraph-1",
@@ -3438,7 +3413,7 @@
         {
           "blockId": "three-hull--hull-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "edges"
         },
         {
           "blockId": "three-hull--paragraph-1",
@@ -3464,7 +3439,7 @@
         {
           "blockId": "three-hull--hull-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "faces"
         },
         {
           "blockId": "three-hull--paragraph-1",
@@ -3490,7 +3465,7 @@
         {
           "blockId": "three-lorenz--lorenz-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "axes"
         },
         {
           "blockId": "three-lorenz--paragraph-1",
@@ -3516,7 +3491,7 @@
         {
           "blockId": "three-lorenz--lorenz-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "attractor"
         },
         {
           "blockId": "three-lorenz--paragraph-1",
@@ -3542,7 +3517,7 @@
         {
           "blockId": "three-lorenz--lorenz-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "orbit"
         },
         {
           "blockId": "three-lorenz--paragraph-1",
@@ -3579,7 +3554,7 @@
         {
           "blockId": "three-projection--projection-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "vectors"
         },
         {
           "blockId": "three-projection--paragraph-1",
@@ -3605,7 +3580,7 @@
         {
           "blockId": "three-projection--projection-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "rotate"
         },
         {
           "blockId": "three-projection--paragraph-1",
@@ -3631,7 +3606,7 @@
         {
           "blockId": "three-projection--projection-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "project"
         },
         {
           "blockId": "three-projection--paragraph-1",
@@ -3657,7 +3632,7 @@
         {
           "blockId": "three-matrix--matrix-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "identity"
         },
         {
           "blockId": "three-matrix--paragraph-1",
@@ -3687,7 +3662,7 @@
         {
           "blockId": "three-matrix--matrix-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "shear"
         },
         {
           "blockId": "three-matrix--paragraph-1",
@@ -3717,7 +3692,7 @@
         {
           "blockId": "three-matrix--matrix-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "expand"
         },
         {
           "blockId": "three-matrix--paragraph-1",
@@ -3747,7 +3722,7 @@
         {
           "blockId": "three-matrix--matrix-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "collapse"
         },
         {
           "blockId": "three-matrix--paragraph-1",
@@ -3777,7 +3752,7 @@
         {
           "blockId": "motion-matrix--matrix-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "scale"
         },
         {
           "blockId": "motion-matrix--paragraph-1",
@@ -3803,7 +3778,7 @@
         {
           "blockId": "motion-matrix--matrix-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "rotate"
         },
         {
           "blockId": "motion-matrix--paragraph-1",
@@ -3829,7 +3804,7 @@
         {
           "blockId": "motion-matrix--matrix-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "shear"
         },
         {
           "blockId": "motion-matrix--paragraph-1",
@@ -3866,7 +3841,7 @@
         {
           "blockId": "three-descent--descent-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "surface"
         },
         {
           "blockId": "three-descent--paragraph-1",
@@ -3896,7 +3871,7 @@
         {
           "blockId": "three-descent--descent-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "start"
         },
         {
           "blockId": "three-descent--paragraph-1",
@@ -3926,7 +3901,7 @@
         {
           "blockId": "three-descent--descent-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "descend"
         },
         {
           "blockId": "three-descent--paragraph-1",
@@ -3956,7 +3931,7 @@
         {
           "blockId": "three-descent--descent-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "minimum"
         },
         {
           "blockId": "three-descent--paragraph-1",
@@ -3986,7 +3961,7 @@
         {
           "blockId": "anime-descent-canvas--descent-canvas-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "contours"
         },
         {
           "blockId": "anime-descent-canvas--paragraph-1",
@@ -4012,7 +3987,7 @@
         {
           "blockId": "anime-descent-canvas--descent-canvas-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "gradient"
         },
         {
           "blockId": "anime-descent-canvas--paragraph-1",
@@ -4038,7 +4013,7 @@
         {
           "blockId": "anime-descent-canvas--descent-canvas-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "momentum"
         },
         {
           "blockId": "anime-descent-canvas--paragraph-1",
@@ -4064,7 +4039,7 @@
         {
           "blockId": "motion-draw--draw-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "axes"
         },
         {
           "blockId": "motion-draw--paragraph-1",
@@ -4090,7 +4065,7 @@
         {
           "blockId": "motion-draw--draw-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "training-loss"
         },
         {
           "blockId": "motion-draw--paragraph-1",
@@ -4116,7 +4091,7 @@
         {
           "blockId": "motion-draw--draw-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "early-stop"
         },
         {
           "blockId": "motion-draw--paragraph-1",
@@ -4142,7 +4117,7 @@
         {
           "blockId": "motion-morph--morph-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "underfit"
         },
         {
           "blockId": "motion-morph--paragraph-1",
@@ -4168,7 +4143,7 @@
         {
           "blockId": "motion-morph--morph-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "fit"
         },
         {
           "blockId": "motion-morph--paragraph-1",
@@ -4194,7 +4169,7 @@
         {
           "blockId": "motion-morph--morph-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "overfit"
         },
         {
           "blockId": "motion-morph--paragraph-1",
@@ -4220,7 +4195,7 @@
         {
           "blockId": "motion-canvas--canvas-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "gradient"
         },
         {
           "blockId": "motion-canvas--paragraph-1",
@@ -4242,7 +4217,7 @@
         {
           "blockId": "motion-canvas--canvas-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "momentum"
         },
         {
           "blockId": "motion-canvas--paragraph-1",
@@ -4264,7 +4239,7 @@
         {
           "blockId": "anime-nn-sync--nn-sync-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "network"
         },
         {
           "blockId": "anime-nn-sync--paragraph-1",
@@ -4290,7 +4265,7 @@
         {
           "blockId": "anime-nn-sync--nn-sync-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "forward"
         },
         {
           "blockId": "anime-nn-sync--paragraph-1",
@@ -4316,7 +4291,7 @@
         {
           "blockId": "anime-nn-sync--nn-sync-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "prediction"
         },
         {
           "blockId": "anime-nn-sync--paragraph-1",
@@ -4342,7 +4317,7 @@
         {
           "blockId": "anime-attention-heat--attention-heat-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "attention"
         },
         {
           "blockId": "anime-attention-heat--paragraph-1",
@@ -4364,7 +4339,7 @@
         {
           "blockId": "anime-attention-heat--attention-heat-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "causal-mask"
         },
         {
           "blockId": "anime-attention-heat--paragraph-1",
@@ -4386,7 +4361,7 @@
         {
           "blockId": "motion-heatmap--heatmap-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "uniform"
         },
         {
           "blockId": "motion-heatmap--paragraph-1",
@@ -4412,7 +4387,7 @@
         {
           "blockId": "motion-heatmap--heatmap-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "local"
         },
         {
           "blockId": "motion-heatmap--paragraph-1",
@@ -4438,7 +4413,7 @@
         {
           "blockId": "motion-heatmap--heatmap-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "causal"
         },
         {
           "blockId": "motion-heatmap--paragraph-1",
@@ -4464,7 +4439,7 @@
         {
           "blockId": "gsap-css-vars--css-vars-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "standard"
         },
         {
           "blockId": "gsap-css-vars--paragraph-1",
@@ -4490,7 +4465,7 @@
         {
           "blockId": "gsap-css-vars--css-vars-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "cold"
         },
         {
           "blockId": "gsap-css-vars--paragraph-1",
@@ -4516,7 +4491,7 @@
         {
           "blockId": "gsap-css-vars--css-vars-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "hot"
         },
         {
           "blockId": "gsap-css-vars--paragraph-1",
@@ -4553,7 +4528,7 @@
         {
           "blockId": "three-clusters--clusters-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "scatter"
         },
         {
           "blockId": "three-clusters--paragraph-1",
@@ -4583,7 +4558,7 @@
         {
           "blockId": "three-clusters--clusters-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "cluster"
         },
         {
           "blockId": "three-clusters--paragraph-1",
@@ -4613,7 +4588,7 @@
         {
           "blockId": "three-clusters--clusters-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "labels"
         },
         {
           "blockId": "three-clusters--paragraph-1",
@@ -4643,7 +4618,7 @@
         {
           "blockId": "three-clusters--clusters-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "zoom"
         },
         {
           "blockId": "three-clusters--paragraph-1",
@@ -4673,7 +4648,7 @@
         {
           "blockId": "gsap-seeded--seeded-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "points"
         },
         {
           "blockId": "gsap-seeded--paragraph-1",
@@ -4707,7 +4682,7 @@
         {
           "blockId": "gsap-seeded--seeded-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "assign"
         },
         {
           "blockId": "gsap-seeded--paragraph-1",
@@ -4741,7 +4716,7 @@
         {
           "blockId": "gsap-seeded--seeded-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "update"
         },
         {
           "blockId": "gsap-seeded--paragraph-1",
@@ -4775,7 +4750,7 @@
         {
           "blockId": "gsap-seeded--seeded-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "reassign"
         },
         {
           "blockId": "gsap-seeded--paragraph-1",
@@ -4809,7 +4784,7 @@
         {
           "blockId": "gsap-seeded--seeded-scene",
           "visible": true,
-          "state": "legacy-4"
+          "state": "recenter"
         },
         {
           "blockId": "gsap-seeded--paragraph-1",
@@ -4843,7 +4818,7 @@
         {
           "blockId": "anime-kmeans-seeded--kmeans-seeded-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "points"
         },
         {
           "blockId": "anime-kmeans-seeded--paragraph-1",
@@ -4873,7 +4848,7 @@
         {
           "blockId": "anime-kmeans-seeded--kmeans-seeded-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "centers"
         },
         {
           "blockId": "anime-kmeans-seeded--paragraph-1",
@@ -4903,7 +4878,7 @@
         {
           "blockId": "anime-kmeans-seeded--kmeans-seeded-scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "iterate"
         },
         {
           "blockId": "anime-kmeans-seeded--paragraph-1",
@@ -4933,7 +4908,7 @@
         {
           "blockId": "anime-kmeans-seeded--kmeans-seeded-scene",
           "visible": true,
-          "state": "legacy-3"
+          "state": "refine"
         },
         {
           "blockId": "anime-kmeans-seeded--paragraph-1",
@@ -4963,7 +4938,7 @@
         {
           "blockId": "remotion-monte-carlo--monte-carlo-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "samples"
         },
         {
           "blockId": "remotion-monte-carlo--paragraph-1",
@@ -4985,7 +4960,7 @@
         {
           "blockId": "remotion-monte-carlo--monte-carlo-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "arc"
         },
         {
           "blockId": "remotion-monte-carlo--paragraph-1",
@@ -5018,7 +4993,7 @@
         {
           "blockId": "gsap-physics--physics-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "launch"
         },
         {
           "blockId": "gsap-physics--paragraph-1",
@@ -5040,7 +5015,7 @@
         {
           "blockId": "gsap-physics--physics-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "compare"
         },
         {
           "blockId": "gsap-physics--paragraph-1",
@@ -5110,7 +5085,7 @@
         {
           "blockId": "anime-wave-loop--wave-loop-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "oscillate"
         },
         {
           "blockId": "anime-wave-loop--paragraph-1",
@@ -5132,7 +5107,7 @@
         {
           "blockId": "anime-wave-loop--wave-loop-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "wave"
         },
         {
           "blockId": "anime-wave-loop--paragraph-1",
@@ -5154,7 +5129,7 @@
         {
           "blockId": "remotion-wobble--wobble-scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "cool"
         },
         {
           "blockId": "remotion-wobble--paragraph-1",
@@ -5176,7 +5151,7 @@
         {
           "blockId": "remotion-wobble--wobble-scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "hot"
         },
         {
           "blockId": "remotion-wobble--paragraph-1",
@@ -6016,25 +5991,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "linear"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "cubic"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "quintic"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "ninth-degree"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1200,
@@ -6071,25 +6040,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "step"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "sigmoid"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "tanh"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "relu"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           1200,
@@ -6126,25 +6089,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "saddle"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "bowl"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "monkey-saddle"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "wireframe"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1400,
@@ -6181,25 +6138,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "profile"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "revolve"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "slice"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "section"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1800,
@@ -6236,21 +6187,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "points"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "edges"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "faces"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1600,
@@ -6286,21 +6232,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "axes"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "attractor"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "orbit"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           4000,
@@ -6336,21 +6277,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "vectors"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "rotate"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "project"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1600,
@@ -6386,25 +6322,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "identity"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "shear"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "expand"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "collapse"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1600,
@@ -6441,21 +6371,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "scale"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "rotate"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "shear"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1100,
           1100,
@@ -6491,25 +6416,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "surface"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "start"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "descend"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "minimum"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           800,
@@ -6546,21 +6465,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "contours"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "gradient"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "momentum"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           2600,
@@ -6596,21 +6510,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "axes"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "training-loss"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "early-stop"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1600,
@@ -6646,21 +6555,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "underfit"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "fit"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "overfit"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           1200,
@@ -6696,17 +6600,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "gradient"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "momentum"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2600,
           2600
@@ -6741,21 +6641,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "network"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "forward"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "prediction"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           600,
           2600,
@@ -6791,17 +6686,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "attention"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "causal-mask"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1600,
           800
@@ -6836,21 +6727,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "uniform"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "local"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "causal"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1400,
@@ -6886,21 +6772,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "standard"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "cold"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "hot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1400,
@@ -6936,25 +6817,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "scatter"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "cluster"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "labels"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "zoom"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           2000,
@@ -6991,29 +6866,22 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "points"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "assign"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "update"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "reassign"
         },
         {
-          "id": "legacy-4",
-          "legacyIndex": 4
+          "id": "recenter"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1400,
           1000,
@@ -7051,25 +6919,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "points"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "centers"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "iterate"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "refine"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1400,
           1800,
@@ -7106,17 +6968,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "samples"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "arc"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           3000,
           800
@@ -7151,17 +7009,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "launch"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "compare"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1600,
           2000
@@ -7232,8 +7086,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           600,
           3000,
@@ -7269,17 +7121,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "oscillate"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "wave"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2500,
           4400
@@ -7314,17 +7162,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "cool"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "hot"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           1600
@@ -7396,8 +7240,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2600,
           3000,
@@ -7461,8 +7303,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           900,
           1200,

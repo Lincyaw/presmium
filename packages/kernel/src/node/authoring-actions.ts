@@ -2,7 +2,7 @@ import { Validator } from '@cfworker/json-schema'
 import type { Schema } from '@cfworker/json-schema'
 import { DOCUMENT_JSON_SCHEMA } from '../document-schema.ts'
 import { DOCUMENT_PAGE_DUPLICATION_SCHEMA } from '../contracts/authoring.ts'
-import { DOCUMENT_COMPONENT_IMPACT_COLLECTIONS, DOCUMENT_PARAMETER_MAX_CHANGES, DOCUMENT_PARAMETER_MAX_PATH_DEPTH } from '../contracts/authoring-actions.ts'
+import { DOCUMENT_COMPONENT_IMPACT_COLLECTIONS, parameterChangesSchema } from '../contracts/authoring-actions.ts'
 import type { DocumentAuthoringActionRequest, DocumentAuthoringActionReference, DocumentComponentImpactQuery } from '../contracts/authoring-actions.ts'
 
 const id: Schema = { type: 'string', minLength: 1, maxLength: 200 }
@@ -12,11 +12,7 @@ const content: Schema = { type: 'array', minItems: 1, maxItems: 100, items: { $r
 const metadata: Schema = { $ref: '#/$defs/JsonObject' }
 const scope: Schema = { oneOf: [object({ kind: { const: 'document' } }), object({ kind: { const: 'page' }, sectionId: id }), object({ kind: { const: 'step' }, stepId: id }), object({ kind: { const: 'steps' }, stepIds: { type: 'array', minItems: 1, maxItems: 1000, items: id } })] }
 const voice: Schema = { oneOf: [{ type: 'null' }, { allOf: [{ $ref: '#/$defs/VoiceSource' }, { properties: { type: { enum: ['none', 'tts'] } } }] }] }
-const parameterPath: Schema = { type: 'array', minItems: 1, maxItems: DOCUMENT_PARAMETER_MAX_PATH_DEPTH, items: { type: 'string', maxLength: 200 } }
-const changes: Schema = { type: 'array', minItems: 1, maxItems: DOCUMENT_PARAMETER_MAX_CHANGES, items: { oneOf: [
-  object({ op: { const: 'set' }, path: parameterPath, value: { $ref: '#/$defs/JsonValue' } }),
-  object({ op: { const: 'remove' }, path: parameterPath }),
-] } }
+const changes = parameterChangesSchema({ $ref: '#/$defs/JsonValue' })
 
 /** Node-only schema reuses the actual canonical rich-text definitions, not BlockNote data. */
 export const DOCUMENT_AUTHORING_ACTION_SCHEMA: Schema = {

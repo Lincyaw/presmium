@@ -157,7 +157,7 @@
       "implementation": { "type": "file", "path": "components/PaperView.tsx" },
       "parameterSchema": { "type": "object" },
       "states": [],
-      "data": { "plugin": "deck", "name": "PaperView", "language": "tsx" }
+      "data": { "language": "tsx" }
     },
     "sheet": {
       "id": "sheet",
@@ -219,8 +219,6 @@
       },
       "states": [{ "id": "run" }, { "id": "replay" }],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [48000, 48000],
         "fallback": { "type": "root", "children": [{ "type": "paragraph", "children": [{ "type": "text", "value": "Six rounds of search query revision with simulated relevance scores. The same labels are used in every round." }] }] }
       }

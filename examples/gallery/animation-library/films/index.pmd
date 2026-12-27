@@ -1309,7 +1309,6 @@
       "type": "component",
       "definitionId": "s30-product--shot--definition",
       "parameters": {
-        "scene": "5s/turntable",
         "alt": "悬浮摆动的平板。"
       }
     },
@@ -1318,7 +1317,6 @@
       "type": "component",
       "definitionId": "s30-product--1--shot--definition",
       "parameters": {
-        "scene": "5s/logo-sting",
         "alt": "Presmium 标志与名字。",
         "tagline": "一份文稿，四种形态"
       }
@@ -1328,7 +1326,6 @@
       "type": "component",
       "definitionId": "s30-product--2--shot--definition",
       "parameters": {
-        "scene": "10s/problem-solution",
         "alt": "散落的文件合成一份文稿，再派生出四种形态。"
       }
     },
@@ -1337,7 +1334,6 @@
       "type": "component",
       "definitionId": "s30-product--3--shot--definition",
       "parameters": {
-        "scene": "10s/problem-solution",
         "alt": "散落的文件合成一份文稿，再派生出四种形态。"
       }
     },
@@ -1346,7 +1342,6 @@
       "type": "component",
       "definitionId": "s30-product--4--shot--definition",
       "parameters": {
-        "scene": "5s/feature-click",
         "alt": "在输入框写“第二步放慢一点”，点击后预览更新。",
         "prompt": "第二步放慢一点",
         "button": "让 AI 改",
@@ -1359,7 +1354,6 @@
       "type": "component",
       "definitionId": "s30-product--5--shot--definition",
       "parameters": {
-        "scene": "5s/feature-click",
         "alt": "点击导出视频。",
         "caption": "一键出片"
       }
@@ -1369,7 +1363,6 @@
       "type": "component",
       "definitionId": "s30-product--6--shot--definition",
       "parameters": {
-        "scene": "film/cta",
         "alt": "Presmium 标志、命令 pnpm studio 和项目地址。"
       }
     },
@@ -1653,7 +1646,6 @@
       "type": "component",
       "definitionId": "s30-paper--shot--definition",
       "parameters": {
-        "scene": "fx/gsap/odometer",
         "alt": "数字像里程表一样滚到 28.4 BLEU。"
       }
     },
@@ -1662,7 +1654,6 @@
       "type": "component",
       "definitionId": "s30-paper--1--shot--definition",
       "parameters": {
-        "scene": "film/rnn-chain",
         "alt": "循环网络逐词读“小猫没有过马路因为它太累了”。"
       }
     },
@@ -1671,7 +1662,6 @@
       "type": "component",
       "definitionId": "s30-paper--2--shot--definition",
       "parameters": {
-        "scene": "5s/attention",
         "alt": "“它”同时连向所有词，最粗的一条指向“小猫”。"
       }
     },
@@ -1680,7 +1670,6 @@
       "type": "component",
       "definitionId": "s30-paper--3--shot--definition",
       "parameters": {
-        "scene": "10s/method",
         "alt": "Transformer 编码器的数据流。"
       }
     },
@@ -1689,7 +1678,6 @@
       "type": "component",
       "definitionId": "s30-paper--4--shot--definition",
       "parameters": {
-        "scene": "5s/key-result",
         "alt": "BLEU：26.36 与 28.4。"
       }
     },
@@ -1698,7 +1686,6 @@
       "type": "component",
       "definitionId": "s30-paper--5--shot--definition",
       "parameters": {
-        "scene": "film/title-card",
         "alt": "Attention Is All You Need，Vaswani et al.，NeurIPS 2017。"
       }
     },
@@ -2122,7 +2109,6 @@
       "type": "component",
       "definitionId": "s60-product--shot--definition",
       "parameters": {
-        "scene": "5s/turntable",
         "alt": "悬浮摆动的平板。"
       }
     },
@@ -2131,7 +2117,6 @@
       "type": "component",
       "definitionId": "s60-product--1--shot--definition",
       "parameters": {
-        "scene": "5s/logo-sting",
         "alt": "Presmium 标志与名字。",
         "tagline": "一份文稿，四种形态"
       }
@@ -2141,7 +2126,6 @@
       "type": "component",
       "definitionId": "s60-product--2--shot--definition",
       "parameters": {
-        "scene": "10s/problem-solution",
         "alt": "散落的文件合成一份文稿，再派生出四种形态。"
       }
     },
@@ -2150,7 +2134,6 @@
       "type": "component",
       "definitionId": "s60-product--3--shot--definition",
       "parameters": {
-        "scene": "10s/problem-solution",
         "alt": "散落的文件合成一份文稿，再派生出四种形态。"
       }
     },
@@ -2159,7 +2142,6 @@
       "type": "component",
       "definitionId": "s60-product--4--shot--definition",
       "parameters": {
-        "scene": "5s/feature-click",
         "alt": "在输入框写“第二步放慢一点”，点击后预览更新。",
         "prompt": "第二步放慢一点",
         "button": "让 AI 改",
@@ -2172,7 +2154,6 @@
       "type": "component",
       "definitionId": "s60-product--5--shot--definition",
       "parameters": {
-        "scene": "1s/swap",
         "alt": "两张卡片交换位置。"
       }
     },
@@ -2181,7 +2162,6 @@
       "type": "component",
       "definitionId": "s60-product--6--shot--definition",
       "parameters": {
-        "scene": "fx/gsap/morph-anticipation",
         "alt": "播放三角转半圈变成对勾。"
       }
     },
@@ -2190,7 +2170,6 @@
       "type": "component",
       "definitionId": "s60-product--7--shot--definition",
       "parameters": {
-        "scene": "fx/anime/submit-burst",
         "alt": "点击发布，完成后爆出火花。"
       }
     },
@@ -2199,7 +2178,6 @@
       "type": "component",
       "definitionId": "s60-product--8--shot--definition",
       "parameters": {
-        "scene": "fx/gsap/comet-stroke",
         "alt": "一束光从文稿飞到网页。"
       }
     },
@@ -2208,7 +2186,6 @@
       "type": "component",
       "definitionId": "s60-product--9--shot--definition",
       "parameters": {
-        "scene": "5s/kinetic",
         "alt": "一份文稿：网页、幻灯片、Notebook、视频。"
       }
     },
@@ -2217,7 +2194,6 @@
       "type": "component",
       "definitionId": "s60-product--10--shot--definition",
       "parameters": {
-        "scene": "5s/feature-click",
         "alt": "点击导出视频。",
         "caption": "一键出片"
       }
@@ -2227,7 +2203,6 @@
       "type": "component",
       "definitionId": "s60-product--11--shot--definition",
       "parameters": {
-        "scene": "film/cta",
         "alt": "Presmium 标志、命令 pnpm studio 和项目地址。"
       }
     },
@@ -2547,7 +2522,6 @@
       "type": "component",
       "definitionId": "s60-paper--shot--definition",
       "parameters": {
-        "scene": "5s/key-result",
         "alt": "BLEU：26.36 与 28.4。"
       }
     },
@@ -2556,7 +2530,6 @@
       "type": "component",
       "definitionId": "s60-paper--1--shot--definition",
       "parameters": {
-        "scene": "film/rnn-chain",
         "alt": "循环网络逐词读“小猫没有过马路因为它太累了”。"
       }
     },
@@ -2565,7 +2538,6 @@
       "type": "component",
       "definitionId": "s60-paper--2--shot--definition",
       "parameters": {
-        "scene": "5s/attention",
         "alt": "“它”同时连向所有词，最粗的一条指向“小猫”。"
       }
     },
@@ -2574,7 +2546,6 @@
       "type": "component",
       "definitionId": "s60-paper--3--shot--definition",
       "parameters": {
-        "scene": "10s/method",
         "alt": "Transformer 编码器的数据流。"
       }
     },
@@ -2583,7 +2554,6 @@
       "type": "component",
       "definitionId": "s60-paper--4--shot--definition",
       "parameters": {
-        "scene": "10s/data-story",
         "alt": "BLEU 与训练算力的散点图。"
       }
     },
@@ -2592,7 +2562,6 @@
       "type": "component",
       "definitionId": "s60-paper--5--shot--definition",
       "parameters": {
-        "scene": "5s/kinetic",
         "alt": "可以并行：训练更快、模型更大、效果更好。",
         "head": "可以并行",
         "items": [
@@ -2607,7 +2576,6 @@
       "type": "component",
       "definitionId": "s60-paper--6--shot--definition",
       "parameters": {
-        "scene": "film/title-card",
         "alt": "Attention Is All You Need，Vaswani et al.，NeurIPS 2017。"
       }
     }
@@ -3839,8 +3807,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           3000
         ],
@@ -3884,8 +3850,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           1500,
@@ -3937,8 +3901,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2000,
           2000,
@@ -3992,8 +3954,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2000,
           2000,
@@ -4041,8 +4001,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1600,
           1000,
@@ -4088,8 +4046,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           1200,
@@ -4135,8 +4091,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1500,
@@ -4179,8 +4133,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1500
@@ -4225,8 +4177,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           3600,
@@ -4275,8 +4225,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1600,
@@ -4329,8 +4277,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1800,
@@ -4381,8 +4327,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           600,
           900,
@@ -4429,8 +4373,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           900,
@@ -4470,8 +4412,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           4000
         ],
@@ -4515,8 +4455,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1600,
           1600,
@@ -4568,8 +4506,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           3500,
           4500,
@@ -4623,8 +4559,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           3500,
           4500,
@@ -4672,8 +4606,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           3000,
           2500,
@@ -4716,8 +4648,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           200
@@ -4759,8 +4689,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           300
@@ -4799,8 +4727,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           2000
         ],
@@ -4841,8 +4767,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           500
@@ -4887,8 +4811,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1800,
@@ -4934,8 +4856,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           1500,
@@ -4981,8 +4901,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           2000,
@@ -5031,8 +4949,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1200,
@@ -5079,8 +4995,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           5500,
@@ -5129,8 +5043,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           2400,
@@ -5183,8 +5095,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           2500,
@@ -5238,8 +5148,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           2500,
@@ -5287,8 +5195,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           2400,
@@ -5334,8 +5240,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           1500,

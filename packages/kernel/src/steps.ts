@@ -1,4 +1,4 @@
-import type { BlockId, PresmiumDocument, StepId, VisualState } from './contracts/document.ts'
+import type { BlockId, ComponentBlock, Definition, DocumentBlock, JsonObject, PresmiumDocument, StepId, VisualState } from './contracts/document.ts'
 import type { StepRange, StepState } from './contracts/steps.ts'
 
 export function stepStateAt(range: StepRange, step: number): StepState {
@@ -37,4 +37,36 @@ export function stepVisuals(steps: PresmiumDocument['steps']) {
     }
     return previous
   }
+}
+
+export interface ResolvedBlockStep {
+  visible: boolean
+  localStep: number
+  state?: string
+  parameters?: JsonObject
+}
+
+/** Resolve an effective visual against the block. Only the declaration order determines a named state's frame. */
+export function resolveBlockStep(block: ComponentBlock, definition: Definition | undefined, visual: VisualState | undefined, stepIndex: number): ResolvedBlockStep & { parameters: JsonObject }
+export function resolveBlockStep(block: DocumentBlock, definition: Definition | undefined, visual: VisualState | undefined, stepIndex: number): ResolvedBlockStep
+export function resolveBlockStep(block: DocumentBlock, definition: Definition | undefined, visual: VisualState | undefined, stepIndex: number): ResolvedBlockStep {
+  const result: ResolvedBlockStep = { visible: visual?.visible ?? false, localStep: block.type === 'code' ? stepIndex : 0 }
+  if (visual?.state !== undefined) {
+    result.state = visual.state
+    if (block.type === 'component') {
+      const index = definition?.states.findIndex(state => state.id === visual.state) ?? -1
+      if (index < 0) throw new Error('state.missing')
+      result.localStep = index
+    }
+  }
+  if (block.type === 'component' || visual?.parameters) {
+    result.parameters = { ...block.type === 'component' ? block.parameters : {}, ...visual?.parameters }
+    // The compiler binds file scenes after resolving the source path.
+    if (definition?.kind === 'scene' && definition.implementation.type === 'file') delete result.parameters.scene
+  }
+  return result
+}
+
+export function resolveBlockSteps(block: DocumentBlock, definition: Definition | undefined, visuals: readonly (VisualState | undefined)[]): ResolvedBlockStep[] {
+  return visuals.map((visual, index) => resolveBlockStep(block, definition, visual, index))
 }

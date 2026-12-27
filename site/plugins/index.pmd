@@ -218,7 +218,7 @@
           "children": [
             {
               "type": "text",
-              "text": "在文稿 definitions 映射中声明稳定 id、kind、schemaVersion、implementation、parameterSchema 和 states。implementation 指向工程文件、公开模块或已安装插件的组件。块引用 definitionId，并保存自己的 parameters。"
+              "text": "在文稿 definitions 映射中声明稳定 id、kind、schemaVersion、implementation、parameterSchema 和 states。implementation 指向工程文件或已安装插件的组件。块引用 definitionId，并保存自己的 parameters。"
             }
           ]
         }

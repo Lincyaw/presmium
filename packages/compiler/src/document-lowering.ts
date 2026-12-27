@@ -1,5 +1,5 @@
-import { blockFirstText, blockSubtree, captionSourceFingerprint, DEFAULT_LANG, documentBlockSection, documentColorValue, finalVisuals, isRecord, referenceTargetTitle, stepVisuals, voiceTarget } from '@lincyaw/kernel'
-import type { CodeNode, ComponentNode, DocumentBlock, EmbedBlock, ReferenceNode, Finding, InlineNode, IRBlock, IRSection, JsonObject, MdastNode, NarrationNode, RichTextNode, SourcePos, PresmiumDocument, TextStyle, VisualState } from '@lincyaw/kernel'
+import { blockFirstText, blockSubtree, captionSourceFingerprint, componentBinding, DEFAULT_LANG, documentBlockSection, documentColorValue, finalVisuals, isRecord, referenceTargetTitle, resolveBlockSteps, stepVisuals, voiceTarget } from '@lincyaw/kernel'
+import type { CodeNode, ComponentNode, Definition, DocumentBlock, EmbedBlock, ReferenceNode, Finding, InlineNode, IRBlock, IRSection, JsonObject, MdastNode, NarrationNode, RichTextNode, SourcePos, PresmiumDocument, TextStyle, VisualState } from '@lincyaw/kernel'
 import { dirname, relative, resolve, sep } from 'node:path'
 import type { DocumentLinks } from './document-links.ts'
 
@@ -9,6 +9,24 @@ const root = (children: MdastNode[]): MdastNode => ({ type: 'root', children })
 
 /** How far synced blocks may show synced blocks. */
 const EMBED_DEPTH = 4
+
+/** Both placed blocks and authoring previews resolve the exact same renderer and authored settings. */
+export function componentTemplate(documentId: string, definition: Definition, deckDir: string): ComponentNode | undefined {
+  const binding = componentBinding(documentId, definition)
+  if (!binding) return undefined
+  const { implementation, data = {} } = definition
+  const node: ComponentNode = { type: 'component', ...binding, props: {} }
+  if (Array.isArray(data.durations) && data.durations.every(value => typeof value === 'number')) node.durations = data.durations
+  if (isRecord(data.fallback) && typeof data.fallback.type === 'string') node.fallback = structuredClone(data.fallback) as MdastNode
+  if (isRecord(data.assets) && Object.values(data.assets).every(value => typeof value === 'string')) node.assets = { ...data.assets } as Record<string, string>
+  if (data.layer === 'overlay') node.layer = 'overlay'
+  if (data.ownsCode === true) node.ownsCode = true
+  if (implementation.type === 'file') {
+    const file = resolve(deckDir, implementation.path)
+    node.definition = { file, kind: definition.kind, language: typeof data.language === 'string' ? data.language : /\.[cm]?tsx?$/.test(file) ? 'typescript' : 'javascript', ...implementation.exportName !== undefined ? { exportName: implementation.exportName } : {} }
+  }
+  return node
+}
 
 interface LoweringContext {
   doc: PresmiumDocument
@@ -71,13 +89,7 @@ function blockLowerer(c: LoweringContext, states: ReadonlyMap<string, VisualStat
     const where = source(c.entry, `/blocks/${pointerKey(id)}`)
     if (block.type === 'embed') return lowerEmbed(c, block, where, states.map(state => state.get(id)), stepIds, idOf(id))
     const definition = block.type === 'component' ? doc.definitions[block.definitionId] : undefined
-    const stepStates = states.map((state, stepIndex) => {
-      const visual = state.get(id)
-      const stateIndex = definition?.states.findIndex(state => state.id === visual?.state) ?? -1
-      const local = stateIndex < 0 ? 0 : definition!.states[stateIndex]!.legacyIndex ?? stateIndex
-      const parameters = { ...block.type === 'component' ? block.parameters : {}, ...visual?.parameters }
-      return { visible: visual?.visible ?? false, localStep: block.type === 'code' ? stepIndex : local, ...visual?.state !== undefined ? { state: visual.state } : {}, ...block.type === 'component' || visual?.parameters ? { parameters } : {} }
-    })
+    const stepStates = resolveBlockSteps(block, definition, states.map(state => state.get(id)))
     const visible = stepStates.flatMap((state, at) => state.visible ? [at] : [])
     const at = visible[0] ?? 0
     const node = lowerBlock(block, where)
@@ -112,22 +124,14 @@ function blockLowerer(c: LoweringContext, states: ReadonlyMap<string, VisualStat
       case 'container': return { type: 'component', plugin: 'presmium.layout', name: block.layout === 'columns' ? 'PmColumns' : block.layout === 'tabs' ? 'PmTabs' : 'PmStack', props: { ...block.properties }, children: block.children.map(lower) }
       case 'component': {
         const definition = doc.definitions[block.definitionId]!
-        const implementation = definition.implementation
-        const data = definition.data ?? {}
-        const plugin = typeof data.plugin === 'string' ? data.plugin : implementation.type === 'plugin' ? implementation.plugin : 'deck'
-        const name = typeof data.name === 'string' ? data.name : implementation.type === 'plugin' ? implementation.name : `presmium-definition:${definition.id}`
-        const node: ComponentNode = { type: 'component', plugin, name, props: { ...block.parameters }, ...block.children ? { children: block.children.map(lower) } : {} }
-        if (Array.isArray(data.durations) && data.durations.every(value => typeof value === 'number')) node.durations = data.durations
-        if (isRecord(data.fallback) && typeof data.fallback.type === 'string') node.fallback = structuredClone(data.fallback) as MdastNode
-        if (isRecord(data.assets) && Object.values(data.assets).every(value => typeof value === 'string')) node.assets = { ...data.assets } as Record<string, string>
-        if (data.layer === 'overlay') node.layer = 'overlay'
-        if (data.ownsCode === true) node.ownsCode = true
-        if (implementation.type === 'file') {
-          const file = resolve(c.deckDir, implementation.path)
-          c.watch(file)
-          node.definition = { file, kind: definition.kind, language: typeof data.language === 'string' ? data.language : /\.[cm]?tsx?$/.test(file) ? 'typescript' : 'javascript', ...implementation.exportName !== undefined ? { exportName: implementation.exportName } : {} }
+        const node = componentTemplate(doc.id, definition, c.deckDir)
+        if (!node) {
+          c.report({ checkId: 'presmium.document', severity: 'error', message: 'Unsupported component implementation. Use a project component, a scene file or a registered plugin.', source: where })
+          return { type: 'markdown', mdast: root([{ type: 'text', value: definition.id }]) }
         }
-        if (implementation.type === 'module') c.report({ checkId: 'presmium.document', severity: 'error', message: 'Module component implementations are not available in the current document runtime; use a project file or a registered plugin component.', source: where })
+        if (node.definition) c.watch(node.definition.file)
+        node.props = { ...block.parameters }
+        if (block.children) node.children = block.children.map(lower)
         return node
       }
     }
@@ -136,7 +140,7 @@ function blockLowerer(c: LoweringContext, states: ReadonlyMap<string, VisualStat
 }
 
 /** A visible placeholder where a synced block cannot be shown, and the diagnostic saying why. */
-function embedProblem(c: LoweringContext, checkId: 'embed.missing' | 'embed.cycle' | 'embed.depth', message: string, block: EmbedBlock, where: SourcePos, host: (VisualState | undefined)[], id: string): IRBlock {
+function embedProblem(c: LoweringContext, checkId: 'embed.missing' | 'embed.cycle' | 'embed.depth' | 'embed.state', message: string, block: EmbedBlock, where: SourcePos, host: (VisualState | undefined)[], id: string): IRBlock {
   c.report({ checkId, severity: 'error', message, source: where })
   const stepStates = host.map(visual => ({ visible: visual?.visible ?? false, localStep: 0 }))
   const visible = stepStates.flatMap((state, at) => state.visible ? [at] : [])
@@ -165,6 +169,13 @@ function lowerEmbed(c: LoweringContext, block: EmbedBlock, where: SourcePos, hos
   if (linked.trashed) c.report({ checkId: 'embed.source-trashed', severity: 'warning', message: c.english ? `Synced block: ${linked.document.metadata.title} is in the trash; the block still shows until the document is deleted for good, when it becomes a copy.` : `同步块：《${linked.document.metadata.title}》在回收站中；彻底删除前仍然显示，彻底删除时转为副本。`, source: where })
   if (linked.entry !== c.entry) c.watch(linked.entry)
   const source = linked.document
+  // The host can name a state in a different document. Check it once the source is available.
+  const synced = source.blocks[sourceBlock]!
+  if (synced.type === 'component') {
+    const states = source.definitions[synced.definitionId]!.states
+    const unknown = host.find(visual => visual?.state !== undefined && !states.some(state => state.id === visual.state))?.state
+    if (unknown) return embedProblem(c, 'embed.state', c.english ? `Synced block: ${named} has no state ${unknown}.` : `同步块：${named} 没有名为 ${unknown} 的状态。`, block, where, host, id)
+  }
   const subtree = blockSubtree(source, sourceBlock)!
   const final = finalVisuals(source, documentBlockSection(source, sourceBlock))
   // A source block no step shows (it is not on a page) shows with everything below it.

@@ -82,7 +82,7 @@
         {
           "blockId": "本地环境测试--pm-local-env-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -105,13 +105,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.execLocal",
-        "name": "PmLocalEnv",
         "fallback": {
           "type": "root",
           "children": [

@@ -92,7 +92,7 @@
         {
           "blockId": "intro--sample-anchor-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -104,7 +104,7 @@
         {
           "blockId": "second--sample-anchor-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -127,14 +127,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "sample",
-        "name": "SampleAnchor"
-      }
+      ]
     },
     "second--sample-anchor-1--definition": {
       "id": "second--sample-anchor-1--definition",
@@ -150,14 +145,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "sample",
-        "name": "SampleAnchor"
-      }
+      ]
     }
   },
   "production": {

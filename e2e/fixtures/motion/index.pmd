@@ -202,7 +202,6 @@
       "type": "component",
       "definitionId": "gsap--bpe--definition",
       "parameters": {
-        "scene": "bpe-merge",
         "alt": "low、lower、lowest 三个词的字节对合并：先合并 l 与 o，再合并 lo 与 w。"
       }
     },
@@ -345,7 +344,6 @@
       "type": "component",
       "definitionId": "anime--pipeline--definition",
       "parameters": {
-        "scene": "pipeline",
         "alt": "MyST 源码编译为 IR，再由渲染端生成网页、幻灯片、notebook 与视频。"
       }
     },
@@ -418,7 +416,6 @@
       "type": "component",
       "definitionId": "motion--attention--definition",
       "parameters": {
-        "scene": "attention",
         "alt": "句子 The cat sat on the mat 中，查询词 cat 与 mat 对各个词的注意力权重。"
       }
     },
@@ -496,7 +493,6 @@
       "type": "component",
       "definitionId": "three--embedding--definition",
       "parameters": {
-        "scene": "embedding",
         "alt": "三维空间中的词向量：散开的点聚成三团，镜头推近其中一团。"
       }
     },
@@ -574,7 +570,6 @@
       "type": "component",
       "definitionId": "remotion--title--definition",
       "parameters": {
-        "scene": "title-card",
         "alt": "Remotion 写的片头：标题弹入，副标题逐字出现，最后升起一枚徽章。"
       }
     },
@@ -808,7 +803,7 @@
         {
           "blockId": "gsap--bpe",
           "visible": true,
-          "state": "legacy-0"
+          "state": "tokens"
         },
         {
           "blockId": "gsap--paragraph-1",
@@ -838,7 +833,7 @@
         {
           "blockId": "gsap--bpe",
           "visible": true,
-          "state": "legacy-1"
+          "state": "frequent-pair"
         },
         {
           "blockId": "gsap--paragraph-1",
@@ -868,7 +863,7 @@
         {
           "blockId": "gsap--bpe",
           "visible": true,
-          "state": "legacy-2"
+          "state": "merge-lo"
         },
         {
           "blockId": "gsap--paragraph-1",
@@ -898,7 +893,7 @@
         {
           "blockId": "gsap--bpe",
           "visible": true,
-          "state": "legacy-3"
+          "state": "merge-low"
         },
         {
           "blockId": "gsap--paragraph-1",
@@ -928,7 +923,7 @@
         {
           "blockId": "anime--pipeline",
           "visible": true,
-          "state": "legacy-0"
+          "state": "source"
         },
         {
           "blockId": "anime--paragraph-1",
@@ -958,7 +953,7 @@
         {
           "blockId": "anime--pipeline",
           "visible": true,
-          "state": "legacy-1"
+          "state": "compile"
         },
         {
           "blockId": "anime--paragraph-1",
@@ -988,7 +983,7 @@
         {
           "blockId": "anime--pipeline",
           "visible": true,
-          "state": "legacy-2"
+          "state": "outputs"
         },
         {
           "blockId": "anime--paragraph-1",
@@ -1018,7 +1013,7 @@
         {
           "blockId": "anime--pipeline",
           "visible": true,
-          "state": "legacy-3"
+          "state": "video"
         },
         {
           "blockId": "anime--paragraph-1",
@@ -1048,7 +1043,7 @@
         {
           "blockId": "motion--attention",
           "visible": true,
-          "state": "legacy-0"
+          "state": "query-cat"
         },
         {
           "blockId": "motion--paragraph-1",
@@ -1074,7 +1069,7 @@
         {
           "blockId": "motion--attention",
           "visible": true,
-          "state": "legacy-1"
+          "state": "query-mat"
         },
         {
           "blockId": "motion--paragraph-1",
@@ -1100,7 +1095,7 @@
         {
           "blockId": "motion--attention",
           "visible": true,
-          "state": "legacy-2"
+          "state": "strongest-key"
         },
         {
           "blockId": "motion--paragraph-1",
@@ -1126,7 +1121,7 @@
         {
           "blockId": "three--embedding",
           "visible": true,
-          "state": "legacy-0"
+          "state": "scatter"
         },
         {
           "blockId": "three--paragraph-1",
@@ -1152,7 +1147,7 @@
         {
           "blockId": "three--embedding",
           "visible": true,
-          "state": "legacy-1"
+          "state": "cluster"
         },
         {
           "blockId": "three--paragraph-1",
@@ -1178,7 +1173,7 @@
         {
           "blockId": "three--embedding",
           "visible": true,
-          "state": "legacy-2"
+          "state": "zoom"
         },
         {
           "blockId": "three--paragraph-1",
@@ -1204,7 +1199,7 @@
         {
           "blockId": "remotion--title",
           "visible": true,
-          "state": "legacy-0"
+          "state": "title"
         },
         {
           "blockId": "remotion--paragraph-1",
@@ -1230,7 +1225,7 @@
         {
           "blockId": "remotion--title",
           "visible": true,
-          "state": "legacy-1"
+          "state": "subtitle"
         },
         {
           "blockId": "remotion--paragraph-1",
@@ -1256,7 +1251,7 @@
         {
           "blockId": "remotion--title",
           "visible": true,
-          "state": "legacy-2"
+          "state": "badge"
         },
         {
           "blockId": "remotion--paragraph-1",
@@ -1282,7 +1277,7 @@
         {
           "blockId": "click--counter",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "click--paragraph-1",
@@ -1291,7 +1286,7 @@
         {
           "blockId": "click--pm-cursor-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "start"
         },
         {
           "blockId": "click--paragraph-2",
@@ -1313,7 +1308,7 @@
         {
           "blockId": "click--counter",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "click--paragraph-1",
@@ -1322,7 +1317,7 @@
         {
           "blockId": "click--pm-cursor-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "start"
         },
         {
           "blockId": "click--paragraph-2",
@@ -1344,7 +1339,7 @@
         {
           "blockId": "click--counter",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "click--paragraph-1",
@@ -1353,7 +1348,7 @@
         {
           "blockId": "click--pm-cursor-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "target"
         },
         {
           "blockId": "click--paragraph-2",
@@ -1691,25 +1686,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "tokens"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "frequent-pair"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "merge-lo"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "merge-low"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1200,
           1200,
@@ -1746,25 +1735,19 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "source"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "compile"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "outputs"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "video"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1200,
@@ -1801,21 +1784,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "query-cat"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "query-mat"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "strongest-key"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1000,
@@ -1851,21 +1829,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "scatter"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "cluster"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "zoom"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1500,
           2200,
@@ -1901,21 +1874,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "title"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "subtitle"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "badge"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           1000,
           1600,
@@ -1951,13 +1919,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "deck",
-        "name": "MergeCounter",
         "language": "tsx"
       }
     },
@@ -1975,17 +1940,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "start"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "target"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmCursor",
         "fallback": {
           "type": "root",
           "children": []

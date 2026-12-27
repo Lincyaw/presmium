@@ -219,7 +219,7 @@
           "children": [
             {
               "type": "text",
-              "text": "A definition declares id, kind, schemaVersion, implementation, parameterSchema and states. Implementations reference a project file, a public module or an installed plugin component. Instances store definitionId and parameters."
+              "text": "A definition declares id, kind, schemaVersion, implementation, parameterSchema and states. Implementations reference a project file or an installed plugin component. Instances store definitionId and parameters."
             }
           ]
         }

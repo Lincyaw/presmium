@@ -1,5 +1,13 @@
-import { escapeHtml } from '@lincyaw/kernel'
+import { escapeHtml, isRecord } from '@lincyaw/kernel'
 import type { MdastNode } from '@lincyaw/kernel'
+
+/** Resource paths belong to the actual media parameters, including step overrides. */
+export function mediaAssets(props: Record<string, unknown>): Record<string, string> {
+  const assets: Record<string, string> = {}
+  for (const key of ['src', 'poster', 'still']) if (typeof props[key] === 'string' && props[key]) assets[key] = props[key]
+  if (isRecord(props.captions)) for (const [lang, value] of Object.entries(props.captions)) if (typeof value === 'string' && value) assets[`captions.${lang}`] = value
+  return assets
+}
 
 export type MediaKind = 'video' | 'audio' | 'animation'
 

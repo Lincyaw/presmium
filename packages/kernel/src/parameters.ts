@@ -41,29 +41,41 @@ export function documentParameterSchemaForAccess(schema: JsonSchema): JsonSchema
 
 /** Schema-declared path and applicable read-only ancestors; never infers fields from data. */
 export function documentParameterAccess(schema: JsonSchema, value: unknown, path: readonly (string | number)[]): DocumentParameterAccess {
-  if (path.length > 64 || path.some(key => typeof key !== 'string' && (typeof key !== 'number' || !Number.isSafeInteger(key) || key < 0))) return { available: false, public: false, readOnly: false, reason: 'invalid-path' }
-  let readOnly = false
-  try {
-    // Only the bundled 2020-12 draft and this local schema are registered. No remote loader.
-    const root = compileSchema(documentParameterSchemaForAccess(schema), { drafts: [draft2020], draft: 'draft-2020-12', throwOnInvalidSchema: true, throwOnInvalidRef: true })
-    const reason = (error: { code: unknown }): 'path-unavailable' | 'value-unresolved' => typeof error.code === 'string' && ['one-of-error', 'any-of-error'].includes(error.code) ? 'value-unresolved' : 'path-unavailable'
-    let pointer = '', current = value
-    for (let index = 0; index <= path.length; index++) {
-      const found = root.getNode(pointer, value, { createSchema: false })
-      if (found.error) return { available: false, public: false, readOnly, reason: reason(found.error) }
-      if (!found.node) return { available: true, public: false, readOnly }
-      if (typeof found.node.schema === 'object' && found.node.schema.readOnly === true) readOnly = true
-      const reduced = found.node.reduceNode(current)
-      if (reduced.error) return { available: false, public: false, readOnly, reason: reason(reduced.error) }
-      if (!reduced.node) return { available: false, public: false, readOnly, reason: 'path-unavailable' }
-      if (typeof reduced.node.schema === 'object' && reduced.node.schema.readOnly === true) readOnly = true
-      if (index === path.length) return { available: true, public: true, readOnly }
-      const key = path[index]!
-      pointer += `/${String(key).replace(/~/g, '~0').replace(/\//g, '~1')}`
-      current = current !== null && typeof current === 'object' && Object.hasOwn(current, key) ? (current as Record<string | number, unknown>)[key] : undefined
-    }
-  } catch { return { available: false, public: false, readOnly, reason: 'schema-unavailable' } }
-  return { available: false, public: false, readOnly, reason: 'path-unavailable' }
+  return parameterAccessReader()(schema, value, path)
+}
+
+/** Reuse compiled schemas within one mutation. The before/after values and annotations are resolved for every path. */
+export function parameterAccessReader() {
+  const schemas = new Map<JsonSchema, ReturnType<typeof compileSchema>>()
+  return (schema: JsonSchema, value: unknown, path: readonly (string | number)[]): DocumentParameterAccess => {
+    if (path.length > 64 || path.some(key => typeof key !== 'string' && (typeof key !== 'number' || !Number.isSafeInteger(key) || key < 0))) return { available: false, public: false, readOnly: false, reason: 'invalid-path' }
+    let readOnly = false
+    try {
+      // Only the bundled 2020-12 draft and this local schema are registered. No remote loader.
+      let root = schemas.get(schema)
+      if (!root) {
+        root = compileSchema(documentParameterSchemaForAccess(schema), { drafts: [draft2020], draft: 'draft-2020-12', throwOnInvalidSchema: true, throwOnInvalidRef: true })
+        schemas.set(schema, root)
+      }
+      const reason = (error: { code: unknown }): 'path-unavailable' | 'value-unresolved' => typeof error.code === 'string' && ['one-of-error', 'any-of-error'].includes(error.code) ? 'value-unresolved' : 'path-unavailable'
+      let pointer = '', current = value
+      for (let index = 0; index <= path.length; index++) {
+        const found = root.getNode(pointer, value, { createSchema: false })
+        if (found.error) return { available: false, public: false, readOnly, reason: reason(found.error) }
+        if (!found.node) return { available: true, public: false, readOnly }
+        if (typeof found.node.schema === 'object' && found.node.schema.readOnly === true) readOnly = true
+        const reduced = found.node.reduceNode(current)
+        if (reduced.error) return { available: false, public: false, readOnly, reason: reason(reduced.error) }
+        if (!reduced.node) return { available: false, public: false, readOnly, reason: 'path-unavailable' }
+        if (typeof reduced.node.schema === 'object' && reduced.node.schema.readOnly === true) readOnly = true
+        if (index === path.length) return { available: true, public: true, readOnly }
+        const key = path[index]!
+        pointer += `/${String(key).replace(/~/g, '~0').replace(/\//g, '~1')}`
+        current = current !== null && typeof current === 'object' && Object.hasOwn(current, key) ? (current as Record<string | number, unknown>)[key] : undefined
+      }
+    } catch { return { available: false, public: false, readOnly, reason: 'schema-unavailable' } }
+    return { available: false, public: false, readOnly, reason: 'path-unavailable' }
+  }
 }
 
 /** The canonical validator and public form adapter share the same dialect and reference resolver. */

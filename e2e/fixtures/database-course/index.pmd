@@ -13084,7 +13084,7 @@
         {
           "blockId": "file-work--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "file-work--paragraph-2",
@@ -13484,7 +13484,7 @@
         {
           "blockId": "group-commit--pm-predict-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "predict"
         },
         {
           "blockId": "group-commit--code-1",
@@ -13518,7 +13518,7 @@
         {
           "blockId": "group-commit--pm-predict-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "reveal"
         },
         {
           "blockId": "group-commit--code-1",
@@ -13696,7 +13696,7 @@
         {
           "blockId": "recovery-exercise--pm-exercise-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "recovery-exercise--paragraph-2",
@@ -14402,7 +14402,7 @@
         {
           "blockId": "capstone--pm-quiz-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "capstone--pm-question-box-1--prompt",
@@ -14411,12 +14411,12 @@
         {
           "blockId": "capstone--pm-question-box-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "capstone--pm-pulse-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": [
@@ -15473,14 +15473,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "group-commit--pm-predict-1--definition": {
       "id": "group-commit--pm-predict-1--definition",
@@ -15496,17 +15491,13 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "predict"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "reveal"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmPredict",
         "ownsCode": false,
         "fallback": {
           "type": "root",
@@ -15631,13 +15622,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmExercise",
         "fallback": {
           "type": "root",
           "children": [
@@ -15724,13 +15712,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmQuiz",
         "fallback": {
           "type": "root",
           "children": [
@@ -15801,13 +15786,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmQuestionBox",
         "fallback": {
           "type": "root",
           "children": [
@@ -15856,13 +15838,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmPulse",
         "fallback": {
           "type": "root",
           "children": [

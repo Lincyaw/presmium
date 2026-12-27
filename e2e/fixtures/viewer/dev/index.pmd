@@ -629,7 +629,7 @@
         {
           "blockId": "components--fixture-boom-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "components--paragraph-2",
@@ -638,7 +638,7 @@
         {
           "blockId": "components--fixture-clicks-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         }
       ],
       "narrationIds": [
@@ -657,7 +657,7 @@
         {
           "blockId": "components--fixture-boom-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "components--paragraph-2",
@@ -666,7 +666,7 @@
         {
           "blockId": "components--fixture-clicks-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "click-1"
         }
       ],
       "narrationIds": []
@@ -682,7 +682,7 @@
         {
           "blockId": "components--fixture-boom-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "components--paragraph-2",
@@ -691,7 +691,7 @@
         {
           "blockId": "components--fixture-clicks-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "click-2"
         }
       ],
       "narrationIds": []
@@ -707,7 +707,7 @@
         {
           "blockId": "components--fixture-boom-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "components--paragraph-2",
@@ -716,7 +716,7 @@
         {
           "blockId": "components--fixture-clicks-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "click-3"
         }
       ],
       "narrationIds": []
@@ -732,7 +732,7 @@
         {
           "blockId": "components--fixture-boom-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "components--paragraph-2",
@@ -741,7 +741,7 @@
         {
           "blockId": "components--fixture-clicks-1",
           "visible": true,
-          "state": "legacy-4"
+          "state": "click-4"
         }
       ],
       "narrationIds": []
@@ -910,14 +910,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "./plugin",
-        "name": "FixtureBoom"
-      }
+      ]
     },
     "components--fixture-clicks-1--definition": {
       "id": "components--fixture-clicks-1--definition",
@@ -933,30 +928,21 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "click-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "click-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "click-3"
         },
         {
-          "id": "legacy-4",
-          "legacyIndex": 4
+          "id": "click-4"
         }
-      ],
-      "data": {
-        "plugin": "./plugin",
-        "name": "FixtureClicks"
-      }
+      ]
     }
   },
   "production": {

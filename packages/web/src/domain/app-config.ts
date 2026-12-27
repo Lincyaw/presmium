@@ -1,3 +1,4 @@
+import type { ComponentNode } from '@lincyaw/kernel'
 import type { CrossFormLinks, NavItem, SiteShell } from './config.ts'
 import type { Neighbour, WebPage } from './pages.ts'
 import type { HomeDocument } from './workspace-home.ts'
@@ -56,6 +57,8 @@ export interface AppConfig {
   document: string
   /** One compiled block in a read-only authoring widget; no live or source-edit transport. */
   block?: string
+  /** Server-selected template for a new instance, never supplied by a frame message. */
+  draftComponent?: { id: string, node: ComponentNode, assets: Record<string, Record<string, string>> }
   /** The document's site path, ending with `/`: its pages, its published files and its plugins' run-time files. */
   base: string
   /** The language of the page; a translation's pages are below `<base><lang>/`. */

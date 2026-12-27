@@ -319,7 +319,6 @@
       "type": "component",
       "definitionId": "cover--definition",
       "parameters": {
-        "scene": "cover",
         "title": "CodeLift: Your Test Suite Is Secretly a Dense SWE Curriculum",
         "authors": [
           "Junjielong Xu¹˒²",
@@ -340,7 +339,6 @@
       "type": "component",
       "definitionId": "opening--definition",
       "parameters": {
-        "scene": "opening",
         "align": "left",
         "title": "Binary rewards give both patches zero",
         "alt": "Two pandas repairs solve different parts of one issue. A adds warnings. B hides internal names and preserves block construction. Each fails at least one test, so both receive zero under the pass-all rule.",
@@ -355,7 +353,6 @@
       "type": "component",
       "definitionId": "skew--definition",
       "parameters": {
-        "scene": "skew",
         "align": "left",
         "title": "three imbalances distort pass-rate rewards",
         "alt": "In pandas, three warning tests repeat, a fix breaks the constructor and four checks always pass. R2E-Gym curves show the distributions of family size, fix tests per existing check and pass frequency.",
@@ -393,7 +390,6 @@
       "type": "component",
       "definitionId": "ranking--definition",
       "parameters": {
-        "scene": "ranking",
         "align": "left",
         "title": "Behavior Balancing puts patch B ahead",
         "alt": "Binary rewards tie A and B at zero. Pass rates favor A by seven tests to six. Using all eight sampled patches, CodeLift weights warnings at 0.375, namespace at 0.375 and construction at 0.250. B now leads 0.625 to 0.375.",
@@ -408,7 +404,6 @@
       "type": "component",
       "definitionId": "snapshot--definition",
       "parameters": {
-        "scene": "snapshot",
         "align": "left",
         "title": "Snapshot Slicing preserves credit for a fix",
         "alt": "A NumPy edit handles major version 10 and passes all eight tests. A later rewrite breaks five. Reusing the final weights and subtracting the same peer baseline gives the early slice +0.143 and the final slice −0.524.",
@@ -423,7 +418,6 @@
       "type": "component",
       "definitionId": "signal--definition",
       "parameters": {
-        "scene": "signal",
         "align": "left",
         "title": "Test weights adapt as the agent learns",
         "alt": "On code-changing patches the penalty-to-progress ratio falls from 3.71 to 1.08. The same sampled attempts supply nonzero credit in 48.07% of groups under binary rewards and 75.02% under CodeLift. The mean weight of groups passed more often falls from 0.460 to 0.434.",
@@ -438,7 +432,6 @@
       "type": "component",
       "definitionId": "results--definition",
       "parameters": {
-        "scene": "results",
         "align": "left",
         "title": "CodeLift solves more issues at each budget",
         "alt": "On 500 Verified issues, CodeLift moves pass@1 from 34.63% under Binary to 38.30%. On 266 Python Pro issues, the corresponding change is from 16.54% to 20.16%. CodeLift also exceeds PR-Process at each of the four budgets.",
@@ -450,7 +443,6 @@
       "type": "component",
       "definitionId": "ending--definition",
       "parameters": {
-        "scene": "ending",
         "align": "left",
         "title": "Tests can teach an agent from partial fixes",
         "alt": "A patch can pass more tests and still break existing behavior. Behavior Balancing and Snapshot Slicing reward useful progress. Verified pass@1 improves by 3.67 points. Generalization beyond Python remains open.",
@@ -492,7 +484,6 @@
       "type": "component",
       "definitionId": "problem--definition",
       "parameters": {
-        "scene": "problem",
         "align": "left",
         "title": "training needs a reward for partial progress",
         "alt": "An agent must fix a repository issue and pass every hidden test. Training needs feedback on patches and edits. Counting passes breaks the tie at seven versus six but favors the patch that breaks block construction.",
@@ -514,7 +505,6 @@
       "type": "component",
       "definitionId": "method--definition",
       "parameters": {
-        "scene": "method",
         "align": "left",
         "title": "CodeLift rewards patches and edits",
         "alt": "CodeLift is a reinforcement learning method for coding agents. Behavior Balancing turns outcomes on final patches into a scoring rule. Snapshot Slicing reuses the rule at self-test checkpoints to credit earlier edits.",
@@ -545,7 +535,6 @@
       "type": "component",
       "definitionId": "ablation--definition",
       "parameters": {
-        "scene": "ablation",
         "align": "left",
         "title": "The larger gain depends on the benchmark",
         "alt": "Adding balanced scores raises pass@1 by 1.20 points on Verified and 3.34 on Pro. Adding snapshots raises it by another 2.47 and 0.28 points respectively. Both evaluations cover Python projects.",
@@ -1533,9 +1522,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "title": {
             "type": "string"
           },
@@ -1558,7 +1544,6 @@
           }
         },
         "required": [
-          "scene",
           "title",
           "authors",
           "affiliations",
@@ -1572,8 +1557,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440
         ],
@@ -1605,9 +1588,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -1634,7 +1614,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -1656,8 +1635,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -1691,9 +1668,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -1743,7 +1717,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -1769,8 +1742,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -1805,9 +1776,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -1834,7 +1802,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -1860,8 +1827,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -1896,9 +1861,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -1925,7 +1887,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -1947,8 +1908,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -1982,9 +1941,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -2011,7 +1967,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -2033,8 +1988,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2068,9 +2021,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -2085,7 +2035,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -2111,8 +2060,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2147,9 +2094,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -2207,7 +2151,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -2238,8 +2181,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2275,9 +2216,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "enum": [
               "left"
@@ -2315,7 +2253,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -2345,8 +2282,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2381,9 +2316,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -2425,7 +2357,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt",
@@ -2463,8 +2394,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,
@@ -2501,9 +2430,6 @@
       "parameterSchema": {
         "type": "object",
         "properties": {
-          "scene": {
-            "type": "string"
-          },
           "align": {
             "type": "string"
           },
@@ -2530,7 +2456,6 @@
           }
         },
         "required": [
-          "scene",
           "align",
           "title",
           "alt"
@@ -2551,8 +2476,6 @@
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           440,
           440,

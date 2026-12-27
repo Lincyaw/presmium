@@ -115,7 +115,6 @@
       "type": "component",
       "definitionId": "animation--scene--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "三步动画。"
       }
     },
@@ -212,7 +211,6 @@
       "type": "component",
       "definitionId": "empty--pm-scene-1--definition",
       "parameters": {
-        "scene": "steps",
         "alt": "还没有讲解。"
       }
     }
@@ -242,7 +240,7 @@
         {
           "blockId": "animation--scene",
           "visible": true,
-          "state": "legacy-0"
+          "state": "appear"
         },
         {
           "blockId": "animation--paragraph-1",
@@ -276,7 +274,7 @@
         {
           "blockId": "animation--scene",
           "visible": true,
-          "state": "legacy-1"
+          "state": "move"
         },
         {
           "blockId": "animation--paragraph-1",
@@ -310,7 +308,7 @@
         {
           "blockId": "animation--scene",
           "visible": true,
-          "state": "legacy-2"
+          "state": "rotate"
         },
         {
           "blockId": "animation--paragraph-1",
@@ -341,7 +339,7 @@
         {
           "blockId": "empty--pm-scene-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "appear"
         }
       ],
       "narrationIds": []
@@ -353,7 +351,7 @@
         {
           "blockId": "empty--pm-scene-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "move"
         }
       ],
       "narrationIds": []
@@ -365,7 +363,7 @@
         {
           "blockId": "empty--pm-scene-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "rotate"
         }
       ],
       "narrationIds": []
@@ -442,21 +440,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "appear"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "move"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "rotate"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1200,
@@ -492,21 +485,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "appear"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "move"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "rotate"
         }
       ],
       "data": {
-        "plugin": "presmium.motion",
-        "name": "PmScene",
         "durations": [
           800,
           1200,

@@ -19,7 +19,7 @@ import type { CommittedFiles, GitRead } from './inputs.ts'
 import { checkLinks } from './links.ts'
 import { pluginLogger } from './logging.ts'
 import { NodeServices } from './node-services.ts'
-import { lowerDocument } from './document-lowering.ts'
+import { componentTemplate, lowerDocument } from './document-lowering.ts'
 import { DECK_ENTRY, resolveEntry } from './paths.ts'
 import { currentPluginName, DECK_PLUGIN, directoryComponents, isRetiredPlugin, listedPlugins, loadOperatorPlugins, loadPlugins, pluginId } from './plugins.ts'
 import type { LoadedPlugin, PluginProblem, PluginSources } from './plugins.ts'
@@ -228,6 +228,12 @@ export class Compiler {
       diagnostics: [],
       production: structuredClone(run.document.production),
       productionAssets: Object.fromEntries(productionAssetIds(run.document.production, run.document.sectionOrder.map(id => ({ id, stepIds: run.document.sections[id]!.stepOrder }))).map(id => [id, structuredClone(run.document.assets[id]!)])),
+    }
+    if (this.options.execution?.env === 'serve' && !this.options.audience) {
+      doc.componentTemplates = Object.fromEntries(Object.values(run.document.definitions).flatMap(definition => {
+        const node = componentTemplate(run.document.id, definition, this.deckDir)
+        return node ? [[definition.id, node]] : []
+      }))
     }
     applyTranslations(doc, translationFields(headmatter), report)
     // The cover names an image asset; its pages and its site's cards show the asset's file.

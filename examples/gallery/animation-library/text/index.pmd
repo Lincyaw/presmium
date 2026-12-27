@@ -544,7 +544,6 @@
    "type": "component",
    "definitionId": "gsap-split-text--split-text-scene--definition",
    "parameters": {
-    "scene": "gsap/split-text",
     "alt": "论文标题逐字从下方升起，Attention 一词被突出，下面的解释逐行滑入。"
    }
   },
@@ -601,7 +600,6 @@
    "type": "component",
    "definitionId": "anime-token-split--token-split-scene--definition",
    "parameters": {
-    "scene": "anime/token-split",
     "alt": "英文句子按词出现，中文句子按字出现，再把词元框出来。"
    }
   },
@@ -987,7 +985,6 @@
    "type": "component",
    "definitionId": "tx-text-reveal--shot--definition",
    "parameters": {
-    "scene": "tx/text-reveal",
     "alt": "两行字“注意力，就是加权求和”逐字从各自的槽里升起，落定后“加权求和”变成强调色。"
    }
   },
@@ -1339,7 +1336,6 @@
    "type": "component",
    "definitionId": "tx-scramble-reveal--shot--definition",
    "parameters": {
-    "scene": "tx/scramble-reveal",
     "alt": "五个位置的字快速变换，从左到右依次锁定成“注意力机制”，每锁定一个闪一下强调色。"
    }
   },
@@ -1458,7 +1454,6 @@
    "type": "component",
    "definitionId": "tx-weight-wave--shot--definition",
    "parameters": {
-    "scene": "tx/weight-wave",
     "alt": "一句“注意力是一种加权平均”，一道加粗的波从左到右扫过，每个字膨胀、上浮、前倾后恢复，“加权平均”保持粗体并变成强调色。"
    }
   },
@@ -1483,7 +1478,6 @@
    "type": "component",
    "definitionId": "gsap-text-plugin--text-plugin-scene--definition",
    "parameters": {
-    "scene": "gsap/text-plugin",
     "alt": "注意力函数的代码逐字打出，再加上一行注释并逐词改写。"
    }
   },
@@ -1540,7 +1534,6 @@
    "type": "component",
    "definitionId": "remotion-typewriter--typewriter-scene--definition",
    "parameters": {
-    "scene": "remotion/typewriter",
     "alt": "代码框中逐字打出 softmax 函数的三行代码，光标跟在末尾。"
    }
   },
@@ -1581,7 +1574,6 @@
    "type": "component",
    "definitionId": "remotion-word-highlight--word-highlight-scene--definition",
    "parameters": {
-    "scene": "remotion/word-highlight",
     "alt": "一句话中的词依次画上底色，随后关键短语变成强调色，其余变淡。"
    }
   },
@@ -1622,7 +1614,6 @@
    "type": "component",
    "definitionId": "remotion-kinetic-type--kinetic-type-scene--definition",
    "parameters": {
-    "scene": "remotion/kinetic-type",
     "alt": "“Attention is all you need”逐词弹入，随后 all 放大变色，其余的词缩小变淡。"
    }
   },
@@ -1840,7 +1831,6 @@
    "type": "component",
    "definitionId": "tx-title-card--shot--definition",
    "parameters": {
-    "scene": "tx/title-card",
     "alt": "标题卡：小字“第 3 章”，大标题“反向传播”和一个强调色句点，细线从中间画开，副标题“链式法则把误差送回每一层”，背后淡淡的大字“∂L/∂w”。"
    }
   },
@@ -1998,7 +1988,6 @@
    "type": "component",
    "definitionId": "tx-glyph-slam--shot--definition",
    "parameters": {
-    "scene": "tx/glyph-slam",
     "alt": "四个字“梯度消失”从画面各处飞回原位，落定时画面轻震，一条强调色横线从字下向两边弹开。"
    }
   },
@@ -2181,7 +2170,6 @@
    "type": "component",
    "definitionId": "tx-slot-swap--shot--definition",
    "parameters": {
-    "scene": "tx/slot-swap",
     "alt": "句子“大模型的本质是”后面的词依次换成“记忆”“检索”“压缩”，最后落在“预测”，变成强调色并画上下划线。"
    }
   },
@@ -2377,7 +2365,6 @@
    "type": "component",
    "definitionId": "tx-strike-replace--shot--definition",
    "parameters": {
-    "scene": "tx/strike-replace",
     "alt": "句子“梯度下降总能找到全局最优”，“全局最优”被红线划掉变灰，上方升起强调色的“局部最优”。"
    }
   },
@@ -2535,7 +2522,6 @@
    "type": "component",
    "definitionId": "tx-versus-cards--shot--definition",
    "parameters": {
-    "scene": "tx/versus-cards",
     "alt": "两张卡片像书一样打开：左边 RNN（逐个词读入、难以并行、远处的词会遗忘），右边 Transformer（整句一次读入、完全并行、注意力直连任意两词），先后弹出“顺序”和强调色的“并行”标签。"
    }
   },
@@ -2731,7 +2717,6 @@
    "type": "component",
    "definitionId": "tx-text-match-cut--shot--definition",
    "parameters": {
-    "scene": "tx/text-match-cut",
     "alt": "“深层网络把”下方的大字“像素”向镜头推近消失，在最快的一刻切成“概念”，“概念”从小到大落定，变成强调色。"
    }
   },
@@ -2955,7 +2940,6 @@
    "type": "component",
    "definitionId": "tx-captions--shot--definition",
    "parameters": {
-    "scene": "tx/captions",
     "alt": "三句字幕依次出现：“梯度告诉我们”“往哪个方向走，”“损失下降得最快”，每个词按说话节奏变亮，“方向”和“最快”变成强调色。"
    }
   },
@@ -3061,7 +3045,6 @@
    "type": "component",
    "definitionId": "tx-camera-caption--shot--definition",
    "parameters": {
-    "scene": "tx/camera-caption",
     "alt": "“反向传播”“就是”“把误差”“沿着计算图”“一层层”“送回去”依次写在越来越大的位置上，镜头每次跟到新词并后退，最后拉远露出整句话，“把误差”和“送回去”是强调色。"
    }
   },
@@ -3425,7 +3408,6 @@
    "type": "component",
    "definitionId": "tx-lower-third--shot--definition",
    "parameters": {
-    "scene": "tx/lower-third",
     "alt": "讲者画面左下角，一条强调色竖条先长出，卡片从它展开，姓名“陈思远”升起，身份“计算机系副教授 · 机器学习”淡入。"
    }
   },
@@ -3434,7 +3416,6 @@
    "type": "component",
    "definitionId": "remotion-lower-third--lower-third-scene--definition",
    "parameters": {
-    "scene": "remotion/lower-third",
     "alt": "画面左下角出现人名字幕条“Ada Lovelace，第一位程序员”，随后加一行注释，最后整条退出。"
    }
   },
@@ -3522,7 +3503,7 @@
     {
      "blockId": "gsap-split-text--split-text-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "title"
     },
     {
      "blockId": "gsap-split-text--paragraph-1",
@@ -3548,7 +3529,7 @@
     {
      "blockId": "gsap-split-text--split-text-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "highlight"
     },
     {
      "blockId": "gsap-split-text--paragraph-1",
@@ -3574,7 +3555,7 @@
     {
      "blockId": "gsap-split-text--split-text-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "explanation"
     },
     {
      "blockId": "gsap-split-text--paragraph-1",
@@ -3600,7 +3581,7 @@
     {
      "blockId": "anime-token-split--token-split-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "words"
     },
     {
      "blockId": "anime-token-split--paragraph-1",
@@ -3626,7 +3607,7 @@
     {
      "blockId": "anime-token-split--token-split-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "characters"
     },
     {
      "blockId": "anime-token-split--paragraph-1",
@@ -3652,7 +3633,7 @@
     {
      "blockId": "anime-token-split--token-split-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "tokens"
     },
     {
      "blockId": "anime-token-split--paragraph-1",
@@ -3833,7 +3814,7 @@
     {
      "blockId": "gsap-text-plugin--text-plugin-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "signature"
     },
     {
      "blockId": "gsap-text-plugin--paragraph-1",
@@ -3859,7 +3840,7 @@
     {
      "blockId": "gsap-text-plugin--text-plugin-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "body"
     },
     {
      "blockId": "gsap-text-plugin--paragraph-1",
@@ -3885,7 +3866,7 @@
     {
      "blockId": "gsap-text-plugin--text-plugin-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "rewrite-comment"
     },
     {
      "blockId": "gsap-text-plugin--paragraph-1",
@@ -3911,7 +3892,7 @@
     {
      "blockId": "remotion-typewriter--typewriter-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "signature"
     },
     {
      "blockId": "remotion-typewriter--paragraph-1",
@@ -3933,7 +3914,7 @@
     {
      "blockId": "remotion-typewriter--typewriter-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "body"
     },
     {
      "blockId": "remotion-typewriter--paragraph-1",
@@ -3955,7 +3936,7 @@
     {
      "blockId": "remotion-word-highlight--word-highlight-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "words"
     },
     {
      "blockId": "remotion-word-highlight--paragraph-1",
@@ -3977,7 +3958,7 @@
     {
      "blockId": "remotion-word-highlight--word-highlight-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "phrase"
     },
     {
      "blockId": "remotion-word-highlight--paragraph-1",
@@ -3999,7 +3980,7 @@
     {
      "blockId": "remotion-kinetic-type--kinetic-type-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "words"
     },
     {
      "blockId": "remotion-kinetic-type--paragraph-1",
@@ -4021,7 +4002,7 @@
     {
      "blockId": "remotion-kinetic-type--kinetic-type-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "emphasize"
     },
     {
      "blockId": "remotion-kinetic-type--paragraph-1",
@@ -4433,7 +4414,7 @@
     {
      "blockId": "remotion-lower-third--lower-third-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "name"
     },
     {
      "blockId": "remotion-lower-third--paragraph-1",
@@ -4463,7 +4444,7 @@
     {
      "blockId": "remotion-lower-third--lower-third-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "annotation"
     },
     {
      "blockId": "remotion-lower-third--paragraph-1",
@@ -4493,7 +4474,7 @@
     {
      "blockId": "remotion-lower-third--lower-third-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "exit"
     },
     {
      "blockId": "remotion-lower-third--paragraph-1",
@@ -4696,21 +4677,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "title"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "highlight"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "explanation"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      800,
@@ -4746,21 +4722,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "words"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "characters"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "tokens"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1200,
@@ -4850,8 +4821,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      2500,
@@ -4915,8 +4884,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2600
     ],
@@ -4978,8 +4945,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      2000
@@ -5036,8 +5001,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1400,
@@ -5073,21 +5036,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "signature"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "body"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "rewrite-comment"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      2000,
@@ -5123,17 +5081,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "signature"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "body"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      2200
@@ -5168,17 +5122,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "words"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "phrase"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2400,
      1000
@@ -5213,17 +5163,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "words"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "emphasize"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1000
@@ -5295,8 +5241,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      2600,
@@ -5355,8 +5299,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      2000
@@ -5435,8 +5377,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      3000,
@@ -5513,8 +5453,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2000,
      1200,
@@ -5570,8 +5508,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1300,
      1200,
@@ -5644,8 +5580,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      900,
@@ -5730,8 +5664,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      6000
     ],
@@ -5803,8 +5735,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      5600,
      2500
@@ -5902,8 +5832,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      3000,
@@ -5939,21 +5867,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "name"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "annotation"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "exit"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1000,

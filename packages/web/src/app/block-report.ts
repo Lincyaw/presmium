@@ -1,10 +1,31 @@
-import { componentErrors, componentErrorRevision, presmiumService, PLAYBACK_CONTROL, STEP_CLOCK } from '@lincyaw/host'
-import { deckLocale, irBlocks, parentOrigin, PREVIEW_REVISION, toBlockPreviewCommand } from '@lincyaw/kernel'
-import type { IRDocument } from '@lincyaw/kernel'
+import { createStore, componentErrors, componentErrorRevision, presmiumService, PLAYBACK_CONTROL, STEP_CLOCK } from '@lincyaw/host'
+import { PAGE_TRANSITION_MS, deckLocale, irBlocks, parentOrigin, PREVIEW_REVISION, toBlockPreviewCommand, toComponentPreview, withProp } from '@lincyaw/kernel'
+import type { ComponentPreview, IRDocument } from '@lincyaw/kernel'
 import type { Viewer } from '@lincyaw/viewer'
 import { WEB_MESSAGES } from '../domain/index.ts'
 import type { AppConfig } from '../domain/index.ts'
 import { blockPlaybackGate } from './block-playback.ts'
+
+function draftPreview(doc: IRDocument, template: NonNullable<AppConfig['draftComponent']>, draft: ComponentPreview): IRDocument {
+  const source = { file: doc.meta.entry, line: 1 }
+  const props = (parameters: Record<string, unknown>) => {
+    let result = { ...parameters, ...template.node.props }
+    for (const [path, variants] of Object.entries(template.assets)) {
+      const current = path.split('.').reduce<unknown>((value, key) => value && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined, result)
+      const url = current ?? template.node.assets?.[path]
+      if (typeof url === 'string' && Object.hasOwn(variants, url)) result = withProp(result, path, variants[url])
+    }
+    return result
+  }
+  const node = { ...template.node, props: props(draft.parameters) }
+  const stepStates = draft.states.map(state => ({ ...state, parameters: props(state.parameters!) }))
+  const steps = draft.stepIds.length - 1
+  const at = Math.max(0, draft.states.findIndex(state => state.visible))
+  return { ...doc, sections: [{
+    id: draft.sectionId, index: 1, depth: 1, title: draft.title, hints: {}, source, steps, stepIds: draft.stepIds,
+    blocks: [{ id: draft.blockId, role: 'visual', at, span: steps - at, source, node, stepStates }],
+  }] }
+}
 
 /** A read-only widget reports snapshot status, geometry and discrete navigation to its authorised parent. */
 export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer: Viewer): { ready(): Promise<void>, failed(): void } {
@@ -14,6 +35,8 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
   let navigation: string | undefined
   const playback = blockPlaybackGate(config, doc, viewer, origin, () => navigation, accepted => { navigation = accepted; localPosition = true })
   playback.enable()
+  const elapsed = createStore<number | undefined>(PAGE_TRANSITION_MS)
+  const releaseClock = config.draftComponent && presmiumService(STEP_CLOCK)?.drive({ elapsed, exclusive: true, stepLength: () => PAGE_TRANSITION_MS })
   let enabled = false, fatal = false, queued = false, disposed = false
   let lastReport: string | undefined
   let stopPosition: (() => void) | undefined
@@ -31,10 +54,11 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
     const loading = root.querySelector(':is(.pm-client-only, [data-status="loading"]):not([role="tabpanel"][hidden] *)')
     const revision = doc.meta[PREVIEW_REVISION], status = error ? 'failed' : loading ? 'loading' : 'ready'
     const height = Math.ceil(root.querySelector('.pm-block-preview')?.getBoundingClientRect().height ?? root.scrollHeight)
-    const report = JSON.stringify([revision, status, height])
+    const rendered = config.draftComponent ? !!root.querySelector('.pm-block-preview') : undefined
+    const report = JSON.stringify([revision, status, height, rendered])
     if (report === lastReport) return
     lastReport = report
-    window.parent.postMessage({ type: 'presmium:block-preview', blockId: config.block, document: config.document, revision, status, height, ...error ? { message: WEB_MESSAGES[deckLocale(config.lang)].blockPreviewFailed } : {} }, origin)
+    window.parent.postMessage({ type: 'presmium:block-preview', blockId: config.block, document: config.document, revision, status, height, rendered, ...error ? { message: WEB_MESSAGES[deckLocale(config.lang)].blockPreviewFailed } : {} }, origin)
   }
   const changed = () => { if (queued || disposed) return; queued = true; queueMicrotask(() => { queued = false; send() }) }
   const resize = new ResizeObserver(changed)
@@ -52,6 +76,13 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
   }
   const command = (event: MessageEvent) => {
     if (!enabled || disposed || fatal || !origin || event.source !== window.parent || event.origin !== origin) return
+    if (config.draftComponent && event.data?.type === 'presmium:component-preview') {
+      const draft = toComponentPreview(event.data), template = config.draftComponent
+      if (!draft || draft.document !== config.document || draft.revision !== doc.meta[PREVIEW_REVISION]
+        || draft.blockId !== config.block || draft.definitionId !== template.id) return
+      viewer.replace(draftPreview(doc, template, draft))
+      return
+    }
     playback.grant(event.data)
     const value = toBlockPreviewCommand(event.data), revision = doc.meta[PREVIEW_REVISION]
     if (!value || value.type !== 'presmium:block-preview-command' || value.document !== config.document || value.blockId !== config.block || typeof revision !== 'string' || value.revision !== revision) return
@@ -70,6 +101,11 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
     }
     const section = viewer.section(value.sectionId), step = section?.stepIds?.indexOf(value.stepId) ?? -1
     if (!section || step < 0 || ![...irBlocks(section.blocks)].some(block => block.id === config.block)) return
+    if (config.draftComponent && value.action === 'seek' && value.progress !== undefined) {
+      viewer.go({ section: section.id, step, boundary: 'start' })
+      elapsed.set(value.progress * PAGE_TRANSITION_MS)
+      return
+    }
     if (value.action === 'anchor' && value.anchor) {
       // Replay the reader's fragment click inside the isolated scene without navigating the frame.
       const link = document.createElement('a')
@@ -109,7 +145,7 @@ export function blockPreviewReporter(config: AppConfig, doc: IRDocument, viewer:
   window.addEventListener('message', command)
   window.addEventListener('error', onError)
   window.addEventListener('unhandledrejection', failed)
-  window.addEventListener('pagehide', () => { disposed = true; playback.dispose(); resize.disconnect(); mutations.disconnect(); stopErrors(); stopPosition?.(); document.removeEventListener('pointerdown', localIntent, true); document.removeEventListener('keydown', localIntent, true); window.removeEventListener('message', command); window.removeEventListener('error', onError); window.removeEventListener('unhandledrejection', failed) }, { once: true })
+  window.addEventListener('pagehide', () => { disposed = true; releaseClock?.(); playback.dispose(); resize.disconnect(); mutations.disconnect(); stopErrors(); stopPosition?.(); document.removeEventListener('pointerdown', localIntent, true); document.removeEventListener('keydown', localIntent, true); window.removeEventListener('message', command); window.removeEventListener('error', onError); window.removeEventListener('unhandledrejection', failed) }, { once: true })
   return {
     async ready() {
       await new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))

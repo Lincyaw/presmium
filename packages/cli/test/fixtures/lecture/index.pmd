@@ -473,7 +473,7 @@
         {
           "blockId": "逐步演示--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "逐步演示--paragraph-1",
@@ -515,7 +515,7 @@
         {
           "blockId": "逐步演示--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "逐步演示--paragraph-1",
@@ -557,7 +557,7 @@
         {
           "blockId": "逐步演示--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "逐步演示--paragraph-1",
@@ -599,7 +599,7 @@
         {
           "blockId": "逐步演示--fixture-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "逐步演示--paragraph-1",
@@ -716,18 +716,12 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         }
-      ],
-      "data": {
-        "plugin": "fixture.render",
-        "name": "FixtureStepper"
-      }
+      ]
     }
   },
   "production": {

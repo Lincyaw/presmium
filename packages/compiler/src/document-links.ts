@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { blockSubtree, DOCUMENT_ENTRY, validateDocument } from '@lincyaw/kernel'
+import { blockSubtree, componentBinding, DOCUMENT_ENTRY, validateDocument } from '@lincyaw/kernel'
 import type { DocumentId, PresmiumDocument } from '@lincyaw/kernel'
 import { effectiveDocumentIn, workspaceDocuments } from './document-tree.ts'
 
@@ -66,7 +66,7 @@ const EMBED_DEPTH = 4
 
 /**
  * The plugins the document's synced blocks need beyond its own: for each embedded component that a plugin provides
- * (its definition's `data.plugin` or plugin implementation), the plugin's ID, and the source documents' plugins
+ * (from its definition), the plugin's ID, and the source documents' plugins
  * (with their inherited settings) as the packages to look for it in. Synced blocks inside synced blocks count too.
  */
 export function embeddedPlugins(document: PresmiumDocument, links: DocumentLinks): { packages: string[], ids: Set<string> } {
@@ -84,9 +84,8 @@ export function embeddedPlugins(document: PresmiumDocument, links: DocumentLinks
       for (const item of Object.values(subtree)) {
         if (item.type !== 'component') continue
         const definition = source.definitions[item.definitionId]
-        const data = definition?.data ?? {}
-        const id = typeof data.plugin === 'string' ? data.plugin : definition?.implementation.type === 'plugin' ? definition.implementation.plugin : undefined
-        if (id) { ids.add(id); needed = true }
+        const id = definition && componentBinding(source.id, definition)?.plugin
+        if (id && id !== 'deck') { ids.add(id); needed = true }
       }
       if (needed) for (const name of source.metadata.plugins ?? []) if (!packages.includes(name)) packages.push(name)
       visit(subtree, depth + 1)

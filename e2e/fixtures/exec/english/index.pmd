@@ -328,7 +328,7 @@
         {
           "blockId": "js-panel--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -344,7 +344,7 @@
         {
           "blockId": "ts-panel--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -360,7 +360,7 @@
         {
           "blockId": "js-timeout--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -376,7 +376,7 @@
         {
           "blockId": "js-later--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -392,7 +392,7 @@
         {
           "blockId": "js-rejected--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -419,7 +419,7 @@
         {
           "blockId": "local-env--pm-local-env-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -452,14 +452,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "ts-panel--pm-run-panel-1--definition": {
       "id": "ts-panel--pm-run-panel-1--definition",
@@ -475,14 +470,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "js-timeout--pm-run-panel-1--definition": {
       "id": "js-timeout--pm-run-panel-1--definition",
@@ -498,14 +488,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "js-later--pm-run-panel-1--definition": {
       "id": "js-later--pm-run-panel-1--definition",
@@ -521,14 +506,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "js-rejected--pm-run-panel-1--definition": {
       "id": "js-rejected--pm-run-panel-1--definition",
@@ -544,14 +524,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "local-env--pm-local-env-1--definition": {
       "id": "local-env--pm-local-env-1--definition",
@@ -567,13 +542,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.execLocal",
-        "name": "PmLocalEnv",
         "fallback": {
           "type": "root",
           "children": [

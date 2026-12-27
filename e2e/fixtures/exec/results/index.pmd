@@ -110,7 +110,7 @@
         {
           "blockId": "query-results--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -126,7 +126,7 @@
         {
           "blockId": "reset-session--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -149,14 +149,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "reset-session--pm-run-panel-1--definition": {
       "id": "reset-session--pm-run-panel-1--definition",
@@ -172,14 +167,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     }
   },
   "production": {

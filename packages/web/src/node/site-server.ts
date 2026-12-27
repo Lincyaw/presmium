@@ -18,7 +18,7 @@ import { chapterRedirects, searchDocuments, sitePageLayout, translationPages, UP
 import type { AppConfig, DevUpdateEvent, WebPage } from '../domain/index.ts'
 import { BUNDLE_ENTRY, codeFindings, documentBundleCache, documentComponents, findDocumentBundle } from './document-bundle.ts'
 import type { DocumentBundle, DocumentBundleInput } from './document-bundle.ts'
-import { irRevisionOfJson, PublicationCache, publishedCover, publishedDocument } from './publish.ts'
+import { irRevisionOfJson, PublicationCache, publishedCover, publishedComponent, publishedDocument } from './publish.ts'
 import { findRuntimeAsset, REVISION_HEADER, runtimeAssets, searchIndex } from './site-files.ts'
 import { documentBase, documentPage, documentSiteConfig, homeDocument, homeDocuments, isSingle, landingConfig, landingDocument, languageLabel, LIST_PAGE, siteLanguage, siteLanguages, siteNeighbours, siteShellBelow } from './site-model.ts'
 import { publishedSite } from './site-assets.ts'
@@ -577,7 +577,7 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
   }
 
   /** A document's page (or its workbench page), once the app and the document's bundle are there. */
-  const documentPageResponse = async (res: ServerResponse, dir: string, lang: string, rest: string | undefined, form: Form = 'web', block?: string, landing = false) => {
+  const documentPageResponse = async (res: ServerResponse, dir: string, lang: string, rest: string | undefined, form: Form = 'web', block?: string, landing = false, definition?: string) => {
     const { ready, done } = await prepare(dir)
     if (!ready()) await done
     if (!ready() || !current) return void res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' }).end('the viewer app or the document\'s code could not be built; the server\'s log says why')
@@ -585,7 +585,9 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     const shown = lang ? translationOf(dir, lang)?.doc : doc
     if (!shown) return plainPage(res, 'missing')
     if (!await currentDocumentBundle(dir, doc)) return void res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' }).end('the compiled document code is not current')
-    if (block !== undefined && !shown.sections.some(section => [...irBlocks(section.blocks)].some(node => node.id === block))) return void res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('the compiled block does not exist')
+    const template = definition && shown.componentTemplates && Object.hasOwn(shown.componentTemplates, definition) ? shown.componentTemplates[definition] : undefined
+    const placed = block !== undefined && shown.sections.some(section => [...irBlocks(section.blocks)].some(node => node.id === block))
+    if (definition !== undefined ? !template || !block || placed : block !== undefined && !placed) return void res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('the compiled block does not exist')
     const pages = lang ? translationPages(published(dir, shown, lang).doc, webPages(published(dir, doc).doc)) : webPages(published(dir, doc).doc)
     const page = rest === undefined ? undefined : pageAt(pages, rest)
     if (rest !== undefined && !page) return plainPage(res, 'missing')
@@ -594,7 +596,10 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     if (landing) config = landingConfig(config, shown, siteOf(), base, lang)
     if (block !== undefined) {
       config.block = block
-      config.ir += `&presmium-block=${encodeURIComponent(block)}`
+      if (template && definition) {
+        config.draftComponent = publishedComponent(doc, definition, template, options.context(dir, doc), join(options.workDir, 'media', segment(dir)), config.base)
+        config.ir += `&presmium-definition=${encodeURIComponent(definition)}`
+      } else config.ir += `&presmium-block=${encodeURIComponent(block)}`
       delete config.events; delete config.source; delete config.search; delete config.serviceWorker
     }
     html(res, 200, config, page && page.title !== shown.meta.title ? `${page.title} | ${shown.meta.title}` : shown.meta.title)
@@ -611,7 +616,9 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     if (!shown) return void res.writeHead(404).end()
     const block = url.searchParams.get('presmium-block')
     if (block !== null && !shown.sections.some(section => [...irBlocks(section.blocks)].some(node => node.id === block))) return void res.writeHead(404).end()
-    const answer = published(dir, shown, lang, formOf(url), block !== null)
+    const definition = url.searchParams.get('presmium-definition')
+    if (definition !== null && (!shown.componentTemplates || !Object.hasOwn(shown.componentTemplates, definition))) return void res.writeHead(404).end()
+    const answer = published(dir, shown, lang, formOf(url), block !== null || definition !== null)
     const etag = `"${answer.revision}"`
     const headers = { 'ETag': etag, [REVISION_HEADER]: answer.revision, 'Cache-Control': 'no-store' }
     if (req.headers['if-none-match'] === etag) return void res.writeHead(304, headers).end()
@@ -706,7 +713,7 @@ export async function startSiteServer(options: SiteServerOptions): Promise<SiteS
     const doc = await documentOf(dir)
     const own = options.context(dir, doc)
     const [first, ...others] = rest.split('/')
-    if (rest === '' && url.searchParams.get(VIEW_PARAM) === 'workbench') return documentPageResponse(res, dir, '', undefined, formOf(url), url.searchParams.get('presmium-block') ?? undefined)
+    if (rest === '' && url.searchParams.get(VIEW_PARAM) === 'workbench') return documentPageResponse(res, dir, '', undefined, formOf(url), url.searchParams.get('presmium-block') ?? undefined, false, url.searchParams.get('presmium-definition') ?? undefined)
     if (doc.config.renderers.slides !== undefined) {
       const lang = first && others.length > 0 && translationOf(dir, first) ? first : ''
       const path = lang ? others.join('/') : rest

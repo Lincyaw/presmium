@@ -193,7 +193,7 @@
         {
           "blockId": "python-session--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -209,7 +209,7 @@
         {
           "blockId": "queued-python--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -225,7 +225,7 @@
         {
           "blockId": "javascript--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -241,7 +241,7 @@
         {
           "blockId": "typescript--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         }
       ],
       "narrationIds": []
@@ -264,14 +264,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "queued-python--pm-run-panel-1--definition": {
       "id": "queued-python--pm-run-panel-1--definition",
@@ -287,14 +282,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "javascript--pm-run-panel-1--definition": {
       "id": "javascript--pm-run-panel-1--definition",
@@ -310,14 +300,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "typescript--pm-run-panel-1--definition": {
       "id": "typescript--pm-run-panel-1--definition",
@@ -333,14 +318,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     }
   },
   "production": {

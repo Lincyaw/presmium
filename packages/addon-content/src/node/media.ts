@@ -1,16 +1,8 @@
 import { dirname, join, resolve } from 'node:path'
-import { deckLocale, docBlocks, isRecord, NON_FILE_URL } from '@lincyaw/kernel'
+import { deckLocale, docBlocks, NON_FILE_URL } from '@lincyaw/kernel'
 import type { ComponentNode, IRBlock, IRPass, RenderContext } from '@lincyaw/kernel'
-import { captionTracks, CONTENT_ID, videoHtml } from '../domain/index.ts'
+import { captionTracks, CONTENT_ID, mediaAssets, videoHtml } from '../domain/index.ts'
 import type { MediaOptions } from '../domain/index.ts'
-
-/** Resource paths belong to the actual media parameters, including step overrides. */
-function mediaAssets(props: Record<string, unknown>): Record<string, string> {
-  const assets: Record<string, string> = {}
-  for (const key of ['src', 'poster', 'still']) if (typeof props[key] === 'string' && props[key]) assets[key] = props[key]
-  if (isRecord(props.captions)) for (const [lang, value] of Object.entries(props.captions)) if (typeof value === 'string' && value) assets[`captions.${lang}`] = value
-  return assets
-}
 
 export const mediaAssetsPass: IRPass = {
   name: 'presmium.content.media-assets',

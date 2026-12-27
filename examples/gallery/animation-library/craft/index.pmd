@@ -376,7 +376,6 @@
    "type": "component",
    "definitionId": "anime-easing-lanes--easing-lanes-scene--definition",
    "parameters": {
-    "scene": "anime/easing-lanes",
     "alt": "十种缓动函数并排比较：同样的距离、同样的时长，快慢分布不同。"
    }
   },
@@ -417,7 +416,6 @@
    "type": "component",
    "definitionId": "motion-easings--easings-scene--definition",
    "parameters": {
-    "scene": "motion/easings",
     "alt": "九种缓动并排：左边是缓动曲线，右边的点用同样的缓动跑过去再跑回来。"
    }
   },
@@ -458,7 +456,6 @@
    "type": "component",
    "definitionId": "remotion-easing--easing-scene--definition",
    "parameters": {
-    "scene": "remotion/easing",
     "alt": "七行小球用七种缓动函数从左跑到右，每行左边画出缓动曲线。"
    }
   },
@@ -499,7 +496,6 @@
    "type": "component",
    "definitionId": "motion-spring-compare--spring-compare-scene--definition",
    "parameters": {
-    "scene": "motion/spring-compare",
     "alt": "五个弹簧并排：回弹 0、0.25、0.5、0.75，以及用刚度与阻尼定义的弹簧。"
    }
   },
@@ -540,7 +536,6 @@
    "type": "component",
    "definitionId": "remotion-spring-chain--spring-chain-scene--definition",
    "parameters": {
-    "scene": "remotion/spring-chain",
     "alt": "五级流水线的方块依次落下，每一块在前一块停稳的那一帧开始。"
    }
   },
@@ -581,7 +576,6 @@
    "type": "component",
    "definitionId": "remotion-beam-prune--beam-prune-scene--definition",
    "parameters": {
-    "scene": "remotion/beam-prune",
     "alt": "束搜索的五个候选词弹入；束宽为 2，概率低的三个反向弹出，留下的两个靠拢。"
    }
   },
@@ -638,7 +632,6 @@
    "type": "component",
    "definitionId": "anime-ball-keyframes--ball-keyframes-scene--definition",
    "parameters": {
-    "scene": "anime/ball-keyframes",
     "alt": "小球落下弹起，一次比一次低；再演一遍，落地时压扁、弹起时拉长。"
    }
   },
@@ -679,7 +672,6 @@
    "type": "component",
    "definitionId": "remotion-freeze--freeze-scene--definition",
    "parameters": {
-    "scene": "remotion/freeze",
     "alt": "一个抛体沿抛物线飞过；随后画面定格在最高点，画出水平速度的箭头。"
    }
   },
@@ -720,7 +712,6 @@
    "type": "component",
    "definitionId": "remotion-posterize--posterize-scene--definition",
    "parameters": {
-    "scene": "remotion/posterize",
     "alt": "两个小球同时落下弹跳，左边逐帧平滑，右边每五帧才动一次；之后一个时钟的指针每秒跳一格。"
    }
   },
@@ -1538,7 +1529,6 @@
    "type": "component",
    "definitionId": "gsap-utils--utils-scene--definition",
    "parameters": {
-    "scene": "gsap/utils",
     "alt": "十二根柱子从中间向两边长出，按数值着色，再按大小排好。"
    }
   },
@@ -1595,7 +1585,6 @@
    "type": "component",
    "definitionId": "motion-cssvar--cssvar-scene--definition",
    "parameters": {
-    "scene": "motion/cssvar",
     "alt": "数据集的训练与测试划分：分割点移动时，两部分的宽度、分割线和颜色深浅一起变化。"
    }
   },
@@ -1693,7 +1682,7 @@
     {
      "blockId": "anime-easing-lanes--easing-lanes-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "forward"
     },
     {
      "blockId": "anime-easing-lanes--paragraph-1",
@@ -1715,7 +1704,7 @@
     {
      "blockId": "anime-easing-lanes--easing-lanes-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "return"
     },
     {
      "blockId": "anime-easing-lanes--paragraph-1",
@@ -1737,7 +1726,7 @@
     {
      "blockId": "motion-easings--easings-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "forward"
     },
     {
      "blockId": "motion-easings--paragraph-1",
@@ -1759,7 +1748,7 @@
     {
      "blockId": "motion-easings--easings-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "return"
     },
     {
      "blockId": "motion-easings--paragraph-1",
@@ -1781,7 +1770,7 @@
     {
      "blockId": "remotion-easing--easing-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "smooth"
     },
     {
      "blockId": "remotion-easing--paragraph-1",
@@ -1803,7 +1792,7 @@
     {
      "blockId": "remotion-easing--easing-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "bounce"
     },
     {
      "blockId": "remotion-easing--paragraph-1",
@@ -1825,7 +1814,7 @@
     {
      "blockId": "motion-spring-compare--spring-compare-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "forward"
     },
     {
      "blockId": "motion-spring-compare--paragraph-1",
@@ -1847,7 +1836,7 @@
     {
      "blockId": "motion-spring-compare--spring-compare-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "return"
     },
     {
      "blockId": "motion-spring-compare--paragraph-1",
@@ -1869,7 +1858,7 @@
     {
      "blockId": "remotion-spring-chain--spring-chain-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "cascade"
     },
     {
      "blockId": "remotion-spring-chain--paragraph-1",
@@ -1891,7 +1880,7 @@
     {
      "blockId": "remotion-spring-chain--spring-chain-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "duration"
     },
     {
      "blockId": "remotion-spring-chain--paragraph-1",
@@ -1913,7 +1902,7 @@
     {
      "blockId": "remotion-beam-prune--beam-prune-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "candidates"
     },
     {
      "blockId": "remotion-beam-prune--paragraph-1",
@@ -1935,7 +1924,7 @@
     {
      "blockId": "remotion-beam-prune--beam-prune-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "prune"
     },
     {
      "blockId": "remotion-beam-prune--paragraph-1",
@@ -1968,7 +1957,7 @@
     {
      "blockId": "anime-ball-keyframes--ball-keyframes-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "bounce"
     },
     {
      "blockId": "anime-ball-keyframes--paragraph-1",
@@ -1990,7 +1979,7 @@
     {
      "blockId": "anime-ball-keyframes--ball-keyframes-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "squash"
     },
     {
      "blockId": "anime-ball-keyframes--paragraph-1",
@@ -2012,7 +2001,7 @@
     {
      "blockId": "remotion-freeze--freeze-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "flight"
     },
     {
      "blockId": "remotion-freeze--paragraph-1",
@@ -2034,7 +2023,7 @@
     {
      "blockId": "remotion-freeze--freeze-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "apex"
     },
     {
      "blockId": "remotion-freeze--paragraph-1",
@@ -2056,7 +2045,7 @@
     {
      "blockId": "remotion-posterize--posterize-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "bounce"
     },
     {
      "blockId": "remotion-posterize--paragraph-1",
@@ -2078,7 +2067,7 @@
     {
      "blockId": "remotion-posterize--posterize-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "clock"
     },
     {
      "blockId": "remotion-posterize--paragraph-1",
@@ -2234,7 +2223,7 @@
     {
      "blockId": "gsap-utils--utils-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "grow"
     },
     {
      "blockId": "gsap-utils--paragraph-1",
@@ -2260,7 +2249,7 @@
     {
      "blockId": "gsap-utils--utils-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "color"
     },
     {
      "blockId": "gsap-utils--paragraph-1",
@@ -2286,7 +2275,7 @@
     {
      "blockId": "gsap-utils--utils-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "sort"
     },
     {
      "blockId": "gsap-utils--paragraph-1",
@@ -2312,7 +2301,7 @@
     {
      "blockId": "motion-cssvar--cssvar-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "training-70"
     },
     {
      "blockId": "motion-cssvar--paragraph-1",
@@ -2338,7 +2327,7 @@
     {
      "blockId": "motion-cssvar--cssvar-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "training-90"
     },
     {
      "blockId": "motion-cssvar--paragraph-1",
@@ -2582,17 +2571,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "forward"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "return"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1800,
      1800
@@ -2627,17 +2612,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "forward"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "return"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1800,
      1800
@@ -2672,17 +2653,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "smooth"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "bounce"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1600
@@ -2717,17 +2694,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "forward"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "return"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2300,
      2300
@@ -2762,17 +2735,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "cascade"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "duration"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2600,
      800
@@ -2807,17 +2776,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "candidates"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "prune"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1200
@@ -2852,17 +2817,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "bounce"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "squash"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2400,
      2600
@@ -2897,17 +2858,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "flight"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "apex"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1600,
      1000
@@ -2942,17 +2899,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "bounce"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "clock"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      2400,
      3200
@@ -3015,8 +2968,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      3000,
      2000
@@ -3100,8 +3051,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      2000,
@@ -3162,8 +3111,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      700,
      2600
@@ -3198,21 +3145,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "grow"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "color"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "sort"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1000,
@@ -3248,17 +3190,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "training-70"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "training-90"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1100,
      1100

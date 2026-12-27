@@ -168,6 +168,8 @@ export default function SceneView(props: SceneProps) {
   const localState = expanded && !scope.localPreview && local !== undefined ? scope.stateAt(selectedStep) : undefined
   const sceneState = localState ? localState.state : scope.state
   const sceneParameters = localState ? localState.parameters ?? {} : scope.parameters ?? {}
+  // A paused scene may read its inputs only during seek(), even when the cursor did not move.
+  const parametersKey = JSON.stringify(sceneParameters)
   // A scene reads its step's state and parameters live. A build that read one of them is made again when it changes;
   // one that did not keeps its timeline from step to step, since making a scene costs a whole build.
   const inputs = useRef({ state: sceneState, parameters: sceneParameters })
@@ -260,7 +262,7 @@ export default function SceneView(props: SceneProps) {
       work.catch(() => {})
       clock?.wait(work, cursor.slide)
     }
-  }, [shown, clock])
+  }, [shown, clock, sceneState, parametersKey])
   useEffect(() => {
     if (seen) return
     if (eager || typeof IntersectionObserver === 'undefined') {
@@ -435,7 +437,7 @@ export default function SceneView(props: SceneProps) {
   useEffect(() => {
     const read = builtFrom.current
     if (read && changed(read, sceneState, sceneParameters)) rebuildNow.current?.()
-  }, [sceneState, JSON.stringify(sceneParameters)])
+  }, [sceneState, parametersKey])
   const box: CSSProperties = props.height
     ? { height: props.height }
     : { aspectRatio: (props.aspect ?? '16/9').replace('/', ' / ') }

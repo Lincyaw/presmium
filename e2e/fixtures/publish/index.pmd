@@ -4866,7 +4866,7 @@
         {
           "blockId": "core--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-3",
@@ -4879,7 +4879,7 @@
         {
           "blockId": "core--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "core--paragraph-5",
@@ -4904,7 +4904,7 @@
         {
           "blockId": "core--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-10",
@@ -4913,7 +4913,7 @@
         {
           "blockId": "core--demo-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-11",
@@ -4946,7 +4946,7 @@
         {
           "blockId": "core--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-3",
@@ -4959,7 +4959,7 @@
         {
           "blockId": "core--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "core--paragraph-5",
@@ -4984,7 +4984,7 @@
         {
           "blockId": "core--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-10",
@@ -4993,7 +4993,7 @@
         {
           "blockId": "core--demo-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-11",
@@ -5023,7 +5023,7 @@
         {
           "blockId": "core--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-3",
@@ -5036,7 +5036,7 @@
         {
           "blockId": "core--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "core--paragraph-5",
@@ -5061,7 +5061,7 @@
         {
           "blockId": "core--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-10",
@@ -5070,7 +5070,7 @@
         {
           "blockId": "core--demo-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-11",
@@ -5100,7 +5100,7 @@
         {
           "blockId": "core--demo-greeting-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-3",
@@ -5113,7 +5113,7 @@
         {
           "blockId": "core--demo-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "core--paragraph-5",
@@ -5138,7 +5138,7 @@
         {
           "blockId": "core--demo-animated-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-10",
@@ -5147,7 +5147,7 @@
         {
           "blockId": "core--demo-broken-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "core--paragraph-11",
@@ -5181,7 +5181,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -5223,7 +5223,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -5263,7 +5263,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -5305,7 +5305,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -5347,7 +5347,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -5389,7 +5389,7 @@
         {
           "blockId": "core-scope--demo-stepper-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "step-3"
         },
         {
           "blockId": "core-scope--paragraph-4",
@@ -5755,7 +5755,7 @@
         {
           "blockId": "exec-panel--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-panel--paragraph-2",
@@ -5778,7 +5778,7 @@
         {
           "blockId": "exec-params--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-params--paragraph-1",
@@ -5827,7 +5827,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -5849,7 +5849,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "trace-1"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -5869,7 +5869,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "trace-2"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -5889,7 +5889,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-3"
+          "state": "trace-3"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -5909,7 +5909,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-4"
+          "state": "trace-4"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -5929,7 +5929,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-5"
+          "state": "trace-5"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -5949,7 +5949,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-6"
+          "state": "trace-6"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -5969,7 +5969,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-7"
+          "state": "trace-7"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -5989,7 +5989,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-8"
+          "state": "trace-8"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -6009,7 +6009,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-9"
+          "state": "trace-9"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -6029,7 +6029,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-10"
+          "state": "trace-10"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -6049,7 +6049,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-11"
+          "state": "trace-11"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -6069,7 +6069,7 @@
         {
           "blockId": "exec-steps--pm-step-run-1",
           "visible": true,
-          "state": "legacy-12"
+          "state": "trace-12"
         },
         {
           "blockId": "exec-steps--paragraph-1",
@@ -6089,7 +6089,7 @@
         {
           "blockId": "exec-fallback--pm-run-panel-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-fallback--paragraph-1",
@@ -6133,7 +6133,7 @@
         {
           "blockId": "exec-steps-declared--pm-step-run-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "exec-steps-declared--paragraph-1",
@@ -6155,7 +6155,7 @@
         {
           "blockId": "exec-steps-declared--pm-step-run-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "trace-1"
         },
         {
           "blockId": "exec-steps-declared--paragraph-1",
@@ -6175,7 +6175,7 @@
         {
           "blockId": "exec-steps-declared--pm-step-run-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "trace-2"
         },
         {
           "blockId": "exec-steps-declared--paragraph-1",
@@ -6199,7 +6199,7 @@
         {
           "blockId": "exec-local--pm-local-env-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "exec-local--paragraph-2",
@@ -6235,7 +6235,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "start"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -6252,7 +6252,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -6261,7 +6261,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -6291,7 +6291,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "start"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -6308,7 +6308,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -6317,7 +6317,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -6347,7 +6347,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "target"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -6364,7 +6364,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -6373,7 +6373,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -6403,7 +6403,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -6420,7 +6420,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -6429,7 +6429,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -6459,7 +6459,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -6476,7 +6476,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -6485,7 +6485,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -6515,7 +6515,7 @@
         {
           "blockId": "guide--pm-cursor-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "finish"
         },
         {
           "blockId": "guide--paragraph-2",
@@ -6532,7 +6532,7 @@
         {
           "blockId": "guide--pm-spotlight-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-5",
@@ -6541,7 +6541,7 @@
         {
           "blockId": "guide--pm-hint-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "guide--paragraph-6",
@@ -6606,7 +6606,7 @@
         {
           "blockId": "content-mindmap--pm-markmap-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-mindmap--paragraph-1",
@@ -6624,17 +6624,17 @@
         {
           "blockId": "content-media--pm-media-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-media--pm-media-2",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-media--pm-media-3",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "content-media--paragraph-1",
@@ -6693,7 +6693,7 @@
         {
           "blockId": "publish--pm-contrast-toggle-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "publish--paragraph-5",
@@ -6829,7 +6829,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -6874,7 +6874,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": false,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -6919,7 +6919,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "initial"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -6965,7 +6965,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": true,
-          "state": "legacy-1"
+          "state": "step-1"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -7010,7 +7010,7 @@
         {
           "blockId": "scrolly--demo-stepper-1",
           "visible": true,
-          "state": "legacy-2"
+          "state": "step-2"
         },
         {
           "blockId": "scrolly--paragraph-4",
@@ -7218,7 +7218,7 @@
         {
           "blockId": "classroom-quiz--pm-quiz-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "classroom-quiz--paragraph-1",
@@ -7240,7 +7240,7 @@
         {
           "blockId": "classroom-exercise--pm-exercise-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "classroom-exercise--paragraph-1",
@@ -7266,12 +7266,12 @@
         {
           "blockId": "classroom-questions--pm-question-box-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "classroom-questions--pm-pulse-1",
           "visible": true,
-          "state": "legacy-0"
+          "state": "default"
         },
         {
           "blockId": "classroom-questions--paragraph-1",
@@ -7976,14 +7976,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoGreeting"
-      }
+      ]
     },
     "core--demo-stepper-1--definition": {
       "id": "core--demo-stepper-1--definition",
@@ -7999,26 +7994,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     },
     "core--demo-animated-1--definition": {
       "id": "core--demo-animated-1--definition",
@@ -8034,14 +8021,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoAnimated"
-      }
+      ]
     },
     "core--demo-broken-1--definition": {
       "id": "core--demo-broken-1--definition",
@@ -8057,14 +8039,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoBroken"
-      }
+      ]
     },
     "core-scope--demo-stepper-1--definition": {
       "id": "core-scope--demo-stepper-1--definition",
@@ -8080,26 +8057,18 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "step-3"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     },
     "exec-panel--pm-run-panel-1--definition": {
       "id": "exec-panel--pm-run-panel-1--definition",
@@ -8115,14 +8084,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "exec-params--pm-run-panel-1--definition": {
       "id": "exec-params--pm-run-panel-1--definition",
@@ -8138,14 +8102,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "exec-steps--pm-step-run-1--definition": {
       "id": "exec-steps--pm-step-run-1--definition",
@@ -8161,62 +8120,45 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "trace-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "trace-2"
         },
         {
-          "id": "legacy-3",
-          "legacyIndex": 3
+          "id": "trace-3"
         },
         {
-          "id": "legacy-4",
-          "legacyIndex": 4
+          "id": "trace-4"
         },
         {
-          "id": "legacy-5",
-          "legacyIndex": 5
+          "id": "trace-5"
         },
         {
-          "id": "legacy-6",
-          "legacyIndex": 6
+          "id": "trace-6"
         },
         {
-          "id": "legacy-7",
-          "legacyIndex": 7
+          "id": "trace-7"
         },
         {
-          "id": "legacy-8",
-          "legacyIndex": 8
+          "id": "trace-8"
         },
         {
-          "id": "legacy-9",
-          "legacyIndex": 9
+          "id": "trace-9"
         },
         {
-          "id": "legacy-10",
-          "legacyIndex": 10
+          "id": "trace-10"
         },
         {
-          "id": "legacy-11",
-          "legacyIndex": 11
+          "id": "trace-11"
         },
         {
-          "id": "legacy-12",
-          "legacyIndex": 12
+          "id": "trace-12"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmStepRun"
-      }
+      ]
     },
     "exec-fallback--pm-run-panel-1--definition": {
       "id": "exec-fallback--pm-run-panel-1--definition",
@@ -8232,14 +8174,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmRunPanel"
-      }
+      ]
     },
     "exec-steps-declared--pm-step-run-1--definition": {
       "id": "exec-steps-declared--pm-step-run-1--definition",
@@ -8255,22 +8192,15 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "trace-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "trace-2"
         }
-      ],
-      "data": {
-        "plugin": "presmium.exec",
-        "name": "PmStepRun"
-      }
+      ]
     },
     "exec-local--pm-local-env-1--definition": {
       "id": "exec-local--pm-local-env-1--definition",
@@ -8286,13 +8216,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.execLocal",
-        "name": "PmLocalEnv",
         "fallback": {
           "type": "root",
           "children": [
@@ -8319,21 +8246,16 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "start"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "target"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "finish"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmCursor",
         "fallback": {
           "type": "root",
           "children": []
@@ -8355,13 +8277,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmSpotlight",
         "fallback": {
           "type": "root",
           "children": [
@@ -8401,13 +8320,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.guide",
-        "name": "PmHint",
         "fallback": {
           "type": "root",
           "children": [
@@ -8447,13 +8363,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMarkmap",
         "fallback": {
           "type": "root",
           "children": [
@@ -8712,13 +8625,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../../packages/addon-content/media/clip.webm"
         },
@@ -8758,13 +8668,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../../packages/addon-content/media/tone.ogg"
         },
@@ -8804,13 +8711,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.content",
-        "name": "PmMedia",
         "assets": {
           "src": "../../../../packages/addon-content/media/spinner.gif",
           "still": "../../../../packages/addon-content/media/spinner.png"
@@ -8851,14 +8755,9 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
-      ],
-      "data": {
-        "plugin": "presmium.publish",
-        "name": "PmContrastToggle"
-      }
+      ]
     },
     "scrolly--demo-stepper-1--definition": {
       "id": "scrolly--demo-stepper-1--definition",
@@ -8874,22 +8773,15 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "initial"
         },
         {
-          "id": "legacy-1",
-          "legacyIndex": 1
+          "id": "step-1"
         },
         {
-          "id": "legacy-2",
-          "legacyIndex": 2
+          "id": "step-2"
         }
-      ],
-      "data": {
-        "plugin": "fixture.host",
-        "name": "DemoStepper"
-      }
+      ]
     },
     "classroom-quiz--pm-quiz-1--definition": {
       "id": "classroom-quiz--pm-quiz-1--definition",
@@ -8905,13 +8797,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmQuiz",
         "fallback": {
           "type": "root",
           "children": [
@@ -8973,13 +8862,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmExercise",
         "fallback": {
           "type": "root",
           "children": [
@@ -9058,13 +8944,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmQuestionBox",
         "fallback": {
           "type": "root",
           "children": [
@@ -9113,13 +8996,10 @@
       },
       "states": [
         {
-          "id": "legacy-0",
-          "legacyIndex": 0
+          "id": "default"
         }
       ],
       "data": {
-        "plugin": "presmium.classroom",
-        "name": "PmPulse",
         "fallback": {
           "type": "root",
           "children": [

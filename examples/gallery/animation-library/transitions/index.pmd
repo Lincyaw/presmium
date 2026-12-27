@@ -809,7 +809,6 @@
    "type": "component",
    "definitionId": "cam-iris--shot--definition",
    "parameters": {
-    "scene": "cam/iris",
     "alt": "“逐词翻译”的画面上，一个圆从中心打开，露出“注意力”的画面；旧画面随之变灰变暗。"
    }
   },
@@ -1150,7 +1149,6 @@
    "type": "component",
    "definitionId": "cam-slide-wipe--shot--definition",
    "parameters": {
-    "scene": "cam/slide-wipe",
     "alt": "“读入一句话”的画面被一条边从右向左划过，露出“切成词元”的画面。"
    }
   },
@@ -1430,7 +1428,6 @@
    "type": "component",
    "definitionId": "cam-fade-through--shot--definition",
    "parameters": {
-    "scene": "cam/fade-through",
     "alt": "“为什么要分词”的画面淡出到一片纸色，再从中淡入“怎样分词”的画面。"
    }
   },
@@ -1694,7 +1691,6 @@
    "type": "component",
    "definitionId": "cam-grid-wipe--shot--definition",
    "parameters": {
-    "scene": "cam/grid-wipe",
     "alt": "强调色的方格从中心一波波铺满“线性回归”的画面，再从边缘向中心退去，露出“逻辑回归”的画面。"
    }
   },
@@ -1968,7 +1964,6 @@
    "type": "component",
    "definitionId": "cam-flip--shot--definition",
    "parameters": {
-    "scene": "cam/flip",
     "alt": "一张写着“为什么除以 √d？”的卡片先向反方向微转，再翻过来，背面是“防止点积过大”。"
    }
   },
@@ -1977,7 +1972,6 @@
    "type": "component",
    "definitionId": "remotion-series-transition--series-transition-scene--definition",
    "parameters": {
-    "scene": "remotion/series-transition",
     "alt": "三张面板“前向传播”“计算损失”“反向传播”依次从右侧滑入，前一张向左滑出。"
    }
   },
@@ -2034,7 +2028,6 @@
    "type": "component",
    "definitionId": "remotion-wipe--wipe-scene--definition",
    "parameters": {
-    "scene": "remotion/wipe",
     "alt": "“排序前”的柱子被一道竖线从左向右擦成“排序后”的柱子。"
    }
   },
@@ -2075,7 +2068,6 @@
    "type": "component",
    "definitionId": "motion-wipe--wipe-scene--definition",
    "parameters": {
-    "scene": "motion/wipe",
     "alt": "一张带噪声的图像被分割线从左向右擦成去噪后的图像，最后圆形展开说明文字。"
    }
   },
@@ -2367,7 +2359,6 @@
    "type": "component",
    "definitionId": "cam-whip-pan--shot--definition",
    "parameters": {
-    "scene": "cam/whip-pan",
     "alt": "“在讲义里写”的画面向左甩出，在横向模糊中接上“导出成视频”的画面。"
    }
   },
@@ -2667,7 +2658,6 @@
    "type": "component",
    "definitionId": "cam-velocity-cut--shot--definition",
    "parameters": {
-    "scene": "cam/velocity-cut",
     "alt": "“一张猫的照片”的卡片加速飞向左边，在最快的一刻切成“猫 · 0.97”的卡片，从右边减速飞入停下。"
    }
   },
@@ -2941,7 +2931,6 @@
    "type": "component",
    "definitionId": "cam-match-cut--shot--definition",
    "parameters": {
-    "scene": "cam/match-cut",
     "alt": "“提问”的圆加速放大，硬切成同样大小、同样位置的“一只猫”的圆，随后缩小停住，下方升起“置信度 97%”。"
    }
   },
@@ -3123,7 +3112,6 @@
    "type": "component",
    "definitionId": "cam-push-in--shot--definition",
    "parameters": {
-    "scene": "cam/push-in",
     "alt": "“梯度指向上升最快的方向”这句定义在画面中心，镜头缓慢推近，四周渐暗。"
    }
   },
@@ -3400,7 +3388,6 @@
    "type": "component",
    "definitionId": "cam-pull-back--shot--definition",
    "parameters": {
-    "scene": "cam/pull-back",
     "alt": "镜头先紧贴“97.3% 准确率”，然后拉远，露出标题“这是训练集上的成绩”和下方的测试集准确率 61.8%、差距 35.5 个点。"
    }
   },
@@ -3641,7 +3628,6 @@
    "type": "component",
    "definitionId": "cam-dolly-zoom--shot--definition",
    "parameters": {
-    "scene": "cam/dolly-zoom",
     "alt": "“苹果”这张卡片大小不变，背后标着“这句话”“这一段”直到“全部语料”的层层框向前涌来。"
    }
   },
@@ -3843,7 +3829,6 @@
    "type": "component",
    "definitionId": "cam-rack-focus--shot--definition",
    "parameters": {
-    "scene": "cam/rack-focus",
     "alt": "近处的“损失一路下降”卡片清晰，远处的“第 8 轮后回升”模糊；焦点移过去后，远处的卡片清晰，近处的变模糊。"
    }
   },
@@ -4084,7 +4069,6 @@
    "type": "component",
    "definitionId": "cam-zoom-through--shot--definition",
    "parameters": {
-    "scene": "cam/zoom-through",
     "alt": "九张课程卡片中，“注意力”这张被镜头推近，其他卡片向外飞散淡出，最后它充满画面，成为“第 5 讲 · 注意力”。"
    }
   },
@@ -4273,7 +4257,6 @@
    "type": "component",
    "definitionId": "cam-pan-stations--shot--definition",
    "parameters": {
-    "scene": "cam/pan-stations",
     "alt": "镜头沿一条轨道横移，依次停在“数据清洗”“分词”“预训练”“指令微调”“评测”五站。"
    }
   },
@@ -4625,7 +4608,6 @@
    "type": "component",
    "definitionId": "cam-split-compare--shot--definition",
    "parameters": {
-    "scene": "cam/split-compare",
     "alt": "同一组数据的两种画法：一条竖边从左向右扫过，把带噪声的折线换成平滑曲线，停在 62% 处对比，然后扫完全部。"
    }
   },
@@ -4925,7 +4907,6 @@
    "type": "component",
    "definitionId": "carry-film--shot--definition",
    "parameters": {
-    "scene": "carry/one-dot",
     "alt": "一个强调色的点落下，展开成文稿的一页；三下连击依次点亮三个步骤；光圈从步骤 3 的圆点打开出幻灯片；镜头拉远，幻灯片是视频的一帧，节点跳上时间轴成为播放头；播放键长成转动的圆盘，片名 Presmium 落下。"
    }
   },
@@ -5221,7 +5202,7 @@
     {
      "blockId": "remotion-series-transition--series-transition-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "forward"
     },
     {
      "blockId": "remotion-series-transition--paragraph-1",
@@ -5247,7 +5228,7 @@
     {
      "blockId": "remotion-series-transition--series-transition-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "loss"
     },
     {
      "blockId": "remotion-series-transition--paragraph-1",
@@ -5273,7 +5254,7 @@
     {
      "blockId": "remotion-series-transition--series-transition-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "backward"
     },
     {
      "blockId": "remotion-series-transition--paragraph-1",
@@ -5299,7 +5280,7 @@
     {
      "blockId": "remotion-wipe--wipe-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "before"
     },
     {
      "blockId": "remotion-wipe--paragraph-1",
@@ -5321,7 +5302,7 @@
     {
      "blockId": "remotion-wipe--wipe-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "after"
     },
     {
      "blockId": "remotion-wipe--paragraph-1",
@@ -5343,7 +5324,7 @@
     {
      "blockId": "motion-wipe--wipe-scene",
      "visible": true,
-     "state": "legacy-0"
+     "state": "split"
     },
     {
      "blockId": "motion-wipe--paragraph-1",
@@ -5369,7 +5350,7 @@
     {
      "blockId": "motion-wipe--wipe-scene",
      "visible": true,
-     "state": "legacy-1"
+     "state": "denoised"
     },
     {
      "blockId": "motion-wipe--paragraph-1",
@@ -5395,7 +5376,7 @@
     {
      "blockId": "motion-wipe--wipe-scene",
      "visible": true,
-     "state": "legacy-2"
+     "state": "explanation"
     },
     {
      "blockId": "motion-wipe--paragraph-1",
@@ -6286,8 +6267,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      900,
      1100,
@@ -6423,8 +6402,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      800,
      900,
@@ -6564,8 +6541,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      800,
      900,
@@ -6700,8 +6675,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      800,
      1200,
@@ -6819,8 +6792,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1000,
@@ -6856,21 +6827,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "forward"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "loss"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "backward"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1000,
@@ -6906,17 +6872,13 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "before"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "after"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      600,
      1200
@@ -6951,21 +6913,16 @@
    },
    "states": [
     {
-     "id": "legacy-0",
-     "legacyIndex": 0
+     "id": "split"
     },
     {
-     "id": "legacy-1",
-     "legacyIndex": 1
+     "id": "denoised"
     },
     {
-     "id": "legacy-2",
-     "legacyIndex": 2
+     "id": "explanation"
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      1100,
@@ -7092,8 +7049,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      600,
      550,
@@ -7226,8 +7181,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      700,
      1000,
@@ -7344,8 +7297,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      900,
@@ -7434,8 +7385,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      800,
      3200
@@ -7518,8 +7467,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      1850,
@@ -7624,8 +7571,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      600,
      4000,
@@ -7742,8 +7687,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1000,
      700,
@@ -7848,8 +7791,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      2400,
@@ -7945,8 +7886,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1400,
      1400,
@@ -8096,8 +8035,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      700,
      1600,
@@ -8161,8 +8098,6 @@
     }
    ],
    "data": {
-    "plugin": "presmium.motion",
-    "name": "PmScene",
     "durations": [
      1200,
      2200,

@@ -13,9 +13,10 @@ const modules = new Set(readdirSync(join(root, 'kit/templates')))
 // The tutorial owns reusable definitions. Their schema examples are ready-to-edit starting values.
 for (const definition of Object.values(catalog.definitions)) {
   const parameters = definition.parameterSchema.examples?.[0]
-  if (!parameters || !modules.has(parameters.scene + '.ts')) continue
+  const scene = definition.implementation.type === 'file' && /^scenes\/([^/]+)\.ts$/.exec(definition.implementation.path)?.[1]
+  if (!parameters || !scene || !modules.has(scene + '.ts')) continue
   const block = { type: 'component', definitionId: definition.id, parameters }
-  templates.set(parameters.scene, { block, definition })
+  templates.set(scene, { block, definition })
 }
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
