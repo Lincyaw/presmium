@@ -5,6 +5,7 @@ import type { CanonicalSource } from '../ir.ts'
 import type { Member } from './server.ts'
 import type { ProductionBinding, ProductionPlaybackState } from './production.ts'
 import { PRODUCTION_PLAYBACK_RATES } from './production.ts'
+import { DOCUMENT_PARAMETER_MAX_PATH_DEPTH } from './authoring-actions.ts'
 import { DOCUMENT_PAGE_DUPLICATION_SCHEMA } from './authoring.ts'
 
 export const AUTHORING_CLIENT_MAX_REQUEST_CHARS = 4096
@@ -14,15 +15,16 @@ export const AUTHORING_CLIENT_MAX_REQUESTS = 64
 export const AUTHORING_CLIENT_REQUEST_TIMEOUT_MS = 30000
 export const AUTHORING_CLIENT_ACK_MAX_BYTES = 32768
 export const AUTHORING_CLIENT_EVENT_MAX_BYTES = 8 << 10
-export const AUTHORING_CLIENT_ACTIONS = ['pages.stream', 'state.read', 'source.flush', 'preview.prepare', 'view.set', 'native-history.undo', 'native-history.redo', 'recording.start', 'recording.stop', 'recording.cancel', 'recording.discard', 'recording.save', 'recording.listen', 'recording.pause', 'comment-drafts.inspect', 'comment-drafts.read', 'comment-drafts.restore', 'comment-drafts.discard', 'body-drafts.inspect', 'body-drafts.read', 'body-drafts.restore', 'body-drafts.discard', 'body-drafts.retry', 'component-drafts.inspect', 'component-drafts.read', 'component-drafts.restore', 'component-drafts.discard', 'production-drafts.inspect', 'production-drafts.read', 'production-drafts.discard', 'playback.pause', 'position.step', 'playback.play', 'playback.seek', 'playback.rate'] as const
+export const AUTHORING_CLIENT_ACTIONS = ['pages.stream', 'document.read', 'state.read', 'source.flush', 'preview.prepare', 'view.set', 'native-history.undo', 'native-history.redo', 'recording.start', 'recording.stop', 'recording.cancel', 'recording.discard', 'recording.save', 'recording.listen', 'recording.pause', 'comment-drafts.inspect', 'comment-drafts.read', 'comment-drafts.restore', 'comment-drafts.discard', 'body-drafts.inspect', 'body-drafts.read', 'body-drafts.restore', 'body-drafts.discard', 'body-drafts.retry', 'component-drafts.inspect', 'component-drafts.read', 'component-drafts.restore', 'component-drafts.discard', 'production-drafts.inspect', 'production-drafts.read', 'production-drafts.discard', 'playback.pause', 'position.step', 'playback.play', 'playback.seek', 'playback.rate'] as const
 export type AuthoringClientActionType = typeof AUTHORING_CLIENT_ACTIONS[number]
 export type AuthoringClientView = 'document' | 'reading' | 'presentation' | 'production'
 /** Browser-owned actions that may write the saved source of the same document. */
 export const authoringClientActionChangesSource = (type: AuthoringClientActionType): boolean => ['pages.stream', 'source.flush', 'native-history.undo', 'native-history.redo', 'recording.save', 'body-drafts.retry'].includes(type)
-/** Local backup operations retain lease/input checks without requiring a readable current source. */
-export const authoringClientActionUsesLocalDraft = (type: AuthoringClientActionType): boolean => ['body-drafts.inspect', 'body-drafts.read', 'body-drafts.restore', 'body-drafts.discard', 'production-drafts.inspect', 'production-drafts.read', 'comment-drafts.inspect', 'comment-drafts.read'].includes(type)
+/** Local observations and backup operations retain lease/input checks without requiring a readable current source. */
+export const authoringClientActionUsesLocalDraft = (type: AuthoringClientActionType): boolean => ['document.read', 'body-drafts.inspect', 'body-drafts.read', 'body-drafts.restore', 'body-drafts.discard', 'production-drafts.inspect', 'production-drafts.read', 'comment-drafts.inspect', 'comment-drafts.read'].includes(type)
 export const authoringClientActionMutatesDraft = (type: AuthoringClientActionType): boolean => ['production-drafts.discard', 'comment-drafts.restore', 'comment-drafts.discard', 'component-drafts.restore', 'component-drafts.discard', 'body-drafts.restore', 'body-drafts.discard', 'body-drafts.retry'].includes(type)
 export type AuthoringClientAction =
+  | { type: 'document.read', section?: number, sectionId?: string, stepId?: string, blockId?: string, offset?: number }
   | { type: 'pages.stream', streamId: string, offset: number, operations: PageInstruction[], done: boolean }
   | { type: 'state.read' }
   | { type: 'source.flush' }
@@ -111,7 +113,26 @@ export interface ClientProductionDraftMetadata {
   storage: 'tab' | 'memory'
   discardable: boolean
 }
+const documentEntryKinds = ['section', 'step', 'script', 'container', 'embed', 'image', 'text', 'code', 'component', 'parameter'] as const
+export const DOCUMENT_READ_MAX_ENTRIES = 32
+export const DOCUMENT_READ_MAX_TEXT = 480
+export interface ClientDocumentEntry {
+  kind: typeof documentEntryKinds[number]
+  section?: number
+  sectionId?: string
+  stepId?: string
+  blockId?: string
+  definitionId?: string
+  nodeId?: string
+  title?: string
+  text?: string
+  state?: string
+  visible?: boolean
+  path?: string[]
+  parameters?: Record<string, string | number | boolean | null>
+}
 export type AuthoringClientActionResult =
+  | { type: 'document.read', family: 'document', title: string, sectionCount: number, offset: number, entries: ClientDocumentEntry[], nextOffset?: number }
   | { type: 'body-drafts.inspect', family: 'body', coverage: 'stored-and-session' | 'partial', token: string, drafts: ClientBodyDraftMetadata[], next?: { after: string, token: string } }
   | { type: 'body-drafts.read', family: 'body', draft: ClientBodyDraftReference, storage: 'durable' | 'rescue' | 'session', format: 'presmium-document-json-v1', offset: number, endOffset: number, totalUtf16: number, totalUtf8: number, sha256: string, jsonText: string }
   | { type: 'body-drafts.restore' | 'body-drafts.discard' | 'body-drafts.retry', family: 'body', draft: ClientBodyDraftReference,
@@ -188,7 +209,7 @@ export interface AuthoringClientRequestResult extends AuthoringClientConnection 
 }
 export type AuthoringClientEvent =
   | { type: 'connected', connectionId: string }
-  | { type: 'request', request: AuthoringClientRequest, expiresAt: string }
+  | { type: 'request', request: AuthoringClientRequest, expiresAt: string, streamScope?: 'document' }
   | { type: 'cancel', requestId: string, connectionId: string }
 export interface AuthoringClientReport { sequence: number, snapshot: AuthoringClientSnapshot }
 export interface AuthoringClientAcknowledgement extends AuthoringClientReport {
@@ -199,8 +220,8 @@ export interface AuthoringClientAcknowledgement extends AuthoringClientReport {
 }
 export interface AuthoringClients {
   list(document: string, query: { clientId?: string, after?: string }, member: Member): Promise<AuthoringClientList>
-  request(document: string, request: AuthoringClientRequest, member: Member): Promise<AuthoringClientRequestResult>
-  get(document: string, query: { clientId: string, epoch: string, requestId: string }, member: Member): Promise<AuthoringClientRequestResult>
+  request(document: string, request: AuthoringClientRequest, member: Member, streamScope?: 'document'): Promise<AuthoringClientRequestResult>
+  get(document: string, query: { clientId: string, epoch: string, requestId: string }, member: Member, readScope?: 'document'): Promise<AuthoringClientRequestResult>
   cancel?(document: string, query: { clientId: string, epoch: string, requestId: string }, member: Member): Promise<AuthoringClientRequestResult>
 }
 
@@ -236,7 +257,16 @@ const nullableCommentReference: Schema = { oneOf: [draftReference, { type: 'null
 const commentRestore = object({ composerId: id, expectedCurrent: nullableCommentReference })
 const cursor = object({ after: entity, token: digest })
 const productionMetadata = object({ draft: digest, kind: { enum: [...PRODUCTION_DRAFT_KINDS] }, stepId: entity, field: { enum: ['minimumHoldMs', 'trailingPauseMs'] }, assetId: entity, clipId: entity, targetAvailable: bool, requiresReview: bool, storage: { enum: ['tab', 'memory'] }, discardable: bool }, ['draft', 'kind', 'stepId', 'targetAvailable', 'requiresReview', 'storage', 'discardable'])
+const excerpt: Schema = { type: 'string', maxLength: DOCUMENT_READ_MAX_TEXT }
+const documentEntry = object({ kind: { enum: [...documentEntryKinds] }, section: integer, sectionId: entity, stepId: entity,
+  blockId: entity, nodeId: entity, definitionId: entity, title: excerpt, text: excerpt, state: entity, visible: bool,
+  path: { type: 'array', maxItems: DOCUMENT_PARAMETER_MAX_PATH_DEPTH - 1, items: entity },
+  parameters: { type: 'object', maxProperties: 12, propertyNames: entity, additionalProperties: { anyOf: [excerpt, { type: ['number', 'boolean', 'null'] }] } },
+}, ['kind'])
 export const AUTHORING_CLIENT_ACTION_RESULT_SCHEMA: Schema = { oneOf: [
+  object({ type: { const: 'document.read' }, family: { const: 'document' }, title: excerpt, sectionCount: integer, offset: integer,
+    entries: { type: 'array', items: documentEntry, maxItems: DOCUMENT_READ_MAX_ENTRIES }, nextOffset: integer },
+    ['type', 'family', 'title', 'sectionCount', 'offset', 'entries']),
   object({ type: { const: 'body-drafts.inspect' }, family: { const: 'body' }, coverage: { enum: ['stored-and-session', 'partial'] }, token: digest,
     drafts: { type: 'array', maxItems: 10, items: bodyMetadata }, next: cursor }, ['type', 'family', 'coverage', 'token', 'drafts']),
   object({ type: { const: 'body-drafts.read' }, family: { const: 'body' }, draft: bodyDraftReference, storage: { enum: ['durable', 'rescue', 'session'] }, format: { const: 'presmium-document-json-v1' }, offset: integer, endOffset: integer, totalUtf16: integer, totalUtf8: integer, sha256: digest, jsonText: { type: 'string', maxLength: 2048 } }),
@@ -273,9 +303,13 @@ export const AUTHORING_CLIENT_SNAPSHOT_SCHEMA: Schema = object({
 const action = (type: string, properties: Record<string, Schema> = {}): Schema => object({ type: { const: type }, ...properties })
 const pageStream = { streamId: id, offset: integer, operations: PAGE_INSTRUCTIONS, done: bool }
 export const PAGE_STREAM_INPUT_SCHEMA = object(pageStream)
+export const EDITOR_DOCUMENT_QUERY = {
+  section: { ...integer, minimum: 1, description: 'Page number, starting at 1.' }, sectionId: entity, stepId: entity, blockId: entity, offset: integer,
+} satisfies Record<string, Schema>
 export const AUTHORING_CLIENT_ACTION_SCHEMA: Schema = { oneOf: [
+  object({ type: { const: 'document.read' }, ...EDITOR_DOCUMENT_QUERY }, ['type']),
   { ...action('pages.stream', pageStream),
-    description: 'Edit pages in the open document. Begin with page at offset 0 and follow acknowledged nextOffset values for the same streamId. Each batch edits the document and can autosave on interruption or inactivity. Set done:true to save the accumulated changes as one undoable edit.' },
+    description: 'Edit pages in the open document. Start at offset 0 and follow acknowledged nextOffset values for the same streamId. Each batch edits the document and can autosave on interruption or inactivity. Set done:true to save the accumulated changes as one undoable edit.' },
   action('state.read'), action('source.flush'), action('preview.prepare'), action('playback.pause'), action('position.step', { sectionId: entity, stepId: entity }),
   action('view.set', { view: { enum: ['document', 'reading', 'presentation', 'production'] } }),
   ...['native-history.undo', 'native-history.redo', 'recording.start', 'recording.stop', 'recording.cancel', 'recording.save', 'recording.listen', 'recording.pause'].map(type => action(type)),

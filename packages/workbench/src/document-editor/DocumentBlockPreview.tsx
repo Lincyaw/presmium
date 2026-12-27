@@ -85,10 +85,10 @@ export function DocumentBlockPreview({ blockId, fallback, synced = false, deferR
   }, [])
   const [loadedVersion, setLoadedVersion] = useState<string>()
   const [loadedProject, setLoadedProject] = useState(0), [loadedAttempt, setLoadedAttempt] = useState(0)
-  // Until this turn is saved its new block IDs do not exist in the compiled snapshot.
+  // During a turn, the compiled snapshot lacks both new blocks and changes to existing instances.
   const streaming = useWorkbenchState(state => {
     const stream = source?.identity && state.pageStreams?.get(source.identity)
-    return Boolean(sectionId && stream && !stream.done && stream.sectionIds.includes(sectionId))
+    return Boolean(sectionId && stream && !stream.done && (stream.sectionIds.includes(sectionId) || stream.edited.has(sectionId)))
   })
   // Single-frame diagrams do not need a build. Once saved, animated figures use normal document playback.
   const direct = isFigureDefinition(definition) && (streaming || section?.stepOrder.length === 1)

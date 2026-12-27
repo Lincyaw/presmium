@@ -4,6 +4,7 @@ import { ASSET_TITLE_MAX_LENGTH, CAPTION_SCALE_MAX, CAPTION_SCALE_MIN, DOCUMENT_
 const ref = (name: string): Schema => ({ $ref: `#/$defs/${name}` })
 const string: Schema = { type: 'string' }
 const id: Schema = { type: 'string', minLength: 1, maxLength: 200, pattern: '^[^\\u0000-\\u001f]+$', not: { enum: ['__proto__', 'constructor', 'prototype'] } }
+export { id as DOCUMENT_ID_SCHEMA }
 const positive: Schema = { type: 'number', exclusiveMinimum: 0 }
 const nonnegative: Schema = { type: 'number', minimum: 0 }
 const integer: Schema = { type: 'integer', minimum: 0 }

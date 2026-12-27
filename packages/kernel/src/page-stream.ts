@@ -9,8 +9,9 @@ import { resolveBlockStep, stepVisuals } from './steps.ts'
 import { componentSchemas, effectiveComponentParameters, guardParameterMutation, parameterOverrides, patchParameters } from './document-components.ts'
 import { ensureFigureDefinition, isFigureDefinition } from './document-figure.ts'
 import type { FigurePicture } from './document-figure.ts'
-import { DOCUMENT_PAGE_DEFAULT_TIMING, documentIds, documentPageDefaults } from './document-pages.ts'
-import { documentBlockSection } from './document-places.ts'
+import { DOCUMENT_PAGE_DEFAULT_TIMING, documentIds, documentPageDefaults, followFirstPageTitle } from './document-pages.ts'
+import { replaceStepNarrationText } from './document-narrations.ts'
+import { documentBlockSection, documentTextNodes } from './document-places.ts'
 import { validateDocument } from './document.ts'
 import { randomUUID } from './random-uuid.ts'
 
@@ -182,11 +183,8 @@ function changeFrame(document: PresmiumDocument, page: Section, block: Component
   }
 }
 
-function updateComponent(document: PresmiumDocument, sectionIds: ReadonlySet<string>, update: ComponentUpdate) {
+function updateComponent(document: PresmiumDocument, page: Section, update: ComponentUpdate) {
   const { blockId, stepId } = update
-  const sectionId = documentBlockSection(document, blockId)
-  if (!sectionId || !sectionIds.has(sectionId)) throw new Error('stream-block-missing')
-  const page = document.sections[sectionId]!
   const { block, definition } = instance(document, blockId)
   if (stepId !== undefined) return changeFrame(document, page, block, definition, stepId, update)
   const unmatched = update.changes ? new Set(update.changes) : undefined
@@ -209,22 +207,15 @@ function updateComponent(document: PresmiumDocument, sectionIds: ReadonlySet<str
   if (unmatched?.size) throw new Error('component-parameter-path-missing')
 }
 
-function expandInstruction(document: PresmiumDocument, input: PageInstruction): Exclude<PageInstruction, { op: 'figure' | 'node.update' }> {
-  if (input.op === 'figure') {
-    const { id, title, nodes, edges = {} } = input
-    return { op: 'component', id, definitionId: ensureFigureDefinition(document).id, parameters: { name: id, title, nodes, edges } }
-  }
-  if (input.op === 'node.update') {
-    const { blockId, nodeId } = input
-    if (!isFigureDefinition(instance(document, blockId).definition)) throw new Error('stream-figure-missing')
-    return { op: 'component.update', blockId, changes: Object.entries(input.changes).map(([key, value]) =>
-      ({ op: 'set' as const, path: ['nodes', nodeId, key], value })) }
-  }
-  return input
+function nodeUpdate(document: PresmiumDocument, input: Extract<PageInstruction, { op: 'node.update' }>): ComponentUpdate {
+  const { blockId, nodeId } = input
+  if (!isFigureDefinition(instance(document, blockId).definition)) throw new Error('stream-figure-missing')
+  return { op: 'component.update', blockId, changes: Object.entries(input.changes).map(([key, value]) =>
+    ({ op: 'set' as const, path: ['nodes', nodeId, key], value })) }
 }
 
 function addBlock(document: PresmiumDocument, page: Section, step: Step,
-  instruction: Exclude<PageInstruction, { op: 'step' | 'script' | 'node.update' | 'component.update' | 'figure' | 'page' }>) {
+  instruction: Extract<PageInstruction, { op: 'text' | 'math' | 'code' | 'image' | 'component' | 'figure' }>) {
   const { id } = instruction
   const add = (block: DocumentBlock, overrides?: Partial<VisualState>) => {
     document.blocks[id] = block
@@ -243,14 +234,80 @@ function addBlock(document: PresmiumDocument, page: Section, step: Step,
       break
     case 'code': add({ id, type: 'code', language: instruction.language, value: instruction.text }); break
     case 'image': add({ id, type: 'image', assetId: instruction.assetId, alt: instruction.alt }); break
+    case 'figure':
     case 'component': {
-      const { block, state } = instantiate(document, instruction)
+      const { block, state } = instantiate(document, instruction.op === 'figure' ? {
+        op: 'component', id, definitionId: ensureFigureDefinition(document).id,
+        parameters: { name: id, title: instruction.title, nodes: instruction.nodes, edges: instruction.edges ?? {} },
+      } : instruction)
       if (!page.children.length && page.layout.type === 'stack' && paperScene(document.definitions[block.definitionId]!)) {
         page.layout = { ...page.layout, renderers: { ...page.layout.renderers, slides: { layout: 'full' } } }
       }
       add(block, state ? { state } : undefined)
       break
     }
+  }
+}
+
+function updateText(document: PresmiumDocument, { blockId, nodeId, text }: Extract<PageInstruction, { op: 'text.update' }>) {
+  const block = document.blocks[blockId]!
+  if (block.type === 'code' && block.value !== undefined && block.echo !== false && !block.execution && !block.variants && (!nodeId || nodeId === blockId)) {
+    document.blocks[blockId] = { ...block, value: text }
+    return
+  }
+  if (block.type !== 'text') throw new Error('stream-text-unsupported')
+  const content = structuredClone(block.content)
+  if (nodeId === undefined && content.length !== 1) throw new Error('stream-text-ambiguous')
+  const node = nodeId === undefined ? content[0] : [...documentTextNodes(content)].find(node => node.id === nodeId)
+  if (!node) throw new Error('stream-node-missing')
+  if (node.type === 'math' || node.type === 'code') node.value = text
+  else if (node.type === 'paragraph' || node.type === 'heading' || node.type === 'tableCell') {
+    const [run] = node.children
+    if (!run) node.children = [{ type: 'text', text }]
+    else if (run.type === 'text' && node.children.length === 1) run.text = text
+    else throw new Error('stream-text-ambiguous')
+  } else throw new Error('stream-text-unsupported')
+  document.blocks[blockId] = { ...block, content }
+}
+
+function updateScript(document: PresmiumDocument, step: Step, { find, text }: Extract<PageInstruction, { op: 'script.update' }>) {
+  const matched = step.narrationIds.filter(id => document.narrations[id]!.content.some(node => node.type === 'text' && node.text.includes(find)))
+  if (Object.values(document.steps).some(other => other !== step && matched.some(id => other.narrationIds.includes(id)))) throw new Error('stream-script-shared')
+  try {
+    Object.assign(document, replaceStepNarrationText(document, step.id, find, text))
+  } catch (error) {
+    if (error instanceof Error && error.message === 'document-narration-text-ambiguous') throw new Error('stream-script-ambiguous')
+    if (error instanceof Error && error.message === 'document-narration-text-missing') throw new Error('stream-script-missing')
+    throw error
+  }
+}
+
+/** Pin direct inheritors' original visibility, so editing one step never changes the next picture. */
+function updateStep(document: PresmiumDocument, step: Step, { title, hide = [], show = [] }: Extract<PageInstruction, { op: 'step.update' }>) {
+  const next = { ...step, visuals: [...step.visuals] }
+  if (title !== undefined) next.title = title.trim()
+  document.steps[step.id] = next
+  if (!hide.length && !show.length) return
+  const before = stepVisuals(document.steps)(step.id)
+  const visible = new Set(show)
+  const pinned: VisualState[] = []
+  for (const blockId of [...hide, ...show]) {
+    const original = before.get(blockId)
+    if (!original && documentBlockSection(document, blockId) !== step.sectionId) throw new Error('stream-block-missing')
+    const wasVisible = original?.visible ?? false
+    const value = visible.has(blockId)
+    if (value && hide.includes(blockId)) throw new Error('stream-visibility')
+    if (value === wasVisible) continue
+    pinned.push({ blockId, visible: wasVisible })
+    const index = next.visuals.findIndex(visual => visual.blockId === blockId)
+    if (index < 0) next.visuals.push({ blockId, visible: value })
+    else next.visuals[index] = { ...next.visuals[index]!, visible: value }
+  }
+  for (const id of document.sections[step.sectionId]!.stepOrder) {
+    const child = document.steps[id]!
+    if (child.inherits !== step.id) continue
+    const extra = pinned.filter(pin => !child.visuals.some(visual => visual.blockId === pin.blockId))
+    if (extra.length) document.steps[id] = { ...child, visuals: [...child.visuals, ...extra] }
   }
 }
 
@@ -264,15 +321,18 @@ function emptyStarter(doc: PresmiumDocument): boolean {
     && JSON.stringify(doc.production) === JSON.stringify({ defaults: {}, stepOverrides: { 'intro-step': page.timing }, mediaClips: [] })
 }
 
-/** Apply one atomic batch to the latest editor snapshot. The caller owns the stream's page IDs in creation order. */
-export function streamDocumentPages(source: PresmiumDocument, sectionIds: readonly string[], input: unknown, inherited?: DocumentDefaults): { document: PresmiumDocument, sectionIds: string[] } {
+/** A batch updates the native document atomically. Only the trusted caller can grant access outside this stream. */
+export function streamDocumentPages(source: PresmiumDocument, sectionIds: readonly string[], input: unknown,
+  inherited?: DocumentDefaults, scope: 'stream' | 'document' = 'stream') {
   if (!batch.validate(input).valid) throw new Error('stream-instruction')
-  const pages = new Set(sectionIds)
+  const operations = structuredClone(input) as PageInstruction[]
+  if (operations.every(op => op.op === 'page.select')) throw new Error('stream-instruction')
+  const pages = new Set(sectionIds), edited = new Set<string>()
   if (pages.size !== sectionIds.length || sectionIds.some(id => !Object.hasOwn(source.sections, id))) throw new Error('stream-page-missing')
   const document = { ...source, sectionOrder: [...source.sectionOrder], sections: { ...source.sections }, steps: { ...source.steps },
     blocks: { ...source.blocks }, definitions: { ...source.definitions }, narrations: { ...source.narrations },
     production: { ...source.production, stepOverrides: { ...source.production.stepOverrides } } }
-  if (!pages.size && (input as PageInstruction[])[0]?.op === 'page' && emptyStarter(source)) {
+  if (!pages.size && operations.find(op => op.op !== 'document.update')?.op === 'page' && emptyStarter(source)) {
     document.sectionOrder = []
     document.sections = {}
     document.blocks = {}
@@ -280,43 +340,84 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
     document.production.stepOverrides = {}
   }
   const used = documentIds(document)
-  const last = sectionIds.at(-1)
-  let page = last === undefined ? undefined : document.sections[last]
-  if (page) {
-    page = document.sections[page.id] = { ...page, children: [...page.children], stepOrder: [...page.stepOrder] }
-    const step = document.steps[page.stepOrder.at(-1)!]!
-    document.steps[step.id] = { ...step, visuals: [...step.visuals], narrationIds: [...step.narrationIds] }
+  let open = sectionIds.at(-1)
+  let target: { section: string, step?: string } | undefined
+  const pageAt = (id: string | undefined, error = 'stream-page-missing') => {
+    if (!id || !Object.hasOwn(document.sections, id) || scope !== 'document' && !pages.has(id)) throw new Error(error)
+    return document.sections[id]!
   }
-  for (const raw of structuredClone(input) as PageInstruction[]) {
-    const op = expandInstruction(document, raw)
-    if ('id' in op) {
-      if (used.has(op.id) || op.op === 'page' && used.has(`page:${op.id}`)) throw new Error('page-id-collision')
-      used.add(op.id)
+  for (const raw of operations) {
+    if (raw.op === 'document.update') {
+      if (scope !== 'document') throw new Error('stream-document-denied')
+      document.metadata = { ...document.metadata, title: raw.title.trim() }
+      continue
     }
-    if (op.op === 'page') {
-      const first = op.firstStepId ?? randomUUID(), { id, title } = op
+    if (raw.op === 'page.select') {
+      open = pageAt(raw.pageId).id
+      pages.delete(open)
+      pages.add(open)
+      continue
+    }
+    if (raw.op === 'page.update') {
+      const page = pageAt(raw.pageId)
+      document.sections[page.id] = { ...page, title: raw.title.trim() }
+      target = { section: page.id }
+      continue
+    }
+    if (raw.op === 'step.update' || raw.op === 'script.update') {
+      const step = document.steps[raw.stepId]
+      const page = pageAt(step?.sectionId, 'stream-step-missing')
+      if (raw.op === 'step.update') updateStep(document, step!, raw)
+      else updateScript(document, step!, raw)
+      edited.add(page.id)
+      target = { section: page.id, step: raw.stepId }
+      continue
+    }
+    if (raw.op === 'text.update' || raw.op === 'component.update' || raw.op === 'node.update') {
+      const page = pageAt(documentBlockSection(document, raw.blockId), 'stream-block-missing')
+      if (raw.op === 'text.update') updateText(document, raw)
+      else updateComponent(document, page, raw.op === 'node.update' ? nodeUpdate(document, raw) : raw)
+      edited.add(page.id)
+      target = { section: page.id, step: raw.op === 'component.update' ? raw.stepId : undefined }
+      continue
+    }
+    if ('id' in raw) {
+      if (used.has(raw.id) || raw.op === 'page' && used.has(`page:${raw.id}`)) throw new Error('page-id-collision')
+      used.add(raw.id)
+    }
+    if (raw.op === 'page') {
+      const first = raw.firstStepId ?? randomUUID(), { id, title } = raw
       if (used.has(first)) throw new Error('page-id-collision')
       used.add(first)
       pages.add(id)
+      open = id
       document.sectionOrder.push(id)
-      const columns = op.layout === 'columns' ? randomUUID() : undefined
+      const columns = raw.layout === 'columns' ? randomUUID() : undefined
       if (columns) document.blocks[columns] = { id: columns, type: 'container', layout: 'columns', children: [], properties: {} }
-      page = document.sections[id] = { id, title, stepOrder: [first], children: columns ? [columns] : [], layout: { type: op.layout ?? 'stack' } }
+      document.sections[id] = { id, title, stepOrder: [first], children: columns ? [columns] : [], layout: { type: raw.layout ?? 'stack' } }
       const step = document.steps[first] = { id: first, sectionId: id, visuals: columns ? [{ blockId: columns, visible: true }] : [], narrationIds: [] }
       setStepTiming(document, step, inherited)
-    } else if (op.op === 'component.update') {
-      updateComponent(document, pages, op)
-    } else {
-      if (!page) throw new Error('stream-page-missing')
-      const step = document.steps[page.stepOrder.at(-1)!]!
-      if (op.op === 'step') setStepTiming(document, addStep(document, step, op), inherited)
-      else if (op.op === 'script') {
-        const id = randomUUID()
-        document.narrations[id] = { id, content: [{ type: 'text', text: op.text }] }
-        step.narrationIds.push(id)
-      } else addBlock(document, page, step, op)
+      target = { section: id, step: first }
+      continue
     }
+    const current = pageAt(open)
+    const page = document.sections[current.id] = { ...current, children: [...current.children], stepOrder: [...current.stepOrder] }
+    const step = document.steps[page.stepOrder.at(-1)!]!
+    if (raw.op === 'step') setStepTiming(document, addStep(document, step, raw), inherited)
+    else if (raw.op === 'script') {
+      const id = randomUUID()
+      document.narrations[id] = { id, content: [{ type: 'text', text: raw.text }] }
+      document.steps[step.id] = { ...step, narrationIds: [...step.narrationIds, id] }
+    } else {
+      const frame = document.steps[step.id] = { ...step, visuals: [...step.visuals] }
+      addBlock(document, page, frame, raw)
+    }
+    target = { section: page.id, step: page.stepOrder.at(-1) }
+  }
+  if (scope === 'document' && operations.some(op => op.op === 'page.update') && !operations.some(op => op.op === 'document.update')) {
+    document.metadata = { ...document.metadata }
+    followFirstPageTitle(source, document)
   }
   validateStream(document)
-  return { document, sectionIds: [...pages] }
+  return { document, sectionIds: [...pages], edited: [...edited], target }
 }

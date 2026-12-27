@@ -2,6 +2,8 @@ import { errorMessage, isRecord } from '@lincyaw/kernel'
 import { objectTools, isOrdinaryMediaCall, mediaResult, prepareMediaArguments, operationCall, validateArguments, describeObjects, resolveCatalogCall } from '@lincyaw/mcp/client'
 import type { CalledImage, CatalogCall, ListedTool } from '@lincyaw/mcp/client'
 import type { DshAgent, DshAttachments, DshContentBlock, DshContext, DshImageMediaType, DshLlm, DshToolDefinition, DshToolExecution } from './dsh-types.ts'
+import { documentReadOnly, installAuthoringTools, isDocumentAuthor, selectedAuthoringMode, type AuthoringMode } from './authoring-tools.ts'
+import { documentCall, documentDescription, documentTools } from './document-tools.ts'
 import type { DocumentBinding, PreparedBindingCall } from './bindings.ts'
 
 export const name = 'presmium-tools'
@@ -10,15 +12,19 @@ export const inject = ['presmium', 'tools']
 export const PREFIX = 'presmium__'
 export const isCandidateTool = (tool: ListedTool): boolean => tool.workspace === 'candidate'
 
-export async function resolvePresmiumCall(binding: DocumentBinding | undefined, exec: Pick<DshToolExecution, 'name' | 'arguments'>) {
+export async function resolvePresmiumCall(binding: DocumentBinding | undefined, exec: Pick<DshToolExecution, 'name' | 'arguments' | 'agent'>) {
   if (!binding || !exec.name.startsWith(PREFIX)) throw new Error('operation-unavailable')
-  const target = await resolveCatalogCall(binding.registeredTools ?? binding.tools, exec.name.slice(PREFIX.length), exec.arguments)
+  const operation = exec.name.slice(PREFIX.length)
+  if (exec.agent && documentReadOnly(exec.agent, binding) && operation !== 'find' && operation !== 'read') throw new Error('operation-unavailable')
+  const target = exec.agent && isDocumentAuthor(exec.agent, binding)
+    ? await documentCall(binding, operation, exec.arguments)
+    : await resolveCatalogCall(binding.registeredTools ?? binding.tools, operation, exec.arguments)
   if (!target.discovery && JSON.stringify(binding.tools.find(tool => tool.name === target.tool.name)) !== JSON.stringify(target.tool)) throw new Error('operation-definition-changed')
   if (!target.discovery && typeof target.arguments.document === 'string' && target.arguments.document !== binding.document.dir
     && !['get_document_preview', 'get_backlinks'].includes(target.tool.name)) {
     throw new Error(`document-out-of-scope: select ${JSON.stringify(target.arguments.document)} in Studio first. Current document: ${JSON.stringify(binding.document.dir)}`)
   }
-  if (target.tool.name === 'stream_pages') {
+  if (target.tool.name === 'stream_pages' || target.tool.name === 'read_editor_document') {
     const clientId = binding.editor?.clientId
     if (!clientId || (target.arguments.clientId !== undefined && target.arguments.clientId !== clientId)) throw new Error('editor-context-unavailable')
     return { ...target, arguments: { ...target.arguments, clientId } }
@@ -113,8 +119,12 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
       if (exec.agent !== agent) throw new Error('operation-binding-changed')
       const binding = ctx.presmium.bindings.bindingOf(agent)
       if (!binding) throw new Error('operation-binding-changed')
-      const target = await resolvePresmiumCall(binding, { name: PREFIX + tool.name, arguments: args })
-      if (target.discovery) return JSON.stringify(describeObjects(binding.registeredTools ?? binding.tools, target.arguments))
+      const target = await resolvePresmiumCall(binding, { agent, name: PREFIX + tool.name, arguments: args })
+      const author = isDocumentAuthor(agent, binding)
+      if (target.discovery) {
+        const describe = author ? documentDescription : describeObjects
+        return JSON.stringify(describe(binding.registeredTools ?? binding.tools, target.arguments))
+      }
       const ordinaryMedia = isOrdinaryMediaCall(target.tool.name, target.arguments)
       let argumentsToSend = target.arguments
       let fixed: PreparedBindingCall | undefined
@@ -140,12 +150,17 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
         // Keep just the recent IDs across turns. The document and all values stay in the editor.
         const targets = editor.stream?.streamId === receipt.streamId ? editor.stream.targets : []
         for (const op of argumentsToSend.operations) {
-          if (op.op === 'page') targets.push({ page: op.id, step: op.firstStepId })
-          if (op.op === 'step') targets.push({ step: op.id })
-          if (op.op === 'component' || op.op === 'figure') targets.push({ block: op.id,
+          if (op.op === 'document.update') targets.length = 0
+          else if (op.pageId) targets.push({ page: op.pageId })
+          else if (op.blockId) targets.push({ block: op.blockId, node: op.nodeId, step: op.stepId })
+          else if (op.stepId) targets.push({ step: op.stepId })
+          else if (op.op === 'page') targets.push({ page: op.id, step: op.firstStepId })
+          else if (op.op === 'step') targets.push({ step: op.id })
+          else if (op.id) targets.push({ block: op.id,
             nodes: op.nodes && Object.keys(op.nodes).slice(0, 32), edges: op.edges && Object.keys(op.edges).slice(0, 32) })
         }
         editor.stream = { streamId: receipt.streamId, nextOffset: receipt.nextOffset, targets: targets.slice(-12) }
+        if (author) return JSON.stringify({ acknowledged: true, saved: receipt.saved, sourceCurrent: receipt.sourceCurrent })
       }
       if (ordinaryMedia) return JSON.stringify(mediaResult(target.tool.name, result.structured ?? JSON.parse(result.text), target.arguments))
       if (result.images.length > 0) prepared.set(exec.token, [...result.text ? [{ type: 'text' as const, text: result.text }] : [], ...await imageBlocks(ctx, tool.name, result.images, exec)])
@@ -172,7 +187,11 @@ export function apply(ctx: DshContext): void {
   const live = new Set<DshAgent>()
   const idleSince = new Map<DshAgent, number>()
   const selections = new WeakMap<DshAgent, () => void>()
-  const registered = new WeakMap<DshAgent, { binding?: DocumentBinding, tools?: ListedTool[], catalog: ListedTool[], stop?: () => void, dispose: (() => void)[] }>()
+  type ToolSource = Pick<DocumentBinding, 'editor' | 'tools'>
+  const registered = new WeakMap<DshAgent, {
+    binding?: ToolSource, tools?: ListedTool[], catalog: ListedTool[],
+    stop?: () => void, mode: AuthoringMode, restore: () => void, dispose: (() => void)[],
+  }>()
   // A root and all of its subagents share a process. Never evict it for one idle sibling.
   const sweep = async () => {
     const bindings = ctx.presmium.bindings
@@ -193,7 +212,9 @@ export function apply(ctx: DshContext): void {
           const prior = registered.get(member)
           prior?.stop?.()
           // DSH admits tool identities before pre-step. Retain the schema until rebind.
-          if (prior) registered.set(member, { catalog: prior.catalog, tools: prior.tools, dispose: prior.dispose })
+          if (prior?.binding) registered.set(member, {
+            ...prior, stop: undefined, binding: { editor: prior.binding.editor, tools: prior.binding.tools },
+          })
         }
       } catch (error) { ctx.logger?.('presmium')?.warn(errorMessage(error)) }
     }
@@ -207,26 +228,40 @@ export function apply(ctx: DshContext): void {
     }, 15_000).unref()
     return () => { clearInterval(timer); live.clear(); idleSince.clear() }
   })
-  const install = (agent: DshAgent, binding: DocumentBinding | undefined) => {
-    if (!live.has(agent) || ctx.presmium.bindings.bindingOf(agent) !== binding) return
+  const install = (agent: DshAgent, active: DocumentBinding | undefined, binding: ToolSource | undefined = active) => {
+    if (!live.has(agent) || ctx.presmium.bindings.bindingOf(agent) !== active) return
     const previous = registered.get(agent)
-    if (previous && previous.binding === binding && previous.tools === binding?.tools) return
+    const mode = selectedAuthoringMode(agent, binding)
+    const modeChanged = mode !== previous?.mode
+    if (previous && !modeChanged && previous.binding === binding && previous.tools === binding?.tools) return
     previous?.stop?.()
-    const catalog = binding ? objectTools(binding.tools) : []
+    // DSH masks tools inherited from the host and preset. Only the document tools below are local to this agent.
+    if (modeChanged) previous?.restore()
+    const restore = !previous || modeChanged ? installAuthoringTools(agent, mode) : previous.restore
+    const offered = !binding ? [] : mode === 'workspace' ? objectTools(binding.tools) : documentTools(binding.tools)
+    const catalog = mode === 'plan' ? offered.filter(tool => tool.kind === 'read') : offered
     // DSH admits registration identities before pre-step. Renew the candidate and its
     // trusted metadata without replacing those identities while a step is preparing.
     // A changed public schema waits for idle; old metadata refuses changed operations.
-    const replace = !previous || agent.status === 'idle' && JSON.stringify(previous.catalog) !== JSON.stringify(catalog)
+    const replace = !previous || modeChanged || agent.status === 'idle' && JSON.stringify(previous.catalog) !== JSON.stringify(catalog)
     const compatible = replace || JSON.stringify(previous!.catalog) === JSON.stringify(catalog)
     const tools = compatible ? binding?.tools : previous?.tools
     if (replace) for (const dispose of previous?.dispose ?? []) dispose()
-    if (binding) binding.registeredTools = tools ?? []
+    if (active) active.registeredTools = tools ?? []
     registered.set(agent, {
-      binding, tools, catalog: replace ? catalog : previous!.catalog,
-      stop: binding?.toolChanges.watch(() => { if (agent.status === 'idle') install(agent, binding) }),
+      binding, tools, mode, restore, catalog: replace ? catalog : previous!.catalog,
+      stop: active?.toolChanges.watch(() => { if (agent.status === 'idle') install(agent, active) }),
       dispose: replace ? catalog.map(tool => agent.ctx.tools.register(definition(ctx, agent, tool))) : previous!.dispose,
     })
   }
+  // ToolStep.capture precedes agent/pre-step. A plan can be selected or approved during the preceding batch.
+  ctx.on('session/event', (session: { id: string }, event: { type: string }) => {
+    if (event.type !== 'turn/start' && event.type !== 'step/end' && event.type !== 'agent-preset/selected') return
+    const agent = [...live].find(member => member.session.id === session.id)
+    if (!agent) return
+    const active = ctx.presmium.bindings.bindingOf(agent)
+    install(agent, active, active ?? registered.get(agent)?.binding)
+  })
   const sync = async (agent: DshAgent) => {
     const binding = await ctx.presmium.bindings.syncBinding(agent)
     if (binding?.toolChanges.error) await binding.toolChanges.refresh()
@@ -246,6 +281,7 @@ export function apply(ctx: DshContext): void {
     const previous = registered.get(agent)
     registered.delete(agent)
     previous?.stop?.()
+    previous?.restore()
     for (const dispose of previous?.dispose ?? []) dispose()
     const bindings = ctx.presmium.bindings
     await bindings.serializeCandidate(agent, async () => {
@@ -254,7 +290,9 @@ export function apply(ctx: DshContext): void {
     })
   })
   ctx.on('agent/pre-step', async ({ agent }: { agent: DshAgent }, next: () => Promise<unknown>) => {
-    await ctx.presmium.bindings.serializeCandidate(agent, () => ctx.presmium.bindings.refreshCandidate(agent))
+    if (!isDocumentAuthor(agent, ctx.presmium.bindings.bindingOf(agent))) {
+      await ctx.presmium.bindings.serializeCandidate(agent, () => ctx.presmium.bindings.refreshCandidate(agent))
+    }
     await sync(agent)
     return next()
   })

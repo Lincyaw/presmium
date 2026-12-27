@@ -1,4 +1,5 @@
 import { DocumentProduction } from './document-production.ts'
+import { observeDocument } from './document-observation.ts'
 import { DocumentEditing } from './document-editing.ts'
 import { isAgentChanging } from './workbench-state.ts'
 import type { CommentRequestContext, AgentAnswer, AgentDraft, AgentRequest, PlaybackKey, Pointer, PreviewSink, WebView, WorkbenchMode, WorkbenchState, WorkbenchStore } from './workbench-state.ts'
@@ -56,7 +57,7 @@ export interface AuthoringClientControls {
   identity: string
   actions(): readonly AuthoringClientActionType[]
   snapshot?(): Pick<AuthoringClientSnapshot, 'mode' | 'recording'>
-  execute(action: AuthoringClientAction, source: CanonicalSource, signal: AbortSignal, deadline?: number): Promise<void>
+  execute(action: AuthoringClientAction, source: CanonicalSource, signal: AbortSignal, deadline?: number, streamScope?: 'document'): Promise<void>
 }
 const sameSource = (a: CanonicalSource, b: CanonicalSource) => a.documentId === b.documentId && a.version === b.version && a.fingerprint === b.fingerprint
 
@@ -1070,7 +1071,7 @@ export class Workbench {
       ...plan ? { binding: plan.binding } : {}, ...playback ? { playback } : {},
       preview: preparedCurrent ? { status: 'prepared', source: actual, irRevision: prepared.revision, projectRevision: prepared.project }
         : { status: state.isPreparingPresentation ? 'preparing' : state.presentationFailure ? 'unavailable' : 'unprepared' },
-      actions: ['state.read', 'playback.pause', ...safe ? ['source.flush' as const] : [],
+      actions: ['state.read', 'playback.pause', ...source.member?.id && !source.loading && !source.recovering && !source.composing ? ['document.read' as const] : [], ...safe ? ['source.flush' as const] : [],
         ...safe && state.mode === 'editing' && state.editorHistory?.undo ? ['native-history.undo' as const] : [],
         ...safe && state.mode === 'editing' && state.editorHistory?.redo ? ['native-history.redo' as const] : [],
         ...unique,
@@ -1088,12 +1089,17 @@ export class Workbench {
   }
 
   /** Reuses the same source actor, mutual-audio gate and frame acknowledgements as the human controls. */
-  async executeAuthoringClientAction(action: AuthoringClientAction, expected: CanonicalSource, signal: AbortSignal, deadline?: number, fits?: (result: AuthoringClientActionResult) => boolean): Promise<void | AuthoringClientActionResult> {
+  async executeAuthoringClientAction(action: AuthoringClientAction, expected: CanonicalSource, signal: AbortSignal, deadline?: number, fits?: (result: AuthoringClientActionResult) => boolean, streamScope?: 'document'): Promise<void | AuthoringClientActionResult> {
     const scope = this.#documentScope, identity = this.#state.authoring?.identity, document = this.#state.document, interaction = this.#state.documentPositionToken
     const owned = () => { signal.throwIfAborted(); if (scope !== this.#documentScope || identity !== this.#state.authoring?.identity || document !== this.#state.document) throw new Error('client-document-changed') }
     const current = () => { owned(); const state = this.authoringClientSnapshot(0); if (!state || (action.type === 'body-drafts.retry' ? state.source.documentId !== expected.documentId : !sameSource(state.source, expected)) || !state.actions.includes(action.type)) throw new Error('client-action-unavailable'); return state }
-    current()
+    const snapshot = current()
     if (action.type === 'state.read') return
+    if (action.type === 'document.read') {
+      const content = this.#state.authoring?.content
+      if (!content || !fits) throw new Error('client-document-unavailable')
+      return observeDocument(content, action, snapshot.position, fits)
+    }
     if (action.type === 'native-history.undo' || action.type === 'native-history.redo') {
       if (this.editing.nativeHistory(action.type === 'native-history.undo' ? 'undo' : 'redo') !== true) throw new Error('client-native-history-unavailable')
       owned(); return
@@ -1102,7 +1108,7 @@ export class Workbench {
     if (controls.length) {
       if (controls.length !== 1) throw new Error('client-action-ambiguous')
       const control = controls[0]!
-      await control.execute(action, expected, signal, deadline)
+      await control.execute(action, expected, signal, deadline, streamScope)
       owned()
       if (!this.#clientControls.has(control)) throw new Error('client-action-unavailable')
       return

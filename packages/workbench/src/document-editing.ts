@@ -1,4 +1,4 @@
-import { streamDocumentPages, hasRole, pageContents, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
+import { streamDocumentPages, hasRole, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
 import type { AuthoringClientAction, PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
 import { SuggestionMenu } from '@blocknote/core/extensions'
 import { undoDepth, redoDepth } from '@tiptap/pm/history'
@@ -26,6 +26,9 @@ export interface PageStream {
   target?: { section: string, step: string }
   done: boolean
   sectionIds: string[]
+  edited: ReadonlySet<string>
+  scope?: 'document'
+  savedVersion?: string
 }
 
 interface EditingOptions {
@@ -70,7 +73,7 @@ export class DocumentEditing {
   sourceChanged(authoring: DocumentSessionState): void {
     const stream = authoring.identity && this.#store.state.pageStreams?.get(authoring.identity)
     if (stream && !stream.done && !authoring.dirty && !authoring.saving && !authoring.loading && !authoring.error) {
-      this.#setStream({ ...stream, done: true })
+      this.#setStream({ ...stream, done: true, savedVersion: authoring.version })
     }
     const pending = this.#pendingDocumentField
     if (pending && (pending.field.identity !== authoring.identity || authoring.reset > pending.reset
@@ -421,32 +424,38 @@ export class DocumentEditing {
     this.#store.set({ pageStreams, pageStreamRevision: (state.pageStreamRevision ?? 0) + 1, pageEditFailure: undefined })
   }
 
-  async appendPages(action: AppendPages, signal: AbortSignal): Promise<void> {
+  async appendPages(action: AppendPages, signal: AbortSignal, scope?: 'document'): Promise<void> {
     signal.throwIfAborted()
     const state = this.#store.state, source = state.authoring, identity = source?.identity
     if (!identity || !source.content || !this.canStreamPages()) throw new Error('client-action-unavailable')
     const current = state.pageStreams?.get(identity)
-    const previous = current?.streamId === action.streamId ? current : undefined
+    // A caller cannot resume another authority's stream by reusing its ID and offset.
+    const previous = current?.streamId === action.streamId && current.scope === scope ? current : undefined
+    if (previous?.done && !scope && previous.savedVersion !== source.version) throw new Error('stream-source-changed')
     if (this.#session.streamingPages && !previous) throw new Error('stream-already-open')
     if ((previous?.offset ?? 0) !== action.offset) throw new Error('stream-offset')
     // Undo can remove earlier generated pages. Never resurrect them from a cached copy.
     const retained = previous?.sectionIds.filter(id => Object.hasOwn(source.content!.sections, id)) ?? []
-    const { document, sectionIds } = streamDocumentPages(source.content, retained, action.operations, source.inherited)
+    const { document, sectionIds, edited, target: affected } = streamDocumentPages(source.content, retained, action.operations, source.inherited, scope)
+    const previews = new Set(previous && !previous.done ? previous.edited : [])
+    for (const id of edited) previews.add(id)
     // Follow this turn until the reader selects a different page or frame.
     const cursor = state.position, last = previous?.target
     const following = !previous || previous.done || last && cursor?.section === last.section
       && source.content.sections[last.section]?.stepOrder[cursor.step] === last.step
-    const op = action.operations.at(-1)!
-    const update = op.op === 'component.update' || op.op === 'node.update' ? op : undefined
-    const section = update ? sectionIds.find(id => pageContents(document, id).has(update.blockId))! : sectionIds.at(-1)!
-    const order = document.sections[section]!.stepOrder
-    const step = op.op === 'component.update' && op.stepId ? op.stepId
-      : update && cursor?.section === section ? order[cursor.step] ?? order[0]! : order.at(-1)!
-    const target = following ? { section, step } : undefined
+    let target = following ? last : undefined
+    if (following && affected) {
+      const section = affected.section, order = document.sections[section]!.stepOrder
+      const step = affected.step ?? (cursor?.section === section ? order[cursor.step] : undefined) ?? order.at(-1)!
+      target = { section, step }
+    } else if (following && cursor) {
+      const step = document.sections[cursor.section]?.stepOrder[cursor.step]
+      if (step) target = { section: cursor.section, step }
+    }
     this.activateHistory(undefined)
     this.#session.streamPages(document)
-    this.#setStream({ identity, target, streamId: action.streamId, offset: action.offset + action.operations.length, done: false, sectionIds })
-    if (target) this.#options.showStep(section, step)
+    this.#setStream({ identity, target, streamId: action.streamId, offset: action.offset + action.operations.length, done: false, sectionIds, edited: previews, scope })
+    if (affected && target) this.#options.showStep(target.section, target.step)
     if (action.done) await this.#session.flush(signal)
   }
 

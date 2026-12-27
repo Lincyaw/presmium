@@ -3,6 +3,7 @@ import { parameterChangesSchema } from './authoring-actions.ts'
 import type { DocumentParameterChange } from './authoring-actions.ts'
 import type { JsonObject, Layout } from './document.ts'
 import type { FigureNode, FigurePicture } from '../document-figure.ts'
+import { DOCUMENT_ID_SCHEMA as target } from '../document-schema.ts'
 import { FIGURE_EDGES, FIGURE_ID, FIGURE_NODES } from '../document-figure.ts'
 
 export const PAGE_TRANSITION_MS = 440
@@ -10,6 +11,12 @@ export const PAGE_BATCH_LIMIT = 24
 
 /** A page starts its first step. A block appears on the open step. Step targets are stable block IDs. */
 export type PageInstruction =
+  | { op: 'document.update', title: string }
+  | { op: 'page.update', pageId: string, title: string }
+  | { op: 'page.select', pageId: string }
+  | { op: 'step.update', stepId: string, title?: string, hide?: string[], show?: string[] }
+  | { op: 'text.update', blockId: string, nodeId?: string, text: string }
+  | { op: 'script.update', stepId: string, find: string, text: string }
   | { op: 'page', id: string, title: string, firstStepId?: string, layout?: Layout['type'] }
   | { op: 'text' | 'math', id: string, text: string }
   | { op: 'script', text: string }
@@ -27,16 +34,24 @@ const title: Schema = { ...text, maxLength: 200, pattern: '\\S' }
 const id = FIGURE_ID
 const state: Schema = { anyOf: [title, { type: 'null' }], description: 'A declared state name, or null to reset it.' }
 const parameters: Schema = { type: 'object', description: 'Public component parameters. Each supplied top-level field replaces the corresponding value.' }
-const ids: Schema = { type: 'array', items: id, minItems: 1, uniqueItems: true }
+const ids: Schema = { type: 'array', items: target, minItems: 1, uniqueItems: true }
 const patch = { ...FIGURE_NODES.additionalProperties, required: [], minProperties: 1 }
-const byId = (values: Schema): Schema => ({ type: 'object', minProperties: 1, propertyNames: id, additionalProperties: values })
+const byId = (values: Schema, key = target): Schema => ({ type: 'object', minProperties: 1, propertyNames: key, additionalProperties: values })
 const operation = (op: PageInstruction['op'], fields: Record<string, Schema>, required = Object.keys(fields)): Schema =>
   ({ type: 'object', properties: { op: { const: op }, ...fields }, required: ['op', ...required], additionalProperties: false })
 
 export const PAGE_INSTRUCTIONS: Schema = {
   type: 'array', minItems: 1, maxItems: PAGE_BATCH_LIMIT,
-  description: 'Use unique IDs. Each page starts with a step. A step copies the last picture, then applies states and parameters by component block ID. Use component.update only for instances on pages created in this stream.',
+  description: 'Use unique IDs. Each page starts with a step. A step copies the last picture, then applies states and parameters by component block ID. Updates target this stream’s pages. Only the bound assistant can edit earlier pages or rename the document. page.select opens a page at its last step for additions. Targeted updates never move the insertion point.',
   items: { oneOf: [
+    operation('document.update', { title }),
+    operation('page.update', { pageId: target, title }),
+    operation('page.select', { pageId: target }),
+    { ...operation('step.update', { stepId: target, title, hide: ids, show: ids }, ['stepId']), minProperties: 3 },
+    { ...operation('text.update', { blockId: target, nodeId: target, text }, ['blockId', 'text']),
+      description: 'Replace a single text run, formula or non-executable code. Supply nodeId when the block contains multiple nodes.' },
+    { ...operation('script.update', { stepId: target, find: text, text }),
+      description: 'Replace an exact unique phrase in this step’s script, preserving cue and pronunciation nodes.' },
     operation('page', { id, title, firstStepId: { ...id, description: 'Give the first step an ID to target it later with component.update.' }, layout: { enum: ['stack', 'columns', 'canvas', 'scrolly'] } }, ['id', 'title']),
     operation('text', { id, text }), operation('math', { id, text }), operation('script', { text }),
     operation('code', { id, language: title, text }),
@@ -45,11 +60,11 @@ export const PAGE_INSTRUCTIONS: Schema = {
         fromBlockId: { ...title, description: 'Use an existing instance of this definition as a template. Supply only public overrides in parameters.' },
         fromStepId: { ...title, description: 'Take the template parameters and state at this step of its page.' }, parameters, state }, ['id', 'definitionId', 'parameters']),
       if: { required: ['fromStepId'] }, then: { required: ['fromBlockId'] } },
-    { ...operation('component.update', { blockId: id, stepId: { ...id, description: 'Omit to edit the instance across all steps of its page in this stream.' },
+    { ...operation('component.update', { blockId: target, stepId: { ...target, description: 'Omit to edit the instance across all steps of its page.' },
         parameters: { ...parameters, minProperties: 1 }, changes: { ...parameterChangesSchema({}), description: 'Use path changes instead of parameters for nested fields.' }, state }, ['blockId']),
       anyOf: ['parameters', 'changes', 'state'].map(key => ({ required: [key] })), not: { required: ['parameters', 'changes'] } },
     operation('figure', { id, title, nodes: FIGURE_NODES, edges: FIGURE_EDGES }, ['id', 'title', 'nodes']),
-    operation('step', { id, title, hide: ids, show: ids, states: byId(state), parameters: byId(parameters), changes: { ...byId(byId(patch)), description: 'Figure shortcut. Map block IDs to node IDs to changed fields.' } }, ['id', 'title']),
-    operation('node.update', { blockId: id, nodeId: id, changes: patch }),
+    operation('step', { id, title, hide: ids, show: ids, states: byId(state), parameters: byId(parameters), changes: { ...byId(byId(patch, id)), description: 'Figure shortcut. Map block IDs to node IDs to changed fields.' } }, ['id', 'title']),
+    operation('node.update', { blockId: target, nodeId: id, changes: patch }),
   ] },
 }

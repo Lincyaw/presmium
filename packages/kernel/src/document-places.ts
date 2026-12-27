@@ -1,5 +1,15 @@
 import { isDocumentPlaceAnchor, isDocumentTextAnchor } from './contracts/document.ts'
-import type { DocumentThreadAnchor, InlineNode, RichTextNode, PresmiumDocument } from './contracts/document.ts'
+import type { DocumentThreadAnchor, InlineNode, RichTextNode, TableCellNode, PresmiumDocument } from './contracts/document.ts'
+
+/** Editable leaves share the same IDs for live observation and text updates. Opaque extensions have no target. */
+export function* documentTextNodes(nodes: readonly (RichTextNode | TableCellNode)[]): Generator<Extract<RichTextNode | TableCellNode, { type: 'paragraph' | 'heading' | 'math' | 'code' | 'tableCell' }>> {
+  for (const node of nodes) {
+    if (node.type === 'blockquote') yield* documentTextNodes(node.children)
+    else if (node.type === 'list' || node.type === 'table') {
+      for (const row of node.children) yield* documentTextNodes(row.children)
+    } else if (node.type !== 'extension') yield node
+  }
+}
 
 /** The stable places a discussion can point at, in document order. */
 export interface DocumentPlacesVisitor {

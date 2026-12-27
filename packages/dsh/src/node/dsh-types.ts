@@ -73,6 +73,7 @@ export interface DshLlm {
 
 export interface DshTools {
   register(definition: DshToolDefinition): () => void
+  restrict(filter: { allow: string[] }): () => void
   guard(guard: (exec: Readonly<DshToolExecution>) => string | undefined): () => void
 }
 

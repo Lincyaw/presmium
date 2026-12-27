@@ -57,7 +57,7 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
     const action = pending.request.action, snapshot = value.snapshot
     const sourceCurrent = Boolean(snapshot && actual && sameSource(actual, snapshot.source))
     // Background backup cleanup can advance the client revision without changing the saved document.
-    const current = Boolean(sourceCurrent && snapshot && client?.value.connected && client.value.epoch === value.epoch && client.value.connectionId === value.connectionId
+    const current = Boolean((sourceCurrent || action.type === 'document.read') && snapshot && client?.value.connected && client.value.epoch === value.epoch && client.value.connectionId === value.connectionId
       && client.value.snapshot.revision === snapshot.revision && sameSource(client.value.snapshot.source, snapshot.source))
     const pageStream = action.type === 'pages.stream' && value.state === 'done'
       ? { streamId: action.streamId, nextOffset: action.offset + action.operations.length, saved: action.done, ...action.done ? { sourceCurrent } : {} } : undefined
@@ -91,11 +91,12 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
       if (all.length && !answer.clients.length) throw new RequestError(413, 'client-state-too-large')
       return { ...answer, ...answer.clients.length < all.length ? { nextAfter: answer.clients.at(-1)!.clientId } : {} }
     },
-    async request(document, request, member) {
+    async request(document, request, member, streamScope) {
       authorize(document, member); budget(request)
       if (!validateAuthoringClientRequest(request)) throw new RequestError(400, 'client-request-invalid')
+      if (request.action.type === 'document.read' && streamScope !== 'document') throw new RequestError(403, 'client-permission-denied')
       if (requiresReview(request.action.type)) throw new RequestError(409, 'authoring-review-required')
-      const key = requestKey(member.id, document, request), signature = digest(request), known = requests.get(key)
+      const key = requestKey(member.id, document, request), signature = digest({ request, streamScope }), known = requests.get(key)
       if (known) { if (known.signature !== signature) throw new RequestError(409, 'client-request-id-reused'); return readResult(known, authoringClientActionUsesLocalDraft(request.action.type) ? undefined : current(document, member)) }
       const client = clients.get(clientKey(member.id, request.clientId)), state = client?.value
       if (!client || !state?.connected || state.document !== document || state.epoch !== request.epoch) throw new RequestError(409, 'client-unavailable')
@@ -115,14 +116,22 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
       const pending: Pending = { member: member.id, signature, request: structuredClone(request), value, done, resolve }
       pending.timer = setTimeout(() => finish(pending, 'expired', 'client-request-timeout'), AUTHORING_CLIENT_REQUEST_TIMEOUT_MS)
       requests.set(key, pending)
-      client.send?.({ type: 'request', request: pending.request, expiresAt: value.expiresAt })
+      // Never accept editing scope in client-supplied arguments. Only the bound in-process caller can grant it.
+      client.send?.({ type: 'request', request: pending.request, expiresAt: value.expiresAt, streamScope })
       return readResult(pending, authoringClientActionUsesLocalDraft(request.action.type) ? undefined : current(document, member))
     },
-    async get(document, query, member) {
+    async get(document, query, member, readScope) {
       authorize(document, member); budget(query)
       if (!validateAuthoringClientRequestQuery(query)) throw new RequestError(400, 'client-request-query-invalid')
       const pending = requests.get(requestKey(member.id, document, query))
       if (!pending) throw new RequestError(404, 'client-request-not-found')
+      if (pending.request.action.type === 'document.read') {
+        // A generic request reference cannot be used to retrieve another session's live text.
+        if (readScope !== 'document') throw new RequestError(403, 'client-permission-denied')
+        const observation = readResult(pending)
+        if (terminal(pending)) delete pending.value.result
+        return observation
+      }
       let actual: CanonicalSource | undefined
       try { actual = current(document, member) } catch { /* An old receipt stays readable if the current source is invalid. */ }
       return readResult(pending, actual)
@@ -134,6 +143,7 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
       if (!validateAuthoringClientRequestQuery(query)) throw new RequestError(400, 'client-request-query-invalid')
       const pending = requests.get(requestKey(member.id, document, query))
       if (!pending) throw new RequestError(404, 'client-request-not-found')
+      if (pending.request.action.type === 'document.read') throw new RequestError(403, 'client-permission-denied')
       if (!terminal(pending) && !pending.value.cancellationRequested) {
         pending.value.cancellationRequested = true
         clients.get(clientKey(member.id, query.clientId))?.send?.({ type: 'cancel', requestId: query.requestId, connectionId: pending.value.connectionId })
@@ -194,13 +204,15 @@ export function createAuthoringClients(editor: SourceEditor, options: { reviewRe
       const { dirty, saving, conflicted } = ack.snapshot.editing
       if (action.done && (dirty || saving || conflicted)) throw new RequestError(409, 'client-source-not-saved')
     }
-    const family = action.type.startsWith('production-drafts.') ? 'production' : action.type.startsWith('body-drafts.') ? 'body' : action.type.startsWith('comment-drafts.') ? 'comment' : action.type.startsWith('component-drafts.') ? 'component' : undefined
+    const family = action.type === 'document.read' ? 'document' : action.type.startsWith('production-drafts.') ? 'production' : action.type.startsWith('body-drafts.') ? 'body' : action.type.startsWith('comment-drafts.') ? 'comment' : action.type.startsWith('component-drafts.') ? 'component' : undefined
     if (ack.result && (!family || ack.state !== 'done' || ack.result.type !== action.type || ack.result.family !== family)) throw new RequestError(400, 'client-result-invalid')
     if (family && ack.state === 'done') {
       const result = ack.result
       const mutation = authoringClientActionMutatesDraft(action.type)
       if (!result || (mutation ? ack.snapshot.revision <= pending.request.expectedClientState.revision : ack.snapshot.revision !== pending.request.expectedClientState.revision)) throw new RequestError(409, `client-${family}-drafts-changed`)
       if (!authoringClientResultFits({ request: pending.request, connection: client.value, document, snapshot: ack.snapshot }, result)) throw new RequestError(413, `client-${family}-result-too-large`)
+      if (action.type === 'document.read' && (result.type !== action.type || ack.error || !sameSource(ack.snapshot.source, pending.request.source)
+        || result.offset !== (action.offset ?? 0) || result.nextOffset !== undefined && (!result.entries.length || result.nextOffset !== result.offset + result.entries.length))) throw new RequestError(400, 'client-result-invalid')
       if ((action.type === 'body-drafts.read' || action.type === 'production-drafts.read') && (result.type !== action.type || result.draft !== action.draft
         || result.offset !== action.offset || result.endOffset !== result.offset + result.jsonText.length || result.endOffset > result.totalUtf16
         || result.jsonText.length > (action.maxChars ?? 2048))) throw new RequestError(400, 'client-result-invalid')

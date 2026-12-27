@@ -58,7 +58,7 @@ export interface Call {
 
 export interface ToolSpec {
   name: string
-  access?: 'workspace-owner'
+  access?: 'workspace-owner' | 'bound-editor'
   description: string
   properties?: Record<string, unknown>
   required?: string[]
@@ -484,6 +484,7 @@ function hostSupports(host: McpHost, name: string): boolean {
     case 'capture_slides':
     case 'capture_reading':
     case 'capture_overview': return Boolean(host.capture)
+    case 'read_editor_document':
     case 'get_authoring_clients':
     case 'stream_pages':
     case 'editor_action':
@@ -580,6 +581,7 @@ async function offer(host: McpHost, caller: McpCaller): Promise<Offered> {
   const builtIn = TOOLS.filter(tool => offered(tool.kind) && hostSupports(host, tool.name) && !(caller.confirmed && tool.audience === 'external')
     && (!SPLIT_TOOLS.includes(tool) || host.documentTree?.split && (caller.document === undefined || caller.confirmed && host.documentTree.candidate))
     && !(caller.document !== undefined && DOCUMENT_TREE_TOOLS.includes(tool) && tool.kind !== 'read')
+    && (tool.access !== 'bound-editor' || caller.mode === 'author' && caller.confirmed && caller.document !== undefined && canOperate(caller))
     && (tool.access !== 'workspace-owner' || caller.document === undefined && !caller.confirmed && hasRole(caller.member, 'owner')))
   const plugins: AgentTool[] = []
   const names = new Set(TOOLS.map(tool => tool.name))
@@ -651,7 +653,7 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
     const lang = spec && SKILL_TOOLS.includes(spec) ? undefined : async () => { const dir = await own.document(); return (await host.documents()).find(doc => doc.dir === dir)?.lang }
     return toolResult(() => operation(async () => {
       const document = activity ? await own.document().catch(() => undefined) : undefined
-      const source = activity && document !== undefined && activityNeedsDocument(args) ? await host.authoring?.read(document, caller.member).catch(() => undefined) : undefined
+      const source = activity && document !== undefined && tool.name !== 'read_editor_document' && activityNeedsDocument(args) ? await host.authoring?.read(document, caller.member).catch(() => undefined) : undefined
       const finish = activity?.begin({ operation: activityOperation(tool.name, tool.kind === 'read'), document, targets: activityTargets(args, source?.content) }, caller.member)
       try {
         const result = await (spec ? spec.run(own) : pluginTool(own, tool as AgentTool))

@@ -170,9 +170,9 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
         return actions
       },
       snapshot: () => ({ mode: controls.current.workspace }),
-      execute: async (action, _source, signal, deadline) => {
+      execute: async (action, _source, signal, deadline, streamScope) => {
         if (action.type === 'pages.stream' && controls.current.workspace === 'document' && !controls.current.changingView) {
-          return workbench.editing.appendPages(action, signal)
+          return workbench.editing.appendPages(action, signal, streamScope)
         }
         if (action.type !== 'view.set') throw new Error('client-action-unavailable')
         if (preparing.current || controls.current.changingView) throw new Error('client-action-unavailable')
