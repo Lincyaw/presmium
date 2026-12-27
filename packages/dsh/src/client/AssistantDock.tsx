@@ -4,7 +4,7 @@ import { DraftSummary, MaterialAudience, scriptPage, useScriptCheck, useVisibleS
 import { ChatContext } from './ChatContext.tsx'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import { AgentActivityBar, AgentProgress, PmAgentActivity, PmInput, PmButton, PmIcon, PmIconButton, selectedDocument, useWorkbenchState } from '@lincyaw/workbench'
+import { AgentActivityBar, AgentProgress, PmAgentActivity, PmInput, PmButton, PmIcon, PmIconButton, PmMenu, selectedDocument, useWorkbenchState } from '@lincyaw/workbench'
 import { mainViewAgentSession, postDocumentContext } from './document-context.ts'
 import { useClientMessages } from './messages.ts'
 import type { RootLayoutOptions } from './studio-layout.tsx'
@@ -15,6 +15,7 @@ type Props = Pick<RootLayoutOptions, 'workbench' | 'services' | 'latest' | 'newC
   setup: RootLayoutOptions['assistant']
   actions: LayoutActions
   title?: string
+  drafting: boolean
   narrow: boolean
   visible: boolean
   history: boolean
@@ -32,7 +33,7 @@ function renamingTime(timestamp: number | undefined, locale: string) {
 }
 
 /** The native views stay mounted for attachments, approvals, drafts and older turns. */
-export function AssistantDock({ reviewHost, workbench, services: source, session, latest, setup, actions, newChat, title, narrow, visible, history, conversation, sidebar }: Props) {
+export function AssistantDock({ reviewHost, workbench, services: source, session, latest, setup, actions, newChat, title, drafting, narrow, visible, history, conversation, sidebar }: Props) {
   const services = useSyncExternalStore(source.subscribe, source.getSnapshot)
   const t = useClientMessages(workbench)
   const locale = useWorkbenchState(state => state.locale)
@@ -202,7 +203,7 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
       const document = selectedDocument(workbench.state)
       script.reset()
       if (writing) workbench.dismissMaterialWriting()
-      const page = scriptPage(workbench.state, text, t)
+      const page = drafting ? undefined : scriptPage(workbench.state, text, t)
       const prompt = page ? [text, await script.prepare(page)].join('\n') : text
       if (!current() || document !== selectedDocument(workbench.state)) return
       if (!binding || !(await postDocumentContext(id, document)).ok) throw new Error()
@@ -236,6 +237,9 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
   const supplement = writing && !writing.audience && writing.stage !== 'accepted' && !reviewing &&
     (preparing || (!failed && turn !== 'cancelled' && !missing))
   const card = tasks || (view === 'reply' && (ready || progress || supplement || connecting || running || failed || missing || outcome || (sameDocument && turn === 'cancelled')))
+  const preview = drafting && !history && view === 'reply' && !progress && !ready && !supplement && !failed && !error && !missing
+    && !connecting && !reviewing && outcome?.outcome !== 'cancelled'
+  const placeholder = progress ? t.processing : preview && running ? t.generating : drafting ? t.refine : writing || hasMessages ? t.followUp : title ? t.describe : t.ask
   return <aside className="pmw-dock" aria-label={t.conversation} hidden={!visible} onKeyDown={event => {
     if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
       event.stopPropagation()
@@ -289,7 +293,8 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
       update([draft.trimEnd(), text, ''].filter((value, index) => value || index === 2).join('\n'))
       show('reply')
     }} />}
-    {!history && card && (!reviewing || running || tasks || failed) && <section className="pm-ui-float pmw-dock__card" aria-live="polite">
+    {preview && !running && reply && <div className="pmw-dock__summary" aria-live="polite">{reply}</div>}
+    {!history && !preview && card && (!reviewing || running || tasks || failed) && <section className="pm-ui-float pmw-dock__card" aria-live="polite">
       <div className="pmw-dock__line">
         {ready && !tasks ? <span>{t.draftReview}</span> : progress && !tasks
           ? <span>{(materialBusy ? t.materialProgress : t.scriptProgress)[stage]}</span>
@@ -333,22 +338,23 @@ export function AssistantDock({ reviewHost, workbench, services: source, session
     </section>}
     <div className="pmw-dock__review" hidden={history || full || model || context || tasks} ref={reviewHost} />
     <div className="pm-ui-composer" hidden={full}>
-      <PmIconButton small icon="sparkle" label={t.modelConnection} aria-expanded={model && !history} onClick={() => select(model && !history ? 'reply' : 'model')} />
-      {running && view === 'quiet' && !history
-        ? <button type="button" className="pm-ui-context" aria-label={t.expandProgress} onClick={() => { setCollapsed(false); select('reply') }}>
-          <PmAgentActivity state="running" label={t.generating} />
-        </button>
-        : title && <button type="button" className="pm-ui-context" title={t.attachContext} aria-label={t.attachContext + ' · ' + title} aria-expanded={context && !history} onClick={() => select(context ? 'reply' : 'context')}><PmIcon name="document" /><span>{writing ? t.contextFiles : checking && narrow ? t.thisPage : title}</span></button>}
-      <textarea ref={input} rows={1} value={pending && script.check ? '' : draft} readOnly={pending} aria-label={t.ask} placeholder={progress ? t.processing : writing || hasMessages ? t.followUp : t.ask}
+      <PmMenu icon="sparkle" label={t.options} placement="above-start" items={[
+        { id: 'full', icon: 'comment', label: t.fullChat },
+        { id: 'history', icon: 'navigation', label: t.conversationHistory },
+        { id: 'tasks', icon: 'tasks', label: t.tasks },
+        { id: 'context', icon: 'document', label: t.attachContext, disabled: !title },
+        { id: 'model', icon: 'sliders', label: t.modelConnection },
+      ]} onSelect={key => {
+        if (key === 'history') { setArchiveError(false); actions.toggleConversations() }
+        else if (key === 'full' || key === 'tasks' || key === 'context' || key === 'model') select(view === key && !history ? 'reply' : key)
+      }} />
+      {running && view === 'quiet' && !history && <button type="button" className="pm-ui-context" aria-label={t.expandProgress} onClick={() => { setCollapsed(false); select('reply') }}>
+        <PmAgentActivity state="running" label={t.generating} />
+      </button>}
+      <textarea ref={input} rows={1} value={pending && script.check ? '' : draft} readOnly={pending} aria-label={t.ask} placeholder={placeholder}
         onChange={event => update(event.target.value)} onKeyDown={event => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !running) { event.preventDefault(); void send() }
         }} />
-      {narrow && <PmIconButton small icon="comment" label={t.fullChat} title={t.chatTools} onClick={() => select('full')} />}
-      <div className="pm-ui-composer__modes">
-        <PmIconButton small icon="comment" label={t.fullChat} title={t.chatTools} aria-pressed={!tasks && !history} onClick={() => select(tasks || history ? 'reply' : 'full')} />
-        <PmIconButton small icon="tasks" label={t.tasks} aria-pressed={tasks && !history} onClick={() => select(tasks ? 'reply' : 'tasks')} />
-      </div>
-      <PmIconButton small icon="navigation" label={t.conversationHistory} aria-pressed={history} onClick={() => { setArchiveError(false); actions.toggleConversations() }} />
       <PmIconButton small className="pm-ui-icon-button--send" icon={running ? 'stop' : 'send'} label={running ? t.stop : t.send} loading={pending} disabled={(preparing && !running) || !!confirm || renaming !== undefined || (connecting && !missing)}
         onClick={() => { if (running || draft.trim() || missing) void send(); else input.current?.focus() }} />
     </div>

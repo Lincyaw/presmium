@@ -3,9 +3,9 @@ import { join, resolve } from 'node:path'
 import { errorMessage } from '@lincyaw/kernel'
 import type { CatalogCall } from '@lincyaw/mcp/client'
 import { isInside } from '@lincyaw/kernel/node'
-import { describeOperation, takePagePreviewApproval } from '@lincyaw/mcp/client'
+import { describeOperation } from '@lincyaw/mcp/client'
 import type { DshContext, DshPreDecision, DshToolExecution } from './dsh-types.ts'
-import { PREFIX, pagePreviewScope, preparePresmiumCall, resolvePresmiumCall } from './tools.ts'
+import { PREFIX, preparePresmiumCall, resolvePresmiumCall } from './tools.ts'
 
 export const name = 'presmium-policy'
 export const inject = ['presmium', 'tools']
@@ -44,8 +44,9 @@ export function apply(ctx: DshContext): void {
       if (tool.kind === 'read') return next()
       try { await preparePresmiumCall(binding, exec, resolved) } catch (error) { return { kind: 'deny', reason: `Presmium: ${errorMessage(error)}` } }
       if (tool.approval === 'allow') return { kind: 'allow' }
-      if (tool.name === 'stream_pages' && tool.approval === 'ask'
-        && takePagePreviewApproval(binding, pagePreviewScope(resolved), resolved.arguments.offset)) return { kind: 'allow' }
+      // Only the local draft in the bound editor. Saving pages is a separate author action.
+      if (tool.name === 'stream_pages' && tool.workspace === 'author' && tool.approval === 'ask'
+        && binding.editorClientId && resolved.arguments.clientId === binding.editorClientId) return { kind: 'allow' }
       const lang = binding.document.lang
       const title = describeOperation(tool.name, resolved.arguments, lang)
       return { kind: 'ask', reason: `presmium:${tool.kind} ${tool.name}`, displayReason: displayText(`Presmium · ${title}`, lang) }

@@ -1,5 +1,5 @@
 /** An approved live preview can continue only at the offset just acknowledged by that editor.
- * The owner is the Studio session binding or the local workspace's editor service. */
+ * The owner is the local workspace's editor service. */
 const nextBatch = new WeakMap<object, { scope: string, offset: number, expiresAt: number }>()
 const IDLE_MS = 120_000
 

@@ -1,5 +1,5 @@
 import { errorMessage, isRecord } from '@lincyaw/kernel'
-import { continuePagePreview, objectTools, isOrdinaryMediaCall, mediaResult, prepareMediaArguments, operationCall, validateArguments, describeObjects, resolveCatalogCall } from '@lincyaw/mcp/client'
+import { objectTools, isOrdinaryMediaCall, mediaResult, prepareMediaArguments, operationCall, validateArguments, describeObjects, resolveCatalogCall } from '@lincyaw/mcp/client'
 import type { CalledImage, CatalogCall, ListedTool } from '@lincyaw/mcp/client'
 import type { DshAgent, DshAttachments, DshContentBlock, DshContext, DshImageMediaType, DshLlm, DshToolDefinition, DshToolExecution } from './dsh-types.ts'
 import type { DocumentBinding, PreparedBindingCall } from './bindings.ts'
@@ -26,10 +26,6 @@ export async function resolvePresmiumCall(binding: DocumentBinding | undefined, 
   return target
 }
 
-export function pagePreviewScope(target: CatalogCall): string {
-  return JSON.stringify([target.arguments.clientId, target.arguments.streamId])
-}
-
 function needsPreparation(target: CatalogCall): boolean {
   return target.tool.name === 'stream_pages' || target.tool.name === 'clone_voice' || isOrdinaryMediaCall(target.tool.name, target.arguments)
 }
@@ -50,7 +46,7 @@ export async function preparePresmiumCall(binding: DocumentBinding, exec: DshToo
   }
   if (preparedCalls.size >= 64) throw new Error('operation-preparation-busy')
   if (target.tool.name === 'stream_pages') {
-    // Pin the editor selected at approval even if the same document is open in two windows.
+    // Pin the editor selected during preflight even if the same document is open in two windows.
     preparedCalls.set(exec.token, { signature, arguments: target.arguments })
     return
   }
@@ -137,9 +133,6 @@ function definition(ctx: DshContext, agent: DshAgent, tool: ListedTool): DshTool
       try { result = target.tool.name === 'clone_voice' ? await fixed!.native!.call(exec.signal) : await (isCandidateTool(target.tool) ? binding.client : binding.authorClient).call(call.name, call.args, exec.signal) }
       finally { await fixed?.native?.close() }
       if (result.isError) throw new Error(result.text)
-      if (target.tool.name === 'stream_pages' && target.tool.approval === 'ask') {
-        continuePagePreview(binding, pagePreviewScope(target), target.arguments.done, result.structured)
-      }
       if (ordinaryMedia) return JSON.stringify(mediaResult(target.tool.name, result.structured ?? JSON.parse(result.text), target.arguments))
       if (result.images.length > 0) prepared.set(exec.token, [...result.text ? [{ type: 'text' as const, text: result.text }] : [], ...await imageBlocks(ctx, tool.name, result.images, exec)])
       return result.text

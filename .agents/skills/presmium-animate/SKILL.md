@@ -5,9 +5,9 @@ description: "Choose, storyboard, implement and review Presmium motion in index.
 
 # Teaching with animation
 
-Read the latest brief, the document's `index.pmd` and the relevant project code first.
+When revising saved content, read the latest brief, the document's `index.pmd` and relevant project code first.
 
-For a new animation in Studio, [stream a page draft](../presmium-author/references/assistance.md#live-page-drafts) using `run document/stream`. Show the first composition promptly with `page` and `component`. Use an existing definition or `presmium.figure` for editable nodes. Append `step` instructions to move the same objects and `page` instructions for the rest of a talk. Use `fromBlockId` with the matching definition to reuse an existing instance and override only its public parameters. The author reviews and inserts the draft.
+For a new animation in Studio, [stream a page draft](../presmium-author/references/assistance.md#live-page-drafts) using `run document/stream`. For self-contained previews call stream first, skipping file and window inspection, shell commands and further skill discovery. Show the first composition promptly with `page` and `component`. Use an existing definition or `presmium.figure` for editable nodes. Append `step` instructions to move the same objects and `page` instructions for the rest of a talk. Use `fromBlockId` with the matching definition to reuse an existing instance and override only its public parameters. Revise the preview in place on follow-ups. The author saves it from the preview.
 
 **For presenter-controlled slides use [Click-driven slides](references/clicks.md).** One click performs one reversible action on one clock, normally 440 ms and at most 500 ms. No staggering, delays or automatic follow-up. Hold until the next click. Keep content and movement in the upper 88%, with live captions in the bottom 10%. Preserve the object's identity. A change in focus can carry the whole step. Retire explanations as their purpose ends. Vary both layout and animation pattern between neighboring pages. These rules take priority over film pacing, storyboard timings and multi-agent examples below.
 

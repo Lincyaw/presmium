@@ -15,7 +15,7 @@ interface StudioSlots {
   sessionTitle?: string
   more: { id: string, label: string }[]
   panel: ReactNode
-  dock(props: { narrow: boolean, title?: string, sidebar: ReactNode, conversation: ReactNode, visible: boolean, reviewHost(node: HTMLDivElement | null): void }): ReactNode
+  dock(props: { drafting: boolean, narrow: boolean, title?: string, sidebar: ReactNode, conversation: ReactNode, visible: boolean, reviewHost(node: HTMLDivElement | null): void }): ReactNode
   renderSlot(name: string, props?: Record<string, unknown>, options?: Record<string, unknown>): ReactNode
 }
 
@@ -110,6 +110,7 @@ export function RootLayout({ info, actions, workbench, openSettings, openSection
   const rightbarTrack = useRef<HTMLDivElement>(null)
   const [helpOpen, setHelpOpen] = useState(false)
   const [commandHost, setCommandHost] = useState<HTMLDivElement | null>(null)
+  const [draftMode, setDraftMode] = useState(false)
   const [focusMode, setFocusMode] = useState(false)
   const [reviewHost, setReviewHost] = useState<HTMLDivElement | null>(null)
   const [actionDialog, setActionDialog] = useState<DocumentAction>()
@@ -120,7 +121,8 @@ export function RootLayout({ info, actions, workbench, openSettings, openSection
   const { narrow, collapsed } = geometry
   const sidePanelRef = usePanelRef()
   const focused = focusMode && document_ !== undefined
-  const sideShown = !focused && !narrow && (collapsed ? info.isSideExpanded : info.isSideOpen)
+  const drafting = draftMode && document_ !== undefined
+  const sideShown = !focused && !drafting && !narrow && (collapsed ? info.isSideExpanded : info.isSideOpen)
   useLayoutEffect(() => {
     if (sideShown) sidePanelRef.current?.expand()
     else sidePanelRef.current?.collapse()
@@ -187,7 +189,7 @@ export function RootLayout({ info, actions, workbench, openSettings, openSection
   const dockVisible = !focused && (narrow ? pane === 'conversation' : info.isConversationOpen)
   const centre = <>
     {retainedDocument.current && <div className="pmw-frame__document" hidden={!documentShown}>
-      <DocumentView active={documentShown} onFocusMode={setFocusMode} reviewHost={documentShown && dockVisible ? reviewHost : null} actionHost={documentShown ? commandHost : null} framed />
+      <DocumentView active={documentShown} onFocusMode={setFocusMode} onDraftMode={setDraftMode} reviewHost={documentShown && dockVisible ? reviewHost : null} actionHost={documentShown ? commandHost : null} framed />
     </div>}
     {(document_ === undefined || (narrow && pane === 'documents')) && <HomePanel actionHost={narrow ? null : commandHost} />}
   </>
@@ -196,6 +198,7 @@ export function RootLayout({ info, actions, workbench, openSettings, openSection
     <div
       ref={frame}
       className="pmw-frame pm-ui"
+      data-drafting={drafting || undefined}
       data-narrow={narrow || undefined}
       data-collapsed={collapsed || undefined}
       data-pane={narrow ? pane : undefined}
@@ -229,9 +232,9 @@ export function RootLayout({ info, actions, workbench, openSettings, openSection
         {sideShown && <Separator className="pmw-frame__handle" data-side="side" aria-label={t.resize} />}
         <Panel id="centre" minSize={narrow ? 0 : centreMinWidth()} className="pmw-frame__centre-panel">
           <div className="pmw-frame__column">
-            {!focused && <AppBar commandHost={setCommandHost} workbench={workbench} info={info} actions={actions} more={studio?.more ?? []} pane={pane} narrow={narrow} openSettings={openSettings} openSection={openSection} openAssistant={openAssistant} openHelp={() => setHelpOpen(true)} openDrawer={() => setDrawerOpen(true)} />}
+            {!focused && <AppBar drafting={drafting} commandHost={setCommandHost} workbench={workbench} info={info} actions={actions} more={studio?.more ?? []} pane={pane} narrow={narrow} openSettings={openSettings} openSection={openSection} openAssistant={openAssistant} openHelp={() => setHelpOpen(true)} openDrawer={() => setDrawerOpen(true)} />}
             <main id="pmw-centre" className="pmw-frame__centre" aria-label={documentTitle ?? t.centre}>{centre}
-              {studio?.dock({ narrow, title: documentTitle, sidebar, conversation, reviewHost: setReviewHost, visible: dockVisible })}
+              {studio?.dock({ drafting, narrow, title: documentTitle, sidebar, conversation, reviewHost: setReviewHost, visible: dockVisible })}
             </main>
           </div>
         </Panel>
@@ -256,6 +259,7 @@ export function RootLayout({ info, actions, workbench, openSettings, openSection
 }
 
 interface AppBarProps extends Pick<FrameProps, 'workbench' | 'info' | 'actions' | 'openSettings' | 'openSection' | 'openAssistant'> {
+  drafting: boolean
   commandHost(node: HTMLDivElement | null): void
   more: { id: string, label: string }[]
   pane: NarrowPane
@@ -278,7 +282,7 @@ function cloudConsole(): string | undefined {
   }
 }
 
-function AppBar({ commandHost, workbench, info, actions, more, pane, narrow, openSettings, openSection, openAssistant, openHelp, openDrawer }: AppBarProps) {
+function AppBar({ drafting, commandHost, workbench, info, actions, more, pane, narrow, openSettings, openSection, openAssistant, openHelp, openDrawer }: AppBarProps) {
   const tt = useTreeMessages()
   const t = useClientMessages(workbench)
   const locale = useWorkbenchState(state => state.locale)
@@ -309,33 +313,36 @@ function AppBar({ commandHost, workbench, info, actions, more, pane, narrow, ope
 
   return (
     <nav className="pm-ui-appbar pmw-appbar" aria-label={t.activity} data-pm-window-drag>
-      {narrow && <PmIconButton icon="menu" label={tt.openSidebar} onClick={openDrawer} />}
-      {openAssistant && !narrow && <PmIconButton icon="menu" label={(info.viewportWidth < SIDE_COLLAPSE ? info.isSideExpanded : info.isSideOpen) ? tt.closeSidebar : tt.openSidebar} onClick={actions.toggleSidebar} />}
-      {!narrow && !info.isSideOpen && <span className="pmw-appbar__brand"><Logo /><span className="pmw-brand-name">{t.product}</span></span>}
-      <ol className="pmw-appbar__places">
-        <li>
-          <button type="button" className="pmw-appbar__place" data-activity="documents" title={t.documents} aria-current={atDocuments ? 'page' : undefined} onClick={showDocuments}>
-            {document_ === undefined ? tt.home : <PmIcon name="home" />}
-          </button>
-        </li>
-        {document_ !== undefined && <DocumentBreadcrumb compact={narrow} />}
-        {document_ !== undefined && (
+      {!drafting && <>
+        {narrow && <PmIconButton icon="menu" label={tt.openSidebar} onClick={openDrawer} />}
+        {openAssistant && !narrow && <PmIconButton icon="menu" label={(info.viewportWidth < SIDE_COLLAPSE ? info.isSideExpanded : info.isSideOpen) ? tt.closeSidebar : tt.openSidebar} onClick={actions.toggleSidebar} />}
+        {!narrow && !info.isSideOpen && <span className="pmw-appbar__brand"><Logo /><span className="pmw-brand-name">{t.product}</span></span>}
+        <ol className="pmw-appbar__places">
           <li>
-            <button type="button" className="pmw-appbar__place pmw-appbar__title" data-activity="document" title={documentTitle ?? t.document} aria-current={atDocument ? 'page' : undefined} onClick={showDocument}>
-              <span className="pmw-appbar__current">{documentTitle ?? t.document}</span>
+            <button type="button" className="pmw-appbar__place" data-activity="documents" title={t.documents} aria-current={atDocuments ? 'page' : undefined} onClick={showDocuments}>
+              {document_ === undefined ? tt.home : <PmIcon name="home" />}
             </button>
           </li>
-        )}
-      </ol>
-      <span className="pmw-spacer" />
+          {document_ !== undefined && <DocumentBreadcrumb compact={narrow} />}
+          {document_ !== undefined && (
+            <li>
+              <button type="button" className="pmw-appbar__place pmw-appbar__title" data-activity="document" title={documentTitle ?? t.document} aria-current={atDocument ? 'page' : undefined} onClick={showDocument}>
+                <span className="pmw-appbar__current">{documentTitle ?? t.document}</span>
+              </button>
+            </li>
+          )}
+        </ol>
+        <span className="pmw-spacer" />
+      </>}
       <div ref={commandHost} className="pmw-appbar__actions" />
       {!chatShown && <AgentActivityBar />}
       <DesktopUpdate />
       <span className="pmw-appbar__approvals" data-activity="approvals"><WorkbenchApprovals density={narrow ? 'touch' : 'compact'} /></span>
-      <button type="button" className="pmw-appbar__button pmw-appbar__assistant" data-activity="assistant" title={t.assistant} aria-label={t.assistant} aria-pressed={openAssistant ? undefined : chatShown} onClick={openAssistant ?? toggleAssistant}>
+      {(!drafting || !chatShown) && <button type="button" className="pmw-appbar__button pmw-appbar__assistant" data-activity="assistant" title={t.assistant} aria-label={t.assistant} aria-pressed={openAssistant ? undefined : chatShown} onClick={openAssistant ?? toggleAssistant}>
         <PmIcon name="sparkle" />
+        {!narrow && atDocument && !chatShown && <span>{t.create}</span>}
         {working && <span className="pmw-appbar__busy" aria-hidden="true" />}
-      </button>
+      </button>}
       <span className="pmw-appbar__divider" aria-hidden="true" />
       <span className="pmw-appbar__more" data-activity="settings">
         <PmMenu label={t.settings} icon="more" items={[{ id: 'presmium-settings', label: t.preferences }, { id: 'presmium-models', label: t.modelSetup.title }, { id: 'presmium-speech', label: SPEECH_SETTINGS_MESSAGES[locale].title }, ...consoleUrl ? [] : [{ id: 'presmium-mcp', label: t.mcp }], ...more, { id: 'presmium-help', label: t.help, icon: 'help' }, ...consoleUrl ? [{ id: 'presmium-cloud-console', label: t.cloudConsole, icon: 'external' as const, separator: true }] : []]} onSelect={id => {

@@ -1,6 +1,6 @@
 import type { Member } from './server.ts'
 
-export type AgentActivityOperation = 'read' | 'edit' | 'navigate' | 'preview' | 'build' | 'voice' | 'workspace'
+export type AgentActivityOperation = 'read' | 'edit' | 'navigate' | 'draft' | 'preview' | 'build' | 'voice' | 'workspace'
 export interface AgentActivityTarget { section?: string, block?: string, step?: string }
 /** Ephemeral UI presence. Never contains tool arguments, document text, credentials or failure details. */
 export interface AgentActivity {

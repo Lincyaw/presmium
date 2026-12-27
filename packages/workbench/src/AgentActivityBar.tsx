@@ -36,7 +36,7 @@ export function AgentActivityBar({ compact = true }: { compact?: boolean } = {})
   </span>
 }
 
-const operationIcons = { read: 'document', edit: 'edit', navigate: 'search', preview: 'eye', build: 'export', voice: 'audio', workspace: 'folder' } as const
+const operationIcons = { read: 'document', edit: 'edit', navigate: 'search', draft: 'sparkle', preview: 'eye', build: 'export', voice: 'audio', workspace: 'folder' } as const
 
 /** Show observed operations only. A turn need not run any tools or follow a fixed sequence. */
 export function AgentProgress({ plan }: { plan?: { labels: string[], stage: number } } = {}) {

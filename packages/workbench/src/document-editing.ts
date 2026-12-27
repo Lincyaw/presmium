@@ -1,5 +1,5 @@
-import { PAGE_BATCH_LIMIT, appendPageInstructions, hasRole, withDraftPages, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
-import type { AuthoringClientAction, CanonicalSource, PageDraft, PageInstruction, PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
+import { appendPageInstructions, hasRole, pageContents, withDraftPages, duplicateDocumentPage, errorMessage, moveDocumentPage, pageDeletion, randomUUID, removeDocumentPage, renameDocumentPage } from '@lincyaw/kernel'
+import type { AuthoringClientAction, CanonicalSource, PageDraft, PageDeletePlan, PresmiumDocument } from '@lincyaw/kernel'
 import { SuggestionMenu } from '@blocknote/core/extensions'
 import { undoDepth, redoDepth } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
@@ -24,11 +24,23 @@ export interface PageStream {
   source: CanonicalSource
   streamId: string
   offset: number
+  turn?: { offset: number, start: string, stop?: string }
   done: boolean
-  sealed?: true
   pages: PageDraft
   definitions: PresmiumDocument['definitions']
-  sample?: AppendPages[]
+}
+
+/** A follow-up starts where its first instruction acts. A single correction stays on the affected frame or page. */
+function followUp(previous: PageDraft, pages: PageDraft, { offset, operations, done }: AppendPages): PageStream['turn'] {
+  const first = operations[0]!
+  if (first.op === 'component.update' || first.op === 'node.update') {
+    const section = pages.sectionOrder.find(id => pageContents(pages, id).has(first.blockId))!
+    const order = pages.sections[section]!.stepOrder
+    const frame = first.op === 'component.update' ? first.stepId : undefined
+    return { offset, start: frame ?? order[0]!, stop: done && operations.length === 1 ? frame ?? order.at(-1) : undefined }
+  }
+  const last = previous.sections[previous.sectionOrder.at(-1)!]!
+  return { offset, start: first.op === 'page' ? pages.sections[first.id]!.stepOrder[0]! : first.op === 'step' ? first.id : last.stepOrder.at(-1)! }
 }
 
 interface EditingOptions {
@@ -424,36 +436,16 @@ export class DocumentEditing {
     this.#store.set({ pageStreams, pageStreamRevision: (this.#store.state.pageStreamRevision ?? 0) + 1 })
   }
 
-  appendPages(action: AppendPages, sample?: AppendPages[]): void {
+  appendPages(action: AppendPages): void {
     const state = this.#store.state, identity = state.authoring?.identity
     if (!identity || !this.canDraftPages() || state.isEditingPage) throw new Error('client-action-unavailable')
     const previous = state.pageStreams?.get(identity)
-    if (previous?.sealed) throw new Error('stream-closed')
     if (previous && previous.streamId !== action.streamId) throw new Error('stream-already-open')
     if ((previous?.offset ?? 0) !== action.offset) throw new Error('stream-offset')
     const pages = appendPageInstructions(state.authoring!.content!, previous?.pages, action.operations)
-    this.#setStream(identity, { identity, source: this.#session.canonicalSource()!, streamId: action.streamId,
-      offset: action.offset + action.operations.length, done: action.done, pages, definitions: state.authoring!.content!.definitions, sample })
-  }
-
-  /** Local component edits and reuse go through the same operation validator without consuming a sender offset. */
-  editDraft(stream: PageStream | undefined, operations: PageInstruction[]): void {
-    const state = this.#store.state, identity = state.authoring?.identity
-    if (!identity || !this.canDraftPages() || state.isEditingPage || state.pageStreams?.get(identity) !== stream) throw new Error('page-context-changed')
-    const content = state.authoring!.content!
-    let pages = stream?.pages
-    for (let index = 0; index < operations.length; index += PAGE_BATCH_LIMIT) {
-      pages = appendPageInstructions(content, pages, operations.slice(index, index + PAGE_BATCH_LIMIT))
-    }
-    if (!pages) return
-    this.#setStream(identity, stream ? { ...stream, pages } : { identity, streamId: randomUUID(), offset: 0, done: true,
-      source: this.#session.canonicalSource()!, definitions: content.definitions, pages })
-  }
-
-  /** A sender's done flag allows another chat turn. Only an explicit user stop closes the stream. */
-  finishPages(stream: PageStream): void {
-    const state = this.#store.state
-    if (!state.isEditingPage && state.pageStreams?.get(stream.identity) === stream) this.#setStream(stream.identity, { ...stream, sample: undefined, done: true, sealed: true })
+    const turn = previous?.done ? followUp(previous.pages, pages, action) : previous?.turn
+    this.#setStream(identity, { identity, turn, source: this.#session.canonicalSource()!, streamId: action.streamId,
+      offset: action.offset + action.operations.length, done: action.done, pages, definitions: state.authoring!.content!.definitions })
   }
 
   discardPages(stream: PageStream): void {
@@ -463,7 +455,7 @@ export class DocumentEditing {
 
   async insertPages(stream: PageStream): Promise<void> {
     const { identity, pages } = stream
-    if (!stream.done || this.#store.state.isEditingPage || !this.canDraftPages()) return
+    if (this.#store.state.isEditingPage || !this.canDraftPages()) return
     const saved = await this.#changeDocumentPage(document => {
       const state = this.#store.state
       if (state.authoring?.identity !== identity || state.pageStreams?.get(identity) !== stream || !this.canDraftPages() || isAgentChanging(state)) throw new Error('page-context-changed')

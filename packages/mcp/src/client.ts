@@ -287,7 +287,6 @@ export function describeOperation(tool: string, args: Record<string, unknown>, l
   }
 }
 
-export { continuePagePreview, takePagePreviewApproval } from './page-preview-approval.ts'
 export { objectTools, describeObjects, resolveCatalogCall, operationCall, validateArguments, INVENTORY_URI } from './tool-catalog.ts'
 export type { CatalogCall } from './tool-catalog.ts'
 

@@ -6,9 +6,9 @@ Use **edit page/title** for a page title and **edit document/change** for a batc
 
 ## Live page drafts
 
-Use **run document/stream** to draft new pages and animations while the author watches. Read the latest document for context, existing IDs, definitions and assets. Confirm availability with `find({describe:true,ref:{type:"document"},verb:"run",action:"stream"})`. Add `schema:true` for the full contract or `variant:"step"` to inspect one instruction. In the built-in conversation, omit `clientId`. In an external client, copy the document directory into `ref.document`. When several editors are open, use `find({ref:{type:"window",document}})` and pass the intended connected editor’s `clientId` in each input. It must advertise `pages.append`.
+Use **run document/stream** to draft new pages and animations. In the built-in editor start with stream, omit `clientId` and send each batch directly. Local preview and follow-up changes need no approval. Inspect saved content only to reuse specific existing definitions, assets or references. If a field is unclear, inspect its contract with `find({describe:true,ref:{type:"document"},verb:"run",action:"stream",variant:"step",schema:true})`.
 
-When approval is required, a confirmed preview can continue in the same editor until completion or two minutes of inactivity. Show the first composition as soon as it makes sense on screen. For example, send this call using fresh IDs.
+An external client supplies the document directory in `ref.document`. When several editors are open, use `find({ref:{type:"window",document}})` and pass the intended connected editor’s `clientId` in each input. It must advertise `pages.append`. When external approval is required, a confirmed preview can continue in the same editor until completion or two minutes of inactivity. Show the first composition as soon as it makes sense on screen. For example, send this call using fresh IDs.
 
 ```js
 await run({
@@ -42,7 +42,7 @@ await run({
 - To reuse a saved instance, pass its `definitionId`, `fromBlockId` and `parameters:{}`. Add public overrides to `parameters`. An optional `fromStepId` selects the picture and state of a step on that page. This preserves private and read-only values without putting them in a tool call. Use a fresh block ID and a distinct figure name for SVG export. Never set a scene implementation path.
 - A `step` carries forward the last picture. Use `hide` and `show` for block IDs and set `states` or `parameters` by block ID. Each top-level parameter replaces that field. For figures, `changes` takes partial fields by block ID then node ID. Supply either this shortcut or a complete `nodes` map for one component.
 - Use `component.update` to correct the same instance across its steps. Include `stepId` to affect a single step. Supply a declared `state` (or `null` to reset), public `parameters` or nested `changes`. Keep `parameters` and `changes` in separate instructions. For example, `{op:"component.update",blockId:"scene",changes:[{op:"set",path:["nodes","blob","color"],value:"ok"}]}` recolors the character while preserving each pose. The `node.update` shortcut performs the same kind of edit. Across steps, a nested edit applies where its parent object exists. A path with no matching parent is rejected. Never send implementation code, private fields or read-only fields.
-- Tell the author what appeared and leave insertion to them. The draft stays local to the editor. Never write the same content to source or report a save on receipt of a preview. For revisions to saved content use the regular authoring actions.
+- Briefly describe the result. The author chooses Save to Document. The draft stays local to the editor. Never write the same content to source or report a save on receipt of a preview. For revisions to saved content use the regular authoring actions.
 
 ## Connecting to Studio
 

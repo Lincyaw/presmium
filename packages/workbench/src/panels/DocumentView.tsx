@@ -43,7 +43,7 @@ const hasOpenLayer = () => document.querySelector('[role="dialog"], [role="alert
  * the page (or the slide) on its canvas, the comments or the history, and the status bar. `framed`: the layout around
  * it shows the document's title and the way back to the documents, so the command bar does not.
  */
-export function DocumentView({ reviewHost, onFocusMode, actionHost, active = true, framed = false, onBack, actions, historyRevisionAction }: { actionHost?: HTMLElement | null, reviewHost?: HTMLElement | null, onFocusMode?(focused: boolean): void, active?: boolean, framed?: boolean, onBack?(): void, actions?: ReactNode, historyRevisionAction?: HistoryRevisionAction }) {
+export function DocumentView({ reviewHost, onFocusMode, onDraftMode, actionHost, active = true, framed = false, onBack, actions, historyRevisionAction }: { actionHost?: HTMLElement | null, reviewHost?: HTMLElement | null, onFocusMode?(focused: boolean): void, onDraftMode?(active: boolean): void, active?: boolean, framed?: boolean, onBack?(): void, actions?: ReactNode, historyRevisionAction?: HistoryRevisionAction }) {
   const workbench = useWorkbench()
   const [writing, setWriting] = useState<string>()
   const documentId = useWorkbenchState(state => state.authoring?.content?.id)
@@ -61,7 +61,7 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
   const tt = useTreeMessages()
   const document = useWorkbenchState(state => state.document)
   const sourceIdentity = useWorkbenchState(state => state.authoring?.identity)
-  const { button: pageButton, panel } = usePageDraft(active && workspace === 'document' && !changingView, sourceIdentity)
+  const { button: pageButton, panel } = usePageDraft(active && workspace === 'document' && !changingView, sourceIdentity, actionHost)
   const draft = workspace === 'document' && panel
   const drafting = Boolean(draft)
   const view = useWorkbenchState(state => state.webView)
@@ -248,6 +248,7 @@ export function DocumentView({ reviewHost, onFocusMode, actionHost, active = tru
   useEffect(() => {
     onFocusMode?.(active && (producing || presenting))
   }, [active, producing, presenting, onFocusMode])
+  useEffect(() => { onDraftMode?.(active && drafting) }, [active, drafting, onDraftMode])
   const toolbar = <DocumentToolbar pageButton={pageButton} embedded={Boolean(actionHost)} narrow={narrow} presentButton={presentButton} framed={framed} onBack={onBack} actions={actions} aside={aside} navigation={navigation} changingView={changingView} onProduction={() => void openProduction()} onRead={() => void compilePresentation(() => {
         workbench.setMode('viewing')
         workbench.setWebView('scrolly')

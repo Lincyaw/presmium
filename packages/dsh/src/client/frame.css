@@ -626,18 +626,35 @@ html:not([data-pmw-coding-view]) [data-composer-dock] {
   overflow-wrap: anywhere;
 }
 
-/* A live preview and its conversation share the centre without covering playback controls. */
-.pmw-frame__centre:has(.pmw-frame__document:not([hidden]) .pmw-document[data-workspace=draft]) {
+/* The draft shares one toolbar with the host and keeps the composer clear of playback. */
+.pmw-frame[data-drafting] .pmw-appbar__actions { flex: 1; min-width: 0; }
+.pmw-frame[data-drafting] .pmw-frame__centre {
   display: flex;
   flex-direction: column;
+  background: var(--pm-color-canvas);
 }
-.pmw-frame__document:has(.pmw-document[data-workspace=draft]) { flex: 1; }
-.pmw-frame__centre:has(.pmw-frame__document:not([hidden]) .pmw-document[data-workspace=draft]) .pmw-dock {
+.pmw-frame[data-drafting] .pmw-frame__document { flex: 1; }
+.pmw-frame[data-drafting] .pmw-dock {
   box-sizing: border-box;
   position: static;
   flex: none;
   width: 100%;
   max-height: 46%;
-  padding: var(--pm-space-3);
+  padding: var(--pm-space-2) var(--pm-space-3) max(var(--pm-space-4), env(safe-area-inset-bottom));
+  overflow: auto;
+}
+.pmw-dock .pm-ui-composer {
+  padding: var(--pm-space-2);
+  background: var(--pm-color-surface);
+  box-shadow: var(--pm-shadow-page);
+}
+.pmw-dock__summary {
+  align-self: center;
+  font-size: var(--pm-text-sm);
+  line-height: var(--pm-leading-ui);
+  color: var(--pm-color-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 3lh;
   overflow: auto;
 }
