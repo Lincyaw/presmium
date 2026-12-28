@@ -49,7 +49,7 @@ export interface Studio {
   root: string
   home: string
   log: string
-  /** `<home>/<profile>.json`: `url` (with its launch token), `workspace`, `workspaceServerUrl`, `pid`; 0600, removed on close. */
+  /** Private launch record with the tokenized URL, workspace, workspaceServerUrl and pid. Removed on close. */
   state: string
   ended: Promise<string>
   close(): Promise<void>
@@ -308,7 +308,9 @@ async function launch(options: StudioOptions, editorOrigin?: string, signal?: Ab
   if (bundle) writeProfile(home, profile, 'web', bundle)
   const credential = existing ? undefined : workspaceCredential(home, directory)
   const mcpToken = credential?.token
-  const log = new Log(join(home, `${profile}.log`))
+  // Desktop windows share model settings, but each listening Studio owns its launch record and log.
+  const instance = env.PRESMIUM_DESKTOP_RECOVERY ? `${profile}-${port}` : profile
+  const log = new Log(join(home, `${instance}.log`))
   let serviceToken = existing?.state.launcherToken ?? randomBytes(24).toString('base64url')
   const started: LaunchedProcess[] = []
   let proxy: Proxy | undefined
@@ -444,7 +446,7 @@ async function launch(options: StudioOptions, editorOrigin?: string, signal?: Ab
     const address = studioUrl(backend, options.publicUrl, primaryHost, port)
     const networkUrls = hosts.slice(1).map(host => studioUrl(backend, `http://${authority(host, port)}/`, host, port))
     // The address with its launch token, for a host that opens Studio for the user (0600, removed on close).
-    const state = join(home, `${profile}.json`)
+    const state = join(home, `${instance}.json`)
     writeFileSync(state, `${JSON.stringify({ url: address, workspace: root, workspaceServerUrl: url, pid: process.pid }, null, 2)}\n`, { mode: 0o600 })
 
     let closing: Promise<void> | undefined

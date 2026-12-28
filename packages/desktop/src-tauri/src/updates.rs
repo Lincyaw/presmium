@@ -45,7 +45,7 @@ fn phase(app: &AppHandle, phase: &'static str, version: Option<&str>, progress: 
         });
         *state = UpdateState { phase, version, progress };
     }
-    super::chrome::publish(app);
+    for window in app.webview_windows().into_values() { super::chrome::publish(&window); }
 }
 
 pub fn menu_item(app: &AppHandle) -> tauri::Result<MenuItem<tauri::Wry>> {
@@ -63,7 +63,7 @@ fn status(app: &AppHandle, label: &str, enabled: bool) {
 
 fn report(app: &AppHandle, message: &str) {
     let mut dialog = app.dialog().message(message).title(super::messages::current().updates_title);
-    if let Some(window) = app.get_webview_window(super::MAIN) { dialog = dialog.parent(&window); }
+    if let Some(window) = super::focused_window(app) { dialog = dialog.parent(&window); }
     dialog.show(|_| {});
 }
 
@@ -79,7 +79,7 @@ async fn confirm(app: AppHandle, message: String, accept: &'static str) -> bool 
         let t = super::messages::current();
         let mut dialog = app.dialog().message(message).title(t.updates_title)
             .buttons(MessageDialogButtons::OkCancelCustom(accept.into(), t.update_later.into()));
-        if let Some(window) = app.get_webview_window(super::MAIN) { dialog = dialog.parent(&window); }
+        if let Some(window) = super::focused_window(&app) { dialog = dialog.parent(&window); }
         dialog.blocking_show()
     }).await.unwrap_or(false)
 }
@@ -170,7 +170,7 @@ fn run(app: AppHandle, mode: Mode) {
             if !confirm(app.clone(), t.update_restart_hint.into(), t.update_restart).await { return Ok(()); }
             phase(&app, "installing", Some(&update.version), None);
             // Windows installation exits the process itself, so owned Studio must stop before install.
-            super::stop_studio(&app);
+            super::sessions::stop_all(&app);
             let installed = tauri::async_runtime::spawn_blocking(move || update.install(bytes)).await;
             match installed {
                 Ok(Ok(())) => {
@@ -185,7 +185,7 @@ fn run(app: AppHandle, mode: Mode) {
                         _ => unreachable!(),
                     };
                     record_failure(&app, &reason);
-                    super::show_launcher(&app, &[]);
+                    for label in app.webview_windows().keys() { super::show_launcher(&app, label, &[]); }
                     report(&app, t.update_install_failed);
                 }
             }

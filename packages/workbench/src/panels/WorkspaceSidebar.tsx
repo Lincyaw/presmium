@@ -157,9 +157,12 @@ function Sidebar({ workspace, onHome, onNavigate, closeLabel, onClose, settings,
     else void workbench.tree.openPlace({ document: id })
     onNavigate?.()
   }
+  const openWindow = window.presmiumDesktop?.openDocumentWindow
   const menu = (id: string): MenuItem[] => [
     { id: 'favorite', label: favorites.includes(id) ? t.unfavorite : t.favorite, icon: 'favorite' },
     { id: 'side', label: t.openOnSide, icon: 'rail', disabled: open === undefined || selected === id },
+    ...openWindow && view.nodes[id]?.path !== undefined
+      ? [{ id: 'window', label: t.openInWindow, icon: 'external' as const, afterClose: true }] : [],
     { id: 'rename', label: t.rename, icon: 'edit', disabled: busy, separator: true },
     { id: 'child', label: t.newChild, icon: 'document-add', disabled: busy, afterClose: true },
     { id: 'duplicate', label: t.duplicate, icon: 'copy', disabled: busy },
@@ -173,6 +176,10 @@ function Sidebar({ workspace, onHome, onNavigate, closeLabel, onClose, settings,
       try { storeLocalChange(favoritesKey, JSON.stringify(next)) } catch { /* In-memory only. */ }
     }
     else if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
+    else if (action === 'window') {
+      const directory = view.nodes[id]?.path
+      if (directory !== undefined) void openWindow?.(directory, id).catch(() => workbench.tree.toast(t.windowFailed, 'danger'))
+    }
     else if (action === 'child') createChild(id)
     else if (action === 'rename' || action === 'duplicate' || action === 'move' || action === 'trash') {
       const show = onDocumentAction ?? setActionDialog

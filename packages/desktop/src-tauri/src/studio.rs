@@ -1,5 +1,4 @@
-//! One editor per window: started with the bundled Node and the bundled runtime, read for the address it
-//! prints, stopped when the app quits or another workspace is opened.
+//! One Studio process per workspace, shared until its last window closes.
 
 use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
@@ -46,6 +45,7 @@ pub struct Runtime {
 pub struct Running {
     pub url: String,
     pub workspace: PathBuf,
+    pub log: PathBuf,
     child: Arc<Mutex<Child>>,
     /// Set before an intended stop, so the watcher does not report it as a crash.
     stopping: Arc<Mutex<bool>>,
@@ -82,6 +82,7 @@ impl Running {
     pub fn stop(self) {
         *self.stopping.lock().unwrap() = true;
         let mut child = self.child.lock().unwrap();
+        if let Ok(Some(_)) = child.try_wait() { return; }
         terminate(&mut child);
         let deadline = Instant::now() + STOP_GRACE;
         while Instant::now() < deadline {
@@ -115,7 +116,6 @@ pub fn start(
     runtime: &Runtime,
     workspace: &Path,
     spawn: impl FnOnce(Command) -> std::io::Result<Child>,
-    on_ready: impl FnOnce() + Send + 'static,
     on_exit: impl FnOnce() + Send + 'static,
 ) -> Result<Running, LaunchError> {
     if !workspace.is_dir() {
@@ -176,16 +176,12 @@ pub fn start(
         let mut log = log;
         thread::spawn(move || {
             let mut address = Some(address);
-            let mut on_ready = Some(on_ready);
             for line in BufReader::new(stdout).lines().map_while(Result::ok) {
                 if let Some(url) = line.strip_prefix("studio  ") {
                     if let Some(sender) = address.take() {
                         let _ = sender.send(url.trim().to_string());
                     }
                 } else {
-                    if line.starts_with("editor-ready ") && !*stopping.lock().unwrap() {
-                        if let Some(ready) = on_ready.take() { ready(); }
-                    }
                     let _ = writeln!(log, "{line}");
                 }
             }
@@ -201,7 +197,7 @@ pub fn start(
         });
     }
 
-    let running = Running { url: String::new(), workspace: workspace.to_path_buf(), child, stopping };
+    let running = Running { log: runtime.log.clone(), url: String::new(), workspace: workspace.to_path_buf(), child, stopping };
     match received.recv_timeout(START_TIMEOUT) {
         Ok(url) if url.starts_with("http://") || url.starts_with("https://") => Ok(Running { url, ..running }),
         Ok(_) | Err(mpsc::RecvTimeoutError::Disconnected) => {

@@ -1,4 +1,4 @@
-// One native window owns the full Studio, including its document, assistant and workspace service.
+// Windows in the same workspace share this Studio and its assistant and workspace service.
 import { realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { startStudio } from '@lincyaw/studio/desktop'

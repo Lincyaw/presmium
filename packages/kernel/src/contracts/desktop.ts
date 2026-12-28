@@ -16,6 +16,8 @@ export interface DesktopHost {
   getSnapshot(): DesktopState
   subscribe(changed: () => void): () => void
   activateUpdate(): Promise<void>
+  /** Open a listed document in another view of this workspace. */
+  openDocumentWindow?(directory: string, documentId: string): Promise<void>
   setPresentationFullscreen?(fullscreen: boolean): Promise<void>
 }
 

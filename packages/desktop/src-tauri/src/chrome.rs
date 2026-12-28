@@ -1,5 +1,4 @@
 //! The remote Studio gets only these bounded chrome actions, never launcher/file/process commands.
-use std::sync::atomic::Ordering;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, WebviewWindow};
 
@@ -12,18 +11,17 @@ pub struct DesktopState {
 }
 
 fn authorized(app: &AppHandle, window: &WebviewWindow) -> Result<(), String> {
-    if window.label() != super::MAIN { return Err("desktop-origin-denied".into()); }
     let url = window.url().map_err(|_| "desktop-origin-denied")?;
     if is_launcher(app, &url) { return Ok(()); }
     let desktop = app.state::<super::Desktop>();
-    let running = desktop.running.lock().unwrap();
-    if running.as_ref().and_then(|running| tauri::Url::parse(&running.url).ok())
+    let sessions = desktop.sessions.lock().unwrap();
+    if sessions.studio(window.label()).and_then(|running| tauri::Url::parse(&running.url).ok())
         .is_some_and(|studio| studio.origin() == url.origin() && url.path() == "/") { return Ok(()); }
     Err("desktop-origin-denied".into())
 }
 
-pub fn is_launcher(app: &AppHandle, url: &tauri::Url) -> bool {
-    let Some(mut launcher) = app.state::<super::Desktop>().launcher.lock().unwrap().clone() else { return false };
+fn is_launcher(app: &AppHandle, url: &tauri::Url) -> bool {
+    let Some(mut launcher) = app.state::<super::Desktop>().launcher.get().cloned() else { return false };
     let mut candidate = url.clone();
     launcher.set_query(None); launcher.set_fragment(None);
     candidate.set_query(None); candidate.set_fragment(None);
@@ -40,19 +38,31 @@ fn snapshot(app: &AppHandle, window: &WebviewWindow) -> DesktopState {
     }
 }
 
-pub fn publish(app: &AppHandle) {
-    if let Some(window) = super::main_window(app) {
-        if authorized(app, &window).is_ok() {
-            let state = snapshot(app, &window);
-            // AppKit can make the window itself first responder on returning from fullscreen.
-            if !state.fullscreen && app.state::<super::Desktop>().focus_after_fullscreen.swap(false, Ordering::SeqCst) {
-                let _ = window.as_ref().set_focus();
-            }
-            if let Ok(json) = serde_json::to_string(&state) {
-                let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('presmium-desktop-state',{{detail:{json}}}))"));
-            }
-        }
+pub fn publish(window: &WebviewWindow) {
+    let app = window.app_handle();
+    if authorized(app, window).is_err() { return; }
+    let state = snapshot(app, window);
+    // AppKit can make the window itself first responder on returning from fullscreen.
+    if !state.fullscreen && app.state::<super::Desktop>().sessions.lock().unwrap().windows.get_mut(window.label())
+        .is_some_and(|view| std::mem::take(&mut view.focus_after_fullscreen)) {
+        let _ = window.as_ref().set_focus();
     }
+    if let Ok(json) = serde_json::to_string(&state) {
+        let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('presmium-desktop-state',{{detail:{json}}}))"));
+    }
+}
+
+#[tauri::command]
+pub async fn open_document_window(app: AppHandle, window: WebviewWindow, directory: String, document_id: String) -> Result<(), String> {
+    authorized(&app, &window)?;
+    // The caller can name only a document. Its workspace and the login URL come from this window.
+    let workspace = app.state::<super::Desktop>().sessions.lock().unwrap().studio(window.label())
+        .map(|running| running.workspace.clone()).ok_or("desktop-origin-denied")?;
+    let query = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("document", &directory).append_pair("id", &document_id).finish();
+    let fragment = format!("presmium?{query}");
+    if document_id.is_empty() || fragment.len() >= 8192 { return Err("desktop-invalid-document".into()); }
+    super::create_window(&app, Some(workspace), Some(fragment)).map(|_| ()).map_err(|_| "desktop-window-unavailable".into())
 }
 
 #[tauri::command]
@@ -78,9 +88,13 @@ pub fn drag_window(app: AppHandle, window: WebviewWindow) -> Result<(), String> 
 pub fn set_presentation_fullscreen(app: AppHandle, window: WebviewWindow, fullscreen: bool) -> Result<(), String> {
     authorized(&app, &window)?;
     let desktop = app.state::<super::Desktop>();
-    desktop.focus_after_fullscreen.store(!fullscreen, Ordering::SeqCst);
+    if let Some(view) = desktop.sessions.lock().unwrap().windows.get_mut(window.label()) {
+        view.focus_after_fullscreen = !fullscreen;
+    }
     window.set_fullscreen(fullscreen).map_err(|_| {
-        desktop.focus_after_fullscreen.store(false, Ordering::SeqCst);
+        if let Some(view) = desktop.sessions.lock().unwrap().windows.get_mut(window.label()) {
+            view.focus_after_fullscreen = false;
+        }
         "desktop-window-unavailable".to_string()
     })
 }

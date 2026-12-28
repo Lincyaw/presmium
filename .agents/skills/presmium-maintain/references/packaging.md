@@ -124,8 +124,11 @@ acceptance. Details are in `packages/vscode/README.md`.
 `pnpm deploy` of `@lincyaw/presmium` as the resource `runtime/`, and the launcher page, then runs `tauri build`
 for this machine's platform; `pnpm --filter presmium-desktop dev` opens it unbundled. The sidecar
 `runtime/editor.mjs` calls `startStudio` for the selected workspace. Tauri validates its tokenized loopback
-address and loads the document editor and assistant together in the main window. Reopening the live
-workspace focuses it without restarting. Returning from the launcher uses the same sign-in recovery path. The
+address and loads the document editor and assistant together in each window. Keep a single Studio per
+canonical workspace path. A second window joins that service with its own login navigation, document
+target and fullscreen state. Verify opening a different document from the sidebar and opening another
+workspace concurrently. Closing the original window must keep the other views usable. Stop each service
+when its final window closes. Check the native chrome origin against that window’s own service. The
 example initializer is skipped when the existing configuration and runtime dependency link are valid.
 Linux needs the WebKitGTK 4.1 development packages to compile. `scripts/prepare.mjs` drops what nothing reads at run time (source
 maps, type declarations, `.pdb` files, package tests and demos, node-pty binaries of other platforms); CI packs the
