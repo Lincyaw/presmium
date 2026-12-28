@@ -1,3 +1,4 @@
+export { RESEARCH_PATHS, RESULT_PATHS } from '@lincyaw/kernel'
 import { gsapScene } from '../scene.ts'
 import { clock, escape, frame, isDark } from './frame.ts'
 import { PAPER_HEADER_CSS, paperHeader, type PaperHeading } from './paper-header.ts'

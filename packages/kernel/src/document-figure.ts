@@ -10,8 +10,14 @@ import type { Definition, JsonObject, PresmiumDocument } from './contracts/docum
 /** SVG user units, with (x, y) at the centre of the object. */
 export const FIGURE_SIZE = { width: 960, height: 432 } as const
 const primitives = ['rect', 'ellipse', 'diamond', 'trapezoid', 'text'] as const
-export const FIGURE_SYMBOLS = ['person', 'client', 'gateway', 'service', 'queue', 'cache', 'database', 'repository', 'artifact', 'seat', 'ticket'] as const
+const architecture = ['person', 'client', 'gateway', 'service', 'queue', 'cache', 'database', 'repository', 'artifact', 'seat', 'ticket'] as const
+export const FIGURE_RESEARCH = ['agent', 'specification', 'code', 'input', 'patch', 'test', 'assertion', 'validator', 'counterexample', 'verdict', 'bar', 'evidence', 'claim'] as const
+export const FIGURE_SYMBOLS = [...architecture, ...FIGURE_RESEARCH] as const
 export const FIGURE_SHAPES = [...primitives, ...FIGURE_SYMBOLS] as const
+export const FIGURE_RESULTS = ['pending', 'pass', 'fail', 'unknown'] as const
+export const FIGURE_FIELDS: Record<'status' | 'fraction' | 'masked', readonly typeof FIGURE_SHAPES[number][]> = {
+  status: ['test', 'validator', 'verdict'], fraction: ['bar'], masked: ['evidence', 'claim'],
+}
 export const FIGURE_BORDERS = ['solid', 'dashed', 'none'] as const
 export const FIGURE_FONT = { min: 8, max: 96, initial: 26 } as const
 export const FIGURE_MIN_SIZE = 24
@@ -25,6 +31,23 @@ export type FigureNode = {
   fontSize?: number
   color?: DocumentColorName
   border?: typeof FIGURE_BORDERS[number]
+  status?: typeof FIGURE_RESULTS[number]
+  fraction?: number
+  masked?: boolean
+}
+
+/** A change of shape keeps only the state that the new object can represent. */
+export function incompatibleFigureFields(type: FigureNode['type']) {
+  const fields = Object.keys(FIGURE_FIELDS) as (keyof typeof FIGURE_FIELDS)[]
+  return fields.filter(key => !FIGURE_FIELDS[key].includes(type))
+}
+
+export function changeFigureNode(node: FigureNode, change: Partial<FigureNode>): FigureNode {
+  const next = { ...node }
+  if (change.type && change.type !== node.type) {
+    for (const key of incompatibleFigureFields(change.type)) delete next[key]
+  }
+  return { ...next, ...change }
 }
 export type FigureEdge = { from: string, to: string, color?: DocumentColorName, dashed?: boolean, arrow?: boolean }
 export type FigurePicture = { nodes: Record<string, FigureNode>, edges: Record<string, FigureEdge> }
@@ -33,7 +56,7 @@ export type FigureParameters = FigurePicture & { name: string, title: string }
 export const FIGURE_ID = { type: 'string', pattern: '^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$', not: { enum: ['constructor', 'prototype'] } } satisfies Schema
 const color = { enum: [...DOCUMENT_COLOR_NAMES] }
 const range = (minimum: number, maximum: number) => ({ type: 'number' as const, minimum, maximum })
-export const FIGURE_NODES = {
+const baseNodes = {
   type: 'object', propertyNames: FIGURE_ID, additionalProperties: {
     type: 'object', required: ['type', 'x', 'y', 'width', 'height', 'label'], additionalProperties: false,
     properties: {
@@ -41,6 +64,19 @@ export const FIGURE_NODES = {
       width: range(FIGURE_MIN_SIZE, FIGURE_SIZE.width), height: range(FIGURE_MIN_SIZE, FIGURE_SIZE.height),
       label: { type: 'string' }, fontSize: range(FIGURE_FONT.min, FIGURE_FONT.max), color, border: { enum: [...FIGURE_BORDERS] },
     },
+  },
+} satisfies Schema
+export const FIGURE_NODES = {
+  ...baseNodes,
+  additionalProperties: {
+    ...baseNodes.additionalProperties,
+    properties: {
+      ...baseNodes.additionalProperties.properties,
+      status: { enum: [...FIGURE_RESULTS] }, fraction: range(0, 1), masked: { type: 'boolean' },
+    },
+    allOf: Object.entries(FIGURE_FIELDS).map(([field, types]) => ({
+      if: { required: [field] }, then: { properties: { type: { enum: [...types] } } },
+    })),
   },
 } satisfies Schema
 export const FIGURE_EDGES = {
@@ -67,11 +103,11 @@ export function figureDefinition(id: string): Definition {
 }
 
 // Only upgrade exact, previously shipped definitions. A custom palette or schema stays authoritative.
-const previousFigures = [[], ['person', 'seat', 'ticket', 'database']].map(symbols => {
-  const previous = structuredClone(builtin)
-  const types: { enum: string[] } = previous.parameterSchema.properties.nodes.additionalProperties.properties.type
-  types.enum = [...primitives, ...symbols, 'actor']
-  return previous
+const previousFigures = [['actor'], ['person', 'seat', 'ticket', 'database', 'actor'], architecture].map(symbols => {
+  const nodes = structuredClone(baseNodes)
+  const types: { enum: string[] } = nodes.additionalProperties.properties.type
+  types.enum = [...primitives, ...symbols]
+  return { ...builtin, parameterSchema: { ...schema, properties: { ...schema.properties, nodes } } }
 })
 
 export function upgradeDocumentFigures(source: PresmiumDocument): PresmiumDocument {

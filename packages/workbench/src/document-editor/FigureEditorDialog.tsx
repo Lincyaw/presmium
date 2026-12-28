@@ -1,7 +1,7 @@
 import { useContext, useEffect, useReducer, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { designLength } from '@lincyaw/design'
-import { FIGURE_SHAPES, FIGURE_SYMBOLS, isRecord, randomUUID } from '@lincyaw/kernel'
+import { FIGURE_RESEARCH, FIGURE_SHAPES, FIGURE_SYMBOLS, isRecord, randomUUID } from '@lincyaw/kernel'
 import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
 import { useContainerLayout } from '../container-layout.ts'
 import {
@@ -83,8 +83,9 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   const block = source?.content?.blocks[blockId]
   const definition = block?.type === 'component' ? source?.content?.definitions[block.definitionId] : undefined
   const shapes = availableShapes(definition?.parameterSchema)
-  const symbols = FIGURE_SYMBOLS.filter(type => shapes.includes(type))
-  const buttons = symbols.length > 1 ? shapes.filter(type => !symbols.some(symbol => type === symbol)) : shapes
+  const research = FIGURE_RESEARCH.filter(type => shapes.includes(type))
+  const symbols = FIGURE_SYMBOLS.filter(type => shapes.includes(type) && !research.some(item => item === type))
+  const buttons = shapes.filter(type => !FIGURE_SYMBOLS.some(symbol => type === symbol))
   const stale = status === 'changed' || status !== 'saving' && (revision.version !== source?.version || revision.fingerprint !== source.fingerprint)
   const disabled = stale || readOnly || closing || status === 'failure'
   const edit: ChangeFigure = update => { if (!disabled) session.edit(update) }
@@ -104,7 +105,7 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
   const add = (type: FigureNode['type'], original?: FigureNode) => {
     const id = randomUUID()
     const upright = type === 'person' || type === 'seat'
-    const item = original ?? { type, label: t.shapes[type], x: 480, y: 216, width: upright ? 110 : 176, height: upright ? 120 : type === 'text' ? 56 : 96 }
+    const item = original ?? { type, label: t.shapes[type], x: 480, y: 216, width: upright ? 110 : type === 'bar' ? 220 : 176, height: upright ? 120 : type === 'text' || type === 'bar' ? 56 : 96 }
     edit(value => withNodeAdded(value, id, placeNode(value.nodes, item, Boolean(original))))
     setConnecting(false)
     setSelection({ kind: 'node', id })
@@ -202,9 +203,10 @@ export function FigureEditorDialog({ identity, blockId, stepId, readOnly, onClos
                 {buttons.map(type => <PmToolbarButton asChild key={type}>
                   <PmIconButton icon={shapeIcons[type]} label={t.insert[type]} disabled={locked} onClick={() => add(type)} />
                 </PmToolbarButton>)}
-                {symbols.length > 1 && <PmMenu label={t.symbols} icon="shapes" toolbarItem
-                  items={symbols.map(id => ({ id, label: t.insert[id], icon: shapeIcons[id], disabled: locked }))}
-                  onSelect={id => add(id as FigureNode['type'])} />}
+                {([{ label: t.symbols, icon: 'shapes', items: symbols }, { label: t.research, icon: 'tasks', items: research }] as const).map(group => group.items.length > 0 &&
+                  <PmMenu key={group.icon} label={group.label} icon={group.icon} toolbarItem
+                    items={group.items.map(id => ({ id, label: t.insert[id], icon: shapeIcons[id], disabled: locked }))}
+                    onSelect={id => add(id as FigureNode['type'])} />)}
                 {layout.roomy && <span className="pm-ui-toolbar__separator" aria-hidden="true" />}
                 <PmToolbarButton asChild><PmIconButton icon="connector" aria-pressed={connecting} label={connecting ? t.cancel : t.connect}
                   hint={connecting ? t.target : t.linkHelp} disabled={locked || !node || Object.keys(figure.nodes).length < 2} onClick={() => setConnecting(!connecting)} /></PmToolbarButton>

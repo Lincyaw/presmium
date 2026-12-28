@@ -7,7 +7,7 @@ import { MOTION_PACKAGE, paperDefinition, paperName, paperScene } from './paper.
 import { componentBinding } from './renderer-components.ts'
 import { resolveBlockStep, stepVisuals } from './steps.ts'
 import { componentSchemas, effectiveComponentParameters, guardParameterMutation, parameterOverrides, patchParameters } from './document-components.ts'
-import { ensureFigureDefinition, FIGURE_NODES, FIGURE_SIZE, isFigureDefinition } from './document-figure.ts'
+import { changeFigureNode, ensureFigureDefinition, FIGURE_NODES, FIGURE_SIZE, incompatibleFigureFields, isFigureDefinition } from './document-figure.ts'
 import type { FigurePicture } from './document-figure.ts'
 import { documentIds, documentPageDefaults, followFirstPageTitle } from './document-pages.ts'
 import { replaceStepNarrationText } from './document-narrations.ts'
@@ -176,7 +176,7 @@ function addStep(document: PresmiumDocument, previous: Step, change: Extract<Pag
         const nodes = { ...before }
         for (const [id, fields] of Object.entries(nodeChanges)) {
           if (!Object.hasOwn(nodes, id) && FIGURE_NODES.additionalProperties.required.some(key => !Object.hasOwn(fields, key))) throw new Error('stream-node-incomplete')
-          nodes[id] = { ...nodes[id]!, ...fields }
+          nodes[id] = Object.hasOwn(nodes, id) ? changeFigureNode(nodes[id]!, fields) : { ...fields } as FigurePicture['nodes'][string]
         }
         if (scope === 'document') placeNodes(nodes, before)
         update.parameters = { ...update.parameters, nodes }
@@ -256,11 +256,23 @@ function updateComponent(document: PresmiumDocument, page: Section, update: Comp
   if (unmatched?.size) throw new Error('component-parameter-path-missing')
 }
 
-function nodeUpdate(document: PresmiumDocument, input: Extract<PageInstruction, { op: 'node.update' }>): ComponentUpdate {
+function nodeUpdate(document: PresmiumDocument, page: Section, input: Extract<PageInstruction, { op: 'node.update' }>): ComponentUpdate {
   const { blockId, nodeId } = input
-  if (!isFigureDefinition(instance(document, blockId).definition)) throw new Error('stream-figure-missing')
-  return { op: 'component.update', blockId, changes: Object.entries(input.changes).map(([key, value]) =>
-    ({ op: 'set' as const, path: ['nodes', nodeId, key], value })) }
+  const { block, definition } = instance(document, blockId)
+  if (!isFigureDefinition(definition)) throw new Error('stream-figure-missing')
+  const changes: DocumentParameterChange[] = Object.entries(input.changes).map(([key, value]) =>
+    ({ op: 'set', path: ['nodes', nodeId, key], value }))
+  if (input.changes.type) {
+    // Only emit removes that actually match a picture. A node may first appear several steps in.
+    const pictures = [block.parameters, ...page.stepOrder.map(id =>
+      document.steps[id]!.visuals.find(visual => visual.blockId === blockId)?.parameters)]
+    for (const key of incompatibleFigureFields(input.changes.type)) {
+      if (pictures.some(p => Object.hasOwn((p?.nodes as FigurePicture['nodes'])?.[nodeId] ?? {}, key))) {
+        changes.push({ op: 'remove', path: ['nodes', nodeId, key] })
+      }
+    }
+  }
+  return { op: 'component.update', blockId, changes }
 }
 
 function addBlock(document: PresmiumDocument, page: Section, step: Step,
@@ -426,7 +438,7 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
     if (raw.op === 'text.update' || raw.op === 'component.update' || raw.op === 'node.update') {
       const page = pageAt(documentBlockSection(document, raw.blockId), 'stream-block-missing')
       if (raw.op === 'text.update') updateText(document, raw)
-      else updateComponent(document, page, raw.op === 'node.update' ? nodeUpdate(document, raw) : raw)
+      else updateComponent(document, page, raw.op === 'node.update' ? nodeUpdate(document, page, raw) : raw)
       edited.add(page.id)
       target = { section: page.id, step: raw.op === 'component.update' ? raw.stepId : undefined }
       continue

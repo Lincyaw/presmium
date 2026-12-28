@@ -1,5 +1,5 @@
 import type { IconName } from '@lincyaw/design'
-import { FIGURE_MIN_SIZE, FIGURE_SIZE } from '@lincyaw/kernel'
+import { changeFigureNode, FIGURE_MIN_SIZE, FIGURE_SIZE } from '@lincyaw/kernel'
 import type { FigureNode, FigureParameters } from '@lincyaw/kernel'
 
 export type FigureSelection = { kind: 'node' | 'edge', id: string }
@@ -8,6 +8,8 @@ export type ChangeFigure = (update: (figure: FigureParameters) => FigureParamete
 export const shapeIcons = {
   rect: 'rectangle', ellipse: 'ellipse', diamond: 'diamond', trapezoid: 'polygon', text: 'text',
   person: 'account', client: 'client', gateway: 'gateway', service: 'service', queue: 'queue', cache: 'cache',
+  agent: 'agent', specification: 'document', code: 'code', input: 'input', patch: 'diff', test: 'tasks', assertion: 'code', validator: 'validator', counterexample: 'branch', verdict: 'resolved',
+  bar: 'bar', evidence: 'fit', claim: 'comment',
   database: 'database', repository: 'repository', artifact: 'artifact', seat: 'seat', ticket: 'ticket',
 } as const satisfies Record<FigureNode['type'], IconName>
 
@@ -36,7 +38,7 @@ export function dragNode(node: FigureNode, dx: number, dy: number, corner?: Corn
 
 export function withNode(figure: FigureParameters, id: string, change: Partial<FigureNode>) {
   const node = figure.nodes[id]
-  return node ? { ...figure, nodes: { ...figure.nodes, [id]: { ...node, ...change } } } : figure
+  return node ? { ...figure, nodes: { ...figure.nodes, [id]: changeFigureNode(node, change) } } : figure
 }
 
 export function withoutSelection(figure: FigureParameters, selection: FigureSelection) {

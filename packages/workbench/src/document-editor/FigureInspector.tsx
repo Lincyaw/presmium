@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import type { IconName } from '@lincyaw/design'
-import { DOCUMENT_COLOR_NAMES, documentColorToken, FIGURE_BORDERS, FIGURE_FONT, FIGURE_MIN_SIZE, FIGURE_SIZE } from '@lincyaw/kernel'
+import { DOCUMENT_COLOR_NAMES, documentColorToken, FIGURE_BORDERS, FIGURE_FIELDS, FIGURE_RESULTS, FIGURE_FONT, FIGURE_MIN_SIZE, FIGURE_SIZE } from '@lincyaw/kernel'
 import type { DocumentColorName, FigureEdge, FigureNode, FigureParameters } from '@lincyaw/kernel'
 import { PmButton, PmChoiceSelect, PmField, PmIcon, PmInput, PmSegmented, PmTextarea, PmTooltip } from '../components.tsx'
 import { bound, fitNode, shapeIcons, withNode } from './figure-objects.ts'
@@ -76,6 +76,15 @@ export function FigureInspector({ shapes, figure, selection, edit, t, labelRef, 
       <PmTextarea label={t.label} ref={labelRef} rows={2} value={node.label}
         onChange={event => previewText(event.target.value)}
         onBlur={event => { patch({ label: event.target.value }); previewText() }} />
+      {FIGURE_FIELDS.status.includes(node.type) && <PmChoiceSelect density="compact" label={t.status} value={node.status ?? 'pending'}
+        onValueChange={status => patch({ status: status as FigureNode['status'] })}
+        choices={FIGURE_RESULTS.map(value => ({ value, label: t.statuses[value] }))} />}
+      {node.type === 'bar' && <NumberField label={t.fraction} value={Number(((node.fraction ?? 0) * 100).toFixed(8))}
+        min={0} max={100} onChange={value => patch({ fraction: value / 100 })} />}
+      {FIGURE_FIELDS.masked.includes(node.type) && <PmField label={t.masked} group density="compact">
+        <PmSegmented label={t.masked} equal value={node.masked ? 'hidden' : 'shown'} onChange={value => patch({ masked: value === 'hidden' })}
+          options={[{ value: 'shown', label: t.shown }, { value: 'hidden', label: t.hidden }]} />
+      </PmField>}
       <div className="pmw-figure__fields" data-shape-fields="">
         <PmChoiceSelect density="compact" label={t.shape} value={node.type} onValueChange={next => patch({ type: next as FigureNode['type'] })}
           choices={shapes.map(type => ({ value: type, label: t.shapes[type], icon: shapeIcons[type] }))} />

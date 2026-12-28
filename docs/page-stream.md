@@ -100,6 +100,11 @@ Studio 中 DeepSeek 适配器的默认推理强度为 Off，优先直接生成�
 | `gateway`、`service` | 请求入口、服务或执行任务的模块 |
 | `queue`、`cache`、`database` | 等待消费的消息、可重建的缓存、持久化记录 |
 | `repository`、`artifact` | 源码仓库、编译或分析产物 |
+| `specification`、`agent`、`code`、`patch` | 规格说明、智能体、实现、代码改动 |
+| `input`、`assertion`、`counterexample` | 输入、断言、违反断言的具体反例 |
+| `test`、`validator`、`verdict` | 单个测试、执行验证的对象、判定结果。用 `status` 指定 `pending`、`pass`、`fail` 或 `unknown` |
+| `bar` | 得分或权重。用 `fraction` 指定 0 到 1 的占比，标签保留原数值和单位 |
+| `evidence`、`claim` | 观察到的证据、附加声明。将 `masked` 设为 `true` 遮住标签，设为 `false` 恢复 |
 | `rect`、`ellipse`、`diamond`、`trapezoid`、`text` | 基本形状、判断条件和文字 |
 | `seat`、`ticket` | 选座动画中的座位和票据 |
 
@@ -133,6 +138,27 @@ Studio 中 DeepSeek 适配器的默认推理强度为 Off，优先直接生成�
 ```
 
 复用时用 `fromBlockId` 指定同一定义的原稿实例，若给出 `fromStepId` 则采用该步继承后的参数和状态。只提交公开字段，保留模板中的只读值。`parameters` 替换列出的顶层字段，嵌套修改使用 `changes` 路径，两种写法任选一种。`state: null` 清除命名状态。按路径跨步编辑时，缺少目标对象的画面保持原样，所有步骤都找不到该对象则拒绝整批。
+
+### 拆解论文中的动画
+
+需要修改单个对象时用 `figure`。图形编辑器的「添加研究对象」和助手读写同一份数据。对等长的数值条使用同一分母。遮挡只影响画面，原文仍保存在文稿中。
+
+- CodeLift 的每个矩阵单元都是一个空标签的 `test`。给每个补丁一条 `bar`，先按通过数计分，再改成按行为加权的得分。两次计算都保留每项测试的判定。
+- SpecGuardBench 将输入、实现、断言和判定独立放置。改变断言时，保留实现和输入，只修改受影响的判定。
+- VisualTrust 将画面中读出的内容和附加声明分成两个节点。遮住声明时保持证据原位。下例取自闹钟示意，未表示模型测量结果。
+
+```json
+[
+  {"op":"page","id":"alarm","title":"闹钟设在几点？"},
+  {"op":"figure","id":"reading","nodes":{
+    "display":{"type":"evidence","label":"07:05","x":260,"y":216,"width":300,"height":140}
+  }},
+  {"op":"step","id":"caption","title":"字幕与画面不一致","changes":{"reading":{
+    "caption":{"type":"claim","label":"07:04","color":"warn","x":700,"y":216,"width":300,"height":140}
+  }}},
+  {"op":"step","id":"mask","title":"遮住字幕，重读画面","changes":{"reading":{"caption":{"masked":true}}}}
+]
+```
 
 ### 论文与研究演示
 

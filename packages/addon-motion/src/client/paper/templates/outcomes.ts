@@ -1,4 +1,4 @@
-import { accent, at, box, diagram, ink, label, mid, muted, path, show, soft, tint } from '../diagram.ts'
+import { RESULT_PATHS, accent, at, box, diagram, ink, label, mid, muted, path, show, soft, tint } from '../diagram.ts'
 import { scores, type Outcome } from '../outcomes.ts'
 
 interface Outcomes {
@@ -21,7 +21,7 @@ export default diagram()<Outcomes>(['checks', 'counts', 'weighted'], p => {
       return Array.from({ length: row.count }, (_, k) =>
         at((k - (row.count - 1) / 2) * 37, 57 + (j + .5) * rowHeight,
           box(-15, -15, 30, 30, pass ? soft : tint, 6)
-          + (pass ? path('M-8 0L-2 6L9 -7', accent, 3.5) : path('M-6 -6L6 6M-6 6L6 -6', muted)))).join('')
+          + (pass ? path(RESULT_PATHS.pass, accent, 3.5) : path(RESULT_PATHS.fail, muted)))).join('')
     }).join('')
     + show(raw, mid(0, 326, fraction(key), 30, ink, 720))
     + show(weighted, mid(0, 391, Number(reward(key).toFixed(4)), 33, accent, 740))

@@ -35,7 +35,7 @@ export function figureLine(from: FigureNode, to: FigureNode) {
   return { x1: from.x + ux * start, y1: from.y + uy * start, x2: to.x - ux * end, y2: to.y - uy * end, ux, uy, length: length - start - end }
 }
 
-type FramePart<T> = T & { opacity?: number }
+type FramePart<T> = T & { opacity?: number, maskProgress?: number }
 
 function connector(id: string, edge: FramePart<FigureEdge>, nodes: FigureParameters['nodes']) {
   const line = figureLine(nodes[edge.from]!, nodes[edge.to]!)
@@ -84,7 +84,9 @@ export function figureFrame(from: FigureParameters, to: FigureParameters, progre
         x = Math.max(width / 2, Math.min(FIGURE_SIZE.width - width / 2, x + offset))
       }
     }
-    return [id, { ...(progress < .5 ? start : end), x, y, width, height, fontSize: mix(start.fontSize ?? FIGURE_FONT.initial, end.fontSize ?? FIGURE_FONT.initial) }]
+    const level = start.type === 'bar' && end.type === 'bar' ? { fraction: mix(start.fraction ?? 0, end.fraction ?? 0) } : {}
+    const mask = Boolean(start.masked) !== Boolean(end.masked) ? { maskProgress: end.masked ? t : 1 - t } : {}
+    return [id, { ...(progress < .5 ? start : end), ...level, ...mask, x, y, width, height, fontSize: mix(start.fontSize ?? FIGURE_FONT.initial, end.fontSize ?? FIGURE_FONT.initial) }]
   }))
   return { ...to, nodes: fade(from.nodes, nodes, t), edges: fade(from.edges, to.edges, t) }
 }
@@ -168,6 +170,84 @@ function database({ width, height }: FigureNode, paint: FigureElement['propertie
     svg('ellipse', { ...paint, cy: top, rx: x, ry: rim }))
 }
 
+// Coordinates are shared with the paper's result matrix. A symbol carries the verdict even in monochrome.
+export const RESULT_PATHS = {
+  pending: 'M-7 0H7', pass: 'M-8 0L-2 6L9 -7', fail: 'M-6 -6L6 6M-6 6L6 -6',
+  unknown: 'M-5 -5C-5 -12 7 -12 6 -5C6 -1 0 -2 0 3M0 9v.1',
+} satisfies Record<NonNullable<FigureNode['status']>, string>
+
+export const RESEARCH_PATHS = {
+  specification: 'M13 5H38L51 18V59H13ZM38 5V18H51M22 26H40M22 39L29 46 42 33',
+  agent: 'M32 6V15M25 6H39M15 15H49Q56 15 56 22V46Q56 53 49 53H15Q8 53 8 46V22Q8 15 15 15ZM23 29V36M41 29V36M27 44H37M2 29V39M62 29V39',
+  code: 'M17 19L4 32 17 45M47 19L60 32 47 45M38 10L26 54',
+  input: 'M21 11H10V53H21M43 11H54V53H43M32 19A9 13 0 1 0 32 45A9 13 0 1 0 32 19',
+}
+
+function researchIcon(name: keyof typeof RESEARCH_PATHS): Shape['draw'] {
+  return ({ width, height, color = 'accent', label }, paint) => {
+    const size = Math.min(width * (label ? .3 : .95), height * .86)
+    const x = label ? -width * .34 : 0
+    return svg('path', { ...paint, d: RESEARCH_PATHS[name], fill: 'none', stroke: documentColorToken(color, 'text'),
+      strokeWidth: 4.5, strokeLinecap: 'round', transform: `translate(${x} 0) scale(${size / 64}) translate(-32 -32)` })
+  }
+}
+
+function result({ type, status = 'pending', label, width, height, color = 'muted' }: FigureNode, paint: FigureElement['properties']) {
+  const tone = status === 'pass' ? 'ok' : status === 'fail' ? 'danger' : status === 'unknown' ? 'warn' : color
+  const ink = documentColorToken(tone, 'text')
+  const body = { ...paint, fill: documentColorToken(tone, 'background'), stroke: paint.stroke === 'none' ? 'none' : ink }
+  const size = Math.min(width * (label ? .26 : .9), height * .86)
+  const x = label ? -width * .34 : 0
+  return svg('g', { transform: `translate(${x} 0) scale(${size / 32})` },
+    type === 'test' ? svg('rect', { ...body, x: -16, y: -16, width: 32, height: 32, rx: 5 })
+      : type === 'validator' ? svg('path', { ...body, d: 'M0 -17L15 -11V-1Q15 10 0 17Q-15 10 -15 -1V-11Z' })
+      : svg('ellipse', { ...body, rx: 16, ry: 16 }),
+    svg('path', { d: RESULT_PATHS[status], fill: 'none', stroke: ink, strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' }))
+}
+
+function patch(node: FigureNode, paint: FigureElement['properties']) {
+  const { width, height } = node
+  const size = Math.min(width * .2, height * .4)
+  return svg('g', {}, artifact(node, paint),
+    svg('g', { transform: `translate(${-width * .34} 0) scale(${size / 24})`, strokeWidth: 3, strokeLinecap: 'round' },
+      svg('path', { d: 'M-8 -11H8M0 -19V-3', stroke: documentColorToken('ok', 'text') }),
+      svg('path', { d: 'M-8 11H8', stroke: documentColorToken('danger', 'text') })))
+}
+
+function assertion({ width, height, color = 'accent' }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, end = width * .09
+  return svg('path', { ...paint, fill: 'none', stroke: documentColorToken(color, 'text'), strokeWidth: 4,
+    d: `M${end - x} ${-y}H${-x}V${y}h${end}M${x - end} ${-y}H${x}V${y}h${-end}` })
+}
+
+function counterexample({ width, height, color = 'danger' }: FigureNode, paint: FigureElement['properties']) {
+  const size = Math.min(width * .28, height * .78)
+  return svg('g', { transform: `translate(${-width * .34} 0) scale(${size / 40})` },
+    svg('path', { d: 'M-18 0H-12Q-5 0 -3 -8T6 -16H18', fill: 'none', stroke: documentColorToken('muted', 'text'), strokeWidth: 2.5, strokeDasharray: '5 4' }),
+    svg('path', { ...paint, d: 'M-18 0H-12Q-5 0 -3 8T6 16H11M8 10L15 16L8 22', fill: 'none',
+      stroke: documentColorToken(color, 'text'), strokeWidth: 3.5, strokeLinecap: 'round' }))
+}
+
+function bar({ width, height, fraction = 0, color = 'accent' }: FigureNode, paint: FigureElement['properties']) {
+  const track = { x: -width / 2, y: height * .17, height: height * .27, rx: 2 }
+  return svg('g', {},
+    svg('rect', { ...paint, ...track, width, strokeWidth: 1.5, fill: documentColorToken('muted', 'background') }),
+    svg('rect', { ...track, width: width * fraction, fill: documentColorToken(color, 'text') }))
+}
+
+function evidence({ width, height, color = 'accent' }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, arm = Math.min(width, height) * .22
+  return svg('g', {}, svg('rect', { x: -x, y: -y, width, height, fill: paint.fill }),
+    ...[-1, 1].flatMap(sx => [-1, 1].map(sy => svg('path', { ...paint, strokeWidth: 4,
+      stroke: documentColorToken(color, 'text'), fill: 'none',
+      d: `M${sx * (x - arm)} ${sy * y}h${sx * arm}v${-sy * arm}` }))))
+}
+
+function claim({ width, height }: FigureNode, paint: FigureElement['properties']) {
+  const x = width / 2, y = height / 2, base = height * .33
+  return svg('path', { ...paint, d: `M${-x} ${-y}H${x}V${base}H${-x * .26}L${-x * .57} ${y}V${base}H${-x}Z` })
+}
+
 interface Shape {
   boundary(x: number, y: number): number
   draw(node: FigureNode, paint: FigureElement['properties']): FigureElement | null
@@ -177,7 +257,21 @@ const box = (x: number, y: number) => 1 / Math.max(Math.abs(x), Math.abs(y))
 const oval = (x: number, y: number) => 1 / Math.hypot(x, y)
 
 /** A shape owns its silhouette, connector boundary and usable label area in all renderers. */
+const resultLabel = { width: .66, height: .82, dx: .16 }
 const shapes: Record<FigureNode['type'], Shape> = {
+  specification: { boundary: box, draw: researchIcon('specification'), label: resultLabel },
+  agent: { boundary: box, draw: researchIcon('agent'), label: resultLabel },
+  code: { boundary: box, draw: researchIcon('code'), label: resultLabel },
+  input: { boundary: box, draw: researchIcon('input'), label: resultLabel },
+  patch: { boundary: box, draw: patch, label: { width: .69, height: .6, dx: .13, dy: .08 } },
+  test: { boundary: box, draw: result, label: resultLabel },
+  assertion: { boundary: box, draw: assertion, label: { width: .84, height: .78 } },
+  validator: { boundary: box, draw: result, label: resultLabel },
+  counterexample: { boundary: box, draw: counterexample, label: resultLabel },
+  verdict: { boundary: box, draw: result, label: resultLabel },
+  bar: { boundary: box, draw: bar, label: { width: 1, height: .55, dy: -.18 } },
+  evidence: { boundary: box, draw: evidence, label: { width: .88, height: .76 } },
+  claim: { boundary: box, draw: claim, label: { width: .93, height: .7, dy: -.085 } },
   person: { boundary: oval, draw: person, label: { width: 1, height: .28, dy: .34 } },
   seat: { boundary: box, draw: seat, label: { width: .73, height: .62, dy: -.135 } },
   ticket: { boundary: box, draw: ticket, label: { width: .76, height: .86, dx: -.1 } },
@@ -206,7 +300,8 @@ function shapeObject(id: string, node: FramePart<FigureNode>) {
   const ink = documentColorToken(color, 'text')
   const shape = draw(node, { fill: documentColorToken(color, 'background'), stroke: border === 'none' ? 'none' : ink,
     strokeWidth: 2.5, strokeDasharray: border === 'dashed' ? '9 6' : undefined, strokeLinejoin: 'round' })
-  const lines = label.split('\n')
+  const mask = node.maskProgress ?? (node.masked ? 1 : 0)
+  const lines = mask === 1 ? [] : label.split('\n')
   const size = Math.min(node.fontSize ?? FIGURE_FONT.initial, (height - 4) * fit.height / ((lines.length - 1) * 1.2 + 1))
   const space = (width - 8) * fit.width
   return svg('g', { 'data-object': id, opacity: node.opacity, transform: `translate(${x} ${y})` }, shape,
@@ -215,7 +310,9 @@ function shapeObject(id: string, node: FramePart<FigureNode>) {
       return svg('text', { x: width * (fit.dx ?? 0), y: height * (fit.dy ?? 0) + size * (.34 + (i - (lines.length - 1) / 2) * 1.2), textAnchor: 'middle',
         fill: fit.fill?.(ink) ?? 'var(--pm-color-ink)', fontSize: size, fontWeight: 600,
         textLength: units * size > space ? space : undefined, lengthAdjust: 'spacingAndGlyphs', xmlSpace: 'preserve' }, text)
-    }))
+    }),
+    mask > 0 && svg('rect', { x: -width * .44, y: height * ((fit.dy ?? 0) - .36), width: width * .88 * mask,
+      height: height * .72, fill: 'var(--pm-color-muted)' }))
 }
 
 export function figureDrawing({ nodes, edges, title, name }: FigureParameters): FigureElement {

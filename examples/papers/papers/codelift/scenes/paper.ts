@@ -1,4 +1,4 @@
-import { diagram, accent, box, path, soft } from '@lincyaw/addon-motion/paper/diagram'
+import { RESULT_PATHS, diagram, accent, box, path, soft } from '@lincyaw/addon-motion/paper/diagram'
 import { paperHeader } from '@lincyaw/addon-motion/paper/paper-header'
 
 export { accent, arrow, at, bg, box, circle, fade, focus, ink, mid, move, muted, path, show, soft, swap, tint, txt } from '@lincyaw/addon-motion/paper/diagram'
@@ -23,6 +23,6 @@ export function palette(dark:boolean) {
 export function mark(x:number,y:number,pass:boolean,size=32) {
   return `<g transform="translate(${x} ${y}) scale(${size/32})">
     ${box(-16,-16,32,32,pass?soft:paleBad,6)}
-    ${path(pass?'M-8 0L-2 6 9 -7':'M-6 -6L6 6M-6 6L6 -6',pass?accent:bad,3.4)}
+    ${path(pass?RESULT_PATHS.pass:RESULT_PATHS.fail,pass?accent:bad,3.4)}
   </g>`
 }
