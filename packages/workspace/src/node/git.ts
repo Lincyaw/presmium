@@ -165,8 +165,8 @@ export class Git {
   }
 
   /** The command's output; throws when it fails. */
-  async output(command: string[], env?: Record<string, string>): Promise<string> {
-    const result = await this.run(command, env)
+  async output(command: string[], env?: Record<string, string>, input?: Uint8Array): Promise<string> {
+    const result = await this.run(command, env, input)
     if (result.code !== 0) throw new Error(result.stderr.trim() || `git ${command[0]} exited with ${result.code}`)
     return result.stdout.toString('utf8')
   }
@@ -177,11 +177,29 @@ export class Git {
     return { ok: result.code === 0, output: result.code === 0 ? result.stdout.toString('utf8') : `${result.stderr}${result.stdout.toString('utf8')}` }
   }
 
-  /** `git add -A` of `paths` (literal) that skips nested repositories. */
-  async addAll(paths: string[], env: Record<string, string> = {}): Promise<void> {
-    const literal = { ...env, GIT_LITERAL_PATHSPECS: '1' }
-    const nested = nestedRepositories(await this.output(['ls-files', '--others', '--exclude-standard', '-z', '--', ...paths], literal))
-    await this.output(['add', '-A', '--', ...addPathspecs(paths, nested)], { ...env, GIT_LITERAL_PATHSPECS: '0' })
+  async ignoredPaths(paths: string[]): Promise<Set<string>> {
+    // check-ignore rejects pathspec magic. A ./ prefix keeps leading colons literal.
+    const input = Buffer.from(paths.map(path => `./${path}\0`).join(''))
+    const result = await this.run(['check-ignore', '-z', '--stdin'], {}, input)
+    if (result.code !== 0 && result.code !== 1) throw new Error(result.stderr)
+    return new Set(result.stdout.toString('utf8').split('\0').filter(Boolean).map(path => path.slice(2)))
+  }
+
+  /** A workspace scan admits new files visible to the project. Explicit saves use only the
+   * private history's rules, so a local-only document can still acquire its own undo history. */
+  async addAll(paths: string[], project?: Git): Promise<void> {
+    const literal = { GIT_LITERAL_PATHSPECS: '1' }
+    const others = await this.output(['ls-files', '--others', '--exclude-standard', '-z', '--', ...paths], literal)
+    const specs = addPathspecs(paths, nestedRepositories(others))
+    // Always update tracked files, including local drafts the project itself ignores.
+    await this.output(['add', project ? '-u' : '-A', '--', ...specs], { GIT_LITERAL_PATHSPECS: '0' })
+    if (!project) return
+
+    const candidates = others.split('\0').filter(path => path && !path.endsWith('/'))
+    if (!candidates.length) return
+    const excluded = await project.ignoredPaths(candidates)
+    const visible = candidates.filter(path => !excluded.has(path))
+    if (visible.length) await this.output(['add', '--pathspec-from-file=-', '--pathspec-file-nul'], literal, Buffer.from(visible.join('\0') + '\0'))
   }
 
   exclusive<T>(work: () => Promise<T>): Promise<T> {

@@ -30,6 +30,8 @@ Node callers can import `isWorkspaceRoot` from `@lincyaw/workspace/config` to id
 
 In the sidebar, use the plus beside a document and type the child’s title. Enter creates it and Escape cancels. The tree service creates children inside their parent’s actual folder, even when Studio opened an outer directory. A top-level document starts in `docs/`. The initial title supplies the folder name, with a numeric suffix for collisions. Rename updates the folder using the same naming rule. A top-level document stays in its enclosing directory. A child goes under its current parent, so saving the same title in Rename can repair an older misplaced child. Nested folders and assets travel with it. Document IDs stay stable and typed local links are updated. Editing a page heading or reordering the tree alone does not move files.
 
+Studio stores undo history separately from your project's branch and staging area. When opening a workspace, Presmium skips new files that Git ignores in the project. You can still edit a document kept local by the project's `.git/info/exclude`. Saving it records its previous and current versions in local history and leaves the project exclusion in place.
+
 ## Documentation
 
 - [Author guide](https://github.com/Lincyaw/presmium/blob/main/site/guide/locales/en/index.pmd): workspaces

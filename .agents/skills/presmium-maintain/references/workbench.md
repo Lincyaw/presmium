@@ -118,10 +118,11 @@ Verify stable directories across reads, writes and refresh, required acceptance 
 source conflicts and restart. Do not read dependency internals or replace these boundaries with a
 second approval or an unguarded native host commit.
 
-Saved edits use an independent local Git directory under the persistent Presmium state home, not the
-project's branch or index. Import its existing HEAD and local exclusions when creating the history,
-capture actual disk content as the baseline, and checkpoint external preimages before edits. A changed
-external baseline resets saved-history undo/redo. Project changes/commit/discard continue to use the
+Saved edits use an independent local Git directory under the persistent Presmium state home.
+Import the project's existing HEAD. Consult project exclusions for new files during workspace scans
+and keep `.git/info/exclude` out of the private history. An explicit save must checkpoint the file
+on disk even if the project keeps that document local. Verify that ignored neighbors stay out of the
+baseline. A changed external baseline resets saved-history undo/redo. Project changes/commit/discard use the
 author's actual Git repository. Verify save, undo/redo, explicit project commit, branch changes and a
 folder without `.git`; check the user's HEAD and staging remain untouched by ordinary saves.
 
