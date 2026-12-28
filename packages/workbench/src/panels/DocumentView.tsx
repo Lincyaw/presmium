@@ -67,6 +67,7 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
   const tt = useTreeMessages()
   const document = useWorkbenchState(state => state.document)
   const sourceIdentity = useWorkbenchState(state => state.authoring?.identity)
+  const branch = useWorkbenchState(state => state.history?.branches?.active)
   const showHistory = workspace === 'document' && document !== undefined && historyDocument === document
   const closeHistory = () => {
     if (workbench.getState().document !== document) return
@@ -297,7 +298,7 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
       {!showHistory && <DocumentNotices presenting={presenting} reviewHost={reviewHost} showScript={() => openAside('narration')} />}
       <div className="pmw-document__body" role="region" aria-label={showHistory ? t.versionHistory : producing ? PRODUCTION_MESSAGES[workbench.getState().locale].title : presenting ? t.presentationPreview : reading ? t.readDocument : t.documentEditor}>
         <div className="pmw-document__main">
-          <div className="pmw-document__source" hidden={workspace !== 'document' || showHistory}><SourceDocumentPanel commentsPortal={commentsPortal} onCommentDraftRestore={() => setAside(current => current === 'comments' ? null : current)} onOpenComments={() => { dismissAssistant?.(); setAside('comments') }} after={narrow ? <ReferencesSummary /> : undefined} /></div>{producing && <ProductionPanel actions={actions} active={active} closing={changingView} onClose={() => void exitPresent()} />}<PreviewPanel presentation={presenting} active={active && (presenting || reading)} onPresentationAction={action => { if (action === 'refresh') void compilePresentation(); else void exitPresent() }} />
+          <div className="pmw-document__source" hidden={workspace !== 'document' || showHistory}><SourceDocumentPanel key={branch ?? 'main'} commentsPortal={commentsPortal} onCommentDraftRestore={() => setAside(current => current === 'comments' ? null : current)} onOpenComments={() => { dismissAssistant?.(); setAside('comments') }} after={narrow ? <ReferencesSummary /> : undefined} /></div>{producing && <ProductionPanel actions={actions} active={active} closing={changingView} onClose={() => void exitPresent()} />}<PreviewPanel presentation={presenting} active={active && (presenting || reading)} onPresentationAction={action => { if (action === 'refresh') void compilePresentation(); else void exitPresent() }} />
           {showHistory && <HistoryPanel actionHost={actionHost} onClose={closeHistory} revisionAction={historyRevisionAction} />}
           {onComposerHost && <div className="pmw-document__composer" ref={onComposerHost} />}
         </div>
@@ -317,7 +318,7 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
           </aside>
         )}
       </div>
-      {workspace === 'document' && !showHistory && <StatusBar />}
+      {workspace === 'document' && !showHistory && <StatusBar branch={branch} openHistory={() => setHistoryDocument(document)} />}
     </div>
   )
 }
@@ -442,7 +443,7 @@ function NavigationPane({ embedded, onClose, onSelect, onWrite }: { embedded?: b
 }
 
 /** Where the author is, how long the document is, and what the mode lets them do. */
-function StatusBar() {
+function StatusBar({ branch, openHistory }: { branch?: string, openHistory(): void }) {
   const t = useMessages()
   const doc = useWorkbenchState(state => state.authoring?.content)
   const identity = useWorkbenchState(state => state.authoring?.identity)
@@ -454,6 +455,9 @@ function StatusBar() {
   const at = section === undefined ? -1 : doc?.sectionOrder.indexOf(section) ?? -1
   return (
     <footer className="pmw-statusbar" aria-label={t.statusBar}>
+      {branch && !slides && <button type="button" className="pmw-statusbar__item pmw-statusbar__branch" onClick={openHistory} title={t.versionHistory} aria-label={`${t.versionHistory} · ${branch}`}>
+        <PmIcon name="branch" /><span>{branch}</span>
+      </button>}
       {at >= 0 && <span className="pmw-statusbar__item">{slides ? t.slideOf(at + 1, total) : t.pageOf(at + 1, total)}</span>}
       {doc && <span className="pmw-statusbar__item">{t.words(words)}</span>}
       <ProblemsStatus />

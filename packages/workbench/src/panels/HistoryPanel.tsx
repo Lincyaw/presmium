@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { hasRole } from '@lincyaw/kernel'
+import { DOCUMENT_BRANCH_NAME_LIMIT, DOCUMENT_ENTRY, hasRole } from '@lincyaw/kernel'
 import type { HistoryRevision } from '@lincyaw/kernel'
-import { PmBadge, PmButton, PmDialog, PmEmpty, PmIcon, PmNotice } from '../components.tsx'
+import { PmBadge, PmButton, PmDialog, PmEmpty, PmIcon, PmIconButton, PmInput, PmNotice, PmSelect } from '../components.tsx'
 import type { IconName } from '@lincyaw/design'
 import { useMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
-import { timeAgo } from '../messages.ts'
+import { failureReason, timeAgo } from '../messages.ts'
 import { VersionPreview } from './VersionPreview.tsx'
 import { isAgentChanging } from '../workbench-state.ts'
 
@@ -23,6 +23,61 @@ export interface HistoryPanelProps {
   actionHost?: HTMLElement | null
   onClose?(): void
   revisionAction?: HistoryRevisionAction
+}
+
+function BranchBar({ disabled, from, onCreate, onClose }: {
+  disabled: boolean, from?: HistoryRevision, onCreate(revision?: HistoryRevision): void, onClose?(): void
+}) {
+  const workbench = useWorkbench(), t = useMessages()
+  const locale = useWorkbenchState(state => state.locale)
+  const branches = useWorkbenchState(state => state.history?.branches)
+  const [name, setName] = useState('')
+  const [error, setError] = useState<string>()
+  const input = useRef<HTMLInputElement>(null)
+  const [creating, setCreating] = useState(false)
+  const start = creating || Boolean(from)
+  useEffect(() => {
+    if (!start) return
+    let n = 1
+    while (branches?.names.includes(t.defaultBranch(n))) n++
+    setName(t.defaultBranch(n))
+    setError(undefined)
+    const frame = requestAnimationFrame(() => { input.current?.focus(); input.current?.select() })
+    return () => cancelAnimationFrame(frame)
+  }, [start, from?.id])
+  if (!branches) return null
+  const cancel = () => { setCreating(false); onCreate(); setError(undefined) }
+  const switchTo = async (value: string, base?: string) => {
+    setError(undefined)
+    if (await workbench.checkoutBranch(value, base)) {
+      cancel()
+      onClose?.()
+    } else setError(workbench.getState().historyFailure ?? 'history-checkout-blocked')
+  }
+  const duplicate = branches.names.includes(name.trim())
+  return <div className="pmw-branches">
+    {start ? <form onSubmit={event => {
+      event.preventDefault()
+      if (!disabled && !duplicate && name.trim()) void switchTo(name.trim(), from?.id ?? 'current')
+    }} onKeyDown={event => {
+      if (event.key === 'Escape' && !event.nativeEvent.isComposing && !disabled) { event.preventDefault(); cancel() }
+    }}>
+      <PmInput ref={input} label={from ? t.branchFrom(new Date(from.date).toLocaleString(locale)) : t.newBranch}
+        prefixIcon="branch" maxLength={DOCUMENT_BRANCH_NAME_LIMIT} value={name} disabled={disabled} placeholder={t.branchName}
+        onChange={e => { setName(e.target.value); setError(undefined) }} error={duplicate ? t.historyFailureReasons['history-branch-exists'] : undefined} />
+      <div className="pmw-branches__actions">
+        <PmButton small variant="ghost" disabled={disabled} onClick={cancel}>{t.cancel}</PmButton>
+        <PmButton small type="submit" variant="primary" disabled={disabled || !name.trim() || duplicate}>{t.startBranch}</PmButton>
+      </div>
+    </form> : <div className="pmw-branches__switch">
+      <PmIcon name="branch" />
+      <PmSelect labelHidden label={t.documentBranch} value={branches.active} disabled={disabled} onChange={e => void switchTo(e.target.value)}>
+        {branches.names.map(value => <option key={value} value={value}>{value}</option>)}
+      </PmSelect>
+      <PmIconButton small icon="plus" label={t.newBranch} disabled={disabled} onClick={() => setCreating(true)} />
+    </div>}
+    {error && <PmNotice tone="danger">{t.historyFailureReasons[error] ?? t.historyFailed(failureReason(t, error))}</PmNotice>}
+  </div>
 }
 
 /** The document's versions, newest first: who changed what and when, with selective undo and optional host operations. */
@@ -53,9 +108,10 @@ export function HistoryPanel({ onClose, revisionAction, actionHost }: HistoryPan
     setExcerpts(current => current[id] === text ? current : { ...current, [id]: text })
   }, [])
   const revisions = history?.revisions ?? []
+  const [branchFrom, setBranchFrom] = useState<HistoryRevision>()
   const [selectedFile, setSelectedFile] = useState<string>()
   const [mode, setMode] = useState('changes')
-  const show = (id: string) => { setSelectedFile(undefined); setPreview(id) }
+  const show = (id: string) => { setBranchFrom(undefined); setSelectedFile(undefined); setPreview(id) }
   const showFile = (path: string) => { setSelectedFile(path); setMode('source') }
   // Undoing and redoing are not versions of their own: they mark the change they act on.
   const changes = revisions.filter(revision => !revision.reverts)
@@ -67,9 +123,13 @@ export function HistoryPanel({ onClose, revisionAction, actionHost }: HistoryPan
     const list = timeline.current
     if (inEditor && list) (list.querySelector<HTMLButtonElement>('.pmw-version--open[aria-current]') ?? list).focus({ preventScroll: true })
   }, [inEditor])
+  const branchDisabled = draftBusy || Boolean(history?.loading || source?.restored || source?.error)
+  const branchAction: HistoryRevisionAction | undefined = history?.branches && viewing?.id !== history.branches.head
+    ? { label: t.checkoutVersion, icon: 'branch', disabled: branchDisabled, onSelect: setBranchFrom } : undefined
   const list = (
     <section ref={timeline} tabIndex={-1} className="pmw-pane pmw-history-list" aria-label={t.versionHistory}>
-      <div className="pmw-timeline__title"><PmIcon name="versions" />{t.versionHistory}</div>
+      {history?.branches ? <BranchBar disabled={branchDisabled} from={branchFrom} onCreate={setBranchFrom} onClose={onClose} />
+        : <div className="pmw-timeline__title"><PmIcon name="versions" />{t.versionHistory}</div>}
       {outside && outside.length > 0 && (
         <PmNotice tone="warn" action={<PmButton small disabled={busy} onClick={() => void workbench.recordOutsideChanges()}>{t.recordOutside}</PmButton>}>
           {t.outside(outside.length)}
@@ -122,7 +182,8 @@ export function HistoryPanel({ onClose, revisionAction, actionHost }: HistoryPan
                 const undone = revision.undone === true
                 const active = viewing?.id === revision.id
                 const time = new Date(revision.date).toLocaleTimeString(locale, { hour12: false })
-                const excerpt = excerpts[revision.id] || revision.message.split('\n')[0] || t.historyPreview
+                const message = revision.message.split('\n')[0]
+                const excerpt = excerpts[revision.id] || (revision.revertible === false && message === DOCUMENT_ENTRY ? t.branchSnapshot : message) || t.historyPreview
                 return (
                   <li key={revision.id} data-origin={revision.origin.kind} data-undone={undone || undefined}>
                     {(!index || day(changes[index - 1]!.date) !== day(revision.date)) && <div className="pmw-timeline__date">{day(revision.date)}</div>}
@@ -170,7 +231,7 @@ export function HistoryPanel({ onClose, revisionAction, actionHost }: HistoryPan
       {list}
       {viewing && directory !== undefined ? <VersionPreview key={JSON.stringify([directory, viewing.id])} directory={directory}
         revision={viewing} mode={mode} changeMode={setMode} file={viewing.files.find(path => path === selectedFile)} showFile={showFile} remember={remember} onClose={onClose} exit={!actionHost && back}
-        disabled={Boolean(readOnly || busy || history?.loading || source?.member && !hasRole(source.member, 'editor'))} revisionAction={revisionAction} />
+        disabled={Boolean(readOnly || busy || history?.loading || source?.member && !hasRole(source.member, 'editor'))} revisionAction={revisionAction ?? branchAction} />
         : <div className="pmw-version-preview__main">
           {!actionHost && back && <div className="pmw-version-preview__bar">{back}</div>}
           <PmEmpty icon="versions">{t.noHistory}</PmEmpty>

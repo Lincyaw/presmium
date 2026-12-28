@@ -1724,11 +1724,16 @@ export class Workbench {
   undo(): Promise<boolean> { const result = this.editing.nativeHistory('undo'); return result === undefined ? this.#changeHistory('undo') : Promise.resolve(result) }
   redo(): Promise<boolean> { const result = this.editing.nativeHistory('redo'); return result === undefined ? this.#changeHistory('redo') : Promise.resolve(result) }
 
-  async #changeHistory(action: 'undo' | 'redo' | 'revert', revision?: string): Promise<boolean> {
+  checkoutBranch(name: string, from?: string): Promise<boolean> {
+    return this.#changeHistory({ name, from })
+  }
+
+  async #changeHistory(action: 'undo' | 'redo' | 'revert' | { name: string, from?: string }, revision?: string): Promise<boolean> {
     if (this.#state.mode !== 'editing' || this.#state.isCreatingPage || this.#state.isEditingPage || this.#state.isHistoryBusy || this.#state.isHistoryPreparing) return false
     const document = this.#state.document, scope = this.#documentScope
     if (document === undefined) return false
     const current = () => this.#state.document === document && this.#documentScope === scope
+    const branch = this.#state.history?.branches
     this.#set({ isHistoryPreparing: true, historyFailure: undefined })
     try {
       if (!current()) return false
@@ -1737,6 +1742,17 @@ export class Workbench {
       await this.#history.read(document)
       if (!current()) return false
       const source = this.#state.authoring
+      if (typeof action === 'object') {
+        const latest = this.#state.history?.branches
+        if (!branch || latest?.active !== branch.active || !source?.content || source.dirty || source.saving || source.error || source.restored || source.composing
+          || isAgentChanging(this.#state) || this.#state.review?.changes.length || this.#state.hasDocumentTimingDrafts) {
+          this.#set({ historyFailure: 'history-checkout-blocked' })
+          return false
+        }
+        const done = await this.#history.checkout(action.name, action.from)
+        if (done && current()) await this.#documentSession.refresh(document)
+        return done && current()
+      }
       const stream = source?.identity ? this.#state.pageStreams?.get(source.identity) : undefined
       const target = stream?.target
       const restorePage = target && action === 'redo' && !source?.content?.sections[target.section]

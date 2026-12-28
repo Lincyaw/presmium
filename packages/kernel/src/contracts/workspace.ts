@@ -165,6 +165,7 @@ export interface HistoryRevision extends Revision {
 /** @experimental The history of a document, newest first, and the revisions the next undo and redo take back. */
 export interface RevisionsAnswer {
   revisions: HistoryRevision[]
+  branches?: import('./document-history.ts').DocumentBranches
   historyBinding?: import('./document-history.ts').DocumentHistoryBinding
   nextOffset?: number
   previousOffset?: number

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
-import type { DocumentFileChange, HistoryRevision, Member, RevertResult, Revision, RevisionsAnswer, RevisionService, UncommittedFile } from '@lincyaw/kernel'
+import type { DocumentCheckout, DocumentFileChange, HistoryRevision, Member, RevertResult, Revision, RevisionsAnswer, RevisionService, UncommittedFile } from '@lincyaw/kernel'
 import { CHANGES_MAX_BYTES, LOCAL_AUTHOR, SOURCE_MAX_BYTES, DOCUMENT_ENTRY } from '@lincyaw/kernel'
 import { leavesRoot } from '../domain/paths.ts'
 import { commitMessage, memberAddress, originOf } from '../domain/commit-message.ts'
@@ -15,6 +15,7 @@ import { documentDirOf, isGeneratedPath, makeDocumentDir, writeChanges } from '.
 import type { DocumentWriter } from './writer.ts'
 import { revisionDigest, revisionFiles } from './revision-files.ts'
 import type { RevisionFile } from './revision-files.ts'
+import { validateDocumentSource } from './source-editor.ts'
 import { captureLocalBaseline } from './local-history.ts'
 
 const FIELD = '\x00'
@@ -28,6 +29,48 @@ interface LogEntry {
   message: string
   files: string[]
   root?: true
+}
+
+// Local history is append-only for the whole workspace. A checkout changes the logical
+// parent of this document's next save. Other documents keep following their own tip.
+const SWITCH = 'Presmium-Checkout'
+const SWITCH_SUBJECT = 'Switch document branch'
+const branchScope = (document: string) => encodeURIComponent(document || '.')
+interface Timeline {
+  entries: LogEntry[]
+  heads?: Map<string, string>
+  active?: string
+}
+
+function documentTimeline(log: LogEntry[], accepted: Set<number>, document: string): Timeline {
+  const prefix = `${SWITCH}: ${branchScope(document)} `
+  const heads = new Map<string, string>()
+  const parents = new Map<string, string | undefined>()
+  const versions = new Map<string, LogEntry>()
+  let active = 'main'
+  for (let i = log.length - 1; i >= 0; i--) {
+    const entry = log[i]!
+    if (entry.message.startsWith(`${SWITCH_SUBJECT}\n`)) {
+      const marker = entry.message.split('\n').find(line => line.startsWith(prefix))
+      if (marker) {
+        const [base, name] = marker.slice(prefix.length).split(' ')
+        if (!base || !name || !versions.has(base)) throw new RequestError(409, 'history-branch-invalid')
+        active = decodeURIComponent(name)
+        heads.set(active, base)
+        continue
+      }
+    }
+    if (!accepted.has(i)) continue
+    if (entry.root && !originOf(entry.message) && entry.files.includes(document ? `${document}/${DOCUMENT_ENTRY}` : DOCUMENT_ENTRY)) {
+      entry.message = commitMessage(DOCUMENT_ENTRY, '', { kind: 'editor' })
+    }
+    parents.set(entry.id, heads.get(active))
+    versions.set(entry.id, entry)
+    heads.set(active, entry.id)
+  }
+  const entries: LogEntry[] = []
+  for (let id = heads.get(active); id; id = parents.get(id)) entries.push(versions.get(id)!)
+  return { entries, active, heads }
 }
 
 function parseLog(output: string): LogEntry[] {
@@ -219,6 +262,7 @@ export interface LockedCommit {
   origin: CommitOrigin
   /** The commit this one undoes. */
   revert?: string
+  checkout?: string
   trailers?: [string, string][]
 }
 
@@ -263,7 +307,7 @@ export class Revisions implements RevisionService {
     const unique = [...new Set(commit.paths.map(path => path.replace(/^\.?\/+|\/+$/g, '')).filter(path => path && !leavesRoot(path)))]
     if (unique.length === 0) return undefined
     const captured = await this.observeChanges(unique)
-    if (!captured.raw.length) return undefined
+    if (!captured.raw.length && !commit.checkout) return undefined
     return this.#applyFrozen('commit', await this.freezeCommit(captured), commit)
   }
 
@@ -325,7 +369,7 @@ export class Revisions implements RevisionService {
   }
 
   async #applyFrozen(which: 'commit' | 'discard', captured: RevisionChanges, commit?: LockedCommit, check?: () => void): Promise<Revision | undefined> {
-    if (!captured.raw.length || captured.raw.some(file => !file.change)) throw new RequestError(409, 'changes-file-unsupported')
+    if ((!captured.raw.length && !commit?.checkout) || captured.raw.some(file => !file.change)) throw new RequestError(409, 'changes-file-unsupported')
     const gitDir = resolve(this.#git.root, (await this.#git.output(['rev-parse', '--git-dir'])).trim())
     if (['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer'].some(name => existsSync(join(gitDir, name)))
       || (await this.#git.output(['ls-files', '--unmerged', '-z'])).length) throw new RequestError(409, 'changes-repository-busy')
@@ -378,9 +422,9 @@ export class Revisions implements RevisionService {
       if (which === 'commit') {
         if (!commit) throw new RequestError(400, 'changes-request-invalid')
         const tree = (await this.#git.output(['write-tree'], selected)).trim()
-        if (tree !== base) {
+        if (tree !== base || commit.checkout) {
           const member = await this.#author(commit.origin.member), origin = { ...commit.origin, ...member ? { member } : {} }
-          const message = withTrailers(commitMessage(commit.summary, commit.body, origin, commit.revert), commit.trailers ?? [])
+          const message = withTrailers(commitMessage(commit.summary, commit.body, origin, commit.revert), commit.checkout ? [[SWITCH, commit.checkout]] : commit.trailers ?? [])
           const author = member && /^(.*) <([^>]*)>$/.exec(memberAddress(member))
           const hash = (await this.#git.output([...await this.#identity(), 'commit-tree', tree, ...captured.head ? ['-p', captured.head] : [], '-m', message], { ...selected, ...author ? { GIT_AUTHOR_NAME: author[1]!, GIT_AUTHOR_EMAIL: author[2]! } : {} })).trim()
           revision = await this.#revision(hash)
@@ -464,18 +508,47 @@ export class Revisions implements RevisionService {
   }
 
   async history(filter: { document?: string, task?: string, limit?: number } = {}): Promise<HistoryRevision[]> {
-    return listed(await this.#entries(filter.document), filter)
+    return listed((await this.#timeline(filter.document)).entries, filter)
   }
 
   /** The history and the revisions its next undo and redo take back, which count the document's whole history whatever the limit. */
   async historyWithUndo(filter: { document?: string, task?: string, limit?: number } = {}): Promise<RevisionsAnswer> {
-    const entries = await this.#entries(filter.document)
-    return { revisions: listed(entries, filter), ...undoTargets(entries) }
+    const { entries, heads, active } = await this.#timeline(filter.document)
+    const branches = active && heads && entries[0] ? { active, head: entries[0].id, names: [...heads.keys()] } : undefined
+    return { revisions: listed(entries, filter), ...undoTargets(entries), ...branches ? { branches } : {} }
   }
 
   /** The revision the next undo or redo of the document's history takes back, read under the git lock. */
   next(which: keyof UndoTargets, document?: string): Promise<string | undefined> {
-    return this.#git.exclusive(async () => undoTargets(await this.#entries(document))[which])
+    return this.#git.exclusive(async () => undoTargets((await this.#timeline(document)).entries)[which])
+  }
+
+  /** Move just this document's entry. Its branch and its bytes publish together in the local history. */
+  checkout(document: string, request: DocumentCheckout, member: Member, guard: () => Promise<void>): Promise<void> {
+    return this.transaction(async () => {
+      const { active, heads, entries } = await this.#timeline(document)
+      if (!heads || !active) throw new RequestError(409, 'history-git-unavailable')
+      const { name, from } = request
+      if (from && heads.has(name)) throw new RequestError(409, 'history-branch-exists')
+      const base = from === 'current' ? heads.get(active) : from ?? heads.get(name)
+      if (!base || (from && !entries.some(entry => entry.id === base))) throw new RequestError(409, 'history-target-changed')
+      const path = document ? `${document}/${DOCUMENT_ENTRY}` : DOCUMENT_ENTRY
+      const target = await this.readFile(base, path, SOURCE_MAX_BYTES, document)
+      const before = revisionFiles(this.#files.config.root, [path])[0]!.change
+      if (!before || !('content' in before)) throw new RequestError(409, 'history-source-changed')
+      validateDocumentSource(path, Buffer.from(target).toString('utf8'), Buffer.from(before.content))
+      if ((await this.#uncommitted([path])).length) throw new RequestError(409, 'history-branch-uncommitted')
+      await guard()
+      const changed = !Buffer.from(target).equals(before.content)
+      const marker = `${branchScope(document)} ${base} ${encodeURIComponent(name)}`
+      if (changed) await this.#writeChanges([{ ...before, content: target }])
+      try {
+        await this.commitWhileLocked({ paths: [path], summary: SWITCH_SUBJECT, body: '', origin: { kind: 'editor', member }, checkout: marker })
+      } catch (error) {
+        if (changed && await this.head() === request.snapshot) await this.#writeChanges([before])
+        throw error
+      }
+    })
   }
 
   /** The first parent of a revision in the current history; none for the root. */
@@ -591,7 +664,7 @@ export class Revisions implements RevisionService {
   }
 
   async #planRevert(id: string, member: Member, still?: { which: keyof UndoTargets, document?: string }, guard?: (paths: string[]) => Promise<void> | void) {
-    if (still && undoTargets(await this.#entries(still.document))[still.which] !== id) throw new RequestError(409, 'history-target-changed', { revision: id, which: still.which })
+    if (still && undoTargets((await this.#timeline(still.document)).entries)[still.which] !== id) throw new RequestError(409, 'history-target-changed', { revision: id, which: still.which })
     const verified = await this.#git.tryOutput(['rev-parse', '--verify', '--quiet', `${id}^{commit}`])
     if (!verified.ok) throw new RequestError(404, 'history-revision-not-found')
     const target = (await this.#log(verified.output.trim()))!
@@ -667,14 +740,14 @@ export class Revisions implements RevisionService {
     return [...new Set(files.flatMap(file => documentDirOf(this.#files.config, file) ?? []))]
   }
 
-  async #entries(document?: string): Promise<LogEntry[]> {
+  async #timeline(document?: string): Promise<Timeline> {
     const log = await this.#git.tryOutput(['log', FORMAT, '--name-only', '--no-renames', '-z'], { GIT_LITERAL_PATHSPECS: '1' })
     const entries = log.ok ? parseLog(log.output).map(entry => ({ ...entry, files: entry.files.map(this.#fromTop) })) : []
     if (entries.length) {
       const rootIds = new Set((await this.#git.output(['rev-list', '--max-parents=0', 'HEAD'])).trim().split('\n'))
       for (const entry of entries) if (rootIds.has(entry.id) || /^Presmium-Baseline: true$/m.test(entry.message)) entry.root = true
     }
-    if (document === undefined) return entries
+    if (document === undefined) return { entries }
     const candidates = entries.flatMap((entry, index) => entry.files.filter(path => !leavesRoot(path) && (document === '' || path.startsWith(document + '/'))).map(path => ({ index, path, id: entry.id })))
     const probes = candidates.flatMap(({ id, path }) => [{ id, path }, { id: `${id}^1`, path }])
     const owners = await this.#owners(probes), accepted = new Set<number>()
@@ -682,7 +755,8 @@ export class Revisions implements RevisionService {
       const deepest = [owners[index * 2], owners[index * 2 + 1]].filter((owner): owner is string => owner !== undefined).sort((a, b) => b.length - a.length)[0]
       if (deepest === document) accepted.add(item.index)
     })
-    return entries.filter((_, index) => accepted.has(index))
+    if (this.#git.localHistory) return documentTimeline(entries, accepted, document)
+    return { entries: entries.filter((_, index) => accepted.has(index)) }
   }
 
   async #statusOf(paths: string[]): Promise<{ code: string, path: string }[]> {

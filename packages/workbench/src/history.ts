@@ -175,6 +175,12 @@ export class DocumentHistory {
     return this.#run(dir => this.#client[which](dir, request))
   }
 
+  checkout(name: string, from?: string): Promise<boolean> {
+    const binding = this.#store.state.history?.historyBinding
+    if (!binding || this.#readFailure) return Promise.resolve(false)
+    return this.#run(dir => this.#client.checkoutBranch(dir, { ...binding, name, from }))
+  }
+
   undo(): Promise<boolean> {
     const expect = this.#store.state.history?.undo
     return this.#change('undo', expect)

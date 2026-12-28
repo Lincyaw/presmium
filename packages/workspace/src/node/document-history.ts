@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { DOCUMENT_ENTRY, DOCUMENT_HISTORY_MAX_FILE_BYTES, DOCUMENT_SCHEMA_VERSION, DOCUMENT_HISTORY_MAX_REQUEST_CHARS, DOCUMENT_HISTORY_MAX_RESPONSE_CHARS, DOCUMENT_HISTORY_PAGE_SIZE, fnv1a64, hasRole, jsonResponse, problemResponse } from '@lincyaw/kernel'
-import type { DocumentHistory, DocumentHistoryAnswer, DocumentHistoryBinding, DocumentHistoryChange, DocumentHistoryChanged, DocumentHistoryFile, DocumentHistoryPreview, DocumentHistorySource, HistoryRevision, Member, Route } from '@lincyaw/kernel'
-import { validateDocumentHistoryChange, validateDocumentHistoryQuery, validateDocumentHistoryRead } from '@lincyaw/kernel/node'
+import type { DocumentHistory, DocumentHistoryAnswer, DocumentHistoryBinding, DocumentHistoryChange, DocumentHistoryChanged, DocumentHistoryFile, DocumentHistoryPreview, DocumentHistoryQuery, DocumentHistorySource, HistoryRevision, Member, Route } from '@lincyaw/kernel'
+import { validateDocumentCheckout, validateDocumentHistoryChange, validateDocumentHistoryQuery, validateDocumentHistoryRead } from '@lincyaw/kernel/node'
 import { listDocuments } from './config.ts'
 import type { WorkspaceConfig } from './config.ts'
 import { catchRequestErrors, RequestError } from './errors.ts'
@@ -91,6 +91,9 @@ export function createDocumentHistory(options: DocumentHistoryOptions): { servic
     return !parent || !await supportedAt(parent, document)
   }
   const targetPaths = async (document: string, request: DocumentHistoryChange, member: Member, which: 'undo' | 'redo' | 'revert') => {
+    if (which === 'revert' && !(await history().history({ document })).some(entry => entry.id === request.expect)) {
+      throw new RequestError(409, 'history-target-changed')
+    }
     const paths = await history().filesOf(request.expect)
     if (!paths.length) throw new RequestError(404, 'history-revision-not-found')
     if (which !== 'redo' && await crossesBoundary(document, request.expect, paths)) throw new RequestError(409, 'history-format-boundary')
@@ -130,36 +133,38 @@ export function createDocumentHistory(options: DocumentHistoryOptions): { servic
     if (before === undefined && after === undefined) throw new RequestError(404, 'history-file-not-found')
     return { path, before, after, ...image ? { image: true } : {} }
   }
+  const list = async (document: string, query: DocumentHistoryQuery, member: Member, studio = false): Promise<DocumentHistoryAnswer> => {
+    open()
+    requestSize(query)
+    if (!validateDocumentHistoryQuery(query)) throw new RequestError(400, 'history-query-invalid')
+    scope(document, member)
+    if (!revisions) return { document, available: false, revisions: [] }
+    if (!await revisions.head()) { if (query.snapshot !== undefined || (query.offset ?? 0) > 0) throw new RequestError(409, 'history-snapshot-changed'); return { document, available: true, unborn: true, revisions: [] } }
+    const before = await binding(document, member)
+    if ((query.offset ?? 0) > 0 && !query.snapshot) throw new RequestError(400, 'history-snapshot-required')
+    if (query.snapshot !== undefined && query.snapshot !== before.snapshot) throw new RequestError(409, 'history-snapshot-changed')
+    const full = await revisions.historyWithUndo({ document }), changes = full.revisions.filter(entry => !entry.reverts), offset = query.offset ?? 0
+    // The upgrade from the earlier format is not offered as a step to undo or revert.
+    if (full.undo && await crossesBoundary(document, full.undo)) delete full.undo
+    const legacy = `${document ? `${document}/` : ''}lecture.json`
+    for (const entry of changes) if (entry.files.includes(legacy) && entry.files.includes(entryOf(document))) entry.revertible = false
+    if (offset > changes.length) throw new RequestError(400, 'history-offset-invalid')
+    const answer: DocumentHistoryAnswer = { document, available: true, historyBinding: before, revisions: [], ...full.undo ? { undo: full.undo } : {}, ...full.redo ? { redo: full.redo } : {} }
+    let index = offset
+    for (const entry of changes.slice(offset, offset + DOCUMENT_HISTORY_PAGE_SIZE)) {
+      const row = compact(document, entry, member)
+      const candidate = { ...answer, revisions: [...answer.revisions, row], nextOffset: index + 1, truncated: true }
+      if (size(candidate) > DOCUMENT_HISTORY_MAX_RESPONSE_CHARS) break
+      answer.revisions.push(row); index++
+      if (!same(row, entry)) answer.truncated = true
+    }
+    if (index < changes.length) { if (index === offset) throw new RequestError(413, 'history-entry-too-large'); answer.nextOffset = index }
+    if (!sameBinding(before, await binding(document, member))) throw new RequestError(409, 'history-snapshot-changed')
+    if (studio && full.branches) answer.branches = full.branches
+    return answer
+  }
   const service: DocumentHistory = {
-    async list(document, query, member) {
-      open()
-      requestSize(query)
-      if (!validateDocumentHistoryQuery(query)) throw new RequestError(400, 'history-query-invalid')
-      scope(document, member)
-      if (!revisions) return { document, available: false, revisions: [] }
-      if (!await revisions.head()) { if (query.snapshot !== undefined || (query.offset ?? 0) > 0) throw new RequestError(409, 'history-snapshot-changed'); return { document, available: true, unborn: true, revisions: [] } }
-      const before = await binding(document, member)
-      if ((query.offset ?? 0) > 0 && !query.snapshot) throw new RequestError(400, 'history-snapshot-required')
-      if (query.snapshot !== undefined && query.snapshot !== before.snapshot) throw new RequestError(409, 'history-snapshot-changed')
-      const full = await revisions.historyWithUndo({ document }), changes = full.revisions.filter(entry => !entry.reverts), offset = query.offset ?? 0
-      // The upgrade from the earlier format is not offered as a step to undo or revert.
-      if (full.undo && await crossesBoundary(document, full.undo)) delete full.undo
-      const legacy = `${document ? `${document}/` : ''}lecture.json`
-      for (const entry of changes) if (entry.files.includes(legacy) && entry.files.includes(entryOf(document))) entry.revertible = false
-      if (offset > changes.length) throw new RequestError(400, 'history-offset-invalid')
-      const answer: DocumentHistoryAnswer = { document, available: true, historyBinding: before, revisions: [], ...full.undo ? { undo: full.undo } : {}, ...full.redo ? { redo: full.redo } : {} }
-      let index = offset
-      for (const entry of changes.slice(offset, offset + DOCUMENT_HISTORY_PAGE_SIZE)) {
-        const row = compact(document, entry, member)
-        const candidate = { ...answer, revisions: [...answer.revisions, row], nextOffset: index + 1, truncated: true }
-        if (size(candidate) > DOCUMENT_HISTORY_MAX_RESPONSE_CHARS) break
-        answer.revisions.push(row); index++
-        if (!same(row, entry)) answer.truncated = true
-      }
-      if (index < changes.length) { if (index === offset) throw new RequestError(413, 'history-entry-too-large'); answer.nextOffset = index }
-      if (!sameBinding(before, await binding(document, member))) throw new RequestError(409, 'history-snapshot-changed')
-      return answer
-    },
+    list,
     async read(document, query, member) {
       open()
       requestSize(query)
@@ -224,11 +229,11 @@ export function createDocumentHistory(options: DocumentHistoryOptions): { servic
       try { return await work } finally { if (pending.get(key)?.work === work) pending.delete(key) }
     },
   }
-  const readRoute = (read: 'list' | 'read' | 'preview'): Route => ({ role: 'editor', handle: (request, ctx) => catchRequestErrors(async () => {
+  const readRoute = (read: 'studio' | 'list' | 'read' | 'preview'): Route => ({ role: 'editor', handle: (request, ctx) => catchRequestErrors(async () => {
     if (request.method !== 'GET') return problemResponse(405, 'GET')
     let query: unknown
     try { query = JSON.parse(new URL(request.url).searchParams.get('query') ?? '{}') } catch { throw new RequestError(400, 'history-query-invalid') }
-    if (read === 'list') { if (!validateDocumentHistoryQuery(query)) throw new RequestError(400, 'history-query-invalid'); return jsonResponse(await service.list(ctx.document, query, ctx.member)) }
+    if (read === 'list' || read === 'studio') { if (!validateDocumentHistoryQuery(query)) throw new RequestError(400, 'history-query-invalid'); return jsonResponse(await list(ctx.document, query, ctx.member, read === 'studio')) }
     if (!validateDocumentHistoryRead(query)) throw new RequestError(400, 'history-read-invalid')
     if (read === 'preview') {
       requestSize(query)
@@ -237,11 +242,30 @@ export function createDocumentHistory(options: DocumentHistoryOptions): { servic
     }
     return jsonResponse(await service.read(ctx.document, query, ctx.member))
   }) })
+  const checkout: Route = { role: 'editor', maxBody: 8192, handle: (request, ctx) => catchRequestErrors(async () => {
+    open()
+    if (request.method !== 'POST') return problemResponse(405, 'POST')
+    const body: unknown = await request.json().catch(() => undefined)
+    if (!validateDocumentCheckout(body)) throw new RequestError(400, 'history-branch-invalid')
+    const { document, member } = ctx
+    pathAllowed(document, entryOf(document), member)
+    const claimed = locks.claimAll([document], 'revision:checkout')
+    if ('holder' in claimed) throw lockedError(claimed.document, claimed.holder)
+    try {
+      const before = listDocuments(config).map(item => item.dir)
+      await history().checkout(document, body, member, async () => {
+        open()
+        if (!sameBinding(await binding(document, member), body)) throw new RequestError(409, 'history-source-changed')
+      })
+      await options.changed(before, listDocuments(config).map(item => item.dir))
+      return jsonResponse({ ok: true })
+    } finally { claimed.release() }
+  }) }
   const changeRoute = (which: 'undo' | 'redo' | 'revert'): Route => ({ role: 'editor', maxBody: 8192, handle: (request, ctx) => catchRequestErrors(async () => {
     if (request.method !== 'POST') return problemResponse(405, 'POST')
     const body: unknown = await request.json().catch(() => undefined)
     if (!validateDocumentHistoryChange(body)) throw new RequestError(400, 'history-change-invalid')
     return jsonResponse(await service.change(ctx.document, which, body, ctx.member))
   }) })
-  return { service, async close() { closed = true; await Promise.allSettled([...pending.values()].map(item => item.work)); receipts.clear() }, routes: { 'revisions': readRoute('list'), 'history/list': readRoute('list'), 'history/file': readRoute('read'), 'history/preview': readRoute('preview'), 'history/undo': changeRoute('undo'), 'history/redo': changeRoute('redo'), 'revisions/revert': changeRoute('revert') } }
+  return { service, async close() { closed = true; await Promise.allSettled([...pending.values()].map(item => item.work)); receipts.clear() }, routes: { 'revisions': readRoute('studio'), 'history/checkout': checkout, 'history/list': readRoute('list'), 'history/file': readRoute('read'), 'history/preview': readRoute('preview'), 'history/undo': changeRoute('undo'), 'history/redo': changeRoute('redo'), 'revisions/revert': changeRoute('revert') } }
 }

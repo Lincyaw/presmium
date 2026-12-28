@@ -41,6 +41,40 @@
   padding-inline: var(--pm-space-3);
   font-weight: var(--pm-weight-semibold);
 }
+.pmw-statusbar__branch {
+  max-width: 30%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pmw-statusbar__branch span { overflow: hidden; text-overflow: ellipsis; }
+.pmw-statusbar__branch:hover { color: var(--pm-color-accent); }
+.pmw-branches {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  padding: var(--pm-space-1) var(--pm-space-2);
+  background: var(--pm-color-chrome);
+  border-bottom: var(--pm-size-hairline) solid var(--pm-color-line);
+}
+.pmw-branches__switch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--pm-space-2);
+  color: var(--pm-color-muted);
+}
+.pmw-branches__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--pm-space-1);
+  margin-top: var(--pm-space-2);
+}
 .pmw-history-list .pmw-timeline { gap: 0; padding: 0; }
 .pmw-timeline__date {
   padding: var(--pm-space-2) var(--pm-space-3) var(--pm-space-1);

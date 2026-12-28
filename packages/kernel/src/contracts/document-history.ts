@@ -41,6 +41,9 @@ export interface DocumentHistoryFile {
   sha256: string
   verification: 'historical-file-only'
 }
+/** Omit from to resume an existing branch. Creating a branch always chooses a starting point. */
+export interface DocumentCheckout extends DocumentHistoryBinding { name: string, from?: string }
+export interface DocumentBranches { active: string, head: string, names: string[] }
 export interface DocumentHistoryChange extends DocumentHistoryBinding { id: string, expect: string }
 export interface DocumentHistoryChanged extends DocumentHistoryBinding {
   document: string
@@ -56,6 +59,7 @@ export interface DocumentHistory {
   checkChange(document: string, which: 'undo' | 'redo' | 'revert', request: DocumentHistoryChange, member: Member, origin?: 'editor' | 'agent'): Promise<void>
   change(document: string, which: 'undo' | 'redo' | 'revert', request: DocumentHistoryChange, member: Member, origin?: 'editor' | 'agent'): Promise<DocumentHistoryChanged>
 }
+export const DOCUMENT_BRANCH_NAME_LIMIT = 48
 const hash = { type: 'string', pattern: '^(?:[a-f0-9]{40}|[a-f0-9]{64})$' } as const
 export const DOCUMENT_HISTORY_QUERY_SCHEMA = { type: 'object', additionalProperties: false, properties: {
   offset: { type: 'integer', minimum: 0 }, snapshot: hash,
@@ -68,4 +72,9 @@ export const DOCUMENT_HISTORY_CHANGE_SCHEMA = { type: 'object', additionalProper
   source: { type: 'object', additionalProperties: false, required: ['version', 'fingerprint'], properties: {
     version: { type: 'string', minLength: 1, maxLength: 128 }, fingerprint: { type: 'string', minLength: 1, maxLength: 128 },
   } },
+} } as const
+export const DOCUMENT_CHECKOUT_SCHEMA = { type: 'object', additionalProperties: false, required: ['source', 'snapshot', 'name'], properties: {
+  source: DOCUMENT_HISTORY_CHANGE_SCHEMA.properties.source, snapshot: hash,
+  name: { type: 'string', minLength: 1, maxLength: DOCUMENT_BRANCH_NAME_LIMIT, pattern: '^[^\\s\\x00-\\x1f\\x7f](?:[^\\x00-\\x1f\\x7f]*[^\\s\\x00-\\x1f\\x7f])?$' },
+  from: { anyOf: [hash, { const: 'current' }] },
 } } as const
