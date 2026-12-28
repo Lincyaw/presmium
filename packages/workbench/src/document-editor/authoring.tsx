@@ -3,7 +3,7 @@ import type { CSSProperties, FC, KeyboardEvent, ReactNode } from 'react'
 import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu, isTableCell, mapTableCell } from '@blocknote/core'
 import type { Block } from '@blocknote/core'
 import { SideMenuExtension, SourceBlockWithPreviewExtension, TableHandlesExtension } from '@blocknote/core/extensions'
-import { DeleteButton, AddButton, DeleteLinkButton, DragHandleMenu, EditLinkButton, LinkToolbar, RemoveBlockItem, SideMenu, SplitButton, TableCellButton, TableCellMenu, TableColumnHeaderItem, TableHandle, TableRowHeaderItem, useBlockNoteEditor, useComponentsContext, useDictionary, useEditorState, useExtension, useExtensionState, usePortalElement, useUIMode } from '@blocknote/react'
+import { DeleteButton, AddButton, DeleteLinkButton, DragHandleMenu, EditLinkButton, LinkToolbar, RemoveBlockItem, SideMenu, SplitButton, TableCellButton, TableCellMenu, TableColumnHeaderItem, TableHandle, TableHandlesController, TableRowHeaderItem, useBlockNoteEditor, useComponentsContext, useDictionary, useEditorState, useExtension, useExtensionState, usePortalElement, useUIMode } from '@blocknote/react'
 import type { DefaultReactSuggestionItem, LinkToolbarProps, SideMenuProps, SuggestionMenuProps, TableCellButtonProps, TableHandleMenuProps, TableHandleProps } from '@blocknote/react'
 import { TextSelection } from '@tiptap/pm/state'
 import { DOCUMENT_COLOR_NAMES, documentColorToken, documentColorValue } from '@lincyaw/kernel'
@@ -233,7 +233,7 @@ function CellColors() {
   return colors ? <ColorSubmenu {...colors}>{dict.drag_handle.colors_menuitem}</ColorSubmenu> : null
 }
 function DocumentTableCellMenu() { return <TableCellMenu><SplitButton /><CellColors /></TableCellMenu> }
-export function DocumentTableCellButton(props: TableCellButtonProps) { return <TableCellButton {...props} tableCellMenu={DocumentTableCellMenu} /> }
+function DocumentTableCellButton(props: TableCellButtonProps) { return <TableCellButton {...props} tableCellMenu={DocumentTableCellMenu} /> }
 
 function LineColors({ orientation }: TableHandleMenuProps) {
   const dict = useDictionary(), tableHandles = useExtension(TableHandlesExtension)
@@ -265,7 +265,14 @@ function DocumentTableHandleMenu({ orientation }: TableHandleMenuProps) {
 // BlockNote passes the orientation at runtime, but its public menu type declares no props.
 const RowHandleMenu = () => <DocumentTableHandleMenu orientation="row" />
 const ColumnHandleMenu = () => <DocumentTableHandleMenu orientation="column" />
-export function DocumentTableHandle(props: TableHandleProps) { return <TableHandle {...props} tableHandleMenu={props.orientation === 'row' ? RowHandleMenu : ColumnHandleMenu} /> }
+
+// Select the host as a field so BlockNote's shallow comparison uses the DOM node's identity.
+export function DocumentTableHandles() {
+  const { host } = useExtensionState(TableHandlesExtension, { selector: state => ({ host: state?.widgetContainer }) })
+  return <TableHandlesController portalElement={host} tableHandle={DocumentTableHandle} tableCellHandle={DocumentTableCellButton} />
+}
+
+function DocumentTableHandle(props: TableHandleProps) { return <TableHandle {...props} tableHandleMenu={props.orientation === 'row' ? RowHandleMenu : ColumnHandleMenu} /> }
 
 function openBlockFormula(editor: NativeDocumentEditor, id: string): void {
   editor.setTextCursorPosition(id, 'end')

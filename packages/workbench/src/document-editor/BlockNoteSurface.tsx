@@ -3,7 +3,7 @@ import type { ForwardRefExoticComponent, ReactNode, RefAttributes } from 'react'
 import { randomUUID } from '@lincyaw/kernel'
 import { TextSelection } from '@tiptap/pm/state'
 import { BlockNoteView, components } from '@blocknote/mantine'
-import { AddCommentButton, BasicTextStyleButton, BlockNoteViewEditor, BlockTypeSelect, ComponentsContext, CreateLinkButton, FormattingToolbar, FormattingToolbarController, getDefaultReactSlashMenuItems, LinkToolbarController, NestBlockButton, RenderInPortalElement, SideMenuController, SuggestionMenuController, TableCellMergeButton, TableHandlesController, TextAlignButton, UnnestBlockButton, useBlockNoteEditor, useCreateBlockNote, useEditorState } from '@blocknote/react'
+import { AddCommentButton, BasicTextStyleButton, BlockNoteViewEditor, BlockTypeSelect, ComponentsContext, CreateLinkButton, FormattingToolbar, FormattingToolbarController, getDefaultReactSlashMenuItems, LinkToolbarController, NestBlockButton, RenderInPortalElement, SideMenuController, SuggestionMenuController, TableCellMergeButton, TextAlignButton, UnnestBlockButton, useBlockNoteEditor, useCreateBlockNote, useEditorState } from '@blocknote/react'
 import type { ComponentProps, FormattingToolbarProps } from '@blocknote/react'
 import { useMediaQuery } from '@mantine/hooks'
 import type { Locale } from '../messages.ts'
@@ -24,7 +24,7 @@ import { documentAgentTargets } from './agent-targets.ts'
 import { documentBlockColors } from './colors.ts'
 import { DOCUMENT_EDITOR_LOCALE, MATH_EDITOR } from './math.tsx'
 import { insertOrUpdateBlockForSlashMenu } from '@blocknote/core'
-import { DOCUMENT_LINKS, DocumentColorButton, DocumentLinkToolbar, DocumentSideMenu, DocumentTableCellButton, DocumentTableHandle, documentSlashMenu, FormulaToolbarButton, formulaSlashItems, openDocumentLink, slashItemsAt } from './authoring.tsx'
+import { DOCUMENT_LINKS, DocumentColorButton, DocumentLinkToolbar, DocumentSideMenu, DocumentTableHandles, documentSlashMenu, FormulaToolbarButton, formulaSlashItems, openDocumentLink, slashItemsAt } from './authoring.tsx'
 import type { DocumentLinks } from './authoring.tsx'
 import { excludeCommentMarkHistory, nativeComments, nativeCommentSelection } from './comments.ts'
 import type { DocumentThreadStore } from './comments.ts'
@@ -230,7 +230,7 @@ export function BlockNoteSurface(props: BlockNoteSurfaceProps) {
         <FormattingToolbarController formattingToolbar={EditorToolbar} />
         <LinkToolbarController linkToolbar={DocumentLinkToolbar} floatingUIOptions={linkToolbarOptions} />
         {!props.richTextOnly && <SideMenuController sideMenu={DocumentSideMenu} />}
-        <TableHandlesController tableHandle={DocumentTableHandle} tableCellHandle={DocumentTableCellButton} />
+        <DocumentTableHandles />
         <SuggestionMenuController triggerCharacter="/" suggestionMenuComponent={slashMenu} getItems={async query => {
           slashBlocksOnly.current = false
           if (editor.getTextCursorPosition().block.type === 'presmiumPage') return []

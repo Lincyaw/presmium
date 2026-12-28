@@ -25,7 +25,9 @@ export function DocumentMenuRoot(props: ComponentProps['Generic']['Menu']['Root'
   // Submenus already slide along the screen edge beside their item.
   if (props.sub) return <BlockNoteMenuRoot {...props} />
   const { children, onOpenChange, position, portalElement, preventFocusOnOpen } = props
-  return <Menu withinPortal={!!portalElement} portalProps={portalElement ? { target: portalElement } : undefined}
+  // Table handles scroll with the cells, but their menus can be taller than the table.
+  const target = portalElement?.closest('.table-widgets-container')?.closest('.bn-editor')?.parentElement ?? portalElement
+  return <Menu withinPortal={!!target} portalProps={target ? { target } : undefined}
     // As in BlockNote: on touch screens the menu must not take focus from the text, or the keyboard closes.
     trapFocus={preventFocusOnOpen ? false : undefined} returnFocus={false} onChange={onOpenChange} position={position}
     middlewares={{ flip: true, shift: true, inline: false, size: { padding: edge() } }}>

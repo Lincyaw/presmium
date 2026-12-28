@@ -1610,6 +1610,21 @@
     radial-gradient(farthest-side at 100% 50%, var(--pm-color-scroll-shadow), transparent) right / var(--pm-space-3) 100% no-repeat scroll,
     var(--pm-color-surface);
 }
+/* Leave room for overlay scrollbars below the row button and for the column button after the last cell. */
+.pm-ui-block-editor .bn-editor [data-content-type='table'] .tableWrapper {
+  container-type: inline-size;
+  padding-block-end: calc(var(--bn-table-widget-size) + var(--pm-space-4));
+}
+.pm-ui-block-editor .tableWrapper-inner { width: fit-content; }
+/* A fully sized table should keep its author's column widths in a narrow editor. */
+.pm-ui-block-editor .tableWrapper-inner:not(:has(:is(td, th):not([colwidth]))) { width: max-content; }
+.pm-ui-block-editor .bn-editor [data-content-type='table'] :is(th, td) { border-color: var(--pm-color-line); }
+.pm-ui-block-editor .tableWrapper .bn-extend-button { box-shadow: none; }
+.pm-ui-block-editor .tableWrapper .bn-extend-button-add-remove-rows {
+  position: sticky;
+  inset-inline-start: 0;
+  max-inline-size: 100cqi;
+}
 .pm-ui-block-editor .bn-preview-container:hover { border-radius: var(--pm-radius-small); background: var(--pm-color-hover); }
 
 .pm-ui-block-editor .bn-preview-with-source-popup[data-open='true'] .bn-source-block-popup {
