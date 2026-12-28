@@ -1161,6 +1161,26 @@
   padding-inline: var(--pm-space-1);
 }
 
+/* A single row of editor tabs shares a title bar with the current file and its actions. */
+.pm-ui-tabs-root[data-variant='editor'] { flex: none; }
+.pm-ui-tabs-root[data-variant='editor'] .pm-ui-tabs { flex-wrap: nowrap; gap: 0; padding: 0; border: 0; }
+.pm-ui-tabs-root[data-variant='editor'] .pm-ui-tab {
+  min-height: 0;
+  white-space: nowrap;
+  height: calc(var(--pm-control-height) - var(--pm-size-hairline));
+  border: 0;
+  border-top: var(--pm-size-stroke) solid transparent;
+  border-inline-end: var(--pm-size-hairline) solid var(--pm-color-line);
+  border-radius: 0;
+  padding: 0 var(--pm-space-2);
+  font-size: var(--pm-text-sm);
+}
+.pm-ui-tabs-root[data-variant='editor'] .pm-ui-tab[data-state='active'] {
+  background: var(--pm-color-bg);
+  color: var(--pm-color-ink);
+  border-top-color: var(--pm-color-accent);
+}
+
 .pm-ui-tabpanel,
 .pm-ui-tab-panel {
   min-width: 0;

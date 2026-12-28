@@ -47,6 +47,7 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
   const [writing, setWriting] = useState<string>()
   const documentId = useWorkbenchState(state => state.authoring?.content?.id)
   useEffect(() => { setWriting(undefined) }, [documentId])
+  const [showHistory, setShowHistory] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [selectedAside, setAside] = useState<DocumentAside | null>(null)
   const aside = dismissAssistant ? null : selectedAside
@@ -199,6 +200,7 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
     transition.current++; exiting.current = undefined
     setWorkspace('document')
     setChangingView(false); setViewFailure(undefined)
+    setShowHistory(false)
     setAside(current => isRail(current) && roomy ? current : null)
   }, [document])
   useEffect(() => { if (!active) { transition.current++; exiting.current = undefined; setChangingView(false) } }, [active])
@@ -268,10 +270,11 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
         workbench.setMode('viewing')
         workbench.startPresentation()
         setWorkspace('presentation')
-      })} onNavigation={() => isRail(aside) ? setAside(null) : openAside('outline')} onAside={next => next === 'export' ? setExporting(true) : openAside(next)} />
+      })} onNavigation={() => isRail(aside) ? setAside(null) : openAside('outline')} onAside={next => next === 'export' ? setExporting(true) : next === 'history' ? setShowHistory(true) : openAside(next)} />
   return (
     <div ref={container.ref} className="pmw-document" data-roomy={roomy || undefined} data-narrow={narrow || undefined} data-workspace={producing ? 'production' : presenting ? 'presentation' : reading ? 'reading' : 'content'} data-presenting={presenting || undefined} data-aside={aside ?? undefined} data-navigation={navigation || undefined}>
       {writing && writing === documentId && <MaterialsDialog documentId={writing} onClose={() => setWriting(undefined)} />}
+      {showHistory && <HistoryPanel dialog onClose={() => setShowHistory(false)} revisionAction={historyRevisionAction} />}
       {exporting && <ExportPanel onClose={() => setExporting(false)} />}
       {reading && <PmToolbar variant="workspace" className="pmw-toolbar" label={t.commands}>
         <span className="pmw-toolbar__title">{t.readDocument}</span>
@@ -301,7 +304,7 @@ export function DocumentView({ railLayout, onComposerHost, dismissAssistant, rev
                 {aside === 'references' && <ReferencesPanel />}
                 {aside === 'comments' && <div ref={setCommentsPortal} />}
               </div>
-            </section> : aside === 'peek' ? peek && <DocumentPeekPanel target={peek} /> : aside === 'narration' ? <DocumentNarrationPanel onClose={() => setAside(null)} /> : <HistoryPanel onClose={() => setAside(null)} revisionAction={historyRevisionAction} />}
+            </section> : aside === 'peek' ? peek && <DocumentPeekPanel target={peek} /> : aside === 'narration' ? <DocumentNarrationPanel onClose={() => setAside(null)} /> : null}
           </aside>
         )}
       </div>
@@ -521,7 +524,7 @@ function DocumentToolbar({ history, embedded, narrow, presentButton, framed, onB
         ] : [],
         ...narrow && capabilities?.production !== false ? [{ id: 'production', label: p.title, icon: 'video' as const, disabled: busy || !hasStep || changingView }] : [],
         ...capabilities?.narration !== false ? [{ id: 'narration', label: t.documentNarration, icon: 'captions' as const, disabled: !hasStep }] : [],
-        { id: 'history', label: historyLabel, icon: 'versions' },
+        { id: 'history', label: historyLabel, icon: 'versions', afterClose: true },
       ]} onSelect={id => { if (id === 'read') onRead(); else if (id === 'rail') onNavigation(); else if (id === 'undo') void workbench.undo(); else if (id === 'redo') void workbench.redo(); else if (id === 'production') onProduction(); else onAside(id as DocumentAside) }} />}
     </PmToolbar>
   )

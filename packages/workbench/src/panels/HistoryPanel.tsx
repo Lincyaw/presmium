@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useCallback, useContext, useState } from 'react'
 import { hasRole } from '@lincyaw/kernel'
 import type { HistoryRevision } from '@lincyaw/kernel'
-import { PmBadge, PmButton, PmDialog, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPanelHeader } from '../components.tsx'
+import { PmBadge, PmButton, PmDialog, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPanelHeader, PmDialogActionsContext, PmModalLayer } from '../components.tsx'
 import type { IconName } from '@lincyaw/design'
 import { useMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { timeAgo } from '../messages.ts'
+import { VersionPreview } from './VersionPreview.tsx'
 import { isAgentChanging } from '../workbench-state.ts'
 
 /** A host-owned operation on a version, such as restoring an entire saved snapshot. This never replaces selective undo. */
@@ -18,19 +19,22 @@ export interface HistoryRevisionAction {
 }
 
 export interface HistoryPanelProps {
+  dialog?: boolean
   onClose(): void
   revisionAction?: HistoryRevisionAction
 }
 
 /** The document's versions, newest first: who changed what and when, with selective undo and optional host operations. */
-export function HistoryPanel({ onClose, revisionAction }: HistoryPanelProps) {
+export function HistoryPanel({ onClose, revisionAction, dialog }: HistoryPanelProps) {
   const t = useMessages()
+  const hostActions = useContext(PmDialogActionsContext)
   const workbench = useWorkbench()
   const history = useWorkbenchState(state => state.history)
   const outside = useWorkbenchState(state => state.outside)
   const source = useWorkbenchState(state => state.authoring)
-  const changing = useWorkbenchState(state => state.isHistoryBusy || state.isHistoryPreparing || isAgentChanging(state))
-  const busy = changing || revisionAction?.pendingRevision !== undefined || Boolean(source?.recovering)
+  const stateBusy = useWorkbenchState(state => state.isHistoryBusy || state.isHistoryPreparing)
+  const agentBusy = useWorkbenchState(isAgentChanging)
+  const busy = stateBusy || agentBusy || revisionAction?.pendingRevision !== undefined || Boolean(source?.recovering)
   const readOnly = workbench.client.capabilities?.readOnly === true
   const locale = useWorkbenchState(state => state.locale)
   const memberId = useWorkbenchState(state => state.authoring?.member?.id)
@@ -40,14 +44,29 @@ export function HistoryPanel({ onClose, revisionAction }: HistoryPanelProps) {
     ? drafts.find(item => item.token === selected.token) : undefined
   const draftBusy = busy || readOnly || Boolean(source?.member && !hasRole(source.member, 'editor'))
     || !source?.identity || Boolean(source.loading || source.saving || source.composing || source.recovering)
+  const directory = useWorkbenchState(state => state.document)
+  const [preview, setPreview] = useState(() => dialog ? history?.revisions.find(item => !item.reverts)?.id : undefined)
+  // Remember a short excerpt only after the user has inspected that version. No background history reads.
+  const [excerpts, setExcerpts] = useState<Record<string, string>>({})
+  const remember = useCallback((id: string, text: string) => {
+    setExcerpts(current => current[id] === text ? current : { ...current, [id]: text })
+  }, [])
   const revisions = history?.revisions ?? []
+  const [selectedFile, setSelectedFile] = useState<string>()
+  const [mode, setMode] = useState('changes')
+  const opened = dialog || preview !== undefined
+  const show = (id: string) => { setSelectedFile(undefined); setPreview(id) }
+  const showFile = (path: string) => { setSelectedFile(path); setMode('source') }
+  const close = () => dialog ? onClose() : setPreview(undefined)
   // Undoing and redoing are not versions of their own: they mark the change they act on.
   const changes = revisions.filter(revision => !revision.reverts)
+  const viewing = changes.find(item => item.id === preview) ?? changes[0]
+  const day = (date: string) => new Date(date).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })
   const who = (revision: HistoryRevision) => (revision.origin.kind === 'agent' ? t.byAi : revision.origin.kind === 'document' ? t.byDocument : revision.origin.member?.id && revision.origin.member.id !== memberId ? revision.author : t.byYou)
-  const icon = (revision: HistoryRevision): IconName => (revision.origin.kind === 'agent' ? 'sparkle' : revision.origin.kind === 'document' ? 'document' : 'edit')
-  return (
-    <section className="pmw-pane" aria-labelledby="pmw-history-title">
-      <PmPanelHeader className="pmw-pane__header" titleId="pmw-history-title" title={t.versionHistory} actions={<PmIconButton small icon="close" label={t.close} onClick={onClose} />} />
+  const list = (
+    <section className="pmw-pane pmw-history-list" aria-label={t.versionHistory}>
+      {opened && <div className="pmw-timeline__title"><PmIcon name="versions" />{t.versionHistory}</div>}
+      {!opened && <PmPanelHeader className="pmw-pane__header" titleId="pmw-history-title" title={t.versionHistory} actions={<PmIconButton small icon="close" label={t.close} onClick={onClose} />} />}
       {outside && outside.length > 0 && (
         <PmNotice tone="warn" action={<PmButton small disabled={busy} onClick={() => void workbench.recordOutsideChanges()}>{t.recordOutside}</PmButton>}>
           {t.outside(outside.length)}
@@ -94,32 +113,43 @@ export function HistoryPanel({ onClose, revisionAction }: HistoryPanelProps) {
         </div>}
       </PmDialog>}
       {drafts.length > 0 && <div className="pmw-history-group__header"><h3 className="pmw-pane__title">{t.historySavedVersions}</h3></div>}
-      {changes.length === 0
+      {changes.length === 0 && !opened
         ? <PmEmpty icon="versions">{t.noHistory}</PmEmpty>
         : (
-            <ol className="pmw-versions">
-              {changes.map((revision) => {
+            <ol className="pmw-versions pmw-timeline">
+              {changes.map((revision, index) => {
                 const undone = revision.undone === true
-                const [summary = ''] = revision.message.split('\n')
-                const hostDisabled = typeof revisionAction?.disabled === 'function' ? revisionAction.disabled(revision) : revisionAction?.disabled
+                const active = opened && viewing?.id === revision.id
+                const time = new Date(revision.date).toLocaleTimeString(locale, { hour12: false })
+                const excerpt = excerpts[revision.id] || revision.message.split('\n')[0] || t.historyPreview
                 return (
-                  <li key={revision.id} className="pmw-version" data-origin={revision.origin.kind} data-undone={undone || undefined}>
-                    <span className="pmw-version__icon" aria-hidden="true"><PmIcon name={icon(revision)} /></span>
-                    <div className="pmw-version__body">
-                      <p className="pmw-version__summary">{summary}</p>
-                      <p className="pmw-version__meta">
-                        <span>{who(revision)}</span>
-                        <span>·</span>
-                        <time dateTime={revision.date} title={new Date(revision.date).toLocaleString(locale)}>{timeAgo(revision.date, locale)}</time>
-                        {undone && <PmBadge>{t.undone}</PmBadge>}
-                      </p>
-                    </div>
-                    {!revision.operation && revision.revertible !== false && (
-                      <PmButton small className="pmw-version__action" disabled={readOnly || busy || history?.loading} onClick={() => void workbench.revertRevision(revision.revertTarget ?? revision.id)}>
-                        {undone ? t.redoChange : t.undoChange}
-                      </PmButton>
-                    )}
-                    {revisionAction && <PmButton small className="pmw-version__action" icon={revisionAction.icon} disabled={readOnly || busy || history?.loading || hostDisabled} loading={revisionAction.pendingRevision === revision.id} onClick={() => revisionAction.onSelect(revision)}>{revisionAction.label}</PmButton>}
+                  <li key={revision.id} data-origin={revision.origin.kind} data-undone={undone || undefined}>
+                    {(!index || day(changes[index - 1]!.date) !== day(revision.date)) && <div className="pmw-timeline__date">{day(revision.date)}</div>}
+                    <button type="button" className="pmw-version pmw-version--open" aria-current={active || undefined}
+                      title={`${time} · ${who(revision)} · ${excerpt}`} aria-label={`${time} · ${who(revision)} · ${excerpt}`}
+                      onClick={() => show(revision.id)} onKeyDown={event => {
+                        if (!opened || !['ArrowDown', 'ArrowUp'].includes(event.key)) return
+                        event.preventDefault()
+                        const next = index + (event.key === 'ArrowDown' ? 1 : -1)
+                        const target = changes[next]
+                        if (!target) return
+                        show(target.id)
+                        event.currentTarget.closest('ol')?.querySelectorAll<HTMLButtonElement>('.pmw-version--open')[next]?.focus()
+                      }}>
+                      <span className="pmw-timeline__dot" aria-hidden="true" />
+                      {revision.origin.kind === 'agent' && <PmIcon name="sparkle" />}
+                      <span className="pmw-timeline__subject">{excerpt}</span>
+                      {undone && <PmBadge>{t.undone}</PmBadge>}
+                      <time dateTime={revision.date}>{time}</time>
+                    </button>
+                    {active && revision.files.length > 0 && <ul className="pmw-timeline__files">
+                      {revision.files.map(path => <li key={path}>
+                        <button type="button" title={path} aria-current={mode === 'source' && (selectedFile ?? revision.files[0]) === path || undefined}
+                          onClick={() => showFile(path)}>
+                          <PmIcon name="document" /><span>{directory ? path.slice(directory.length + 1) : path}</span>
+                        </button>
+                      </li>)}
+                    </ul>}
                   </li>
                 )
               })}
@@ -131,4 +161,22 @@ export function HistoryPanel({ onClose, revisionAction }: HistoryPanelProps) {
       </div>}
     </section>
   )
+  if (!opened) return list
+  const closingDisabled = Boolean(stateBusy || revisionAction?.pendingRevision)
+  const exit = <>{hostActions}<PmIconButton small icon="close" label={t.close} onClick={close} disabled={closingDisabled} /></>
+  return <PmModalLayer open className="pmw-version-preview__panel" density="compact" label={t.versionHistory} onClose={close} busy={closingDisabled}
+    onOpenAutoFocus={event => {
+      if (!(event.target instanceof HTMLElement)) return
+      const active = event.target.querySelector<HTMLButtonElement>('.pmw-version--open[aria-current]')
+      if (active) { event.preventDefault(); active.focus({ preventScroll: true }) }
+    }}>
+    {list}
+    {viewing && directory !== undefined ? <VersionPreview key={JSON.stringify([directory, viewing.id])} directory={directory}
+      revision={viewing} mode={mode} changeMode={setMode} file={viewing.files.find(path => path === selectedFile)} showFile={showFile} remember={remember} onClose={close} exit={exit}
+      disabled={Boolean(readOnly || busy || history?.loading || source?.member && !hasRole(source.member, 'editor'))} revisionAction={revisionAction} />
+      : <div className="pmw-version-preview__main">
+        <div className="pmw-version-preview__bar"><span className="pmw-spacer" />{exit}</div>
+        <PmEmpty icon="versions">{t.noHistory}</PmEmpty>
+      </div>}
+  </PmModalLayer>
 }

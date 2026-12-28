@@ -72,9 +72,12 @@ export function PmTooltip({ label, shortcut, description, children }: { label: s
     const wait = pointer.current && Date.now() - tooltipClosedAt > TOOLTIP_SKIP ? TOOLTIP_DELAY : 0
     timer.current = setTimeout(() => { shown.current = true; setOpen(true) }, wait)
   }
+  // Clicking through to a menu can move focus before the delayed tooltip becomes visible.
+  const cancelPending = () => clearTimeout(timer.current)
   return (
     <Tooltip.Provider delayDuration={0} skipDelayDuration={0}>
-      <Tooltip.Root open={open} onOpenChange={change}><Tooltip.Trigger asChild onPointerEnter={() => { pointer.current = true }} onPointerLeave={() => { pointer.current = false }} onFocus={event => { if (!focusShowsTooltip(event.currentTarget)) event.preventDefault() }}>{children}</Tooltip.Trigger><Tooltip.Portal><div className="pm-ui-tooltip-layer"><Tooltip.Content className="pm-ui-tooltip pm-ui" side="bottom" sideOffset={6} collisionPadding={8}>
+      <Tooltip.Root open={open} onOpenChange={change}><Tooltip.Trigger asChild onPointerEnter={() => { pointer.current = true }} onPointerLeave={() => { pointer.current = false; cancelPending() }}
+        onPointerDownCapture={cancelPending} onBlur={cancelPending} onFocus={event => { if (!focusShowsTooltip(event.currentTarget)) event.preventDefault() }}>{children}</Tooltip.Trigger><Tooltip.Portal><div className="pm-ui-tooltip-layer"><Tooltip.Content className="pm-ui-tooltip pm-ui" side="bottom" sideOffset={6} collisionPadding={8}>
         {label}{shortcut && <kbd className="pm-ui-shortcut">{shortcut}</kbd>}{description && description !== label && <span className="pm-ui-tooltip__description">{description}</span>}
       </Tooltip.Content></div></Tooltip.Portal></Tooltip.Root>
     </Tooltip.Provider>

@@ -25,7 +25,7 @@ const MAX_DIMENSION = 16384, MAX_PIXELS = 40_000_000
 const header = (value: unknown): value is DocumentImageImport => isRecord(value) && typeof value.id === 'string' && value.id.length > 0 && value.id.length <= 200 && typeof value.baseDocumentVersion === 'string' && /^[\da-f]{20}$/.test(value.baseDocumentVersion) && Object.keys(value).every(key => key === 'id' || key === 'baseDocumentVersion')
 
 /** Only an allowed header and bounded dimensions are inspected; this does not fully decode an image. */
-function inspect(bytes: Uint8Array) {
+export function inspectImage(bytes: Uint8Array) {
   let found: ReturnType<typeof imageSize>
   try { found = imageSize(bytes) } catch { throw new RequestError(422, 'document-image-format') }
   const format = found.type && Object.hasOwn(FORMATS, found.type) ? FORMATS[found.type] : undefined
@@ -95,7 +95,7 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
   })
   const signatureOf = (change: DocumentImageImport, title: string, hash: string, origin: 'editor' | 'agent', source?: CanonicalSource, inputPath?: string | { upload: string }) => createHash('sha256').update(JSON.stringify([change.id, change.baseDocumentVersion, source?.documentId ?? null, source?.fingerprint ?? null, origin, inputPath ?? null, title, hash])).digest('hex')
   const keyOf = (ctx: RequestContext, change: DocumentImageImport) => JSON.stringify([ctx.document, ctx.member.id, change.id])
-  const apply = async (ctx: RequestContext, change: DocumentImageImport, title: string, bytes: Uint8Array, image: ReturnType<typeof inspect> | Awaited<ReturnType<typeof inspectVideo>>, hash: string, signal: AbortSignal, origin: 'editor' | 'agent', source?: CanonicalSource, inputPath?: string | { upload: string }): Promise<DocumentImageImportAnswer> => {
+  const apply = async (ctx: RequestContext, change: DocumentImageImport, title: string, bytes: Uint8Array, image: ReturnType<typeof inspectImage> | Awaited<ReturnType<typeof inspectVideo>>, hash: string, signal: AbortSignal, origin: 'editor' | 'agent', source?: CanonicalSource, inputPath?: string | { upload: string }): Promise<DocumentImageImportAnswer> => {
     const signature = (image.kind === 'video' ? 'video:' : '') + signatureOf(change, title, hash, origin, source, inputPath), key = keyOf(ctx, change)
     const replay = async () => {
       const previous = receipts.get(key)
@@ -176,7 +176,7 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
     const { bytes, name } = await input(ctx, request.source, request.file, signal), sha256 = createHash('sha256').update(bytes).digest('hex')
     if (bytes.length !== request.file.byteLength || sha256 !== request.file.sha256) throw new RequestError(409, 'image-file-changed')
     if (request.file.upload && request.file.name !== name) throw new RequestError(409, 'image-file-changed')
-    const image = inspect(bytes), title = [...name.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim()].slice(0, ASSET_TITLE_MAX_LENGTH).join('')
+    const image = inspectImage(bytes), title = [...name.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim()].slice(0, ASSET_TITLE_MAX_LENGTH).join('')
     return { bytes, image, sha256, title }
   }
   let active = 0
@@ -196,7 +196,7 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
       if (!validateDocumentWorkspaceImageInspect(request)) throw new RequestError(400, 'document-image-query-invalid')
       return limited(async () => {
       const ctx = ctxOf(document, member); opened(ctx, request.source.version, request.source)
-      const { bytes, name } = await input(ctx, request.source, request, signal), image = inspect(bytes), sha256 = createHash('sha256').update(bytes).digest('hex')
+      const { bytes, name } = await input(ctx, request.source, request, signal), image = inspectImage(bytes), sha256 = createHash('sha256').update(bytes).digest('hex')
       signal?.throwIfAborted(); opened(ctx, request.source.version, request.source)
       return { document, source: request.source, file: { ...request.upload ? { upload: request.upload, name } : { path: request.path! }, sha256, byteLength: bytes.length }, image: { mediaType: image.mediaType, dimensions: image.dimensions } }
       })
@@ -246,7 +246,7 @@ export function createDocumentImageAuthoring({ root, editor, revisions, reviewRe
       try { change = JSON.parse(text) } catch { throw new RequestError(400, 'document-image-change-invalid') }
       if (!header(change)) throw new RequestError(400, 'document-image-change-invalid')
       if (!file.size || file.size > DOCUMENT_IMAGE_MAX_BYTES) throw new RequestError(413, 'document-image-size')
-      const bytes = new Uint8Array(await file.arrayBuffer()), image = kind === 'video' ? await inspectVideo(bytes, MAX_DIMENSION, MAX_PIXELS) : inspect(bytes), hash = createHash('sha256').update(bytes).digest('hex')
+      const bytes = new Uint8Array(await file.arrayBuffer()), image = kind === 'video' ? await inspectVideo(bytes, MAX_DIMENSION, MAX_PIXELS) : inspectImage(bytes), hash = createHash('sha256').update(bytes).digest('hex')
       const title = [...(file.name.replaceAll('\\', '/').split('/').at(-1) ?? '').replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim()].slice(0, ASSET_TITLE_MAX_LENGTH).join('')
       return jsonResponse(await apply(ctx, change, title, bytes, image, hash, request.signal, 'editor'))
     })),

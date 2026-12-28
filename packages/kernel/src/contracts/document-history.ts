@@ -20,6 +20,14 @@ export interface DocumentHistoryAnswer extends RevisionsAnswer {
   truncated?: true
 }
 export interface DocumentHistoryRead { revision: string, path?: string, offset?: number }
+/** A Studio comparison against the selected revision's first parent. Missing sides are created/deleted files. */
+export interface DocumentHistoryPreview {
+  path: string
+  /** Both sides are validated image data URLs when present. */
+  image?: boolean
+  before?: string
+  after?: string
+}
 export interface DocumentHistoryFile {
   document: string
   revision: string

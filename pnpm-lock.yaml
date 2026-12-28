@@ -1839,6 +1839,9 @@ importers:
       '@use-gesture/react':
         specifier: 10.3.1
         version: 10.3.1(react@18.3.1)
+      diff:
+        specifier: ^9.0.0
+        version: 9.0.0
       katex:
         specifier: 0.18.10
         version: 0.18.10

@@ -6,6 +6,7 @@
 @import './component-properties.css';
 @import './caption-timing.css';
 @import './knowledge.css';
+@import './version-preview.css';
 
 .pmw-preview__frames[data-pending-snapshot]:not([data-presentation-gated]) { visibility: hidden; }
 
@@ -743,11 +744,6 @@
   margin: 0;
   color: var(--pm-color-muted);
   font-size: var(--pm-text-xs);
-}
-
-.pmw-version__action {
-  grid-column: 2;
-  justify-self: start;
 }
 
 .pmw-version__actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--pm-space-2); }

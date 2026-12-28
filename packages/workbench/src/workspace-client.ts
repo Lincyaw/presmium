@@ -169,6 +169,7 @@ export interface WorkspaceClient {
   commitChanges(document: string, message: string, paths?: string[]): Promise<unknown>
   discardChanges(document: string, paths?: string[]): Promise<unknown>
   readRevisions(document: string, query?: import('@lincyaw/kernel').DocumentHistoryQuery, signal?: AbortSignal): Promise<RevisionsAnswer>
+  readHistoryPreview(document: string, revision: string, path?: string, signal?: AbortSignal): Promise<import('@lincyaw/kernel').DocumentHistoryPreview>
   readHistoryFile(document: string, query: import('@lincyaw/kernel').DocumentHistoryRead): Promise<import('@lincyaw/kernel').DocumentHistoryFile>
   revertRevision(document: string, request: import('@lincyaw/kernel').DocumentHistoryChange): Promise<import('@lincyaw/kernel').DocumentHistoryChanged>
   /** Takes back the document's latest change; `expect` is the `undo` of the history read, refused when it is not the latest any more. */
@@ -560,6 +561,7 @@ export function workspaceClient(base = 'api/presmium/', subscription?: Workspace
     cancelJob: (document, id) => post(url('jobs/cancel', document), { id }),
     subscribeJobs: (document, changed, failed, ready) => subscribe(url('jobs/events', document), 'job', changed, failed, ready),
     readRevisions: (document, query = {}, signal) => call(url('revisions', document, { query: JSON.stringify(query) }), { signal }),
+    readHistoryPreview: (document, revision, path, signal) => call(url('history/preview', document, { query: JSON.stringify({ revision, path }) }), { signal }),
     readHistoryFile: (document, query) => call(url('history/file', document, { query: JSON.stringify(query) })),
     revertRevision: (document, request) => post(url('revisions/revert', document), request),
     undo: (document, request) => post(url('history/undo', document), request),

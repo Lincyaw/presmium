@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { DOCUMENT_ENTRY, DOCUMENT_HISTORY_MAX_FILE_BYTES, DOCUMENT_SCHEMA_VERSION, DOCUMENT_HISTORY_MAX_REQUEST_CHARS, DOCUMENT_HISTORY_MAX_RESPONSE_CHARS, DOCUMENT_HISTORY_PAGE_SIZE, fnv1a64, hasRole, jsonResponse, problemResponse } from '@lincyaw/kernel'
-import type { DocumentHistory, DocumentHistoryAnswer, DocumentHistoryBinding, DocumentHistoryChange, DocumentHistoryChanged, DocumentHistoryFile, DocumentHistorySource, HistoryRevision, Member, Route } from '@lincyaw/kernel'
+import type { DocumentHistory, DocumentHistoryAnswer, DocumentHistoryBinding, DocumentHistoryChange, DocumentHistoryChanged, DocumentHistoryFile, DocumentHistoryPreview, DocumentHistorySource, HistoryRevision, Member, Route } from '@lincyaw/kernel'
 import { validateDocumentHistoryChange, validateDocumentHistoryQuery, validateDocumentHistoryRead } from '@lincyaw/kernel/node'
 import { listDocuments } from './config.ts'
 import type { WorkspaceConfig } from './config.ts'
@@ -9,6 +9,7 @@ import { lockedError } from './locks.ts'
 import type { DocumentLocks } from './locks.ts'
 import type { Revisions } from './revisions.ts'
 import type { SourceEditor } from './source-editor.ts'
+import { inspectImage } from './document-images.ts'
 import { documentDirOf } from './writer.ts'
 
 const MAX_RECEIPTS = 64
@@ -104,6 +105,31 @@ export function createDocumentHistory(options: DocumentHistoryOptions): { servic
     for (const path of changed) pathAllowed(document, path, member)
     if (!sameBinding(await binding(document, member), { source: request.source, snapshot: request.snapshot })) throw new RequestError(409, 'history-source-changed')
   }
+  const textOf = (bytes: Uint8Array) => {
+    let content: string
+    try { content = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes) } catch { throw new RequestError(422, 'history-file-not-utf8') }
+    if (content.includes('\0')) throw new RequestError(422, 'history-file-not-utf8-text')
+    return content
+  }
+  // Studio needs both versions in one read. The agent's history/file route keeps its bounded fragments.
+  const preview = async (document: string, revision: string, path: string, member: Member): Promise<DocumentHistoryPreview> => {
+    open()
+    pathAllowed(document, path, member)
+    const image = /\.(?:png|jpe?g|webp|bmp|gif|svg)$/i.test(path)
+    const side = async (id: string) => {
+      try {
+        const bytes = await history().readFile(id, path, DOCUMENT_HISTORY_MAX_FILE_BYTES, document)
+        return image ? `data:${inspectImage(bytes).mediaType};base64,${Buffer.from(bytes).toString('base64')}` : textOf(bytes)
+      } catch (error) {
+        if (error instanceof RequestError && error.message === 'history-file-not-found') return undefined
+        throw error
+      }
+    }
+    const parent = await history().parentOf(revision)
+    const [before, after] = await Promise.all([parent && side(parent), side(revision)])
+    if (before === undefined && after === undefined) throw new RequestError(404, 'history-file-not-found')
+    return { path, before, after, ...image ? { image: true } : {} }
+  }
   const service: DocumentHistory = {
     async list(document, query, member) {
       open()
@@ -141,9 +167,7 @@ export function createDocumentHistory(options: DocumentHistoryOptions): { servic
       const path = query.path ?? entryOf(document)
       pathAllowed(document, path, member)
       const bytes = await history().readFile(query.revision, path, DOCUMENT_HISTORY_MAX_FILE_BYTES, document)
-      let content: string
-      try { content = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes) } catch { throw new RequestError(422, 'history-file-not-utf8') }
-      if (content.includes('\0')) throw new RequestError(422, 'history-file-not-utf8-text')
+      const content = textOf(bytes)
       const offset = query.offset ?? 0
       if (offset > content.length || offset > 0 && /[\uD800-\uDBFF]/.test(content[offset - 1]!) && /[\uDC00-\uDFFF]/.test(content[offset] ?? '')) throw new RequestError(400, 'history-offset-invalid')
       const sha256 = digest(bytes)
@@ -200,12 +224,17 @@ export function createDocumentHistory(options: DocumentHistoryOptions): { servic
       try { return await work } finally { if (pending.get(key)?.work === work) pending.delete(key) }
     },
   }
-  const readRoute = (read: 'list' | 'read'): Route => ({ role: 'editor', handle: (request, ctx) => catchRequestErrors(async () => {
+  const readRoute = (read: 'list' | 'read' | 'preview'): Route => ({ role: 'editor', handle: (request, ctx) => catchRequestErrors(async () => {
     if (request.method !== 'GET') return problemResponse(405, 'GET')
     let query: unknown
     try { query = JSON.parse(new URL(request.url).searchParams.get('query') ?? '{}') } catch { throw new RequestError(400, 'history-query-invalid') }
     if (read === 'list') { if (!validateDocumentHistoryQuery(query)) throw new RequestError(400, 'history-query-invalid'); return jsonResponse(await service.list(ctx.document, query, ctx.member)) }
     if (!validateDocumentHistoryRead(query)) throw new RequestError(400, 'history-read-invalid')
+    if (read === 'preview') {
+      requestSize(query)
+      if (query.offset !== undefined) throw new RequestError(400, 'history-read-invalid')
+      return jsonResponse(await preview(ctx.document, query.revision, query.path ?? entryOf(ctx.document), ctx.member))
+    }
     return jsonResponse(await service.read(ctx.document, query, ctx.member))
   }) })
   const changeRoute = (which: 'undo' | 'redo' | 'revert'): Route => ({ role: 'editor', maxBody: 8192, handle: (request, ctx) => catchRequestErrors(async () => {
@@ -214,5 +243,5 @@ export function createDocumentHistory(options: DocumentHistoryOptions): { servic
     if (!validateDocumentHistoryChange(body)) throw new RequestError(400, 'history-change-invalid')
     return jsonResponse(await service.change(ctx.document, which, body, ctx.member))
   }) })
-  return { service, async close() { closed = true; await Promise.allSettled([...pending.values()].map(item => item.work)); receipts.clear() }, routes: { 'revisions': readRoute('list'), 'history/list': readRoute('list'), 'history/file': readRoute('read'), 'history/undo': changeRoute('undo'), 'history/redo': changeRoute('redo'), 'revisions/revert': changeRoute('revert') } }
+  return { service, async close() { closed = true; await Promise.allSettled([...pending.values()].map(item => item.work)); receipts.clear() }, routes: { 'revisions': readRoute('list'), 'history/list': readRoute('list'), 'history/file': readRoute('read'), 'history/preview': readRoute('preview'), 'history/undo': changeRoute('undo'), 'history/redo': changeRoute('redo'), 'revisions/revert': changeRoute('revert') } }
 }
