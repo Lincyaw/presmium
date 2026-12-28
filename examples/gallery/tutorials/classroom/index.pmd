@@ -17,7 +17,9 @@
     ],
     "renderers": {
       "web": {},
-      "slides": {},
+      "slides": {
+        "canvasWidth": 1120
+      },
       "notebook": {}
     },
     "tags": [

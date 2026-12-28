@@ -1,7 +1,6 @@
 import { PREVIEW_SLIDE_FIT_PARAM, randomUUID, toSlideFitAnswer } from '@lincyaw/kernel'
 import type { SlideFitAnswer } from '@lincyaw/kernel'
 import { compileDocumentPreview, waitForPreviewRequest } from './document-preview.ts'
-import { hasSlides } from './workbench.ts'
 import type { Workbench } from './workbench.ts'
 
 // How long the author has stopped editing before the slides are measured; and how long a measurement may take.
@@ -57,9 +56,9 @@ export function watchSlideFit(workbench: Workbench, container: HTMLElement): () 
     let frame: HTMLIFrameElement | undefined
     try {
       const snapshot = await compileDocumentPreview(workbench.client, { directory, version: source.version, fingerprint: source.fingerprint, project: source.projectRevision ?? 0 }, signal)
-      if (!hasSlides(snapshot.ir)) { measured = key; return }
+      if (!snapshot.preview.slides) { measured = key; return }
       const nonce = randomUUID()
-      const address = new URL(snapshot.address, location.href)
+      const address = new URL(snapshot.preview.slides, location.href)
       address.searchParams.set(PREVIEW_SLIDE_FIT_PARAM, nonce)
       const answer = new Promise<SlideFitAnswer>((resolve) => {
         const received = (event: MessageEvent) => {
@@ -80,7 +79,7 @@ export function watchSlideFit(workbench: Workbench, container: HTMLElement): () 
       const { problems } = await waitForPreviewRequest(answer, signal)
       measured = key
       // Kept by page: a recompile leaves the warnings of the pages it did not change until this measures again.
-      await workbench.reportPreviewDiagnostics({ document: directory, renderer: 'web', instance: INSTANCE, revision: snapshot.revision, keep: 'page',
+      await workbench.reportPreviewDiagnostics({ document: directory, renderer: 'slides', instance: INSTANCE, revision: snapshot.revision, keep: 'page',
         findings: problems.map(problem => ({ checkId: problem.plugin, severity: problem.level, message: problem.message, section: problem.section })) })
     } catch {
       // Cancelled, or the version could not be compiled or measured: the next version is measured again.

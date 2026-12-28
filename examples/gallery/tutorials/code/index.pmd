@@ -20,7 +20,9 @@
     ],
     "renderers": {
       "web": {},
-      "slides": {},
+      "slides": {
+        "canvasWidth": 1280
+      },
       "notebook": {}
     },
     "execute": {
@@ -580,7 +582,11 @@
       "value": "import presmium_gpu as gpu\nSHADER = \"@group(0) @binding(0) var<storage, read> a: array<f32>;\\n@group(0) @binding(1) var<storage, read> b: array<f32>;\\n@group(0) @binding(2) var<storage, read_write> out: array<f32>;\\n@compute @workgroup_size(64)\\nfn main(@builtin(global_invocation_id) id: vec3<u32>) {\\n if (id.x < arrayLength(&out)) { out[id.x] = a[id.x] + b[id.x]; }\\n}\"\nresult = await gpu.run(SHADER, buffers={\"a\":[1,2,3,4],\"b\":[10,20,30,40],\"out\":{\"size\":4}})\nprint(result)\nprint(\"同步桥接可用：\", gpu.can_run_sync())",
       "execution": {
         "when": "live"
-      }
+      },
+      "only": [
+        "web",
+        "notebook"
+      ]
     },
     "text-9": {
       "id": "text-9",
@@ -632,7 +638,11 @@
       "value": "import { defaultDevice, init, numpy as np } from '@jax-js/jax'\nconst devices = await init()\nif (devices.includes('webgpu')) defaultDevice('webgpu')\nconst product = np.matmul(np.array([[1,2],[3,4]]), np.array([[5,6],[7,8]]))\nconsole.log(defaultDevice(), JSON.stringify(await product.jsAsync()))",
       "execution": {
         "when": "live"
-      }
+      },
+      "only": [
+        "web",
+        "notebook"
+      ]
     },
     "wasi-ruby": {
       "id": "wasi-ruby",
@@ -642,7 +652,11 @@
       "execution": {
         "when": "live",
         "executor": "presmium.wasi"
-      }
+      },
+      "only": [
+        "web",
+        "notebook"
+      ]
     },
     "wasi-cpp": {
       "id": "wasi-cpp",
@@ -652,7 +666,11 @@
       "execution": {
         "when": "live",
         "executor": "presmium.wasi"
-      }
+      },
+      "only": [
+        "web",
+        "notebook"
+      ]
     },
     "wasi-sql": {
       "id": "wasi-sql",
@@ -662,7 +680,11 @@
       "execution": {
         "when": "live",
         "executor": "presmium.wasi"
-      }
+      },
+      "only": [
+        "web",
+        "notebook"
+      ]
     },
     "env-text-1": {
       "id": "env-text-1",

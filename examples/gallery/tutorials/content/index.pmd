@@ -15,7 +15,9 @@
     ],
     "renderers": {
       "web": {},
-      "slides": {},
+      "slides": {
+        "canvasWidth": 1440
+      },
       "notebook": {}
     },
     "presmium": {
@@ -59,8 +61,7 @@
       "level": 1,
       "children": [
         "lists-intro",
-        "text-36",
-        "text-59"
+        "lists-comparison"
       ],
       "stepOrder": [
         "lists-step"
@@ -71,7 +72,7 @@
     },
     "layout": {
       "id": "layout",
-      "title": "分栏、选项卡与卡片",
+      "title": "分栏、选项卡与堆叠",
       "level": 1,
       "children": [
         "layout-intro",
@@ -950,7 +951,11 @@
       "id": "sequence",
       "type": "code",
       "language": "mermaid",
-      "value": "sequenceDiagram\n  participant 教师\n  participant 学生\n  教师->>学生: 提出问题\n  学生-->>教师: 给出回答\n  教师->>学生: 点评与总结"
+      "value": "sequenceDiagram\n  participant 教师\n  participant 学生\n  教师->>学生: 提出问题\n  学生-->>教师: 给出回答\n  教师->>学生: 点评与总结",
+      "only": [
+        "web",
+        "notebook"
+      ]
     },
     "markmap": {
       "id": "markmap",
@@ -958,7 +963,11 @@
       "definitionId": "markmap-definition",
       "parameters": {
         "data": "%7B%22root%22%3A%7B%22content%22%3A%22Presmium%22%2C%22children%22%3A%5B%7B%22content%22%3A%22%E5%86%85%E5%AE%B9%22%2C%22children%22%3A%5B%7B%22content%22%3A%22%E5%AF%8C%E6%96%87%E6%9C%AC%22%2C%22children%22%3A%5B%5D%7D%2C%7B%22content%22%3A%22%E4%BB%A3%E7%A0%81%22%2C%22children%22%3A%5B%5D%7D%2C%7B%22content%22%3A%22%E5%AA%92%E4%BD%93%22%2C%22children%22%3A%5B%5D%7D%5D%7D%2C%7B%22content%22%3A%22%E6%95%99%E5%AD%A6%22%2C%22children%22%3A%5B%7B%22content%22%3A%22%E6%AD%A5%E9%AA%A4%22%2C%22children%22%3A%5B%5D%7D%2C%7B%22content%22%3A%22%E8%AE%B2%E7%A8%BF%22%2C%22children%22%3A%5B%5D%7D%2C%7B%22content%22%3A%22%E8%AF%BE%E5%A0%82%22%2C%22children%22%3A%5B%5D%7D%5D%7D%5D%7D%2C%22options%22%3A%7B%22colorFreezeLevel%22%3A2%7D%7D"
-      }
+      },
+      "only": [
+        "web",
+        "notebook"
+      ]
     },
     "video": {
       "id": "video",
@@ -1682,6 +1691,10 @@
             }
           ]
         }
+      ],
+      "only": [
+        "web",
+        "notebook"
       ]
     },
     "youtube-widget": {
@@ -1726,7 +1739,11 @@
       "id": "plantuml-diagram",
       "type": "code",
       "language": "plantuml",
-      "value": "@startuml\nactor Author\nAuthor -> Document : Save with version\nDocument -> Compiler : Derive snapshot\nCompiler -> Viewer : Publish\n@enduml"
+      "value": "@startuml\nactor Author\nAuthor -> Document : Save with version\nDocument -> Compiler : Derive snapshot\nCompiler -> Viewer : Publish\n@enduml",
+      "only": [
+        "web",
+        "notebook"
+      ]
     },
     "net-intro": {
       "id": "net-intro",
@@ -1790,6 +1807,10 @@
             }
           ]
         }
+      ],
+      "only": [
+        "web",
+        "notebook"
       ]
     },
     "layout-intro": {
@@ -1802,10 +1823,14 @@
           "children": [
             {
               "type": "text",
-              "text": "分栏并排对照，选项卡一次只看一块；两组同步选项卡选一次就一起切换。"
+              "text": "分栏适合并排比较，选项卡适合切换内容，堆叠适合按顺序阅读。"
             }
           ]
         }
+      ],
+      "only": [
+        "web",
+        "notebook"
       ]
     },
     "semantic-intro": {
@@ -1822,7 +1847,26 @@
             }
           ]
         }
+      ],
+      "only": [
+        "web",
+        "notebook"
       ]
+    },
+    "lists-comparison": {
+      "id": "lists-comparison",
+      "type": "container",
+      "layout": "columns",
+      "children": [
+        "text-36",
+        "text-59"
+      ],
+      "properties": {
+        "columnWidths": [
+          1,
+          1
+        ]
+      }
     }
   },
   "steps": {
@@ -1847,6 +1891,10 @@
       "visuals": [
         {
           "blockId": "lists-intro",
+          "visible": true
+        },
+        {
+          "blockId": "lists-comparison",
           "visible": true
         },
         {

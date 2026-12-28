@@ -14,7 +14,9 @@
     ],
     "renderers": {
       "web": {},
-      "slides": {},
+      "slides": {
+        "canvasWidth": 1280
+      },
       "notebook": {},
       "lecture": {}
     },
@@ -368,13 +370,17 @@
     "budget-details": {
       "id": "budget-details",
       "type": "container",
-      "layout": "stack",
+      "layout": "columns",
       "children": [
         "budget-table",
         "budget-method"
       ],
       "properties": {
-        "title": "价格与计算过程"
+        "title": "价格与计算过程",
+        "columnWidths": [
+          1,
+          1
+        ]
       }
     },
     "copy-actions": {
