@@ -99,7 +99,8 @@ export interface McpHost {
   /** The builds and exports as jobs the workbench shows, where the host runs them so (the workspace service). */
   jobs?: OutputJobs
   run(document: string, target: { section: string, block: string }, signal?: AbortSignal): Promise<RunResult>
-  approve(request: ApprovalRequest, signal?: AbortSignal): Promise<boolean>
+  approve(request: ApprovalRequest, signal?: AbortSignal): Promise<boolean | 'expired' | 'busy'>
+  approvalStatus?(request: ApprovalRequest): { answerable: boolean, pending: boolean, timeoutMs: number }
   /** Whether `approve` can get an answer now; when not, asking would only wait for its timeout. */
   answerable?(request: ApprovalRequest): boolean
   offers(kind: ApprovalKind): boolean

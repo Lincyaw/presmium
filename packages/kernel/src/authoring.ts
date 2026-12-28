@@ -20,6 +20,11 @@ export const DOCUMENT_CHANGE_JSON_SCHEMA: Schema = {
   $defs: {
     ...$defs,
     PresmiumDocument: documentSchema,
+    FileChanges: { type: 'array', maxItems: 15, items: object({
+      path: { type: 'string', minLength: 1, description: 'Workspace-relative path inside this document, e.g. papers/demo/figures/Plot.tsx. Implementation paths and asset locations in the document omit papers/demo/.' },
+      content: { type: 'string' },
+      base: { type: ['string', 'null'], description: 'null exclusively creates a file. To edit, supply its exact saved version.' },
+    }) },
     DocumentOperation: { oneOf: [
       operation('insertBlock', { sectionId: id, parentId: id, index, block: ref('Block') }, ['sectionId', 'index', 'block']),
       operation('moveBlock', { blockId: id, sectionId: id, parentId: id, index }, ['blockId', 'sectionId', 'index']),
@@ -35,10 +40,12 @@ export const DOCUMENT_CHANGE_JSON_SCHEMA: Schema = {
       operation('removeNarration', { stepId: id, narrationId: id }),
       operation('setStepNarrations', { stepId: id, narrationIds: { type: 'array', maxItems: 1000, items: id, uniqueItems: true, description: 'Complete ordered existing narration IDs for this step. Omitted references are removed; entities still used by other steps remain.' } }),
       operation('setTiming', { stepId: id, sectionId: id, value: ref('StepProduction') }, ['value']),
+      operation('upsertDefinition', { definition: ref('Definition') }),
+      operation('addAsset', { asset: ref('Asset') }),
       operation('replaceAsset', { asset: ref('Asset') }),
     ] },
     DocumentChange: {
-      ...object({ id, baseDocumentVersion: { type: 'string', minLength: 1, maxLength: 128 }, replacement: ref('PresmiumDocument'), operations: { type: 'array', minItems: 1, maxItems: 1000, items: ref('DocumentOperation') }, fileChanges: { type: 'array', maxItems: 15, items: object({ path: { type: 'string', minLength: 1, description: 'Workspace-relative path within the selected document, including its directory prefix. For document papers/re-search, use papers/re-search/scenes/story.ts. Scene implementation paths inside index.pmd are document-relative instead.' }, content: { type: 'string' }, base: { type: ['string', 'null'] } }) } }, ['id', 'baseDocumentVersion']),
+      ...object({ id, baseDocumentVersion: { type: 'string', minLength: 1, maxLength: 128 }, replacement: ref('PresmiumDocument'), operations: { type: 'array', minItems: 1, maxItems: 1000, items: ref('DocumentOperation') }, fileChanges: ref('FileChanges') }, ['id', 'baseDocumentVersion']),
       oneOf: [{ required: ['replacement'], not: { required: ['operations'] } }, { required: ['operations'], not: { required: ['replacement'] } }],
     },
   },

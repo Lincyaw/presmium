@@ -17,6 +17,8 @@ const correction = new Map([
   ['stream-node-incomplete', 'Use an existing node ID, or supply type, x, y, width, height and label for a new node.'],
   ['stream-edge-missing', 'Remove only an existing edge ID. Use {from,to} to add a connection.'],
   ['stream-figure-invalid', 'Check node bounds and that each edge connects two different nodes in this figure.'],
+  ['stream-svg-invalid', 'Supply a complete SVG document with xmlns="http://www.w3.org/2000/svg".'],
+  ['stream-file-exists', 'Choose a fresh figure ID or component definition ID. Source files are create-only in a stream.'],
   ['stream-block-missing', 'Use the figure block ID as the outer key for step.changes and step.edges.'],
   ['page-id-collision', 'Give each new page, block and step a unique ID. Continue a page with step without repeating page.'],
 ])

@@ -8,6 +8,7 @@ import { FIGURE_EDGES, FIGURE_ID, FIGURE_NODES } from '../document-figure.ts'
 
 export const PAGE_TRANSITION_MS = 440
 export const PAGE_BATCH_LIMIT = 24
+export const PAGE_STREAM_MAX_REQUEST_CHARS = 65536
 
 /** A page starts its first step. A block appears on the open step. Step targets are stable block IDs. */
 export type PageInstruction =
@@ -22,8 +23,10 @@ export type PageInstruction =
   | { op: 'script', text: string }
   | { op: 'code', id: string, language: string, text: string }
   | { op: 'image', id: string, assetId: string, alt: string }
-  | { op: 'component', id: string, definitionId: string, parameters: JsonObject, state?: string | null, fromBlockId?: string, fromStepId?: string }
+  | { op: 'component', id: string, definitionId: string, parameters: JsonObject, state?: string | null, fromBlockId?: string, fromStepId?: string,
+      tsx?: string, parameterSchema?: JsonObject, states?: string[] }
   | { op: 'figure', id: string, title?: string, nodes: FigurePicture['nodes'], edges?: FigurePicture['edges'] }
+  | { op: 'figure', id: string, title?: string, svg: string }
   | { op: 'step', id: string, title: string, hide?: string[], show?: string[], states?: Record<string, string | null>,
       parameters?: Record<string, JsonObject>, changes?: Record<string, Record<string, Partial<FigureNode>>>,
       edges?: Record<string, Record<string, FigureEdge | null>> }
@@ -33,6 +36,7 @@ export type PageInstruction =
 const text: Schema = { type: 'string', minLength: 1, maxLength: 3000 }
 const title: Schema = { ...text, maxLength: 200, pattern: '\\S' }
 const id = FIGURE_ID
+const source = { type: 'string', minLength: 1, maxLength: 60000, pattern: '\\S' } satisfies Schema
 const state: Schema = { anyOf: [title, { type: 'null' }], description: 'A declared state name, or null to reset it.' }
 const parameters: Schema = { type: 'object', description: 'Public component parameters. Each supplied top-level field replaces the corresponding value.' }
 const ids: Schema = { type: 'array', items: target, minItems: 1, uniqueItems: true }
@@ -59,12 +63,19 @@ const instructions = {
     operation('image', { id, assetId: title, alt: text }),
     { ...operation('component', { id, definitionId: { ...title, description: 'Document definition ID, presmium.figure, or a built-in presmium.paper.* ID. Discover with find document/stream variant component.' },
         fromBlockId: { ...title, description: 'Use an existing instance of this definition as a template. Supply only public overrides in parameters.' },
-        fromStepId: { ...title, description: 'Take the template parameters and state at this step of its page.' }, parameters, state }, ['id', 'definitionId', 'parameters']),
-      if: { required: ['fromStepId'] }, then: { required: ['fromBlockId'] } },
+        fromStepId: { ...title, description: 'Take the template parameters and state at this step of its page.' }, parameters, state,
+        tsx: { ...source, description: 'New default-export React component. Creates figures/<definitionId>.tsx and registers the definition. Requires done:true and write approval.' },
+        parameterSchema: { type: 'object', description: 'Public parameters of the new component. Defaults to the supplied parameter keys.' },
+        states: { type: 'array', items: target, uniqueItems: true, description: 'Ordered state IDs of the new component.' },
+      }, ['id', 'definitionId', 'parameters']),
+      if: { required: ['tsx'] }, then: { properties: { definitionId: id }, not: { anyOf: [{ required: ['fromBlockId'] }, { required: ['fromStepId'] }] } },
+      else: { not: { anyOf: [{ required: ['parameterSchema'] }, { required: ['states'] }] }, if: { required: ['fromStepId'] }, then: { required: ['fromBlockId'] } } },
     { ...operation('component.update', { blockId: target, stepId: { ...target, description: 'Omit to edit the instance across all steps of its page.' },
         parameters: { ...parameters, minProperties: 1 }, changes: { ...parameterChangesSchema({}), description: 'Use path changes instead of parameters for nested fields.' }, state }, ['blockId']),
       anyOf: ['parameters', 'changes', 'state'].map(key => ({ required: [key] })), not: { required: ['parameters', 'changes'] } },
-    operation('figure', { id, title: { ...title, description: 'Accessible description. Defaults to the current page title.' }, nodes: FIGURE_NODES, edges: FIGURE_EDGES }, ['id', 'nodes']),
+    { ...operation('figure', { id, title: { ...title, description: 'Accessible description. Defaults to the current page title.' }, nodes: FIGURE_NODES, edges: FIGURE_EDGES,
+        svg: { ...source, description: 'Standalone SVG with xmlns="http://www.w3.org/2000/svg" instead of nodes and edges. Creates figures/<id>.svg and an image. Requires done:true and write approval.' } }, ['id']),
+      if: { required: ['svg'] }, then: { not: { anyOf: [{ required: ['nodes'] }, { required: ['edges'] }] } }, else: { required: ['nodes'] } },
     operation('step', { id, title, hide: ids, show: ids, states: byId(state), parameters: byId(parameters),
       changes: { ...byId(byId(patch, id)), description: 'Figure block ID → node ID → changed fields. New nodes require type, x, y, width, height and label.' },
       edges: { ...byId(byId({ anyOf: [FIGURE_EDGES.additionalProperties, { type: 'null' }] }, id)), description: 'Figure block ID → edge ID → full edge {from,to,...} to add or replace, or null to remove. Other edges persist.' },
@@ -75,3 +86,9 @@ const instructions = {
 
 export const PAGE_INSTRUCTIONS: Schema = instructions
 export const PAGE_OPERATIONS: readonly string[] = instructions.items.oneOf.map(branch => branch.properties.op.const)
+
+/** Generated paths are document-relative. Every file is create-only, with a single safe ID as its basename. */
+export function pageStreamFile(op: PageInstruction) {
+  if (op.op === 'figure' && 'svg' in op) return { id: `${op.id}.svg`, path: `figures/${op.id}.svg`, content: op.svg }
+  if (op.op === 'component' && op.tsx !== undefined) return { id: op.definitionId, path: `figures/${op.definitionId}.tsx`, content: op.tsx }
+}

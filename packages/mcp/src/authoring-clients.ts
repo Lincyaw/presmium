@@ -1,4 +1,4 @@
-import { EDITOR_DOCUMENT_READ, AUTHORING_CLIENT_REQUEST_TIMEOUT_MS, AUTHORING_CLIENT_MAX_CLIENTS, AUTHORING_CLIENT_MAX_REQUEST_CHARS, AUTHORING_CLIENT_MAX_RESPONSE_CHARS, AUTHORING_CLIENT_ACTION_SCHEMA, PAGE_STREAM_INPUT_SCHEMA, AUTHORING_CLIENT_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_SCHEMA, authoringClientActionChangesSource } from '@lincyaw/kernel'
+import { PAGE_STREAM_MAX_REQUEST_CHARS, EDITOR_DOCUMENT_READ, AUTHORING_CLIENT_REQUEST_TIMEOUT_MS, AUTHORING_CLIENT_MAX_CLIENTS, AUTHORING_CLIENT_MAX_REQUEST_CHARS, AUTHORING_CLIENT_MAX_RESPONSE_CHARS, AUTHORING_CLIENT_ACTION_SCHEMA, PAGE_STREAM_INPUT_SCHEMA, AUTHORING_CLIENT_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_QUERY_SCHEMA, AUTHORING_CLIENT_REQUEST_SCHEMA, authoringClientActionChangesSource } from '@lincyaw/kernel'
 import { randomUUID } from 'node:crypto'
 import { validateAuthoringClientRequest } from '@lincyaw/kernel/node'
 import type { AuthoringClients, AuthoringClientDescriptor, AuthoringClientAction, AuthoringClientRequestResult } from '@lincyaw/kernel'
@@ -22,7 +22,9 @@ const requestReadSchema = () => ({
 const windowQuery = (call: Call) => typeof call.args.handle === 'string' ? call.args.handle : query(call) as AuthoringWindowReference
 const isWindowQuery = (call: Call) => call.args.handle !== undefined || call.args.scope === 'workspace'
 async function bounded(call: Call, run: () => Promise<unknown>) {
-  if (JSON.stringify(call.args).length > AUTHORING_CLIENT_MAX_REQUEST_CHARS) throw Object.assign(new Error('client-request-too-large'), { status: 413 })
+  const action = (call.args.action ?? (call.args.request as { action?: unknown } | undefined)?.action) as AuthoringClientAction | undefined
+  const limit = action?.type === 'pages.stream' ? PAGE_STREAM_MAX_REQUEST_CHARS : AUTHORING_CLIENT_MAX_REQUEST_CHARS
+  if (JSON.stringify(call.args).length > limit) throw Object.assign(new Error('client-request-too-large'), { status: 413 })
   const answer = await run()
   if (JSON.stringify(answer, null, 2).length > AUTHORING_CLIENT_MAX_RESPONSE_CHARS) throw Object.assign(new Error('client-response-too-large'), { status: 413 })
   return answer
@@ -62,6 +64,7 @@ const editorAction: ToolSpec = {
     if (values.type === 'body-drafts.retry' && !saved) throw Object.assign(new Error('authoring-host-unavailable'), { status: 503 })
     const source = saved ? { documentId: saved.content.id, version: saved.version, fingerprint: saved.fingerprint } : client.snapshot.source
     const request = { clientId: client.clientId, epoch: client.epoch, requestId: randomUUID(), source, expectedClientState: { connectionId: client.connectionId, revision: client.snapshot.revision }, action }
+    if (action.type === 'pages.stream' && JSON.stringify(request).length > PAGE_STREAM_MAX_REQUEST_CHARS) throw Object.assign(new Error('client-request-too-large'), { status: 413 })
     if (!validateAuthoringClientRequest(request) || !client.snapshot.actions.includes(action.type)) throw Object.assign(new Error('client-action-unavailable'), { status: 409 })
     if (action.type !== 'document.read') {
       const lang = (await call.host.documents()).find(item => item.dir === document)?.lang ?? 'zh-CN'
