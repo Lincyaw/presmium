@@ -21,7 +21,6 @@ export type AssistantIntent =
 
 /** A standalone window can hand off to Studio, but must never pretend it submitted an agent request. */
 interface WindowHost {
-  workspaceId?: string
   assistant: { open(intent?: AssistantIntent): void, label: string, hint: string }
   editorReady(): void
 }

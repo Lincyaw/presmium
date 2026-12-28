@@ -178,7 +178,7 @@ export function apply(ctx: DshClientContext): void {
     const navigation = workbench.documentNavigationVersion
     void desktop.then(() => openDesktopProfile()).then(profile => {
       if (disposed || !profile) return
-      workbench.tree.scopeRecent(profile.workspaceId, rememberPreference)
+      workbench.tree.scopeWorkspace(profile.workspaceId, rememberPreference)
       if (profile.incomplete) workbench.tree.toast(DESKTOP_MESSAGES[workbench.state.locale].recoveryPending, 'danger')
       if (navigation === workbench.documentNavigationVersion) close = connect(profile.workspaceId)
     }).catch(() => {

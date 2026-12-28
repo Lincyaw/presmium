@@ -41,7 +41,7 @@ export function startDesktop(locale: Locale, isDark: boolean, recoveryPending: b
   client.mathEditor = new URL(MATH_EDITOR_ROUTE, document.baseURI).href
   client.openSpeechSettings = () => { settings.set('presmium-speech'); return true }
   const workbench = new Workbench({ client, locale, isDark })
-  if (workspaceId) workbench.tree.scopeRecent(workspaceId, rememberPreference)
+  if (workspaceId) workbench.tree.scopeWorkspace(workspaceId, rememberPreference)
   const openAssistant = desktopAssistant(workbench)
   const openSettings = () => settings.set('presmium-settings')
   const openSection = (section: string) => {
@@ -70,7 +70,7 @@ export function startDesktop(locale: Locale, isDark: boolean, recoveryPending: b
       if (loaded && recoveryPending) workbench.tree.toast(DESKTOP_MESSAGES[locale].recoveryPending)
     }, [loaded])
     const host = useMemo(() => ({
-      workspaceId, assistant: { open: openAssistant, label: d.openAssistant, hint: d.assistantHint },
+      assistant: { open: openAssistant, label: d.openAssistant, hint: d.assistantHint },
       editorReady: () => markReady('editor'),
     }), [d])
     useLayoutEffect(() => { if (loaded) markReady('workspace') }, [loaded])

@@ -44,10 +44,10 @@ export class DocumentTreeActions {
   }
 
   /** A shared desktop origin can serve different workspaces on successive launches. */
-  scopeRecent(workspaceId: string, remember?: (key: string, value: string) => void): void {
+  scopeWorkspace(workspaceId: string, remember?: (key: string, value: string) => void): void {
     this.#recentKey = `${RECENT_KEY}:${workspaceId}`
     this.#rememberRecent = remember
-    this.#store.set({ recentDocuments: readRecent(this.#recentKey) })
+    this.#store.set({ workspaceId, recentDocuments: readRecent(this.#recentKey) })
   }
 
   get available(): boolean { return Boolean(this.#client.readTree && this.#client.operateTree) }

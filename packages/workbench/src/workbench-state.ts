@@ -88,6 +88,8 @@ export interface WorkbenchState {
   captionTimingDraftSteps?: string[]
   captionTimingDraftStorageFailure?: boolean
   isDark: boolean
+  /** The active desktop profile, shared by the document tree and its sidebar preferences. */
+  workspaceId?: string
   documents?: DocumentsAnswer
   documentsFailure?: string
   /** The workspace's document tree and trash; `documentTreeFailure` is `tree-unavailable` when the host has none. */

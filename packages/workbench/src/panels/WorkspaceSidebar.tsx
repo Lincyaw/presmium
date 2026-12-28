@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DocumentSearchHit, DocumentTree, TrashEntry } from '@lincyaw/kernel/contracts'
 import { PmButton, PmDialog, PmDocTree, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPopover, PmSearchList, PmInput, PmSkeleton, PmToast } from '../components.tsx'
 import type { DocTreeNode, MenuItem } from '../components.tsx'
-import { useMessages, useTreeMessages, useWindowHost, useWorkbench, useWorkbenchState } from '../context.tsx'
+import { useMessages, useTreeMessages, useWorkbench, useWorkbenchState } from '../context.tsx'
 import { folderTree } from '../folder-tree.ts'
 import { storeLocalChange } from '../document-draft-store.ts'
 import { timeAgo } from '../messages.ts'
@@ -59,7 +59,22 @@ export interface DocumentAction { id: string, action: 'rename' | 'duplicate' | '
  * The workspace's sidebar: its name, search (Ctrl+K), Home, Recent, the document tree with New Document, and the
  * trash. `onNavigate` closes a drawer that holds it.
  */
-export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, settings, onDocumentAction }: { onDocumentAction?(operation: DocumentAction): void, settings?: { label: string, open(): void }, onHome(): void, onNavigate?(): void, closeLabel?: string, onClose?(): void }) {
+interface SidebarProps {
+  onDocumentAction?(operation: DocumentAction): void
+  settings?: { label: string, open(): void }
+  onHome(): void
+  onNavigate?(): void
+  closeLabel?: string
+  onClose?(): void
+}
+
+export function WorkspaceSidebar(props: SidebarProps) {
+  // Studio can finish restoring the profile after the first render. Read its preferences together.
+  const workspace = useWorkbenchState(state => state.workspaceId)
+  return <Sidebar key={workspace} workspace={workspace} {...props} />
+}
+
+function Sidebar({ workspace, onHome, onNavigate, closeLabel, onClose, settings, onDocumentAction }: SidebarProps & { workspace?: string }) {
   const t = useTreeMessages()
   const workbench = useWorkbench()
   const view = useDocumentTreeView()
@@ -71,7 +86,6 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
   const atHome = open === undefined
   const documents = useWorkbenchState(state => state.documents?.documents)
   const folders = useMemo(() => folderTree(view, documents ?? []), [view, documents])
-  const workspace = useWindowHost()?.workspaceId
   const suffix = workspace ? `:${workspace}` : ''
   const folderKey = `presmium.sidebar-by-folder${suffix}`, favoritesKey = `presmium.favorite-documents${suffix}`
   const [byFolder, setByFolder] = useState<boolean | undefined>(() => {
