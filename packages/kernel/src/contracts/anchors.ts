@@ -20,6 +20,8 @@ export interface Resolution {
 }
 
 export interface SourceReader {
+  /** Directory relative to which the reader resolves source paths. */
+  readonly root?: string
   read(file: string, ref?: string): Promise<string | undefined>
 }
 

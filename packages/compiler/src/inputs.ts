@@ -40,9 +40,11 @@ export class CompileInputs {
   }
 
   reader(src: SourceReader): SourceReader {
+    const root = src.root ?? this.#root
     return {
+      root,
       read: async (file, ref) => {
-        const path = resolve(this.#root, file)
+        const path = resolve(root, file)
         if (ref === undefined) {
           this.#files.add(path)
           return src.read(file, ref)

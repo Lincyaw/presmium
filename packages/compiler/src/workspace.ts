@@ -15,15 +15,21 @@ export async function findWorkspaceRoot(dir: string): Promise<string> {
   const start = resolve(dir)
   const repository = await run('git', ['rev-parse', '--show-toplevel'], { cwd: start })
     .then(({ stdout }) => resolve(stdout.trim()), () => undefined)
+  return configuredRoot(start, repository) ?? repository ?? start
+}
+
+/** A nested source workspace can be opened on its own or through an enclosing Studio folder. */
+export function configuredRoot(start: string, boundary: string | undefined): string | undefined {
+  if (boundary && start !== boundary && !isInside(start, boundary)) return undefined
   for (let current = start; ; current = dirname(current)) {
     if (existsSync(join(current, WORKSPACE_CONFIG))) return current
-    if (current === repository || dirname(current) === current) break
+    if (current === boundary || dirname(current) === current) return undefined
   }
-  return repository ?? start
 }
 
 export function createSourceReader(root: string): SourceReader {
   return {
+    root,
     async read(file, ref) {
       const path = resolve(root, file)
       const rel = relative(root, path)

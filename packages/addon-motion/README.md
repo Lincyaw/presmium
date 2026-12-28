@@ -17,6 +17,7 @@ It is a Presmium plugin: its component works on the web page and in the slides. 
 ## What it provides
 
 - Scenes referenced by component definitions, with declared states and actual implementation timing. Stable document steps choose visible states; lecture timing belongs to `production`.
+- If a scene fades to blank, set the block’s `parameters.readingState` to a visible state such as `hold` for the initial reading preview. Playback and explicit step selection still include the exit.
 - Direct step navigation reconstructs a scene without replaying earlier steps. Authoring and presentation are separate views; ordinary document edits do not implicitly open narration or playback.
 - `@lincyaw/addon-motion/scene`: `gsapScene`, `animeScene`, `motionScene`, `threeScene`, `remotionScene`, `d3Scene`, `defineScene`, `renderMath` and `matchMathTerms` (plus `ctx.math`), to write scenes and animated LaTeX formulas with each library.
 

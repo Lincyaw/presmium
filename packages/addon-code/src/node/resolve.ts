@@ -22,8 +22,8 @@ type Report = (checkId: string, severity: Severity, message: string, hint?: stri
 export const codeRefPass: IRPass = {
   name: 'presmium.code.resolve',
   async run(doc, ctx) {
-    const own = openGitTree(ctx.workspaceRoot)
-    const tree: GitTree = { ...own, src: { read: (file, ref) => (ref === undefined ? ctx.src.read(file) : own.src.read(file, ref)) } }
+    const own = openGitTree(ctx.src.root ?? ctx.workspaceRoot)
+    const tree: GitTree = { ...own, src: { root: own.root, read: (file, ref) => (ref === undefined ? ctx.src.read(file) : own.src.read(file, ref)) } }
     for (const { section, block } of docBlocks(doc)) {
       const reference = block.node.type === 'code' ? block.node.reference : undefined
       const spec: CodeRefSpec | undefined = reference ? { anchor: reference.anchor, ...reference.pin ? { pin: reference.pin } : {}, ...reference.repo ? { repo: reference.repo } : {}, ...reference.highlightRegions ? { steps: reference.highlightRegions } : {} } : undefined
@@ -57,8 +57,8 @@ async function lostMessage(anchor: AnchorString, message: string | undefined, tr
   const file = splitTarget(anchor)?.file
   const restore = 'restore the #region markers, the declaration or the code the pattern matches, or fix the anchor'
   if (file === undefined || await tree.src.read(file) !== undefined) return [`anchor ${anchor} is lost: ${message}`, restore]
-  const root = relative(ctx.deckDir, ctx.workspaceRoot).split(sep).join('/') || '.'
-  const fromDeck = relative(ctx.workspaceRoot, join(ctx.deckDir, file)).split(sep).join('/')
+  const root = relative(ctx.deckDir, tree.root).split(sep).join('/') || '.'
+  const fromDeck = relative(tree.root, join(ctx.deckDir, file)).split(sep).join('/')
   const hint = existsSync(join(ctx.deckDir, file)) && !fromDeck.startsWith('..')
     ? `${file} is a file of the deck's directory; from the workspace root it is ${fromDeck}: write ${anchor.replace(file, fromDeck)}`
     : 'write the path of the file from the workspace root'

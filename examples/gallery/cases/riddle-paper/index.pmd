@@ -50,8 +50,7 @@
         "film--step-4",
         "film--step-5",
         "film--step-6",
-        "film--step-7",
-        "notes--step-0"
+        "film--step-7"
       ],
       "layout": {
         "type": "scrolly",
@@ -186,13 +185,6 @@
       "narrationIds": [
         "film--step-7--n0"
       ]
-    },
-    "notes--step-0": {
-      "id": "notes--step-0",
-      "sectionId": "p-film",
-      "title": "Sources and notes",
-      "visuals": [],
-      "narrationIds": []
     },
     "film--step-cover": {
       "id": "film--step-cover",

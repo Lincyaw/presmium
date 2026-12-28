@@ -1,6 +1,16 @@
 {
   "name": "presmium-monorepo",
   "private": true,
+  "presmium": {
+    "excludeDocuments": [
+      "e2e/fixtures",
+      "packages/*/test/fixtures",
+      "packages/render-notebook/test/linked",
+      "packages/workspace/templates/document",
+      "templates/plugin/example",
+      "templates/site/intro"
+    ]
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

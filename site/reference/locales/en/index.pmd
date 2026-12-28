@@ -14,7 +14,7 @@
     },
     "translationOf": {
       "entry": "../../index.pmd",
-      "digest": "adbb89cd83cebb38791cfe9d3266c32a679c0b467ad0204fe7ed0fc1a6c3640b"
+      "digest": "81cce2859e4f827edaec959818c7237ffdd827a69aeaee68ed744bd37e255562"
     }
   },
   "sectionOrder": [
@@ -237,7 +237,7 @@
           "children": [
             {
               "type": "text",
-              "text": "The editable format currently uses schemaVersion: 1 and the canonical index.pmd entry. Shared validation checks IDs, references, ownership, parameters, states and media ranges. Old MyST source is not a runtime input."
+              "text": "The editable format uses schemaVersion 2 and the index.pmd entry. Shared validation checks IDs, references, ownership, parameters, states and media ranges. Use presmium migrate to upgrade older documents."
             }
           ]
         }
@@ -345,7 +345,7 @@
           "children": [
             {
               "type": "text",
-              "text": "validateDocument, DOCUMENT_JSON_SCHEMA and PresmiumDocument form one authoring contract shared by Web, agents, direct file edits and compilation. Workspace changes carry baseDocumentVersion. Conflicts retain input. With workspace MCP, start with get_authoring_capabilities, then use get_document, plan_document_change and apply_document_change to read, preflight and commit. Receipts distinguish saved source from compilation and runtime verification that were not requested."
+              "text": "Editors, agents and the compiler use PresmiumDocument, DOCUMENT_JSON_SCHEMA and validateDocument to read and validate documents. With workspace MCP, use read to inspect current content and the stream action of run to edit the open document. Check saving, compilation and rendering separately."
             }
           ]
         }

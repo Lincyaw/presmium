@@ -236,7 +236,7 @@
           "children": [
             {
               "type": "text",
-              "text": "当前可编辑文稿使用 schemaVersion: 1，入口为 index.pmd。共同校验器检查实体 ID、引用、内容树、参数状态和媒体范围。它不接受旧 MyST 源码作为运行输入。"
+              "text": "当前可编辑文稿使用 schemaVersion 2，入口是 index.pmd。共同校验器检查实体 ID、引用、内容树、参数状态和媒体范围。使用 presmium migrate 升级旧版文稿。"
             }
           ]
         }
@@ -344,7 +344,7 @@
           "children": [
             {
               "type": "text",
-              "text": "validateDocument、DOCUMENT_JSON_SCHEMA 与 PresmiumDocument 是 Web、agent、直接文件编辑和编译器共用的作者契约。工作区更改携带 baseDocumentVersion；冲突保留输入，不静默覆盖另一个版本。工作区 MCP 先用 get_authoring_capabilities 探测，再通过 get_document、plan_document_change、apply_document_change 读取、预检与提交；回执区分已保存和未请求的编译／运行验证。"
+              "text": "编辑器、Agent 和编译器通过 PresmiumDocument、DOCUMENT_JSON_SCHEMA 与 validateDocument 读写和校验文稿。使用工作区 MCP 的 read 操作读取当前内容，调用 run 的 stream 动作将更改写入打开的文稿。保存、编译和渲染各有独立的验证结果。"
             }
           ]
         }

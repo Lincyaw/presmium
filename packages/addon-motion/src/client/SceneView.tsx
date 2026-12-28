@@ -135,16 +135,19 @@ export default function SceneView(props: SceneProps) {
   // The durations the shown scene was made with: until one made with other durations replaces it, it is shown on its own
   // timeline, so that no frame shows a place of the new timeline on the old one.
   const [madeWith, setMadeWith] = useState<readonly number[]>()
+  // A reading still does not seek the user's playback clock. Play starts at the beginning.
+  const readingStep = !scope.localPreview && !Number.isFinite(hostStep) && local === undefined && props.readingState
+    ? durations.findIndex((_, index) => scope.stateAt(index)?.state === props.readingState) : -1
+  const activeLocalStep = readingStep >= 0 ? readingStep : scope.localStepAt(hostStep)
   const place = (timeline: readonly number[]) =>
     expanded && local !== undefined
       ? local
-      : pacedTimelinePosition(timeline, playbackDurations, scope.localStepAt(hostStep), stepTime)
+      : pacedTimelinePosition(timeline, playbackDurations, activeLocalStep, readingStep >= 0 ? Infinity : stepTime)
   const placeNow = useRef(place)
   placeNow.current = place
   const shown = place(madeWith ?? durations)
   const shownNow = useRef(shown)
   shownNow.current = shown
-  const activeLocalStep = scope.localStepAt(hostStep)
   // Shared endpoints (including zero-length states) keep the explicitly selected step's identity.
   const requestedStep = scope.localPreview && Number.isFinite(activeLocalStep)
     && local === starts[activeLocalStep]! + (navigated?.boundary === 'start' ? 0 : durations[activeLocalStep]!) ? activeLocalStep : undefined
@@ -165,7 +168,7 @@ export default function SceneView(props: SceneProps) {
   )
   // A reader's local controls do not navigate the full document. Resolve their
   // own authored snapshot while retaining the same local animation clock.
-  const localState = expanded && !scope.localPreview && local !== undefined ? scope.stateAt(selectedStep) : undefined
+  const localState = expanded && !scope.localPreview && (local !== undefined || readingStep >= 0) ? scope.stateAt(selectedStep) : undefined
   const sceneState = localState ? localState.state : scope.state
   const sceneParameters = localState ? localState.parameters ?? {} : scope.parameters ?? {}
   // A paused scene may read its inputs only during seek(), even when the cursor did not move.

@@ -26,7 +26,7 @@ import type { LoadedPlugin, PluginProblem, PluginSources } from './plugins.ts'
 import { resolveReferences } from './references.ts'
 import { applyTranslations, translationFields } from './translations.ts'
 import { validateIR } from './validate.ts'
-import { createSourceReader, findWorkspaceRoot } from './workspace.ts'
+import { configuredRoot, createSourceReader, findWorkspaceRoot } from './workspace.ts'
 import { operatorDir, operatorPlugins, WORKSPACE_CONFIG, workspaceSettings } from './workspace-settings.ts'
 import { effectiveDocumentIn } from './document-tree.ts'
 import { embeddedPlugins, workspaceLinks } from './document-links.ts'
@@ -558,7 +558,8 @@ export class Compiler {
     const read = workspaceSettings(root)
     const settings = this.options.settings ?? read.settings
     const sources: PluginSources = { workspaceRoot: root, listed: operatorPlugins(settings), bundled: this.options.bundled }
-    const workspace: Workspace = { root, src: createSourceReader(root), settings, problem: this.options.settings ? undefined : read.problem, needsMigration: Boolean(read.needsMigration), sources }
+    const sourceRoot = this.options.workspaceRoot ? configuredRoot(this.deckDir, root) ?? root : root
+    const workspace: Workspace = { root, src: createSourceReader(sourceRoot), settings, problem: this.options.settings ? undefined : read.problem, needsMigration: Boolean(read.needsMigration), sources }
     try {
       workspace.operatorDir = operatorDir(root, this.options.operatorDir ?? process.env.PRESMIUM_OPERATOR_DIR)
     } catch (error) {

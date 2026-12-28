@@ -4,6 +4,10 @@ Presmium's compiler validates the canonical `index.pmd` teaching document and lo
 
 Part of [Presmium](https://github.com/Lincyaw/presmium), which publishes structured teaching documents as web pages, slides, Jupyter notebooks and narrated lectures.
 
+When Studio opens a directory, source anchors use the nearest enclosing `presmium.workspace.yaml` inside it. A directory opened without a configuration still bounds source lookups. Document links and operator settings keep the scope of the opened workspace.
+
+The root package manifest can set `presmium.excludeDocuments` to an array of workspace-relative directory paths or glob patterns. The index and command-line scans skip matching directories. Opening an excluded project directly still lists its documents.
+
 ## Install
 
 It comes with `@lincyaw/cli`. Plugins that use its helpers declare it as a peer dependency (`"@lincyaw/compiler": "^1.0.0"`).

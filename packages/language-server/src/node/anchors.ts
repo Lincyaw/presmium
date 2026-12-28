@@ -15,7 +15,7 @@ function resolveAnchor(compilation: Compilation, ref: AnchorRef): Promise<Resolu
 }
 function locationOf(compilation: Compilation, location: ResolvedLocation): Location {
   const last = location.text.split(/\r?\n/).at(-1) ?? ''
-  return { uri: pathToFileURL(resolve(compilation.workspaceRoot, location.file)).href,
+  return { uri: pathToFileURL(resolve(compilation.src.root ?? compilation.workspaceRoot, location.file)).href,
     range: { start: { line: location.startLine - 1, character: 0 }, end: { line: location.endLine - 1, character: last.length } } }
 }
 export async function anchorDefinition(compilation: Compilation, ref: AnchorRef): Promise<Location[]> {

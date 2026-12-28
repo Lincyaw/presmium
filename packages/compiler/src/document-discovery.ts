@@ -1,15 +1,21 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import type { Dirent } from 'node:fs'
-import { join } from 'node:path'
+import { join, matchesGlob } from 'node:path'
 
 /** The same directory rules apply to the compiler, migrations and Studio's live index.
  * Package staging trees can contain complete copies of documents with their original IDs. */
 export class DocumentDiscovery {
   readonly #generated = new Set<string>()
+  #excluded: string[] = []
 
   package(dir: string, manifest: string): void {
-    let paths: unknown
-    try { paths = JSON.parse(manifest)?.presmium?.generated } catch { return }
+    let config
+    try { config = JSON.parse(manifest)?.presmium } catch { return }
+    // An explicit open of a fixture or template starts a new scan at that folder.
+    if (!dir && Array.isArray(config?.excludeDocuments)) {
+      this.#excluded = config.excludeDocuments.filter((pattern: unknown) => typeof pattern === 'string' && pattern)
+    }
+    const paths = config?.generated
     if (!Array.isArray(paths)) return
     for (const path of paths) {
       if (typeof path !== 'string' || path.split('/').some(part => !part || part === '.' || part === '..')) continue
@@ -21,6 +27,7 @@ export class DocumentDiscovery {
     const name = dir.slice(dir.lastIndexOf('/') + 1)
     return !name.startsWith('.') && name !== 'node_modules' && name !== 'dist'
       && (translations || name !== 'locales') && !this.#generated.has(dir)
+      && !this.#excluded.some(pattern => matchesGlob(dir, pattern))
   }
 }
 

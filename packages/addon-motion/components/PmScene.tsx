@@ -8,6 +8,7 @@ export interface SceneProps {
   height?: string
   alt?: string
   still?: string
+  readingState?: string
 }
 
 export default function PmScene(props: SceneProps) {

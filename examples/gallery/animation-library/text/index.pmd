@@ -985,6 +985,7 @@
    "type": "component",
    "definitionId": "tx-text-reveal--shot--definition",
    "parameters": {
+    "readingState": "hold",
     "alt": "两行字“注意力，就是加权求和”逐字从各自的槽里升起，落定后“加权求和”变成强调色。"
    }
   },
@@ -1831,6 +1832,7 @@
    "type": "component",
    "definitionId": "tx-title-card--shot--definition",
    "parameters": {
+    "readingState": "hold",
     "alt": "标题卡：小字“第 3 章”，大标题“反向传播”和一个强调色句点，细线从中间画开，副标题“链式法则把误差送回每一层”，背后淡淡的大字“∂L/∂w”。"
    }
   },
