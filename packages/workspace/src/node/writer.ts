@@ -54,7 +54,7 @@ function stat(path: string): Stats | undefined {
   }
 }
 
-function realDirectory(root: string, dir: string): boolean {
+export function realDirectory(root: string, dir: string): boolean {
   let current = root
   for (const part of dir ? dir.split('/') : []) {
     current = join(current, part)

@@ -41,7 +41,7 @@ export const DOCUMENT_TREE_TOOLS: ToolSpec[] = [
     properties: { document: id('The document ID.'), section: id('A page ID in it.'), block: id('A block ID in it.') }, required: ['document'],
     run: async call => service(call).preview(str(call.args.document), { ...typeof call.args.section === 'string' ? { section: call.args.section } : {}, ...typeof call.args.block === 'string' ? { block: call.args.block } : {} }) },
   { name: 'create_document', kind: 'operate', structured: true,
-    description: 'Creates a document in the tree: a new folder docs/<slug>/ with an empty first page, under parent after a sibling. A child inherits its parent\'s language, plugins and forms. Returns the tree, the new document\'s ID (created) and its revision.',
+    description: 'Creates a document with an empty first page after a sibling. Its folder is <parent folder>/<slug>/ for a child or docs/<slug>/ at the top level. A child inherits its parent\'s language, plugins and forms. Returns the tree, the new document\'s ID (created) and its revision.',
     properties: { title: { type: 'string', minLength: 1, maxLength: 200 }, ...PLACE }, required: ['title', 'parent'],
     run: call => operate(call, { type: 'create', title: str(call.args.title), parent: place(call.args.parent), ...call.args.after !== undefined ? { after: place(call.args.after) } : {} }) },
   { name: 'move_document', kind: 'operate', structured: true,

@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { versionOf } from './source-editor.ts'
@@ -18,10 +18,10 @@ import { lockedError } from './locks.ts'
 import type { DocumentLocks } from './locks.ts'
 import type { Revisions } from './revisions.ts'
 import { DEFAULT_TEMPLATE, listTemplates } from './templates.ts'
-import { makeDocumentDir } from './writer.ts'
+import { makeDocumentDir, realDirectory } from './writer.ts'
 import type { DocumentWriter } from './writer.ts'
 
-/** Where new documents are created, one folder each. */
+/** Default container for top-level documents. */
 export const NEW_DOCUMENTS_DIR = 'docs'
 const TITLE_MAX = 200
 /** Settings a document created under a parent leaves to it (see the inherited settings in docs/ir.md). */
@@ -71,7 +71,7 @@ class Journal {
   async move(from: string, to: string) {
     await this.#touch(from, to)
     const target = this.#abs(to)
-    if (existsSync(target)) await this.discard(to)
+    if (lstatSync(target, { throwIfNoEntry: false })) throw new RequestError(409, 'tree.folder-conflict')
     mkdirSync(dirname(target), { recursive: true })
     renameSync(this.#abs(from), target)
     this.#undo.push(() => renameSync(target, this.#abs(from)))
@@ -165,13 +165,26 @@ export class TreeOperations {
     return ranksBetween(rank(after), rank(siblings[at + 1]), 1)[0]!
   }
 
-  #freshDir(title: string): string {
-    const taken = this.#dirs()
-    const base = `${NEW_DOCUMENTS_DIR}/${documentFolderName(title)}`
-    if (taken.includes(NEW_DOCUMENTS_DIR)) throw new RequestError(409, 'tree.folder-conflict')
+  #freshDir(title: string, parent: DocumentId | null): string {
+    const container = parent === null ? NEW_DOCUMENTS_DIR : this.#live(parent).dir
+    const folder = join(this.#root, container)
+    const newContainer = parent === null && !lstatSync(folder, { throwIfNoEntry: false })
+    if (!this.#options.index.includesFolder(container) || (!newContainer && !realDirectory(this.#root, container))
+      || (parent === null && existsSync(join(folder, DOCUMENT_ENTRY)))) throw new RequestError(409, 'tree.folder-conflict')
+    return this.#unusedDir(`${container}/${documentFolderName(title)}`)
+  }
+
+  /** Keep collisions local, including when the original name is reserved for output or translations. */
+  #unusedDir(base: string): string {
+    const { config, index } = this.#options
     for (let n = 1; ; n++) {
       const dir = n === 1 ? base : `${base}-${n}`
-      if (!existsSync(join(this.#root, dir)) && isDocumentDir(this.#options.config, dir) && !taken.some(other => other !== '' && (isWithin(dir, other) || isWithin(other, dir)))) return dir
+      if (isDocumentDir(config, dir) && index.includesFolder(dir)) {
+        if (!lstatSync(join(this.#root, dir), { throwIfNoEntry: false })) return dir
+      } else if (n > 1) {
+        // An exclusion pattern can hide every suffix.
+        throw new RequestError(409, 'tree.folder-conflict')
+      }
     }
   }
 
@@ -235,7 +248,7 @@ export class TreeOperations {
     await index.ready()
     const title = this.#title(request.title)
     const { source, parent, after } = request
-    const directory = this.#freshDir(title)
+    const directory = this.#freshDir(title, parent)
     const prepare = () => {
       if (this.#live(source.documentId).dir !== from) throw new RequestError(409, 'document-version-changed')
       if (parent !== null) this.#live(parent)
@@ -288,8 +301,7 @@ export class TreeOperations {
     switch (operation.type) {
       case 'create': {
         const title = this.#title(operation.title)
-        if (operation.parent !== null) this.#live(operation.parent)
-        const dir = this.#freshDir(title)
+        const dir = this.#freshDir(title, operation.parent)
         return this.#run('create', [dir], member, origin, async (journal) => {
           const templates = listTemplates(this.#options.config)
           const template = templates.includes(DEFAULT_TEMPLATE) ? DEFAULT_TEMPLATE : templates[0]
@@ -333,9 +345,9 @@ export class TreeOperations {
       case 'duplicate': {
         const original = this.#live(operation.id)
         const english = (effectiveContent(this.#options.config, original.dir, this.#read(original.dir)).metadata.lang ?? '').startsWith('en')
-        if (operation.parent != null) this.#live(operation.parent)
+        const parent = operation.parent === undefined ? index.tree().nodes[operation.id]!.parent : operation.parent
         const title = operation.title !== undefined ? this.#title(operation.title) : [...`${original.title}${english ? ' (copy)' : ' 副本'}`].slice(0, TITLE_MAX).join('')
-        const dir = this.#freshDir(title)
+        const dir = this.#freshDir(title, parent)
         return this.#run('duplicate', [dir], member, origin, async (journal) => {
           const id = freshDocumentId(new Set(index.scan().documents.keys()))
           makeDocumentDir(this.#root, dir)
@@ -352,8 +364,11 @@ export class TreeOperations {
       case 'trash': {
         const root = this.#live(operation.id)
         const ids = [operation.id, ...this.#descendants(operation.id)]
-        const found = ids.map(id => this.#live(id))
-        return this.#run('trash', found.map(item => item.dir), member, origin, async (journal) => {
+        // A parent folder must be empty of other documents before it moves. Tree moves only change placement.
+        const found = ids.map(id => this.#live(id)).sort((a, b) => b.dir.length - a.dir.length)
+        const moving = new Set(found.map(item => item.dir))
+        return this.#run('trash', [...moving], member, origin, async (journal) => {
+          if (index.containsOtherDocuments(moving)) throw new RequestError(409, 'tree.contains-other-documents')
           const deletedAt = new Date().toISOString()
           for (const item of found) {
             const record: TrashRecord = { deletedAt, from: item.dir, parent: item.placement.parent, rank: item.placement.rank, children: item.id === operation.id ? ids.slice(1) : [], ...item.id === operation.id ? {} : { with: operation.id } }
@@ -371,18 +386,28 @@ export class TreeOperations {
         const ids = [operation.id, ...entry.record.children.filter(id => trashed.get(id)?.record.with === operation.id)]
         return this.#run('restore', [], member, origin, async (journal) => {
           const live = index.scan().documents
-          const taken = this.#dirs()
           const restored = new Set(ids)
+          const folders = new Map<string, string>()
           const toTopLevel: NonNullable<TreeOperationResult['toTopLevel']> = []
-          for (const id of ids) {
-            const item = trashed.get(id)!
-            const free = (dir: string) => isDocumentDir(this.#options.config, dir) && !existsSync(join(this.#root, dir)) && !taken.some(other => other !== '' && (isWithin(dir, other) || isWithin(other, dir)))
-            const dir = free(item.record.from) ? item.record.from : this.#freshDir(item.title)
+          // Restore outer folders first. A collision can give the whole subtree a new base.
+          const entries = ids.map(id => trashed.get(id)!).sort((a, b) => a.record.from.length - b.record.from.length)
+          for (const item of entries) {
+            const { id, record: { from, parent } } = item
+            const parts = from.split('/')
+            const name = parts.pop()!
+            let container = ''
+            let original = ''
+            for (const part of parts) {
+              original = original ? `${original}/${part}` : part
+              container = folders.get(original) ?? (container ? `${container}/${part}` : part)
+            }
+            const target = container ? `${container}/${name}` : name
+            const dir = isDocumentDir(this.#options.config, target) && realDirectory(this.#root, container)
+              ? this.#unusedDir(target) : this.#freshDir(item.title, parent !== null && live.has(parent) ? parent : null)
             await journal.move(item.dir, dir)
-            taken.push(dir)
+            folders.set(from, dir)
             const record = `${dir}/${TRASH_RECORD}`
             await journal.discard(record)
-            const parent = item.record.parent
             if (parent !== null && !live.has(parent) && !restored.has(parent)) {
               const document = this.#read(dir)
               document.placement = { parent: null, rank: this.#rankAfter(null, (index.scan().tree?.children.get(null) ?? []).at(-1)) }

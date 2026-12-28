@@ -216,6 +216,24 @@ export class DocumentIndex {
     return this.#pending ?? Promise.resolve()
   }
 
+  /** A new child must still be discoverable after a full rescan. */
+  includesFolder(dir: string): boolean {
+    return this.#scan.includes(dir)
+  }
+
+  /** Include unreadable and duplicate entries too: moving an outer folder would take them along. */
+  containsOtherDocuments(moving: ReadonlySet<string>): boolean {
+    for (const path of this.#files.keys()) {
+      let dir = dirOf(path)
+      if (moving.has(dir)) continue
+      while (dir) {
+        dir = dirOf(dir)
+        if (moving.has(dir)) return true
+      }
+    }
+    return false
+  }
+
   /** The upgrade banner can reuse discovery instead of synchronously walking every directory again. */
   get legacyEntries(): readonly string[] | undefined {
     if (!this.#watching || this.#walk || this.#folders.size || this.#pending) return undefined

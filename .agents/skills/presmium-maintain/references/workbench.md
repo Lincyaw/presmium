@@ -78,6 +78,9 @@ the AI, undo any time.
   directory with an `index.pmd` has one document row: its title opens the document and its arrow expands
   descendants. Only directories without a document get synthetic folder rows. Keep those rows out of
   document operations, references and inheritance. Do not expose implementation source, IR, unrelated files or raw stacks. `dist/ir.json` is a snapshot and never edited as content.
+- Verify child creation with a parent nested below the directory opened in Studio. Name the child inline
+  before writing it. Check its physical folder and placement after reopening the nested workspace, then
+  trash and restore the parent. See the workspace package README for the folder rules.
 - Copy follows `docs/glossary.md`; script, voiceover, captions and transcription are distinct. Captions are
   not a second editable body. zh-CN and en are complete, including tooltips and accessible names.
 - Toolbars are icon-first through `PmIconButton` and the semantic names in `packages/design/src/icons.ts`;

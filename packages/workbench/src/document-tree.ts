@@ -189,24 +189,18 @@ export class DocumentTreeActions {
     }
   }
 
-  /**
-   * Creates a document under `parent` (the top level when null), opens it and selects its title in the tree, unless
-   * the author has put the focus somewhere else (the editor) while it was being created.
-   */
-  async create(parent: string | null, title = parent ? this.#t.untitledChild : this.#t.untitled): Promise<string | undefined> {
+  /** Only an untitled document still needs a title after creation. */
+  async create(parent: string | null, title?: string): Promise<string | undefined> {
     const siblings = parent ? this.#store.state.documentTree?.nodes[parent]?.children : this.#store.state.documentTree?.roots
     const started = globalThis.document?.activeElement
-    const result = await this.operate({ type: 'create', title, parent, after: siblings?.at(-1) ?? null })
+    const result = await this.operate({ type: 'create', title: title ?? (parent ? this.#t.untitledChild : this.#t.untitled), parent, after: siblings?.at(-1) ?? null })
     if (!result?.created) return undefined
     const focused = globalThis.document?.activeElement
-    if (!focused || focused === started || focused === globalThis.document.body) this.#store.set({ renamingDocument: result.created })
-    void this.loadDocumentsThenOpen(result.created)
+    if (title === undefined && (!focused || focused === started || focused === globalThis.document.body)) this.#store.set({ renamingDocument: result.created })
+    // The tree already has the path. The app bar and assistant also need the new document summary.
+    this.#store.set({ documents: await this.#client.readDocuments().catch(() => this.#store.state.documents) })
+    await this.openPlace({ document: result.created })
     return result.created
-  }
-
-  async loadDocumentsThenOpen(id: string): Promise<void> {
-    if (this.dirOf(id) === undefined) this.#store.set({ documents: await this.#client.readDocuments().catch(() => this.#store.state.documents) })
-    await this.openPlace({ document: id })
   }
 
   /** A tree read again keeps its identity when nothing changed, so that what depends on it does not render or read again. */

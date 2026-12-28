@@ -446,20 +446,33 @@ export interface MenuItem {
   shortcut?: string
   checked?: boolean
   separator?: boolean
+  /** Open a new focus target only after the menu has released keyboard focus. */
+  afterClose?: boolean
 }
 
 /** `toolbarItem`: the trigger joins the surrounding `PmToolbar`'s arrow-key navigation, e.g. as its overflow ("More") menu. */
 export function PmMenu({ label, description, items, icon = 'more', placement = 'below-end', triggerRef, toolbarItem, onOpenChange, onSelect }: { label: string, description?: string, items: MenuItem[], icon?: IconName, placement?: PopoverPlacement, triggerRef?: Ref<HTMLButtonElement>, toolbarItem?: boolean, onOpenChange?(open: boolean): void, onSelect(id: string): void }) {
   const descriptionId = useId()
   const inDialog = useContext(PmDialogLayerContext)
+  const pending = useRef<string>()
   const trigger = <PmIconButton ref={triggerRef} icon={icon} label={label} small />
   return (
     <DropdownMenu.Root onOpenChange={onOpenChange}>
       <DropdownMenu.Trigger asChild>{toolbarItem ? <PmToolbarButton asChild>{trigger}</PmToolbarButton> : trigger}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className="pm-ui-menu pm-ui-floating pm-ui" data-density="compact" data-layer={inDialog ? 'dialog' : undefined} data-description={description ? '' : undefined} aria-label={label} aria-describedby={description ? descriptionId : undefined} {...placementOf(placement)} sideOffset={6} collisionPadding={16} onEscapeKeyDown={event => event.stopPropagation()}>
+        <DropdownMenu.Content className="pm-ui-menu pm-ui-floating pm-ui" data-density="compact" data-layer={inDialog ? 'dialog' : undefined} data-description={description ? '' : undefined} aria-label={label} aria-describedby={description ? descriptionId : undefined} {...placementOf(placement)} sideOffset={6} collisionPadding={16} onEscapeKeyDown={event => event.stopPropagation()}
+          onCloseAutoFocus={event => {
+            const id = pending.current
+            if (id === undefined) return
+            event.preventDefault()
+            pending.current = undefined
+            onSelect(id)
+          }}>
           {description && <p className="pm-ui-menu__description" id={descriptionId}>{description}</p>}
-          <MenuItems items={items} onSelect={onSelect} />
+          <MenuItems items={items} onSelect={id => {
+            if (items.find(item => item.id === id)?.afterClose) pending.current = id
+            else onSelect(id)
+          }} />
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

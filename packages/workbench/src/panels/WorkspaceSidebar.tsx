@@ -1,5 +1,5 @@
 import { UpgradeNotice } from './UpgradeNotice.tsx'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DocumentSearchHit, DocumentTree, TrashEntry } from '@lincyaw/kernel/contracts'
 import { PmButton, PmDialog, PmDocTree, PmEmpty, PmIcon, PmIconButton, PmNotice, PmPopover, PmSearchList, PmInput, PmSkeleton, PmToast } from '../components.tsx'
 import type { DocTreeNode, MenuItem } from '../components.tsx'
@@ -96,6 +96,15 @@ function Sidebar({ workspace, onHome, onNavigate, closeLabel, onClose, settings,
   })
   const grouped = (byFolder ?? folders?.preferFolders) ? folders : undefined
   const tree = grouped ?? view
+  // The first title names both the folder and first page. Keep this row local until the author names it.
+  const [draftParent, setDraftParent] = useState<string>()
+  const draftId = useId()
+  const parentNode = draftParent && tree.nodes[draftParent]
+  const nodes = useMemo(() => parentNode ? {
+    ...tree.nodes,
+    [parentNode.id]: { ...parentNode, children: [...parentNode.children, draftId] },
+    [draftId]: { id: draftId, title: '', children: [] },
+  } : tree.nodes, [tree.nodes, parentNode, draftId])
   const selected = grouped && open !== undefined ? grouped.byPath.get(open) : workbench.tree.idOf(open)
   const toggleFolders = () => {
     setByFolder(!grouped)
@@ -152,7 +161,7 @@ function Sidebar({ workspace, onHome, onNavigate, closeLabel, onClose, settings,
     { id: 'favorite', label: favorites.includes(id) ? t.unfavorite : t.favorite, icon: 'favorite' },
     { id: 'side', label: t.openOnSide, icon: 'rail', disabled: open === undefined || selected === id },
     { id: 'rename', label: t.rename, icon: 'edit', disabled: busy, separator: true },
-    { id: 'child', label: t.newChild, icon: 'document-add', disabled: busy },
+    { id: 'child', label: t.newChild, icon: 'document-add', disabled: busy, afterClose: true },
     { id: 'duplicate', label: t.duplicate, icon: 'copy', disabled: busy },
     { id: 'move', label: t.moveTo, icon: 'move', disabled: busy || count < 2 },
     { id: 'trash', label: t.moveToTrash, icon: 'trash', danger: true, separator: true, disabled: busy },
@@ -164,16 +173,18 @@ function Sidebar({ workspace, onHome, onNavigate, closeLabel, onClose, settings,
       try { storeLocalChange(favoritesKey, JSON.stringify(next)) } catch { /* In-memory only. */ }
     }
     else if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
-    else if (action === 'child') void createChild(id)
+    else if (action === 'child') createChild(id)
     else if (action === 'rename' || action === 'duplicate' || action === 'move' || action === 'trash') {
       const show = onDocumentAction ?? setActionDialog
       show({ id, action })
     }
   }
-  const createChild = async (parent: string | null) => {
-    if (parent) setExpanded(current => new Set(current).add(parent))
-    await workbench.tree.create(parent)
-    onNavigate?.()
+  const createChild = (parent: string) => {
+    setExpanded(current => new Set(current).add(parent))
+    setDraftParent(parent)
+  }
+  const create = async (parent: string | null, title?: string) => {
+    if (await workbench.tree.create(parent, title)) onNavigate?.()
   }
 
   return (
@@ -210,7 +221,7 @@ function Sidebar({ workspace, onHome, onNavigate, closeLabel, onClose, settings,
       <div className="pmw-sidebar__section">
         <h2 className="pmw-sidebar__heading" id="pmw-sidebar-tree">{grouped ? t.folders : t.documents}</h2>
         {folders && <PmIconButton icon="folder" small label={t.byFolder} aria-pressed={Boolean(grouped)} onClick={toggleFolders} />}
-        {editable && <PmIconButton icon="plus" small label={t.newDocument} loading={busy} onClick={() => void createChild(null)} />}
+        {editable && <PmIconButton icon="plus" small label={t.newDocument} loading={busy} onClick={() => void create(null)} />}
       </div>
       <div className="pmw-sidebar__tree">
         {view.loading ? <PmSkeleton shape="list" label={t.treeLoading} />
@@ -220,18 +231,21 @@ function Sidebar({ workspace, onHome, onNavigate, closeLabel, onClose, settings,
                 key={grouped ? 'folders' : 'documents'}
                 label={grouped ? t.folders : t.tree}
                 roots={tree.roots}
-                nodes={tree.nodes}
-                selected={selected}
+                nodes={nodes}
+                selected={parentNode ? draftId : selected}
                 expanded={expanded}
                 onExpandedChange={(id, next) => setExpanded(current => { const value = new Set(current); if (next) value.add(id); else value.delete(id); return value })}
                 onOpen={openDocument}
                 labels={labels}
-                renaming={renaming}
-                onRenamingChange={id => workbench.tree.startRenaming(id)}
+                renaming={parentNode ? draftId : renaming}
+                onRenamingChange={id => { setDraftParent(undefined); workbench.tree.startRenaming(id) }}
                 disabled={!editable}
                 {...editable ? {
-                  onRename: (id: string, value: string) => void workbench.tree.rename(id, value),
-                  onCreateChild: (id: string) => void createChild(id),
+                  onRename: (id: string, value: string) => {
+                    if (id === draftId && parentNode) void create(parentNode.id, value)
+                    else void workbench.tree.rename(id, value)
+                  },
+                  onCreateChild: createChild,
                   onTrash: (id: string) => (onDocumentAction ?? setActionDialog)({ id, action: 'trash' }),
                   onMove: grouped ? undefined : (id: string, parent: string | null, after: string | null) => void workbench.tree.move(id, parent, after),
                   menu, onMenu,

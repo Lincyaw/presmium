@@ -384,6 +384,8 @@ function TreeRename({ title, label, onDone }: { title: string, label: string, on
   return <input
     className="pm-ui-doc-tree__rename pm-ui-input"
     aria-label={label}
+    placeholder={label}
+    maxLength={200}
     value={value}
     autoFocus
     onFocus={event => event.currentTarget.select()}

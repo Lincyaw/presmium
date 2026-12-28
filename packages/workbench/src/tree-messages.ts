@@ -58,6 +58,8 @@ export const DOCUMENT_TREE_MESSAGES = {
     failures: {
       'tree.not-found': '文稿已不存在，请刷新后重试。',
       'tree.cycle': '不能把文稿移到它自己的子文稿下。',
+      'tree.folder-conflict': '目标文件夹不可用，请检查保存位置。',
+      'tree.contains-other-documents': '文件夹中还有其他文稿。请切换到文件夹视图检查后再移入回收站。',
       'tree.trash-not-found': '回收站中已没有这份文稿。',
       'tree.title-empty': '请输入标题。',
     } as Record<string, string>,
@@ -262,6 +264,8 @@ export const DOCUMENT_TREE_MESSAGES = {
     failures: {
       'tree.not-found': 'The document no longer exists. Refresh and try again.',
       'tree.cycle': 'A document can’t move under its own child document.',
+      'tree.folder-conflict': 'Check the destination folder. It is unavailable.',
+      'tree.contains-other-documents': 'This folder contains other documents. Check the folder view before moving it to the trash.',
       'tree.trash-not-found': 'The document is no longer in the trash.',
       'tree.title-empty': 'Enter a title.',
     } as Record<string, string>,
