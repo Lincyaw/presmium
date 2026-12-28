@@ -624,7 +624,7 @@ async function startHost(options: ServeOptions, context: {
       hostUpgrade: hostUpgradeRoute(locks, jobs, () => !transcriptions?.busy() && !voiceAuthoring?.busy() && !audioAuthoring?.busy() && !imageAuthoring?.busy() && activity.quiesce(), version => options.onUpgrade?.(version)),
       ...launcherToken ? { launcherToken } : {},
   }
-  // A move or rename changes titles and places in the site's list without adding or removing a document.
+  // Placement and title changes that leave the set of document paths intact.
   const placed = (dirs: string[]) => {
     const { documents } = documentIndex.scan()
     const byDir = new Map([...documents.values()].map(entry => [entry.dir, entry]))

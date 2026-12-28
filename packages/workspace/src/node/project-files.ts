@@ -21,6 +21,52 @@ export function projectConfiguration(config: WorkspaceConfig): string {
   return projectDigest(Buffer.concat([Buffer.from(JSON.stringify(config)), existsSync(file) ? readFileSync(file) : Buffer.alloc(0)]))
 }
 
+/** Rebase typed local references, including those in a document moving with its enclosing folder. */
+export function updateDocumentPaths(document: PresmiumDocument, dir: string, to: string, operation: ProjectOperation): void {
+  const from = dir === '@template' ? '' : dir
+  const was = entry(from), next = entry(to)
+  const moving = operation.op === 'copy' || operation.op === 'rename', deleting = operation.op === 'delete'
+  const refused = (pointer: string) => { throw new RequestError(409, 'project-reference-unsupported', { document: dir, pointer }) }
+  const url = (value: string, pointer: string): string => {
+    if (remote.test(value)) return value
+    if (operation.op === 'rename' && dir === to) return movedUrl(value, next, was, operation.dir, operation.to) ?? value
+    let path: string
+    try { path = decodeURI(value.split(/[?#]/)[0]!) } catch { return refused(pointer) }
+    if (deleting && isWithin(posix.normalize(posix.join(from, path)), operation.dir)) throw new RequestError(409, 'project-referenced', { document: dir, pointer })
+    return moving ? movedUrl(value, next, was, operation.dir, operation.to) ?? value : value
+  }
+  for (const [id, asset] of Object.entries(document.assets ?? {})) asset.location = url(asset.location, `/assets/${id}/location`)
+  for (const [id, definition] of Object.entries(document.definitions)) if (definition.implementation.type === 'file') definition.implementation.path = url(definition.implementation.path, `/definitions/${id}/implementation/path`)
+  const rich = (value: unknown, pointer: string) => {
+    if (!value || typeof value !== 'object') return
+    if (Array.isArray(value)) { value.forEach((node, index) => rich(node, `${pointer}/${index}`)); return }
+    const node = value as Record<string, unknown>
+    if (node.type === 'link' && typeof node.href === 'string') node.href = url(node.href, `${pointer}/href`)
+    // Only the typed rich-text tree is traversed; plugin data and arbitrary strings are never rewritten.
+    if (Array.isArray(node.children)) rich(node.children, pointer + '/children')
+    if (Array.isArray(node.fallback)) rich(node.fallback, pointer + '/fallback')
+  }
+  for (const [id, block] of Object.entries(document.blocks)) {
+    if (block.type === 'text') rich(block.content, `/blocks/${id}/content`)
+    if (block.type === 'image') rich(block.caption, `/blocks/${id}/caption`)
+    if (block.type === 'code') for (const origin of [block.origin, ...block.variants?.map(variant => variant.origin) ?? []]) {
+      if (!origin || origin.repo) continue
+      const parsed = parseAnchor(origin.anchor), at = parsed?.scheme === 'pattern' ? parsed.target.indexOf('#') : parsed?.target.lastIndexOf('#')
+      if (!parsed || !['region', 'symbol', 'pattern'].includes(parsed.scheme) || at === undefined || at < 1) { if (moving && isWithin(dir, operation.dir)) refused(`/blocks/${id}/origin`); continue }
+      const path = parsed.target.slice(0, at)
+      if (deleting && isWithin(path, operation.dir)) throw new RequestError(409, 'project-referenced', { document: dir, pointer: `/blocks/${id}/origin` })
+      if (moving && isWithin(path, operation.dir) && origin.pin) {
+        if (operation.op === 'rename') throw new RequestError(409, 'project-pinned-anchor-rename-unavailable', { document: dir, pointer: `/blocks/${id}/origin` })
+        continue
+      }
+      if (moving && isWithin(path, operation.dir)) origin.anchor = `${parsed.scheme}:${operation.to}${path.slice(operation.dir.length)}${parsed.target.slice(at)}`
+    }
+  }
+  for (const [threadId, thread] of Object.entries(document.comments ?? {})) for (const comment of thread.comments) rich(comment.content, `/comments/${threadId}/comments/${comment.id}/content`)
+  if (document.metadata.translationOf) document.metadata.translationOf.entry = url(document.metadata.translationOf.entry, '/metadata/translationOf/entry')
+  if (document.metadata.translations) for (const lang of Object.keys(document.metadata.translations)) document.metadata.translations[lang] = url(document.metadata.translations[lang]!, `/metadata/translations/${lang}`)
+}
+
 /** Bounded actual directory bytes plus every canonical reference and legacy relink input. No compilation. */
 export function projectMaterial(config: WorkspaceConfig, operation: ProjectOperation, documentId?: string, result = false) {
   if (operation.dir !== '' && invalidDocumentDir(operation.dir)) throw new RequestError(400, 'project-directory-invalid')
@@ -114,45 +160,8 @@ export function projectMaterial(config: WorkspaceConfig, operation: ProjectOpera
     const own = dir === operation.dir || dir === '@template', from = dir === '@template' ? '' : dir
     if (operation.op === 'copy' && !own || operation.op === 'create' && dir !== '@template' || operation.op === 'retitle' && !own || deleting && own) continue
     const to = own && moving ? operation.to : own && operation.op === 'create' ? operation.dir : from
-    const was = entry(from), next = entry(to), before = JSON.stringify(document)
-    const refused = (pointer: string) => { throw new RequestError(409, 'project-reference-unsupported', { document: dir, pointer }) }
-    const url = (value: string, pointer: string): string => {
-      if (remote.test(value)) return value
-      let path: string
-      try { path = decodeURI(value.split(/[?#]/)[0]!) } catch { return refused(pointer) }
-      if (deleting && isWithin(posix.normalize(posix.join(from, path)), operation.dir)) throw new RequestError(409, 'project-referenced', { document: dir, pointer })
-      return moving ? movedUrl(value, next, was, operation.dir, operation.to) ?? value : value
-    }
-    for (const [id, asset] of Object.entries(document.assets)) asset.location = url(asset.location, `/assets/${id}/location`)
-    for (const [id, definition] of Object.entries(document.definitions)) if (definition.implementation.type === 'file') definition.implementation.path = url(definition.implementation.path, `/definitions/${id}/implementation/path`)
-    const rich = (value: unknown, pointer: string) => {
-      if (!value || typeof value !== 'object') return
-      if (Array.isArray(value)) { value.forEach((node, index) => rich(node, `${pointer}/${index}`)); return }
-      const node = value as Record<string, unknown>
-      if (node.type === 'link' && typeof node.href === 'string') node.href = url(node.href, `${pointer}/href`)
-      // Only the typed rich-text tree is traversed; plugin data and arbitrary strings are never rewritten.
-      if (Array.isArray(node.children)) rich(node.children, pointer + '/children')
-      if (Array.isArray(node.fallback)) rich(node.fallback, pointer + '/fallback')
-    }
-    for (const [id, block] of Object.entries(document.blocks)) {
-      if (block.type === 'text') rich(block.content, `/blocks/${id}/content`)
-      if (block.type === 'image') rich(block.caption, `/blocks/${id}/caption`)
-      if (block.type === 'code') for (const origin of [block.origin, ...block.variants?.map(variant => variant.origin) ?? []]) {
-        if (!origin || origin.repo) continue
-        const parsed = parseAnchor(origin.anchor), at = parsed?.scheme === 'pattern' ? parsed.target.indexOf('#') : parsed?.target.lastIndexOf('#')
-        if (!parsed || !['region', 'symbol', 'pattern'].includes(parsed.scheme) || at === undefined || at < 1) { if (own && moving) refused(`/blocks/${id}/origin`); continue }
-        const path = parsed.target.slice(0, at)
-        if (deleting && isWithin(path, operation.dir)) throw new RequestError(409, 'project-referenced', { document: dir, pointer: `/blocks/${id}/origin` })
-        if (moving && isWithin(path, operation.dir) && origin.pin) {
-          if (operation.op === 'rename') throw new RequestError(409, 'project-pinned-anchor-rename-unavailable', { document: dir, pointer: `/blocks/${id}/origin` })
-          continue
-        }
-        if (moving && isWithin(path, operation.dir)) origin.anchor = `${parsed.scheme}:${operation.to}${path.slice(operation.dir.length)}${parsed.target.slice(at)}`
-      }
-    }
-    for (const [threadId, thread] of Object.entries(document.comments ?? {})) for (const comment of thread.comments) rich(comment.content, `/comments/${threadId}/comments/${comment.id}/content`)
-    if (document.metadata.translationOf) document.metadata.translationOf.entry = url(document.metadata.translationOf.entry, '/metadata/translationOf/entry')
-    if (document.metadata.translations) for (const lang of Object.keys(document.metadata.translations)) document.metadata.translations[lang] = url(document.metadata.translations[lang]!, `/metadata/translations/${lang}`)
+    const next = entry(to), before = JSON.stringify(document)
+    updateDocumentPaths(document, dir, to, operation)
     if (own && (operation.op === 'create' || operation.op === 'copy')) { document.id = documentId!; if (operation.title) { document.metadata.title = operation.title; for (const section of Object.values(document.sections)) if (section.title === '{{title}}') section.title = operation.title } }
     if (own && operation.op === 'retitle') document.metadata.title = operation.title
     if (JSON.stringify(document) !== before || own && (operation.op === 'create' || operation.op === 'copy')) changes.push({ path: next, content: Buffer.from(JSON.stringify(document, null, 2) + '\n') })

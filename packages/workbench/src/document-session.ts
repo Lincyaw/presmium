@@ -178,6 +178,11 @@ export class DocumentSession {
       if (this.#active !== directory || opening !== this.#opening) return
       if (expectedIdentity !== undefined && JSON.stringify([info.root, answer.content.id]) !== expectedIdentity) return 'identity-changed'
       let slot = this.#slots.get(directory)
+      // A new document can use a folder released by a rename. Keep unsaved drafts tied to their original ID.
+      if (slot && slot.state.content?.id !== answer.content.id && this.#idle(slot)) {
+        this.#release(slot)
+        slot = undefined
+      }
       if (!slot) {
         const baseHash = await digest(answer.content)
         if (this.#disposed || this.#active !== directory || opening !== this.#opening) return
@@ -224,14 +229,19 @@ export class DocumentSession {
     // Keep the two most recently visited clean documents besides the current one.
     let warm = 0
     for (const [directory, slot] of [...this.#slots].reverse()) {
-      const state = slot.state
-      if (directory === this.#active || slot.flight || slot.assetFlight || slot.clearing || slot.saveWaiters?.size
-        || state.dirty || state.composing || state.saving || state.recovering || state.backupPending || state.storageFailure || state.restored) continue
-      if (++warm <= 2) continue
-      clearTimeout(slot.timer)
-      slot.drafts.close()
-      this.#slots.delete(directory)
+      if (directory === this.#active || !this.#idle(slot)) continue
+      if (++warm > 2) this.#release(slot)
     }
+  }
+  #idle(slot: Slot): boolean {
+    const state = slot.state
+    return !slot.flight && !slot.assetFlight && !slot.clearing && !slot.saveWaiters?.size
+      && !state.dirty && !state.composing && !state.saving && !state.recovering && !state.backupPending && !state.storageFailure && !state.restored
+  }
+  #release(slot: Slot): void {
+    clearTimeout(slot.timer)
+    slot.drafts.close()
+    this.#slots.delete(slot.state.directory)
   }
   #emit(slot: Slot): void {
     this.#syncLeaveProtection()

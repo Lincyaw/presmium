@@ -28,7 +28,7 @@ Node callers can import `isWorkspaceRoot` from `@lincyaw/workspace/config` to id
 
 `presmium serve` runs the workbench on your machine: the live site, editing the source in the browser, managing documents and the history of changes. The routes the workbench (`@lincyaw/workbench`) uses are experimental; the command, the workspace configuration file and the Node services stay.
 
-In the sidebar, use the plus beside a document and type the child’s title. Enter creates it and Escape cancels. The tree service creates children inside their parent’s actual folder, even when Studio opened an outer directory. A top-level document starts in `docs/`. The initial title supplies the folder name, with a numeric suffix for collisions. Renaming or moving a document in the tree keeps its existing path.
+In the sidebar, use the plus beside a document and type the child’s title. Enter creates it and Escape cancels. The tree service creates children inside their parent’s actual folder, even when Studio opened an outer directory. A top-level document starts in `docs/`. The initial title supplies the folder name, with a numeric suffix for collisions. Rename updates the folder using the same naming rule. A top-level document stays in its enclosing directory. A child goes under its current parent, so saving the same title in Rename can repair an older misplaced child. Nested folders and assets travel with it. Document IDs stay stable and typed local links are updated. Editing a page heading or reordering the tree alone does not move files.
 
 ## Documentation
 

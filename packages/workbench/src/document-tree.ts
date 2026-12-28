@@ -23,6 +23,7 @@ export type DocumentPlace = ReferenceTarget
 export class DocumentTreeActions {
   readonly #client: WorkspaceClient
   readonly #store: WorkbenchStore
+  readonly #flush: () => Promise<void>
   readonly #open: (dir: string, focus?: 'body') => Promise<void>
   readonly #reveal: (section: string, block?: string, query?: string) => void
   #reading?: AbortController
@@ -35,9 +36,10 @@ export class DocumentTreeActions {
   #recentKey = RECENT_KEY
   #rememberRecent?: (key: string, value: string) => void
 
-  constructor(options: { client: WorkspaceClient, store: WorkbenchStore, open(dir: string, focus?: 'body'): Promise<void>, reveal(section: string, block?: string, query?: string): void }) {
+  constructor(options: { client: WorkspaceClient, store: WorkbenchStore, flush(): Promise<void>, open(dir: string, focus?: 'body'): Promise<void>, reveal(section: string, block?: string, query?: string): void }) {
     this.#client = options.client
     this.#store = options.store
+    this.#flush = options.flush
     this.#open = options.open
     this.#reveal = options.reveal
     this.#store.set({ recentDocuments: readRecent(this.#recentKey) })
@@ -89,14 +91,14 @@ export class DocumentTreeActions {
   /** The folder of the document, as the workbench opens it. */
   dirOf(id: string): string | undefined {
     const state = this.#store.state
-    return state.documents?.documents.find(doc => doc.id === id)?.dir ?? state.documentTree?.nodes[id]?.path
+    return state.documentTree?.nodes[id]?.path ?? state.documents?.documents.find(doc => doc.id === id)?.dir
   }
 
   /** The ID of the document in a folder. */
   idOf(dir: string | undefined): string | undefined {
     if (dir === undefined) return undefined
     const state = this.#store.state
-    return state.documents?.documents.find(doc => doc.dir === dir)?.id ?? Object.values(state.documentTree?.nodes ?? {}).find(node => node.path === dir)?.id
+    return Object.values(state.documentTree?.nodes ?? {}).find(node => node.path === dir)?.id ?? state.documents?.documents.find(doc => doc.dir === dir)?.id
   }
 
   /** The titles of the document's ancestors, the top level first. */
@@ -177,7 +179,11 @@ export class DocumentTreeActions {
     if (!this.#client.operateTree) return undefined
     this.#store.set({ isDocumentTreeBusy: true })
     try {
+      if (operation.type === 'rename') {
+        try { await this.#flush() } catch { this.toast(this.#t.renameSaveFailed, 'danger'); return undefined }
+      }
       const result = await this.#client.operateTree(operation)
+      this.#reading?.abort()
       this.#adopt(result.tree, true)
       return result
     } catch (error) {
@@ -209,7 +215,16 @@ export class DocumentTreeActions {
     if (!changed && text === this.#treeText) return
     this.#treeText = text
     this.invalidateLinks()
-    this.#store.set({ documentTree: tree })
+    const { document: dir, documents, authoring } = this.#store.state
+    const id = authoring?.content?.id ?? this.idOf(dir)
+    const target = id ? tree.nodes[id]?.path : undefined
+    // A folder rename can change the active document's path when an ancestor was renamed.
+    const summaries = documents?.documents.map(doc => {
+      const node = doc.id ? tree.nodes[doc.id] : undefined
+      return node && (node.path !== doc.dir || node.title !== doc.title) ? { ...doc, dir: node.path, title: node.title } : doc
+    })
+    this.#store.set({ documentTree: tree, ...documents && summaries ? { documents: { ...documents, documents: summaries } } : {} })
+    if (dir !== undefined && target !== undefined && target !== dir && !authoring?.dirty && !authoring?.composing && !authoring?.restored) void this.#open(target)
   }
 
   /** Forgets the cached previews and synced block sources (after a tree change, or a document saved). */

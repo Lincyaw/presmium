@@ -263,7 +263,7 @@ export class Workbench {
       showStep: (section, step) => this.#showDocumentStep(section, step),
       rememberStep: (directory, section, step) => { this.#selectedSteps.set(`${directory}\0${section}`, step) },
       canAskAnimation: () => this.#drafters.size > 0, askAnimation: place => this.draftAnimation(place) })
-    this.tree = new DocumentTreeActions({ client: this.client, store, open: (dir, focus) => this.openDocument(dir, focus ? { focus } : {}), reveal: (section, block, query) => this.#revealInDocument(section, block, query) })
+    this.tree = new DocumentTreeActions({ client: this.client, store, flush: () => this.flushPendingEdits(), open: (dir, focus) => this.openDocument(dir, focus ? { focus } : {}), reveal: (section, block, query) => this.#revealInDocument(section, block, query) })
     this.#diagnostics = new DocumentDiagnostics(this.client, store)
     this.#jobs = new DocumentJobs(this.client, store)
     this.#voiceover = new VoiceoverJobs(this.client, store, (job, signal) => this.#refreshVoiceover(job, signal))

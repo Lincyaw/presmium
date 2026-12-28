@@ -49,7 +49,7 @@ export const DOCUMENT_TREE_TOOLS: ToolSpec[] = [
     properties: { ...ID, ...PLACE }, required: ['id', 'parent'],
     run: call => operate(call, { type: 'move', id: str(call.args.id), parent: place(call.args.parent), ...call.args.after !== undefined ? { after: place(call.args.after) } : {} }) },
   { name: 'rename_document', kind: 'operate', structured: true,
-    description: 'Changes a document\'s title (not its folder). References that show the title follow it.',
+    description: 'Renames the document and its folder, keeping its ID. A child is filed under its parent, even if the title is unchanged.',
     properties: { ...ID, title: { type: 'string', minLength: 1, maxLength: 200 } }, required: ['id', 'title'],
     run: call => operate(call, { type: 'rename', id: str(call.args.id), title: str(call.args.title) }) },
   { name: 'duplicate_document', kind: 'operate', structured: true,

@@ -403,7 +403,7 @@ export function DocumentActionDialog({ id, action, onClose }: DocumentAction & {
       <PmInput label={t.renameField} value={title} maxLength={200} disabled={busy} onChange={event => setTitle(event.target.value)} />
       <div className="pmw-operation__actions">
         <PmButton disabled={busy} onClick={onClose}>{t.cancel}</PmButton>
-        <PmButton type="submit" variant="primary" loading={busy} disabled={!title.trim() || title.trim() === node.title}>{messages.save}</PmButton>
+        <PmButton type="submit" variant="primary" loading={busy} disabled={!title.trim()}>{messages.save}</PmButton>
       </div>
     </form>
   </PmDialog>

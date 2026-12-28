@@ -60,7 +60,7 @@ export function movedUrl(url: string, file: string, was: string, from: string, t
   }
   const dirOf = (p: string) => p.split('/').slice(0, -1).join('/')
   const target = joinPath(dirOf(was), decoded)
-  if (target === undefined) return undefined
+  if (target === undefined || (file === was && !isWithin(target, from))) return undefined
   const moved = isWithin(target, from) ? `${to}${target.slice(from.length)}` : target
   let next = relativePath(dirOf(file), moved)
   if (decoded.endsWith('/') && !next.endsWith('/')) next += '/'

@@ -13,6 +13,7 @@ import { TRASH_DIR, TRASH_RECORD } from './document-index.ts'
 import type { DocumentIndex, TrashRecord } from './document-index.ts'
 import { documentsDiff } from './document-operations.ts'
 import type { DocumentsChange } from './document-operations.ts'
+import { updateDocumentPaths } from './project-files.ts'
 import { RequestError } from './errors.ts'
 import { lockedError } from './locks.ts'
 import type { DocumentLocks } from './locks.ts'
@@ -57,9 +58,10 @@ class Journal {
   constructor(root: string, before: (paths: string[]) => Promise<void>) { this.#root = root; this.#before = before }
   #abs(path: string) { return join(this.#root, path) }
   async #touch(...paths: string[]) {
-    const fresh = paths.filter(path => !this.paths.has(path))
+    // A moved folder already has a preimage. Never checkpoint an intermediate version of its children.
+    const fresh = paths.filter(path => ![...this.paths].some(root => isWithin(path, root)))
     if (fresh.length) await this.#before(fresh)
-    for (const path of fresh) this.paths.add(path)
+    for (const path of paths) this.paths.add(path)
   }
   async write(path: string, content: string) {
     await this.#touch(path)
@@ -102,8 +104,8 @@ class Journal {
 
 /**
  * The workspace's tree operations (docs/authoring-actions.md): each is atomic, the documents it changes are written
- * together and recorded as one revision, under the documents' locks. Folders are never moved by a move or rename;
- * only trash and restore move a document's folder, to `.trash/<id>/` and back.
+ * together and recorded as one revision, under the documents' locks. Reordering changes only placement.
+ * Explicitly renaming a document also moves its directory, including any nested documents.
  */
 export class TreeOperations {
   readonly #options: TreeOperationsOptions
@@ -175,12 +177,16 @@ export class TreeOperations {
   }
 
   /** Keep collisions local, including when the original name is reserved for output or translations. */
-  #unusedDir(base: string): string {
+  #unusedDir(base: string, current?: string): string {
     const { config, index } = this.#options
+    const source = current && lstatSync(join(this.#root, current))
     for (let n = 1; ; n++) {
       const dir = n === 1 ? base : `${base}-${n}`
       if (isDocumentDir(config, dir) && index.includesFolder(dir)) {
-        if (!lstatSync(join(this.#root, dir), { throwIfNoEntry: false })) return dir
+        const existing = lstatSync(join(this.#root, dir), { throwIfNoEntry: false })
+        if (!existing) return dir
+        // On a case-insensitive volume a differently cased spelling may be the same folder.
+        if (current && source && existing.dev === source.dev && existing.ino === source.ino) return current
       } else if (n > 1) {
         // An exclusion pattern can hide every suffix.
         throw new RequestError(409, 'tree.folder-conflict')
@@ -227,8 +233,8 @@ export class TreeOperations {
       } finally { claim.release() }
     }
     const done = revisions ? await revisions.transaction(execute) : await execute()
-    // Only the files and folders this operation changed are read again; no walk of the workspace.
-    await index.changed(done.paths)
+    // A renamed folder can contain nested documents whose files did not change.
+    await index.changed(done.paths, kind === 'rename' && !automatic && done.paths.some(path => !path.endsWith(`/${DOCUMENT_ENTRY}`)))
     const change = documentsDiff(before, this.#dirs())
     if (change.added.length || change.removed.length) await this.#options.changed(change)
     else await this.#options.placed?.(done.dirs)
@@ -333,13 +339,34 @@ export class TreeOperations {
       }
       case 'rename': {
         const title = this.#title(operation.title)
-        const renamed = this.#live(operation.id)
-        return this.#run('rename', [renamed.dir], member, origin, async (journal) => {
-          const document = this.#read(renamed.dir)
-          const was = document.metadata.title
-          document.metadata.title = title
-          await this.#write(journal, renamed.dir, document)
-          return { summary: `Rename document ${was} to ${title}`, documents: [operation.id] }
+        return this.#run('rename', [''], member, origin, async journal => {
+          const { dir: from, title: was } = this.#live(operation.id)
+          const parent = index.tree().nodes[operation.id]!.parent
+          const container = parent === null ? from.split('/').slice(0, -1).join('/') : this.#live(parent).dir
+          if (!from || isWithin(container, from) || !realDirectory(this.#root, from) || !realDirectory(this.#root, container)) throw new RequestError(409, 'tree.folder-conflict')
+          const to = this.#unusedDir((container ? container + '/' : '') + documentFolderName(title), from)
+          const documents: DocumentId[] = []
+          const writes = new Map<string, PresmiumDocument>()
+          // Plan against the original tree. An unsupported link or excluded child must leave the folder in place.
+          for (const { dir, id } of index.scan().documents.values()) {
+            if (from === to && id !== operation.id) continue
+            const next = isWithin(dir, from) ? to + dir.slice(from.length) : dir
+            if (dir !== next && (!isDocumentDir(this.#options.config, next) || !index.includesFolder(next))) throw new RequestError(409, 'tree.folder-conflict')
+            const document = this.#read(dir)
+            if (document.id !== id) throw new RequestError(409, 'document-version-changed')
+            const before = JSON.stringify(document)
+            if (from !== to) updateDocumentPaths(document, dir, next, { op: 'rename', dir: from, to })
+            if (id === operation.id) {
+              const first = document.sections[document.sectionOrder[0]!]
+              if (first && first.title === document.metadata.title) first.title = title
+              document.metadata.title = title
+            }
+            if (JSON.stringify(document) !== before) writes.set(next, document)
+            if (writes.has(next) || dir !== next) documents.push(id)
+          }
+          if (from !== to) await journal.move(from, to)
+          for (const [dir, document] of writes) await this.#write(journal, dir, document)
+          return { summary: `Rename document ${was} to ${title}`, body: `Folder: ${from} → ${to}`, documents }
         })
       }
       case 'duplicate': {

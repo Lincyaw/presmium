@@ -80,7 +80,9 @@ the AI, undo any time.
   document operations, references and inheritance. Do not expose implementation source, IR, unrelated files or raw stacks. `dist/ir.json` is a snapshot and never edited as content.
 - Verify child creation with a parent nested below the directory opened in Studio. Name the child inline
   before writing it. Check its physical folder and placement after reopening the nested workspace, then
-  trash and restore the parent. See the workspace package README for the folder rules.
+  trash and restore the parent. Save a misplaced child's existing title in Rename, then rename the parent
+  with that child open. Check the child's ID, links, assets and next save in the new folder.
+  See the workspace package README for the folder rules.
 - Copy follows `docs/glossary.md`; script, voiceover, captions and transcription are distinct. Captions are
   not a second editable body. zh-CN and en are complete, including tooltips and accessible names.
 - Toolbars are icon-first through `PmIconButton` and the semantic names in `packages/design/src/icons.ts`;
