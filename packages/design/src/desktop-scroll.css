@@ -3,3 +3,11 @@
 :root[data-pm-desktop-scroll] * {
   overscroll-behavior: none;
 }
+
+/* The clipped table is inside the horizontal scroller. Only the document owns vertical scrolling. */
+:root[data-pm-desktop-scroll] .pm-ui-block-editor .tableWrapper table {
+  overscroll-behavior: auto;
+}
+:root[data-pm-desktop-scroll] .pm-ui-block-editor .tableWrapper {
+  overscroll-behavior-y: auto;
+}

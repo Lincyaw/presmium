@@ -26,6 +26,15 @@ function DocumentViewportPublisher() {
   return null
 }
 
+// Even at a horizontal limit, a table can take both axes of a mostly vertical trackpad gesture.
+function tableWheelDelta(event: Event): number {
+  if (!(event instanceof WheelEvent) || event.defaultPrevented || event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL
+    || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !event.deltaX || Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+    || !(event.target instanceof Element) || event.target.closest('input,textarea,select,.bn-source-block-popup')) return 0
+  const table = event.target.closest('[data-pm-desktop-scroll] .pm-ui-block-editor .tableWrapper')
+  return table && table.scrollHeight <= table.clientHeight ? event.deltaY : 0
+}
+
 /** Prepares desktop viewport variables while loading; the library's toolbar retains them after mount. */
 function DocumentViewportInitialization({ directory, enabled, handoff }: { directory: string, enabled: boolean, handoff: MutableRefObject<((directory: string) => void) | undefined> }) {
   const [pending, setPending] = useState(enabled)
@@ -145,7 +154,7 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
     const measure = () => ({ top: element.scrollTop, width: element.clientWidth, height: element.clientHeight, extent: element.scrollHeight })
     type Viewport = ReturnType<typeof measure>
     const sameGeometry = (a: Viewport, b: Viewport) => a.width === b.width && a.height === b.height && a.extent === b.extent
-    let baseline = measure(), reading: { generation: string, viewport: Viewport } | undefined
+    let baseline = measure(), reading: { generation: string, viewport: Viewport, tableDelta: number } | undefined
     const cancel = () => { reading = undefined }
     cancelReading.current = cancel
     const read = () => {
@@ -155,6 +164,12 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
       if (!gesture || !element.clientHeight) return
       const viewport = measure(), state = workbench.getState()
       if (gesture.generation !== state.documentPositionToken || !sameGeometry(gesture.viewport, viewport) || gesture.viewport.top !== viewport.top) return
+      // Keep native scrolling passive. A document scroll replaces the queued delta before this frame.
+      if (gesture.tableDelta) {
+        element.scrollBy({ top: gesture.tableDelta, behavior: 'instant' })
+        // The next wheel event can arrive before this movement's scroll event.
+        baseline = { ...viewport, top: element.scrollTop }
+      }
       if (!state.authoring?.loading && !isAgentChanging(state)) {
         const field = workbench.editing.focusedField(), root = field?.editor.prosemirrorView.dom.getRootNode()
         if (field && root instanceof ShadowRoot && element.contains(root.host)) {
@@ -193,8 +208,10 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
       if (element.scrollTop > 0 && element.scrollTop + element.clientHeight >= element.scrollHeight - 1) current = headings.at(-1)
       if (current?.dataset.documentSection) workbench.observeDocumentSection(current.dataset.documentSection)
     }
-    const queue = (viewport: Viewport) => {
-      reading = { generation: workbench.getState().documentPositionToken, viewport }
+    const queue = (viewport: Viewport, tableDelta = 0) => {
+      const generation = workbench.getState().documentPositionToken
+      if (tableDelta && reading?.generation === generation) tableDelta += reading.tableDelta
+      reading = { generation, viewport, tableDelta }
       if (frame === undefined) frame = requestAnimationFrame(read)
     }
     const scroll = (event: Event) => {
@@ -211,8 +228,9 @@ export function SourceDocumentPanel({ commentsPortal, onCommentDraftRestore, onO
     const interact = (event: Event) => {
       if (!event.isTrusted) return
       workbench.editing.interact()
+      const previous = baseline
       baseline = measure()
-      queue(baseline)
+      queue(baseline, previous.top === baseline.top ? tableWheelDelta(event) : 0)
     }
     const keys = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.altKey || !['PageDown', 'PageUp', 'Home', 'End'].includes(event.key)) return
