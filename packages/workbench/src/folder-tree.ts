@@ -75,5 +75,6 @@ export function folderTree({ nodes: documents, roots: documentRoots }: Pick<DocT
   // A flat directory can still differ from the document tree in parentage or order.
   if (!folders.size && roots.length === documentRoots.length && roots.every((id, i) => id === documentRoots[i])) return undefined
   for (const folder of folders.values()) folder.children.sort(compare)
-  return { nodes, roots, byPath }
+  const hasDocumentHierarchy = documentRoots.some(id => documents[id]!.children.length > 0)
+  return { nodes, roots, byPath, preferFolders: folders.size > 0 && !hasDocumentHierarchy }
 }

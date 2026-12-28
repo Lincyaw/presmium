@@ -12,9 +12,11 @@ Part of [Presmium](https://github.com/Lincyaw/presmium), which compiles canonica
 
 ## Sidebar
 
-The sidebar defaults to the document tree. Drag documents to reorder them or change their parent. Changing a document’s parent affects its inherited settings and leaves its folder on disk in place.
+The sidebar shows the document tree when documents have parent-child relationships. If all documents are at the top level, Studio groups them by folder when the workspace has nested folders. With neither hierarchy, Studio keeps the document order.
 
-Turn on **Group by folder** to browse by location. Studio remembers your choice. A folder with an `index.pmd` appears once under the document’s title: click the title to open it or the arrow to expand it. Folders without a document only expand. Counts include all documents below a folder, not the folder’s own document. Hover over a title to see its relative path.
+Toggle **Group by folder** to choose a view for this workspace. Studio remembers either choice. In the document tree, drag documents to reorder them or change their parent. Changing a document’s parent affects its inherited settings and leaves its folder on disk in place.
+
+In folder view, a folder with an `index.pmd` appears once under the document’s title. Click the title to open it or the arrow to expand it. Folders without a document only expand. Counts include all documents below a folder, except the folder’s own document. Hover over a title to see its relative path.
 
 ## Usage
 

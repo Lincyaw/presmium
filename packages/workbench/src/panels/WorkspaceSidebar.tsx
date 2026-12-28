@@ -74,11 +74,13 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
   const workspace = useWindowHost()?.workspaceId
   const suffix = workspace ? `:${workspace}` : ''
   const folderKey = `presmium.sidebar-by-folder${suffix}`, favoritesKey = `presmium.favorite-documents${suffix}`
-  const [byFolder, setByFolder] = useState(() => {
-    try { return localStorage.getItem(folderKey) === 'true' }
-    catch { return false }
+  const [byFolder, setByFolder] = useState<boolean | undefined>(() => {
+    try {
+      const saved = localStorage.getItem(folderKey)
+      if (saved === 'true' || saved === 'false') return saved === 'true'
+    } catch { /* Use the workspace hierarchy when preferences are unavailable. */ }
   })
-  const grouped = byFolder ? folders : undefined
+  const grouped = (byFolder ?? folders?.preferFolders) ? folders : undefined
   const tree = grouped ?? view
   const selected = grouped && open !== undefined ? grouped.byPath.get(open) : workbench.tree.idOf(open)
   const toggleFolders = () => {
@@ -150,16 +152,12 @@ export function WorkspaceSidebar({ onHome, onNavigate, closeLabel, onClose, sett
     else if (action === 'side') { workbench.tree.peek({ document: id }); onNavigate?.() }
     else if (action === 'child') void createChild(id)
     else if (action === 'rename' || action === 'duplicate' || action === 'move' || action === 'trash') {
-      if (action === 'move') setByFolder(false)
       const show = onDocumentAction ?? setActionDialog
       show({ id, action })
     }
   }
   const createChild = async (parent: string | null) => {
-    if (parent) {
-      setByFolder(false)
-      setExpanded(current => new Set(current).add(parent))
-    }
+    if (parent) setExpanded(current => new Set(current).add(parent))
     await workbench.tree.create(parent)
     onNavigate?.()
   }
