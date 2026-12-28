@@ -66,7 +66,11 @@ export function documentPart(content: PresmiumDocument, source: CanonicalSource,
   const whole: DocumentPartAnswer = { ...base, encoding: 'value', complete: true, value: value as JsonValue }
   if (offset === 0 && fits(whole)) return whole
   const fragment = (end: number): DocumentPartAnswer => ({ ...base, encoding: 'json-text-fragment', offsetUnit: 'utf16', offset, ...end < text.length ? { nextOffset: end } : {}, totalChars: text.length, complete: end === text.length, text: text.slice(offset, end) })
-  // Find the largest prefix whose fully escaped, indented response fits the actual text budget.
+  return fitDocumentFragment(text, offset, fragment)
+}
+
+/** Budget the final envelope, including any adapter-provided continuation, without splitting a surrogate pair. */
+export function fitDocumentFragment<T>(text: string, offset: number, fragment: (end: number) => T): T {
   let low = offset, high = text.length
   while (low < high) {
     const mid = Math.ceil((low + high) / 2)

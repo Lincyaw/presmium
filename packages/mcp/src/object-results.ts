@@ -1,4 +1,4 @@
-import { DOCUMENT_READ_MAX_RESPONSE_CHARS, isRecord } from '@lincyaw/kernel'
+import { DOCUMENT_READ_MAX_RESPONSE_CHARS, fitDocumentFragment, isRecord } from '@lincyaw/kernel'
 import type { DocumentSummary } from '@lincyaw/kernel'
 import { collections } from './object-routes.ts'
 
@@ -19,7 +19,7 @@ export function objectResult(operation: string, args: Args, result: unknown, doc
     const requiredInput = type === 'document' ? ['change']
       : result.confirmationRequired || isRecord(result.deletion) && result.deletion.confirmationRequired ? ['confirmDeletion'] : []
     return { ...result, next: { tool: 'edit', action, ref: { ...type === 'project' ? { type } : ref(type), plan },
-      ...requiredInput.length ? { requiredInput } : {} } }
+      ...requiredInput.length ? { requiredInput } : { input: {} } } }
   }
   switch (operation) {
     case 'plan_document_change': return withPlan('document', 'apply', { planId: result.planId })
@@ -41,6 +41,17 @@ export function objectResult(operation: string, args: Args, result: unknown, doc
       const dir = documents.find(doc => doc.id === row.id)?.dir
       return { ...row, ref: dir === undefined || bound !== undefined && dir !== bound ? { type: 'tree', id: row.id } : { type: row.block ? 'block' : row.section ? 'page' : 'document', document: dir, ...row.block || row.section ? { id: row.block ?? row.section } : {} } }
     })
+    case 'read_document_part': {
+      if (result.complete || typeof result.text !== 'string' || !isRecord(result.target)) return result
+      const { target, text, source } = result
+      const type = Object.keys(collections).find(key => collections[key] === target.collection)
+      const address = type ? { ref: ref(type, target.id, { source }) } : { ref: ref('document', undefined, { source }), action: 'field' }
+      const selection = type ? target.path ? { path: target.path } : {} : { target }
+      return fitDocumentFragment(text, 0, end => {
+        const nextOffset = Number(result.offset) + end
+        return { ...result, text: text.slice(0, end), nextOffset, next: { ...address, input: { ...selection, offset: nextOffset } } }
+      })
+    }
     case 'find_pages':
     case 'get_document_outline': {
       const type = Object.keys(collections).find(type => collections[type] === result.collection)

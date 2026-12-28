@@ -33,7 +33,7 @@ Studio 中 DeepSeek 适配器的默认推理强度为 Off，优先直接生成�
 
 ## 批次
 
-内置助手和外部 MCP 客户端使用同一工作台动作 `pages.stream`。工作台用页面和步骤 ID 跟随生成进度。切换到其他页后，本轮后续内容仍在原处更新。内置助手使用会话绑定的文稿和窗口，独立生成无需检查界面或另行审批。外部客户端每批遵守工作区写入策略。只读成员和强制审阅的工作区不能直接流式写入。
+内置助手和外部 MCP 客户端使用同一工作台动作 `pages.stream`。工作台用页面和步骤 ID 跟随生成进度。切换到其他页后，本轮后续内容仍在原处更新。内置助手使用会话绑定的文稿和窗口，纯文稿编辑无需另行审批。外部客户端每批遵守工作区写入策略。含源文件的批次统一按 `write` 策略确认一次。只读成员和强制审阅的工作区不能直接流式写入。
 
 外部客户端先用 `find({ref:{type:"window",document:""}})` 选取编辑中的目标窗口。这里的空字符串表示工作区根文稿。多个窗口同时打开时传入所选的 `input.clientId`。
 
@@ -84,11 +84,26 @@ Studio 中 DeepSeek 适配器的默认推理强度为 Off，优先直接生成�
 | page | 新页面和首步。可用 firstStepId 命名首步，columns 创建原生分栏容器 |
 | text、math、code、image | 从当前步开始显示的段落、公式、代码和已有图片 |
 | script | 当前步的讲稿 |
-| component | 引用已有定义、内置 presmium.figure 或 presmium.paper.*。可从已保存实例复用参数和命名状态 |
-| figure | 创建内置图形组件的简写，节点和连线是组件参数，无障碍标题默认沿用本页标题 |
+| component | 引用已有定义、内置 presmium.figure 或 presmium.paper.*。可从已保存实例复用参数和命名状态，也可用 tsx 创建新定义 |
+| figure | 用 nodes 和 edges 创建内置图形组件，或用 svg 创建独立的矢量图片。无障碍标题默认沿用本页标题 |
 | step | 从前一步生成独立停帧，成组改变可见性、组件状态、参数、节点和连线 |
 | component.update | 给出 stepId 时仅改指定步骤。省略时对该组件实例的所有已有步骤生效 |
 | node.update | 按节点 ID 更新图形的简写，展开为 component.update 的参数路径 |
+
+### 自定义 SVG 与 React 图形
+
+把源文件放在 `done:true` 的最后一批。以下指令可以和 `page` 一起发送。
+
+```json
+[
+  {"op":"figure","id":"peak","title":"中点达到峰值","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 80 40\"><path d=\"M0 40L40 0L80 40Z\"/></svg>"},
+  {"op":"component","id":"panel","definitionId":"Fig1E","parameters":{},"tsx":"export default function Fig1E() { return <svg viewBox=\"0 0 80 40\"><circle cx=\"40\" cy=\"20\" r=\"18\"/></svg> }"}
+]
+```
+
+- `figure.svg` 接受带 SVG 命名空间的完整 XML，与 `nodes`、`edges` 互斥。编辑器创建 `figures/peak.svg`，登记素材 `peak.svg` 并插入图片块。
+- `component.tsx` 接受默认导出的 React 组件，创建 `figures/Fig1E.tsx`、组件定义 `Fig1E` 和块 `panel`。可用 `parameterSchema` 声明公开参数，默认按 `parameters` 的键生成。用 `states` 声明有序的状态名数组，用 `state` 选择初始状态。后续实例直接引用 `definitionId`。
+- 每批最多新建 15 个文件，单份源码最多 60,000 个字符，包含窗口与版本信息的编辑器请求最多 65,536 个字符。文件与文稿一起保存，文件重名会拒绝整批。修改已有文件时使用 `document/change` 的 `fileChanges`，`base` 填文件已保存的版本。
 
 ### 复用组件与修改画面
 

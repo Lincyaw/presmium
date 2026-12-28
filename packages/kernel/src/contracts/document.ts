@@ -301,4 +301,6 @@ export type DocumentEditOperation =
   | { type: 'removeNarration', stepId: StepId, narrationId: NarrationId }
   | { type: 'setStepNarrations', stepId: StepId, narrationIds: NarrationId[] }
   | { type: 'setTiming', stepId?: StepId, sectionId?: SectionId, value: StepProduction }
+  | { type: 'upsertDefinition', definition: Definition }
+  | { type: 'addAsset', asset: Asset }
   | { type: 'replaceAsset', asset: Asset }

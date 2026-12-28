@@ -1,4 +1,6 @@
-import { PAPER_PREFIX, PAPER_TEMPLATES, paperName, AUTHORING_WINDOW_ACTIONS, DOCUMENT_PAGE_DUPLICATION_SCHEMA, DOCUMENT_PART_QUERY_SCHEMA, isRecord } from '@lincyaw/kernel'
+import { isDeepStrictEqual } from 'node:util'
+import { PAPER_PREFIX, PAPER_TEMPLATES, paperName, AUTHORING_WINDOW_ACTIONS, DOCUMENT_PAGE_DUPLICATION_SCHEMA, DOCUMENT_PART_QUERY_SCHEMA, isRecord, pageStreamFile, SOURCE_MAX_FILES } from '@lincyaw/kernel'
+import type { ApprovalKind, PageInstruction, SourceTransactionChange } from '@lincyaw/kernel'
 import { fromJsonSchema } from '@modelcontextprotocol/server'
 import type { JsonSchemaType } from '@modelcontextprotocol/server'
 import type { ListedTool } from './client.ts'
@@ -18,9 +20,9 @@ const properties = { ref: reference, action: string, input }
 const schema = (fields: Args) => ({ type: 'object', additionalProperties: false, properties: fields })
 const descriptions: Record<Verb, string> = {
   find: 'Find documents by default, or list objects of ref.type. Use query to search documents. describe:true lists object types or the actions on one type; add verb and action for its input. For document/change and document/stream use variant for one operation or schema:true for full JSON Schema. For document/stream, variant "component" lists paper templates. Use the returned presmium.paper.* ID as variant for an example and states. Reuse returned refs.',
-  read: 'Read one object by ref. For a document use {type:"document",document:"folder"}. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. Discover supported views with find.',
-  edit: 'Save a change to ref. Example: {ref:{type:"page",id:1},action:"title",input:{title:"Introduction"}}. Batch content edits with document/change. Use the source in returned refs to pin intent.',
-  run: 'Use document/stream to write directly into the open document. Begin with page at offset 0. Add component blocks by definitionId, animate with step, correct with component.update. Keep streamId, use nextOffset, set done:true on the last batch. The last batch automatically saves the turn. Continue using nextOffset to revise. Use build/start for builds. Read the returned job ref for progress; pass the same ref with action cancel to request cancellation. Each action enforces its own approval.',
+  read: 'Read one object by ref. For a document use {type:"document",document:"folder"}. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. For a long block or field, call read with the returned next object to keep the same source.',
+  edit: 'Save a change to ref. Batch upsertDefinition, addAsset, insertBlock and optional fileChanges with document/change. For page/apply use next.ref and empty input unless deletion requires confirmDeletion. Check find with describe:true for approval status.',
+  run: 'Use document/stream in the open document. Begin with page at offset 0. Add component blocks by definitionId, animate with step, correct with component.update. Keep streamId and use nextOffset. The last batch (done:true) saves the turn and can create SVG (figure.svg) or React (component.tsx) files with one write approval. Continue using nextOffset to revise. Use build/start for builds. Read the returned job ref for progress or use action cancel.',
 }
 const verbs: Verb[] = ['find', 'read', 'edit', 'run']
 const schemas = { find: schema({ ...properties, query: string, describe: { type: 'boolean' }, verb: { enum: verbs }, variant: string, schema: { type: 'boolean' } }),
@@ -62,7 +64,11 @@ function bind(route: Route, ref: Args, input: Args): Args {
     const plan = { ...ref.plan, ...confirmation !== undefined ? { confirmDeletion: confirmation } : {} }
     if (route.operation === 'apply_project_change' || route.operation === 'apply_document_change') {
       for (const [key, value] of Object.entries(plan)) set(key, value)
-    } else set('request', plan)
+    } else {
+      // Some clients echo the plan in input.request. Never let it override the fixed reference.
+      if (route.type === 'page' && isRecord(args.request) && (!Object.keys(args.request).length || isDeepStrictEqual(args.request, ref.plan))) delete args.request
+      set('request', plan)
+    }
   }
   if (ref.request !== undefined) {
     if (route.type !== 'windowRequest' || !isRecord(ref.request) || Object.keys(ref.request).some(key => !['document','handle','clientId','epoch','requestId','scope'].includes(key))) throw failure('object-reference-conflict')
@@ -91,7 +97,7 @@ function bind(route: Route, ref: Args, input: Args): Args {
   if (route.action === 'title' && route.operation === 'edit_document') {
     if (typeof args.title !== 'string' || route.type === 'step' && typeof ref.id !== 'string' || route.type === 'document' && ref.id !== undefined) throw failure('object-title-target-invalid')
     const { title, ...rest } = args
-    if (Object.hasOwn(rest, 'operations')) throw failure('object-reference-conflict')
+    if (Object.hasOwn(rest, 'operations') || Object.hasOwn(rest, 'fileChanges')) throw failure('object-reference-conflict')
     return { ...rest, operations: [{ type: 'setTitle', target: { kind: route.type, ...ref.id !== undefined ? { id: ref.id } : {} }, title }] }
   }
   if (collection && route.operation === 'get_document_outline') set('collection', collection)
@@ -120,7 +126,24 @@ function defaultAction(verb: Verb, ref: Args, query: unknown): string {
   }
 }
 
-export interface CatalogCall { tool: ListedTool, arguments: Args, discovery?: true }
+export const fileBatchTools = new Set(['edit_document', 'apply_document_change', 'stream_pages', 'editor_action', 'request_authoring_client'])
+
+/** Resolve file writes only after native validation, including both advanced routes to pages.stream. */
+function batchPaths(name: string, args: Args): string[] {
+  if (!fileBatchTools.has(name)) return []
+  if (name === 'edit_document' || name === 'apply_document_change') {
+    const change = name === 'edit_document' ? args : args.change as Args
+    return (change.fileChanges as SourceTransactionChange[] | undefined)?.map(file => file.path) ?? []
+  }
+  const action = name === 'stream_pages' ? args : (name === 'editor_action' ? args : args.request as Args).action as Args
+  if (name !== 'stream_pages' && action.type !== 'pages.stream') return []
+  const paths = (action.operations as PageInstruction[]).flatMap(op => pageStreamFile(op)?.path ?? [])
+  if (paths.length && action.done !== true) throw failure('stream-files-require-done')
+  if (paths.length >= SOURCE_MAX_FILES || new Set(paths).size !== paths.length) throw failure('stream-files-invalid')
+  return paths
+}
+
+export interface CatalogCall { tool: ListedTool, arguments: Args, discovery?: true, writePaths?: string[] }
 export async function resolveCatalogCall(tools: readonly ListedTool[], name: string, args: unknown): Promise<CatalogCall> {
   if (!verbs.includes(name as Verb)) throw failure('operation-unavailable', 404)
   const verb = name as Verb
@@ -139,7 +162,10 @@ export async function resolveCatalogCall(tools: readonly ListedTool[], name: str
   const input = isRecord(wrapper.input) ? wrapper.input : {}
   if (wrapper.query !== undefined && 'query' in input) throw failure('object-reference-conflict')
   const native = bind(route, ref, { ...input, ...wrapper.query !== undefined ? { query: wrapper.query } : {} })
-  return { tool, arguments: await validateArguments(tool.inputSchema, native) }
+  const validated = await validateArguments(tool.inputSchema, native)
+  const writePaths = batchPaths(tool.name, validated)
+  if (writePaths.length && tool.fileApproval === 'off') throw failure('file-writes-disabled', 403)
+  return { tool, arguments: validated, ...writePaths.length ? { writePaths } : {} }
 }
 
 /** Translate a trusted host call to its public object address. The server still resolves and validates it. */
@@ -157,7 +183,7 @@ function withoutFields(schema: Args, names: string[]): Args {
     ...Array.isArray(schema.oneOf) ? { oneOf: schema.oneOf.map(branch => isRecord(branch) ? withoutFields(branch, names) : branch) } : {} }
 }
 
-export function describeObjects(tools: readonly ListedTool[], args: Args): Args {
+export function describeObjects(tools: readonly ListedTool[], args: Args, status?: (kind: ApprovalKind) => Args | undefined): Args {
   const ref = isRecord(args.ref) ? args.ref : undefined
   const routes = objectRoutes(tools)
   const query = String(args.query ?? '').toLowerCase()
@@ -170,10 +196,16 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
   let fields = compactSchema(tool.inputSchema)
   const batch = route.operation === 'edit_document' && route.action === 'change'
   const stream = route.operation === 'stream_pages'
+  const approval = tool.kind === 'read' ? {} : {
+    approval: tool.approval,
+    ...tool.approval === 'ask' ? { approvalStatus: status?.(tool.kind) } : {},
+    ...tool.fileApproval && (batch || route.operation !== 'edit_document') ? { withFiles: { permission: 'write', approval: tool.fileApproval,
+      ...tool.fileApproval === 'ask' ? { approvalStatus: status?.('write') } : {} } } : {},
+  }
   const paper = stream && typeof args.variant === 'string' && paperName(args.variant)
   if (paper) {
     const { parameterSchema: { examples, ...parameters }, states } = PAPER_TEMPLATES[paper]!
-    return { ref, verb: route.verb, action: route.action, permission: tool.kind,
+    return { ref, verb: route.verb, action: route.action, permission: tool.kind, ...approval,
       example: { op: 'component', id: 'visual', definitionId: args.variant, parameters: examples[0] },
       states: states.map(state => state.id), ...args.schema ? { parameterSchema: parameters } : {},
     }
@@ -190,7 +222,12 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
   const native = isRecord(fields.properties) ? fields.properties : {}
   if (route.action === 'title' && route.operation === 'edit_document') fields = { ...schema({ title: DOCUMENT_PAGE_DUPLICATION_SCHEMA.properties.title, source: native.source, requestId: native.requestId, details: native.details }), required: ['title'] }
   else if (ref.plan) fields = route.type === 'document' ? { ...fields, properties: { change: native.change }, required: ['change'] }
-    : schema(['page','authoring','project'].includes(route.type) ? { confirmDeletion: { const: true } } : {})
+    : schema(route.operation === 'apply_page_change' || ['authoring','project'].includes(route.type) ? { confirmDeletion: { const: true, description: 'Only for a preview that requires deletion confirmation.' } } : {})
+  else if (route.operation === 'apply_page_change' || route.operation === 'apply_page_duplication') {
+    fields = schema({ document: native.document,
+      request: { ...native.request as Args, description: 'Required only without ref.plan. Prefer the preview’s next.ref and input:{}.' },
+      ...route.operation === 'apply_page_change' ? { confirmDeletion: { const: true, description: 'Only with ref.plan when the preview requires deletion confirmation.' } } : {} })
+  }
   else if (ref.request && route.type === 'windowRequest') fields = schema({})
   else if (route.operation === 'read_document_part' && route.type !== 'document') {
     fields = schema({ path: DOCUMENT_PART_QUERY_SCHEMA.properties.target.oneOf[0].properties.path, offset: native.offset, source: native.source })
@@ -228,7 +265,7 @@ export function describeObjects(tools: readonly ListedTool[], args: Args): Args 
       next: 'Use a template ID as variant for its parameters, example and states. Omit state to save the full picture. Manual slides reveal one animation state per click. Use an initial state and step.states for explicit timing or narration.' }
     : {}
   const full = args.schema || !Object.keys(summary).length && Array.isArray(fields.oneOf)
-  return { ref, verb: route.verb, action: route.action, permission: tool.kind, ...paperComponents,
+  return { ref, verb: route.verb, action: route.action, permission: tool.kind, ...approval, ...paperComponents,
     ...needsId ? { requiredRef: ['id'] } : {}, ...full ? { inputSchema: fields } : { input: summary } }
 
 }

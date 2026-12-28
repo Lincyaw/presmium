@@ -37,7 +37,7 @@ export interface McpMessages {
   tool(name: string): string
   change: {
     at(page: number, title: string, what: string): string
-    what: Record<'text' | 'image' | 'code' | 'component' | 'container' | 'insert' | 'move' | 'delete' | 'update' | 'section' | 'step' | 'script' | 'timing' | 'asset' | 'documentTitle' | 'pageTitle' | 'stepTitle', string>
+    what: Record<'text' | 'image' | 'code' | 'component' | 'container' | 'insert' | 'move' | 'delete' | 'update' | 'section' | 'step' | 'script' | 'timing' | 'definition' | 'addAsset' | 'asset' | 'documentTitle' | 'pageTitle' | 'stepTitle', string>
     document: string
     files(count: number): string
     more(count: number): string
@@ -88,7 +88,7 @@ export const MCP_MESSAGES: Record<Locale, McpMessages> = {
     tool: name => `使用工具“${name}”`,
     change: {
       at: (page, title, what) => `第 ${page} 页${title ? `“${title}”` : ''}：${what}`,
-      what: { text: '插入文字', image: '插入图片', code: '插入代码', component: '插入组件', container: '插入分栏或标签页', insert: '插入内容块', move: '移动内容块', delete: '删除内容块', update: '修改文字', section: '修改页面标题或版式', step: '修改步骤的显示', script: '修改讲稿', timing: '修改时间', asset: '替换素材', documentTitle: '修改文稿标题', pageTitle: '修改页面标题', stepTitle: '修改步骤标题' },
+      what: { text: '插入文字', image: '插入图片', code: '插入代码', component: '插入组件', container: '插入分栏或标签页', insert: '插入内容块', move: '移动内容块', delete: '删除内容块', update: '修改文字', section: '修改页面标题或版式', step: '修改步骤的显示', script: '修改讲稿', timing: '修改时间', definition: '注册或更新组件定义', addAsset: '添加素材', asset: '替换素材', documentTitle: '修改文稿标题', pageTitle: '修改页面标题', stepTitle: '修改步骤标题' },
       document: '整份文稿将被替换',
       files: count => `修改 ${count} 个代码或素材文件`,
       more: count => `另有 ${count} 项修改`,
@@ -135,7 +135,7 @@ export const MCP_MESSAGES: Record<Locale, McpMessages> = {
     tool: name => `Use Tool “${name}”`,
     change: {
       at: (page, title, what) => `Page ${page}${title ? ` “${title}”` : ''}: ${what}`,
-      what: { text: 'insert text', image: 'insert a picture', code: 'insert code', component: 'insert a component', container: 'insert columns or tabs', insert: 'insert a block', move: 'move a block', delete: 'delete a block', update: 'change text', section: 'change the page title or layout', step: 'change what a step shows', script: 'change the script', timing: 'change the timing', asset: 'replace an asset', documentTitle: 'change the document title', pageTitle: 'change the page title', stepTitle: 'change the step title' },
+      what: { text: 'insert text', image: 'insert a picture', code: 'insert code', component: 'insert a component', container: 'insert columns or tabs', insert: 'insert a block', move: 'move a block', delete: 'delete a block', update: 'change text', section: 'change the page title or layout', step: 'change what a step shows', script: 'change the script', timing: 'change the timing', definition: 'register or update a component definition', addAsset: 'add an asset', asset: 'replace an asset', documentTitle: 'change the document title', pageTitle: 'change the page title', stepTitle: 'change the step title' },
       document: 'The whole document is replaced',
       files: count => `Change ${count} ${count === 1 ? 'code or asset file' : 'code or asset files'}`,
       more: count => `and ${count} more ${count === 1 ? 'change' : 'changes'}`,
@@ -419,7 +419,11 @@ export const MCP_ERROR_TEXT: Record<Locale, Record<string, (detail: Detail) => s
     'transcription-engine-unknown': detail => `没有名为“${detail.engine}”的语音服务；可以转写的语音服务：${list(detail.engines, '无')}。`,
     'voice-engine-unsupported': () => '所选的语音服务不能生成配音。请在“设置 → 语音服务”中选择能生成配音的服务。',
     'voice-engine-unknown': () => '所选的语音服务没有设置。请在“设置 → 语音服务”中设置后重试。',
-    'operation-not-allowed': () => '这项操作没有执行：你拒绝了它，或请求已过期。',
+    'operation-not-allowed': detail => detail.reason === 'expired' ? '确认请求已过期，操作未执行。' : '你拒绝了这项操作，操作未执行。',
+    'approval-pending': () => '还有一项操作等待确认。请先处理它，相关文件可以合并提交。',
+    'file-writes-disabled': () => '工作区已停用文件写入。',
+    'stream-files-require-done': () => '请把 SVG 或 React 源码放在最后一批，并设置 done 为 true。',
+    'stream-files-invalid': () => '每批最多创建 15 个文件，请检查文件名是否重复。',
     'capture-unavailable': () => '这里不能拍摄幻灯片：需要 Presmium Studio 或 presmium serve 正在运行。',
     'capture-section-unknown': detail => `没有页面“${String(detail.section ?? '')}”。可以拍摄的页面：${list(detail.sections, '无')}。`,
     'capture-step-invalid': detail => `这一页没有第 ${String(detail.step ?? '')} 步；步骤从 0 到 ${String(detail.last ?? 0)}。`,
@@ -583,7 +587,11 @@ export const MCP_ERROR_TEXT: Record<Locale, Record<string, (detail: Detail) => s
     'transcription-engine-unknown': detail => `There is no voice service “${detail.engine}”; voice services that can transcribe: ${list(detail.engines, 'none')}.`,
     'voice-engine-unsupported': () => 'The selected voice service can’t generate voiceovers. Choose one that can in Settings > Voice Service.',
     'voice-engine-unknown': () => 'The selected voice service is not set up. Set it up in Settings > Voice Service and retry.',
-    'operation-not-allowed': () => 'This operation did not run: you denied it, or the request expired.',
+    'operation-not-allowed': detail => detail.reason === 'expired' ? 'The approval expired. The operation did not run.' : 'You denied the request. The operation did not run.',
+    'approval-pending': () => 'Another request is waiting for approval. Finish that request first. You can submit related files together.',
+    'file-writes-disabled': () => 'File writes are disabled in this workspace.',
+    'stream-files-require-done': () => 'Send SVG or React source in the last batch with done set to true.',
+    'stream-files-invalid': () => 'Use up to 15 distinct file names per batch.',
     'capture-unavailable': () => 'Slides can’t be captured here: Presmium Studio or presmium serve must be running.',
     'capture-section-unknown': detail => `There is no page “${String(detail.section ?? '')}”. Pages that can be captured: ${list(detail.sections, 'none')}.`,
     'capture-step-invalid': detail => `This page has no step ${String(detail.step ?? '')}; its steps run from 0 to ${String(detail.last ?? 0)}.`,
@@ -631,7 +639,7 @@ export function documentChangeSummary(t: McpMessages, change: DocumentChange, co
               : op.type === 'setStepState' ? [stepPage(op.stepId), t.change.what.step]
                 : op.type === 'setNarration' || op.type === 'removeNarration' || op.type === 'setStepNarrations' ? [stepPage(op.stepId), t.change.what.script]
                   : op.type === 'setTiming' ? [op.sectionId ?? stepPage(op.stepId), t.change.what.timing]
-                    : [undefined, t.change.what.asset]
+                    : [undefined, op.type === 'upsertDefinition' ? t.change.what.definition : op.type === 'addAsset' ? t.change.what.addAsset : t.change.what.asset]
     const list = byPage.get(section) ?? []
     if (!list.includes(what)) list.push(what)
     byPage.set(section, list)

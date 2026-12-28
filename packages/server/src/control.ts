@@ -41,7 +41,7 @@ interface Pending {
   id: string
   request: ApprovalRequest
   document: string
-  settle(allow: boolean): void
+  settle(allow: boolean, expired?: boolean): void
 }
 
 function isPresenting(window: Window): boolean {
@@ -64,7 +64,7 @@ export class ControlChannel {
   }
 
   readonly approvals: Approvals = {
-    request: (request, signal) => this.#request(request, signal),
+    request: async (request, signal) => await this.#request(request, signal) === true,
   }
 
   open(id: string, member: Member, document: string, options: { observer?: boolean } = {}): PushStream<{ event: string, data: unknown }> {
@@ -107,6 +107,17 @@ export class ControlChannel {
     if (this.policy(request.kind) !== 'ask') return true
     const scoped = { ...request, scope: request.scope ?? 'workspace' }
     return [...this.#windows.values()].some(window => this.#eligible(window.member, scoped))
+  }
+
+  mcpApprovalStatus(request: ApprovalRequest) {
+    const pending = [...this.#pending.values()].some(item => item.request.from === request.from && item.request.member === request.member)
+    return { answerable: this.answerable(request), pending, timeoutMs: this.#options.timeoutMs ?? APPROVAL_TIMEOUT_MS }
+  }
+
+  /** A parallel MCP request must not replace a question the same author is already answering. */
+  async approveMcp(request: ApprovalRequest, signal?: AbortSignal) {
+    if (this.policy(request.kind) === 'ask' && this.mcpApprovalStatus(request).pending) return 'busy' as const
+    return this.#request(request, signal)
   }
 
   answer(id: string, allow: boolean, member: Member): 200 | 403 | 404 {
@@ -162,24 +173,24 @@ export class ControlChannel {
     for (const window of [...this.#windows.values()]) window.close()
   }
 
-  #request(request: ApprovalRequest, signal?: AbortSignal): Promise<boolean> {
+  #request(request: ApprovalRequest, signal?: AbortSignal): Promise<boolean | 'expired'> {
     const policy = this.#options.policy[request.kind] ?? 'ask'
     if (policy === 'allow') return Promise.resolve(true)
     if (policy === 'off' || signal?.aborted) return Promise.resolve(false)
-    return new Promise<boolean>((resolve) => {
+    return new Promise<boolean | 'expired'>((resolve) => {
       const id = randomUUID()
-      const timer = setTimeout(() => pending.settle(false), this.#options.timeoutMs ?? APPROVAL_TIMEOUT_MS)
+      const timer = setTimeout(() => pending.settle(false, true), this.#options.timeoutMs ?? APPROVAL_TIMEOUT_MS)
       const onAbort = () => pending.settle(false)
       const pending: Pending = {
         id,
         request: { ...request, scope: request.scope ?? 'workspace' },
         document: '',
-        settle: (allow) => {
+        settle: (allow, expired) => {
           if (!this.#pending.delete(id)) return
           clearTimeout(timer)
           signal?.removeEventListener('abort', onAbort)
           for (const window of this.#windows.values()) window.send('settled', { id, allow })
-          resolve(allow)
+          resolve(expired ? 'expired' : allow)
         },
       }
       signal?.addEventListener('abort', onAbort, { once: true })

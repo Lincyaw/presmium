@@ -427,7 +427,7 @@ export class DocumentEditing {
   async appendPages(action: AppendPages, signal: AbortSignal, scope?: 'document'): Promise<void> {
     signal.throwIfAborted()
     const state = this.#store.state, source = state.authoring, identity = source?.identity
-    if (!identity || !source.content || !this.canStreamPages()) throw new Error('client-action-unavailable')
+    if (!identity || !source.content || !source.version || !this.canStreamPages()) throw new Error('client-action-unavailable')
     const current = state.pageStreams?.get(identity)
     // A caller cannot resume another authority's stream by reusing its ID and offset.
     const previous = current?.streamId === action.streamId && current.scope === scope ? current : undefined
@@ -436,7 +436,14 @@ export class DocumentEditing {
     if ((previous?.offset ?? 0) !== action.offset) throw new Error('stream-offset')
     // Undo can remove earlier generated pages. Never resurrect them from a cached copy.
     const retained = previous?.sectionIds.filter(id => Object.hasOwn(source.content!.sections, id)) ?? []
-    const { document, sectionIds, edited, target: affected } = streamDocumentPages(source.content, retained, action.operations, source.inherited, scope)
+    const { document, files, sectionIds, edited, target: affected } = streamDocumentPages(source.content, retained, action.operations, source.inherited, scope)
+    for (const file of files) {
+      if (!action.done) throw new Error('stream-files-require-done')
+      if (file.path.endsWith('.svg')) {
+        const root = new DOMParser().parseFromString(file.content, 'image/svg+xml').documentElement
+        if (root.localName !== 'svg' || root.namespaceURI !== 'http://www.w3.org/2000/svg' || root.querySelector('parsererror')) throw new Error('stream-svg-invalid')
+      }
+    }
     const previews = new Set(previous && !previous.done ? previous.edited : [])
     for (const id of edited) previews.add(id)
     // Follow this turn until the reader selects a different page or frame.
@@ -453,10 +460,16 @@ export class DocumentEditing {
       if (step) target = { section: cursor.section, step }
     }
     this.activateHistory(undefined)
-    this.#session.streamPages(document)
-    this.#setStream({ identity, target, streamId: action.streamId, offset: action.offset + action.operations.length, done: false, sectionIds, edited: previews, scope })
+    let savedVersion: string | undefined
+    if (files.length) {
+      const changes = files.map(({ path, content }) => ({ path: source.directory ? `${source.directory}/${path}` : path, content, base: null }))
+      const saved = await this.#session.saveStreamFiles(identity, source.directory, source.version, document, changes, signal)
+      savedVersion = saved.version
+    } else this.#session.streamPages(document)
+    this.#setStream({ identity, target, streamId: action.streamId, offset: action.offset + action.operations.length, done: !!savedVersion, savedVersion, sectionIds, edited: previews, scope })
+    if (this.#store.state.authoring?.identity !== identity) throw new Error('client-state-changed')
     if (affected && target) this.#options.showStep(target.section, target.step)
-    if (action.done) await this.#session.flush(signal)
+    if (action.done && !savedVersion) await this.#session.flush(signal)
   }
 
   renamePage(section: string, title: string): Promise<boolean> {

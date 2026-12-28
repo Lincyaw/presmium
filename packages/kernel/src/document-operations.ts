@@ -161,6 +161,13 @@ export function applyDocumentOperations(source: PresmiumDocument, operations: re
         else if (operation.sectionId) { section(operation.sectionId); document.production.sectionOverrides ??= {}; put(document.production.sectionOverrides, operation.sectionId, operation.value) }
         else document.production.defaults = structuredClone(operation.value)
         break
+      case 'upsertDefinition':
+        put(document.definitions, operation.definition.id, operation.definition)
+        break
+      case 'addAsset':
+        if (Object.hasOwn(document.assets, operation.asset.id)) throw new Error('document-id-repeated')
+        put(document.assets, operation.asset.id, operation.asset)
+        break
       case 'replaceAsset':
         if (!Object.hasOwn(document.assets, operation.asset.id)) throw new Error('document-asset-missing')
         put(document.assets, operation.asset.id, operation.asset)

@@ -33,7 +33,7 @@ import { registerSkillResources, SKILL_TOOLS } from './skills.ts'
 import { CAPTURE_TOOLS, ToolContent } from './capture.ts'
 import { compactSchema } from './schemas.ts'
 import { selectSchemaVariant } from './schemas.ts'
-import { objectTools, describeObjects, INVENTORY_URI, resolveCatalogCall } from './tool-catalog.ts'
+import { objectTools, describeObjects, fileBatchTools, INVENTORY_URI, resolveCatalogCall } from './tool-catalog.ts'
 import { objectResult } from './object-results.ts'
 import type { ListedTool } from './client.ts'
 import { activityNeedsDocument, activityOperation, activityTargets } from './activity.ts'
@@ -632,9 +632,9 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
     && (AUTHORING_TOOLS.includes(tool) || AUTHORING_ACTION_TOOLS.includes(tool) || EDITING_TOOLS.includes(tool))
     && (tool.name !== 'apply_document_change' || Boolean(args && isRecord(args.change) && !('fileChanges' in args.change) && !('replacement' in args.change)))
   const workspaceOf = (tool: ToolSpec) => tool.workspace ?? (AUTHORING_TOOLS.includes(tool) || AUTHORING_ACTION_TOOLS.includes(tool) || EDITING_TOOLS.includes(tool) || CAPTURE_TOOLS.includes(tool) ? 'candidate' : undefined)
-  const meta = (kind: 'read' | ApprovalKind, authoring = false) => ({
+  const meta = (kind: 'read' | ApprovalKind) => ({
     [TOOL_KIND_META]: kind,
-    ...authoring ? { [TOOL_APPROVAL_META]: 'allow' } : caller.confirmed && kind !== 'read' ? { [TOOL_APPROVAL_META]: host.approval?.(kind) ?? 'ask' } : {},
+    ...caller.confirmed && kind !== 'read' ? { [TOOL_APPROVAL_META]: host.approval?.(kind) ?? 'ask' } : {},
   })
 
   const server = new McpServer({ name: 'presmium', version: MCP_VERSION }, {
@@ -645,11 +645,11 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
 
   // The host's own reads (the context it gives a turn) are not the AI working, so they are not shown as its activity.
   const observed = (request: { _meta?: Record<string, unknown> }) => request._meta?.[TOOL_UNOBSERVED_META] !== true
-  const execute = async (tool: ToolSpec | AgentTool, args: Args, signal: AbortSignal, shown = true): Promise<CallToolResult> => {
+  const execute = async (tool: ToolSpec | AgentTool, args: Args, signal: AbortSignal, shown = true, writePaths?: string[]): Promise<CallToolResult> => {
     const activity = shown ? host.agentActivity : undefined
     const spec = builtIn.find(known => known === tool)
     const contextual = ['get_context', 'edit_narration', 'rename_page', 'editor_action', 'stream_pages'].includes(tool.name)
-    const own = call(args, signal, spec ? directAuthoring(spec, args) : false, contextual)
+    const own = call(args, signal, spec ? directAuthoring(spec, args) : false, contextual, writePaths)
     const lang = spec && SKILL_TOOLS.includes(spec) ? undefined : async () => { const dir = await own.document(); return (await host.documents()).find(doc => doc.dir === dir)?.lang }
     return toolResult(() => operation(async () => {
       const document = activity ? await own.document().catch(() => undefined) : undefined
@@ -669,13 +669,15 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
   const all = [...builtIn, ...plugins]
   const catalog: ListedTool[] = all.map(tool => {
     const own = builtIn.find(spec => spec === tool)
-    const permission = meta(tool.kind, own && directAuthoring(own))
+    const approval = tool.kind === 'read' ? undefined : own && directAuthoring(own) ? 'allow' : host.approval?.(tool.kind) ?? 'ask'
     const schema = toolSchema(tool)
     const inputSchema = caller.document !== undefined && tool.name === 'plan_project_change'
       ? selectSchemaVariant(schema, 'retitle') : schema
     return { name: tool.name, description: tool.description, kind: tool.kind, inputSchema,
       ...!own && 'object' in tool && tool.object ? { object: tool.object } : {},
-      approval: permission[TOOL_APPROVAL_META] === 'allow' ? 'allow' : permission[TOOL_APPROVAL_META] === 'ask' ? 'ask' : undefined, workspace: own ? workspaceOf(own) : undefined }
+      approval: approval === 'off' ? undefined : approval,
+      ...own && fileBatchTools.has(tool.name) ? { fileApproval: host.offers('write') ? host.approval?.('write') ?? 'ask' : 'off' } : {},
+      workspace: own ? workspaceOf(own) : undefined }
   })
   for (const tool of objectTools(catalog)) {
     server.registerTool(tool.name, {
@@ -684,13 +686,15 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
     }, async (args, context) => {
       try {
         const target = await resolveCatalogCall(catalog, tool.name, args)
-        if (target.discovery) return toolResult(async () => describeObjects(catalog, target.arguments), true)
-        return execute(all.find(tool => tool.name === target.tool.name)!, target.arguments, context.mcpReq.signal, observed(context.mcpReq))
+        if (target.discovery) return toolResult(async () => describeObjects(catalog, target.arguments, kind => host.approvalStatus?.({
+          kind, from: 'presmium.mcp', member: caller.member.id, scope: kind === 'write' ? 'workspace' : 'content', title: '',
+        })), true)
+        return execute(all.find(tool => tool.name === target.tool.name)!, target.arguments, context.mcpReq.signal, observed(context.mcpReq), target.writePaths)
       } catch (error) { return toolResult(async () => { throw error }, true) }
     })
   }
 
-  const call = (args: Args, signal: AbortSignal, authoring = false, contextual = false): Call => {
+  const call = (args: Args, signal: AbortSignal, authoring = false, contextual = false, writePaths?: string[]): Call => {
     let document: Promise<string> | undefined
     let compiled: Promise<{ doc: IRDocument, diagnostics: Finding[] }> | undefined
     const self: Call = {
@@ -704,14 +708,15 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
         if (caller.confirmed) return
         await options.check?.()
         signal.throwIfAborted()
-        if (authoring) return
+        if (authoring && !writePaths) return
+        if (writePaths) kind = 'write'
         const lang = options.lang ?? (await self.compiled()).doc.meta.lang
         const messages = MCP_MESSAGES[deckLocale(lang)]
         const request = {
           kind,
-          scope: options.scope ?? 'content',
+          scope: writePaths ? 'workspace' : options.scope ?? 'content',
           title: title(messages),
-          detail: options.detail ?? messages.detail(caller.member.name),
+          detail: [options.detail ?? messages.detail(caller.member.name), ...writePaths ?? []].join('\n'),
           from: 'presmium.mcp',
           member: caller.member.id,
         } satisfies ApprovalRequest
@@ -719,7 +724,9 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
         if (host.answerable?.(request) === false) throw Object.assign(new Error('approval-unavailable'), { status: 403, detail: { kind } })
         const allowed = await host.approve(request, signal)
         // A denial or timeout is the author's decision, not a transient failure: retrying asks again.
-        if (!allowed) throw Object.assign(new Error('operation-not-allowed'), { status: 403 })
+        signal.throwIfAborted()
+        if (allowed === 'busy') throw Object.assign(new Error('approval-pending'), { status: 409, detail: { kind } })
+        if (allowed !== true) throw Object.assign(new Error('operation-not-allowed'), { status: 403, detail: { kind, reason: allowed === 'expired' ? 'expired' : 'denied' } })
       },
     }
     return self

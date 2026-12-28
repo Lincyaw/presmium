@@ -34,7 +34,7 @@ export async function rejectedBatchHint(args: unknown): Promise<string> {
 const documentCatalog: ListedTool[] = [
   {
     name: 'find', kind: 'read',
-    description: 'Look up an unfamiliar operation or template. {} lists names. "figure" means editable nodes and edges, "presmium.paper.figure" means a paper illustration. Add schema:true for exact fields.',
+    description: 'Look up an unfamiliar operation or template. {} lists names. Use "figure" for nodes and edges or standalone SVG, "component" for React, and "presmium.paper.figure" for a paper illustration. Add schema:true for exact fields.',
     inputSchema: { type: 'object', additionalProperties: false, properties: { variant: id, schema: { type: 'boolean' }, ...skill } },
   },
   {
@@ -64,7 +64,7 @@ export function documentDescription(tools: readonly ListedTool[], args: Record<s
   }
   const result = describeObjects(tools, args)
   if (result.example) return { example: result.example, states: result.states, parameterSchema: result.parameterSchema }
-  if (result.templates && !args.schema) return { operations: PAGE_OPERATIONS, templates: result.templates, next: 'Use an operation name or a full template ID as variant.' }
+  if (result.templates && !args.schema) return { operations: PAGE_OPERATIONS, templates: result.templates, next: 'Use an operation name or a full template ID as variant. Custom figure.svg and component.tsx create files with done:true and write approval.' }
   const fields = isRecord(result.inputSchema) ? result.inputSchema.properties : result.input
   const operations = isRecord(fields) ? fields.operations : undefined
   return { operation: variant, fields: isRecord(operations) ? operations.items : operations }

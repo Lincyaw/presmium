@@ -78,7 +78,8 @@ export function serverMcpHost(options: McpHostOptions): McpHost {
       return options.serverHost?.jobs
     },
     run: (document, target, signal) => host().run(document, target, signal),
-    approve: (request, signal) => control.approvals.request(request, signal),
+    approve: (request, signal) => control.approveMcp(request, signal),
+    approvalStatus: request => control.mcpApprovalStatus(request),
     answerable: request => control.answerable(request),
     offers: kind => control.policy(kind) !== 'off',
     approval: kind => control.policy(kind),

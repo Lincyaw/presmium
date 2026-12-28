@@ -14,6 +14,8 @@ export interface ListedTool {
   inputSchema: Record<string, unknown>
   kind: 'read' | ApprovalKind
   approval?: 'ask' | 'allow'
+  /** Overrides the content policy for batches that also write source files. */
+  fileApproval?: 'ask' | 'allow' | 'off'
   workspace?: 'author' | 'candidate'
 }
 

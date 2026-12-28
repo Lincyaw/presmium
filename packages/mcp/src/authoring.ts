@@ -74,8 +74,8 @@ export const AUTHORING_TOOLS: ToolSpec[] = [
     run: async call => {
       if (!call.host.authoring) return { apiVersion: AUTHORING_API_VERSION, documentSchemaVersion: DOCUMENT_SCHEMA_VERSION, available: false, reason: 'host-unavailable', actions: { read: false, outline: false, readPart: false, plan: false, apply: false, planPageDuplication: false, applyPageDuplication: false, planPageChange: false, applyPageChange: false, planAction: false, applyAction: false }, operations: [], replacement: false, fileChanges: false, idempotency: 'unavailable', review: 'unavailable' }
       const capability = service(call).capabilities(await call.document(), call.caller.member)
-      if (!call.host.offers('operate')) return { ...capability, actions: { ...capability.actions, apply: false, applyPageDuplication: false, applyPageChange: false, applyAction: false }, applyUnavailableReason: 'operation-disabled' }
-      return capability
+      if (!call.host.offers('operate')) return { ...capability, fileChanges: false, actions: { ...capability.actions, apply: false, applyPageDuplication: false, applyPageChange: false, applyAction: false }, applyUnavailableReason: 'operation-disabled' }
+      return { ...capability, fileChanges: capability.fileChanges && call.host.offers('write') }
     },
   },
   {
@@ -112,13 +112,17 @@ export const AUTHORING_TOOLS: ToolSpec[] = [
   },
   {
     name: 'read_document_part', kind: 'read', structured: true,
-    description: 'Reads an exact selected value of saved canonical authoring content, with a source pin on all continuation requests. Select a stable entity collection/id or a root field, then optional own JSON fields or canonical array indices. Unknown entities/fields return 404; no filesystem paths or prototype traversal. Small values use encoding:value. Large values use json-text-fragment: concatenate decoded text in offset order, then JSON.parse once; valueDigest is fnv1a64 of JSON.stringify(selected value). UTF-16 nextOffset never splits a valid surrogate pair; mid-pair offsets are rejected. Every reply is at most 7168 pretty-JSON UTF-16 characters. Source changes, including invalid JSON, return 409; no server snapshot ledger. Partial content is not a whole-document replacement.',
-    inputSchema: { ...DOCUMENT_PART_QUERY_SCHEMA, required: ['target'], properties: { ...DOCUMENT_PART_QUERY_SCHEMA.properties, document: { ...documentProperty, maxLength: 200 } } },
+    description: 'Reads an exact selected value of saved canonical authoring content, with next arguments pinned to this source. An offset alone reads the current saved version. Select a stable entity collection/id or a root field, then optional own JSON fields or canonical array indices. Unknown entities/fields return 404; no filesystem paths or prototype traversal. Small values use encoding:value. Large values use json-text-fragment: concatenate decoded text in offset order, then JSON.parse once; valueDigest is fnv1a64 of JSON.stringify(selected value). UTF-16 nextOffset never splits a valid surrogate pair; mid-pair offsets are rejected. Every reply is at most 7168 pretty-JSON UTF-16 characters. Source changes, including invalid JSON, return 409; no server snapshot ledger. Partial content is not a whole-document replacement.',
+    inputSchema: { ...DOCUMENT_PART_QUERY_SCHEMA, required: ['target'], properties: { ...DOCUMENT_PART_QUERY_SCHEMA.properties,
+      offset: { ...DOCUMENT_PART_QUERY_SCHEMA.properties.offset, description: 'UTF-16 offset. Reuse next to pin the same source. Without source this reads the latest save, so check valueDigest before joining fragments.' },
+      document: { ...documentProperty, maxLength: 200 } } },
     run: async call => {
       const query = readQuery(call), document = await call.document(), own = service(call)
-      if (!query.source && !query.offset) {
+      // A bare offset reads the current saved value. Returned continuation refs always pin the first read.
+      if (!query.source) {
         const saved = await own.read(document, call.caller.member)
         query.source = { documentId: saved.content.id, version: saved.version, fingerprint: saved.fingerprint }
+        if (JSON.stringify({ document, ...query }).length > DOCUMENT_READ_MAX_REQUEST_CHARS) throw Object.assign(new Error('document-read-request-too-large'), { status: 413 })
       }
       return own.readPart(document, query as unknown as DocumentPartQuery, call.caller.member)
     },

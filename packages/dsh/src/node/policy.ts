@@ -48,13 +48,14 @@ export function apply(ctx: DshContext): void {
       if (!binding || !tool) return { kind: 'deny', reason: `Presmium: ${exec.name} is no tool of this session's document` }
       if (tool.kind === 'read') return next()
       try { await preparePresmiumCall(binding, exec, resolved) } catch (error) { return { kind: 'deny', reason: `Presmium: ${errorMessage(error)}` } }
-      if (tool.approval === 'allow') return { kind: 'allow' }
+      const approval = resolved.writePaths ? tool.fileApproval : tool.approval
+      if (approval === 'allow') return { kind: 'allow' }
       // The bound editor applies validated page instructions with its own permissions and undo history.
-      if (tool.name === 'stream_pages' && tool.workspace === 'author' && tool.approval === 'ask'
+      if (!resolved.writePaths && tool.name === 'stream_pages' && tool.workspace === 'author' && tool.approval === 'ask'
         && binding.editor?.clientId && resolved.arguments.clientId === binding.editor?.clientId) return { kind: 'allow' }
       const lang = binding.document.lang
-      const title = describeOperation(tool.name, resolved.arguments, lang)
-      return { kind: 'ask', reason: `presmium:${tool.kind} ${tool.name}`, displayReason: displayText(`Presmium · ${title}`, lang) }
+      const title = [describeOperation(tool.name, resolved.arguments, lang), ...resolved.writePaths ?? []].join('\n')
+      return { kind: 'ask', reason: `presmium:${resolved.writePaths ? 'write' : tool.kind} ${tool.name}`, displayReason: displayText(`Presmium · ${title}`, lang) }
     }
     const file = FILE_WRITE_TOOLS.has(exec.name) ? fileOf(exec) : undefined
     if (file && isInside(resolve(exec.agent ? bindings.workingDirectoryOf(exec.agent) : process.cwd(), file), operatorDir)) return next()

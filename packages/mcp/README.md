@@ -50,6 +50,40 @@ Copy a page's complete `ref` from a search result into `read` or `edit` to keep 
 
 Use `find({"describe":true,"query":"voice"})` to discover related types. With a type, discovery lists its actions. For example, `find({"describe":true,"ref":{"type":"page"},"verb":"edit","action":"title"})` shows its input fields. Add `schema:true` for JSON Schema or `variant` for one branch of a discriminated input. The catalog reflects the host and credential. Plugins can declare an object type and action under `plugin:<type>`; other plugin actions are discoverable on `plugin`.
 
+For a long saved block or field, pass the returned `next` directly to `read` until `complete:true`. Join the decoded `text` fragments in order and parse the JSON once. The continuation pins the source and preserves the field path. A changed source returns 409. Using only `input.offset` with an unpinned ref reads the latest save, so compare `valueDigest` before joining fragments.
+
+After `page/preview`, call `edit` with `next.ref`, `next.action` and `next.input`. The plan in the ref supplies the request. When the preview lists `confirmDeletion` in `next.requiredInput`, inspect the impact and supply `input:{confirmDeletion:true}` only with the author's consent.
+
+## Register a figure and save its source
+
+Use `document/change` to save up to 32 operations and 15 text files in one transaction. For example, this call inserts a React component at the start of an existing section named `results`.
+
+```js
+await edit({
+  ref: { type: "document", document: "papers/demo" },
+  action: "change",
+  input: {
+    operations: [
+      { type: "upsertDefinition", definition: {
+        id: "Fig1E", kind: "component", schemaVersion: 1,
+        implementation: { type: "file", path: "figures/Fig1E.tsx" },
+        parameterSchema: { type: "object" }, states: []
+      } },
+      { type: "insertBlock", sectionId: "results", index: 0,
+        block: { type: "component", id: "plot", definitionId: "Fig1E", parameters: {} } }
+    ],
+    fileChanges: [{
+      path: "papers/demo/figures/Fig1E.tsx", base: null,
+      content: 'export default function Fig1E() { return <svg viewBox="0 0 80 40"><path d="M0 40L40 0L80 40Z"/></svg> }'
+    }]
+  }
+})
+```
+
+Use workspace-relative paths in `fileChanges` and document-relative paths in definitions and assets. A null `base` creates a file exclusively. To update a file supply its saved version. `upsertDefinition` replaces the full definition by ID. Use `addAsset` for a new asset and `replaceAsset` for an existing one. Omit `fileChanges` to register files already on disk.
+
+The last `document/stream` batch can also create files. Send `done:true` with `{op:"figure",id,svg}` for standalone SVG or `{op:"component",id,definitionId,parameters,tsx}` for a default-export React component. The editor creates the files and registers them with their blocks in one save.
+
 ## Resources
 
 | URI | Content |
@@ -71,7 +105,17 @@ With several documents, add `?document=<dir>`, for example `presmium://sections?
 
 ## Approval
 
-Each action has a permission kind: `read`, or one of the approval kinds `operate`, `spend`, `write` and `agent`. Read actions run without asking. The local owner's credential authorizes ordinary canonical document editing; execution, paid generation, source-file writes and browser control retain their own confirmation policies. Other issued tokens retain their policy and document binding. An operation that needs approval waits in an open Presmium window or uses the client's host confirmation under Presmium's policy. A refusal returns 403 `operation-not-allowed`; do not repeat the refused request. With no approval window, it returns 403 `approval-unavailable`. Open Studio or explicitly configure the applicable kind in the workspace's `approvals`. `presmium mcp --allow <kinds>` configures only a service this process starts; it never changes an existing service's policy. Automatic startup does not grant paid generation or source-file writes. In `--compiler-only` mode, `--allow` determines the execution kinds offered and allowed by that compiler host.
+Read actions run without asking. The local owner's credential authorizes ordinary document edits. Execution, paid generation, file writes and browser control retain their own policies. Other tokens retain their policy and document binding.
+
+Check `find({describe:true,ref:{type:"file"},verb:"edit",action:"change"})` or the corresponding action on `image` or `document`. For batches with files, use the policy under `withFiles`. One `write` decision covers all files and document edits in the batch. When `approval` is `ask`, Studio reports `approvalStatus.answerable`, `pending` and `timeoutMs`. A host handling confirmation itself can prompt directly.
+
+| Result | Action |
+| --- | --- |
+| 403 `approval-unavailable` | Open a Studio window that can answer the request. |
+| 409 `approval-pending` | Wait for the prior approval to finish. Group related files in a single batch. |
+| 403 `operation-not-allowed` | Check `error.detail.reason` for `denied` or `expired`. Do not automatically repeat the request. |
+
+The workspace's `approvals` control the policy. `presmium mcp --allow <kinds>` configures only a service this process starts. Automatic startup does not grant paid generation or source-file writes. In `--compiler-only` mode, `--allow` determines the execution kinds offered and allowed by that compiler host.
 
 ## Not supported
 
@@ -82,7 +126,7 @@ Each action has a permission kind: `read`, or one of the approval kinds `operate
 
 ## Documentation
 
-- [Author actions](../../docs/authoring-actions.md): the shared plan, commit and verify protocol, limits, recording, transcription, voiceover, audio, history and diagnostics.
+- [Streaming pages and figures](../../docs/page-stream.md)
 - [Author guide](https://github.com/Lincyaw/presmium/blob/main/site/guide/locales/en/index.pmd): agents in your editor.
 
 ## License

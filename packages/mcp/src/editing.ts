@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { AUTHORING_CLIENT_MAX_CLIENTS, DOCUMENT_PAGE_DUPLICATION_SCHEMA, deckLocale, errorMessage, narrationCaptionText, replaceStepNarrationText } from '@lincyaw/kernel'
+import { AUTHORING_CLIENT_MAX_CLIENTS, DOCUMENT_PAGE_DUPLICATION_SCHEMA, SOURCE_MAX_REQUEST_CHARS, deckLocale, errorMessage, narrationCaptionText, replaceStepNarrationText } from '@lincyaw/kernel'
 import { DOCUMENT_CHANGE_JSON_SCHEMA } from '@lincyaw/kernel/node'
 import type { AuthoringClientDescriptor, CanonicalSource, DocumentAnswer, DocumentChange, DocumentEditOperation, PresmiumDocument } from '@lincyaw/kernel'
 import type { Call, ToolSpec } from './mcp.ts'
@@ -12,7 +12,8 @@ const sameSource = (a: CanonicalSource | undefined, b: CanonicalSource) => a?.do
 const sourceOf = (value: DocumentAnswer): CanonicalSource => ({ documentId: value.content.id, version: value.version, fingerprint: value.fingerprint })
 
 async function open(call: Call, write = true) {
-  if (JSON.stringify(call.args).length > 32768) throw Object.assign(new Error('document-edit-request-too-large'), { status: 413 })
+  const { fileChanges, ...edit } = call.args
+  if (JSON.stringify(edit).length > 32768 || fileChanges && JSON.stringify(fileChanges).length > SOURCE_MAX_REQUEST_CHARS) throw Object.assign(new Error('document-edit-request-too-large'), { status: 413 })
   const own = call.host.authoring
   if (!own) throw Object.assign(new Error('authoring-host-unavailable'), { status: 503 })
   const capability = own.capabilities(await call.document(), call.caller.member)
@@ -58,7 +59,8 @@ async function editorFeedback(call: Call, document: string, source: CanonicalSou
 async function edit(call: Call, opened: Awaited<ReturnType<typeof open>>, changes: DocumentEditOperation[] | PresmiumDocument, sectionId?: string) {
   const { own, document, current, source } = opened
   const change: DocumentChange = { id: String(call.args.requestId ?? randomUUID()), baseDocumentVersion: source.version,
-    ...Array.isArray(changes) ? { operations: changes } : { replacement: changes } }
+    ...Array.isArray(changes) ? { operations: changes } : { replacement: changes },
+    ...Array.isArray(call.args.fileChanges) && call.args.fileChanges.length ? { fileChanges: call.args.fileChanges } : {} }
   const plan = await own.plan(document, change, call.caller.member)
   const summary = documentChangeSummary(MCP_MESSAGES[deckLocale(current.settings?.lang ?? current.content.metadata.lang)], change, current.content)
   await call.approve('operate', messages => messages.applyDocumentChange, { lang: current.settings?.lang ?? current.content.metadata.lang, detail: summary, check: () => own.checkApply(document, { change, planId: plan.planId }, call.caller.member) })
@@ -67,9 +69,11 @@ async function edit(call: Call, opened: Awaited<ReturnType<typeof open>>, change
   const saved = sourceOf(applied)
   const editor = await editorFeedback(call, document, saved)
   const page = sectionId ? { page: applied.content.sectionOrder.indexOf(sectionId) + 1, title: applied.content.sections[sectionId]!.title } : {}
-  if (!call.args.details) return { saved: true, changed: saved.version !== source.version, ...page, editor: editor.status }
+  const receipt = { changed: plan.files.some(file => file.base !== file.version),
+    ...change.fileChanges ? { files: applied.files } : {} }
+  if (!call.args.details) return { saved: true, ...receipt, ...page, editor: editor.status }
   return {
-    document, changeId: applied.changeId, changed: saved.version !== source.version, source: saved, summary: summary.slice(0, 1200), summaryComplete: summary.length <= 1200,
+    document, changeId: applied.changeId, ...receipt, source: saved, summary: summary.slice(0, 1200), summaryComplete: summary.length <= 1200,
     ...sectionId ? { page: { sectionId, number: applied.content.sectionOrder.indexOf(sectionId) + 1, title: applied.content.sections[sectionId]!.title } } : {},
     ...applied.commit ? { commit: { id: applied.commit.id } } : {},
     verification: { saved: true, sourceReadback: true, compiled: 'not-requested', editor },
@@ -170,8 +174,11 @@ export const EDITING_TOOLS: ToolSpec[] = [
   },
   {
     name: 'edit_document', kind: 'operate', structured: true,
-    description: 'Applies up to 32 operations to one document in order, in a single transaction. Use setTitle for a document, page or step title. Combine it with text, layout, step, narration, timing, block or asset edits. The operation schema is the same as DocumentChange. The workspace reads the current source, preflights and saves through the shared authoring transaction/history, and returns saved-source verification plus reported editor/preview synchronization. No separate capability, plan, apply or readback calls are needed. Pass source from a prior read to reject stale intent; an interleaving save always returns409 without retrying. No file changes, full-document replacement, compilation or paid service. After a lost response inspect current content before repeating a write.',
-    inputSchema: { type: 'object', additionalProperties: false, properties: { ...common, operations: { type: 'array', minItems: 1, maxItems: 32, items: { $ref: '#/$defs/DocumentOperation' } } }, required: ['operations'], $defs },
+    description: 'Save up to 32 operations and optional same-document text files together. Combine upsertDefinition or addAsset with insertBlock. File writes share one write approval. Pass source to pin the saved version. Inspect saved content after a lost reply.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: { ...common,
+      operations: { type: 'array', minItems: 1, maxItems: 32, items: { $ref: '#/$defs/DocumentOperation' } },
+      fileChanges: { $ref: '#/$defs/FileChanges', description: 'Up to 15 text files {path,content,base}. Use workspace-relative paths, base:null to create or the exact file version to update. One write approval.' },
+    }, required: ['operations'], $defs },
     run: async call => edit(call, await open(call), call.args.operations as DocumentEditOperation[]),
   },
 ]

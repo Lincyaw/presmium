@@ -1,6 +1,6 @@
 import { Validator } from '@cfworker/json-schema'
 import type { ComponentBlock, Definition, DocumentBlock, DocumentDefaults, JsonObject, PresmiumDocument, Section, Step, VisualState } from './contracts/document.ts'
-import { PAGE_INSTRUCTIONS } from './contracts/page-stream.ts'
+import { PAGE_INSTRUCTIONS, pageStreamFile } from './contracts/page-stream.ts'
 import type { DocumentParameterChange } from './contracts/authoring-actions.ts'
 import type { PageInstruction } from './contracts/page-stream.ts'
 import { MOTION_PACKAGE, paperDefinition, paperName, paperScene } from './paper.ts'
@@ -276,7 +276,7 @@ function nodeUpdate(document: PresmiumDocument, page: Section, input: Extract<Pa
 }
 
 function addBlock(document: PresmiumDocument, page: Section, step: Step,
-  instruction: Extract<PageInstruction, { op: 'text' | 'math' | 'code' | 'image' | 'component' | 'figure' }>) {
+  instruction: Extract<PageInstruction, { op: 'text' | 'math' | 'code' | 'image' | 'component' | 'figure' }>, file: ReturnType<typeof pageStreamFile>) {
   const { id } = instruction
   const add = (block: DocumentBlock, overrides?: Partial<VisualState>) => {
     document.blocks[id] = block
@@ -297,6 +297,20 @@ function addBlock(document: PresmiumDocument, page: Section, step: Step,
     case 'image': add({ id, type: 'image', assetId: instruction.assetId, alt: instruction.alt }); break
     case 'figure':
     case 'component': {
+      if (instruction.op === 'figure' && 'svg' in instruction) {
+        const { id: assetId, path } = file!, alt = instruction.title ?? page.title
+        document.assets[assetId] = { id: assetId, kind: 'image', location: path, mediaType: 'image/svg+xml', title: alt }
+        add({ id, type: 'image', assetId, alt })
+        break
+      }
+      if (instruction.op === 'component' && instruction.tsx !== undefined) {
+        const { definitionId, parameters, states = [] } = instruction
+        document.definitions[definitionId] = {
+          id: definitionId, kind: 'component', schemaVersion: 1, implementation: { type: 'file', path: file!.path },
+          parameterSchema: instruction.parameterSchema ?? { type: 'object', properties: Object.fromEntries(Object.keys(parameters).map(key => [key, {}])) },
+          states: states.map(id => ({ id })),
+        }
+      }
       const { block, state } = instantiate(document, instruction.op === 'figure' ? {
         op: 'component', id, definitionId: ensureFigureDefinition(document).id,
         parameters: { name: id, title: instruction.title ?? page.title, nodes: instruction.nodes, edges: instruction.edges ?? {} },
@@ -392,7 +406,7 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
   const pages = new Set(sectionIds), edited = new Set<string>()
   if (pages.size !== sectionIds.length || sectionIds.some(id => !Object.hasOwn(source.sections, id))) throw new Error('stream-page-missing')
   const document = { ...source, sectionOrder: [...source.sectionOrder], sections: { ...source.sections }, steps: { ...source.steps },
-    blocks: { ...source.blocks }, definitions: { ...source.definitions }, narrations: { ...source.narrations },
+    blocks: { ...source.blocks }, assets: { ...source.assets }, definitions: { ...source.definitions }, narrations: { ...source.narrations },
     production: { ...source.production, stepOverrides: { ...source.production.stepOverrides } } }
   if (!pages.size && operations.find(op => op.op !== 'document.update')?.op === 'page' && emptyStarter(source)) {
     document.sectionOrder = []
@@ -402,6 +416,7 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
     document.production.stepOverrides = {}
   }
   const used = documentIds(document)
+  const files: { path: string, content: string }[] = []
   let open = sectionIds.at(-1)
   let target: { section: string, step?: string } | undefined
   const pageAt = (id: string | undefined, error = 'stream-page-missing') => {
@@ -471,8 +486,14 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
       document.steps[step.id] = { ...step, narrationIds: [...step.narrationIds, id] }
     } else {
       const frame = document.steps[step.id] = { ...step, visuals: [...step.visuals] }
-      if (scope === 'document' && raw.op === 'figure') placeNodes(raw.nodes)
-      addBlock(document, page, frame, raw)
+      const file = pageStreamFile(raw)
+      if (file) {
+        if (used.has(file.id) || Object.hasOwn(document.definitions, file.id) || file.id.startsWith('presmium.')) throw new Error('page-id-collision')
+        used.add(file.id)
+        files.push({ path: file.path, content: file.content })
+      }
+      if (scope === 'document' && raw.op === 'figure' && 'nodes' in raw) placeNodes(raw.nodes)
+      addBlock(document, page, frame, raw, file)
     }
     target = { section: page.id, step: page.stepOrder.at(-1) }
   }
@@ -481,5 +502,5 @@ export function streamDocumentPages(source: PresmiumDocument, sectionIds: readon
     followFirstPageTitle(source, document)
   }
   validateStream(document)
-  return { document, sectionIds: [...pages], edited: [...edited], target }
+  return { document, files, sectionIds: [...pages], edited: [...edited], target }
 }

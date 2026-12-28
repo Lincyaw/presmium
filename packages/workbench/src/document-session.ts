@@ -1,5 +1,5 @@
 import { documentCommentTargets, hasRole, isRecord, randomUUID, stepVisuals, validateDocument } from '@lincyaw/kernel'
-import type { CanonicalSource, ClientBodyDraftReference, DocumentAnswer, DocumentChangeAnswer, DocumentImageImportAnswer, DocumentIssue, Member, PresmiumDocument, DocumentDefaults, SettingOrigins } from '@lincyaw/kernel'
+import type { CanonicalSource, ClientBodyDraftReference, DocumentAnswer, DocumentChangeAnswer, DocumentImageImportAnswer, DocumentIssue, Member, PresmiumDocument, DocumentDefaults, SettingOrigins, SourceTransactionChange } from '@lincyaw/kernel'
 import { WorkspaceServerError } from './workspace-client.ts'
 import type { WorkspaceClient } from './workspace-client.ts'
 import { waitForDraft } from './document-draft-store.ts'
@@ -510,13 +510,27 @@ export class DocumentSession {
     this.#schedule(slot)
   }
 
+  /** Keep references to new files out of the draft and its backup until the whole transaction succeeds. */
+  async saveStreamFiles(identity: string, directory: string, version: string, content: PresmiumDocument, fileChanges: SourceTransactionChange[], signal: AbortSignal) {
+    const id = randomUUID()
+    return this.commitExternal({ identity, version, stream: true },
+      () => this.#client.changeDocument(directory, { id, baseDocumentVersion: version, replacement: content, fileChanges }, signal),
+      (before, answer, current) => {
+        if (serialize(answer.content) !== serialize(content)) return
+        return rebaseDocument(before, current, answer.content)
+      }, signal).catch(error => {
+        if (error instanceof WorkspaceServerError && error.status === 409 && error.answer.exists) throw new Error('stream-file-exists')
+        throw error
+      })
+  }
+
   /** Reconcile an external source transaction without replacing later native input. */
-  async commitExternal<T extends DocumentChangeAnswer>(expected: { identity: string, version: string }, submit: (before: PresmiumDocument, signal?: AbortSignal) => Promise<T>, reconcile: (before: PresmiumDocument, answer: DocumentAnswer, current: PresmiumDocument) => PresmiumDocument | undefined, signal?: AbortSignal): Promise<T> {
+  async commitExternal<T extends DocumentChangeAnswer>(expected: { identity: string, version: string, stream?: true }, submit: (before: PresmiumDocument, signal?: AbortSignal) => Promise<T>, reconcile: (before: PresmiumDocument, answer: DocumentAnswer, current: PresmiumDocument) => PresmiumDocument | undefined, signal?: AbortSignal): Promise<T> {
     signal?.throwIfAborted()
     const slot = this.#active === undefined ? undefined : this.#slots.get(this.#active)
     if (slot && this.#readOnly(slot)) throw new WorkspaceServerError(403, { error: 'permission-denied' })
     if (!slot?.state.content || this.#disposed || slot.state.identity !== expected.identity || slot.state.version !== expected.version
-      || slot.state.loading || slot.state.dirty || slot.state.saving || slot.state.composing || slot.state.restored || slot.state.recovering || slot.state.error || slot.flight || slot.assetFlight) throw new Error('document-identity-changed')
+      || slot.state.loading || slot.state.dirty && !(expected.stream && this.streamingPages) || slot.state.saving || slot.state.composing || slot.state.restored || slot.state.recovering || slot.state.error || slot.flight || slot.assetFlight) throw new Error('document-identity-changed')
     const before = structuredClone(slot.state.content), input = slot.input, read = ++slot.read, directory = slot.state.directory, baseHash = slot.baseHash, fingerprint = slot.state.fingerprint, { identity, version } = expected
     const owns = () => !this.#disposed && this.#slots.get(directory) === slot && slot.state.identity === identity && slot.read === read && slot.state.version === version
     let refreshClean = false
