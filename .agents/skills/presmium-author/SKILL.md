@@ -74,8 +74,8 @@ Keep sources and editorial notes off the slide. Verify facts against the paper a
 
 Connect with `presmium mcp <absolute-workspace-or-document-path>`. The native client, CLI and Studio expose four tools. In the reference guides, **verb type/action** means call `verb` with `ref: {type}`, `action`, and the action's fields in `input`.
 
-1. Use `find({})` to list documents. Use `read({})` for the active editor page and step. With several documents, take the directory from the document ref.
-2. Find pages with `find({ref:{type:"page"},query:"Light"})`. Use the returned ref for `read({ref})` or `edit({ref,action:"title",input:{title:"Optics"}})`. Keeping the returned source pins the edit to what you read.
+1. Use `find({})` to list documents or `find({query:"Optics",input:{titleOnly:true}})` to search titles. Omit `titleOnly` to include folders and indexed content. Check the directory when titles repeat. Use `read({})` for the active editor page and step.
+2. Copy `ref.document` from the intended hit into a page search such as `find({ref:{type:"page",document:"courses/optics"},query:"Light"})`. Use the returned page ref for `read({ref})` or `edit({ref,action:"title",input:{title:"Optics"}})`. Keeping the returned source pins the edit to what you read.
 3. For several related changes use **edit document/change** with `input.operations`. For a reviewed operation, preview it and apply its returned plan after reviewing the affected content. After a conflict or lost response, read the saved state before another edit.
 4. For outputs use **run build/start** with `input.to`, then pass a returned job ref to `read` for progress. To screenshot the first slide at step 0, call `run({ref:{type:"capture"},action:"slides",input:{section:"1",steps:[0]}})`. Use `reading` for a reading page or `overview` for a contact sheet.
 5. Discover other objects with `find({describe:true,query:"voice"})`. Add `ref:{type}` to see its actions, and `verb` and `action` to inspect inputs. Each action enforces its own approval. Generated audio and its adoption are separate steps.

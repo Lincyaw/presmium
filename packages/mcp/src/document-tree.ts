@@ -1,6 +1,7 @@
 import { DOCUMENT_PAGE_DUPLICATION_SCHEMA } from '@lincyaw/kernel'
 import type { DocumentSplit, DocumentTreeService, TreeOperation } from '@lincyaw/kernel'
 import type { Call, ToolSpec } from './mcp.ts'
+import { searchDocuments } from './document-lookup.ts'
 
 const service = (call: Call): DocumentTreeService => { if (!call.host.documentTree) throw Object.assign(new Error('tree-host-unavailable'), { status: 503 }); return call.host.documentTree }
 const id = (description: string) => ({ type: 'string', minLength: 1, maxLength: 200, description })
@@ -26,12 +27,13 @@ const REFERENCES = 'To cite a document, page or block inline, put a reference no
 /** The document tree's tools: reads, and the tree operations, which map one to one to the workspace's (`tree/operation`). */
 export const DOCUMENT_TREE_TOOLS: ToolSpec[] = [
   { name: 'get_tree', workspace: 'candidate', kind: 'read', structured: true,
-    description: 'The workspace\'s document tree: roots and every node (id, title, folder path, parent, rank, depth, children in display order, issues), and the trash (trashed documents with what was trashed along). Documents are addressed by ID in the tree tools; list_documents gives folders.',
+    description: 'The workspace\'s document tree: roots and every node (id, title, folder path, parent, rank, depth, children in display order, issues), and the trash (trashed documents with what was trashed along). Documents are addressed by ID in the tree tools. Use find({}) for folders.',
     run: async call => service(call).tree() },
   { name: 'search_documents', workspace: 'candidate', kind: 'read', structured: true,
-    description: `Find documents by title (first), then by page title and block text; each hit has its ancestors' titles and, for text, the matching sentence and its page and block. Use it to find the IDs a reference or synced block needs. ${REFERENCES}`,
-    properties: { query: { type: 'string', minLength: 1, maxLength: 200 }, limit: { type: 'integer', minimum: 1, maximum: 100, description: 'At most this many hits (20).' } }, required: ['query'],
-    run: async call => ({ hits: service(call).search(str(call.args.query), typeof call.args.limit === 'number' ? call.args.limit : 20) }) },
+    description: `Find documents by title or directory, then by page title and block text where indexed. Use titleOnly for document titles alone. Copy the returned ref. ${REFERENCES}`,
+    properties: { query: { type: 'string', minLength: 1, maxLength: 200 }, titleOnly: { type: 'boolean', description: 'Only match document titles.' },
+      limit: { type: 'integer', minimum: 1, maximum: 100, description: 'At most this many hits (20).' } }, required: ['query'],
+    run: call => searchDocuments(call.host, str(call.args.query).trim(), Number(call.args.limit ?? 20), call.args.titleOnly === true) },
   { name: 'get_backlinks', workspace: 'candidate', kind: 'read', structured: true,
     description: 'A document\'s references in both directions: incoming (who cites it inline or shows its blocks as synced blocks, with the sentence around each reference) and outgoing (what it cites, with current titles and missing or trashed targets).',
     properties: { document: id('The document ID.') }, required: ['document'],

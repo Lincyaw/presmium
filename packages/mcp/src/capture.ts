@@ -29,8 +29,8 @@ export const CAPTURE_TOOLS: ToolSpec[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        document: { type: 'string', description: 'The document directory (list_documents); omit it when the host serves one document.' },
-        section: { type: 'string', description: 'The page: its section id (list_sections) or its number from 1.' },
+        document: { type: 'string', description: 'Copy ref.document from find({}). Omit it when the host serves one document.' },
+        section: { type: 'string', description: 'The page ID from find({ref:{type:"page"}}) or its 1-based number.' },
         steps: { ...integers(CAPTURE_MAX_FRAMES), description: 'Steps of the page, from 0; every step when omitted.' },
         at: { type: 'array', items: { type: 'number', minimum: 0 }, minItems: 1, maxItems: CAPTURE_MAX_FRAMES, description: 'Milliseconds into each step\'s animation; the rest frame when omitted. Cannot be combined with arrive:backward: capture direct moments and backward rest frames in separate calls.' },
         appearance: { enum: ['light', 'dark'], description: 'The colour scheme (default light).' },
@@ -67,8 +67,8 @@ export const CAPTURE_TOOLS: ToolSpec[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        document: { type: 'string', description: 'The document directory (list_documents); omit it when the host serves one document.' },
-        section: { type: 'string', description: 'The page: its section id (list_sections) or its number from 1.' },
+        document: { type: 'string', description: 'Copy ref.document from find({}). Omit it when the host serves one document.' },
+        section: { type: 'string', description: 'The page ID from find({ref:{type:"page"}}) or its 1-based number.' },
         width: { type: 'integer', minimum: 320, maximum: 2560, description: 'The window width in CSS pixels (default 1280; 390 for a phone).' },
         appearance: { enum: ['light', 'dark'], description: 'The colour scheme (default light).' },
         scale: { enum: [1, 2], description: 'Device pixels per CSS pixel (default 1).' },
@@ -92,7 +92,7 @@ export const CAPTURE_TOOLS: ToolSpec[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        document: { type: 'string', description: 'The document directory (list_documents); omit it when the host serves one document.' },
+        document: { type: 'string', description: 'Copy ref.document from find({}). Omit it when the host serves one document.' },
         steps: { enum: ['last', 'all'], description: 'last (default): each page\'s last step; all: every step of every page.' },
         appearance: { enum: ['light', 'dark'], description: 'The colour scheme (default light).' },
         columns: { type: 'integer', minimum: 1, maximum: 8, description: 'Thumbnails a row on a sheet (default 4).' },

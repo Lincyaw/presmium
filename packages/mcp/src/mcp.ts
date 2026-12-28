@@ -1,4 +1,5 @@
 import { PROJECT_TOOLS } from './projects.ts'
+import { LookupError, lookupDocument } from './document-lookup.ts'
 import { SPLIT_TOOLS, DOCUMENT_TREE_TOOLS } from './document-tree.ts'
 import { createRequire } from 'node:module'
 import { createMcpHandler, fromJsonSchema, McpServer, ResourceTemplate, UriTemplate } from '@modelcontextprotocol/server'
@@ -71,10 +72,10 @@ export interface ToolSpec {
 }
 
 
-const DOCUMENT = { document: { type: 'string', description: 'The document directory (list_documents); omit it when the host serves one document.' } }
-const SECTION = { section: { type: 'string', description: 'The section id (list_sections), or its 1-based number.' } }
+const DOCUMENT = { document: { type: 'string', description: 'Copy ref.document from find({}). Omit it when the host serves one document.' } }
+const SECTION = { section: { type: 'string', description: 'The page ID from find({ref:{type:"presentation"}}) or its 1-based number.' } }
 const STEP = { step: { type: 'integer', minimum: 0, description: 'The step, from 0 (the section\'s initial state).' } }
-const BLOCK = { block: { type: 'string', description: 'The block id (get_section).' } }
+const BLOCK = { block: { type: 'string', description: 'The block ID from read({ref:{type:"presentation",id:pageId}}).' } }
 
 function canOperate(caller: McpCaller): boolean {
   return hasRole(caller.member, 'editor')
@@ -267,7 +268,7 @@ const TOOLS: ToolSpec[] = [
     description: 'Where the presentation is: the section and step the presenting windows last reported (yours first), or null when no window shows the deck.',
     properties: { ...DOCUMENT },
     kind: 'read',
-    run: async call => position(call, str(call.args.document)),
+    run: async call => position(call, call.args.document === undefined ? call.caller.document : await call.document()),
   },
   {
     name: 'get_classroom',
@@ -286,9 +287,9 @@ const TOOLS: ToolSpec[] = [
   {
     name: 'get_focus',
     description: 'What the author points at in the workbench (a selection of the source, blocks picked in a preview): each focus with its source range, the excerpt read from the file, its section, block and step; null when nothing is pointed at.',
-    properties: { document: { type: 'string', description: 'The document directory (list_documents); omit it for the latest focus of any document.' } },
+    properties: { document: { type: 'string', description: 'Copy ref.document from find({}). Omit it for the latest focus of any document.' } },
     kind: 'read',
-    run: async call => focus(call, str(call.args.document) === undefined ? call.caller.document : await call.document()),
+    run: async call => focus(call, call.args.document === undefined ? call.caller.document : await call.document()),
   },
   {
     name: 'navigate',
@@ -476,7 +477,7 @@ function hostSupports(host: McpHost, name: string): boolean {
   if (SPEECH_SETTINGS_TOOLS.some(tool => tool.name === name)) return Boolean(host.speechSettings)
   if (name !== 'get_authoring_capabilities' && [...AUTHORING_TOOLS, ...AUTHORING_ACTION_TOOLS, ...EDITING_TOOLS].some(tool => tool.name === name)) return Boolean(host.authoring)
   if (PROJECT_TOOLS.some(tool => tool.name === name)) return Boolean(host.projectAuthoring)
-  if (DOCUMENT_TREE_TOOLS.some(tool => tool.name === name)) return Boolean(host.documentTree)
+  if (DOCUMENT_TREE_TOOLS.some(tool => tool.name === name)) return name === 'search_documents' || Boolean(host.documentTree)
   switch (name) {
     case 'cancel_authoring_client_request': return Boolean(host.authoringClients?.cancel)
     case 'clone_voice': return Boolean(host.voiceAuthoring?.prepareClone)
@@ -540,7 +541,7 @@ async function toolResult(run: () => Promise<unknown>, structured = false, lang?
     if (result instanceof ToolContent) return { content: result.content, structuredContent: result.structured }
     return { content: [{ type: 'text', text: toText(result) }], ...structured && isRecord(result) ? { structuredContent: result } : {} }
   } catch (error) {
-    if (structured) {
+    if (structured || error instanceof LookupError) {
       const status = isRecord(error) && typeof error.status === 'number' ? error.status : 500
       let detail = isRecord(error) && isRecord(error.detail) ? error.detail : undefined
       const code = errorMessage(error), explain = MCP_ERROR_TEXT[deckLocale(await lang?.().catch(() => undefined) ?? '')][code]
@@ -594,7 +595,7 @@ async function offer(host: McpHost, caller: McpCaller): Promise<Offered> {
   return { builtIn, plugins, documents }
 }
 
-const GUIDE = 'Use find, read, edit and run. find({}) lists documents; find({describe:true}) lists available object types. Pass ref:{type} and describe:true to see actions. Add verb, action and schema:true for their input. Copy refs from results. read({}) reads the active editor. edit({ref:{type:"page",id:1},action:"title",input:{title:"Introduction"}}) saves a title. For production work, run returns results or job refs. Read a job ref for progress. Paid generation and adoption are separate actions. After a conflict or unknown write outcome, inspect current state before another change.'
+const GUIDE = 'Use find, read, edit and run. find({}) lists documents. find({query:"Light",input:{titleOnly:true}}) searches document titles. Copy ref.document from the result for page lookups and edits. find({describe:true}) lists available object types. Pass ref:{type} and describe:true to see actions. Add verb, action and schema:true for their input. Copy refs from results. read({}) reads the active editor. edit({ref:{type:"page",id:1},action:"title",input:{title:"Introduction"}}) saves a title. For production work, run returns results or job refs. Read a job ref for progress. Paid generation and adoption are separate actions. After a conflict or unknown write outcome, inspect current state before another change.'
 
 const RESOURCE = { mimeType: 'application/json' }
 
@@ -645,12 +646,15 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
 
   // The host's own reads (the context it gives a turn) are not the AI working, so they are not shown as its activity.
   const observed = (request: { _meta?: Record<string, unknown> }) => request._meta?.[TOOL_UNOBSERVED_META] !== true
-  const execute = async (tool: ToolSpec | AgentTool, args: Args, signal: AbortSignal, shown = true, writePaths?: string[]): Promise<CallToolResult> => {
+  const execute = async (verb: string, tool: ToolSpec | AgentTool, args: Args, signal: AbortSignal, shown: boolean, writePaths?: string[]): Promise<CallToolResult> => {
     const activity = shown ? host.agentActivity : undefined
     const spec = builtIn.find(known => known === tool)
     const contextual = ['get_context', 'edit_narration', 'rename_page', 'editor_action', 'stream_pages'].includes(tool.name)
-    const own = call(args, signal, spec ? directAuthoring(spec, args) : false, contextual, writePaths)
-    const lang = spec && SKILL_TOOLS.includes(spec) ? undefined : async () => { const dir = await own.document(); return (await host.documents()).find(doc => doc.dir === dir)?.lang }
+    const own = call(args, signal, { authoring: spec && directAuthoring(spec, args), contextual, writePaths, allowName: verb === 'find' || verb === 'read' })
+    const lang = spec && SKILL_TOOLS.includes(spec) ? undefined : async () => {
+      const dir = await own.document().catch(() => caller.document)
+      return dir === undefined ? documents.find(doc => doc.lang)?.lang : (await host.documents()).find(doc => doc.dir === dir)?.lang
+    }
     return toolResult(() => operation(async () => {
       const document = activity ? await own.document().catch(() => undefined) : undefined
       const source = activity && document !== undefined && tool.name !== 'read_editor_document' && activityNeedsDocument(args) ? await host.authoring?.read(document, caller.member).catch(() => undefined) : undefined
@@ -659,8 +663,8 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
         const result = await (spec ? spec.run(own) : pluginTool(own, tool as AgentTool))
         finish?.(signal.aborted ? 'cancelled' : 'done')
         if (!spec || result instanceof ToolContent) return result
-        const dir = typeof args.document === 'string' ? args.document : caller.document ?? (documents.length === 1 ? documents[0]!.dir : undefined)
-        return objectResult(tool.name, args, result, isRecord(result) && typeof result.document === 'string' ? result.document : dir, documents, caller.document)
+        const dir = own.directory ?? (typeof args.document === 'string' ? args.document : caller.document)
+        return objectResult(tool.name, args, result, isRecord(result) && typeof result.document === 'string' ? result.document : dir, caller.document)
       } catch (error) { finish?.(signal.aborted ? 'cancelled' : 'failed'); throw error }
     }), spec?.structured ?? false, lang, spec ? undefined : (tool as AgentTool).errors)
   }
@@ -689,20 +693,24 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
         if (target.discovery) return toolResult(async () => describeObjects(catalog, target.arguments, kind => host.approvalStatus?.({
           kind, from: 'presmium.mcp', member: caller.member.id, scope: kind === 'write' ? 'workspace' : 'content', title: '',
         })), true)
-        return execute(all.find(tool => tool.name === target.tool.name)!, target.arguments, context.mcpReq.signal, observed(context.mcpReq), target.writePaths)
+        return execute(tool.name, all.find(tool => tool.name === target.tool.name)!, target.arguments, context.mcpReq.signal, observed(context.mcpReq), target.writePaths)
       } catch (error) { return toolResult(async () => { throw error }, true) }
     })
   }
 
-  const call = (args: Args, signal: AbortSignal, authoring = false, contextual = false, writePaths?: string[]): Call => {
+  const call = (args: Args, signal: AbortSignal, options: { authoring?: boolean, contextual?: boolean, writePaths?: string[], allowName?: boolean } = {}) => {
+    const { authoring, contextual, writePaths, allowName } = options
+    let directory: string | undefined
     let document: Promise<string> | undefined
     let compiled: Promise<{ doc: IRDocument, diagnostics: Finding[] }> | undefined
-    const self: Call = {
+    const self: Call & { readonly directory?: string } = {
       host,
       caller,
       args,
       signal,
-      document: () => document ??= resolveDocument(host, args.document === '' ? '' : str(args.document), caller.document, contextual ? caller.member : undefined),
+      get directory() { return directory },
+      document: () => document ??= resolveDocument(host, typeof args.document === 'string' ? args.document : undefined, caller.document, contextual ? caller.member : undefined, allowName)
+        .then(dir => directory = dir),
       compiled: () => compiled ??= self.document().then(dir => host.compile(dir)),
       async approve(kind, title, options = {}) {
         if (caller.confirmed) return
@@ -808,18 +816,14 @@ async function pluginTool(call: Call, tool: AgentTool): Promise<unknown> {
   return found.run(input, { document, member: call.caller.member, service: own.service, signal: call.signal })
 }
 
-async function resolveDocument(host: McpHost, named: string | undefined, bound?: string, editorMember?: Member): Promise<string> {
+async function resolveDocument(host: McpHost, named: string | undefined, bound?: string, editorMember?: Member, allowName = false): Promise<string> {
   if (bound !== undefined) {
-    if (named !== undefined && named !== bound) throw Object.assign(new Error('document-out-of-scope'), { status: 403, detail: { bound, requested: named } })
+    if (named !== undefined && named !== bound) throw new LookupError('document-out-of-scope', 403, { bound, requested: named, next: { tool: 'find' } })
     return bound
   }
   const documents = await host.documents()
-  if (named !== undefined) {
-    if (!documents.some(d => d.dir === named)) throw Object.assign(new Error(`no document ${JSON.stringify(named)}; list_documents names them`), { status: 404 })
-    return named
-  }
-  if (documents.length === 1) return documents[0]!.dir
-  if (editorMember && host.authoringClients) {
+  if (named === undefined && documents.length === 1) return documents[0]!.dir
+  if (named === undefined && documents.length > 1 && editorMember && host.authoringClients) {
     const observed = await Promise.allSettled(documents.map(async document => {
       let after: string | undefined
       for (let page = 0; page < AUTHORING_CLIENT_MAX_CLIENTS; page++) {
@@ -834,7 +838,7 @@ async function resolveDocument(host: McpHost, named: string | undefined, bound?:
     if (current.length === 1) return current[0]!
     throw Object.assign(new Error('editor-context-unavailable'), { status: 409 })
   }
-  throw Object.assign(new Error(documents.length === 0 ? 'no document yet (the deck may still be compiling)' : 'several documents: name one with `document` (list_documents), or a resource\'s with ?document=<dir>'), { status: documents.length === 0 ? 409 : 400 })
+  return lookupDocument(documents, named, allowName)
 }
 
 export interface PresmiumMcp {

@@ -1,11 +1,10 @@
 import { DOCUMENT_READ_MAX_RESPONSE_CHARS, fitDocumentFragment, isRecord } from '@lincyaw/kernel'
-import type { DocumentSummary } from '@lincyaw/kernel'
 import { collections } from './object-routes.ts'
 
 type Args = Record<string, unknown>
 
 /** Refs carry addressing data only. The next call validates its target, version and permissions again. */
-export function objectResult(operation: string, args: Args, result: unknown, document: string | undefined, documents: DocumentSummary[], bound?: string): unknown {
+export function objectResult(operation: string, args: Args, result: unknown, document: string | undefined, bound?: string): unknown {
   if (!isRecord(result)) return result
   const ref = (type: string, id?: unknown, extra: Args = {}) => ({
     type, ...document !== undefined ? { document } : {}, ...id !== undefined ? { id } : {}, ...extra,
@@ -38,8 +37,8 @@ export function objectResult(operation: string, args: Args, result: unknown, doc
       : { ...row, ref: { type: 'document', document: row.document } })
     case 'get_tree': return isRecord(result.nodes) ? { ...result, nodes: Object.fromEntries(Object.entries(result.nodes).map(([id, node]) => [id, isRecord(node) ? { ...node, ref: { type: 'tree', id } } : node])) } : result
     case 'search_documents': return rows('hits', row => {
-      const dir = documents.find(doc => doc.id === row.id)?.dir
-      return { ...row, ref: dir === undefined || bound !== undefined && dir !== bound ? { type: 'tree', id: row.id } : { type: row.block ? 'block' : row.section ? 'page' : 'document', document: dir, ...row.block || row.section ? { id: row.block ?? row.section } : {} } }
+      if (bound !== undefined && row.document !== bound) return { ...row, scope: 'select-first', ...row.id ? { ref: { type: 'tree', id: row.id } } : {} }
+      return { ...row, ref: ref(row.block ? 'block' : row.section ? 'page' : 'document', row.block ?? row.section, { document: row.document }) }
     })
     case 'read_document_part': {
       if (result.complete || typeof result.text !== 'string' || !isRecord(result.target)) return result

@@ -2,6 +2,7 @@ import { dirname, relative } from 'node:path'
 import { blockState, blockText, blockVisible, chapters, irBlocks, narrationAt, tokenize } from '@lincyaw/kernel'
 import type { CodeNode, Finding, IRBlock, IRDocument, IRSection, RecordedRun, RunOutput, RunResult, SourcePos } from '@lincyaw/kernel'
 import MiniSearch from 'minisearch'
+import { LookupError } from './document-lookup.ts'
 
 /** The source position with its file relative to the deck directory. */
 export function relativeToDeck(doc: IRDocument, pos: SourcePos): SourcePos {
@@ -10,13 +11,13 @@ export function relativeToDeck(doc: IRDocument, pos: SourcePos): SourcePos {
 
 export function findSection(doc: IRDocument, ref: string | number): IRSection {
   const section = doc.sections.find(s => s.id === String(ref)) ?? doc.sections.find(s => String(s.index) === String(ref))
-  if (!section) throw new Error(`no section ${JSON.stringify(ref)}; list_sections names them`)
+  if (!section) throw new LookupError('presentation-page-not-found', 404, { requested: ref })
   return section
 }
 
 export function findBlock(section: IRSection, id: string): IRBlock {
   const block = [...irBlocks(section.blocks)].find(b => b.id === id)
-  if (!block) throw new Error(`no block ${JSON.stringify(id)} in section ${section.id}; get_section lists them`)
+  if (!block) throw new LookupError('presentation-block-not-found', 404, { requested: id, section: section.id })
   return block
 }
 

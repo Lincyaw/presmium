@@ -1,9 +1,11 @@
 import { AUTHORING_API_VERSION, DOCUMENT_OUTLINE_QUERY_SCHEMA, DOCUMENT_PART_QUERY_SCHEMA, DOCUMENT_READ_MAX_REQUEST_CHARS, DOCUMENT_READ_MAX_RESPONSE_CHARS, DOCUMENT_PAGE_CHANGE_SCHEMA, DOCUMENT_PAGE_CHANGE_APPLY_SCHEMA, DOCUMENT_PAGE_DUPLICATION_APPLY_SCHEMA, DOCUMENT_PAGE_DUPLICATION_SCHEMA, DOCUMENT_SCHEMA_VERSION } from '@lincyaw/kernel'
-import { deckLocale } from '@lincyaw/kernel'
+import { deckLocale, errorMessage } from '@lincyaw/kernel'
 import { DOCUMENT_CHANGE_JSON_SCHEMA } from '@lincyaw/kernel/node'
 import type { DocumentAuthoring, DocumentChange, DocumentOutlineQuery, DocumentPartQuery, DocumentPageChangePlan, DocumentPageChangeReference, DocumentPageChangeRequest, DocumentPageDuplicationPlan, DocumentPageDuplicationReference, DocumentPageDuplicationRequest } from '@lincyaw/kernel'
 import type { Call, ToolSpec } from './mcp.ts'
 import { documentChangeSummary, MCP_MESSAGES } from './messages.ts'
+import { LookupError } from './document-lookup.ts'
+import { collections } from './object-routes.ts'
 
 function service(call: Call): DocumentAuthoring {
   if (!call.host.authoring) throw Object.assign(new Error('authoring-host-unavailable'), { status: 503 })
@@ -96,7 +98,7 @@ export const AUTHORING_TOOLS: ToolSpec[] = [
       const source = { documentId: saved.content.id, version: saved.version, fingerprint: saved.fingerprint }
       const expected = call.args.source as typeof source | undefined
       if (expected ? expected.documentId !== source.documentId || expected.version !== source.version || expected.fingerprint !== source.fingerprint : call.args.offset) throw Object.assign(new Error('document-version-changed'), { status: 409 })
-      const query = String(call.args.query).toLowerCase()
+      const query = String(call.args.query).trim().toLowerCase()
       const ids = saved.content.sectionOrder.filter(id => saved.content.sections[id]!.title.toLowerCase().includes(query))
       const offset = Number(call.args.offset ?? 0)
       const entries = ids.slice(offset, offset + 10).map(id => ({ id, title: saved.content.sections[id]!.title.slice(0, 160) }))
@@ -124,7 +126,15 @@ export const AUTHORING_TOOLS: ToolSpec[] = [
         query.source = { documentId: saved.content.id, version: saved.version, fingerprint: saved.fingerprint }
         if (JSON.stringify({ document, ...query }).length > DOCUMENT_READ_MAX_REQUEST_CHARS) throw Object.assign(new Error('document-read-request-too-large'), { status: 413 })
       }
-      return own.readPart(document, query as unknown as DocumentPartQuery, call.caller.member)
+      const part = query as unknown as DocumentPartQuery
+      try {
+        return await own.readPart(document, part, call.caller.member)
+      } catch (error) {
+        const { target } = part
+        if (errorMessage(error) !== 'document-entity-not-found' || !('id' in target)) throw error
+        const type = Object.keys(collections).find(key => collections[key] === target.collection)
+        throw new LookupError('document-entity-not-found', 404, { requested: target.id, next: { tool: 'find', ref: { type, document } } })
+      }
     },
   },
   {

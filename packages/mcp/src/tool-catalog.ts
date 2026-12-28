@@ -19,8 +19,8 @@ const input = { type: 'object', description: 'Fields for this action. Use find w
 const properties = { ref: reference, action: string, input }
 const schema = (fields: Args) => ({ type: 'object', additionalProperties: false, properties: fields })
 const descriptions: Record<Verb, string> = {
-  find: 'Find documents by default, or list objects of ref.type. Use query to search documents. describe:true lists object types or the actions on one type; add verb and action for its input. For document/change and document/stream use variant for one operation or schema:true for full JSON Schema. For document/stream, variant "component" lists paper templates. Use the returned presmium.paper.* ID as variant for an example and states. Reuse returned refs.',
-  read: 'Read one object by ref. For a document use {type:"document",document:"folder"}. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. For a long block or field, call read with the returned next object to keep the same source.',
+  find: 'Use query to search document titles, folders and indexed content. Add input:{titleOnly:true} for document titles alone. Omit query to list documents, or pass ref.type to find other objects. describe:true lists object types or the actions on one type. Add verb and action for its input. For document/change and document/stream use variant for one operation or schema:true for full JSON Schema. For document/stream, variant "component" lists paper templates. Use the returned presmium.paper.* ID as variant for an example and states. Reuse returned refs.',
+  read: 'Read one object by ref. Use the directory from find in ref.document. A unique full title or folder name also works for unbound document and page reads. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. For a long block or field, call read with the returned next object to keep the same source.',
   edit: 'Save a change to ref. Batch upsertDefinition, addAsset, insertBlock and optional fileChanges with document/change. For page/apply use next.ref and empty input unless deletion requires confirmDeletion. Check find with describe:true for approval status.',
   run: 'Use document/stream in the open document. Begin with page at offset 0. Add component blocks by definitionId, animate with step, correct with component.update. Keep streamId and use nextOffset. The last batch (done:true) saves the turn and can create SVG (figure.svg) or React (component.tsx) files with one write approval. Continue using nextOffset to revise. Use build/start for builds. Read the returned job ref for progress or use action cancel.',
 }
@@ -154,12 +154,14 @@ export async function resolveCatalogCall(tools: readonly ListedTool[], name: str
   if (wrapper.verb || wrapper.variant || wrapper.schema) throw failure('object-description-required')
   const current = verb === 'read' && tools.some(tool => tool.name === 'get_context')
   const ref = isRecord(wrapper.ref) ? wrapper.ref : { type: current ? 'current' : verb === 'read' ? 'presentation' : 'document' }
-  const action = wrapper.action ?? defaultAction(verb, ref, wrapper.query)
+  const input = isRecord(wrapper.input) ? wrapper.input : {}
+  const query = wrapper.query ?? input.query
+  if (verb === 'find' && typeof query === 'string' && !query.trim()) throw failure('search-query-empty')
+  const action = wrapper.action ?? defaultAction(verb, ref, query)
   const matches = objectRoutes(tools).filter(item => item.type === ref.type && item.verb === verb && item.action === action)
   const route = matches[0]
   if (matches.length !== 1 || !route) throw failure('object-action-unavailable', 404)
   const tool = tools.find(tool => tool.name === route.operation)!
-  const input = isRecord(wrapper.input) ? wrapper.input : {}
   if (wrapper.query !== undefined && 'query' in input) throw failure('object-reference-conflict')
   const native = bind(route, ref, { ...input, ...wrapper.query !== undefined ? { query: wrapper.query } : {} })
   const validated = await validateArguments(tool.inputSchema, native)

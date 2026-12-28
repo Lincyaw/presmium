@@ -32,7 +32,7 @@ From a workspace with a running service, use the same four tools as a connected 
 
 | Tool | Typical call |
 | --- | --- |
-| `find` | List documents with `{}`, search with `query`, or list objects such as pages with `ref.type`. |
+| `find` | List documents with `{}`, search with `query`, restrict the search to document titles with `input.titleOnly`, or list objects such as pages with `ref.type`. |
 | `read` | Read a returned `ref`. An empty call reads the active editor context in Studio. |
 | `edit` | Change the referenced object. Pages, steps and documents share the `title` action. Use `document/change` to save several content edits together. |
 | `run` | Start work, capture a view or control a session. A workspace build returns a job reference for reading progress or requesting cancellation. |
@@ -40,13 +40,18 @@ From a workspace with a running service, use the same four tools as a connected 
 ```sh
 presmium mcp tools
 presmium mcp call find
+presmium mcp call find '{"query":"SRE Benchmark","input":{"titleOnly":true}}'
 presmium mcp call find '{"ref":{"type":"page"},"query":"Light"}'
 presmium mcp call edit '{"ref":{"type":"page","id":1},"action":"title","input":{"title":"Light"}}'
 presmium mcp call run '{"ref":{"type":"capture"},"action":"slides","input":{"section":"intro"}}' --out shots
 presmium mcp call run '{"ref":{"type":"build"},"input":{"to":["web"]}}'
 ```
 
-Copy a page's complete `ref` from a search result into `read` or `edit` to keep the document, stable ID and saved source together. A stale source produces a conflict. For results with `nextOffset`, repeat the query with that offset and the returned source, snapshot or file version as specified by the action. A build with multiple targets returns one ref per job.
+Document search matches titles and folders before indexed page titles and block text. Full names rank ahead of partial names. Case, spacing, hyphens and underscores are interchangeable in names, so `sre-benchmark` finds “SRE Benchmark”. Add `input.limit` to adjust the number of hits (default 20, maximum 100). Hosts without a content index can still search document names.
+
+Copy `ref.document` from a hit to look up pages in that document. For example, if the result gives `papers/demo`, use `find({ref:{type:"page",document:"papers/demo"},query:"Results"})`. For unbound document and page lookups, `find` and `read` also accept a unique full title or folder name. An exact directory wins. A partial or ambiguous name returns an error with up to five candidates and a suggested `find` call. Use the returned directory for edits and runs. In a bound session, select the document first.
+
+Copy a page's complete `ref` from a page search into `read` or `edit` to keep the document, stable ID and saved source together. A stale source produces a conflict. For results with `nextOffset`, repeat the query with that offset and the returned source, snapshot or file version as specified by the action. A build with multiple targets returns one ref per job.
 
 Use `find({"describe":true,"query":"voice"})` to discover related types. With a type, discovery lists its actions. For example, `find({"describe":true,"ref":{"type":"page"},"verb":"edit","action":"title"})` shows its input fields. Add `schema:true` for JSON Schema or `variant` for one branch of a discriminated input. The catalog reflects the host and credential. Plugins can declare an object type and action under `plugin:<type>`; other plugin actions are discoverable on `plugin`.
 
