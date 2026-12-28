@@ -17,17 +17,16 @@ const opening = [
   { op: 'figure', id: 'flow', title: 'Checkout', nodes: {
     client: { type: 'client', x: 160, y: 216, width: 180, height: 112, label: 'Web app', color: 'accent' },
     service: { type: 'service', x: 480, y: 216, width: 190, height: 96, label: 'Order API' },
-  } },
+  }, edges: { request: { from: 'client', to: 'service' } } },
 ] satisfies PageInstruction[]
 const reveal = [
-  { op: 'step', id: 'submit', title: 'Submit', edges: { flow: { request: { from: 'client', to: 'service' } } } },
   { op: 'step', id: 'accept', title: 'Accepted', changes: { flow: { service: { label: 'Accepted', color: 'ok' },
     order: { type: 'database', x: 780, y: 216, width: 160, height: 140, label: 'Order' } } },
     edges: { flow: { write: { from: 'service', to: 'order' } } } },
 ] satisfies PageInstruction[]
 
 const ARCHITECTURE = 'For software diagrams, distinguish people (person) from applications (client). Use gateway for routing, service for components or workers, queue for a message broker, cache for transient storage, database for persistent records, repository for source or version control, artifact for a file, package or build output. Name each concrete component. Use solid arrows for synchronous calls and dashed arrows for asynchronous events. Keep the same nodes across steps.'
-const RESEARCH_OBJECTS = 'For editable paper mechanisms use figure. Use specification for the rule, agent for the solver, code or patch for an implementation, input or counterexample for a case, assertion for a predicate, test for one check, validator for its runner and verdict for its decision. Only test, validator and verdict accept status: pending, pass, fail or unknown. Use empty-label square tests for a matrix. Use bar with fraction 0..1 on a shared scale for scores and label it with the actual value. Separate observations (evidence) from captions (claim). Set masked:true on either to hide its text, false to reveal it. Reuse IDs with step.changes. Distinguish measured results from hypothetical examples.'
+const RESEARCH_OBJECTS = 'For editable paper mechanisms use figure. Use specification for the rule, agent for the solver, code or patch for an implementation, input for ordinary data, counterexample for a specific value that demonstrates a failure, assertion for a predicate, test for one check, validator for its runner and verdict for its decision. Only test, validator and verdict accept status: pending, pass, fail or unknown. Use empty-label square tests for a matrix. Use bar with fraction 0..1 on a shared scale for scores and label it with the actual value. Separate observations (evidence) from captions (claim). Set masked:true on either to hide its text, false to reveal it. Reuse IDs with step.changes. Distinguish measured results from hypothetical examples.'
 
 /** What every carrier's agent is told of Presmium: what is where, what it answers for, and what tells it what. */
 export const GUIDE = [
@@ -53,8 +52,8 @@ export const GUIDE = [
 
 const DOCUMENT_GUIDE = [
   'You edit the open Presmium document. For questions answer only. In plan mode stay read-only. For self-contained creation outside plan mode your FIRST action is presmium__run. The Studio writing, animation and drawing skills are already summarized below. Apply them directly, even when asked to follow the skills. Skip tool discovery, skill reads, inspection and planning for this case. An untouched starter page is replaced automatically. Never delete it.',
-  'For EVERY animated page use two calls. First send page + figure with only the initial subjects, no later actions, outcomes or connections. Then append the steps to this figure together. Add each new object only at its first appearance using changes. Show each requested change in order. Show the original value before replacing it. Use objects and movement, omit caption boxes that repeat a step title. One stop per event, more than the requested minimum when needed.',
-  `Example for the first page of a longer deck. Localize labels, adapt content and positions.
+  'For EVERY animated page use two calls. Send page + figure as the first requested state, including all connections and actions already present then. Append only later states together. For N requested states send exactly N-1 step operations. Skip any extra setup frame. Add each new object only at its first appearance using changes. Show each requested change in order. Show the original value before replacing it. Use objects and movement, omit caption boxes that repeat a step title. Group simultaneous changes in one stop.',
+  `Two states on the first page of a longer deck. The request is already in flight when the page opens. Localize labels, adapt content and positions.
 1. presmium__run(${JSON.stringify({ operations: opening, done: false })})
 2. presmium__run(${JSON.stringify({ operations: reveal, done: false })})`,
   'Repeat this pair for each remaining animated page using fresh IDs. Each batch renders immediately. After acknowledgement go directly to the next batch without reading. Use done:true exactly once on the final call of the whole request. Never replay an uncertain write. Stop after saved:true and reply briefly.',
