@@ -160,14 +160,13 @@ function VersionContent({ result, directory, revision, mode, entry, remember }: 
 
 export function VersionPreview({ directory, revision, mode, changeMode, file, showFile, remember, onClose, exit, disabled, revisionAction }: {
   remember: Remember, exit: ReactNode, changeMode(mode: string): void, file?: string, showFile(path: string): void
-  directory: string, revision: HistoryRevision, mode: string, onClose(): void,
+  directory: string, revision: HistoryRevision, mode: string, onClose?(): void,
   disabled: boolean, revisionAction?: HistoryRevisionAction
 }) {
   const t = useMessages()
   const workbench = useWorkbench()
   const locale = useWorkbenchState(state => state.locale)
   const failure = useWorkbenchState(state => state.historyFailure)
-  const title = useWorkbenchState(state => state.authoring?.content?.metadata.title)
   const entry = directory ? directory + '/' + DOCUMENT_ENTRY : DOCUMENT_ENTRY
   const path = mode === 'source' ? (file ?? revision.files[0] ?? entry) : entry
   const [read, setRead] = useState<{ result?: DocumentHistoryPreview, error?: string }>()
@@ -195,16 +194,14 @@ export function VersionPreview({ directory, revision, mode, changeMode, file, sh
           id, label: directory ? id.slice(directory.length + 1) : id, checked: path === id,
         }))} onSelect={showFile} />
       </span>}
-      <span className="pmw-version-preview__name"><PmIcon name={mode === 'source' ? 'code' : 'document'} />
-        <span>{mode === 'source' ? path : title}</span>
-      </span>
+      {mode === 'source' && <span className="pmw-version-preview__name" title={path}><PmIcon name="code" /><span>{path}</span></span>}
       <span className="pmw-spacer" />
       <time dateTime={revision.date}>{new Date(revision.date).toLocaleString(locale)}</time>
       {!revision.operation && revision.revertible !== false && <PmButton variant="ghost" small icon={revision.undone ? 'redo' : 'undo'}
         disabled={disabled || !result || result.path === entry && result.before === undefined && !revision.undone}
         onClick={async () => {
           setRefused(false)
-          if (await workbench.revertRevision(revision.revertTarget ?? revision.id)) onClose()
+          if (await workbench.revertRevision(revision.revertTarget ?? revision.id)) onClose?.()
           else setRefused(true)
         }}>{revision.undone ? t.redoChange : t.undoChange}</PmButton>}
       {revisionAction && <PmButton variant="ghost" small icon={revisionAction.icon} disabled={disabled || !result || hostDisabled} loading={revisionAction.pendingRevision === revision.id} onClick={() => revisionAction.onSelect(revision)}>{revisionAction.label}</PmButton>}

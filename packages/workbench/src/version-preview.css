@@ -1,20 +1,26 @@
-/* The history workspace occupies the editor like the figure editor. Only the list and the diff scroll. */
-.pmw-version-preview__panel {
-  position: fixed;
-  inset: 0;
-  z-index: var(--pm-z-dialog);
-  display: grid;
-  grid-template-columns: clamp(calc(var(--pm-navigation-width) - var(--pm-space-8)), 21vw, var(--pm-aside-width)) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  overflow: hidden;
+/* History uses the document's actual space, including when the assistant opens alongside it. */
+.pmw-version-preview {
+  container: pmw-history / inline-size;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
   background: var(--pm-color-bg);
   color: var(--pm-color-ink);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.pmw-version-preview__panel {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) clamp(calc(var(--pm-navigation-width) - var(--pm-space-8)), 24%, var(--pm-aside-width));
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
 }
 .pmw-version-preview__panel .pmw-history-list {
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
   gap: 0;
-  border-inline-end: var(--pm-size-hairline) solid var(--pm-color-line);
+  border-inline-start: var(--pm-size-hairline) solid var(--pm-color-line);
   background: var(--pm-color-chrome);
 }
 .pmw-timeline__title, .pmw-version-preview__bar {
@@ -34,10 +40,6 @@
   z-index: 1;
   padding-inline: var(--pm-space-3);
   font-weight: var(--pm-weight-semibold);
-}
-html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-timeline__title {
-  padding-inline-start: var(--pm-desktop-controls-inset);
-  justify-content: center;
 }
 .pmw-history-list .pmw-timeline { gap: 0; padding: 0; }
 .pmw-timeline__date {
@@ -91,7 +93,7 @@ html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-timeline__
   background: var(--pm-color-bg);
   outline: var(--pm-size-stroke) solid var(--pm-color-accent);
 }
-@media (min-width: 768px) {
+@container pmw-history (width >= 48rem) {
   .pmw-timeline .pmw-version--open { position: relative; }
   .pmw-timeline > li:not(:has(.pmw-timeline__date)) > button::before,
   .pmw-timeline > li:not(:last-child):not(:has(+ li .pmw-timeline__date)) > button::after {
@@ -108,11 +110,10 @@ html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-timeline__
 }
 .pmw-timeline__files { border-inline-start: var(--pm-size-hairline) solid var(--pm-color-accent-line); margin-inline-start: calc(var(--pm-space-3) + var(--pm-size-dot) / 2); }
 .pmw-version-preview__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.pmw-version-preview__bar { padding-inline-end: var(--pm-space-1); gap: var(--pm-space-1); }
+.pmw-version-preview__bar { padding-inline-end: var(--pm-space-1); gap: var(--pm-space-1); overflow-x: auto; }
 .pmw-version-preview__name { display: flex; align-items: center; gap: var(--pm-space-1); min-width: 0; padding-inline-start: var(--pm-space-2); }
 .pmw-version-preview__name, .pmw-version-preview__bar time { color: var(--pm-color-muted); font-size: var(--pm-text-xs); }
 .pmw-version-preview__bar time { flex: none; padding-inline-end: var(--pm-space-2); font-variant-numeric: tabular-nums; }
-.pmw-version-preview__bar { overflow-x: auto; }
 .pmw-version-preview__bar > button { flex: none; }
 .pmw-version-preview__scroll { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; }
 .pmw-version-preview__scroll > :is(.pm-ui-notice, .pm-ui-skeleton, .pm-ui-empty) { margin: var(--pm-space-4); }
@@ -186,16 +187,15 @@ html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-timeline__
 .pmw-version-page { max-width: var(--pm-home-width); padding: var(--pm-space-6) var(--pm-space-8) var(--pm-space-12); margin: 0 auto; font-size: var(--pm-text-reading); line-height: var(--pm-leading-reading); }
 .pmw-version-page > .pmw-version-content { margin-block: var(--pm-space-4); }
 .pmw-version-page h3 { font-size: var(--pm-text-section-title); margin-block-start: var(--pm-space-6); }
-@media (max-width: 767px) {
+@container pmw-history (width < 48rem) {
   .pmw-version-preview__panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .pmw-version-preview__panel .pmw-history-list { max-height: 25dvh; padding: 0; border-inline-end: none; border-bottom: var(--pm-size-hairline) solid var(--pm-color-line); }
+  .pmw-version-preview__panel .pmw-history-list { grid-column: 1; max-height: 25dvh; padding: 0; border-inline-start: none; border-bottom: var(--pm-size-hairline) solid var(--pm-color-line); }
   .pmw-history-list .pmw-timeline { flex: none; flex-direction: row; overflow-x: auto; }
   .pmw-timeline > li { display: flex; align-items: center; flex: none; }
   .pmw-timeline .pmw-version--open { flex-direction: row-reverse; height: var(--pm-pane-header-height); }
   .pmw-timeline__date { flex: none; padding-block: 0; font-weight: var(--pm-weight-medium); white-space: nowrap; }
   .pmw-timeline .pmw-timeline__dot, .pmw-timeline .pmw-timeline__files, .pmw-timeline__subject, .pmw-timeline__title { display: none; }
   .pmw-timeline [aria-current] time { color: var(--pm-color-accent); }
-  html[data-pm-desktop='darwin']:not([data-pm-desktop-fullscreen]) .pmw-version-preview__panel .pmw-history-list { margin-inline-start: var(--pm-desktop-controls-inset); }
   .pmw-timeline__picker { flex: none; }
   .pmw-version-preview__bar time, .pmw-version-preview__name { display: none; }
   .pmw-version-page { padding: var(--pm-space-3); }

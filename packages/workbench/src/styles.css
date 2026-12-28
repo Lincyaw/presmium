@@ -928,7 +928,7 @@
 /* Business regions arrange shared controls; their surfaces and states stay in design. */
 .pmw-document__main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; isolation: isolate; }
 .pmw-document__source { display: flex; flex: 1; min-width: 0; min-height: 0; }
-.pmw-document__source[hidden] { display: none; }
+.pmw-document__source[hidden], .pmw-document__aside[hidden] { display: none; }
 /* The left gutter and editor inset together fit two block tools and a heading toggle. */
 .pmw-source-document { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: var(--pm-space-5) var(--pm-space-8); background: var(--pm-color-surface); }
 .pmw-source-document { scroll-padding-block-end: var(--pm-size-overlay-control); }

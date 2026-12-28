@@ -218,7 +218,7 @@ Every save is a commit. Undo and redo use the routes `history/undo` and `history
 mismatch answers 409. Undone changes are marked from `reverts` and `revertedBy`
 (`packages/workspace/src/node/revisions.ts`). External projections and saved acknowledgements are
 baselines, not undoable edits. Verify undo, redo, a new change clearing redo, and each completed AI writing tool
-getting its own version. Selecting a version only reads `history/preview`. Compare it with its first parent even when the list hides undo and redo. Check the saved page, source lines and selective undo separately, including closing a preview with no writes.
+getting its own version. Version History stays inside the document pane. Keep the editor mounted, the tree usable, and undo shortcuts off while browsing. Check Esc, the return to the previous pane and navigation to a different document. Selecting a version only reads `history/preview`. Compare it with its first parent even when the list hides undo and redo. Check the saved page, source lines and selective undo separately, including closing a preview with no writes.
 
 AI file and source-writing tools edit a private candidate workspace. Publish all changed files with their original
 versions in one short transaction; stale input returns to the AI for a fresh read and retry. The author's editor

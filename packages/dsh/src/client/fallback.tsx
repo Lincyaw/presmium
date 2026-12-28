@@ -40,10 +40,9 @@ export function registerFallbackLayout(ctx: DshClientContext, workbench: Workben
   ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: FALLBACK_PANEL, order: -10, label: () => t().product }, () => <Logo size={20} />)), 'presmium: the panel list entry')
   ctx.effect(() => ctx.slots.register({ name: 'main', key: FALLBACK_PANEL }, provided(Centre)), 'presmium: the workbench as a global panel')
   ctx.inject(['sidebarRightTabs'], (inner) => {
-    const History = () => <HistoryPanel onClose={() => {}} />
     const tabs = [
       { kind: 'presmium-preview', Panel: PreviewPanel as ComponentType, title: () => `Presmium · ${t().preview}` },
-      { kind: 'presmium-history', Panel: History, title: () => `Presmium · ${t().history}` },
+      { kind: 'presmium-history', Panel: HistoryPanel, title: () => `Presmium · ${t().history}` },
     ]
     for (const { kind, Panel, title } of tabs) {
       const id = `${CLIENT_ID}/${kind}`
