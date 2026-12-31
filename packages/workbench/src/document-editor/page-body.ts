@@ -1,4 +1,5 @@
 import { createExtension } from '@blocknote/core'
+import { SuggestionMenu } from '@blocknote/core/extensions'
 import { Plugin, TextSelection } from '@tiptap/pm/state'
 import type { EditorState } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
@@ -36,9 +37,22 @@ export const documentPageBodies = createExtension(({ editor }: { editor: NativeD
     props: { decorations(state) { return editor.isEditable ? this.getState(state) : undefined } },
   })],
   keyboardShortcuts: {
-    Enter: () => {
+    Enter: ({ event }) => {
       const { selection } = editor.prosemirrorState, { $head } = selection
-      if (!editor.isEditable || !selection.empty || $head.parent.type.name !== 'presmiumPage' || $head.parentOffset !== $head.parent.content.size) return false
+      if (!editor.isEditable || event.isComposing || editor.prosemirrorView.composing || editor.getExtension(SuggestionMenu)?.shown()) return false
+      if ($head.parent.type.name === 'paragraph' && $head.node(-1).type.name === 'blockContainer' && selection.$from.sameParent(selection.$to)) {
+        if (selection.empty && $head.nodeBefore?.type.name === 'presmiumSoftBreak') {
+          // Remove the source newline, then let BlockNote split the paragraph with its native Enter.
+          editor.transact(tr => tr.delete($head.pos - 1, $head.pos))
+          return false
+        }
+        editor.transact(tr => {
+          const marks = tr.storedMarks ?? $head.marks()
+          tr.replaceSelectionWith(tr.doc.type.schema.nodes.presmiumSoftBreak!.create(), false).ensureMarks(marks).scrollIntoView()
+        })
+        return true
+      }
+      if (!selection.empty || $head.parent.type.name !== 'presmiumPage' || $head.parentOffset !== $head.parent.content.size) return false
       const after = $head.after($head.depth - 1)
       if (!emptyParagraph(editor.prosemirrorState.doc.resolve(after).nodeAfter)) return false
       editor.transact(transaction => transaction.setSelection(TextSelection.create(transaction.doc, after + 2)).scrollIntoView())

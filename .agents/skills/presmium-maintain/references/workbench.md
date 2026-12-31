@@ -209,6 +209,10 @@ blocks in place. Keep tab choices in editor state, group native paragraphs by th
 reveal the selected target's ancestors on navigation. Hidden tab panels may defer loading their scenes
 until selected and must not block interaction with the visible preview.
 
+For ordinary Studio body paragraphs, Enter inserts an editor line break stored as a newline in text.
+Web and slides flow it as Markdown whitespace. A second Enter at that break splits the paragraph.
+Shift+Enter keeps the explicit inline `break`. Check a save and reopen, headings, lists, tables and IME input.
+
 Verify full final-page content, Enter, lists and formatting, comments, step jumps in preview, Undo right
 after typing, save failure and recovery, document switching, in light and dark, desktop and narrow.
 

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { BlockNoteSchema, createBlockSpec, defaultBlockSpecs, defaultInlineContentSpecs, defaultStyleSpecs } from '@blocknote/core'
+import { BlockNoteSchema, createBlockSpec, createInlineContentSpec, defaultBlockSpecs, defaultInlineContentSpecs, defaultStyleSpecs } from '@blocknote/core'
 import type { Block, BlockNoteEditor, PartialBlock, StyleConfig, StyleSpec } from '@blocknote/core'
 import { createReactBlockSpec, createReactInlineContentSpec, useBlockNoteEditor, useEditorState } from '@blocknote/react'
 import type { DefaultReactSuggestionItem } from '@blocknote/react'
@@ -227,6 +227,11 @@ const clipboardStyles = {
   strike: clipboardStyle(defaultStyleSpecs.strike), code: clipboardStyle(inlineCode),
 }
 
+// A source newline occupies one cursor position, distinct from Shift+Enter's hard break.
+const softBreak = createInlineContentSpec({ type: 'presmiumSoftBreak', propSchema: {}, content: 'none' } as const, {
+  render: () => ({ dom: document.createElement('br') }),
+})
+
 /** An editing projection. The product document schema remains owned by the kernel. */
 export const documentEditorSchema = BlockNoteSchema.create({
   blockSpecs: {
@@ -236,7 +241,7 @@ export const documentEditorSchema = BlockNoteSchema.create({
     codeBlock: defaultBlockSpecs.codeBlock, table, image,
     presmiumPage: page, presmiumAtom: atom, presmiumContainer: container, presmiumMath: mathBlock, presmiumEmbed: embed,
   },
-  inlineContentSpecs: { ...defaultInlineContentSpecs, presmiumInline: inline, presmiumMathInline: mathInline, presmiumReference: reference },
+  inlineContentSpecs: { ...defaultInlineContentSpecs, presmiumInline: inline, presmiumMathInline: mathInline, presmiumReference: reference, presmiumSoftBreak: softBreak },
   styleSpecs: clipboardStyles,
 })
 export const commentEditorSchema = BlockNoteSchema.create({
@@ -246,7 +251,7 @@ export const commentEditorSchema = BlockNoteSchema.create({
     checkListItem: defaultBlockSpecs.checkListItem, quote: defaultBlockSpecs.quote,
     codeBlock: defaultBlockSpecs.codeBlock, table, presmiumAtom: atom, presmiumMath: mathBlock,
   },
-  inlineContentSpecs: { ...defaultInlineContentSpecs, presmiumInline: inline, presmiumMathInline: mathInline }, styleSpecs: { ...defaultStyleSpecs, ...documentColorStyles, code: inlineCode },
+  inlineContentSpecs: { ...defaultInlineContentSpecs, presmiumInline: inline, presmiumMathInline: mathInline, presmiumSoftBreak: softBreak }, styleSpecs: { ...defaultStyleSpecs, ...documentColorStyles, code: inlineCode },
 })
 export type DocumentEditorBlock = Block<typeof documentEditorSchema.blockSchema, typeof documentEditorSchema.inlineContentSchema, typeof documentEditorSchema.styleSchema>
 export type DocumentEditorInput = PartialBlock<typeof documentEditorSchema.blockSchema, typeof documentEditorSchema.inlineContentSchema, typeof documentEditorSchema.styleSchema>

@@ -60,6 +60,7 @@ function nativeText(node: Extract<InlineNode, { type: 'text' | 'break' }>): Nati
 /** Use native links only when their children fit BlockNote's public styled-text link content. */
 export function productInlineToNative(nodes: readonly InlineNode[], context: InlineProjectionContext): NativeInline[] {
   return nodes.map(node => {
+    if (node.type === 'text' && node.text === '\n' && !node.marks?.length) return { type: 'presmiumSoftBreak', props: {}, content: undefined }
     if (node.type === 'text' || node.type === 'break') return nativeText(node)
     if (node.type === 'math') return { type: 'presmiumMathInline', props: {}, content: node.value }
     if (node.type === 'reference') return { type: 'presmiumReference', props: { document: node.target.document, section: node.target.section ?? '', block: node.target.block ?? '', label: node.label ?? '', fallback: node.fallback }, content: undefined }
@@ -84,6 +85,7 @@ function productText(node: NativeText): InlineNode[] {
 /** Unknown atoms are resolved from the projection registry, never flattened to their visible labels. */
 export function nativeInlineToProduct(nodes: readonly NativeInline[], context: InlineProjectionContext): InlineNode[] {
   return nodes.flatMap(node => {
+    if (node.type === 'presmiumSoftBreak') return [{ type: 'text', text: '\n' }]
     if (node.type === 'text') return productText(node)
     if (node.type === 'link') return [{ type: 'link', href: node.href, children: node.content.flatMap(productText) } satisfies InlineNode]
     if (node.type === 'presmiumMathInline') return [{ type: 'math', value: node.content } satisfies InlineNode]

@@ -72,7 +72,7 @@ export function nativeProductText(document: ProseMirrorNode, from: number, to: n
   document.nodesBetween(from, to, (node, position) => {
     if (node.isTextblock) { if (started) text += '\n'; started = true; return true }
     if (node.isText) { text += node.text!.slice(Math.max(from, position) - position, to - position); return false }
-    if (node.isInline) { if (position >= from) text += node.type.name === 'hardBreak' ? '\n' : '\uFFFC'; return false }
+    if (node.isInline) { if (position >= from) text += node.type.name === 'hardBreak' || node.type.name === 'presmiumSoftBreak' ? '\n' : '\uFFFC'; return false }
     return true
   })
   return text

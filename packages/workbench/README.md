@@ -10,6 +10,10 @@ Under them, bound to no framework, are the client of the workspace service (`pre
 
 Part of [Presmium](https://github.com/Lincyaw/presmium), which compiles canonical index.pmd teaching documents into web pages, slides, Jupyter notebooks and narrated playback.
 
+## Paragraphs in Studio
+
+In ordinary body text, press Enter once to start a new line in the editor while keeping the text in the same paragraph on the web and in slides. Press Enter twice to start a new paragraph. Shift+Enter forces a line break in all three views. Page titles, lists, tables and code keep their own keyboard shortcuts.
+
 ## Sidebar
 
 The sidebar shows the document tree when documents have parent-child relationships. If all documents are at the top level, Studio groups them by folder when the workspace has nested folders. With neither hierarchy, Studio keeps the document order.
