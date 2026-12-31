@@ -52,8 +52,24 @@ export function documentViewportOffset(element: HTMLElement, sectionId: string):
   return heading ? element.getBoundingClientRect().top - heading.getBoundingClientRect().top : undefined
 }
 
-export function restoreDocumentViewport(element: HTMLElement, point: DocumentReturnPoint): void {
+/** A live editor replacement can also keep a paragraph in place within a long page. */
+export interface DocumentViewportPoint extends DocumentReturnPoint {
+  block?: { id: string, offset: number }
+}
+
+export function captureDocumentViewport(element: HTMLElement, sectionId: string): DocumentViewportPoint | undefined {
+  if (!element.clientHeight || !element.scrollTop) return
+  const bounds = element.getBoundingClientRect()
+  const block = element.ownerDocument.elementsFromPoint(bounds.left + bounds.width / 2, bounds.top + element.clientHeight * 0.05)
+    .find(node => node.matches('[data-document-editor-block][data-id]') && element.contains(node))
+  const id = block?.getAttribute('data-id')
+  return { sectionId, offset: documentViewportOffset(element, sectionId),
+    ...block && id ? { block: { id, offset: bounds.top - block.getBoundingClientRect().top } } : {} }
+}
+
+export function restoreDocumentViewport(element: HTMLElement, point: DocumentViewportPoint): void {
   if (!element.clientHeight) return
-  const heading = element.querySelector<HTMLElement>(`[data-document-section="${CSS.escape(point.sectionId)}"]`)
-  if (heading) element.scrollTop += heading.getBoundingClientRect().top - element.getBoundingClientRect().top + (point.offset ?? 0)
+  const block = point.block && element.querySelector<HTMLElement>(`[data-document-editor-block][data-id="${CSS.escape(point.block.id)}"]`)
+  const anchor = block ?? element.querySelector<HTMLElement>(`[data-document-section="${CSS.escape(point.sectionId)}"]`)
+  if (anchor) element.scrollTop += anchor.getBoundingClientRect().top - element.getBoundingClientRect().top + (block ? point.block!.offset : point.offset ?? 0)
 }

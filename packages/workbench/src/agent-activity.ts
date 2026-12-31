@@ -9,7 +9,7 @@ export function connectAgentActivity(workbench: Workbench): () => void {
   if (!subscribe) return () => {}
   let closed = false, followed: string | undefined, following: AbortController | undefined
   let navigating: { document?: string, controller: AbortController } | undefined
-  workbench.setAgentFollowing(true)
+  // Subscribing also replays recent MCP calls. Only the reader can opt into navigation.
   const follow = () => {
     if (closed || !workbench.state.agentFollowing) { following?.abort(); followed = undefined; return }
     const activity = latestAgentActivity(workbench.state.agentActivities)
@@ -26,7 +26,7 @@ export function connectAgentActivity(workbench: Workbench): () => void {
   })
   const stopState = workbench.subscribe(follow)
   const interrupt = (event: Event) => {
-    if (!workbench.state.agentActivities?.length || event.target instanceof Element && event.target.closest('[data-agent-activity-controls]')) return
+    if (!workbench.state.agentFollowing || event.target instanceof Element && event.target.closest('[data-agent-activity-controls]')) return
     if (event instanceof KeyboardEvent && !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Escape'].includes(event.key)) return
     following?.abort(); workbench.setAgentFollowing(false)
   }

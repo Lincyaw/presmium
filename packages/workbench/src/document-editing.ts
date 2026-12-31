@@ -6,8 +6,8 @@ import { TextSelection } from '@tiptap/pm/state'
 import { isAgentChanging } from './workbench-state.ts'
 import type { WorkbenchStore } from './workbench-state.ts'
 import type { DocumentSession, DocumentSessionState } from './document-session.ts'
-import { DocumentReturnPoints, documentReturnStep, documentViewportOffset, restoreDocumentViewport } from './document-return-point.ts'
-import type { DocumentReturnPoint } from './document-return-point.ts'
+import { captureDocumentViewport, DocumentReturnPoints, documentReturnStep, documentViewportOffset, restoreDocumentViewport } from './document-return-point.ts'
+import type { DocumentReturnPoint, DocumentViewportPoint } from './document-return-point.ts'
 import type { NativeDocumentEditor } from './document-editor/schema.tsx'
 import type { DocumentEditorCommands } from './document-editor/DocumentEditor.tsx'
 import type { DocumentInsertionPlace } from './document-editor/insertion-place.ts'
@@ -18,6 +18,14 @@ import { contentText, MESSAGES } from './messages.ts'
 import { effectiveOf } from './effective-settings.ts'
 
 type AppendPages = Extract<AuthoringClientAction, { type: 'pages.stream' }>
+
+interface DocumentViewport {
+  element: HTMLElement
+  identity: string
+  returnScrollTop?: number
+  pending?: { reset: number, point: DocumentViewportPoint }
+  stop(): void
+}
 
 export interface PageStream {
   identity: string
@@ -50,7 +58,7 @@ export class DocumentEditing {
   #documentEditorCommands?: DocumentEditorCommands
   #documentEditorBinding?: { identity: string, reset: number }
   readonly #documentReturnPoints = new DocumentReturnPoints()
-  #documentViewport?: { element: HTMLElement, identity: string, returnScrollTop?: number, stop(): void }
+  #documentViewport?: DocumentViewport
   #stopDocumentReturnScroll?: () => void
   #openingDocument?: { directory: string, scope: number, generation: number, focus?: 'body', initial?: boolean, stop(): void,
     basis?: { identity: string, reset: number, version?: string, content: PresmiumDocument }, point?: DocumentReturnPoint, fallback?: DocumentReturnPoint }
@@ -71,6 +79,14 @@ export class DocumentEditing {
   get generation(): number { return this.#generation }
   get returnPoints(): DocumentReturnPoints { return this.#documentReturnPoints }
   sourceChanged(authoring: DocumentSessionState): void {
+    // Capture before React replaces the editor and the browser clamps scrollTop to the new height.
+    const viewport = this.#documentViewport, { authoring: previous, position, webView } = this.#store.state
+    if (viewport && viewport.identity === authoring.identity && previous?.identity === viewport.identity
+      && !authoring.loading && !previous.loading && previous.reset !== authoring.reset && webView === 'document'
+      && (previous.version !== authoring.version || this.#session.streamingPages) && position && authoring.content?.sections[position.section]) {
+      const point = captureDocumentViewport(viewport.element, position.section)
+      viewport.pending = point && { reset: authoring.reset, point }
+    }
     const stream = authoring.identity && this.#store.state.pageStreams?.get(authoring.identity)
     if (stream && !stream.done && !authoring.dirty && !authoring.saving && !authoring.loading && !authoring.error) {
       this.#setStream({ ...stream, done: true, savedVersion: authoring.version })
@@ -83,7 +99,10 @@ export class DocumentEditing {
   rememberComponent(content: PresmiumDocument, identity: string): void {
     if (this.#documentEditorBinding?.identity === identity) this.#documentEditorCommands?.rememberComponentConfiguration(content)
   }
-  beforePosition(): void { this.cancelOpening(); this.#stopDocumentReturnScroll?.() }
+  beforePosition(): void {
+    if (this.#documentViewport) this.#documentViewport.pending = undefined
+    this.cancelOpening(); this.#stopDocumentReturnScroll?.()
+  }
   nativeHistory(action: 'undo' | 'redo'): boolean | undefined {
     const state = this.#store.state
     if (state.mode !== 'editing') return false
@@ -201,6 +220,10 @@ export class DocumentEditing {
     const current = () => this.#store.state.document === pending.directory && this.#store.state.authoring?.identity === basis.identity
       && this.#store.state.authoring.reset === basis.reset && this.#store.state.authoring.version === basis.version && this.#store.state.authoring.content === basis.content
       && this.#documentViewport === viewport && this.#store.state.position?.section === point.sectionId && this.#store.state.position.step === step
+    this.#keepViewport(viewport, editor, point, current)
+  }
+
+  #keepViewport(viewport: DocumentViewport, editor: NativeDocumentEditor, point: DocumentViewportPoint, current: () => boolean): void {
     const restore = () => {
       if (!current()) { stop(); return }
       const top = viewport.element.scrollTop
@@ -240,7 +263,7 @@ export class DocumentEditing {
 
 
   interact(): void {
-    this.#generation++; this.cancelOpening(); this.#stopDocumentReturnScroll?.()
+    this.#generation++; this.beforePosition()
     if (this.#store.state.documentPositionFailure) this.#store.set({ documentPositionFailure: undefined })
   }
   pendingField(blockId: string | undefined, identity?: string): Pick<DocumentFieldRegistration, 'stepId'> | undefined {
@@ -329,6 +352,11 @@ export class DocumentEditing {
       const stopSelection = editor.onSelectionChange(() => { this.#generation++ })
       this.#unsubscribeDocumentSelection = () => { this.#stopDocumentLayoutScroll?.(); stopSelection(); element.removeEventListener('focusin', focus) }
       commands?.handleAnimationRequests({ available: () => this.#options.canAskAnimation(), request: place => this.#options.askAnimation(place) })
+      const viewport = this.#documentViewport, pending = viewport?.pending
+      if (viewport && pending && pending.reset === binding?.reset && viewport.identity === binding.identity) {
+        viewport.pending = undefined
+        this.#keepViewport(viewport, editor, pending.point, () => this.#documentEditor === editor && this.#store.state.authoring?.reset === binding.reset)
+      }
     } else this.#unsubscribeDocumentSelection = undefined
     this.finishOpening()
   }
@@ -446,10 +474,11 @@ export class DocumentEditing {
     }
     const previews = new Set(previous && !previous.done ? previous.edited : [])
     for (const id of edited) previews.add(id)
-    // Follow this turn until the reader selects a different page or frame.
+    // The bound assistant follows its own turn. External streams use the reader's follow control.
     const cursor = state.position, last = previous?.target
-    const following = !previous || previous.done || last && cursor?.section === last.section
-      && source.content.sections[last.section]?.stepOrder[cursor.step] === last.step
+    const following = scope === 'document'
+      ? !previous || previous.done || last && cursor?.section === last.section && source.content.sections[last.section]?.stepOrder[cursor.step] === last.step
+      : state.agentFollowing
     let target = following ? last : undefined
     if (following && affected) {
       const section = affected.section, order = document.sections[section]!.stepOrder
@@ -468,7 +497,7 @@ export class DocumentEditing {
     } else this.#session.streamPages(document)
     this.#setStream({ identity, target, streamId: action.streamId, offset: action.offset + action.operations.length, done: !!savedVersion, savedVersion, sectionIds, edited: previews, scope })
     if (this.#store.state.authoring?.identity !== identity) throw new Error('client-state-changed')
-    if (affected && target) this.#options.showStep(target.section, target.step)
+    if (affected && target && (scope === 'document' || this.#store.state.agentFollowing)) this.#options.showStep(target.section, target.step)
     if (action.done && !savedVersion) await this.#session.flush(signal)
   }
 

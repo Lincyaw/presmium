@@ -236,6 +236,11 @@ new backup before replacing input and never writes the source by itself. An inte
 stays a draft until Save, more editing or Discard. Return points own page, step and scroll; a programmatic
 return scroll is not author reading.
 
+External MCP activity updates the open document in place. Keep following opt-in for both activity
+notifications and external page streams. Check that shrinking earlier text preserves the visible block
+and that manual scrolling interrupts following. Bound Studio generation follows its own turn as
+described in `docs/page-stream.md`.
+
 ## Presentation and video
 
 - No separate workbench toolbar in Present. The viewer bar requests recompile and exit through the

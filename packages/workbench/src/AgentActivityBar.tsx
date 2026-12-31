@@ -7,17 +7,17 @@ import { AGENT_ACTIVITY_MESSAGES } from './agent-activity-messages.ts'
 /**
  * A compact presence row, not a second activity log or an editor lock. With a host that runs the AI Assistant's turns,
  * the turn says whether the AI is working: a running tool call names what it does, otherwise it is thinking; after the
- * turn, its outcome. Tool calls outside any turn (another agent's, over MCP) still show while they run.
+ * turn, its outcome. Keep short external MCP calls visible long enough to opt into following them.
  */
 export function AgentActivityBar({ compact = true }: { compact?: boolean } = {}) {
   const workbench = useWorkbench(), state = useWorkbenchState(value => value)
   const t = AGENT_ACTIVITY_MESSAGES[state.locale], turn = state.agentTurn
   const latest = latestAgentActivity(state.agentActivities), running = latest?.state === 'running' ? latest : undefined
   const shown: { state: AgentActivity['state'], key: AgentActivity['operation'] | 'thinking' | Exclude<AgentActivity['state'], 'running'>, activity?: AgentActivity } | undefined
-    = turn === undefined ? latest && { state: latest.state, key: latest.state === 'running' ? latest.operation : latest.state, activity: latest }
+    = turn === undefined || turn === 'idle' ? latest && { state: latest.state, key: latest.state === 'running' ? latest.operation : latest.state, activity: latest }
       : running ? { state: 'running', key: running.operation, activity: running }
         : turn === 'running' ? { state: 'running', key: 'thinking' }
-          : turn === 'idle' ? undefined : { state: turn, key: turn, activity: latest }
+          : { state: turn, key: turn, activity: latest }
   if (!shown) return null
   const activity = shown.activity
   const title = activity && state.documents?.documents.find(doc => doc.dir === activity.document)?.title
