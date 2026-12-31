@@ -111,6 +111,8 @@ export function PresentView() {
     useEffect(() => () => { overviewOpen.set(false); if (ownsFullscreen.current && document.fullscreenElement === document.documentElement) void document.exitFullscreen().catch(() => {}) }, [])
     useEffect(() => { if (overview) root.current?.querySelector<HTMLElement>('.pm-overview__item[aria-current="true"]')?.focus() }, [overview])
     const advance = (event: MouseEvent<HTMLDivElement>) => {
+      // Browser fullscreen (F11) can leave document.fullscreenElement unset.
+      if (fullscreen || window.matchMedia('(display-mode: fullscreen)').matches) return
       if (pending || overview || settings.open || capturing || viewer.options.externalControls) return
       if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       const target = event.target
