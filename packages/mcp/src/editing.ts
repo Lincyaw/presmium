@@ -174,10 +174,10 @@ export const EDITING_TOOLS: ToolSpec[] = [
   },
   {
     name: 'edit_document', kind: 'operate', structured: true,
-    description: 'Save up to 32 operations and optional same-document text files together. Combine upsertDefinition or addAsset with insertBlock. File writes share one write approval. Pass source to pin the saved version. Inspect saved content after a lost reply.',
+    description: 'Save up to 32 operations and optional same-document text files together. Combine upsertDefinition or addAsset with insertBlock. Check newFigures and withFiles for file approval. Pass source to pin the saved version. Inspect saved content after a lost reply.',
     inputSchema: { type: 'object', additionalProperties: false, properties: { ...common,
       operations: { type: 'array', minItems: 1, maxItems: 32, items: { $ref: '#/$defs/DocumentOperation' } },
-      fileChanges: { $ref: '#/$defs/FileChanges', description: 'Up to 15 text files {path,content,base}. Use workspace-relative paths, base:null to create or the exact file version to update. One write approval.' },
+      fileChanges: { $ref: '#/$defs/FileChanges', description: 'Up to 15 text files {path,content,base}. Use workspace-relative paths, base:null to create or the exact file version to update.' },
     }, required: ['operations'], $defs },
     run: async call => edit(call, await open(call), call.args.operations as DocumentEditOperation[]),
   },

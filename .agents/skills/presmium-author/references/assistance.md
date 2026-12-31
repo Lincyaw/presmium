@@ -6,7 +6,7 @@ Use **edit page/title** for a page title and **edit document/change** for a batc
 
 Register a new component with `upsertDefinition` and a new image with `addAsset`. Use `replaceAsset` only for an existing asset. Combine them with `insertBlock` in **edit document/change**. Include up to 15 `fileChanges` alongside `operations` to save the sources in that same transaction. Use `{path,content,base:null}` for a new file, or the exact saved file version as `base` for an update. Include the document directory in the workspace file path, e.g. `papers/demo/figures/Fig1E.tsx`. Inside the definition use `figures/Fig1E.tsx`.
 
-Check the action's `approval` and `approvalStatus` with **find** and `describe:true`. For a batch with files check `withFiles` instead. One write approval covers the batch. Wait for a pending approval to finish. Do not repeat a denied or expired request automatically.
+Check the action's `approval` and `approvalStatus` with **find** and `describe:true`. The local owner's credential covers **edit image/import** and exclusive creation of SVG or TSX figures in the selected document’s `figures/` directory. Use a figure ID for the basename. For **edit file/change**, supply `ref.document` and `create:true` on every file. For **edit document/change** or **edit document/apply**, use operations and `base:null` on every file. Check `newFigures` for that permission. For streams and other batches with files, check `withFiles`. A batch containing any update or other file follows the regular write policy. Wait for a pending approval to finish. Do not repeat a denied or expired request automatically.
 
 For a long saved block or field, use `read(result.next)` to retain the source and field path. Concatenate the decoded text fragments before parsing JSON. A bare offset reads the latest save. After **edit page/preview** use the returned `next.ref`, `next.action` and empty input. If `next.requiredInput` names `confirmDeletion`, inspect the deletion and obtain consent first.
 
@@ -68,7 +68,7 @@ Multiple stdio clients share a workspace service. A client closes only the servi
 
 Service identity includes the process, so stdio discovery follows restarts with the same URL and token. Every sent business request remains on its original connection and is never replayed. After an unknown outcome, inspect saved content, history or task state before deciding on another action. Only readonly subscriptions are re-established automatically.
 
-Automatic startup does not approve paid generation, source-file writes or browser control. `--allow <kinds>` configures only a service this process starts; an existing service keeps its policy. Open Studio for an approval window or browser-only author actions. Use `presmium mcp --compiler-only <document>` explicitly for standalone document compilation without workspace services; its execution kinds retain their explicit `--allow` policy. The standalone `presmium-mcp` executable reuses an existing service or uses this explicit compiler mode; automatic workspace startup belongs to the main `presmium mcp` command.
+Paid generation, general file writes and browser control keep their own policies. `--allow <kinds>` configures only a service this process starts; an existing service keeps its policy. Open Studio for an approval window or browser-only author actions. Use `presmium mcp --compiler-only <document>` explicitly for standalone document compilation without workspace services; its execution kinds retain their explicit `--allow` policy. The standalone `presmium-mcp` executable reuses an existing service or uses this explicit compiler mode; automatic workspace startup belongs to the main `presmium mcp` command.
 
 Install Presmium once with `pnpm add -g @lincyaw/presmium`; Studio is included. Run `presmium studio <workspace-or-document>`; open the complete address it prints. Editing and preview need no model. The document editor uses one native BlockNote editing surface across the whole document, including cross-block selection and native history/comments. An animation or chart preview's toolbar has Comment on step for the whole content block or one step.
 
@@ -114,8 +114,7 @@ use only the actual speaker's consent. Owners can stage audio for separately app
 when canonical writes require review; imports retain their review checks. Do not send base64 through
 model arguments. Studio fixes clone inputs before its spending confirmation; the host handles preparation
 and cleanup without extra model calls or parameters. If preparation expires, request fresh approval.
-The temporary upload does not save the document; the import retains approval and
-history. Links last ten minutes, allow one transfer and expire when the service stops. See
+The import applies its own approval policy and records the change in history. The temporary upload leaves the document unchanged. Links last ten minutes, allow one transfer and expire when the service stops. See
 `docs/authoring-actions.md` section 7 for limits and ownership.
 
 For existing workspace audio or images, call `edit audio/import({path})` or
@@ -123,7 +122,7 @@ For existing workspace audio or images, call `edit audio/import({path})` or
 directory: for `document: "papers/re-search"`, use `path: "papers/re-search/figures/result.png"`.
 Files in a workspace `.cache` outside that document are unavailable; stage them inside the document or
 use a ready upload. No separate capability,
-source or inspection request is needed. The host pins source and actual SHA-256/bytes before approval and
+source or inspection request is needed. The host pins source and actual SHA-256/bytes during preflight and
 rechecks them at commit. To adopt recorded audio, call `edit audio/adopt({stepId, assetId})`; source and
 asset hash are managed internally. Ordinary results are compact. Pass optional `source` for intent based
 on a prior read, and `details:true` for verification details. Advanced `request` preserves the original

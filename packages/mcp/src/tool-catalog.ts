@@ -22,7 +22,7 @@ const descriptions: Record<Verb, string> = {
   find: 'Use query to search document titles, folders and indexed content. Add input:{titleOnly:true} for document titles alone. Omit query to list documents, or pass ref.type to find other objects. describe:true lists object types or the actions on one type. Add verb and action for its input. For document/change and document/stream use variant for one operation or schema:true for full JSON Schema. For document/stream, variant "component" lists paper templates. Use the returned presmium.paper.* ID as variant for an example and states. Reuse returned refs.',
   read: 'Read one object by ref. Use the directory from find in ref.document. A unique full title or folder name also works for unbound document and page reads. With no arguments, read the current editor page and step. For a task, pass the ref returned by run. For a long block or field, call read with the returned next object to keep the same source.',
   edit: 'Save a change to ref. Batch upsertDefinition, addAsset, insertBlock and optional fileChanges with document/change. For page/apply use next.ref and empty input unless deletion requires confirmDeletion. Check find with describe:true for approval status.',
-  run: 'Use document/stream in the open document. Begin with page at offset 0. Add component blocks by definitionId, animate with step, correct with component.update. Keep streamId and use nextOffset. The last batch (done:true) saves the turn and can create SVG (figure.svg) or React (component.tsx) files with one write approval. Continue using nextOffset to revise. Use build/start for builds. Read the returned job ref for progress or use action cancel.',
+  run: 'Use document/stream in the open document. Begin with page at offset 0. Add component blocks by definitionId, animate with step, correct with component.update. Keep streamId and use nextOffset. The last batch (done:true) saves the turn and can create SVG (figure.svg) or React (component.tsx) files. Check withFiles for approval. Continue using nextOffset to revise. Use build/start for builds. Read the returned job ref for progress or use action cancel.',
 }
 const verbs: Verb[] = ['find', 'read', 'edit', 'run']
 const schemas = { find: schema({ ...properties, query: string, describe: { type: 'boolean' }, verb: { enum: verbs }, variant: string, schema: { type: 'boolean' } }),
@@ -198,10 +198,14 @@ export function describeObjects(tools: readonly ListedTool[], args: Args, status
   let fields = compactSchema(tool.inputSchema)
   const batch = route.operation === 'edit_document' && route.action === 'change'
   const stream = route.operation === 'stream_pages'
+  const files = batch || route.operation !== 'edit_document'
   const approval = tool.kind === 'read' ? {} : {
     approval: tool.approval,
+    ...tool.figureCreation && tool.figureCreation !== 'stream' && files
+      ? { newFigures: { permission: 'write', approval: 'allow', directory: 'figures/', extensions: ['svg', 'tsx'],
+          requires: tool.figureCreation === 'source' ? 'ref.document and create:true for every file' : 'operations and base:null for every file' } } : {},
     ...tool.approval === 'ask' ? { approvalStatus: status?.(tool.kind) } : {},
-    ...tool.fileApproval && (batch || route.operation !== 'edit_document') ? { withFiles: { permission: 'write', approval: tool.fileApproval,
+    ...tool.fileApproval && files ? { withFiles: { permission: 'write', approval: tool.fileApproval,
       ...tool.fileApproval === 'ask' ? { approvalStatus: status?.('write') } : {} } } : {},
   }
   const paper = stream && typeof args.variant === 'string' && paperName(args.variant)
