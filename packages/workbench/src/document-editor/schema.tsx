@@ -119,7 +119,7 @@ const container = createReactBlockSpec({
   render: function Container({ block, editor }) {
     const t = DOCUMENT_EDITOR_MESSAGES[useContext(DOCUMENT_EDITOR_LOCALE)]
     const { title, fold } = block.props
-    const { expanded, setExpanded, header } = useDisclosure(editor, block.id, fold !== 'none', editor.isEditable || fold === 'open')
+    const { expanded, setExpanded, header } = useDisclosure(editor, block.id, fold !== 'none', fold === 'open')
     if (block.props.layout === 'tabs') return <ContainerTabs id={block.id} title={title} />
     if (fold === 'none') return <div className="pm-document-editor__container-label" contentEditable={false}>{title || block.props.layout}</div>
     return <div ref={header} className="pm-ui-disclosure" contentEditable={false} data-expanded={expanded}>
