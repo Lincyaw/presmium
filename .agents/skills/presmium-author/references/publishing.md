@@ -14,6 +14,31 @@ presmium build .
 
 `presmium build` writes into `dist/` (or the folder given with `--out`): one subfolder per form, such as `dist/web/`. A workspace build publishes the workspace website. `presmium serve` is the editing service, with the security and network access described by its help. Building is not deploying: copy the output to whatever host the teacher chooses.
 
+## Keep LaTeX fragments and figures up to date
+
+Run `presmium sync lesson --out paper/presmium --watch` alongside the editor. Omit `--watch` for a single export. Keep the template, captions, bibliography and layout in the LaTeX project. Use a dedicated output directory. Only files named in the mapping are replaced. Removing a mapping leaves the last file in place.
+
+Save `presmium.sync.json` beside `index.pmd`. Use IDs from the actual document. Each output takes one selector.
+
+```json
+{
+  "files": {
+    "abstract.tex": { "heading": "abstract-heading" },
+    "results.tex": { "rows": "results-table" },
+    "workflow.pdf": { "figure": "workflow" },
+    "workflow.svg": { "figure": "workflow" }
+  },
+  "references": { "workflow-caption": "fig:workflow" }
+}
+```
+
+- `heading` takes the following text in the same page or group, up to the next heading of equal or higher rank. It can span text blocks. `node` selects one top-level rich-text node and `block` selects an entire text block.
+- `node` on a simple rectangular table emits a tabular. `rows` omits header rows and the final row break so the template can supply both. Use `\input{presmium/results}\\` in a tabular.
+- Include prose with `\input{presmium/abstract}`. Load hyperref for links and mapped cross-references. The optional `references` map turns a local page or block target into `\autoref{fig:workflow}`. Set the matching label in the template. Ordinary URLs stay hyperlinks.
+- `figure` selects a unique `data-figure` name on an SVG visible in the final slide state. Use the same name for both formats. The slides renderer and playwright-chromium are required for figures. Include PDFs with graphicx and `\includegraphics[width=\linewidth]{presmium/workflow.pdf}`.
+
+The watcher follows saved document, mapping, component and stylesheet changes in the document folder. Validation and rendering finish before individual files are atomically replaced. Correct a reported error and save again. The command does not run LaTeX or push changes.
+
 ## Give readers a web address
 
 ```sh

@@ -25,7 +25,7 @@ function hasSlides(doc: IRDocument): boolean {
  * What the one who asked chose (`presmium-export`'s flags): `steps`, a page for every step; `slides`, the slides by number
  * from 1; `dark`; `timeout`, how long the page may take, in milliseconds.
  */
-function printChoices(options: Record<string, unknown>): Pick<PrintOptions, 'steps' | 'slides' | 'dark' | 'timeout'> {
+function printChoices(options: Record<string, unknown>): Pick<PrintOptions, 'steps' | 'slides' | 'dark' | 'timeout' | 'figurePdfs'> {
   const slides = Array.isArray(options.slides) ? options.slides.filter((n): n is number => Number.isInteger(n) && n > 0) : undefined
   return {
     steps: options.steps === true,
@@ -41,8 +41,13 @@ async function printed(ctx: ExportContext, format: 'pdf' | 'png' | 'svg' | 'layo
   const dir = await ctx.build('slides')
   ctx.progress('print')
   const chromium = await playwrightChromium<PrintingChromium>(ctx.deckDir, import.meta.url)
-  // A figure is drawn at each of its steps: its files are its pictures, as building it up shows them.
-  const choices = { ...printChoices(ctx.options), ...format === 'svg' ? { steps: true } : {} }
+  // Slide export keeps each step. A manuscript asks for the final frame, with optional standalone PDFs.
+  const choices = printChoices(ctx.options)
+  const figurePdfs = ctx.options.figurePdfs
+  if (format === 'svg') {
+    choices.steps = !Array.isArray(figurePdfs)
+    if (Array.isArray(figurePdfs)) choices.figurePdfs = figurePdfs.filter((file): file is string => typeof file === 'string')
+  }
   const result = await printSlides({ dir, chromium, format, output, signal: ctx.signal, ...choices })
   return { ...result, doc: JSON.parse(await readFile(join(dir, 'ir.json'), 'utf8')) as IRDocument }
 }

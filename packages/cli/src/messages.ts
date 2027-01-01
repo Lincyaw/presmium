@@ -55,6 +55,7 @@ export interface CliMessages {
   migrateNeeded(documents: number, workspaceFile: boolean): string
   migrateDone(documents: number): string
   badVoice(value: string): string
+  sync: { help: string, invalid: string, missing: string, watching: string, saved: string, unchanged: string }
   documentChanged: string
   documentInvalid(detail: string): string
   voiceoverUnavailable: string
@@ -139,6 +140,9 @@ export const CLI_MESSAGES: Record<Locale, CliMessages> = {
           --out <目录>    输出目录（默认为 <文稿>/dist）
           --audience <名称>  只导出面向这类读者的内容（例如 student），并在写出的每个
                           文件中查找被略去内容的句子
+  sync    按 presmium.sync.json 导出 TeX 片段和独立配图
+          --out <目录>    指定生成文件的专用目录（必填）
+          --watch         保存后自动更新
   dev     实时预览：启动 Presmium 服务与各形态的预览服务器，保存后自动更新
           --to <形态>     要预览的形态，以逗号分隔
           --out <目录>    工作目录（默认为 <文稿>/.presmium/dev）
@@ -271,6 +275,10 @@ lecture.json 重命名为 ${DOCUMENT_ENTRY}（保留文件的版本历史），�
     migrateNeeded: (documents, workspaceFile) => `需要升级 ${documents} 份文稿${workspaceFile ? '与 presmium.workspace.yaml' : ''}。运行 presmium migrate 完成升级。`,
     migrateDone: documents => `已升级 ${documents} 份文稿。`,
     badVoice: value => `--voice 需要“<服务>:<音色>”，例如 volcengine:zh_female_tianmeitaozi_uranus_bigtts，而不是“${value}”。`,
+    sync: {
+      help: '用法：presmium sync [文稿] --out <输出目录> [--watch]\n按 presmium.sync.json 导出 TeX 片段与独立配图。--watch 在保存后更新。',
+      invalid: '检查导出名称、引用或内容范围', missing: '找不到配图', watching: '正在监听', saved: '已更新', unchanged: '无需更新',
+    },
     documentChanged: '文稿在读取之后被修改过，没有写入。请重新运行。',
     documentInvalid: detail => `修改后的文稿无效，没有写入：${detail}`,
     voiceoverUnavailable: '这份文稿不能生成配音：它的插件中需要有 @lincyaw/addon-lecture 与 @lincyaw/addon-speech（在 Presmium Studio 中启用视频制作时会加上）。',
@@ -385,6 +393,9 @@ Commands:
           --out <dir>     output directory (default: <deck>/dist)
           --audience <name>  only the content for this audience (e.g. student); then every file
                           written is scanned for the sentences of the content left out
+  sync    export TeX fragments and figures from presmium.sync.json
+          --out <dir>     dedicated directory for generated files (required)
+          --watch         update on save
   dev     live preview: starts the Presmium server and the renderers’ dev servers, updates on save
           --to <ids>      forms to preview, comma-separated
           --out <dir>     working directory (default: <deck>/.presmium/dev)
@@ -529,6 +540,10 @@ are. Running it again leaves upgraded documents alone.
     migrateNeeded: (documents, workspaceFile) => `${documents} ${documents === 1 ? 'document needs' : 'documents need'} an upgrade${workspaceFile ? ', and so does presmium.workspace.yaml' : ''}. Run presmium migrate to upgrade.`,
     migrateDone: documents => `Upgraded ${documents} ${documents === 1 ? 'document' : 'documents'}.`,
     badVoice: value => `--voice takes “<service>:<voice>”, such as volcengine:zh_female_tianmeitaozi_uranus_bigtts, not “${value}”.`,
+    sync: {
+      help: 'Usage: presmium sync [document] --out <directory> [--watch]\nExport TeX fragments and figures from presmium.sync.json. Use --watch to update on save.',
+      invalid: 'Check the output name, reference or selection', missing: 'Missing figure', watching: 'Watching', saved: 'Updated', unchanged: 'Up to date',
+    },
     documentChanged: 'The document changed after it was read, so nothing was written. Run the command again.',
     documentInvalid: detail => `The changed document is not valid, so nothing was written: ${detail}`,
     voiceoverUnavailable: 'This document can’t generate voiceover: its plugins need @lincyaw/addon-lecture and @lincyaw/addon-speech (enabling video production in Presmium Studio adds them).',

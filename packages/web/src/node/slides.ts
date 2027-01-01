@@ -67,6 +67,8 @@ export interface PrintOptions extends SlidesPrintQuery {
    * with a picture `<n>.png` of each region that has no text or table form), in a directory.
    */
   format: 'pdf' | 'png' | 'svg' | 'layout'
+  /** Standalone SVGs use their own viewBox. Also print the named SVGs on individual PDF pages. */
+  figurePdfs?: string[]
   /** The PDF file, or the directory of the pictures or figures. */
   output: string
   dark?: boolean
@@ -135,9 +137,30 @@ export async function printSlides(options: PrintOptions): Promise<Printed> {
         return { shape, pages }
       }
       if (options.format === 'svg') {
-        const files = figureFiles(await page.evaluate(readFigures, { page: PRINTED_PAGE, figure: FIGURE }))
+        const files = figureFiles(await page.evaluate(readFigures, { page: PRINTED_PAGE, figure: FIGURE, standalone: !!options.figurePdfs }))
         await Promise.all(files.map(figure => writeFile(join(options.output, figure.file), figure.svg)))
-        return { shape, pages, figures: files.map(figure => ({ file: figure.file, ...pages[figure.page]! })) }
+        const figures = files.map(figure => ({ file: figure.file, ...pages[figure.page]! }))
+        if (options.figurePdfs?.length) {
+          const sheet = await browser.newPage({ viewport: shape, deviceScaleFactor: 1, reducedMotion: 'reduce', serviceWorkers: 'block' })
+          for (const figure of files) {
+            const file = figure.file.replace(/\.svg$/, '.pdf')
+            if (!options.figurePdfs.includes(file)) continue
+            const size = await sheet.evaluate(async source => {
+              const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement
+              if (!(svg instanceof SVGSVGElement)) throw new Error('Invalid SVG')
+              const width = Math.ceil(svg.width.baseVal.value), height = Math.ceil(svg.height.baseVal.value)
+              if (!width || !height) throw new Error('Empty SVG')
+              document.body.style.margin = '0'
+              svg.style.display = 'block'
+              document.body.replaceChildren(svg)
+              await document.fonts.ready
+              return { width: width + 'px', height: height + 'px' }
+            }, figure.svg)
+            await sheet.pdf({ path: join(options.output, file), ...size, printBackground: true })
+            figures.push({ file, ...pages[figure.page]! })
+          }
+        }
+        return { shape, pages, figures }
       }
       if (options.format === 'layout') {
         const layouts = await page.evaluate(readSlideLayouts, { page: PRINTED_PAGE, attribute: PICTURE_ATTRIBUTE })

@@ -42,7 +42,7 @@ export function figureFiles(figures: PrintedFigure[]): FigureFile[] {
  * Runs in the print page (`page.evaluate`): the figures of every printed page, in order. Self-contained, as Playwright
  * sends its source to the page.
  */
-export async function readFigures(selector: { page: string, figure: string }): Promise<PrintedFigure[]> {
+export async function readFigures(selector: { page: string, figure: string, standalone?: boolean }): Promise<PrintedFigure[]> {
   const SVG = 'http://www.w3.org/2000/svg'
   // The properties that make an SVG element's look. An inherited one is written where it differs from the parent's (on
   // the root, from an unstyled element's), any other where it differs from an unstyled element's.
@@ -135,8 +135,9 @@ export async function readFigures(selector: { page: string, figure: string }): P
         await copy(svg, clone, undefined)
         clone.setAttribute('xmlns', SVG)
         if (!clone.hasAttribute('viewBox')) clone.setAttribute('viewBox', `0 0 ${Math.round(width)} ${Math.round(height)}`)
-        clone.setAttribute('width', String(Math.round(width)))
-        clone.setAttribute('height', String(Math.round(height)))
+        const bounds = selector.standalone ? svg.viewBox.baseVal : undefined
+        clone.setAttribute('width', String(bounds?.width || Math.round(width)))
+        clone.setAttribute('height', String(bounds?.height || Math.round(height)))
         const name = svg.getAttribute('data-figure') ?? ''
         clone.removeAttribute('data-figure')
         figures.push({ page, name, svg: `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}\n` })

@@ -66,6 +66,7 @@ export async function main(argv: string[], options: MainOptions = {}): Promise<n
   if (argv[0] === 'voiceover') return runVoiceoverCommand(argv.slice(1), bundled)
   if (argv[0] === 'speech') return runSpeechCommand(argv.slice(1))
   if (argv[0] === 'script') return runScriptCommand(argv.slice(1))
+  if (argv[0] === 'sync') return (await import('./sync.ts')).runSync(argv.slice(1), bundled)
   let command: Command | 'help'
   try {
     command = await parseCommand(argv)
