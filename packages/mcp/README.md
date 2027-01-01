@@ -110,17 +110,15 @@ With several documents, add `?document=<dir>`, for example `presmium://sections?
 
 ## Approval
 
-Read actions run without asking. The local owner's credential authorizes ordinary document edits and `image/import` from a workspace file or ready upload. When file writes are enabled, it also covers batches that exclusively create SVG or TSX files directly in the selected document’s `figures/` directory. Use a valid figure ID as the filename stem.
+Read actions run without asking. The local owner's credential authorizes ordinary document edits and `image/import` from a workspace file or ready upload. When file writes are enabled, this covers creating and updating workspace text files, including existing SVG and TSX figures, `presmium.workspace.yaml` and `package.json`. The source editor still checks paths, versions, document boundaries and required review. Other credentials keep their existing policies.
 
-| Action | Conditions for creating figures without another prompt |
+| Action | Local owner edits |
 |---|---|
-| `document/stream` | Send `figure.svg` or `component.tsx` in the final batch. Check `withFiles`. |
-| `document/change` or `document/apply` | Use operations and `base:null` on every file. Check `newFigures`. |
-| `file/change` | Supply `ref.document` and `create:true` on every file. Check `newFigures`. |
+| `file/change` | Supply workspace-relative paths. Use `create:true` only for new files. Keep each batch within one document or the workspace scope. |
+| `document/change` or `document/apply` | Use operations and `fileChanges` with the current version for updates or `base:null` for creation. Whole-document replacements keep their regular approval policy. |
+| `document/stream` | Send new `figure.svg` or `component.tsx` in the final batch. Check `withFiles`. |
 
-An update or any other file in a batch keeps the regular write policy for the whole batch. Source validation, required review and other credentials’ permissions stay in force. Execution, paid generation and browser control retain their own policies.
-
-Check `find({describe:true,ref:{type:"file"},verb:"edit",action:"change"})` or the corresponding action on `image` or `document`. For batches with files, use the policy under `withFiles`. One `write` decision covers all files and document edits in the batch. When `approval` is `ask`, Studio reports `approvalStatus.answerable`, `pending` and `timeoutMs`. A host handling confirmation itself can prompt directly.
+Check `find({describe:true,ref:{type:"file"},verb:"edit",action:"change"})` or the corresponding action on `image` or `document`. For operations with files, check `withFiles`. One `write` decision covers all files and document edits in the batch. When `approval` is `ask`, Studio reports `approvalStatus.answerable`, `pending` and `timeoutMs`. A host handling confirmation itself can prompt directly.
 
 | Result | Action |
 | --- | --- |
@@ -128,7 +126,7 @@ Check `find({describe:true,ref:{type:"file"},verb:"edit",action:"change"})` or t
 | 409 `approval-pending` | Wait for the prior approval to finish. Group related files in a single batch. |
 | 403 `operation-not-allowed` | Check `error.detail.reason` for `denied` or `expired`. Do not automatically repeat the request. |
 
-The workspace's `approvals` control the policy. `presmium mcp --allow <kinds>` configures only a service this process starts. Automatic startup does not grant paid generation or general file writes. In `--compiler-only` mode, `--allow` determines the execution kinds offered and allowed by that compiler host.
+The workspace's `approvals` control the policy. `presmium mcp --allow <kinds>` configures only a service this process starts. Execution, paid generation, browser control, credential changes and repository operations retain their own policies. In `--compiler-only` mode, `--allow` determines the execution kinds offered and allowed by that compiler host.
 
 ## Not supported
 

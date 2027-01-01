@@ -16,8 +16,6 @@ export interface ListedTool {
   approval?: 'ask' | 'allow'
   /** Overrides the content policy for batches that also write source files. */
   fileApproval?: 'ask' | 'allow' | 'off'
-  /** Local author policy for create-only SVG and TSX figures. */
-  figureCreation?: 'stream' | 'document' | 'source'
   workspace?: 'author' | 'candidate'
 }
 

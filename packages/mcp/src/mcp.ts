@@ -6,8 +6,8 @@ import { createMcpHandler, fromJsonSchema, McpServer, ResourceTemplate, UriTempl
 import type { AuthInfo, CallToolResult, JsonSchemaType, Variables } from '@modelcontextprotocol/server'
 import { CallToolResultSchema } from '@modelcontextprotocol/core'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
-import { AUTHORING_CLIENT_MAX_CLIENTS, FIGURE_ID, deckLocale, docBlocks, errorMessage, hasRole, isPresentingRole, isRecord, stepKeys, stepTrail, trailStep } from '@lincyaw/kernel'
-import type { AgentTool, ApprovalKind, ApprovalRequest, ApprovalScope, CodeNode, CompileJob, DocumentSummary, Finding, IRDocument, Member, SourceEdit, SourceTransactionChange } from '@lincyaw/kernel'
+import { AUTHORING_CLIENT_MAX_CLIENTS, deckLocale, docBlocks, errorMessage, hasRole, isPresentingRole, isRecord, stepKeys, stepTrail, trailStep } from '@lincyaw/kernel'
+import type { AgentTool, ApprovalKind, ApprovalRequest, ApprovalScope, CodeNode, CompileJob, DocumentSummary, Finding, IRDocument, Member } from '@lincyaw/kernel'
 import { codeRef, deckInfo, diagnosticsOf, findBlock, findSection, locate, outputsOf, relativeToDeck, runInfo, search, sectionDetail, sectionSummary, stepDetail } from './deck.ts'
 import type { McpCaller, McpHost } from './host.ts'
 import { MCP_ERROR_TEXT, MCP_MESSAGES } from './messages.ts'
@@ -622,28 +622,6 @@ function argsOf(variables: Variables): Args {
   return args
 }
 
-// Stream paths come exclusively from pageStreamFile. Other transactions must prove
-// that every file is an exclusive creation directly inside this document's figures/.
-const figureId = new RegExp(FIGURE_ID.pattern)
-function newFigureBatch(kind: NonNullable<ListedTool['figureCreation']>, args: Args, document: string | undefined): boolean {
-  if (kind === 'stream') return true
-  if (document === undefined) return false
-  const prefix = document ? `${document}/figures/` : 'figures/'
-  const figure = (path: string) => {
-    if (!path.startsWith(prefix) || !/\.(svg|tsx)$/.test(path)) return false
-    const id = path.slice(prefix.length, -4)
-    return figureId.test(id) && !FIGURE_ID.not.enum.includes(id)
-  }
-  if (kind === 'source') {
-    const edit = args as SourceEdit
-    const files = 'edits' in edit ? edit.edits : [edit]
-    return files.length > 0 && files.every(file => 'create' in file && file.create === true && figure(file.path))
-  }
-  const change = isRecord(args.change) ? args.change : args
-  const files = change.fileChanges as SourceTransactionChange[] | undefined
-  return !('replacement' in change) && !!files?.length && files.every(file => file.base === null && figure(file.path))
-}
-
 async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpServer> {
   const operation = async <T>(run: () => Promise<T>): Promise<T> => {
     const finish = host.beginOperation?.()
@@ -651,15 +629,16 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
     try { return await run() } finally { finish?.() }
   }
   const { builtIn, plugins, documents } = await offer(host, caller)
-  const directAuthoring = (tool: ToolSpec, args?: Args) => caller.authoringConfirmed === true && tool.kind === 'operate'
-    && (AUTHORING_TOOLS.includes(tool) || AUTHORING_ACTION_TOOLS.includes(tool) || EDITING_TOOLS.includes(tool) || tool.name === 'import_workspace_image')
-    && (tool.name !== 'apply_document_change' || Boolean(args && isRecord(args.change) && !('fileChanges' in args.change) && !('replacement' in args.change)))
   const fileApproval = host.offers('write') ? host.approval?.('write') ?? 'ask' : 'off'
-  const figureCreation = (name: string): ListedTool['figureCreation'] => {
-    if (caller.authoringConfirmed !== true || fileApproval === 'off') return
-    if (name === 'edit_source') return 'source'
-    if (name === 'edit_document' || name === 'apply_document_change') return 'document'
-    if (name === 'stream_pages' || name === 'editor_action' || name === 'request_authoring_client') return 'stream'
+  // The local owner's grant covers source edits, not other write tools such as
+  // credential changes or history management. Keep explicit write prohibitions.
+  const directFiles = caller.authoringConfirmed === true && fileApproval !== 'off'
+  const directAuthoring = (tool: ToolSpec, args?: Args, writePaths?: string[]) => {
+    if (tool.name === 'edit_source') return directFiles
+    if (tool.kind !== 'operate' || !caller.authoringConfirmed) return false
+    if (tool.name === 'apply_document_change' && (!isRecord(args?.change) || 'replacement' in args.change)) return false
+    if (writePaths) return directFiles && fileBatchTools.has(tool.name)
+    return AUTHORING_TOOLS.includes(tool) || AUTHORING_ACTION_TOOLS.includes(tool) || EDITING_TOOLS.includes(tool) || tool.name === 'import_workspace_image'
   }
   const workspaceOf = (tool: ToolSpec) => tool.workspace ?? (AUTHORING_TOOLS.includes(tool) || AUTHORING_ACTION_TOOLS.includes(tool) || EDITING_TOOLS.includes(tool) || CAPTURE_TOOLS.includes(tool) ? 'candidate' : undefined)
   const meta = (kind: 'read' | ApprovalKind) => ({
@@ -680,8 +659,7 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
     const spec = builtIn.find(known => known === tool)
     const contextual = ['get_context', 'edit_narration', 'rename_page', 'editor_action', 'stream_pages'].includes(tool.name)
     const own = call(args, signal, {
-      authoring: spec && directAuthoring(spec, args),
-      figures: spec && (writePaths || spec.name === 'edit_source') ? figureCreation(spec.name) : undefined,
+      authoring: spec && directAuthoring(spec, args, writePaths),
       contextual, writePaths, allowName: verb === 'find' || verb === 'read',
     })
     const lang = spec && SKILL_TOOLS.includes(spec) ? undefined : async () => {
@@ -707,15 +685,13 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
   const catalog: ListedTool[] = all.map(tool => {
     const own = builtIn.find(spec => spec === tool)
     const approval = tool.kind === 'read' ? undefined : own && directAuthoring(own) ? 'allow' : host.approval?.(tool.kind) ?? 'ask'
-    const figures = own && figureCreation(own.name)
     const schema = toolSchema(tool)
     const inputSchema = caller.document !== undefined && tool.name === 'plan_project_change'
       ? selectSchemaVariant(schema, 'retitle') : schema
     return { name: tool.name, description: tool.description, kind: tool.kind, inputSchema,
       ...!own && 'object' in tool && tool.object ? { object: tool.object } : {},
       approval: approval === 'off' ? undefined : approval,
-      ...figures ? { figureCreation: figures } : {},
-      ...own && fileBatchTools.has(tool.name) ? { fileApproval: figures === 'stream' ? 'allow' : fileApproval } : {},
+      ...own && fileBatchTools.has(tool.name) ? { fileApproval: directFiles ? 'allow' : fileApproval } : {},
       workspace: own ? workspaceOf(own) : undefined }
   })
   for (const tool of objectTools(catalog)) {
@@ -733,8 +709,8 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
     })
   }
 
-  const call = (args: Args, signal: AbortSignal, options: { authoring?: boolean, figures?: ListedTool['figureCreation'], contextual?: boolean, writePaths?: string[], allowName?: boolean } = {}) => {
-    const { authoring, figures, contextual, writePaths, allowName } = options
+  const call = (args: Args, signal: AbortSignal, options: { authoring?: boolean, contextual?: boolean, writePaths?: string[], allowName?: boolean } = {}) => {
+    const { authoring, contextual, writePaths, allowName } = options
     let directory: string | undefined
     let document: Promise<string> | undefined
     let compiled: Promise<{ doc: IRDocument, diagnostics: Finding[] }> | undefined
@@ -751,11 +727,7 @@ async function createMcpServer(host: McpHost, caller: McpCaller): Promise<McpSer
         if (caller.confirmed) return
         await options.check?.()
         signal.throwIfAborted()
-        if (authoring && !writePaths) return
-        if (figures) {
-          const dir = figures === 'source' ? documents.find(doc => doc.dir === args.document)?.dir : directory
-          if (newFigureBatch(figures, args, dir)) return
-        }
+        if (authoring) return
         if (writePaths) kind = 'write'
         const lang = options.lang ?? (await self.compiled()).doc.meta.lang
         const messages = MCP_MESSAGES[deckLocale(lang)]

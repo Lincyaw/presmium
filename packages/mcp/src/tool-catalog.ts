@@ -201,9 +201,6 @@ export function describeObjects(tools: readonly ListedTool[], args: Args, status
   const files = batch || route.operation !== 'edit_document'
   const approval = tool.kind === 'read' ? {} : {
     approval: tool.approval,
-    ...tool.figureCreation && tool.figureCreation !== 'stream' && files
-      ? { newFigures: { permission: 'write', approval: 'allow', directory: 'figures/', extensions: ['svg', 'tsx'],
-          requires: tool.figureCreation === 'source' ? 'ref.document and create:true for every file' : 'operations and base:null for every file' } } : {},
     ...tool.approval === 'ask' ? { approvalStatus: status?.(tool.kind) } : {},
     ...tool.fileApproval && files ? { withFiles: { permission: 'write', approval: tool.fileApproval,
       ...tool.fileApproval === 'ask' ? { approvalStatus: status?.('write') } : {} } } : {},

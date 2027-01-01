@@ -178,8 +178,8 @@ export const MCP_CLI_MESSAGES: Record<Locale, McpCliMessages> = {
 经标准输入输出向 Claude Code、Codex 等 AI 工具提供 MCP 服务（<目录> 是工作区的根目录、
 含有 ${DOCUMENT_ENTRY} 的目录或这个文件本身；默认为 .；名为 tools 或 call 的目录写作 ./tools、
 ./call）。建议在客户端配置中传入绝对路径。默认复用该工作区的 Presmium Studio 或 presmium serve，
-没有时自动启动工作区服务，初始化前准备好编辑、历史、截帧与构建工具。本地作者可以直接导入图片，在文稿 figures/ 下新建 SVG 和 TSX 插图。
-收费、其他文件写入与浏览器操作保留原审批策略。--compiler-only 显式使用独立编译，不启动或复用工作区服务。
+没有时自动启动工作区服务，初始化前准备好编辑、历史、截帧与构建工具。本地作者可以直接导入图片、新建和修改工作区源码与配置文件。
+收费、执行命令与浏览器操作保留原审批策略。--compiler-only 显式使用独立编译，不启动或复用工作区服务。
 
 已连接原生 MCP 的 AI 直接使用工具。tools 与 call 供没有 MCP 客户端的脚本与流水线使用，连接
 当前目录正在运行的 Presmium 服务，与 AI 经 presmium mcp
@@ -222,7 +222,7 @@ a directory holding ${DOCUMENT_ENTRY}, or that entry file; default: .; write a d
 or call as ./tools or ./call). Use an absolute path in the client configuration. By default it reuses
 the workspace's Studio or presmium serve, or starts the workspace service before initialization.
 Editing, history, captures and builds are available from the first catalog. Local authors can import images and
-create SVG and TSX figures in the document's figures/ directory. Paid operations, other file writes
+create and edit workspace sources and configuration files. Paid operations, execution
 and browser control retain their own approval policies.
 --compiler-only explicitly compiles one document without starting or reusing a workspace service.
 
